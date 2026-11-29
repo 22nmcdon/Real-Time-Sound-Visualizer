@@ -353,6 +353,57 @@ with sync_playwright() as pw:
           None not in halves and all(abs(a - b) < 1 for a, b in zip(halves, cores)), "%s against %s" % (halves, cores))
     null("and the short decay's mark is not the long one's: the comparison sees the decay", abs(halves[0] - cores[1]) > 50)
 
+    # The Amount's range (29 Nov, the owner's): four octaves could not open a low cutoff
+    # on the strike, so it runs ten either way. The sound's half is the core's
+    # (core/tests/pieces/vcfrange.py: 200 Hz and +6.6 open to 19.4 kHz, read off the
+    # render); here the face: the range, the drawn sweep and its words, what a code is
+    # held to, and the knob, which turns on a square-root law either side of nought so
+    # the first octave is not 9 px of a 180 px drag. Dragged with the real mouse and
+    # stepped with real keys, since the law is the face's alone.
+    print("\n--- the Amount, ten octaves either way ---")
+    amt = p.evaluate("""async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      setView('bench'); setBenchTab('play'); setFigSub('filter');
+      const top = async (a) => { restore({ vcfType: 1, vcfCut: 333, vcfEnvAmt: a, vcfAtk: 0, vcfVel: 0 }); await wait(120); paintFigs(true);
+        const r = el.vcfResp.querySelector('[data-sweep]'); return [genSettings().vcfEnv, el.vcfEnvAmtValue.textContent, r ? Number(r.dataset.top) : null]; };
+      const wide = await top(66), old = await top(40), most = await top(100), past = await top(140), least = await top(-100);
+      const frac = [0, 10, 40, 100, -10, -100].map((v) => Math.round(knobFraction(el.vcfEnvAmt, v) * 1000) / 1000);
+      return { range: [el.vcfEnvAmt.min, el.vcfEnvAmt.max], wide, old, most, past, least, frac, cut: cutoffHz(333) };
+    }""")
+    print("    %s" % amt)
+    check("the Amount runs ten octaves either way, and a code's +6.6 reaches the filter as 6.6 and is said so",
+          amt["range"] == ["-100", "100"] and amt["wide"][:2] == [6.6, "+6.6 oct"], "%s, %s" % (amt["range"], amt["wide"]))
+    check("from 200 Hz the drawn sweep ends within 5 per cent of 20 kHz", abs(amt["wide"][2] - 20000) < 1000,
+          "top %.0f Hz from %.1f Hz" % (amt["wide"][2], amt["cut"]))
+    null("and at the old cap, +4, it ends near 3.2 kHz", abs(amt["old"][2] - amt["cut"] * 16) < 1, "top %.0f" % amt["old"][2])
+    check("a code at +10 and -10 is taken whole, and one at +14 is held to the end, +10",
+          amt["most"][0] == 10 and amt["least"][0] == -10 and amt["past"][0] == 10, "%s, %s, %s" % (amt["most"], amt["least"], amt["past"]))
+    check("the knob's face on its law: nought at the top, the first octave a third of the half, the old four 82 per cent, the ends the ends",
+          amt["frac"] == [0.5, 0.658, 0.816, 1, 0.342, 0], str(amt["frac"]))
+    p.evaluate("() => { restore({ vcfType: 1, vcfCut: 333, vcfEnvAmt: 0 }); setView('bench'); setBenchTab('play'); setFigSub('filter'); }")
+    p.wait_for_timeout(150)
+    box = p.evaluate("() => { const r = knobFaces.get(el.vcfEnvAmt).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }")
+    def drag(px, shift=False):
+        p.evaluate("() => { el.vcfEnvAmt.value = '0'; el.vcfEnvAmt.dispatchEvent(new Event('input', { bubbles: true })); }")
+        p.mouse.move(box[0], box[1]); p.mouse.down()
+        if shift: p.keyboard.down("Shift")
+        for k in range(1, 11): p.mouse.move(box[0], box[1] - px * k / 10)
+        if shift: p.keyboard.up("Shift")
+        p.mouse.up()
+        return int(p.evaluate("() => Number(el.vcfEnvAmt.value)"))
+    d28, d9, s60 = drag(28), drag(9), drag(60, True)
+    p.evaluate("() => { el.vcfEnvAmt.value = '0'; el.vcfEnvAmt.dispatchEvent(new Event('input', { bubbles: true })); el.vcfEnvAmt.focus(); }")
+    keys = []
+    for k in ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowDown"]:
+        p.keyboard.press(k); keys.append(int(p.evaluate("() => Number(el.vcfEnvAmt.value)")))
+    print("    dragged 28 px %d, 9 px %d, 60 px with Shift %d; the arrows %s" % (d28, d9, s60, keys))
+    # Along the law, 28 px is (28/180 * 2)^2 of the half, 0.97 of an octave; 9 px a tenth; with Shift 60 px two tenths.
+    check("dragged 28 px up from nought the Amount is an octave, 9 px a tenth, and with Shift 60 px two tenths",
+          9 <= d28 <= 11 and 1 <= d9 <= 2 and s60 == 2, "%d, %d, %d" % (d28, d9, s60))
+    null("straight across the range, 28 px would be 31 tenths: the drag reads the law", abs(d28 - 31) > 5, str(d28))
+    check("the arrows step a tenth of an octave near nought, either way", keys == [1, 2, 1, 0, -1], str(keys))
+    p.evaluate("() => restore({})")
+
     check("no page errors", not bad, "; ".join(bad[:3]))
     b.close()
 

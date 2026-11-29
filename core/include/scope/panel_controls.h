@@ -77,7 +77,7 @@ inline constexpr RangeSpec kRanges[] = {
   { "vcfCut", 0, 1000, 1, 667 },
   { "vcfRes", 0, 100, 1, 0 },
   { "vcfTrack", 0, 100, 1, 0 },
-  { "vcfEnvAmt", -40, 40, 1, 0 },
+  { "vcfEnvAmt", -100, 100, 1, 0 },
   { "vcfAtk", 0, 20000, 1, 5 },
   { "vcfDec", 1, 20000, 1, 300 },
   { "vcfSus", 0, 100, 1, 30 },
