@@ -54,7 +54,8 @@ def render(lines, renderer="proto", env=None, record_lanes=False):
     tag = hashlib.sha1(key.encode()).hexdigest()[:20]
     cached = os.path.join(CACHE_DIR, tag + ".npy")
     if os.path.exists(cached): return np.load(cached)
-    script, audio = os.path.join(BUILD, "s-%s.txt" % tag), os.path.join(BUILD, "a-%s.f32" % tag)
+    # the process in the names: two workers asked the same render must not share (or delete) one file
+    script, audio = os.path.join(BUILD, "s-%s-%d.txt" % (tag, os.getpid())), os.path.join(BUILD, "a-%s-%d.f32" % (tag, os.getpid()))
     out = []
     for l in lines:
         l = list(l)
@@ -67,7 +68,7 @@ def render(lines, renderer="proto", env=None, record_lanes=False):
     width = 6 if record_lanes else 2
     x = np.fromfile(audio, dtype=np.float32).reshape(-1, width).astype(np.float64)
     os.remove(script); os.remove(audio)
-    np.save(cached, x)
+    np.save(cached + ".%d.npy" % os.getpid(), x); os.replace(cached + ".%d.npy" % os.getpid(), cached)
     return x
 
 def raw_bytes(lines, renderer, env=None, what="prelimit"):
