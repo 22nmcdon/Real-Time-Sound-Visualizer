@@ -213,7 +213,7 @@ body is prose, and it is the right place for the reasoning, the alternatives
 rejected and the bugs found on the way.
 
 **Credit the research.** When an idea, a measure, a number or a design comes
-from someone else's paper, product, patent or post, add it to `CREDITS.md`
+from someone else's paper, product, patent or post, add it to `REFERENCES.md`
 under its subject, with one line on what it gave us (the owner's, 30 Nov), so
 that anyone following an idea starts where we did.
 
