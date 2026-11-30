@@ -581,6 +581,31 @@ inline void afterglowStep(AfterglowState& st, double rate, double& x, double& y)
   x = out.real(); y = out.imag();
 }
 
+/* ---------------------------------------------------------------- the Delay's fade (round 2)
+
+   Afterglow as a choice on the Delay rather than a module of its own (the
+   owner's question after round 1): the instrument's own Delay, every setting
+   as it is, with the feedback a pass is given replaced. FADE=phosphor divides
+   it by 1 + 20 Kinetics times what is coming back (its radius, followed 5 ms
+   up and 60 ms down), as Afterglow did: bright echoes fall away fast, faint
+   ones linger. HALF, in seconds, sets the feedback itself from a half-life
+   instead of the Feedback knob ("Follows persistence": the screen's half-life
+   times 20), so an echo halves in that time whatever the delay's time. With
+   neither asked the Delay is the core's to the bit. State is kept a delay
+   line's, by its address. */
+inline double delayFade(double fb, const void* key, double echoL, double echoR, double delaySamples, double rate) {
+  const Config& c = config();
+  const bool phosphor = c.has("KINETICS"), follows = c.has("HALF");
+  if (!phosphor && !follows) return fb;
+  if (follows) fb = std::fmin(0.95, std::pow(0.5, delaySamples / rate / std::fmax(0.01, c.get("HALF", 0.6))));
+  if (!phosphor) return fb;
+  static std::map<const void*, double> envs;
+  double& env = envs[key];
+  const double m = std::sqrt(echoL * echoL + echoR * echoR);
+  env += (m - env) * (m > env ? 1 - std::exp(-1 / (0.005 * rate)) : 1 - std::exp(-1 / (0.06 * rate)));
+  return fb / (1 + 20 * c.get("KINETICS", 0) * env);
+}
+
 /* ---------------------------------------------------------------- Drift
 
    A frequency-shift ensemble: three to six copies of the sound, each its own
@@ -588,7 +613,13 @@ inline void afterglowStep(AfterglowState& st, double rate, double& x, double& y)
    (Rate times 0.61, -0.83, 1.00, -1.17, 1.37, -1.53 hertz), so every partial
    beats at the same rate and nothing wobbles in pitch: motion without vibrato.
    Wander walks each shift on its own (smoothed noise). The copies are high
-   passed at 150 Hz so the bass stays dry and centred. Proposed in the research
+   passed at 150 Hz so the bass stays dry and centred. WIDTH (round 2) puts the
+   copies to alternate sides: copy i is heard (1 + p) times in the left and
+   (1 - p) in the right, p = +-WIDTH by turns, so the two ears hear different
+   copies. At nought every copy is in both ears alike, as in round 1, which
+   added motion but no difference between the ears; the Chorus moves its two
+   ears in opposite phase, which is why round 1's Drift sounded narrower
+   beside it. Proposed in the research
    as "Shimmer", which collides with the shimmer reverb, so "Drift" here. */
 struct DriftState {
   Hilbert hl, hr;
@@ -603,6 +634,7 @@ inline void driftStep(DriftState& st, double rate, double& x, double& y) {
   const Config& c = config();
   const int n = std::max(1, std::min(6, static_cast<int>(std::lround(c.get("COPIES", 4)))));
   const double delay = c.get("DELAY", 15), rateHz = c.get("RATE", 0.5), wander = c.get("WANDER", 0), mix = c.get("MIX", 0.5);
+  const double width = c.get("WIDTH", 0);
   st.line.size(static_cast<int>(rate * 0.1));
   double lowL, lowR, hiL, hiR;
   st.xl.set(150, rate); st.xr.set(150, rate);
@@ -622,8 +654,9 @@ inline void driftStep(DriftState& st, double rate, double& x, double& y) {
     const double hz = rateHz * (rates[static_cast<std::size_t>(i)] + wander * st.walk[static_cast<std::size_t>(i)]);
     const cd e = st.ph[static_cast<std::size_t>(i)].step(hz / rate);
     const double back = d * rate / 1000;
-    wl += (st.line.read(back) * e).real();
-    wr += (st.lineR.read(back) * e).real();
+    const double pan = (i % 2 == 0 ? 1 : -1) * width;
+    wl += (1 + pan) * (st.line.read(back) * e).real();
+    wr += (1 - pan) * (st.lineR.read(back) * e).real();
   }
   const double sc = 1 / std::sqrt(static_cast<double>(n));
   x = lowL + (1 - mix * 0.5) * hiL + mix * sc * wl;
