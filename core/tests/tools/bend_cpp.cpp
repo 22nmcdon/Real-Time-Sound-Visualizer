@@ -6,6 +6,12 @@
 //   bend_cpp N SOFT     N points a setting, through both; SOFT is what the
 //                       new bend is given (nought is the claim; anything else
 //                       is the null, and must differ)
+//   bend_cpp refill     the oversampler stepped down to the base rate and back
+//                       up (BendOversampler::stepLate, refill), against one
+//                       that stayed at 2x: a pair of sines through Mirror, the
+//                       largest error over the 64 samples after coming back up,
+//                       refilled and with the ring left as it was, and the
+//                       signal's peak. One line.
 //
 // One line: how many settings, how many points in all, and how many points
 // came out different in either coordinate by any amount - compared as bits,
@@ -18,6 +24,7 @@
 #include <random>
 
 #include "scope/bend.h"
+#include "scope/voice.h"
 
 namespace {
 
@@ -48,8 +55,37 @@ bool same(double a, double b) { std::uint64_t p, q; std::memcpy(&p, &a, 8); std:
 
 }  // namespace
 
+// The way back up from the base rate (30 Nov): refilled, the first samples at 2x are the signal a
+// little duller; left as it was, they are read from a ring of what was there before the step down.
+int refill() {
+  const auto taps = scope::lowpassTaps(2);
+  scope::BendOversampler kept, moved;
+  kept.reset(2, taps); moved.reset(2, taps);
+  scope::BendOversampler bare = moved;
+  const scope::BendSettings b { 3, 0, 0.4, 0, 0, 0 };
+  const auto op = [&b](double& x, double& y) { scope::bendPoint(b, x, y); };
+  const auto at = [](int n, double& x, double& y) { x = 0.6 * std::sin(0.031 * n); y = 0.5 * std::sin(0.047 * n + 1); };
+  double worst = 0, worstBare = 0, peak = 0;
+  for (int n = 0; n < 2000; n++) {
+    double x, y; at(n, x, y);
+    kept.step(x, y, op);
+    const bool late = n >= 600 && n < 1400;
+    if (n == 1400) { moved.refill(op); bare.at = 0; }
+    if (late) { moved.stepLate(x, y, op); bare.stepLate(x, y, op); }
+    else { moved.step(x, y, op); bare.step(x, y, op); }
+    peak = std::fmax(peak, std::fabs(kept.outX));
+    if (n >= 1400 && n < 1464) {
+      worst = std::fmax(worst, std::fmax(std::fabs(moved.outX - kept.outX), std::fabs(moved.outY - kept.outY)));
+      worstBare = std::fmax(worstBare, std::fmax(std::fabs(bare.outX - kept.outX), std::fabs(bare.outY - kept.outY)));
+    }
+  }
+  std::printf("refilled %.6g bare %.6g peak %.6g\n", worst, worstBare, peak);
+  return 0;
+}
+
 int main(int argc, char** argv) {
-  if (argc < 3) { std::fprintf(stderr, "bend_cpp N SOFT\n"); return 2; }
+  if (argc == 2 && std::strcmp(argv[1], "refill") == 0) return refill();
+  if (argc < 3) { std::fprintf(stderr, "bend_cpp N SOFT | refill\n"); return 2; }
   const long n = std::strtol(argv[1], nullptr, 10);
   const double soft = std::strtod(argv[2], nullptr);
   std::mt19937_64 rng(30112026);

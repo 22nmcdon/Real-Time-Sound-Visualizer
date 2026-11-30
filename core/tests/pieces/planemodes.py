@@ -324,7 +324,7 @@ def run(kit):
     def governed(mode):
         lines = ([["make", RATE, code(dict(big, planeMode=mode))], ["record", "prelimit", where], ["to", 0.2]]
                  + [["midi", 0x90, n, 100] for n in eight] + [["to", 0.8], ["read", "budget"]]
-                 + [["midi", 0x80, n, 0] for n in eight[2:]] + [["to", 1.1], ["midi", 0x90, 60, 100], ["to", 1.4], ["read", "budget"],
+                 + [["midi", 0x80, n, 0] for n in eight[2:]] + [["to", 1.1], ["midi", 0x90, 60, 1], ["to", 1.4], ["read", "budget"],
                     ["record", "prelimit"]])
         rows = kit.render(lines)
         x = np.fromfile(where, dtype=np.float32).reshape(-1, 2).astype(float)
@@ -338,10 +338,22 @@ def run(kit):
     # step down 31, the latency a host is told, so half a sample either way is in it by design.
     check("stepped down, a chord still starts within a sample of Chord's", abs(onset(xe) - onset(xc)) <= 1,
           "%d and %d" % (onset(xe), onset(xc)))
-    # Coming back up is measured against Chord over the same stretch, the new note's own attack in both.
-    step = lambda x: float(np.abs(np.diff(x, axis=0)).max(axis=1)[int(1.1 * RATE):int(1.15 * RATE)].max())
-    check("and coming back up as a note is struck, no step past what Chord makes there", step(xe) <= 1.2 * step(xc),
-          "%.4f against %.4f" % (step(xe), step(xc)))
+    # Coming back up: the note that moves the chord is struck at velocity 1, so it adds next to nothing,
+    # and the two held notes' level just after is read against just before. An empty high-rate ring there
+    # would fade them in over 64 of its samples - smooth, so no step shows it, but a dip in the level does.
+    rms = lambda x, a, b: float(np.sqrt(np.mean(x[int(a * RATE):int(b * RATE)] ** 2)))
+    keep = lambda x: rms(x, 1.1, 1.106) / rms(x, 1.09, 1.096)
+    check("and coming back up as a note is struck, the held notes keep their level as Chord's do, to a decibel",
+          keep(xe) >= keep(xc) * 10 ** (-1 / 20), "%.3f against %.3f" % (keep(xe), keep(xc)))
+
+    # The oversampler alone (bend_cpp refill): back up from the base rate, its first 64 samples at 2x against
+    # one that stayed at 2x throughout. In a render the held notes keep their level either way - a stale ring
+    # holds the same notes from a moment before - so only the waveform shows it, and this reads the waveform.
+    rf = kit.run_args("bend_cpp", "refill").split()
+    refilled, bare, peak = float(rf[1]), float(rf[3]), float(rf[5])
+    check("coming back up, the refilled ring gives the signal within 5% of its peak", refilled < 0.05 * peak,
+          "%.4f against a peak of %.2f" % (refilled, peak))
+    null("left as it was, the ring gives a fifth of the peak or more wrong", bare > 0.2 * peak, "%.4f" % bare)
 
     # --- a switch of mode mid-chord ---
     def jumps(setup, at=1.0, control=("planeMode", "each")):
@@ -351,7 +363,8 @@ def run(kit):
         d = np.abs(np.diff(x, axis=0)).max(axis=1)
         i = int(at * RATE)
         return float(d[i - 50:i + 2000].max()), float(d[int(0.6 * RATE):i - 500].max())
-    s = dict(SOURCES["saw"], planeLimit=2, planeRadius=19, pictureAmount=0)
+    # A sine, whose own steps are small and steady, so a click stands out (a saw's own wrap is as big as one).
+    s = dict(SOURCES["sine"], planeLimit=2, planeRadius=20, pictureAmount=0)
     near, steady = jumps(s)
     check("switching to Each note mid-chord steps no further than the chord does on its own", near <= 1.2 * steady,
           "%.4f against %.4f" % (near, steady))
