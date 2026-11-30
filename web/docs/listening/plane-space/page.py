@@ -115,9 +115,9 @@ def part2_html():
                           "A3 + third, Chord: sine", "saw", "brass", "Each note: saw", "at 1x"], rows, numeric=set(range(1, 11))))
     return "".join(out)
 
-MOVE_NAME = {"none": "As it is", "turn22": "Turn 22.5", "turn45": "Turn 45", "turn90": "Turn 90", "turn45safe": "Turn 45, safe",
-             "turn90safe": "Turn 90, safe (folds back to 0)", "spin01": "Spin 0.1 Hz", "spin05": "Spin 0.5 Hz (a bar at 120)",
-             "spin05safe": "Spin 0.5 Hz, safe (a swing)", "width0": "Width 0", "width50": "Width 50", "width150": "Width 150",
+MOVE_NAME = {"none": "As it is", "turn22": "Turn 22.5", "turn45": "Turn 45", "turn90": "Turn 90", "turn45swing": "Turn 45, held (safe)", "turn90swing": "Turn 90, held at 45 (safe)",
+             "spin01": "Spin 0.1 Hz", "spin05": "Spin 0.5 Hz (a bar at 120)",
+             "spin05swing": "Spin 0.5 Hz, a swing (safe)", "spin05safe": "Spin 0.5 Hz, triangle swing (first try, rejected)", "width0": "Width 0", "width50": "Width 50", "width150": "Width 150",
              "crossplain": "Crossfeed 50, plain", "cross50": "Crossfeed 50, headphone", "offset05": "Offset 0.5 ms", "offset2": "Offset 2 ms",
              "offset10": "Offset 10 ms"}
 SPACE_SRC = {"saw": "Saw, one note", "brass": "Velocity brass, one note", "chord": "Saw, A3 and its third", "mono": "Saw drawn and heard as a line (Width 0)"}
@@ -147,7 +147,8 @@ def part3_html():
             out.append(figure_row(figs))
     return "".join(out)
 
-LOOP_NAME = {"none": "No Space", "spin01": "Spin 0.1 Hz", "spin05": "Spin 0.5 Hz", "spin05safe": "Spin 0.5 Hz, safe", "turn45": "Turn 45",
+LOOP_NAME = {"none": "No Space", "spin01": "Spin 0.1 Hz", "spin05": "Spin 0.5 Hz", "spin05swing": "Spin 0.5 Hz, a swing (safe)",
+             "spin05safe": "Spin 0.5 Hz, triangle swing (rejected)", "turn45": "Turn 45",
              "offset2": "Offset 2 ms", "offset10": "Offset 10 ms", "width150": "Width 150"}
 LOOP_SRC = {"loop": "The base, Scan 60, Picture 80", "brass": "Velocity brass as shipped (Settled)", "open": "The base, loop open: the null"}
 
@@ -237,7 +238,12 @@ def EXTRA():
     s = lambda k, f: m3(k.split("|")[0], k.split("|")[1])[f]
     return dict(
         mono_turn90=n(s("mono|turn90", "mono_moved")), mono_turn45=n(s("mono|turn45", "mono_moved")),
-        mono_turn45safe=n(s("mono|turn45safe", "mono_moved")), mono_turn90safe=n(s("mono|turn90safe", "mono_moved")),
+        mono_turn90held=n(s("mono|turn90swing", "mono_moved")), mono_swing=n(s("mono|spin05swing", "mono_moved")),
+        mono_spin05=n(s("mono|spin05", "mono_moved")), mono_spin01=n(s("mono|spin01", "mono_moved")),
+        swing_added=rng([s(k + "|spin05swing", "added") for k in ("saw", "brass", "chord", "mono")]),
+        tri_added=rng([s(k + "|spin05safe", "added") for k in ("saw", "chord", "mono")]),
+        floor_added=rng([s(k + "|none", "added") for k in ("saw", "brass", "chord", "mono")]),
+        open_swing_late=n(P4["moves"]["open|spin05swing"]["heard"]["late"], 3), open_tri_late=n(P4["moves"]["open|spin05safe"]["heard"]["late"], 3),
         mono_off05=n(s("mono|offset05", "comb")), mono_off2=n(s("mono|offset2", "comb")), mono_off10=n(s("mono|offset10", "comb")),
         mono_off2_loss=n(s("mono|offset2", "mono_moved")),
         saw_turn90=n(s("saw|turn90", "mono_moved")), saw_turn45=n(s("saw|turn45", "mono_moved")),
@@ -248,10 +254,10 @@ def EXTRA():
         turn_loop=rng([turn["loop|%s" % r]["spectral"] for r in ("12.5", "25", "-25")], 2), turn_loop_null=n(tnull["loop"], 3),
         brass_none_late=n(P4["moves"]["brass|none"]["heard"]["late"], 3),
         brass_spin05_late=n(P4["moves"]["brass|spin05"]["heard"]["late"], 3), brass_spin01_late=n(P4["moves"]["brass|spin01"]["heard"]["late"], 3),
-        brass_spin05safe_late=n(P4["moves"]["brass|spin05safe"]["heard"]["late"], 3),
+        brass_spin05safe_late=n(P4["moves"]["brass|spin05swing"]["heard"]["late"], 3),
         brass_spin05_suite=n(P4["moves"]["brass|spin05"]["suite"]["late"], 3), brass_spin01_suite=n(P4["moves"]["brass|spin01"]["suite"]["late"], 3),
         brass_off10_late=n(P4["moves"]["brass|offset10"]["heard"]["late"], 3), brass_turn45_late=n(P4["moves"]["brass|turn45"]["heard"]["late"], 3),
-        open_spin_late=n(max(P4["moves"]["open|%s" % m]["heard"]["late"] for m in LOOP_NAME), 3),
+        open_spin_late=n(max(P4["moves"]["open|%s" % m]["heard"]["late"] for m in LOOP_NAME if "safe" not in m and "swing" not in m), 3),
         census_bank=len(census["bank"]), census_corpus=len(census["corpus"]), corpus_n=census["corpus_n"], bank_n=census["bank_n"],
         owner_each=n(owner["each"]["distance"][0], 3), owner_null=n(owner["null_land3ms"][0], 3), owner_after=n(owner["linear_after"]["distance"][0], 3),
         owner_open_each=n(owner["open"]["each"][0], 3), owner_open_after=n(owner["open"]["linear_after"][0], 3), owner_open_null=n(owner["open_null_land3ms"][0], 3),

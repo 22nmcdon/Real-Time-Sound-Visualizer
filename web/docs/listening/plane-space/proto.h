@@ -195,8 +195,17 @@ inline void spaceStep(const SpaceSettings& p, SpaceState& st, double rate, doubl
   const double ang = p.turn + kTwoPiP * st.spin;
   if (p.spinHz != 0) { st.spin += p.spinHz / rate; st.spin -= std::floor(st.spin); }
   if (ang != 0) {
-    // safe: the angle folded into +-45 degrees, a triangle of it, so a Spin swings between the speakers
+#ifdef PROTO_SAFE_SWING
+    /* safe (the reading recommended): the Turn held within +-45 degrees, and a Spin a smooth swing of
+       +-45 degrees at its rate, with no corner in the angle, so it makes no sidebands past its rate.
+       Built as a renderer of its own (render_swing), so the first safe reading's renders stand. */
+    constexpr double kQ = 3.14159265358979323846 / 4;
+    const double a = !p.safe ? ang
+        : std::fmax(-kQ, std::fmin(kQ, p.turn + (p.spinHz != 0 ? kQ * std::sin(kTwoPiP * st.spin) : 0)));
+#else
+    // safe, as first tried: the angle folded into +-45 degrees, a triangle of it (corners at the folds)
     const double a = p.safe ? std::asin(std::sin(2 * ang)) / 2 : ang;
+#endif
     const double c = std::cos(a), sn = std::sin(a);
     const double tx = x * c - y * sn;
     y = x * sn + y * c; x = tx;

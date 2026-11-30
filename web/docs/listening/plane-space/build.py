@@ -125,7 +125,9 @@ def build():
     os.makedirs(BUILD, exist_ok=True)
     stock = build_one(os.path.join(BUILD, "render_stock"), os.path.join(CORE, "include"))
     proto = build_one(os.path.join(BUILD, "render_proto"), patched_include())
-    return {"stock": stock, "proto": proto}
+    # the mono-safe Turn and Spin as recommended (proto.h's PROTO_SAFE_SWING); otherwise the same
+    swing = build_one(os.path.join(BUILD, "render_swing"), patched_include(), ("-DPROTO_SAFE_SWING",))
+    return {"stock": stock, "proto": proto, "swing": swing}
 
 if __name__ == "__main__":
     print(build())

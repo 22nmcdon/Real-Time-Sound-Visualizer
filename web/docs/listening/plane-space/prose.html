@@ -11,10 +11,10 @@
   <div class="tag decide">Recommended, for the owner to decide</div>
   <ol>
     <li><b>Give the Plane its two modes, Chord and Each note, and keep everything else in it as it is.</b> Each note is what the owner
-      asked for: on a chord from the base sine, Mirror, Clip, Fold and Twist read {grit_each_mirror}, {grit_each_clip}, {grit_each_fold}
+      asked for: on A3 with its third and on the triad, from the sine, the saw and the brass, Mirror, Clip, Fold and Twist read {grit_each_mirror}, {grit_each_clip}, {grit_each_fold}
       and {grit_each_twist} dB of chord grit across the three sounds and two chords, where Chord reads {grit_chord_mirror},
       {grit_chord_clip}, {grit_chord_fold} and {grit_chord_twist}. That is each sound's own clean chord again (the Plane off:
-      {off_sine} from the sine, {off_saw} from the saw, {off_brass} from the brass). Chord stays the crusher it is,
+      {off_sine} from the sine, {off_saw} from the saw, {off_brass} from the brass), or within 8 dB of it where a bent saw aliases a little at 2x. Chord stays the crusher it is,
       and stays the default, so every saved sound plays to the bit as it does today.</li>
     <li><b>Each note costs about one Plane a voice:</b> {unit2} of the governor's units a voice at 2x (drawn and heard), against a budget
       of 350, so about {fit2} saw voices with nothing else on. The governor has to count it per voice, and Each note should run at 2x:
@@ -30,8 +30,8 @@
     <li><b>Make Space a rack module after the Plane, before the EQ, with Width, Turn, Spin and Offset.</b> All of them are linear, and none
       adds a partial. The one rule it needs is mono: a figure turned 90 degrees, or spun through it, cancels in mono
       ({mono_turn90} dB on a line at 90). So Turn's range is plus or minus 45 degrees, where it is a constant-power pan ({mono_turn45} dB
-      at 45 on a line), and Spin is a swing within that range rather than a rotation. A full rotation can be offered behind a switch that
-      says it is not mono-safe. Offset is the one move that is a comb in mono (a {mono_off2} dB harmonic at 2 ms), so its range is
+      at 45 on a line), and Spin is a smooth swing across that range ({mono_swing} dB on a line, against {mono_spin05} for the full rotation
+      at the same rate), with no new partials. A full rotation can be offered behind a switch that says it is not mono-safe. Offset is the one move that is a comb in mono (a {mono_off2} dB harmonic at 2 ms), so its range is
       0 to 20 ms, with the line saying so. Crossfeed of the plain other channel is Width in another unit and should not be a control; the
       headphone kind (filtered, delayed) is a separate effect and can wait.</li>
     <li><b>Move Scale X/Y, Shear and Draw width as follows.</b> Scale X and Y and Shear go from the Plane to Space, where they become
@@ -39,9 +39,9 @@
       bend, where they are today, as a hidden pre-bend matrix: moving them after the bend changes a sound that bends (the owner's code
       by {owner_open_after} with the loop open, against a null of {owner_open_null}). Today's Turn (the screen's rotation) should become
       Space's Turn. It already reaches the sound through Scan (part 4), so it was never only a view. Draw width stays in the Picture strip.</li>
-    <li><b>Spin and Offset can make a Settled sound breathe, and that is accepted under the owner's rule of 17 Nov</b> (a change a preset
+    <li><b>Spin can make a Settled sound breathe, and that is accepted under the owner's rule of 17 Nov</b> (a change a preset
       does not contain may take it under the other heading). Velocity brass held still at {brass_none_late} late moves {brass_spin05_late}
-      with a Spin of 0.5 Hz, past Breathing's floor of 0.019. The honesty suite's probe reads the picture's left lane, which a turn moves by
+      with a Spin of 0.5 Hz, past Breathing's floor of 0.019 (Turn, Width and Offset leave it Settled). The honesty suite's probe reads the picture's left lane, which a turn moves by
       itself, so a Space that turns needs the suite to read the turn-invariant measure (both lanes' powers added) that part 4 uses.</li>
   </ol>
 </div>
@@ -76,7 +76,8 @@
   harmonics), <i>stair</i> (the steps in the waveform, cycle by cycle), and for one note its harmonics' energy over the fundamental,
   its spectral centroid in harmonics, and <i>aliasing</i>, the share off the note's harmonic comb, which is all that a function of a
   repeating figure can put there. In red: chord grit over -20 dB, the bitcrusher's territory. The clips are the triad, matched in
-  loudness; the pictures are the screen's figure, A3 and its third.</p>
+  loudness; the pictures are the screen's figure, A3 and its third (and below them one note), each scaled to fill its box, so
+  their shapes compare and their sizes do not.</p>
 <div class="box judgement-box">
   <div class="tag judgement">What each stage becomes per note</div>
   <ul>
@@ -141,11 +142,14 @@
     <li><b>Turn</b>: keep, within plus or minus 45 degrees. It adds no partial (the both-ear spectrum is the same at any angle), but the mono
       sum is the figure's reach along the diagonal: a line turned 90 degrees cancels ({mono_turn90} dB), while at 45 it is a pan to one side
       ({mono_turn45} dB, the constant-power law). On the ordinary saw the loss is smaller ({saw_turn45} and {saw_turn90} dB at 45 and 90),
-      because the heard figure is already wide. On the brass a turn reaches Scan and changes the sound itself (new partials up to
-      {brass_turn_added} dB), which is part 4's finding seen from here.</li>
-    <li><b>Spin</b>: keep as a swing (the safe reading, {mono_turn90safe} dB at 90, where it has folded back), offer the full rotation as an
-      option. Spin varies in time, so it puts sidebands round every partial at twice its rate; at 0.5 Hz those sit inside a partial's
-      width and read as no new partials. On a still sound it only moves the image; on a sound with Scan it moves what Scan reads (part 4).</li>
+      because the heard figure is already wide. On the brass, where a turn also reaches Scan, nothing new appears either
+      ({brass_turn_added} dB, the floor); what changes there is the balance of what is already there (part 4).</li>
+    <li><b>Spin</b>: keep as a smooth swing of plus or minus 45 degrees at its rate (the safe reading: {mono_swing} dB on a line, a Turn of 90
+      held at 45 is {mono_turn90held}), and offer the full rotation as an option (on a line {mono_spin05} dB at 0.5 Hz and {mono_spin01} at 0.1 Hz,
+      where the slow turn dwells on the cancelling angles). Both are clean: new partials {swing_added} dB for the swing, the same as the
+      untouched sound's floor ({floor_added}). A first safe reading, which folded the angle in a triangle, had corners in its motion and
+      sprayed sidebands ({tri_added} dB) - so the swing must be smooth. On a still sound Spin only moves the image; on a sound with Scan it
+      moves what Scan reads (part 4).</li>
     <li><b>Offset</b>: keep, with its range kept short. It is the one move that changes the mono sum's colour: a comb whose first notch is
       at 1/(2 offset), {mono_off05} dB at a harmonic for 0.5 ms, {mono_off2} at 2 ms and {mono_off10} at 10 ms on a line. It also opens a line
       into an ellipse on the screen, which is what it is for.</li>
@@ -169,9 +173,11 @@
 <div class="box judgement-box">
   <div class="tag judgement">What it shows</div>
   <ul>
-    <li><b>With the loop open, nothing moves</b> (every reading at most {open_spin_late} late): Space on its own does not make a sound breathe.</li>
+    <li><b>With the loop open, nothing moves</b> (every reading at most {open_spin_late} late): Space on its own does not make a sound breathe.
+      The swing reads {open_swing_late} there, between Still and Settled: its changing speed moves the image's colour a little. The
+      triangle swing read {open_tri_late}, past Breathing's floor, which is the second reason it was dropped.</li>
     <li><b>With Scan reading the figure it can.</b> Velocity brass, Settled at {brass_none_late} late, reads {brass_spin01_late} with Spin 0.1 Hz and
-      {brass_spin05_late} with Spin 0.5 Hz (the safe swing: {brass_spin05safe_late}). Turn 45, held still, stays Settled ({brass_turn45_late});
+      {brass_spin05_late} with Spin 0.5 Hz (the swing: {brass_spin05safe_late}). Turn 45, held still, stays Settled ({brass_turn45_late});
       Offset 10 ms reads {brass_off10_late}. The suite's own probe reads the Spin higher still ({brass_spin01_suite} and {brass_spin05_suite}),
       because the left lane changes with the turn itself; the both-lane reading does not see that, so it is the one to judge a turning Space by.</li>
     <li><b>The base with the loop at work</b> breathes with or without Space; Space changes how much, not whether.</li>
@@ -191,7 +197,7 @@
   (part 1, and the owner's code byte for byte). The changes that would move a saved sound are the ones a decode pass would make:</p>
 <ul>
   <li><b>Scale X/Y and Shear moved after the bend.</b> On the owner's code (Twist 15 and Snap 6 after Scale 77 and 63), this changes the
-    sound by {owner_open_after} with the loop open, against a null of {owner_open_null}: audible. As played (Scan 100, Picture 96), the
+    sound by {owner_open_after} with the loop open, against a null of {owner_open_null}: eight times the null, so a change a listener may hear. As played (Scan 100, Picture 96), the
     loop's own chaos is as large as the change ({owner_after} against {owner_null}), so it cannot be told apart there by measure, only by ear.
     Hence the recommendation: an old code keeps the matrix in front of the bend (a pre-bend matrix, decoded and hidden), and only
     Space's own Width and Balance come after.</li>
@@ -215,7 +221,10 @@
   then checked again with the measure broken on purpose: {n_checks} checks, {n_fails} failures, every one seen to go red under a null. Two
   things the checks found: the audit's own null for Stair did not make jumps impossible on an exact staircase, whose context is nought
   (the copy here makes it so); and this study's first <i>new partials</i> counted any louder partial as new, which read a wider Width as an
-  addition. Two the runs found: the study's first mono source was not mono, since a setup's Width needs Draw width on; and a first safe
-  Turn that panned the mid alone changed the both-ear power of a wide figure and moved a still sound, so the safe reading is now the plain
-  Turn folded into plus or minus 45 degrees.</p>
+  addition. Three the runs found: the study's first mono source was not mono, since a setup's Width needs Draw width on; a first safe
+  Turn that panned the mid alone changed the both-ear power of a wide figure and moved a still sound; and a second, the angle folded in a
+  triangle, sprayed sidebands from its corners. The safe reading is the plain Turn held within plus or minus 45 degrees and a sine swing
+  for Spin, built as a third renderer (render_swing) so the others' renders stood. And a race: two workers once rendered the Turn's
+  baseline into one file, and one cached a render with a second of silence in it; the renders now each have their own files, and
+  the three affected were rendered again.</p>
 <!--VALIDATE-->

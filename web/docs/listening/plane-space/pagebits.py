@@ -92,4 +92,5 @@ def table(head, rows, numeric=None, hot=None):
 def n(v, d=1):
     if v is None: return "-"
     if isinstance(v, bool): return "yes" if v else "no"
-    return ("%." + str(d) + "f") % v
+    s = ("%." + str(d) + "f") % v
+    return s[1:] if s.startswith("-") and float(s) == 0 else s   # no "-0"

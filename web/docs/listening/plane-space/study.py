@@ -72,11 +72,14 @@ def job(args):
     x = C.render(C.held_lines(setup, patch, notes), renderer, env)
     return measures(x, len(notes))
 
-def drawn(setup, patch, notes, env):
+def renderer_of(move):
+    return "swing" if move.endswith("swing") else "proto"
+
+def drawn(setup, patch, notes, env, renderer="proto"):
     """The figure the screen draws: the picture's first two lanes (layer A's pair after the plane),
     not the heard pair, which the Width makes from the same voices apart from it."""
     lines = C.held_lines(setup, patch, notes, what="lanes")
-    lanes = C.render(lines, "proto", env, record_lanes=True)
+    lanes = C.render(lines, renderer, env, record_lanes=True)
     return lanes[:, 0:2] + lanes[:, 2:4]
 
 def figure(x, t=2.0, ms=36, points=700):
@@ -246,6 +249,9 @@ MOVES = [
     ("turn45safe", "Turn 45, mono-safe", dict(turn=45, safe=1)), ("turn90safe", "Turn 90, mono-safe", dict(turn=90, safe=1)),
     ("spin01", "Spin 0.1 Hz", dict(spin=0.1)), ("spin05", "Spin a bar at 120 (0.5 Hz)", dict(spin=0.5)),
     ("spin05safe", "Spin 0.5 Hz, mono-safe", dict(spin=0.5, safe=1)),
+    # the safe reading recommended, on its own renderer (proto.h's PROTO_SAFE_SWING): Turn held within +-45, Spin a sine swing
+    ("turn45swing", "Turn 45, held", dict(turn=45, safe=1)), ("turn90swing", "Turn 90, held at 45", dict(turn=90, safe=1)),
+    ("spin05swing", "Spin 0.5 Hz, a swing", dict(spin=0.5, safe=1)),
     ("width0", "Width 0", dict(width=0)), ("width50", "Width 50", dict(width=0.5)), ("width150", "Width 150", dict(width=1.5)),
     ("crossplain", "Crossfeed 50, plain (no filter, no delay)", None),
     ("cross50", "Crossfeed 50, headphone (700 Hz, 0.3 ms)", dict(cross=0.5)),
@@ -270,7 +276,7 @@ def part3():
         for mk, _, args in MOVES:
             if args is None: x = plain_cross(ref)
             elif not args: x = ref
-            else: x = C.render(C.held_lines(setup, {}, notes), "proto", dict(space_env(**args), PROTO_MODE="chord"))
+            else: x = C.render(C.held_lines(setup, {}, notes), renderer_of(mk), dict(space_env(**args), PROTO_MODE="chord"))
             mono_ref = np.stack([ref.sum(1), ref.sum(1)], 1); mono_x = np.stack([x.sum(1), x.sum(1)], 1)
             res["%s|%s" % (sk, mk)] = {
                 "mono": round(C.mono_loss(x), 2), "mono_moved": round(C.mono_loss(x, ref), 2),
@@ -281,10 +287,10 @@ def part3():
             }
             if sk in ("saw", "chord", "mono") and args is not None:
                 envm = dict(space_env(**args), PROTO_MODE="chord") if args else {"PROTO_MODE": "chord"}
-                pics["%s|%s" % (sk, mk)] = figure(drawn(setup, {}, notes, envm), ms=12 if len(notes) == 1 else 36)
-            if sk == "chord" and mk in ("none", "turn45", "turn90", "spin05", "spin05safe", "width0", "width150", "cross50", "offset2", "offset10"):
+                pics["%s|%s" % (sk, mk)] = figure(drawn(setup, {}, notes, envm, renderer_of(mk)), ms=12 if len(notes) == 1 else 36)
+            if sk == "chord" and mk in ("none", "turn45", "turn90", "spin05", "spin05swing", "width0", "width150", "cross50", "offset2", "offset10"):
                 clips["%s|%s" % (sk, mk)] = clip_file("p3-%s-%s" % (sk, mk), x)
-            if sk == "mono" and mk in ("none", "turn90", "turn90safe", "offset2", "offset10"):
+            if sk == "mono" and mk in ("none", "turn90", "turn90swing", "spin05", "spin05swing", "offset2", "offset10"):
                 clips["%s|%s" % (sk, mk)] = clip_file("p3-%s-%s" % (sk, mk), x)
                 m = np.stack([x.sum(1), x.sum(1)], 1) / 2
                 clips["%s|%s|mono" % (sk, mk)] = clip_file("p3-%s-%s-mono" % (sk, mk), m)
@@ -329,12 +335,12 @@ def summary(out):
     return {"early": float(np.mean(early)) if early else 0.0, "late": float(np.mean(late)) if late else 0.0,
             "most": max([m for m, t in zip(held, ts) if t >= 0.5] or [0.0])}
 
-def loop_run(setup, notes, env, at):
+def loop_run(setup, notes, env, at, renderer="proto"):
     lines = [["make", RATE, C.code_of(setup), {}], ["record", "lanes", None], ["to", at]] + [["midi", 0x90, n, 100] for n in notes] \
         + [["to", at + HOLD]] + [["midi", 0x80, n, 0] for n in notes] + [["to", at + HOLD + AFTER + 0.1], ["record", "lanes"]]
-    lanes = C.render(lines, "proto", env, record_lanes=True)
+    lanes = C.render(lines, renderer, env, record_lanes=True)
     heard_lines = [l if l[0] != "record" else (["record", "heard", None] if len(l) == 3 else ["record", "heard"]) for l in lines]
-    heard = C.render(heard_lines, "proto", env)
+    heard = C.render(heard_lines, renderer, env)
     on = int(round(at * RATE))
     left = lanes[:, 0] + lanes[:, 2]                     # the suite's probe: the picture's left lane, a split's two summed
     both = (lanes[:, 0] + lanes[:, 2], lanes[:, 1] + lanes[:, 3])
@@ -357,7 +363,7 @@ LOOP_SETUPS = {
     "brass": ("Velocity brass as shipped (Settled: Scan 20, Picture 0)", dict(C.PRESET["Velocity brass"]), [60]),
     "open": ("The base, loop open (Scan 0, Picture 0): the null", dict(C.BASE), [60]),
 }
-LOOP_MOVES = [("none", {}), ("spin01", dict(spin=0.1)), ("spin05", dict(spin=0.5)), ("spin05safe", dict(spin=0.5, safe=1)),
+LOOP_MOVES = [("none", {}), ("spin01", dict(spin=0.1)), ("spin05", dict(spin=0.5)), ("spin05safe", dict(spin=0.5, safe=1)), ("spin05swing", dict(spin=0.5, safe=1)),
               ("turn45", dict(turn=45)), ("offset2", dict(offset=2)), ("offset10", dict(offset=10)), ("width150", dict(width=1.5))]
 
 def loop_job(args):
@@ -365,7 +371,7 @@ def loop_job(args):
     _, setup, notes = LOOP_SETUPS[sk]
     mv = dict(LOOP_MOVES)[mk]
     env = dict(space_env(**mv), PROTO_MODE="chord") if mv else {"PROTO_MODE": "chord"}
-    runs = [loop_run(setup, notes, env, at) for at in MOMENTS]
+    runs = [loop_run(setup, notes, env, at, renderer_of(mk)) for at in MOMENTS]
     out = {}
     for what in ("suite", "picture", "heard"):
         ms = [r[what] for r in runs]
