@@ -1,0 +1,296 @@
+{
+ "readings": {
+  "sine": {
+   "stair": -60.0,
+   "above": -60.0,
+   "alias": -60.0,
+   "rich": -60.0,
+   "mono": 0.0,
+   "corr": 1.0,
+   "grit": -60.0
+  },
+  "saw": {
+   "stair": -60.0,
+   "above": -21.746994878662935,
+   "alias": -60.0,
+   "rich": -1.979898981211338,
+   "mono": 0.0,
+   "corr": 1.0,
+   "grit": -60.0
+  },
+  "naive saw": {
+   "stair": -60.0,
+   "above": -20.44239088770883,
+   "alias": -23.822818558502227,
+   "rich": -1.9797674867254833,
+   "mono": 0.0,
+   "corr": 1.0,
+   "grit": -24.719972203685963
+  },
+  "sine clipped hard": {
+   "stair": -60.0,
+   "above": -51.18685145260041,
+   "alias": -60.0,
+   "rich": -9.640532034977364,
+   "mono": 0.0,
+   "corr": 1.0,
+   "grit": -60.0
+  },
+  "sine at 8 levels": {
+   "stair": -28.068038240167624,
+   "above": -28.374547467264147,
+   "alias": -31.611618170688555,
+   "rich": -19.980575298106803,
+   "mono": 0.0,
+   "corr": 1.0,
+   "grit": -32.51376044964635
+  },
+  "FM bell, ratio 1.4": {
+   "stair": -60.0,
+   "above": -60.0,
+   "alias": -0.32138542634494455,
+   "rich": -12.615791123138568,
+   "mono": 0.0,
+   "corr": 1.0,
+   "grit": -1.596562100073933
+  },
+  "two sines summed then rectified": {
+   "stair": -60.0,
+   "above": -49.88824703635365,
+   "alias": -0.24074096098328795,
+   "rich": 15.538741325067434,
+   "mono": 0.0,
+   "corr": 1.0,
+   "grit": -0.4792407620262158
+  },
+  "two sines each rectified": {
+   "stair": -60.0,
+   "above": -46.13743905238216,
+   "alias": -3.1979109147683276,
+   "rich": 168.34830037966412,
+   "mono": 0.0,
+   "corr": 1.0,
+   "grit": -59.25026201729962
+  },
+  "two sines": {
+   "stair": -60.0,
+   "above": -60.0,
+   "alias": -3.0102999566385025,
+   "rich": -60.0,
+   "mono": 0.0,
+   "corr": 1.0,
+   "grit": -60.0
+  },
+  "a line (one signal both ears)": {
+   "stair": -60.0,
+   "above": -21.746994878662935,
+   "alias": -60.0,
+   "rich": -1.979898981211338,
+   "mono": 0.0,
+   "corr": 1.0,
+   "grit": -60.0
+  },
+  "opposite ears": {
+   "stair": -60.0,
+   "above": -21.746994878662935,
+   "alias": -60.0,
+   "rich": -1.979898981211338,
+   "mono": -90.0,
+   "corr": -1.0,
+   "grit": -60.0
+  },
+  "quadrature": {
+   "stair": -60.0,
+   "above": -60.0,
+   "alias": -60.0,
+   "rich": -60.0,
+   "mono": -3.010302221089494,
+   "corr": -5.214039494348389e-07,
+   "grit": -60.0
+  },
+  "saw turned 45 degrees": {
+   "stair": -60.0,
+   "above": -22.933825853219574,
+   "alias": -60.0,
+   "rich": -2.021473540219751,
+   "mono": -3.0288231432711794,
+   "corr": -0.004538306618176208,
+   "grit": -60.0
+  },
+  "saw with a partial added at 1 kHz, -20 dB": {
+   "stair": -60.0,
+   "above": -21.77349435688285,
+   "alias": -22.158712887963183,
+   "rich": -1.979898981211536,
+   "mono": 0.0,
+   "corr": 1.0,
+   "grit": -22.158712887964217
+  },
+  "saw, its left an eighth behind": {
+   "stair": -60.0,
+   "above": -22.933825853219574,
+   "alias": -60.0,
+   "rich": -2.021473540219751,
+   "mono": -1.7160846311040021,
+   "corr": 0.3471704440794073,
+   "grit": -60.0
+  },
+  "added: the turned saw": -90.0,
+  "added: the saw with a partial": -22.158712888500098,
+  "added: the saw against itself": -90.0,
+  "added, mono: the turned saw": -8.140255083824263,
+  "move: a steady saw": 3.3518893112676867e-13,
+  "move: a sine gliding a semitone": 0.050968789425904534
+ },
+ "checks": [
+  {
+   "name": "stair: the sine at 8 levels steps (over -45)",
+   "ok": true,
+   "red_under": [
+    "NULL"
+   ]
+  },
+  {
+   "name": "stair: the sine, the saw and an FM bell do not (-55 or under)",
+   "ok": true,
+   "red_under": [
+    "NULL_HIGH"
+   ]
+  },
+  {
+   "name": "above 10 kHz: the naive saw has it (over -30)",
+   "ok": true,
+   "red_under": [
+    "NULL"
+   ]
+  },
+  {
+   "name": "above 10 kHz: the sine has none (-55 or under)",
+   "ok": true,
+   "red_under": [
+    "NULL_HIGH"
+   ]
+  },
+  {
+   "name": "alias: the naive saw aliases (over -40)",
+   "ok": true,
+   "red_under": [
+    "NULL"
+   ]
+  },
+  {
+   "name": "alias: the band-limited saw does not (-55 or under)",
+   "ok": true,
+   "red_under": [
+    "NULL_HIGH"
+   ]
+  },
+  {
+   "name": "richness: the saw's harmonics over its fundamental, -1.9 dB within 0.3",
+   "ok": true,
+   "red_under": [
+    "rich"
+   ]
+  },
+  {
+   "name": "richness: the sine has none (-50 or under)",
+   "ok": true,
+   "red_under": [
+    "rich"
+   ]
+  },
+  {
+   "name": "mono: a line loses nothing (within 0.05 dB)",
+   "ok": true,
+   "red_under": [
+    "mono"
+   ]
+  },
+  {
+   "name": "mono: opposite ears lose everything (-60 or under)",
+   "ok": true,
+   "red_under": [
+    "mono"
+   ]
+  },
+  {
+   "name": "mono: a quadrature pair loses 3 dB (within 0.1)",
+   "ok": true,
+   "red_under": [
+    "mono"
+   ]
+  },
+  {
+   "name": "correlation: a line is 1, opposite ears -1",
+   "ok": true,
+   "red_under": [
+    "corr"
+   ]
+  },
+  {
+   "name": "chord grit: summed then rectified is gritty (over -15)",
+   "ok": true,
+   "red_under": [
+    "NULL"
+   ]
+  },
+  {
+   "name": "chord grit: each rectified then summed is clean (-50 or under)",
+   "ok": true,
+   "red_under": [
+    "NULL_HIGH"
+   ]
+  },
+  {
+   "name": "chord grit: the two sines alone are clean (-50 or under)",
+   "ok": true,
+   "red_under": [
+    "NULL_HIGH"
+   ]
+  },
+  {
+   "name": "added: a turn adds nothing across both ears (-60 or under)",
+   "ok": true,
+   "red_under": [
+    "NULL_HIGH"
+   ]
+  },
+  {
+   "name": "added: the saw against itself, nothing (-60 or under)",
+   "ok": true,
+   "red_under": [
+    "NULL_HIGH"
+   ]
+  },
+  {
+   "name": "added: a partial at -20 dB is found (-26 to -14)",
+   "ok": true,
+   "red_under": [
+    "NULL",
+    "NULL_HIGH"
+   ]
+  },
+  {
+   "name": "added, mono: a turn does change the mono sum (over -30)",
+   "ok": true,
+   "red_under": [
+    "NULL"
+   ]
+  },
+  {
+   "name": "move: a steady saw does not move (under 0.002)",
+   "ok": true,
+   "red_under": [
+    "move swapped"
+   ]
+  },
+  {
+   "name": "move: a gliding sine does (over 0.01)",
+   "ok": true,
+   "red_under": [
+    "move swapped"
+   ]
+  }
+ ],
+ "fails": []
+}
