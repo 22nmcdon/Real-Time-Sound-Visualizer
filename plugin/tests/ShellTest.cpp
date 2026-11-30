@@ -3256,8 +3256,10 @@ int main() {
       ScopeProcessor c;
       c.prepareToPlay(rate, block);
       c.addListener(&told);
-      int tine = -1;
-      for (int k = 0; k < count; ++k) if (c.getProgramName(k) == "Tine piano") tine = k;
+      // A bank sound that is not the organ, by place rather than by name: the bank changes by ear.
+      int sound = -1;
+      for (int k = 1; k < count && sound < 0; ++k) if (k != organ) sound = k;
+      const std::string soundChosen = "b:" + c.getProgramName(sound).toStdString();
       const auto codeOf = [&](int program) {
         const auto code = scope::encodeSetup(program == 0 ? scope::baseSetup() : scope::presets()[static_cast<std::size_t>(program - 1)].setup);
         return code ? *code : std::string();
@@ -3270,20 +3272,20 @@ int main() {
         shown.push_back(c.getCurrentProgram());
         toldAt.push_back(told.programs);
       };
-      load(tine, "b:Tine piano");
+      load(sound, soundChosen.c_str());
       load(organ, "");
       load(organ, "s:Mine");
-      load(tine, "b:Tine piano");
+      load(sound, soundChosen.c_str());
       load(0, "n:Plain sine");
       c.removeListener(&told);
       check("a bank sound loaded on the page is that program, and the host is told; a code or a saved sound leaves the number; New is the first",
-            tine > 0 && tine != organ && shown == std::vector<int> { tine, tine, tine, tine, 0 } && toldAt == std::vector<int> { 1, 1, 1, 1, 2 }
-            && told.read == std::vector<int> { tine, 0 },
+            sound > 0 && sound != organ && shown == std::vector<int> { sound, sound, sound, sound, 0 } && toldAt == std::vector<int> { 1, 1, 1, 1, 2 }
+            && told.read == std::vector<int> { sound, 0 },
             "shown " + std::to_string(shown[0]) + "," + std::to_string(shown[1]) + "," + std::to_string(shown[2]) + ","
             + std::to_string(shown[3]) + "," + std::to_string(shown[4]) + "; told " + std::to_string(told.programs));
       check("null: a name the bank has not got, or a saved sound with a bank sound's name, is no program",
-            ScopeProcessor::programOf("b:No such sound") == -1 && ScopeProcessor::programOf("s:Tine piano") == -1
-            && ScopeProcessor::programOf("b:Tine piano") == tine && ScopeProcessor::programOf("") == -1);
+            ScopeProcessor::programOf("b:No such sound") == -1 && ScopeProcessor::programOf("s" + soundChosen.substr(1)) == -1
+            && ScopeProcessor::programOf(soundChosen) == sound && ScopeProcessor::programOf("") == -1);
     }
 
     /* The face's window: a size that fits a 1366x768 laptop with a host's
@@ -4342,8 +4344,10 @@ int main() {
     /* The oversampled stages put the sound 31 samples late each - the
        voice's shaper, then the plane's non-linear stage - and the host is
        told so once a setup has loaded (12 Nov): the bank's base and its
-       Settled sounds run neither, Tines at the radius clips in the plane,
-       and a Breathing sound's picture stage switches both in. Loaded as a
+       Settled sounds run neither, a radial clip runs the plane's (Tines at
+       the radius did, until the tine sounds left the bank on 30 Nov: a setup
+       of it is loaded as the page loads one now), and a Breathing sound's
+       picture stage switches both in. Loaded as a
        host loads a program, each is read after its tenth of a second and
        told from the message thread, and must be what the instrument's own
        stages say. The null: the Picture amount moved to nought by the host,
@@ -4376,8 +4380,17 @@ int main() {
     };
     const auto base = told(-1);
     const auto breathing = told(program("Harmonic tone"));
-    const auto tines = told(program("Tines at the radius"));
-    const auto settled = told(program("Tine piano"));
+    // The radial clip, as Tines at the radius had it, loaded from the page.
+    const auto clipCode = scope::encodeSetup(*scope::jsonParse(scope::utf8To16(
+        R"({"shape":"sine","freq":220,"timebase":3,"midiMode":"poly","oscRatio":1,"oscFm":8,"vcfType":1,"vcfCut":700,)"
+        R"("atk":1,"dec":1000,"sus":25,"rel":500,"display":"xy","persistence":"0.3","oscScan":50,"scanStrike":100,)"
+        R"("pictureAmount":0,"planeLimit":1,"planeRadius":20})")));
+    const bool clipTaken = clipCode && lat.pageSetup(*clipCode, "");
+    const auto tines = clipTaken ? told(-1) : std::make_pair(-1, -1);
+    // A Settled sound: the bank's first under that heading, by heading rather than by name.
+    std::string settledName;
+    for (const auto& p : scope::presets()) if (settledName.empty() && p.section == "Settled") settledName = p.name;
+    const auto settled = told(program(settledName));
     const std::string settledCode = lat.pageState().code;  // its setup code, for the page to load below
     const auto pad = told(program("Slow pad"));
     const auto pair = [](std::pair<int, int> p) { return std::to_string(p.first) + " (stages " + std::to_string(p.second) + ")"; };
@@ -4388,7 +4401,7 @@ int main() {
     check("the host is told the stages' latency once a setup loads: the base and a Settled sound 0, the radial clip 31, a Breathing sound 62",
           base == std::make_pair(0, 0) && settled == std::make_pair(0, 0) && tines == std::make_pair(31, 31)
           && breathing == std::make_pair(62, 62) && pad == std::make_pair(62, 62),
-          "base " + pair(base) + ", Tine piano " + pair(settled) + ", Tines at the radius " + pair(tines)
+          "base " + pair(base) + ", " + settledName + " " + pair(settled) + ", the radial clip " + pair(tines)
           + ", Harmonic tone " + pair(breathing) + ", Slow pad " + pair(pad));
     auto* amount = lat.knob("picture");
     static_cast<juce::AudioProcessorParameter*>(amount)->setValue(amount->convertTo0to1(0));

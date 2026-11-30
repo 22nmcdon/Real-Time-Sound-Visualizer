@@ -8581,3 +8581,25 @@ instrument never hears it; the suite reads the call the face makes. And `bend_cp
 `bendPoint` at Soft nought to a literal copy of the old `Plane::op`, bit for bit, over 864,000
 points. The renders are held to hashes made by the core at `testing` 628ff6d
 (`pieces/planemodes.json`), since no golden recording has a Plane scenario.
+
+## The tine sounds out of the bank, and a split's bass that settled by its routings (30 Nov)
+
+The owner took Tine piano, Tines at the radius and Bass under the tine piano out of the bank ("I
+never really liked it"). Bass under the felt piano took the split's place under Settled, since
+the bank's shape needs a split under each heading. Two things were not obvious:
+
+- **The old split's bass settled because of the tine's FM routings, not its Scan.** The routings
+  (`env.note>gen.fm@0.4;midi.key>gen.fm@0.3`) reach both hands. Swapping only the upper hand's
+  tone for the Felt piano's, routings and all removed, left the sine bass reading 0.04 late:
+  Breathing. Scan alone on a plain sine moves it about as much held as struck. At 20 it breathes,
+  at 15 and 17 it fails both headings, and at 10 and 12 its strike is under Settled's floor of
+  0.008. So the bass keeps both routings, with the upper hand's depths at nought in
+  `modB`. The piano then plays as it does alone (its probe read the same to the digit with or
+  without them), and the bass strikes at 0.05 and rests at 0.006. Before measuring a split built
+  from an old one, check what the old one's routings did to the other hand.
+- **Tests that wanted the tine's sound now carry it as a fixture.** No bank sound routes the Key
+  or the Envelope onto FM any more. `widthtest.py`, `ears.py` and `clicks.py` were written
+  against that routing, so each keeps the Tine piano's setup as a literal, the way `notetest.py`
+  already kept the old split. Tests that only needed "some bank sound" now pick one by place or
+  heading (`splitnotes.py`, the plugin's program and latency checks). The latency check loads the
+  radial clip through `pageSetup`, as the page loads a code, since no program has one now.

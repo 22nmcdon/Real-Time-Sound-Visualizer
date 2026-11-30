@@ -16,7 +16,7 @@ let go.
 Two phrases, the studies' own, through the instrument offline:
 - the owner's: Harmonic tone (Dyad, the picture off so the notes alone decide
   the image), C2 alone, E4 added, E4 let go, C2 alone again;
-- a chord on Tine piano's voices made plain (one sine each: FM, Scan and
+- a chord on the Tine piano's voices made plain (one sine each: FM, Scan and
   routings off, held at full) so each note's fundamental is its own: C3, then
   E3, G3 and C4 added, let go from the top.
 The limiter off for the levels (it is last of all, and pulls every note alike).
@@ -89,7 +89,6 @@ def lockin(L, R, f, a, b, win=0.12, hop=0.01):
 
 def run(kit):
     check, null = kit.check, kit.null
-    tine = None
     base = os.path.join(os.path.dirname(kit.build("render_cpp")), "ears")
 
     def render(fields, events, end, width, full=False):
@@ -124,14 +123,13 @@ def run(kit):
         chord_spans.append((list(held), ev[k] + 0.08, ev[k + 1] - 0.05))
     owner_spans = [([36], T_UP - 0.6, T_UP - 0.05), ([36, 64], T_UP + 0.08, T_UPOFF - 0.05), ([36], T_UPOFF + 0.08, T_BASSOFF - 0.05)]
 
-    # The bank's Tine piano, made plain: one sine a note.
-    import subprocess, json
-    exe = kit.build("instrument_cpp")
-    code = subprocess.run([exe, "--code", "Tine piano"], check=True, capture_output=True, text=True).stdout.strip()
-    import base64
-    pad = code + "=" * (-len(code) % 4)
-    tine = json.loads(base64.b64decode(pad))
-    tine.pop("v", None)
+    # The Tine piano, made plain: one sine a note. Its voices as the bank had
+    # them until 30 Nov, when the tine sound left the bank, kept here so the
+    # chord is the one this was measured on.
+    tine = {"shape": "sine", "freq": 220, "timebase": 3, "midiMode": "poly", "oscRatio": 1, "oscFm": 8,
+            "vcfType": 1, "vcfCut": 700, "atk": 1, "dec": 1000, "sus": 25, "rel": 500,
+            "mod": "env.note>gen.fm@0.400;midi.key>gen.fm@0.300", "display": "xy", "persistence": "0.3",
+            "oscScan": 50, "scanStrike": 100, "pictureAmount": 0}
     plain = dict(tine, oscFm=0, oscScan=0, scanStrike=0, mod="", sus=100)
 
     def steady(L, R, spans, freq_of, width):

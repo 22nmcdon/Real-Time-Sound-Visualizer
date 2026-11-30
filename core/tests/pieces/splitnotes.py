@@ -553,7 +553,8 @@ def run(kit):
     # And the window as the face sets it, by the instrument's control rather
     # than a setup: nought there is nought, not the default a menu's nought
     # would read as if taken for unset. The null is the control set to 10.
-    code = kit.preset_codes()["Tine piano"]
+    # Any bank sound will do (the patch makes it the split): the bank's first, never one by name.
+    code = next(iter(kit.preset_codes().values()))
     by_control = heard(code, split_by, [(-100, ["control", "midiSplitWindow", "0"])] + first, "w0c")
     same_as_key = bool(np.array_equal(by_control, heard(code, by_key, first, "w0ckey")))
     check("the Chord window set to 0 by the instrument's control plays at once, as the key split, to the bit", same_as_key)

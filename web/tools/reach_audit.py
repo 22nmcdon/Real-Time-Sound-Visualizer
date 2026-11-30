@@ -24,7 +24,9 @@ for every control on the face, in two passes:
    twice is the same to the bit - the null every reading stands on - and a
    control that cannot reach the sound reads exactly nothing.
 
-The figures: a Settled preset (Tine piano), a Breathing one (Slow pad) and a
+The figures: a Settled preset (Felt piano; the Tine piano until it left the bank
+on 30 Nov, which the table in the doc was last measured on), a Breathing one
+(Slow pad) and a
 two-hands split (Bass under the pad), each at Scan 60 and Picture 80, each in
 X-Y and in Y-T.
 
@@ -54,7 +56,7 @@ DOC = os.path.join(ROOT, "web", "docs", "what-reaches-the-sound.md")
 RATE = 44100
 
 FIGURES = [
-    ("settled-xy", "Tine piano", "xy"), ("settled-yt", "Tine piano", "yt"),
+    ("settled-xy", "Felt piano", "xy"), ("settled-yt", "Felt piano", "yt"),
     ("breathing-xy", "Slow pad", "xy"), ("breathing-yt", "Slow pad", "yt"),
     ("split-xy", "Bass under the pad", "xy"), ("split-yt", "Bass under the pad", "yt"),
 ]

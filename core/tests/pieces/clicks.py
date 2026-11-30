@@ -38,10 +38,12 @@ Harmonic tone's overlapping leaps are left out.
 Zero is held where the owner heard it: Harmonic tone as it ships, at 44.1 and
 48 kHz, and in Mono. Elsewhere a few remain, none over 1e-3 and each set at
 most a tenth of what the core with every fix taken out makes on the same
-passages (between 15 and 116 a set): in the Tine pianos, their bark - the
-Envelope card's and the key's routes moving every sounding voice's FM index
-at a chord, walked over a block (web/README.md, 12 Nov) - and with those
-routes off they are at nought; and in a Poly sound with the Picture high, one
+passages (between 15 and 116 a set): in the Tine pianos, while the bank had
+them, their bark - the Envelope card's and the key's routes moving every
+sounding voice's FM index at a chord, walked over a block (web/README.md,
+12 Nov) - and with those routes off they are at nought, which is still held
+on the two kept here as fixtures since they left the bank (30 Nov); and in a
+Poly sound with the Picture high, one
 or two a set a frame after a note, whose cause was not found on 24 Nov
 (nothing on the Picture's routes steps there, and Strike, Swell and the
 response do not move them).
@@ -200,11 +202,22 @@ def run(kit):
               % (name, len(runs), " with chords" if runs is others else "", LOUD),
               loudest <= LOUD and 10 * len(now) <= before,
               "%d clicks, the loudest %.4f; %d without the fixes" % (len(now), loudest, before))
-    # The Tine pianos' last few are their bark, the Envelope card's and the key's routes moving every
-    # sounding voice's FM index at a chord (walked over a block since 12 Nov, web/README.md): without
-    # those routes their voices are held to nought.
-    for name in ("Tine piano", "Bass under the tine piano"):
-        n, first = count(exe, dict(setups[name], mod=""), version, others)
+    # A sound whose routes move every sounding voice's FM index at a chord - the Envelope card's and
+    # the key's, the Tine piano's bark (walked over a block since 12 Nov, web/README.md) - clicks a few
+    # times, and without those routes its voices are held to nought. The Tine piano and its split as
+    # the bank had them until 30 Nov, when the tine sound left it: no bank sound routes FM now, so
+    # they are kept here as the fixtures for it.
+    tine = {"shape": "sine", "freq": 220, "timebase": 3, "midiMode": "poly", "oscRatio": 1, "oscFm": 8,
+            "vcfType": 1, "vcfCut": 700, "atk": 1, "dec": 1000, "sus": 25, "rel": 500,
+            "mod": "env.note>gen.fm@0.400;midi.key>gen.fm@0.300", "display": "xy", "persistence": "0.3",
+            "oscScan": 50, "scanStrike": 100, "pictureAmount": 0}
+    split = {"shape": "sine", "freq": 110, "timebase": 6, "midiMode": "poly", "layers": "split", "splitAt": 55,
+             "layerPair": "each", "atk": 2, "dec": 500, "sus": 70, "rel": 150, "bShape": "sine", "bRatio": 1, "bFm": 8,
+             "bVcf": 1, "bVcfCut": 700, "bAtk": 1, "bDec": 1000, "bSus": 25, "bRel": 500,
+             "mod": "env.note>gen.fm@0.400;midi.key>gen.fm@0.300", "display": "xy", "persistence": "0.3",
+             "oscScan": 20, "bScan": 45, "scanStrike": 100, "pictureAmount": 0}
+    for name, setup in (("Tine piano", tine), ("Bass under the tine piano", split)):
+        n, first = count(exe, dict(setup, mod=""), version, others)
         check("%s with its routes taken out, %d passages with chords: no clicks" % (name, len(others)), n == 0,
               "%d, first %s" % (n, first))
 

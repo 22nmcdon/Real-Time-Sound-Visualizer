@@ -147,13 +147,17 @@ GENERATOR = """([w]) => {
   return out;
 }"""
 
+# The tine piano as the bank had it until 30 Nov, when the owner took the tine
+# sound out of the bank: kept here as the fixture, since what is held is the
+# Key routed onto FM through a release, and no bank sound routes it now.
+TINE = """{ shape: "sine", freq: 220, timebase: 3, midiMode: "poly", oscRatio: 1, oscFm: 8, vcfType: 1, vcfCut: 700, atk: 1, dec: 1000, sus: 25, rel: 500, mod: "env.note>gen.fm@0.400;midi.key>gen.fm@0.300", display: "xy", persistence: "0.3", oscScan: 50, scanStrike: 100, pictureAmount: 0 }"""
+
 # The Key through a note's release, on a brain: the tine piano's routing of
 # it alone onto FM, a key struck and let go, and the Key's value read off the
 # matrix's source as the release rings and after it has died away.
 KEY_PAGE = """async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const tine = PRESETS.flatMap(([, e]) => e).find(([, s]) => (s.mod || '').includes('midi.key>gen.fm'));
-  restore(Object.assign({}, tine[1], { rel: 600 }));
+  restore(Object.assign({}, """ + TINE + """, { rel: 600 }));
   midiRegisterKey();
   const key = () => MOD_SOURCES.get('midi.key').value();
   midiNoteOn(57, 100);
@@ -177,8 +181,7 @@ KEY_PAGE = """async () => {
 # bark is half its wave read off its own figure.)
 KEY_HEARD = """async ([routed]) => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const tine = PRESETS.flatMap(([, e]) => e).find(([, s]) => (s.mod || '').includes('midi.key>gen.fm'));
-  restore(Object.assign({}, tine[1], { mod: routed ? 'midi.key>gen.fm@0.300' : '' }));
+  restore(Object.assign({}, """ + TINE + """, { mod: routed ? 'midi.key>gen.fm@0.300' : '' }));
   // At a hundred, where the bark's width was measured; the default is fifty since 17 Nov.
   el.stereoWidth.value = '100'; el.stereoWidth.dispatchEvent(new Event('input'));
   midiNoteOn(57, 100);
