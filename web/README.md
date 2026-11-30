@@ -8477,3 +8477,34 @@ Two things worth knowing before measuring clicks here:
 - A click detector needs to be able to see the click. A detector relative to the steady state
   cannot see one in a sound that is already noisy above its band, which is why the fixtures
   for Harmonic tone are lines and dyads.
+
+## The filter envelope's Amount, ten octaves either way (29 Nov)
+
+The owner: "I can't go higher than 4, so if I want the filter fully opened when I initially press
+the key, it doesn't allow for that." Four octaves from 2 kHz pass 20 kHz, which is why the first
+trial at 2 kHz seemed fine. From 200 Hz a full opening takes +6.6, and from 20 Hz +10. The Amount
+now runs -100 to 100 tenths of an octave. It is stored as before, so a value inside the old four
+means what it did: the change is additive and needs no version bump. The Amount is no modulation
+destination, on the page (`MOD_DESTS`) or in the core (`matrix.h`), so no routing depth could
+quietly grow 2.5 times; only the cutoff, `gen.vcf`, takes a source. The bank's one
+Amount is 20 and the old library's 15 to 30, all inside the old four.
+
+What had to move: the input's range, `SETUP_FIELDS`' `within` and so the schema, and the
+panel's table. The drawing, the shaded sweep, its words and the envelope's levels in hertz were
+already clamped to the filter's own ends, 10 Hz and 0.45 of the rate, so they needed nothing.
+
+Worth knowing before trusting a check on where "fully open" is: the core holds the swept cutoff
+twice. `vcfHz` clamps it at 0.45 of the rate, and `svfG` clamps it again at 0.49. Take out
+the first and the filter still plays cleanly, only 2 kHz higher at the top. A check that only
+asks for "clean, no blow-up" passes on that mutant, so `pieces/vcfrange.py` reads the top off
+the render. Also, a mutant that leaves a parameter unused does not compile under the pieces'
+`-Werror`. The piece then dies with a traceback and prints no FAIL line, which a grep for FAIL
+reads as a pass.
+
+The knob turns on a square-root law either side of nought (`VCF_AMT_LAW`, on `knobLaw` as the
+envelope times are), not straight across. Straight across, ±10 octaves would put the first octave
+in 9 px of a 180 px drag and a tenth under a pixel. At ±4 it had been 22 px. Along the law the
+first octave is 28 px, a tenth is 9 px, the old four octaves are the inner 63 per cent of the
+travel and the last six the rest. Shift is finer still near nought: two tenths take 60 px. The
+arrows step a tenth near nought as the browser's own did, and more further out. `vcftest.py`
+drags it with the real mouse and presses the real keys.
