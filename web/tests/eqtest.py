@@ -3,7 +3,7 @@ three the order moves.
 
 What would go wrong, and what is checked for it:
 
-- the EQ out of its place: it is second, after the Plane, under every one of
+- the EQ out of its place: it is third, after the Plane and Space (30 Nov), under every one of
   the six orders, and has no handle to move it by. The null is the order the
   rack had before it (no EQ);
 - a switch that changes its pill and not the sound. Since 17 Nov (the
@@ -87,8 +87,8 @@ with sync_playwright() as pw:
     places = p.evaluate("""() => FX_ORDERS.map((order) => { setFxOrder(order);
       return Array.from(document.querySelectorAll('#rackGroup > .fx-module')).map((m) => m.dataset.fx); })""")
     p.evaluate("() => setFxOrder('pcd')")
-    check("second, after the Plane and before the three, under each of the six orders",
-          len(places) == 6 and all(o[:2] == ["plane", "eq"] and o[-1] == "reverb" and sorted(o[2:5]) == ["chorus", "delay", "phaser"]
+    check("third, after the Plane and Space and before the three, under each of the six orders",
+          len(places) == 6 and all(o[:3] == ["plane", "space", "eq"] and o[-1] == "reverb" and sorted(o[3:6]) == ["chorus", "delay", "phaser"]
                                    for o in places), str(places[:2]))
     null("the rack before it had no EQ", ["plane", "phaser", "chorus", "delay", "reverb"] not in places)
     handle = p.evaluate("() => !!document.querySelector('#eqModule [data-fx-move]')")

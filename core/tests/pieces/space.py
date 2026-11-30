@@ -179,6 +179,11 @@ def run(kit):
     check("a Turn of 45 on a mono line costs the constant-power pan's 3.01 dB in mono and no more", abs(t45 + 3.01) < 0.05, "%.2f dB" % t45)
     sw = worst(heard(dict(line, spaceSpin=50)))
     check("the swing at 0.5 Hz never costs more than that in any 5 ms", sw >= -3.02, "worst %.2f dB" % sw)
+    # About a Turn of 30 the swing has 15 degrees left to swing in, and a routing on a Turn of 45 none: neither passes 45.
+    sw30 = worst(heard(dict(line, spaceTurn=30, spaceSpin=50)))
+    check("swinging about a Turn of 30 it still never costs more than 3.01 dB", sw30 >= -3.02, "worst %.2f dB" % sw30)
+    pushed = worst(heard(dict(line, spaceTurn=45, mod="lfo1>gen.spaceTurn@1.000", l0s="square", l0r=1)))
+    check("nor does a routing pushing a Turn of 45 further: the turn stops at 45", pushed >= -3.02, "worst %.2f dB" % pushed)
     # The rotation at 0.2 Hz reaches the cancelling angle a quarter of a turn in, 1.25 s, within the held stretch.
     full = worst(heard(dict(line, spaceSpin=20, spaceFull=True)))
     null("the whole rotation cancels in mono at its worst moment (-40 dB or below; the study's -90 at 90 degrees)", full <= -40,
