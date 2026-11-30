@@ -1,0 +1,115 @@
+{
+ "readings": {
+  "sine": {
+   "grit": -60.0,
+   "stair": -60.0,
+   "rich": -60.0,
+   "loud": -9.03
+  },
+  "saw": {
+   "grit": -60.0,
+   "stair": -60.0,
+   "rich": -1.98,
+   "loud": -8.83
+  },
+  "sine at 8 levels": {
+   "grit": -33.11,
+   "stair": -29.23,
+   "rich": -21.17,
+   "loud": -8.87
+  },
+  "a just triad of saws": {
+   "grit": -60.0,
+   "stair": -22.94,
+   "rich": 2.69,
+   "loud": -7.49
+  },
+  "the triad summed, then clipped hard": {
+   "grit": -9.49,
+   "stair": -18.43,
+   "rich": 0.77,
+   "loud": -13.67
+  },
+  "each note clipped, then summed": {
+   "grit": -60.0,
+   "stair": -21.19,
+   "rich": -3.77,
+   "loud": -14.41
+  },
+  "twice": {
+   "grit": -60.0,
+   "stair": -60.0,
+   "rich": -60.0,
+   "loud": -3.01
+  }
+ },
+ "checks": [
+  {
+   "what": "a triad's own grit is under -40 dB",
+   "measure": "grit",
+   "holds": true,
+   "red_under_null": [
+    "high"
+   ]
+  },
+  {
+   "what": "clipped after the sum, its grit is over -20 dB",
+   "measure": "grit",
+   "holds": true,
+   "red_under_null": [
+    "null"
+   ]
+  },
+  {
+   "what": "each note clipped before the sum stays under -40 dB",
+   "measure": "grit",
+   "holds": true,
+   "red_under_null": [
+    "high"
+   ]
+  },
+  {
+   "what": "a sine has no stair (under -50)",
+   "measure": "stair",
+   "holds": true,
+   "red_under_null": [
+    "literal"
+   ]
+  },
+  {
+   "what": "a sine at 8 levels has one (over -35)",
+   "measure": "stair",
+   "holds": true,
+   "red_under_null": [
+    "null",
+    "literal, the other way"
+   ]
+  },
+  {
+   "what": "a sine has no harmonics (richness under -40)",
+   "measure": "rich",
+   "holds": true,
+   "red_under_null": [
+    "literal"
+   ]
+  },
+  {
+   "what": "a saw's richness is pi^2/6 - 1, -1.9 dB",
+   "measure": "rich",
+   "holds": true,
+   "red_under_null": [
+    "literal, the other way"
+   ]
+  },
+  {
+   "what": "twice the amplitude reads 6 dB louder",
+   "measure": "loud",
+   "holds": true,
+   "red_under_null": [
+    "literal",
+    "literal, the other way"
+   ]
+  }
+ ],
+ "ok": true
+}
