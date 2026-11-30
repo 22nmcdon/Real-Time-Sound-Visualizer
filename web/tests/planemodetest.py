@@ -76,7 +76,10 @@ with sync_playwright() as pw:
     undone = p.evaluate(read)
     check("the press was a step of undo, and undo puts Chord back", steps >= 1 and undone[0] == "chord" and undone[1] == "chord",
           "%d steps, %s" % (steps, undone[:2]))
-    p.locator('[data-fx-open="plane"]').click(); p.wait_for_timeout(400)
+    # Waited for by what it does, not by a fixed time: under the pool's load 400 ms was too soon.
+    p.locator('[data-fx-open="plane"]').click()
+    p.wait_for_function("() => !document.querySelector('#planeGroup .fx-rest').hidden && document.querySelector('#planeGroup').dataset.open !== undefined")
+    p.wait_for_timeout(300)
     opened = p.evaluate(BOXES)
     null("opening the module does move the line's boxes, so the measure can see a move", opened != boxes1)
 
