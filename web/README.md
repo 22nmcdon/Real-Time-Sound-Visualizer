@@ -8530,3 +8530,54 @@ obvious from the steps CLAUDE.md lists:
 - The restore goldens draw from the bank: every bank setup, and random setups and operations
   picked from the corpus and the bank. A preset added or changed moves nine of their runs, so
   they are rewritten with `--write-golden --because` naming the bank as what changed.
+
+## The Plane's Chord · Each note and its Soft, and six traps on the way (30 Nov)
+
+The owner's two from the Plane and Space study (`web/docs/listening/plane-space/` on
+`claude/plane-space-study`): a switch on the Plane's line, Chord (as it always was) or Each
+note (each Poly voice's heard pair bent before the sum), and a Soft knob in its rest. The bend
+is a stage of its own now, `core/include/scope/bend.h`: settings, a point function and an
+oversampler, all handed in or held per instance, so the free rack can lift it as it is. The
+Plane runs its own `op` through the same oversampler. `core/tests/pieces/planemodes.py` and
+`web/tests/planemodetest.py` hold it. What was not obvious:
+
+- **A level match that follows too closely is a tremolo.** Each note is louder than Chord,
+  by up to 4.9 dB on a triad through Clip or Fold (nothing squashes the sum). A fixed trim
+  would be that wrong on one note or through Twist, so the hand is matched as it plays: its
+  unbent sum through the same bend at the base rate, both powers followed, and the root of the
+  ratio applied. With one 100 ms pole the ratio carried the chord's own beating, a few hertz to
+  tens of hertz, and its sidebands read as chord grit. The sine's dyad through Mirror read
+  -30 dB where the bend alone reads -60. Two 250 ms poles in a row read the same as no match
+  on every sound the study measured, and still within 0.7 dB of Chord. The cost is a level
+  that settles on a new chord over about half a second.
+- **The governor's step down has to keep the latency.** At the base rate a bend has no delay,
+  so a governed 1x would arrive 31 samples early and the host's latency would be wrong.
+  `BendOversampler::stepLate` bends the input from 31 samples ago instead. Going back up, the
+  high-rate ring is filled again from the base-rate history (`refill`), since a stale or empty
+  ring reads as a dropout for 64 samples. Stepping down saves about four fifths, measured, not
+  the nine tenths a bare bend would suggest: the voice's ring reads and the fade cost the same.
+- **A child of a row of knobs that is not a knob takes the whole width.**
+  `:has(> .menu-row.knob-row) > :not(.knob-row)` gives it `flex: 1 1 100%`. The switch went
+  on a line of its own over Twist and Turn, the Plane's line grew 26 px, and the tab scrolled
+  at 960x600 with the Plane open. It is overridden for the Plane's line by an id selector,
+  which outranks the `:has()` rule.
+- **The morph never moves a menu.** Only range inputs and the drawn shapes walk; the morph's
+  note says "Menus, switches and the scope's view stay as they are". So Soft walks and the
+  mode stays where it is set, like Mirror and Snap. Making this one menu snap at half-way
+  would have been the first menu to, and the note would have been wrong.
+- **A rack section is the upper hand's own only with `bPlane` true in the code.** Restore
+  reads the rack's B fields only then (G6's rule, kept). A fixture that names `bPlaneSoft`
+  without `bPlane` loads linked and plays the lower hand's Soft in both. The page's snapshot
+  always writes it, so only hand-made codes and tests meet this.
+- **A face control allocates when the instrument applies it, by design.** It remembers the
+  hand (`Instrument::change`, `remember`), four allocations a press. The plugin applies the
+  face's commands on the audio thread, so `block_alloc_cpp`'s `planemode` path counts the
+  blocks after each switch, not the command. That is where a switch's engine work happens:
+  the plane's fade, the voices' fade, every voice's oversampler emptied in place. The `host`
+  path already shows the bookkeeping allocating.
+
+Two smaller things. `planeMode` has to be in `HOST_CONTROLS`, or the page changes and the
+instrument never hears it; the suite reads the call the face makes. And `bend_cpp` holds
+`bendPoint` at Soft nought to a literal copy of the old `Plane::op`, bit for bit, over 864,000
+points. The renders are held to hashes made by the core at `testing` 628ff6d
+(`pieces/planemodes.json`), since no golden recording has a Plane scenario.

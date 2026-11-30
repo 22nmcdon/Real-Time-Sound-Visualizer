@@ -73,6 +73,9 @@ CASES = {
     "saw scan": {"shape": "ramp", "_scan": 0.77}, "sine x7 scan": {"shape": "sine", "unison": 7, "_scan": 0.77},
     "plane 4x": {"shape": "ramp", "planeMirror": 3,
     "planeLimit": 1, "planeRadius": 0.3, "planeOS": 4},
+    # Each note (30 Nov): the Plane's bend on every voice before the sum, at 2x and at 4x.
+    "each 2x": {"shape": "ramp", "planeMirror": 3, "planeLimit": 2, "planeRadius": 0.3, "planeEach": 1},
+    "each 4x": {"shape": "ramp", "planeMirror": 3, "planeLimit": 2, "planeRadius": 0.3, "planeEach": 1, "planeOS": 4},
     "everything": ALL,
 }
 
@@ -104,7 +107,8 @@ class Read:
                 v = [float(x) for x in w[1:]]
                 self.budgets.append({"units": v[0], "asked": [int(v[1]), int(v[2])], "unison": [int(v[3]), int(v[4])],
                                      "askedFactor": int(v[5]), "factor": int(v[6]), "silenced": int(v[7]),
-                                     "voices": [int(v[8]), int(v[9])]})
+                                     "voices": [int(v[8]), int(v[9])],
+                                     "eachAsked": len(v) > 10 and v[10] == 1, "eachLate": len(v) > 11 and v[11] == 1})
             elif w[0] == "pool":
                 self.pools.append([dict(zip(("layer", "note", "held", "cut"), map(int, x.split(":")))) for x in w[1:]])
             elif w[0] == "heard": self.heard.append(np.array([float(x) for x in w[1:]]))

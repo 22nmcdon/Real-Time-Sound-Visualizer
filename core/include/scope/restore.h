@@ -369,6 +369,8 @@ struct Brain {
   // The plane's shape in the panel's terms, which layer B can have its own of.
   struct PlaneShape {
     double mirror = 0, limit = 0, radius = 0.4, twist = 0, snap = 0, scaleX = 1, scaleY = 1, shear = 0;
+    // Each note (1) or Chord (0), and the bend's Soft, nought to one (30 Nov).
+    double each = 0, soft = 0;
   };
   struct PlaneState : PlaneShape { double os = 2; } plane;
   // Layer B's own (the page's `planeB`): kept a copy of A's while it has none,
@@ -668,8 +670,8 @@ inline const std::array<HandSectionSpec, kHandSections>& handSections() {
       { "bPictureAmount", "bScan", "bScanStrike", "bPictureResponds", "bPictureSwell", "bPictureFeel", "bPictureRise", "bPictureFall" },
       {}, 0 },
     { "plane", "linkPlane", { "planeMirror", "planeLimit", "planeRadius", "planeTwist", "planeSnap", "planeScaleX", "planeScaleY",
-                              "planeShear", "planeTurn" },
-      { "bMirror", "bLimit", "bRadius", "bTwist", "bSnap", "bScaleX", "bScaleY", "bShear", "bTurn" },
+                              "planeShear", "planeTurn", "planeMode", "planeSoft" },
+      { "bMirror", "bLimit", "bRadius", "bTwist", "bSnap", "bScaleX", "bScaleY", "bShear", "bTurn", "bPlaneMode", "bPlaneSoft" },
       { "gen.radius", "gen.twist", "gen.turn" }, 0 },
     { "phaser", "linkPhaser", { "phaserMix", "phaserRate", "phaserDepth", "phaserFeedback" },
       { "bPhaserMix", "bPhaserRate", "bPhaserDepth", "bPhaserFeedback" }, { "gen.phaser" }, 1 },
@@ -1021,6 +1023,8 @@ inline void syncPlanePanel(Brain& b, const Keyboard& keys) {
   b.panel.setRangeNumber("planeScaleX", pct(p.scaleX));
   b.panel.setRangeNumber("planeScaleY", pct(p.scaleY));
   b.panel.setRangeNumber("planeShear", pct(p.shear));
+  b.panel.setSelect("planeMode", p.each != 0 ? u"each" : u"chord");
+  b.panel.setRangeNumber("planeSoft", pct(p.soft));
 }
 // A's echo's time in force, or B's own.
 inline double delayTimeMs(const Brain& b, const Brain::EchoState& e) {
@@ -1120,6 +1124,7 @@ inline void syncPlaneB(Brain& b, Generator& gen) {
   gen.set("planeTwist", p.twist * kTwoPi, 1); gen.set("planeSnap", p.snap, 1);
   gen.set("planeScaleX", p.scaleX, 1); gen.set("planeScaleY", p.scaleY, 1); gen.set("planeShear", p.shear, 1);
   gen.set("planeTurn", p.turn * kTwoPi, 1);
+  gen.set("planeEach", p.each, 1); gen.set("planeSoft", p.soft, 1);
 }
 inline void syncPlane(Brain& b, Generator& gen) {
   syncPlaneB(b, gen);
@@ -1128,6 +1133,7 @@ inline void syncPlane(Brain& b, Generator& gen) {
   gen.set("planeOS", p.os); gen.set("planeTwist", p.twist * kTwoPi);
   gen.set("planeSnap", p.snap); gen.set("planeScaleX", p.scaleX); gen.set("planeScaleY", p.scaleY);
   gen.set("planeShear", p.shear);
+  gen.set("planeEach", p.each); gen.set("planeSoft", p.soft);
 }
 // The order's index in the engine's table, as the page's fxOrderIndex; one it has not got is the first.
 inline int fxOrderIndex(const Brain& b) {
@@ -1816,6 +1822,9 @@ inline void restoreSetup(const Json& partial, Brain& brain, Generator& gen, Keyb
     p.scaleX = fieldNum("planeScaleX") / 100;
     p.scaleY = fieldNum("planeScaleY") / 100;
     p.shear = fieldNum("planeShear") / 100;
+    // Each note and Soft (30 Nov): additive, so a code without them is Chord at Soft nought, as it played.
+    p.each = fieldStr("planeMode") == u"each" ? 1 : 0;
+    p.soft = fieldNum("planeSoft") / 100;
     /* Layer B's own plane: not in the defaults, so a field the setup lacks
        is A's; with it off, B follows A. */
     Brain::PlaneBState& q = brain.planeB;
@@ -1835,10 +1844,13 @@ inline void restoreSetup(const Json& partial, Brain& brain, Generator& gen, Keyb
       q.scaleY = slide("bScaleY", p.scaleY);
       q.shear = slide("bShear", p.shear);
       q.turn = slide("bTurn", 0);
+      if (const auto m = own("bPlaneMode")) q.each = m->s == u"each" ? 1 : 0;
+      q.soft = slide("bPlaneSoft", p.soft);
     }
     setA("planeMirror", p.mirror); setA("planeLimit", p.limit); setA("planeRadius", p.radius); setA("planeOS", p.os);
     setA("planeTwist", p.twist * kTwoPi); setA("planeSnap", p.snap);
     setA("planeScaleX", p.scaleX); setA("planeScaleY", p.scaleY); setA("planeShear", p.shear);
+    setA("planeEach", p.each); setA("planeSoft", p.soft);
     syncPlaneB(brain, gen);
     syncPlanePanel(brain, keys);
   }
@@ -2200,10 +2212,11 @@ inline void sliderInput(const std::string& id, Brain& b, Generator& gen, Keyboar
     if (!handLinked(b, kHandGen)) gen.setBars(bars.data(), bars.size(), layer);
     else { gen.setBars(bars.data(), bars.size(), 0); gen.setBars(bars.data(), bars.size(), 1); keptAFollows(b, "bars"); }
   }
-  else if (id == "planeRadius" || id == "planeTwist" || id == "planeScaleX" || id == "planeScaleY" || id == "planeShear") {
+  else if (id == "planeRadius" || id == "planeTwist" || id == "planeScaleX" || id == "planeScaleY" || id == "planeShear"
+           || id == "planeSoft") {
     Brain::PlaneShape& p = planeTarget(b, keys);
     double& field = id == "planeRadius" ? p.radius : id == "planeTwist" ? p.twist
-                  : id == "planeScaleX" ? p.scaleX : id == "planeScaleY" ? p.scaleY : p.shear;
+                  : id == "planeScaleX" ? p.scaleX : id == "planeScaleY" ? p.scaleY : id == "planeSoft" ? p.soft : p.shear;
     field = v / 100;
     syncPlanePanel(b, keys);
     syncPlane(b, gen);
@@ -2340,6 +2353,11 @@ inline bool controlChange(const std::string& id, const std::u16string& written, 
   else if (id == "planeMirror" || id == "planeLimit" || id == "planeSnap") {
     Brain::PlaneShape& p = planeTarget(b, keys);
     (id == "planeMirror" ? p.mirror : id == "planeLimit" ? p.limit : p.snap) = number;
+    syncPlanePanel(b, keys); syncPlane(b, gen);
+  }
+  // Chord or Each note (30 Nov): a word, so not `number`.
+  else if (id == "planeMode") {
+    planeTarget(b, keys).each = text == "each" ? 1 : 0;
     syncPlanePanel(b, keys); syncPlane(b, gen);
   }
   else if (id == "delaySync") { echoTarget(b, keys, kHandDelay).sync = text; syncEchoPanel(b, keys); syncEcho(b, gen); }
@@ -2540,7 +2558,8 @@ inline bool handsEqual(const Brain& b, const Generator& gen, int sec) {
   if (sec == kHandPlane) {
     const Brain::PlaneShape &p = b.plane, &q = b.planeB;
     return q.mirror == p.mirror && q.limit == p.limit && q.radius == p.radius && q.twist == p.twist && q.snap == p.snap
-        && q.scaleX == p.scaleX && q.scaleY == p.scaleY && q.shear == p.shear && b.planeB.turn == 0;
+        && q.scaleX == p.scaleX && q.scaleY == p.scaleY && q.shear == p.shear && b.planeB.turn == 0
+        && q.each == p.each && q.soft == p.soft;
   }
   const Brain::EchoState &e = b.echo, &f = b.echoB;
   if (sec == kHandDelay)

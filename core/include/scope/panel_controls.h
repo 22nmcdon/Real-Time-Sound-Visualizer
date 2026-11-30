@@ -91,6 +91,8 @@ inline constexpr RangeSpec kRanges[] = {
   { "planeScaleX", 0, 200, 1, 100 },
   { "planeScaleY", 0, 200, 1, 100 },
   { "planeShear", -100, 100, 1, 0 },
+  // The bend's Soft (30 Nov), after the Plane's matrix in its rest.
+  { "planeSoft", 0, 100, 1, 0 },
   { "delayMix", 0, 100, 1, 0 },
   { "delayMs", 10, 2000, 1, 375 },
   { "delayFeedback", 0, 90, 1, 35 },
@@ -203,6 +205,8 @@ inline constexpr SelectSpec kSelects[] = {
   { "planeMirror", "0" "\x1f" "1" "\x1f" "2" "\x1f" "3", "0" },
   { "planeLimit", "0" "\x1f" "1" "\x1f" "2", "0" },
   { "planeSnap", "0" "\x1f" "6" "\x1f" "5", "0" },
+  // Where the bend acts (30 Nov): on the chord after the sum, or on each note before it.
+  { "planeMode", "chord" "\x1f" "each", "chord" },
   { "delaySync", "" "\x1f" "1/2" "\x1f" "1/4" "\x1f" "1/8d" "\x1f" "1/8" "\x1f" "1/4t" "\x1f" "1/8t" "\x1f" "1/16", "" },
   { "fxOrder", "pcd" "\x1f" "pdc" "\x1f" "cpd" "\x1f" "cdp" "\x1f" "dpc" "\x1f" "dcp", "pcd" },
   { "inputMode", "0" "\x1f" "1" "\x1f" "2" "\x1f" "3", "0" },
@@ -228,7 +232,7 @@ inline constexpr const char* kMorphIds[] = {
   // Level in the Generator since G7, after Glide, where the page lays it out.
   "morph", "width", "table", "glide", "amp", "envAttack", "envDecay", "envSustain", "envRelease", "envDelay", "envHold", "quantiseGlide", "tempo",
   "lag", "lagMix", "acCorner", "planeTwist", "rotate", "planeTurn", "planeRadius", "planeScaleX", "planeScaleY",
-  "planeShear", "eqLow", "eqMid", "eqHigh", "eqLowFreq", "eqMidFreq", "eqMidWidth", "eqHighFreq", "eqCutLowFreq", "eqCutLowQ", "eqCutHighFreq", "eqCutHighQ", "phaserMix", "phaserRate", "phaserDepth", "phaserFeedback", "chorusMix", "chorusRate", "chorusDepth",
+  "planeShear", "planeSoft", "eqLow", "eqMid", "eqHigh", "eqLowFreq", "eqMidFreq", "eqMidWidth", "eqHighFreq", "eqCutLowFreq", "eqCutLowQ", "eqCutHighFreq", "eqCutHighQ", "phaserMix", "phaserRate", "phaserDepth", "phaserFeedback", "chorusMix", "chorusRate", "chorusDepth",
   "chorusTime", "chorusFeedback", "delayMix", "delayMs", "delayFeedback", "delayTone", "delayLowCut", "delayWidth",
   "delayWow", "reverbMix", "reverbSize", "reverbTone", "reverbPre", "reverbSpread", "bar0", "bar1", "bar2", "bar3",
   "bar4", "bar5", "bar6", "bar7", "bar8", "freq", "phase", "oscFm", "oscBend", "oscBendAt", "oscRing", "oscSync",

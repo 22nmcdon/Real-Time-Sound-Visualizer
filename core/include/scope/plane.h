@@ -30,6 +30,7 @@
 #include <cmath>
 #include <vector>
 
+#include "scope/bend.h"
 #include "scope/voice.h"
 #include "scope/wave.h"
 
@@ -43,6 +44,12 @@ struct PlaneShapeTone {
   int planeLimit = 0;  // 0 nothing, 1 the clip, 2 the fold
   double planeScaleX = 1, planeScaleY = 1, planeShear = 0;
   double planeTwist = 0, planeSnap = 0;
+  /* The bend's Soft, nought to one (30 Nov, bend.h says what it does), and
+     where the bend acts: on the chord, after the voices are summed (false,
+     as it always did), or on each note before the sum (true). Each note acts
+     only on a Poly hand's voices; the generator says which hands are. */
+  double planeSoft = 0;
+  bool planeEach = false;
 };
 
 // And its echo and chorus, which layer B has its own of too.
@@ -113,6 +120,12 @@ class Plane {
     bool linear = false, nonlinear = false;
     int mirror = 0, limit = 0;
     double snap = 0, radius = 0, twist = 0, sx = 1, sy = 1, shear = 0, turn = 0, tc = 1, ts = 0;
+    double soft = 0;
+    /* Each note (30 Nov): the bend is the voices', so the plane leaves it out
+       (`nonlinear` false, and its crossfade takes it out over the switch
+       time); `bends` is whether a bend is asked at all, in either place. */
+    bool each = false, bends = false;
+    BendSettings bend() const { return { mirror, limit, radius, twist, snap, soft }; }
   };
   // And its time stage: the page's `timeOf`.
   struct Time {
@@ -174,7 +187,7 @@ class Plane {
   // alone is all of them, as it was while B's own effects were one switch.
   bool setup(const PlaneTone& t, bool twistRouted, bool echoRouted, const PlaneLayerTone* b = nullptr,
              double turnB = 0, bool turnRouted = false, bool phaserRouted = false, bool reverbRouted = false,
-             bool shapeOwn = true, int timeOwn = 31) {
+             bool shapeOwn = true, int timeOwn = 31, bool polyA = false, bool polyB = false) {
     phaserRouted_ = phaserRouted;
     reverbRouted_ = reverbRouted;
     const int want = t.planeOS == 4 ? 4 : t.planeOS == 1 ? 1 : 2;
@@ -182,11 +195,11 @@ class Plane {
       factor_ = want;
       for (auto& os : os_) os.reset(want, want == 4 ? taps4_ : taps2_);
     }
-    shapeSet(shapeA_, t, twistRouted, 0);
+    shapeSet(shapeA_, t, twistRouted, 0, polyA);
     shapeOwnB_ = b != nullptr && shapeOwn;
     timeOwnB_ = b != nullptr ? timeOwn & 31 : 0;
     ownB_ = shapeOwnB_ || timeOwnB_ != 0;
-    if (shapeOwnB_) shapeSet(shapeB_, *b, twistRouted, turnB);
+    if (shapeOwnB_) shapeSet(shapeB_, *b, twistRouted, turnB, polyB);
     turnRoutedB_ = turnRouted;  // read only where B has its own
     turnB_ = turnB;
     linearOn_ = shapeA_.linear || (shapeOwnB_ && (shapeB_.linear || shapeB_.turn != 0 || turnRoutedB_));
@@ -250,7 +263,10 @@ class Plane {
         cur_ = &s;
         double nx, ny;
         if (factor_ == 1) { op(x, y); nx = this->x; ny = this->y; }
-        else { os_[pair].step(*this, x, y); nx = os_[pair].outX; ny = os_[pair].outY; }
+        else {
+          os_[pair].step(x, y, [this](double& px, double& py) { op(px, py); px = this->x; py = this->y; });
+          nx = os_[pair].outX; ny = os_[pair].outY;
+        }
         x = switchBlend(x, nx, in);
         y = switchBlend(y, ny, in);
       }
@@ -268,6 +284,9 @@ class Plane {
   // Whether layer B's own plane is in force this block.
   bool ownB() const { return ownB_; }
   const Shape& shapeB() const { return shapeB_; }
+  const Shape& shapeA() const { return shapeA_; }
+  // The shape a layer's pair goes through: B's own while it has one, A's otherwise.
+  const Shape& shapeOf(bool layerB) const { return layerB && shapeOwnB_ ? shapeB_ : shapeA_; }
   const Time& timeB() const { return timeB_; }
 
   // What the governor costs it by: the factor, and which stages are on.
@@ -278,7 +297,10 @@ class Plane {
      oversampler of 32 taps a step delays by (32f - f) / f, 31 at either
      factor (planetest.py measured 31.00 at both), and nothing at 1x or off. */
   int nonlinearDelay() const {
-    const bool wanted = shapeA_.nonlinear || (shapeOwnB_ && shapeB_.nonlinear);
+    /* A bend asked of the voices (Each note) is as late, at the same factor,
+       and stays so when the governor steps it down (BendOversampler's
+       stepLate), so the latency a host is told does not move with the mode. */
+    const bool wanted = shapeA_.bends || (shapeOwnB_ && shapeB_.bends);
     return wanted && factor_ > 1 ? (32 * factor_ - factor_) / factor_ : 0;
   }
   // A sample's walk of the non-linear stage's crossfade, set each block.
@@ -475,10 +497,12 @@ class Plane {
     return v;
   }
 
-  static void shapeSet(Shape& s, const PlaneShapeTone& t, bool twistRouted, double turn) {
+  static void shapeSet(Shape& s, const PlaneShapeTone& t, bool twistRouted, double turn, bool poly) {
     s.linear = t.planeScaleX != 1 || t.planeScaleY != 1 || t.planeShear != 0;
-    s.nonlinear = t.planeMirror != 0 || t.planeLimit != 0 || t.planeTwist != 0 || twistRouted ||
-                  t.planeSnap > 0;
+    s.bends = t.planeMirror != 0 || t.planeLimit != 0 || t.planeTwist != 0 || twistRouted || t.planeSnap > 0;
+    s.each = poly && t.planeEach;
+    s.nonlinear = s.bends && !s.each;
+    s.soft = std::isfinite(t.planeSoft) ? std::fmax(0.0, std::fmin(1.0, t.planeSoft)) : 0;
     s.mirror = t.planeMirror;
     s.limit = t.planeLimit;
     s.snap = t.planeSnap > 0 ? 2 / std::pow(2.0, t.planeSnap) : 0;
@@ -488,68 +512,16 @@ class Plane {
 
   // Leaves its answer in `x`, `y`, where the oversampler reads it. Applies
   // `cur_`, the shape `step` was given.
+  /* Since 30 Nov the bend is bend.h's, which at Soft nought is this
+     function's old arithmetic line for line. (The kaleidoscope was here, cut
+     on 7 Nov: the page's planeOp says why.) */
   void op(double x, double y) {
-    const int mirror_ = cur_->mirror, limit_ = cur_->limit;
-    const double snap_ = cur_->snap, radius_ = cur_->radius, twist_ = cur_->twist;
-    if (mirror_ & 1) x = std::fabs(x);
-    if (mirror_ & 2) y = std::fabs(y);
-    if (twist_ != 0) {
-      const double a = twist_ * std::sqrt(x * x + y * y), c = std::cos(a), s = std::sin(a);
-      const double tx = x * c - y * s;
-      y = x * s + y * c; x = tx;
-    }
-    // The kaleidoscope was here, cut on 7 Nov (the page's planeOp says why).
-    if (limit_ != 0) {
-      const double m = std::sqrt(x * x + y * y);
-      if (m > 0) {
-        double to;
-        if (limit_ == 1) to = radius_ * std::tanh(m / radius_);
-        else { const double t = std::fmod(m, 2 * radius_); to = t <= radius_ ? t : 2 * radius_ - t; }
-        const double k = to / m; x *= k; y *= k;
-      }
-    }
-    if (snap_ > 0) { x = jsRound(x / snap_) * snap_; y = jsRound(y / snap_) * snap_; }
+    bendPoint(cur_->bend(), x, y);
     this->x = x; this->y = y;
   }
 
-  // The page's oversampler: the base-rate history shifted along, the
-  // oversampled one a ring.
-  struct Oversampler {
-    static constexpr int kPer = 32;
-    int factor = 2, n = 64, at = 0;
-    const std::vector<double>* h = nullptr;
-    std::array<double, kPer> inX {}, inY {};
-    std::array<double, 128> upX {}, upY {};
-    double outX = 0, outY = 0;
-    void reset(int f, const std::vector<double>& taps) {
-      factor = f; n = 32 * f; at = 0; h = &taps;
-      inX.fill(0); inY.fill(0); upX.fill(0); upY.fill(0);
-    }
-    // Its histories emptied, its factor kept: a stage coming back in.
-    void clear() { at = 0; inX.fill(0); inY.fill(0); upX.fill(0); upY.fill(0); }
-    void step(Plane& plane, double x, double y) {
-      const auto& c = *h;
-      for (int k = kPer - 1; k > 0; k--) { inX[k] = inX[k - 1]; inY[k] = inY[k - 1]; }
-      inX[0] = x; inY[0] = y;
-      for (int p = 0; p < factor; p++) {
-        double ux = 0, uy = 0;
-        for (int k = 0; k < kPer; k++) {
-          const double tap = c[static_cast<std::size_t>(p + k * factor)];
-          ux += tap * inX[k]; uy += tap * inY[k];
-        }
-        plane.op(ux * factor, uy * factor);
-        upX[at] = plane.x; upY[at] = plane.y;
-        at = at + 1 == n ? 0 : at + 1;
-      }
-      double dx = 0, dy = 0;
-      int j = at;
-      for (int k = 0; k < n; k++) {
-        j = j == 0 ? n - 1 : j - 1;
-        dx += c[static_cast<std::size_t>(k)] * upX[j]; dy += c[static_cast<std::size_t>(k)] * upY[j];
-      }
-      outX = dx; outY = dy;
-    }
-  };
+  // The page's oversampler, bend.h's since 30 Nov, running this plane's `op`.
+  using Oversampler = BendOversampler;
 
   /* P9, the reverb, as the page's (reverbStep says why): a channel each, no
      cross-feed, a pre-delay, four all-passes, eight lines through a

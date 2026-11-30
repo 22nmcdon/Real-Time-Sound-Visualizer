@@ -581,7 +581,9 @@ EXPORT(brain_readings) double* brainReadings() {
                      static_cast<double>(b.asked[0]), static_cast<double>(b.asked[1]), static_cast<double>(b.unison[0]),
                      static_cast<double>(b.unison[1]), static_cast<double>(b.askedFactor), static_cast<double>(b.factor),
                      static_cast<double>(b.silenced), scope::Generator::kVoiceBudget,
-                     static_cast<double>(g.envelopeStage()), g.envelopeVelocity(), 0, 0, 0, 0 });
+                     static_cast<double>(g.envelopeStage()), g.envelopeVelocity(),
+                     // Each note (30 Nov) in two of the noughts: asked, and stepped down by the governor.
+                     b.eachAsked ? 1.0 : 0.0, b.eachLate ? 1.0 : 0.0, 0, 0 });
   for (const auto& o : instrument->lfos()) brainRead.insert(brainRead.end(), { o.phase, o.held, o.value });
   const auto& layers = instrument->layerPictures();
   brainRead.push_back(layers.live() ? 1.0 : 0.0);

@@ -72,6 +72,9 @@
 //             the verdict's rate over its window; then the verdict
 //   limiter   the limiter's reduction in dB as the node reports it, then what the meter is
 //             handed (nought or below), then the instrument's latency in frames
+//   stagedelay how late the oversampled stages put the sound, in samples (Generator::stageDelay),
+//             what the plugin adds to the limiter's latency for its host
+//   budget    the voice budget: units, Each note asked and stepped down (1 or 0), A's copies, notes let go
 //   grid lgrid hearing scan reads tone routed meter layers    instrument_reads.h's
 #include <cmath>
 #include <complex>
@@ -468,6 +471,11 @@ class Render {
       std::printf("eye %.9g %.9g %s\n", m.seen(), m.seenRate(), m.verdict().c_str());
     } else if (name == "limiter") {
       std::printf("limiter %.9g %.9g %d\n", static_cast<double>(inst_.limiterReduction()), inst_.limiting(), inst_.latency());
+    } else if (name == "stagedelay") {
+      std::printf("stagedelay %d\n", inst_.stageDelay());
+    } else if (name == "budget") {
+      const auto& b = inst_.generator().budget();
+      std::printf("budget %.9g %d %d %d %d\n", b.units, b.eachAsked ? 1 : 0, b.eachLate ? 1 : 0, b.unison[0], b.silenced);
     } else if (name == "grid") reads::grid(inst_);
     else if (name == "lgrid") reads::lgrid(inst_);
     else if (name == "hearing") reads::hearing(inst_);

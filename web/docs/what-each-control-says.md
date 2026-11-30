@@ -7,7 +7,7 @@ can automate it and the hand it applies to; the sentence here comes after them. 
 150 characters each. *Paragraph* marks the controls whose card (opened from *More*) needs
 more than the line can carry, with what it should say.
 
-421 controls: 421 lines, none marked as removed by a later stage, 90 wanting a paragraph
+424 controls: 424 lines, none marked as removed by a later stage, 92 wanting a paragraph
 (counted again in G5a, which added the Routings panel's, the Photocell's editor's and the
 Envelope's two switches, and moved the fade to Routings; in G5b, which added a depth's
 three - its slider, its number and its cross - wherever a row of depths is, and whose
@@ -42,7 +42,8 @@ Perform's names - Pattern, Step, Octaves, Start · stop, Quantise pitch, Store A
 parts; and Scope & measure's Pitch and Timebase from the keys and Readouts; and on 23 Nov, the EQ's two cuts, each
 where it cuts and its Q, and a point's words for a cut's resonance; and again on 23 Nov, the EQ's band strip:
 a band's cell and its switch, the five switches, Reset band, and the cuts' new start; and again on 23 Nov,
-the second hand's ink as a row of seven swatches like the first hand's, its menu kept out of sight).
+the second hand's ink as a row of seven swatches like the first hand's, its menu kept out of sight; and on 30 Nov,
+the Plane's Chord · Each note, its switch and the menu it drives, and its Soft).
 Each line was checked against the control's code, its section's notes and the help sheet.
 
 ## Questions for the owner
@@ -290,12 +291,15 @@ The band across the top of Play (17 Nov, `play-redesign.md`; with room since 19 
 | planeLimit | Radial | What happens where the figure meets a circle of the Radius. Clip rounds loud parts off without bending the stereo image; Fold reflects them back in. | 148 | - |
 | planeRadius | Radius | Where the clip or fold acts, as a part of full scale. Smaller, and more of the figure meets the circle: quieter and more distorted. | 131 | yes — marked at 0.2, where the owner found the clip quieter and distorted in a way worth keeping; two taps land there; shown only while Radial is on |
 | planeSnap | Snap | Puts both channels on a grid: a bitcrusher to the ear and pixels on the screen. Five bits is the coarser. | 105 | - |
+| planeModes | Chord · Each note | Where the bends act. Chord bends the sum of the notes, which turns a chord to grit; Each note bends every note alone, and a chord stays a chord. | 144 | yes — Each note is matched to Chord's level as you play, settling over about half a second; in Dyad and Mono the notes are not summed, so the two are the same; under a full voice budget Each note steps down to 1× before a note goes, and the line says so |
+| planeMode | Chord · Each note | Where the bends act: on the chord, after the notes are summed, or on each note before the sum. | 94 | - |
 | planeOS1 | Oversampling (1×) | The bending ones at the sample rate: cheapest, and what they add above half of it folds back as stray notes out of the key. | 123 | yes — the bending ones are Mirror, Radial, Twist and Snap; while any is on the picture and sound are 0.7 ms later; the clip’s worst stray tone at 4 kHz is 27, 55 and 108 dB down at 1×, 2× and 4× |
 | planeOS2 | Oversampling (2×) | The bending ones at twice the sample rate, the default, so most of the stray tones they add are filtered off rather than folded back. | 133 | yes — as 1× |
 | planeOS4 | Oversampling (4×) | Four times the sample rate: cleaner still on a hard clip or a high note, at twice the cost of 2×. Fold and Snap stay rough at any rate. | 135 | yes — as 1× |
 | planeScaleX | Scale X | The left channel’s level, and the figure’s width. At nought the figure is an upright line and the left is silent; at two, double. | 129 | - |
 | planeScaleY | Scale Y | The right channel’s level, and the figure’s height. At nought the figure lies flat and the right is silent; at two, double. | 123 | - |
 | planeShear | Shear | Leans the figure by feeding some of the right channel into the left; below nought it leans the other way. Exact, and adds no delay. | 131 | - |
+| planeSoft | Soft | Rounds the corners of Mirror, Fold and Snap: less fizz, and at 100 Snap's steps are smooth. It makes Fold act sooner, below the radius too. | 139 | yes — Clip and Twist have no corner to round and ignore it; at 100 Fold is a sine folder, which lifts a figure inside the radius by up to 3.9 dB |
 
 ### EQ
 

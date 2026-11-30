@@ -22,6 +22,7 @@
 #include <string>
 #include <vector>
 
+#include "scope/bend.h"
 #include "scope/envelope.h"
 #include "scope/mseg.h"
 #include "scope/noise.h"
@@ -137,6 +138,12 @@ struct Voice {
   double stillQuarter = -1;
   // The drawn envelopes (18 Nov, mseg.h): the amplifier's and the filter's, on the layer's shapes.
   Mseg env, fenv;
+  /* Each note's bend (30 Nov): the Plane's bend on this voice's heard pair,
+     before the sum, in an oversampler of its own (bend.h). `bendMode` is how
+     it last ran - nought not yet, 1 stepped down by the governor (late at the
+     base rate), else the factor - so a change is met once (`eachBend`). */
+  BendOversampler bendOs;
+  int bendMode = 0;
   std::array<double, 2> gains {}, targets {};
   std::vector<double> ring;  // the quarter turn's, made the first time it turns
   int at = 0;
@@ -208,6 +215,16 @@ struct VoiceContext {
   // What is heard (16 Nov): every voice in both ears at the Width, whatever
   // else is held. `sound` says how; filled only when it is asked a width.
   std::array<double, 2> heard {};
+  /* Each note (30 Nov): the bend a voice of this hand goes through before the
+     sum, or none; the factor the Plane is set to, and whether the governor
+     has stepped it down to the base rate (`eachLate`); how far the bend is
+     faded in (`eachW`, walked by the generator over the switch time); and the
+     heard pair unbent, summed alongside `heard`, which the level match reads. */
+  const BendSettings* each = nullptr;
+  int eachFactor = 2;
+  bool eachLate = false;
+  double eachW = 1;
+  std::array<double, 2> heardDry {};
   /* What retired voices leave: a quarter turn's ring and a shaper each, for
      the next voices born to take rather than make. A voice made both the
      first time it turned or was shaped, 33 kilobytes, so every note struck -
@@ -301,6 +318,7 @@ inline void reconcileVoices(std::vector<Voice>& voices, const std::vector<NoteWa
       voice->phase = voice->span - kPhaseWrap * std::floor(voice->span / kPhaseWrap);
       voice->gains = gains; voice->targets = gains;
       voice->born = ++c.births;
+      voice->bendMode = 0;
       voice->hz = from > 0 ? from : want.freq;
       voice->env.reset(0);
       voice->env.gate(true, want.velocity);
@@ -340,6 +358,36 @@ inline void reconcileVoices(std::vector<Voice>& voices, const std::vector<NoteWa
   }
 }
 
+/* Each note (30 Nov): one voice's heard pair through the Plane's bend, before
+   the voices are summed, so no note bends against another. At the Plane's
+   factor in the voice's own oversampler, as late as the Plane's; stepped down
+   by the governor, the bend at the base rate on the pair as late as that
+   (BendOversampler::stepLate), and the high-rate ring filled again from the
+   history on the way back up. At 1x it is the bend alone, with no delay, as
+   the Plane's is. Faded in and out over the switch time, as the Plane's own
+   stage is, against the pair as it came. */
+inline void eachBend(Voice& v, const VoiceContext& c, double& x, double& y) {
+  const BendSettings& b = *c.each;
+  const double dx = x, dy = y;
+  const auto op = [&b](double& px, double& py) { bendPoint(b, px, py); };
+  if (c.eachFactor <= 1) {
+    bendPoint(b, x, y);
+  } else {
+    auto& os = v.bendOs;
+    const int want = c.eachLate ? 1 : c.eachFactor;
+    if (v.bendMode != want) {
+      const int f = c.eachFactor == 4 ? 4 : 2;
+      if (v.bendMode == 0 || os.factor != f) os.reset(f, f == 4 ? c.taps4 : c.taps2);
+      else if (v.bendMode == 1) os.refill(op);
+      v.bendMode = want;
+    }
+    if (want == 1) os.stepLate(x, y, op);
+    else os.step(x, y, op);
+    x = os.outX; y = os.outY;
+  }
+  if (c.eachW < 1) { x = switchBlend(dx, x, c.eachW); y = switchBlend(dy, y, c.eachW); }
+}
+
 // One sample of a layer: every voice summed into the picture's pair, `c.mix`,
 // and, given a `width` of nought to one, into the heard pair, `c.heard`.
 //
@@ -361,7 +409,9 @@ inline void sound(std::vector<Voice>& voices, const LayerTone& tone, const WaveT
                   bool round = false, double glide = 1, double width = -1, RingTails* tails = nullptr) {
   c.mix = { 0, 0 };
   c.heard = { 0, 0 };
+  c.heardDry = { 0, 0 };
   const bool hearing = width >= 0;
+  const bool bending = hearing && c.each != nullptr;
   // The rings of voices let go, heard out on the left (RingTail says why),
   // summed among the voices in the order they were born.
   const bool tailing = hearing && tails != nullptr;
@@ -376,7 +426,12 @@ inline void sound(std::vector<Voice>& voices, const LayerTone& tone, const WaveT
   }
   const auto tailsBefore = [&](int born) {
     if (!tailing) return;
-    while (nextTail < tails->list.size() && tails->list[nextTail].born < born) c.heard[0] += tails->list[nextTail++].now;
+    while (nextTail < tails->list.size() && tails->list[nextTail].born < born) {
+      // A tail is a voice already cut and faded to nothing, heard out unbent (its oversampler went with it).
+      const double now = tails->list[nextTail++].now;
+      c.heard[0] += now;
+      if (bending) c.heardDry[0] += now;
+    }
   };
   for (auto& voice : voices) {
     if (voice.gone) continue;
@@ -480,8 +535,13 @@ inline void sound(std::vector<Voice>& voices, const LayerTone& tone, const WaveT
         if (!voice.held && voice.env.stage() == Mseg::Stage::Idle && voice.stillQuarter < 0) voice.stillQuarter = quarter;
         const double heardQuarter = voice.stillQuarter >= 0 ? voice.stillQuarter : quarter;
         tailsBefore(voice.born);
-        c.heard[0] += lateBy(width * heardQuarter);
-        c.heard[1] += a;
+        double hx = lateBy(width * heardQuarter), hy = a;
+        if (bending) {
+          c.heardDry[0] += hx; c.heardDry[1] += hy;
+          eachBend(voice, c, hx, hy);
+        }
+        c.heard[0] += hx;
+        c.heard[1] += hy;
       }
       voice.at = (voice.at + 1) % kRoundRing;
       const double t = voice.turn, u = 1 - t;

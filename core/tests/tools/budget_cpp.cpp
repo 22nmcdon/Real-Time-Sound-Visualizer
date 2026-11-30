@@ -17,7 +17,7 @@
 //   voices LAYER none|null|NOTE/HZ/VEL/ROLE+...
 //   run N                      one block of N samples (the governor asks once a block)
 //   heard N                    the same, printing the heard pair's left lane: `heard v v ...`
-//   budget                     `budget units askedA askedB unisonA unisonB askedFactor factor silenced voicesA voicesB`
+//   budget                     `budget units askedA askedB unisonA unisonB askedFactor factor silenced voicesA voicesB eachAsked eachLate`
 //   pool                       `pool` then a word a voice, A's then B's: LAYER:NOTE:HELD:CUT, the
 //                              last two 0 or 1 (cut is the core's `cutting`: gone or fading); a
 //                              voice's role, and so whether it is inner, is the caller's to know
@@ -149,8 +149,10 @@ int script(const char* path) {
       std::printf("\n");
     } else if (cmd == "budget") {
       const auto& b = rig.gen->budget();
-      std::printf("budget %.17g %d %d %d %d %d %d %d %zu %zu\n", b.units, b.asked[0], b.asked[1], b.unison[0], b.unison[1],
-                  b.askedFactor, b.factor, b.silenced, rig.gen->voices().size(), rig.gen->voicesB().size());
+      // And since 30 Nov Each note: asked, and stepped down to the base rate.
+      std::printf("budget %.17g %d %d %d %d %d %d %d %zu %zu %d %d\n", b.units, b.asked[0], b.asked[1], b.unison[0], b.unison[1],
+                  b.askedFactor, b.factor, b.silenced, rig.gen->voices().size(), rig.gen->voicesB().size(),
+                  b.eachAsked ? 1 : 0, b.eachLate ? 1 : 0);
     } else if (cmd == "pool") {
       std::printf("pool");
       for (int l = 0; l < 2; l++)

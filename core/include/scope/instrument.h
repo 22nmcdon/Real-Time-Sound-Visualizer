@@ -828,7 +828,7 @@ class Instrument {
      brain_readings has carried it since stage 5. The face says when the
      governor plays fewer copies than asked, which in the plugin it had no
      way to know. */
-  static constexpr std::size_t kBudgetServed = 8;
+  static constexpr std::size_t kBudgetServed = 10;
   std::array<double, kBudgetServed> budgetServed() const {
     pictureAt_.load(std::memory_order_acquire);
     std::array<double, kBudgetServed> out {};
@@ -1750,7 +1750,9 @@ class Instrument {
       const double budget[kBudgetServed] = { b.units, static_cast<double>(b.asked[0]), static_cast<double>(b.unison[0]),
                                              static_cast<double>(b.asked[1]), static_cast<double>(b.unison[1]),
                                              static_cast<double>(b.askedFactor), static_cast<double>(b.factor),
-                                             static_cast<double>(b.silenced) };
+                                             static_cast<double>(b.silenced),
+                                             // Each note (30 Nov): asked, and stepped down to the base rate.
+                                             b.eachAsked ? 1.0 : 0.0, b.eachLate ? 1.0 : 0.0 };
       for (std::size_t i = 0; i < kBudgetServed; ++i) envServed_[11 + i].store(budget[i], std::memory_order_relaxed);
     }
     for (std::size_t i = 0; i < 2 && i < lfos_.size(); ++i) {

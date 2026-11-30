@@ -431,7 +431,21 @@ Do not re-litigate these without a reason; each replaced something that failed.
   module's start: its Mix (`FX_MIX`) or the Plane's Twist of 15
   (`PLANE_START`, chosen by measuring three,
   `web/docs/listening/plane-start/`, held to no heading: 17 Nov, the
-  presets, below); `core/tests/pieces/starts.py` holds what it is. **The
+  presets, below); `core/tests/pieces/starts.py` holds what it is. The
+  Plane's line has **Chord · Each note** first (30 Nov, the owner's, after
+  the Plane and Space study, `web/docs/listening/plane-space/`): where the
+  bending stages act, on the sum as they always did (Chord, the default, the
+  old Plane to the bit) or on each Poly voice's heard pair before it, drawn
+  as heard and level-matched to Chord as it plays (`eachMatch`); a switch
+  driving the hidden `#planeMode` menu, faint in Dyad and Mono, which have no
+  sum. The governor counts it a voice and steps it to the base rate, latency
+  kept, before a copy or a note goes, and the line says so. **Soft**, in the
+  rest, rounds Mirror's, Fold's and Snap's corners. Both are each hand's own
+  with the Plane (`planeMode`, `planeSoft`, `bPlaneMode`, `bPlaneSoft`;
+  additive), outside the switch's view (off keeps them), and the morph walks
+  Soft and leaves the mode, as it leaves every menu. The bend is a stage of
+  its own (`scope/bend.h`), per instance, for the free rack.
+  `planemodetest.py` and the core's `pieces/planemodes.py` hold it. **The
   EQ's switch is the exception, a field** (`eqOn`, and `bEqOn` per hand;
   17 Nov, the owner's): a flat EQ that is on means something - ready to
   shape - and one switched off keeps its curve, neither of which a view
