@@ -1,4 +1,4 @@
-# Credits: the research this instrument stands on
+# References: the research this instrument stands on
 
 The ideas behind this instrument come from other people's work. This file names that work, so
 that anyone who wants to go further with an idea starts where we did. Each entry says what it
@@ -9,8 +9,9 @@ digested in `web/docs/research/plane/`. Not every citation was checked against i
 where a detail matters, read the original.
 
 **Adding to it.** When an idea, a measure, a number or a design comes from someone's paper,
-product, patent or post, add it here under its subject, with one line on what it gave us. Credit
-the place we learned it, and the original if we know it.
+product, patent or post, add it here under its subject, with one line on what it gave us. Name
+the place we learned it, and the original if we know it. Licences for anything actually copied
+into the code (JUCE, a library, a table) are a separate, legal matter and live with that code.
 
 ## The figure as a complex number; frequency shifting
 
