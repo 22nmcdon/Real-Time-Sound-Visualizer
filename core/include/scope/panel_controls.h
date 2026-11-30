@@ -126,6 +126,8 @@ inline constexpr RangeSpec kRanges[] = {
   // Its two cuts (23 Nov): each a place on the same law, at 30 Hz and 18 kHz to start since version 15, and its Q in hundredths.
   { "eqCutLowFreq", 0, 1000, 1, 59 }, { "eqCutLowQ", 50, 400, 1, 71 }, { "eqCutHighFreq", 0, 1000, 1, 985 },
   { "eqCutHighQ", 50, 400, 1, 71 },
+  // Space (30 Nov): the width in per cent, the turn in degrees, the swing in hundredths of a hertz, the offset in tenths of a ms.
+  { "spaceWidth", 0, 150, 1, 100 }, { "spaceTurn", -45, 45, 1, 0 }, { "spaceSwing", 0, 200, 1, 0 }, { "spaceOffset", 0, 200, 1, 0 },
   { "inputDepth", 0, 100, 1, 50 },
   { "oscScan", 0, 100, 1, 0 },
   { "scanStrike", 0, 100, 1, 50 },
@@ -191,7 +193,7 @@ inline constexpr SelectSpec kSelects[] = {
   // The Grid a dragged point snaps to (19 Nov): the editor's view, which nothing in the sound reads.
   { "lfoGrid", "4" "\x1f" "8" "\x1f" "16" "\x1f" "32", "8" },
   { "lfoSync0", "" "\x1f" "4" "\x1f" "2" "\x1f" "1" "\x1f" "1/2" "\x1f" "1/4" "\x1f" "1/8" "\x1f" "1/16" "\x1f" "1/4t" "\x1f" "1/8t", "" },
-  { "srcDetail-add", "" "\x1f" "gen.amp" "\x1f" "gen.ratio" "\x1f" "gen.bar0" "\x1f" "gen.bar1" "\x1f" "gen.bar2" "\x1f" "gen.bar3" "\x1f" "gen.bar4" "\x1f" "gen.bar5" "\x1f" "gen.bar6" "\x1f" "gen.bar7" "\x1f" "gen.bar8" "\x1f" "gen.morph" "\x1f" "gen.vcf" "\x1f" "gen.width" "\x1f" "gen.table" "\x1f" "gen.freq" "\x1f" "gen.phase" "\x1f" "gen.fm" "\x1f" "gen.sync" "\x1f" "gen.drive" "\x1f" "gen.fold" "\x1f" "gen.bend" "\x1f" "gen.bendAt" "\x1f" "gen.radius" "\x1f" "gen.twist" "\x1f" "gen.echo" "\x1f" "gen.echoTime" "\x1f" "gen.turn" "\x1f" "gen.phaser" "\x1f" "gen.delayTone" "\x1f" "gen.reverb" "\x1f" "gen.reverbSize" "\x1f" "gen.reverbTone" "\x1f" "view.rotate" "\x1f" "view.lag" "\x1f" "filter.cutoff" "\x1f" "filter.res" "\x1f" "trig.position" "\x1f" "morph.pos" "\x1f" "view.zoom" "\x1f" "view.scale1" "\x1f" "view.scale2", "" },
+  { "srcDetail-add", "" "\x1f" "gen.amp" "\x1f" "gen.ratio" "\x1f" "gen.bar0" "\x1f" "gen.bar1" "\x1f" "gen.bar2" "\x1f" "gen.bar3" "\x1f" "gen.bar4" "\x1f" "gen.bar5" "\x1f" "gen.bar6" "\x1f" "gen.bar7" "\x1f" "gen.bar8" "\x1f" "gen.morph" "\x1f" "gen.vcf" "\x1f" "gen.width" "\x1f" "gen.table" "\x1f" "gen.freq" "\x1f" "gen.phase" "\x1f" "gen.fm" "\x1f" "gen.sync" "\x1f" "gen.drive" "\x1f" "gen.fold" "\x1f" "gen.bend" "\x1f" "gen.bendAt" "\x1f" "gen.radius" "\x1f" "gen.twist" "\x1f" "gen.echo" "\x1f" "gen.echoTime" "\x1f" "gen.turn" "\x1f" "gen.phaser" "\x1f" "gen.delayTone" "\x1f" "gen.reverb" "\x1f" "gen.reverbSize" "\x1f" "gen.reverbTone" "\x1f" "gen.spaceTurn" "\x1f" "view.rotate" "\x1f" "view.lag" "\x1f" "filter.cutoff" "\x1f" "filter.res" "\x1f" "trig.position" "\x1f" "morph.pos" "\x1f" "view.zoom" "\x1f" "view.scale1" "\x1f" "view.scale2", "" },
   { "keyRoot", "0" "\x1f" "1" "\x1f" "2" "\x1f" "3" "\x1f" "4" "\x1f" "5" "\x1f" "6" "\x1f" "7" "\x1f" "8" "\x1f" "9" "\x1f" "10" "\x1f" "11", "0" },
   { "keyScale", "chromatic" "\x1f" "major" "\x1f" "minor" "\x1f" "dorian" "\x1f" "phrygian" "\x1f" "lydian" "\x1f" "mixolydian" "\x1f" "locrian" "\x1f" "harmonic" "\x1f" "pentatonic" "\x1f" "minorpent" "\x1f" "blues" "\x1f" "whole", "chromatic" },
   { "oscRatio", "0.5" "\x1f" "1" "\x1f" "1.25" "\x1f" "1.3333333333333333" "\x1f" "1.5" "\x1f" "1.6666666666666667" "\x1f" "2" "\x1f" "2.5" "\x1f" "3" "\x1f" "3.5" "\x1f" "4" "\x1f" "5" "\x1f" "7", "1" },
@@ -205,6 +207,8 @@ inline constexpr SelectSpec kSelects[] = {
   { "planeMirror", "0" "\x1f" "1" "\x1f" "2" "\x1f" "3", "0" },
   { "planeLimit", "0" "\x1f" "1" "\x1f" "2", "0" },
   { "planeSnap", "0" "\x1f" "6" "\x1f" "5", "0" },
+  // Space's swing in bars of the tempo (30 Nov), or free at its rate.
+  { "spaceSync", "" "\x1f" "8" "\x1f" "4" "\x1f" "2" "\x1f" "1" "\x1f" "1/2" "\x1f" "1/4", "" },
   // Where the bend acts (30 Nov): on the chord after the sum, or on each note before it.
   { "planeMode", "chord" "\x1f" "each", "chord" },
   { "delaySync", "" "\x1f" "1/2" "\x1f" "1/4" "\x1f" "1/8d" "\x1f" "1/8" "\x1f" "1/4t" "\x1f" "1/8t" "\x1f" "1/16", "" },
@@ -231,8 +235,9 @@ inline constexpr SelectSpec kSelects[] = {
 inline constexpr const char* kMorphIds[] = {
   // Level in the Generator since G7, after Glide, where the page lays it out.
   "morph", "width", "table", "glide", "amp", "envAttack", "envDecay", "envSustain", "envRelease", "envDelay", "envHold", "quantiseGlide", "tempo",
-  "lag", "lagMix", "acCorner", "planeTwist", "rotate", "planeTurn", "planeRadius", "planeScaleX", "planeScaleY",
-  "planeShear", "planeSoft", "eqLow", "eqMid", "eqHigh", "eqLowFreq", "eqMidFreq", "eqMidWidth", "eqHighFreq", "eqCutLowFreq", "eqCutLowQ", "eqCutHighFreq", "eqCutHighQ", "phaserMix", "phaserRate", "phaserDepth", "phaserFeedback", "chorusMix", "chorusRate", "chorusDepth",
+  // Since 30 Nov the Plane's line has Twist alone, and the older moves sit in its rest after Soft; Space follows.
+  "lag", "lagMix", "acCorner", "planeTwist", "planeRadius", "planeSoft", "planeScaleX", "planeScaleY", "planeShear",
+  "rotate", "planeTurn", "spaceWidth", "spaceTurn", "spaceSwing", "spaceOffset", "eqLow", "eqMid", "eqHigh", "eqLowFreq", "eqMidFreq", "eqMidWidth", "eqHighFreq", "eqCutLowFreq", "eqCutLowQ", "eqCutHighFreq", "eqCutHighQ", "phaserMix", "phaserRate", "phaserDepth", "phaserFeedback", "chorusMix", "chorusRate", "chorusDepth",
   "chorusTime", "chorusFeedback", "delayMix", "delayMs", "delayFeedback", "delayTone", "delayLowCut", "delayWidth",
   "delayWow", "reverbMix", "reverbSize", "reverbTone", "reverbPre", "reverbSpread", "bar0", "bar1", "bar2", "bar3",
   "bar4", "bar5", "bar6", "bar7", "bar8", "freq", "phase", "oscFm", "oscBend", "oscBendAt", "oscRing", "oscSync",

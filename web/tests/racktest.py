@@ -77,8 +77,9 @@ with sync_playwright() as pw:
     # build of the rack put them Delay, Chorus, Phaser under a title saying it
     # was the sound's order; the null is that order.
     # The EQ (17 Nov) after the Plane and before the three: eqtest.py holds it under every order.
-    engine = ["plane", "eq", "phaser", "chorus", "delay", "reverb"]
-    check("Plane, EQ, Phaser, Chorus, Delay, then the Reverb, top to bottom, as the engine runs them",
+    # Space (30 Nov) after the Plane and before the EQ, as Plane::step runs it.
+    engine = ["plane", "space", "eq", "phaser", "chorus", "delay", "reverb"]
+    check("Plane, Space, EQ, Phaser, Chorus, Delay, then the Reverb, top to bottom, as the engine runs them",
           order == engine, str(order))
     check("null: the first build's order is not what is there", order != ["plane", "delay", "chorus", "phaser", "reverb"])
     src = open(os.path.join(ROOT, "core", "include", "scope", "plane.h")).read()
@@ -289,8 +290,9 @@ with sync_playwright() as pw:
           lines["after"]["on"] == "1" and lines["after"]["delay"] == "250 ms · ping-pong"
           and lines["after"]["chorus"] == "1.50 Hz", str(lines["after"]))
     check("and the tab's line names both, in the rack's order", lines["after"]["line"] == "Chorus · delay", lines["after"]["line"])
+    # An older setup's screen turn since 30 Nov, when Space's Turn took the face's.
     check("a plane only turned is the Plane on, in the module and on the tab, where it was Dry before F5",
-          lines["turned"] == {"plane": "turned 36°", "line": "Plane"}, str(lines["turned"]))
+          lines["turned"] == {"plane": "screen turned 36°", "line": "Plane"}, str(lines["turned"]))
 
     print("\n--- one open at a time, and an off module folds to its line ---")
     opens = p.evaluate("""async () => {
@@ -363,9 +365,9 @@ with sync_playwright() as pw:
     }""")
     print("    %s" % keys)
     check("at rest the order is the phaser, the chorus, the delay",
-          keys["before"] == {"order": "pcd", "shown": "plane,eq,phaser,chorus,delay,reverb"}, str(keys["before"]))
+          keys["before"] == {"order": "pcd", "shown": "plane,space,eq,phaser,chorus,delay,reverb"}, str(keys["before"]))
     check("the phaser down twice: the menu, the setup, the modules and both layers' engines say chorus, delay, phaser",
-          keys["after"] == {"order": "cdp", "menu": "cdp", "field": "cdp", "shown": "plane,eq,chorus,delay,phaser,reverb",
+          keys["after"] == {"order": "cdp", "menu": "cdp", "field": "cdp", "shown": "plane,space,eq,chorus,delay,phaser,reverb",
                             "engines": [3, 3], "focus": True}, str(keys["after"]))
     check("null: that is not the order it started in", keys["after"]["order"] != keys["before"]["order"])
     check("past the bottom it stays there, and up once is one place", keys["held"] == "cdp" and keys["up"] == "cpd",
@@ -395,11 +397,11 @@ with sync_playwright() as pw:
     escaped = {"order": p.evaluate("() => fxOrder"), "shown": p.evaluate(shown)}
     print("    mid-drag %s %s, dropped %s, escaping %s, escaped %s" % (mid, mid_shown, dropped, escaping, escaped))
     check("mid-drag the modules follow the pointer and the sound has not moved",
-          mid_shown == "plane,eq,delay,phaser,chorus,reverb" and mid == {"order": "pcd", "engine": 0}, str((mid, mid_shown)))
+          mid_shown == "plane,space,eq,delay,phaser,chorus,reverb" and mid == {"order": "pcd", "engine": 0}, str((mid, mid_shown)))
     check("let go, the order is the delay, the phaser, the chorus, in the engine too",
           dropped == {"order": "dpc", "engine": 4}, str(dropped))
     check("and Escape mid-drag puts the modules back and leaves the order",
-          escaping == "plane,eq,delay,chorus,phaser,reverb" and escaped == {"order": "dpc", "shown": "plane,eq,delay,phaser,chorus,reverb"},
+          escaping == "plane,space,eq,delay,chorus,phaser,reverb" and escaped == {"order": "dpc", "shown": "plane,space,eq,delay,phaser,chorus,reverb"},
           str((escaping, escaped)))
 
     # Setups: the order goes into a code and comes back; a code that does not
@@ -583,7 +585,7 @@ with sync_playwright() as pw:
     off = p.evaluate(ARROWS)
     print("    off: %s" % {k: (v["seen"], v["top"], v["on"]) for k, v in off.items()})
     check("every module off, its arrow seen and the thing at its middle: %s" % ", ".join(off),
-          len(off) == 6 and all(v["seen"] and v["top"] and not v["on"] for v in off.values()), str(off))
+          len(off) == 7 and all(v["seen"] and v["top"] and not v["on"] for v in off.values()), str(off))
     opened = {}
     for fx in [k for k in off if k != "eq"]:
         p.locator('.fx-open[data-fx-open="%s"]' % fx).click(); p.wait_for_timeout(200)
@@ -592,7 +594,7 @@ with sync_playwright() as pw:
         p.locator('.fx-open[data-fx-open="%s"]' % fx).click(); p.wait_for_timeout(150)
     print("    opened off: %s" % opened)
     check("a press on each module's arrow, the module off, opens its settings and leaves it off (the switch is a view over values)",
-          all(v["open"] and not v["on"] and v["main"] for v in opened.values()) and len(opened) == 5, str(opened))
+          all(v["open"] and not v["on"] and v["main"] for v in opened.values()) and len(opened) == 6, str(opened))
     p.evaluate("() => { for (const fx of ['phaser', 'chorus', 'delay', 'reverb']) switchFx(fx); paintRack(); }"); p.wait_for_timeout(300)
     on = p.evaluate(ARROWS)
     p.evaluate("() => { restore(BASE_SETUP); paintRack(); }"); p.wait_for_timeout(200)

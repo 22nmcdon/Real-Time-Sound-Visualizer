@@ -230,7 +230,7 @@ with sync_playwright() as pw:
          as one: the modules' links shown and each the upper hand's own (G6;
          the Plane's and the Delay's Layers rows until then). */
       const links = [...document.querySelectorAll('.fx-head .hand-link')];
-      const layered = links.length === 6 && links.every((link) => !link.hidden && link.getAttribute('aria-pressed') === 'false');
+      const layered = links.length === 7 && links.every((link) => !link.hidden && link.getAttribute('aria-pressed') === 'false');
       for (const id of ['delayMix', 'chorusMix', 'phaserMix']) setControl(id, 40);
       await wait(600);
       openFx('plane', true); await wait(200);
@@ -245,6 +245,10 @@ with sync_playwright() as pw:
       if (open.tight) rack.dataset.tight = '';
       openFx(null); await wait(150);
       const closed = read();
+      // The null for the nothing-open case (30 Nov): the fold taken off, measured in the same frame.
+      const wasTight = rack.dataset.tight !== undefined;
+      delete rack.dataset.tight; closed.unfolded = el.benchBody.scrollHeight - el.benchBody.clientHeight;
+      if (wasTight) rack.dataset.tight = '';
       /* A module switched on by a value, no press on the rack: the Plane open
          with the others off (folded to their lines by being off), then their
          mixes written as a host knob would. */
@@ -286,8 +290,14 @@ with sync_playwright() as pw:
         check("at %s, switched on by their mixes with the Plane open, the others fold within the rack's repaint" % tag,
               r["offOpen"]["over"] <= 0 and r["valued"]["tight"] and not any(r["valued"]["knobs"]) and r["valued"]["over"] <= 0
               and r["valuedOn"] == ["1", "1", "1"], "%s -> %s %s" % (r["offOpen"], r["valued"], r["valuedOn"]))
-        check("at %s, with nothing open, the rack is not folded and its modules show their knobs" % tag,
-              not r["closed"]["tight"] and all(r["closed"]["knobs"]), str(r["closed"]))
+        # Since 30 Nov the rack folds by room with nothing open too: Space's
+        # seventh line left every effect on and nothing open 22 px over at
+        # 1200x680. Where there is room the knobs show, as drawn.
+        check("at %s, with nothing open, the tab does not scroll, and the rack folds only if it would with the knobs showing" % tag,
+              r["closed"]["over"] <= 0 and r["closed"]["tight"] == (r["closed"]["unfolded"] > 0)
+              and all(r["closed"]["knobs"]) != r["closed"]["tight"], str(r["closed"]))
+        if w == 1400 and not layers:
+            check("and at 1400x900 with one hand there is room: the modules show their knobs", all(r["closed"]["knobs"]), str(r["closed"]))
         p.close()
     ctx.close()
 

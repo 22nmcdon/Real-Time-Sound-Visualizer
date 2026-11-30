@@ -3206,7 +3206,7 @@ the owner's first build on the Mac.
 ```
 python3 core/tests/core_tests.py             # the core: its recordings, the face, its own numbers
 python3 core/wasm/build.py                   # the core compiled into the page, after any change to it
-cmake -S plugin -B plugin/build -G Ninja [-DSCOPE_JUCE_DIR=/path/to/JUCE]
+cmake -S plugin -B plugin/build -G Ninja -DCMAKE_BUILD_TYPE=Release [-DSCOPE_JUCE_DIR=/path/to/JUCE]
 cmake --build plugin/build
 plugin/build/ScopeShellTest_artefacts/Release/ScopeShellTest
 python3 web/tests/run.py host                # the page's side, against a fake bridge

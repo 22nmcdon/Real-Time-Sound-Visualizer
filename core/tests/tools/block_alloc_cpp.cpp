@@ -152,6 +152,8 @@ int main(int argc, char** argv) {
   if (path == "turn") slide("rotate", u"20");
   // The Plane's bend on, to flip between Chord and Each note as the blocks go (30 Nov).
   if (path == "planemode") { slide("planeTwist", u"40"); ins.apply(Instrument::control("planeMirror", str("3"))); }
+  // Space swinging with an offset (30 Nov), switched off and on again as the blocks go.
+  if (path == "space") { slide("spaceSwing", u"50"); slide("spaceOffset", u"80"); }
   if (path == "arp") ins.apply(Instrument::control("arpMode", str("up")));
   if (path == "score") ins.apply(Instrument::control("scoreOn", scope::Json::boolean(true)));
   // The wheel given to the Picture amount (11 Nov), as Expression's Wheel menu gives it.
@@ -171,7 +173,7 @@ int main(int argc, char** argv) {
   double heard = 0, lo = HUGE_VAL, hi = -HUGE_VAL;
   int bornFirst = -1, bornLast = -1;
   long modeFlips = 0;
-  bool eachWas = false;
+  bool eachWas = false, wideWas = false;
   const auto newest = [&] {
     int most = 0;
     for (const auto* pool : { &ins.generator().voices(), &ins.generator().voicesB() })
@@ -207,6 +209,8 @@ int main(int argc, char** argv) {
          not counted: the instrument remembers a hand on the face by making
          its record, by design, as `host` shows for a host's knob. */
       if (path == "planemode" && tick % 8 == 0) ins.apply(Instrument::control("planeMode", str(tick % 16 == 0 ? "each" : "chord")));
+      // On `space` its Width away from rest and back every eighth block: a module coming in and going out, its line emptied in place.
+      if (path == "space" && tick % 8 == 0) slide("spaceWidth", tick % 16 == 0 ? u"140" : u"100");
       counting = counted;
       ins.block(left.data(), right.data(), block, events.data(), events.size(), nullptr, host ? &moved : nullptr, host ? 1 : 0,
                 fed ? &input : nullptr);
@@ -214,6 +218,7 @@ int main(int argc, char** argv) {
       events.clear();
       if (!counted) continue;
       if (ins.generator().budget().eachAsked != eachWas) { eachWas = !eachWas; modeFlips++; }
+      if (path == "space") { const bool wide = ins.tone().spaceWidth != 1; if (wide != wideWas) { wideWas = wide; modeFlips++; } }
       for (int i = 0; i < block; ++i) heard += std::fabs(left[static_cast<std::size_t>(i)]) + std::fabs(right[static_cast<std::size_t>(i)]);
       const double cut = ins.slider(path == "picture" || path == "nought" ? "pictureAmount" : "vcfCut");
       lo = std::fmin(lo, cut); hi = std::fmax(hi, cut);
@@ -257,6 +262,8 @@ int main(int argc, char** argv) {
   if (path == "wheel" && ins.keyboard().bend() == 0) did = 0;
   // planemode: how many times the generator went between Chord and Each note in the counted blocks.
   if (path == "planemode") did = static_cast<double>(modeFlips);
+  // space: how many times Space's Width went away from rest and back in the counted blocks.
+  if (path == "space") did = static_cast<double>(modeFlips);
   std::printf("%s %ld %ld %.9g\n", path.c_str(), spent, size, did);
   return 0;
 }

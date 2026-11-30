@@ -245,11 +245,11 @@ with sync_playwright() as pw:
     # every tab so that this works wherever the control is.
     p.evaluate("() => { state.modRoutings = []; setBenchTab('space'); paintRoutings(); }")
     p.wait_for_timeout(350)
-    # The rotation is the Plane module's Turn since F5, folded with the Plane
-    # while it is off: its switch, with nothing to put back, opens it.
-    p.locator('.fx-on[data-fx-on="plane"]').click(); p.wait_for_timeout(300)
+    # Space's Turn since 30 Nov (the Plane module's Turn, the screen's
+    # rotation, from F5): on Space's line, which shows its knobs once it is on.
+    p.locator('.fx-on[data-fx-on="space"]').click(); p.wait_for_timeout(300)
     chip = p.locator('.mod-card[data-source="lfo1"]')
-    target = p.locator('[data-mod-dest="view.rotate"]')
+    target = p.locator('[data-mod-dest="gen.spaceTurn"]')
     cb, tb = chip.bounding_box(), target.bounding_box()
     p.mouse.move(cb["x"] + cb["width"] / 2, cb["y"] + cb["height"] / 2)
     p.mouse.down()
@@ -257,7 +257,7 @@ with sync_playwright() as pw:
     highlighted = p.evaluate("() => document.querySelectorAll('.mod-target').length")
     p.mouse.up(); p.wait_for_timeout(300)
     check("the control lights up under the card", highlighted == 1, str(highlighted))
-    check("and the drop makes a routing", p.evaluate(ROUTES) == ["lfo1>view.rotate@0.35"],
+    check("and the drop makes a routing", p.evaluate(ROUTES) == ["lfo1>gen.spaceTurn@0.35"],
           str(p.evaluate(ROUTES)))
 
     print("\n--- a section's detail is moved, not copied ---")

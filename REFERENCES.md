@@ -99,6 +99,24 @@ into the code (JUCE, a library, a table) are a separate, legal matter and live w
 - **Michael Gerzon**, "Unitary (energy-preserving) multichannel networks with feedback",
   *Electronics Letters* 12(11) (1976).
 
+## Where the sound sits: stereo
+
+Space (30 Nov) is built from three conventions of stereo that are common knowledge rather than
+anything we took from a paper; these are where they began, as far as we know.
+
+- **Alan Blumlein**, British patent 394,325 (1931), "Improvements in and relating to
+  sound-transmission, sound-recording and sound-reproducing systems". Stereo as sum and difference,
+  mid and side: **Width** scales the side and keeps the mid, so the mono sum never changes.
+- The sine and cosine (constant-power) pan law, -3 dB at the centre: **Turn** is a rotation of the
+  pair, which on a mono source is exactly this pan, held within 45 degrees either way so that it
+  stays mono-safe; and **Swing** is it swung by a sine, an auto-pan. Past 45 degrees a rotation
+  turns a line towards the side, where it cancels in mono - our own study's -90 dB at 90 degrees
+  (`web/docs/listening/plane-space/`).
+- **Helmut Haas**, "Über den Einfluss eines Einfachechos auf die Hörsamkeit von Sprache",
+  *Acustica* 1 (1951): the precedence effect, a copy a few milliseconds late heard as one sound
+  from the earlier side. **Offset** delays the right channel up to 20 ms, which in mono is a comb
+  whose first notch is at 1 / (2 × offset), as its line says.
+
 ## Products and artists we compared against
 
 - Frequency shifters and shifting delays: Sonic Charge **Echobode**, Valhalla **FreqEcho** (and Sean

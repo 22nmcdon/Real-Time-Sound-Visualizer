@@ -1,0 +1,1728 @@
+{
+ "candidates": {
+  "width": {
+   "spaceWidth": 130
+  },
+  "turn": {
+   "spaceTurn": 20
+  },
+  "swing": {
+   "spaceSwing": 10
+  },
+  "offset": {
+   "spaceOffset": 20
+  }
+ },
+ "probes": [
+  {
+   "heading": "Settled",
+   "name": "Tine piano",
+   "notes": [
+    60
+   ],
+   "runs": {
+    "off": {
+     "late": [
+      0.0025,
+      0.0033
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true
+    },
+    "width": {
+     "late": [
+      0.0113,
+      0.0134
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0991,
+     "levelDbL": 0.53,
+     "levelDbR": 0.53,
+     "monoDb": -0.84,
+     "seen": 0.2558
+    },
+    "turn": {
+     "late": [
+      0.0133,
+      0.0166
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      []
+     ],
+     "keeps": false,
+     "heard": 0.0263,
+     "levelDbL": -0.98,
+     "levelDbR": -0.19,
+     "monoDb": -0.8,
+     "seen": 0.3799
+    },
+    "swing": {
+     "late": [
+      0.0134,
+      0.0191
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": false,
+     "heard": 0.0388,
+     "levelDbL": 0.44,
+     "levelDbR": -0.24,
+     "monoDb": -0.1,
+     "seen": 0.4437
+    },
+    "offset": {
+     "late": [
+      0.0008,
+      0.0013
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0276,
+     "levelDbL": 0.13,
+     "levelDbR": 0.12,
+     "monoDb": 0.27,
+     "seen": 0.8664
+    }
+   }
+  },
+  {
+   "heading": "Settled",
+   "name": "Tines at the radius",
+   "notes": [
+    60
+   ],
+   "runs": {
+    "off": {
+     "late": [
+      0.003,
+      0.003
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true
+    },
+    "width": {
+     "late": [
+      0.0823,
+      0.1063
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": false,
+     "heard": 0.1249,
+     "levelDbL": 0.04,
+     "levelDbR": 0.04,
+     "monoDb": -0.68,
+     "seen": 0.3772
+    },
+    "turn": {
+     "late": [
+      0.005,
+      0.0078
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0217,
+     "levelDbL": -2.81,
+     "levelDbR": 0.77,
+     "monoDb": -1.08,
+     "seen": 0.3496
+    },
+    "swing": {
+     "late": [
+      0.0257,
+      0.0224
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": false,
+     "heard": 0.0259,
+     "levelDbL": 1.25,
+     "levelDbR": -1.11,
+     "monoDb": -0.43,
+     "seen": 0.4831
+    },
+    "offset": {
+     "late": [
+      0.0013,
+      0.0008
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0243,
+     "levelDbL": -0.26,
+     "levelDbR": -0.26,
+     "monoDb": -4.65,
+     "seen": 1.193
+    }
+   }
+  },
+  {
+   "heading": "Settled",
+   "name": "Drawbar organ",
+   "notes": [
+    60
+   ],
+   "runs": {
+    "off": {
+     "late": [
+      0.0024,
+      0.0014
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true
+    },
+    "width": {
+     "late": [
+      0.0029,
+      0.0034
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0537,
+     "levelDbL": 0.58,
+     "levelDbR": 0.58,
+     "monoDb": 0.09,
+     "seen": 0.2303
+    },
+    "turn": {
+     "late": [
+      0.0083,
+      0.0084
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0245,
+     "levelDbL": -2.33,
+     "levelDbR": 1.64,
+     "monoDb": -0.33,
+     "seen": 0.3638
+    },
+    "swing": {
+     "late": [
+      0.0196,
+      0.0235
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": false,
+     "heard": 0.0645,
+     "levelDbL": 0.95,
+     "levelDbR": -1.26,
+     "monoDb": -0.68,
+     "seen": 0.4615
+    },
+    "offset": {
+     "late": [
+      0.0065,
+      0.0047
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0392,
+     "levelDbL": 0.06,
+     "levelDbR": 0.06,
+     "monoDb": -4.43,
+     "seen": 1.1079
+    }
+   }
+  },
+  {
+   "heading": "Settled",
+   "name": "Felt piano",
+   "notes": [
+    60
+   ],
+   "runs": {
+    "off": {
+     "late": [
+      0.0062,
+      0.0057
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true
+    },
+    "width": {
+     "late": [
+      0.0086,
+      0.0092
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0367,
+     "levelDbL": 0.62,
+     "levelDbR": 0.63,
+     "monoDb": 0.2,
+     "seen": 0.2375
+    },
+    "turn": {
+     "late": [
+      0.005,
+      0.0054
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0049,
+     "levelDbL": -2.56,
+     "levelDbR": 1.61,
+     "monoDb": -0.46,
+     "seen": 0.3447
+    },
+    "swing": {
+     "late": [
+      0.0057,
+      0.0063
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0051,
+     "levelDbL": 1.06,
+     "levelDbR": -1.48,
+     "monoDb": -0.67,
+     "seen": 0.4454
+    },
+    "offset": {
+     "late": [
+      0.0045,
+      0.0052
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0129,
+     "levelDbL": 0.1,
+     "levelDbR": 0.1,
+     "monoDb": -9.32,
+     "seen": 1.3967
+    }
+   }
+  },
+  {
+   "heading": "Settled",
+   "name": "Plucked wire",
+   "notes": [
+    60
+   ],
+   "runs": {
+    "off": {
+     "late": [
+      0.0001,
+      0.0001
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true
+    },
+    "width": {
+     "late": [
+      0.0012,
+      0.0023
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0117,
+     "levelDbL": 0.54,
+     "levelDbR": 0.49,
+     "monoDb": -0.01,
+     "seen": 0.2257
+    },
+    "turn": {
+     "late": [
+      0.0001,
+      0.0001
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0017,
+     "levelDbL": -2.58,
+     "levelDbR": 1.83,
+     "monoDb": -0.44,
+     "seen": 0.3481
+    },
+    "swing": {
+     "late": [
+      0.0012,
+      0.0009
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0068,
+     "levelDbL": 1.15,
+     "levelDbR": -1.76,
+     "monoDb": -0.72,
+     "seen": 0.4302
+    },
+    "offset": {
+     "late": [
+      0.0001,
+      0.0001
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0102,
+     "levelDbL": 0.56,
+     "levelDbR": 1.08,
+     "monoDb": -8.77,
+     "seen": 1.399
+    }
+   }
+  },
+  {
+   "heading": "Settled",
+   "name": "Round bass",
+   "notes": [
+    60
+   ],
+   "runs": {
+    "off": {
+     "late": [
+      0.0019,
+      0.0018
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true
+    },
+    "width": {
+     "late": [
+      0.0016,
+      0.0028
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0386,
+     "levelDbL": 0.93,
+     "levelDbR": 0.93,
+     "monoDb": 0.54,
+     "seen": 0.2774
+    },
+    "turn": {
+     "late": [
+      0.0024,
+      0.002
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0104,
+     "levelDbL": -2.61,
+     "levelDbR": 1.87,
+     "monoDb": -0.27,
+     "seen": 0.3468
+    },
+    "swing": {
+     "late": [
+      0.0037,
+      0.0056
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0066,
+     "levelDbL": 1.0,
+     "levelDbR": -1.39,
+     "monoDb": -0.71,
+     "seen": 0.4221
+    },
+    "offset": {
+     "late": [
+      0.0014,
+      0.002
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0188,
+     "levelDbL": 0.39,
+     "levelDbR": 0.39,
+     "monoDb": -6.48,
+     "seen": 1.3931
+    }
+   }
+  },
+  {
+   "heading": "Settled",
+   "name": "Velocity brass",
+   "notes": [
+    60
+   ],
+   "runs": {
+    "off": {
+     "late": [
+      0.0023,
+      0.0025
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true
+    },
+    "width": {
+     "late": [
+      0.002,
+      0.0019
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0575,
+     "levelDbL": -0.13,
+     "levelDbR": -0.13,
+     "monoDb": -0.7,
+     "seen": 0.1549
+    },
+    "turn": {
+     "late": [
+      0.0009,
+      0.001
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0093,
+     "levelDbL": -2.6,
+     "levelDbR": 0.93,
+     "monoDb": -0.88,
+     "seen": 0.323
+    },
+    "swing": {
+     "late": [
+      0.0077,
+      0.0083
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0259,
+     "levelDbL": 0.91,
+     "levelDbR": -1.22,
+     "monoDb": -0.68,
+     "seen": 0.392
+    },
+    "offset": {
+     "late": [
+      0.0092,
+      0.0097
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.2396,
+     "levelDbL": -0.74,
+     "levelDbR": -0.75,
+     "monoDb": -5.43,
+     "seen": 1.2366
+    }
+   }
+  },
+  {
+   "heading": "Settled",
+   "name": "Bass under the tine piano",
+   "notes": [
+    36
+   ],
+   "runs": {
+    "off": {
+     "late": [
+      0.0052,
+      0.0052
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true
+    },
+    "width": {
+     "late": [
+      0.0027,
+      0.0029
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0543,
+     "levelDbL": 1.44,
+     "levelDbR": 1.44,
+     "monoDb": 0.06,
+     "seen": 0.2724
+    },
+    "turn": {
+     "late": [
+      0.0021,
+      0.0021
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0087,
+     "levelDbL": 0.29,
+     "levelDbR": -0.24,
+     "monoDb": 0.17,
+     "seen": 0.3419
+    },
+    "swing": {
+     "late": [
+      0.0155,
+      0.0169
+     ],
+     "verdicts": [
+      [],
+      []
+     ],
+     "keeps": false,
+     "heard": 0.0373,
+     "levelDbL": 0.18,
+     "levelDbR": 0.35,
+     "monoDb": 0.44,
+     "seen": 0.4402
+    },
+    "offset": {
+     "late": [
+      0.0498,
+      0.0309
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": false,
+     "heard": 0.0886,
+     "levelDbL": 0.86,
+     "levelDbR": 0.86,
+     "monoDb": 4.33,
+     "seen": 1.1216
+    }
+   }
+  },
+  {
+   "heading": "Settled",
+   "name": "Bass under the tine piano",
+   "notes": [
+    67
+   ],
+   "runs": {
+    "off": {
+     "late": [
+      0.0008,
+      0.0008
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true
+    },
+    "width": {
+     "late": [
+      0.0119,
+      0.0098
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.1153,
+     "levelDbL": 0.62,
+     "levelDbR": 0.62,
+     "monoDb": -0.81,
+     "seen": 0.2155
+    },
+    "turn": {
+     "late": [
+      0.0009,
+      0.001
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0237,
+     "levelDbL": -0.58,
+     "levelDbR": -0.08,
+     "monoDb": -0.51,
+     "seen": 0.3456
+    },
+    "swing": {
+     "late": [
+      0.0096,
+      0.0101
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0237,
+     "levelDbL": 0.26,
+     "levelDbR": -0.27,
+     "monoDb": -0.12,
+     "seen": 0.4376
+    },
+    "offset": {
+     "late": [
+      0.0074,
+      0.0081
+     ],
+     "verdicts": [
+      [
+       "Settled"
+      ],
+      [
+       "Settled"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0192,
+     "levelDbL": 0.32,
+     "levelDbR": 0.31,
+     "monoDb": -0.05,
+     "seen": 1.1517
+    }
+   }
+  },
+  {
+   "heading": "Breathing",
+   "name": "Harmonic tone",
+   "notes": [
+    60
+   ],
+   "runs": {
+    "off": {
+     "late": [
+      0.0995,
+      0.1149
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true
+    },
+    "width": {
+     "late": [
+      0.1126,
+      0.1295
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0454,
+     "levelDbL": 0.8,
+     "levelDbR": 0.82,
+     "monoDb": 0.14,
+     "seen": 0.2519
+    },
+    "turn": {
+     "late": [
+      0.1032,
+      0.1154
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0142,
+     "levelDbL": -1.4,
+     "levelDbR": 1.06,
+     "monoDb": -0.35,
+     "seen": 0.3794
+    },
+    "swing": {
+     "late": [
+      0.101,
+      0.1158
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0081,
+     "levelDbL": 1.32,
+     "levelDbR": -0.93,
+     "monoDb": -0.18,
+     "seen": 0.4535
+    },
+    "offset": {
+     "late": [
+      0.1007,
+      0.1159
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0034,
+     "levelDbL": -0.03,
+     "levelDbR": -0.0,
+     "monoDb": -4.94,
+     "seen": 1.3263
+    }
+   }
+  },
+  {
+   "heading": "Breathing",
+   "name": "Slow pad",
+   "notes": [
+    60
+   ],
+   "runs": {
+    "off": {
+     "late": [
+      0.0301,
+      0.0342
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true
+    },
+    "width": {
+     "late": [
+      0.0501,
+      0.0637
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.1561,
+     "levelDbL": 0.71,
+     "levelDbR": 0.63,
+     "monoDb": -0.11,
+     "seen": 0.3092
+    },
+    "turn": {
+     "late": [
+      0.0554,
+      0.0477
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.1091,
+     "levelDbL": -2.47,
+     "levelDbR": 1.36,
+     "monoDb": -0.45,
+     "seen": 0.3616
+    },
+    "swing": {
+     "late": [
+      0.0365,
+      0.0399
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0867,
+     "levelDbL": 1.48,
+     "levelDbR": -1.06,
+     "monoDb": -0.33,
+     "seen": 0.4162
+    },
+    "offset": {
+     "late": [
+      0.0449,
+      0.1304
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.3458,
+     "levelDbL": 0.73,
+     "levelDbR": 0.7,
+     "monoDb": -4.01,
+     "seen": 1.3931
+    }
+   }
+  },
+  {
+   "heading": "Breathing",
+   "name": "Turning fifths",
+   "notes": [
+    48,
+    55
+   ],
+   "runs": {
+    "off": {
+     "late": [
+      0.1074,
+      0.095
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true
+    },
+    "width": {
+     "late": [
+      0.1233,
+      0.1025
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0737,
+     "levelDbL": 1.31,
+     "levelDbR": 1.4,
+     "monoDb": 0.9,
+     "seen": 0.3392
+    },
+    "turn": {
+     "late": [
+      0.0857,
+      0.0788
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0623,
+     "levelDbL": -0.78,
+     "levelDbR": 3.06,
+     "monoDb": 1.08,
+     "seen": 0.5144
+    },
+    "swing": {
+     "late": [
+      0.1105,
+      0.1212
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.1295,
+     "levelDbL": 0.27,
+     "levelDbR": -1.86,
+     "monoDb": -1.4,
+     "seen": 0.5407
+    },
+    "offset": {
+     "late": [
+      0.0951,
+      0.0976
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.1646,
+     "levelDbL": 0.3,
+     "levelDbR": 0.22,
+     "monoDb": -1.21,
+     "seen": 1.3236
+    }
+   }
+  },
+  {
+   "heading": "Breathing",
+   "name": "Tidal glass",
+   "notes": [
+    60
+   ],
+   "runs": {
+    "off": {
+     "late": [
+      0.0717,
+      0.051
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true
+    },
+    "width": {
+     "late": [
+      0.0772,
+      0.0851
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.1135,
+     "levelDbL": 0.83,
+     "levelDbR": 0.78,
+     "monoDb": 0.15,
+     "seen": 0.4228
+    },
+    "turn": {
+     "late": [
+      0.072,
+      0.0639
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0729,
+     "levelDbL": -1.16,
+     "levelDbR": 1.83,
+     "monoDb": 0.25,
+     "seen": 0.4008
+    },
+    "swing": {
+     "late": [
+      0.0564,
+      0.0603
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0675,
+     "levelDbL": 0.74,
+     "levelDbR": -1.18,
+     "monoDb": -0.46,
+     "seen": 0.4408
+    },
+    "offset": {
+     "late": [
+      0.0443,
+      0.0586
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0815,
+     "levelDbL": 0.55,
+     "levelDbR": 0.52,
+     "monoDb": -5.22,
+     "seen": 1.4184
+    }
+   }
+  },
+  {
+   "heading": "Breathing",
+   "name": "Bass under the pad",
+   "notes": [
+    36
+   ],
+   "runs": {
+    "off": {
+     "late": [
+      0.0356,
+      0.0338
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true
+    },
+    "width": {
+     "late": [
+      0.0409,
+      0.0385
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.09,
+     "levelDbL": 0.96,
+     "levelDbR": 1.15,
+     "monoDb": 0.33,
+     "seen": 0.2718
+    },
+    "turn": {
+     "late": [
+      0.0295,
+      0.0322
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0559,
+     "levelDbL": -1.76,
+     "levelDbR": 0.77,
+     "monoDb": -0.76,
+     "seen": 0.3688
+    },
+    "swing": {
+     "late": [
+      0.0403,
+      0.0468
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.1058,
+     "levelDbL": 1.84,
+     "levelDbR": -0.25,
+     "monoDb": 0.33,
+     "seen": 0.5161
+    },
+    "offset": {
+     "late": [
+      0.0259,
+      0.0224
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.0962,
+     "levelDbL": 0.32,
+     "levelDbR": 0.6,
+     "monoDb": 1.74,
+     "seen": 0.7504
+    }
+   }
+  },
+  {
+   "heading": "Breathing",
+   "name": "Bass under the pad",
+   "notes": [
+    67
+   ],
+   "runs": {
+    "off": {
+     "late": [
+      0.291,
+      0.1542
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true
+    },
+    "width": {
+     "late": [
+      0.1934,
+      0.1385
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.1745,
+     "levelDbL": 0.78,
+     "levelDbR": 1.53,
+     "monoDb": 0.66,
+     "seen": 0.6337
+    },
+    "turn": {
+     "late": [
+      0.1612,
+      0.2131
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.1852,
+     "levelDbL": -2.6,
+     "levelDbR": 1.17,
+     "monoDb": -0.72,
+     "seen": 0.6204
+    },
+    "swing": {
+     "late": [
+      0.142,
+      0.1117
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.2655,
+     "levelDbL": 1.37,
+     "levelDbR": -0.23,
+     "monoDb": 0.25,
+     "seen": 0.6246
+    },
+    "offset": {
+     "late": [
+      0.0693,
+      0.0663
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.2178,
+     "levelDbL": -4.15,
+     "levelDbR": -5.11,
+     "monoDb": -8.59,
+     "seen": 0.9979
+    }
+   }
+  },
+  {
+   "heading": "Breathing",
+   "name": "Crossed hands",
+   "notes": [
+    48,
+    67
+   ],
+   "runs": {
+    "off": {
+     "late": [
+      0.1479,
+      0.3092
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true
+    },
+    "width": {
+     "late": [
+      0.2901,
+      0.3541
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.5984,
+     "levelDbL": 2.05,
+     "levelDbR": 2.34,
+     "monoDb": 1.25,
+     "seen": 1.5804
+    },
+    "turn": {
+     "late": [
+      0.2289,
+      0.2116
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.4126,
+     "levelDbL": 1.27,
+     "levelDbR": 1.4,
+     "monoDb": 0.74,
+     "seen": 1.4736
+    },
+    "swing": {
+     "late": [
+      0.3245,
+      0.303
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.3205,
+     "levelDbL": 2.0,
+     "levelDbR": 0.42,
+     "monoDb": 0.98,
+     "seen": 1.2324
+    },
+    "offset": {
+     "late": [
+      0.0825,
+      0.0705
+     ],
+     "verdicts": [
+      [
+       "Breathing"
+      ],
+      [
+       "Breathing"
+      ]
+     ],
+     "keeps": true,
+     "heard": 0.4812,
+     "levelDbL": 0.24,
+     "levelDbR": 0.12,
+     "monoDb": -0.41,
+     "seen": 1.1718
+    }
+   }
+  }
+ ],
+ "scores": {
+  "width": {
+   "keepsEveryHeading": false,
+   "lost": [
+    "Tines at the radius [60]"
+   ],
+   "heard": 0.1152,
+   "levelDb": 0.84,
+   "monoDb": 0.07,
+   "worstMonoDb": -0.84,
+   "seen": 0.3785
+  },
+  "turn": {
+   "keepsEveryHeading": false,
+   "lost": [
+    "Tine piano [60]"
+   ],
+   "heard": 0.0652,
+   "levelDb": 1.52,
+   "monoDb": -0.3,
+   "worstMonoDb": -1.08,
+   "seen": 0.4539
+  },
+  "swing": {
+   "keepsEveryHeading": false,
+   "lost": [
+    "Tine piano [60]",
+    "Tines at the radius [60]",
+    "Drawbar organ [60]",
+    "Bass under the tine piano [36]"
+   ],
+   "heard": 0.0761,
+   "levelDb": 0.98,
+   "monoDb": -0.28,
+   "worstMonoDb": -1.4,
+   "seen": 0.5113
+  },
+  "offset": {
+   "keepsEveryHeading": false,
+   "lost": [
+    "Bass under the tine piano [36]"
+   ],
+   "heard": 0.1169,
+   "levelDb": 0.65,
+   "monoDb": -3.57,
+   "worstMonoDb": -9.32,
+   "seen": 1.203
+  }
+ },
+ "offKeeps": true
+}

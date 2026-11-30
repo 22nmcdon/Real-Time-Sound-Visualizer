@@ -14,9 +14,13 @@ Wandering, which went on sounding after the keys came up, went with the latch
 it rested on: a Breathing sound under the pedal is the same thing, told by
 the player rather than guessed.
 
-How far the sound moves is read as its spectrum: the left channel's last 4096
+How far the sound moves is read as its spectrum: both channels' last 4096
 samples, Hann-windowed, in forty-eight bands a fifth of an octave wide from
-40 Hz, each band's share of the whole as an amplitude, so loudness drops out.
+40 Hz, the two channels' powers added band by band, each band's share of the
+whole as an amplitude, so loudness drops out. Both channels since 30 Nov (the
+Plane and Space study's part 4): the left alone moves when the figure only
+turns, since a turn trades power between the channels, so a Space that turns
+read as a sound that moves; added, the powers are the same at any angle.
 Every quarter second, the distance between that window and the one a
 quarter second of samples before it, taken together from the ring, is the
 movement: on the sound's own clock, not the timer's (12 Nov). One
@@ -169,8 +173,9 @@ HANN = 0.5 - 0.5 * np.cos(2 * np.pi * np.arange(N) / (N - 1))
 _f = np.arange(N // 2) * 44100 / N
 BAND = np.full(N // 2, -1)
 BAND[1:] = np.where(_f[1:] >= 40, np.minimum(47, np.floor(np.log2(np.maximum(_f[1:], 1e-9) / 40) * 5)), -1)
-def spectrum(x):
+def spectrum(x, y=None):
     p = np.abs(np.fft.fft(x * HANN)[:N // 2]) ** 2
+    if y is not None: p = p + np.abs(np.fft.fft(y * HANN)[:N // 2]) ** 2
     bands = np.bincount(BAND[BAND >= 0].astype(int), weights=p[BAND >= 0], minlength=48)
     total = bands.sum()
     return np.sqrt(bands / total) if total > 0 else bands
@@ -183,12 +188,15 @@ def held_note(code, notes, at):
                       + [["to", at + HOLD]] + [["midi", 0x80, n, 0] for n in notes] + [["to", at + HOLD + AFTER + 0.1]], record=True)
     # A split hands back a pair a layer; heard, they are summed (the second pair is silence with one).
     l = lanes[:, 0].astype(np.float64) + lanes[:, 2]
+    r = lanes[:, 1].astype(np.float64) + lanes[:, 3]
     on, out = int(round(at * RATE)), []
     for k in range(1, int(RATE * (HOLD + AFTER)) // GAP + 1):
         end, t = on + k * GAP, k * GAP / RATE
-        w = l[end - N - GAP:end]
-        move = 0.0 if k == 1 else float(np.sqrt(((spectrum(w[GAP:]) - spectrum(w[:N])) ** 2).sum()))
-        out.append({"t": t, "phase": "held" if t <= HOLD else "after", "move": move, "rms": float(np.sqrt((w[GAP:] ** 2).mean()))})
+        w, v = l[end - N - GAP:end], r[end - N - GAP:end]
+        move = 0.0 if k == 1 else float(np.sqrt(((spectrum(w[GAP:], v[GAP:]) - spectrum(w[:N], v[:N])) ** 2).sum()))
+        # The RMS of both channels, a turn's too: a figure turned to the right is not a quiet one.
+        out.append({"t": t, "phase": "held" if t <= HOLD else "after", "move": move,
+                    "rms": float(np.sqrt(((w[GAP:] ** 2 + v[GAP:] ** 2) / 2).mean()))})
     return out
 
 def judged(code, notes):
@@ -341,6 +349,30 @@ with sync_playwright() as pw:
           str([r[5] for r in full][:2]))
     strained = [(r[1], round(r[5], 1)) for r in results if r[5] < -6]
     check("no preset holds the limiter past six decibels on a four-note chord", not strained, str(strained))
+
+    # The measure itself (30 Nov): a figure that only turns does not move the sound. With no Picture, so
+    # nothing reads the figure, a saw swung by Space at 0.1 Hz has the same spectrum throughout, and both
+    # lanes' powers added read it as still; the left lane alone, the probe until 30 Nov, reads the swing
+    # as a sound that moves - the null, and the reason the probe changed. Added powers are blind to a
+    # turn held through the window, not to one moving inside it: each lane's gain varies across the
+    # window's 93 ms, and the two gains' spread costs a little power, the more the faster it moves. At
+    # 0.5 Hz that read 0.015 (the first run, 30 Nov), at 0.1 Hz a twenty-fifth as much, and a held
+    # chord's swing is slow; the headings' probes judge movement over seconds.
+    import base64 as _b64
+    swung = _b64.b64encode(json.dumps({"v": 15, "shape": "ramp", "midiMode": "poly", "pictureAmount": 0, "spaceSwing": 10}).encode()).decode().rstrip("=")
+    _, lanes = render([["make", RATE, swung], ["to", 0.9], ["midi", 0x90, 60, 100], ["to", 0.9 + HOLD],
+                       ["midi", 0x80, 60, 0], ["to", 0.9 + HOLD + AFTER + 0.1]], record=True)
+    on = int(round(0.9 * RATE))
+    both, left = [], []
+    for k in range(int((HOLD - 3.0) * RATE) // GAP, int(HOLD * RATE) // GAP):
+        end = on + k * GAP
+        w, v = lanes[end - N - GAP:end, 0].astype(np.float64), lanes[end - N - GAP:end, 1].astype(np.float64)
+        both.append(float(np.sqrt(((spectrum(w[GAP:], v[GAP:]) - spectrum(w[:N], v[:N])) ** 2).sum())))
+        left.append(float(np.sqrt(((spectrum(w[GAP:]) - spectrum(w[:N])) ** 2).sum())))
+    check("a saw swung by Space with no Picture reads as still on both lanes added (under Still's 0.005)", max(both) < 0.005,
+          "most %.4f" % max(both))
+    null("the left lane alone reads the same swing as movement, past Settled's ceiling of 0.015", mean(left) > 0.015,
+         "mean %.4f" % mean(left))
     check("no page errors", not errors, "; ".join(errors[:3]))
 
 print()

@@ -108,6 +108,7 @@ inline std::vector<ModDest> genDests() {
   add("gen.phaser", slot::Phaser);
   add("gen.delayTone", slot::DelayTone);
   add("gen.reverb", slot::Reverb); add("gen.reverbSize", slot::ReverbSize); add("gen.reverbTone", slot::ReverbTone);
+  add("gen.spaceTurn", slot::SpaceTurn);  // Space's Turn (30 Nov)
   return out;
 }
 

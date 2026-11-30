@@ -417,14 +417,15 @@ Do not re-litigate these without a reason; each replaced something that failed.
   until 18 Nov it was the old four-corner ADSR. `msegtest.py` holds it (it replaced
   `dragenvtest.py`), the core's `pieces/mseg.py` the law.
 - **Space & Memory is a rack of effect modules** (F5, 7 Nov), one wide
-  column top to bottom in the order the engine runs them - Plane (its Turn
-  is the screen's rotation), the EQ (17 Nov: three bands, the same on both
-  channels, its place fixed), Phaser, Chorus, Delay, then the Reverb (9
-  Nov; a dashed slot until then) - each a line of icon, name, switch, what it is doing and its
+  column top to bottom in the order the engine runs them - Plane, Space (30
+  Nov: where the sound sits, its place fixed), the EQ (17 Nov: three bands,
+  the same on both channels, its place fixed), Phaser, Chorus, Delay, then the
+  Reverb (9 Nov; a dashed slot until then) - each a line of icon, name, switch, what it is doing and its
   main knobs, Mix first. Its arrow, shown whether the module is on or off
   (19 Nov: off, only the EQ's showed), opens the rest under it, one module at a
-  time, and never switches it on; and while one is open the others fold to their lines only if the
-  tab would scroll with their knobs showing (`fitRack`, F8): with every
+  time, and never switches it on; and the modules not open fold to their lines only if the
+  tab would scroll with their knobs showing (`fitRack`, F8; while one was open only, until Space's
+  seventh line left the rack with every effect on and nothing open over at 1200x680, 30 Nov): with every
   effect on they fold at 1400x900 too since the EQ's line (17 Nov; they kept
   their knobs there until then), and folded so their lines are tighter. Decided by room,
   not by window size, so it is right at sizes nobody measured.
@@ -450,7 +451,30 @@ Do not re-litigate these without a reason; each replaced something that failed.
   additive), outside the switch's view (off keeps them), and the morph walks
   Soft and leaves the mode, as it leaves every menu. The bend is a stage of
   its own (`scope/bend.h`), per instance, for the free rack.
-  `planemodetest.py` and the core's `pieces/planemodes.py` hold it. **The
+  `planemodetest.py` and the core's `pieces/planemodes.py` hold it.
+  **Space** (30 Nov, the owner's, the same study) is the second module,
+  after the Plane's bend and before the EQ, on the drawn and the heard pair
+  alike, so the picture shows where the sound is and Scan reads it: Width (0
+  to 150 per cent, mid/side, the mono sum kept), Turn (within 45 degrees, a
+  constant-power pan, mono-safe; a destination, `gen.spaceTurn`, slot 40),
+  Swing (a smooth swing within 45 degrees at a rate or in bars, `spaceSync`;
+  *all the way round* behind a switch that says it is not mono-safe) and
+  Offset (the right up to 20 ms late, a comb in mono, which the line says).
+  Each is linear and adds no partial. A stage per instance (`scope/space.h`);
+  each hand's own by `timeOwn`'s bit 32, its link a section of its own
+  (`kHandSpace`). Its switch is a view over the four with a start of Width
+  130 (`SPACE_START`, measured over the bank, `web/docs/listening/space-start/`).
+  The Plane's line lost its Turn, and its rest Scale X and Y and Shear: an
+  older setup's are kept where they always acted - the matrix before the
+  bend, the screen's rotation, the upper hand's own turn - shown under *From
+  an older setup* in the Plane's rest only while away from rest, and nothing
+  new writes them. No conversion of them into Space keeps a sound (the
+  matrix after the bend moves a bent sound; a screen turn into Space's would
+  turn what is heard), so there is no decode pass and the fields stay
+  additive. A Swing can take a Settled preset under Breathing, accepted under
+  the owner's rule of 17 Nov; `honestytest.py` reads both lanes' powers
+  added since then, which a turn leaves alone. `spacetest.py` and the core's
+  `pieces/space.py` hold it. **The
   EQ's switch is the exception, a field** (`eqOn`, and `bEqOn` per hand;
   17 Nov, the owner's): a flat EQ that is on means something - ready to
   shape - and one switched off keeps its curve, neither of which a view

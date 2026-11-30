@@ -8603,3 +8603,48 @@ the bank's shape needs a split under each heading. Two things were not obvious:
   already kept the old split. Tests that only needed "some bank sound" now pick one by place or
   heading (`splitnotes.py`, the plugin's program and latency checks). The latency check loads the
   radial clip through `pageSetup`, as the page loads a code, since no program has one now.
+
+## Space, and seven traps on the way (30 Nov)
+
+Space is the rack's second module, after the Plane and before the EQ: Width, Turn, Swing and Offset,
+each a linear move of the pair, on the drawn and the heard pair alike (`core/include/scope/space.h`,
+a stage per instance for the free rack). `core/tests/pieces/space.py` and `web/tests/spacetest.py`
+hold it. What was not obvious:
+
+- **A turn slower than the window reads as new partials.** The study's measure of new partials
+  (energy farther than 3 Hz from anything the source had) uses one-second windows. Inside one, a
+  rotation at 0.5 Hz is not stationary, its sidebands leak past 3 Hz, and the whole rotation read
+  -47.5 dB, over the -50 bound. Over windows of two and of four seconds it reads the floor, -90.
+  The study's own -45.9 for the same rotation is the same leak. The piece measures over two seconds
+  and says why.
+- **Mono loss in windows of a tenth of a second cannot see the cancellation.** A rotation at 0.5 Hz
+  sweeps 18 degrees in a tenth of a second, so it never sits at the angle that cancels: worst
+  -14.9 dB. In windows of 5 ms, at 0.2 Hz, it reads -47.6. The swing's check uses the same 5 ms.
+- **Nothing converts the Plane's old moves into Space.** The matrix after the bend moves a bent
+  sound (the study: eight times its null on the owner's code), and the screen's rotation moved
+  into Space would turn what is heard, which the screen's never did. So Scale X and Y, Shear, the
+  screen's turn and the upper hand's own turn stay where they always acted, out of sight unless a
+  setup has one away from rest (`#planeOld`), and there is no decode pass. The fields stay
+  additive, and the version is still 15. `pieces/space.py` holds the owner's code, the corpus'
+  "Wide and leaning" and every bank preset to the testing core's hashes.
+- **The Width start tips "Tines at the radius" into Breathing at any width tried.** Its clipped
+  figure under Scan moves with any change to the figure, even Width 110. Every candidate took
+  something out (`web/docs/listening/space-start/render.py`), so Width 130 was chosen as the
+  plainest: it leaves the mono sum alone and turns the first knob on the line.
+- **A child of the rest's grid takes one column.** The rest is a three-column grid in the Bench.
+  Space's drawing and options went into one column, their words wrapped onto four lines, and at
+  960x600 the tab scrolled. `grid-column: 1 / -1` puts them across the row.
+- **The rack folded only while a module was open.** A seventh line left every effect on with
+  nothing open 22 px over at 1200x680, and `windowtest.py`'s check for that state asked only that
+  the knobs showed, so it passed while the tab scrolled. `fitRack` folds by room with nothing open
+  too, and the check now requires no scroll, with the fold taken off as its null.
+- **Tests that drag onto a control hold its place.** `patchtest.py` and `modrowtest.py` dropped
+  cards on the Plane's Turn, the screen's rotation, which is now out of sight under the Plane's
+  older moves: a `None` box, not a failed check. They drop on Space's Turn now.
+
+`honestytest.py` reads both of the picture's lanes since 30 Nov, their band powers added, so a turn
+alone is not read as a sound that moves. Its new check holds that: a saw swung with no Picture reads
+as still on both lanes and moving on the left alone. Added powers are blind to a turn held through the
+window, not to one moving inside it: at 0.5 Hz the swing cost 0.015 within each 93 ms window, three
+times Still's bound, and at 0.1 Hz it reads 0.0007 - the cost goes with the rate squared. Every preset
+kept its heading under the change.
