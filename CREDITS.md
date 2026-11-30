@@ -1,0 +1,115 @@
+# Credits: the research this instrument stands on
+
+The ideas behind this instrument come from other people's work. This file names that work, so
+that anyone who wants to go further with an idea starts where we did. Each entry says what it
+gave us. Papers first, then the products and artists we compared against.
+
+Most of these came to us through research reports gathered by the owner (30 Nov 2026) and are
+digested in `web/docs/research/plane/`. Not every citation was checked against its source by us;
+where a detail matters, read the original.
+
+**Adding to it.** When an idea, a measure, a number or a design comes from someone's paper,
+product, patent or post, add it here under its subject, with one line on what it gave us. Credit
+the place we learned it, and the original if we know it.
+
+## The figure as a complex number; frequency shifting
+
+- **Harald Bode**, US patent 4,399,326, "Audio signal processing system" (1983), and "History of
+  Electronic Sound Modification", *JAES* (1984). The Bode frequency shifter; a shifter inside a
+  phaser for barber-pole phasing; "spiraling echo".
+- **Scott Wardle**, "A Hilbert-Transformer Frequency Shifter for Audio", DAFx-98. The single-sideband
+  shifter as an analytic signal times a complex exponential, and the image leakage as a function of
+  the quadrature error.
+- **Olli Niemitalo**, the IIR allpass Hilbert pair (comp.dsp, 2003; his notes): two chains of four
+  one-multiply sections, 90° ±0.7° over 0.998 of Nyquist. The quadrature engine we would use.
+  Laurent de Soras's **HIIR** library designs other orders.
+- **Julius O. Smith III**, CCRMA online books (*Spectral Audio Signal Processing*, *Physical Audio
+  Signal Processing*): the Hilbert transform design example, and the complex resonator, which
+  "resonates only for one positive or negative frequency".
+- **Fabián Esqueda, Vesa Välimäki and Julian Parker**, "Barberpole Phasing and Flanging Illusions",
+  DAFx-15. A shifter with a delay or a spectral delay for endless phasing and flanging.
+- **Manfred R. Schroeder**, "Improvement of Acoustic-Feedback Stability by Frequency Shifting",
+  *JASA* 36(9):1718-1724 (1964). About 5 Hz of shift in a feedback loop for about 6 dB more usable
+  gain: the idea of a spin inside the Scan loop.
+- **Jürgen Haible**, notes on frequency shifters: a constant beat rate across harmonics as a chorus
+  unlike a delay chorus.
+- US patent 5,671,287, "Stereophonic signal processor": treating left plus j times right as one
+  complex signal.
+- The prior-art audit's point that positive and negative frequency separation is standard in
+  software-defined radio (I/Q image rejection): the root of **Handedness**.
+
+## Resonators and the figure as a physical object
+
+- **Max Mathews and Julius O. Smith III**, "Methods for Synthesizing Very High Q Parametrically Well
+  Behaved Two Pole Filters", SMAC 2003. The phasor filter: a rotating, decaying pointer, stable under
+  modulation. Csound's `mvmfilter` implements it.
+- **Dana Massie**, "Coefficient interpolation for the Max Mathews phasor filter", AES 133rd
+  Convention, paper 8698 (2012).
+- **Julian Parker and Till Bovermann**, "Dynamic FM synthesis using a network of complex resonator
+  filters", SMC 2013.
+- **Katja Vetter**, complex resonator tutorial; Pure Data's `cpole~`. Building blocks for **Orbit**.
+- **Gabriel Weinreich**, "Coupled piano strings", *JASA* 62(6) (1977). Coupled modes, beating and
+  two-stage decay: **Axis**.
+- The Zeeman and Foucault splitting of a gyroscopic oscillator (for example Sutherland,
+  arXiv:1111.3348): the physics of **Orbit**.
+- **Andrew Simper** (Cytomic), "Linear Trapezoidal Integrated State Variable Filter"; **Vadim
+  Zavalishin**, *The Art of VA Filter Design*. Stable discretisation of the springs.
+- **Tom Mudd**, Gutter Synthesis (xCoAx 2019): a forced Duffing oscillator with a filter bank, the
+  nearest precedent for **Gravity wells**. Also Infamous Plugins' Duffer and Ian Fritz's Double Well
+  Chaos module.
+- **Stefan Bilbao, Michele Ducceschi and Fabiana Zama**, explicit exactly energy-conserving methods,
+  *J. Comput. Phys.* 472 (2023): stability for nonlinear springs (**Tension**).
+- **Matti Otala and Eero Leinonen**, "The Theory of Transient Intermodulation Distortion", *IEEE
+  Trans. ASSP* 25 (1977), and **W. Jung** et al., "An Overview of SID and TIM", *Audio* (1979): what a
+  speed limit does to chords (**Beam**).
+- **Martin Holters**, "Antiderivative Antialiasing for Stateful Systems", DAFx-19.
+
+## The screen as memory; scanned synthesis; wave terrain
+
+- **Bill Verplank, Max Mathews and Robert Shaw**, "Scanned Synthesis", ICMC 2000, and **Verplank and
+  Mathews**, "The Plank", NIME 2002. A slow dynamic shape read out at audio rate: Scan's ancestor,
+  and **Scan String**. Csound's `scanu` and `scans`.
+- Wave terrain synthesis: **Gold** (1978), **Mitsuhashi**, *JAES* 30(10) (1982), **Borgonovo and Haus**
+  (1986); **Stuart James**, "Possibilities for Dynamical Wave Terrain Synthesis", ACMC 2003, and his
+  2005 thesis (video feedback as a terrain); **Aaron Anderson**, Terrain (recursive trajectory
+  feedback and a spatial compressor). The **Phosphor Loop**'s lineage.
+- **James P. Crutchfield**, "Space-Time Dynamics in Video Feedback", *Physica D* 10 (1984).
+- **Krzysztof Cybulski**, "Kamer/Ton", NIME 2025: an analogue audio-to-video-to-audio loop.
+- **m1el**, woscope and "How to draw oscilloscope lines with math and WebGL": the Gaussian beam and
+  brightness falling with beam speed.
+- Phosphor decay: the Becquerel (inverse power) law, for example **Lattanzi, Casasanta and Garra**,
+  arXiv:2103.05979: **Afterglow**'s kinetics.
+
+## Oscillators, shapes and granular
+
+- **Jari Kleimola, Victor Lazzarini, Joseph Timoney and Vesa Välimäki**, "Vector Phaseshaping
+  Synthesis", DAFx-11.
+- Polygonal synthesis: **Dominik Chapman and Mick Grierson**, "N-gon waves", ICMC 2014; **Christoph
+  Hohnerlein, Maximilian Rest and Julius O. Smith III**, "Continuous Order Polygonal Waveform
+  Synthesis", ICMC 2016, and anti-aliasing at DAFx-17.
+- **Curtis Roads**, *Microsound* (2001): grains, windows, density.
+- **Chris Carlson and Ge Wang**, "Borderlands", NIME 2012; **Diemo Schwarz** et al., CataRT, DAFx 2006
+  (Bow and Fence triggering): **Touch**.
+- **David Wessel and Matthew Wright**, "Problems and Prospects for Intimate Musical Control of
+  Computers", *Computer Music Journal* (2002): the 10 ms latency bound.
+- **Paul Nasca**, Paulstretch: the spectral freeze.
+- **Julius O. Smith III, Stefania Serafin, Jonathan Abel and David Berners**, "Doppler Simulation and
+  the Leslie", DAFx-02.
+- **Michael Gerzon**, "Unitary (energy-preserving) multichannel networks with feedback",
+  *Electronics Letters* 12(11) (1976).
+
+## Products and artists we compared against
+
+- Frequency shifters and shifting delays: Sonic Charge **Echobode**, Valhalla **FreqEcho** (and Sean
+  Costello's writing), Xfer **Serum 2**'s Bode, Ableton **Frequency Shifter**, Full Bucket **Frequency
+  Shifter**, Polyverse **Filterverse** (BarberPole), Sinevibes **Whirl**, Iron Ether **Arcing Prisms**,
+  the Moog/Bode **1630**.
+- Resonators and modal tools: Mutable Instruments **Elements** and **Rings**, Ableton/AAS **Corpus**,
+  Madrona Labs **Kaivo**.
+- Granular: Mutable Instruments **Clouds** and **Beads**, Make Noise **Morphagene**, Tasty Chips
+  **GR-1**, Audio Damage **Quanta**, **Samplr**.
+- Slew and inertia: Make Noise **MATHS**, Befaco **Slew Limiter**, Airwindows **Slew** and
+  **Acceleration** (Chris Johnson); Jed Margolin and Jürgen Müller on vector-monitor deflection.
+- Oscilloscope music: **Jerobeam Fenderson and Hansi Raber** (*Oscilloscope Music*, OsciStudio,
+  Oscilloscope!), **James H. Ball**'s osci-render and sosci (the closest X–Y competitor), **Chris
+  Allen**.

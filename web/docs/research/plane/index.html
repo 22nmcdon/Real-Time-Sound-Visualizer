@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The Plane research, condensed (30 Nov): seven research reports and a prior-art audit, gathered
+     by the owner, digested for choosing what to prototype. Published as an artifact for the owner;
+     kept here as the record. Sources are credited in CREDITS.md at the repository root. -->
+<title>Plane research digest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a condensed research reference the owner reads before choosing what to prototype
+   IDEA the instrument's own screen: every section opens with what the idea does to the figure
+   PICTURE the complex plane drawn three ways (CCW circle up, CW circle down, a line splits), then a family map of every idea
+   COLOUR the instrument's brand: cream ground, charcoal ink, blush-deep accent, sage for "clean", rust for "grit"
+   TYPE Playfair Display headings + Jost text
+   LAYOUT title and key idea across the top with the plane picture beside it; family map; then numbered sections in one reading column */
+:root{color-scheme:light dark;--bg:light-dark(#faf6f0,#1d1a18);--paper:light-dark(#fffcf7,#2b2623);--ink:light-dark(#241f1d,#f3ece3);--text:light-dark(#3a332f,#e3dad0);--soft:light-dark(#6b615a,#a99d92);--line:light-dark(#e4d9cc,#3d3631);--accent:light-dark(#c07f79,#d9a6a0);--sage:light-dark(#5f6f54,#9db08f);--rust:light-dark(#a4553f,#d08a72);--gold:light-dark(#9a7a45,#c9a76e);--tint:light-dark(#f2ebe1,#26221f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--text);font:16px/1.6 Jost,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto}
+.read{max-width:780px}
+h1{font:600 clamp(32px,5vw,46px)/1.05 "Playfair Display",Georgia,serif;letter-spacing:-.02em;color:var(--ink);margin:0 0 12px}
+h2{font:600 26px/1.15 "Playfair Display",Georgia,serif;color:var(--ink);margin:2.4em 0 .4em;letter-spacing:-.01em;scroll-margin-top:12px}
+h3{font:600 17px/1.3 Jost,sans-serif;color:var(--ink);margin:1.5em 0 .3em}
+p,li{max-width:72ch}
+ul{padding-left:1.2em;margin:.4em 0}
+li{margin:.25em 0}
+.lede{font-size:19px;color:var(--ink);margin:0 0 10px}
+.meta{color:var(--soft);font-size:14px}
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:center}
+.plane{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px}
+.plane svg{display:block;width:100%;height:auto}
+.plane .cap{font-size:13px;color:var(--soft);margin:8px 2px 0}
+.fam{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:8px}
+.fcol{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.fcol h4{margin:0 0 2px;font:600 15px Jost,sans-serif;color:var(--ink)}
+.fcol .what{font-size:13px;color:var(--soft);margin:0 0 8px}
+.fcol a{display:block;font-size:14px;color:var(--text);text-decoration:none;padding:3px 0;border-top:1px solid var(--line)}
+.fcol a:hover{color:var(--accent)}
+.fcol.c1{border-top:3px solid var(--sage)}.fcol.c2{border-top:3px solid var(--accent)}.fcol.c3{border-top:3px solid var(--gold)}.fcol.c4{border-top:3px solid var(--rust)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);color:var(--soft);margin-left:6px;vertical-align:2px;white-space:nowrap}
+.tag.shortlist{border-color:var(--sage);color:var(--sage)}
+.tag.study{border-color:var(--gold);color:var(--gold)}
+.tag.test{border-color:var(--rust);color:var(--rust)}
+.tag.drop{text-decoration:line-through}
+.box{background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:10px 16px;margin:12px 0}
+.box.ours{border-left-color:var(--sage)}
+.box p{margin:.3em 0}
+.scroll{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--ink);font-weight:600;border-bottom:2px solid var(--line)}
+code{font:13.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--tint);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
+.toc{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-top:14px}
+.toc a{color:var(--accent);text-decoration:none}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.fam{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.fam{grid-template-columns:minmax(0,1fr)}table{font-size:14px}th,td{padding:6px 5px}}
+</style>
+
+<div class="band"><div class="wrap">
+<div class="top">
+<div>
+<h1>The Plane research, condensed</h1>
+<p class="lede">Seven reports, one finding. Bending each point of the figure on its own can only add harmonics, so it always sounds like distortion. The effects unique to this instrument treat each stereo sample as one point on a plane, z = L + iR, and act on it <b>over time</b>: they turn it, echo it, resonate it, or let the screen remember it.</p>
+<p class="meta">30 Nov. Condensed from the seven research reports, with what the instrument already has marked. Tags: <span class="tag shortlist">shortlist</span> to prototype now, <span class="tag study">loop study</span> later, <span class="tag test">test by ear</span>, <span class="tag drop">dropped</span>.</p>
+<nav class="toc"><a href="#s1">1 The plane</a><a href="#s2">2 Spin</a><a href="#s3">3 Spin in a loop</a><a href="#s4">4 Shimmer</a><a href="#s5">5 Rosette</a><a href="#s6">6 Resonators</a><a href="#s7">7 Physical, nonlinear</a><a href="#s8">8 The screen as memory</a><a href="#s9">9 Touch</a><a href="#s10">10 Dropped</a><a href="#s11">11 Engineering</a><a href="#s12">12 Plan</a><a href="#s13">13 How novel</a></nav>
+</div>
+<figure class="plane" style="margin:0">
+<svg viewBox="0 0 360 170" role="img" aria-label="Turning the plane: a counter-clockwise circle shifts up, a clockwise circle shifts down, a straight line splits both ways">
+<defs><marker id="ah" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke-width="2.2">
+<g style="color:var(--sage)" stroke="currentColor"><circle cx="60" cy="72" r="38"/><path d="M98,72 A38,38 0 0 0 74,36" marker-end="url(#ah)"/></g>
+<g style="color:var(--accent)" stroke="currentColor"><circle cx="180" cy="72" r="38"/><path d="M218,72 A38,38 0 0 1 194,108" marker-end="url(#ah)"/></g>
+<g style="color:var(--rust)" stroke="currentColor"><line x1="272" y1="106" x2="336" y2="38"/></g>
+</g>
+<g font-family="Jost,sans-serif" font-size="13" text-anchor="middle" fill="var(--ink)">
+<text x="60" y="134">counter-clockwise</text><text x="60" y="152" fill="var(--sage)">turning shifts it up</text>
+<text x="180" y="134">clockwise</text><text x="180" y="152" fill="var(--accent)">turning shifts it down</text>
+<text x="304" y="134">a line (mono)</text><text x="304" y="152" fill="var(--rust)">splits both ways</text>
+</g>
+</svg>
+<p class="cap">Turning the figure at rate Ω multiplies z by e<sup>iΩt</sup>. Whatever circles one way moves up in pitch by Ω, whatever circles the other way moves down, and a straight line (equal parts of both) becomes ring modulation.</p>
+</figure>
+</div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+<h2 style="margin-top:0">Every idea, by what it does to the sound</h2>
+<div class="fam">
+<div class="fcol c1"><h4>Moves frequencies</h4><p class="what">Linear: adds no harmonics.</p><a href="#s2">Spin</a><a href="#s3">Spin in a loop</a><a href="#s4">Shimmer chorus</a><a href="#s8">Spin in the Scan loop</a></div>
+<div class="fcol c2"><h4>Resonates or filters</h4><p class="what">Linear: rings or removes partials.</p><a href="#s5">Rosette</a><a href="#s6">Orbit, Axis, phasor bank</a><a href="#s6">Spring</a><a href="#s8">Scan String</a></div>
+<div class="fcol c3"><h4>Remembers</h4><p class="what">Acts over seconds: echo, glow, loop.</p><a href="#s8">Afterglow, phosphor kinetics</a><a href="#s8">Ghost Scan, Phosphor Loop</a><a href="#s8">Glow Gravity</a><a href="#s9">Touch</a></div>
+<div class="fcol c4"><h4>Bends with level</h4><p class="what">Nonlinear: reacts to how hard you play.</p><a href="#s7">Gravity wells</a><a href="#s7">Tension</a><a href="#s7">Beam: speed and inertia</a><a href="#s10">The old Plane stages</a></div>
+</div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap read">
+
+<h2 id="s1">1. The plane: why turning is a frequency shift</h2>
+<ul>
+<li><b>Read the figure as one complex number,</b> z = L + iR. A turn by a fixed angle is just a pan or a mid/side mix, with no new sound. A turn at a steady <b>rate</b> is a frequency shift.</li>
+<li><b>Direction decides up or down.</b> Partials that circle counter-clockwise move up by the rate; clockwise ones move down, through zero and back if far enough. A straight line (mono) has both, so turning it gives ring modulation, not a clean shift.</li>
+<li><b>A clean shift needs a quadrature pair:</b> the signal and its 90-degree-shifted copy (the Hilbert transform), which draws every partial as a counter-clockwise circle. Then turning moves everything up by exactly the same number of hertz.</li>
+<li><b>Real stereo can be split</b> into its counter-clockwise and clockwise parts with two Hilbert pairs, and each part turned separately. That gives a continuous <b>Handedness</b> control between the raw turn and a clean shift.</li>
+</ul>
+<div class="box ours"><p><b>On our instrument.</b> Each voice's left is its right a quarter of its own period late. So a voice's fundamental already circles counter-clockwise (a perfect pair), its 2nd harmonic is a line, its 3rd circles clockwise, its 5th counter-clockwise again, and so on. Turning today's figure raw would shift the fundamental up, ring-modulate the 2nd harmonic and shift the 3rd down. That is interesting and unique, but messy: a clean Spin needs the Hilbert front end inside the Plane, which leaves the generator and every existing sound alone.</p></div>
+
+<h2 id="s2">2. Spin: the frequency shifter <span class="tag shortlist">shortlist</span></h2>
+<p>Found by all seven reports, and the least distortion-like of everything: it adds no harmonics and keeps the envelope.</p>
+<h3>How it sounds</h3>
+<ul>
+<li><b>Tiny (0.05 to 5 Hz):</b> no pitch change; slow breathing, beating, and, mixed with the dry sound, barber-pole phasing that moves one way forever.</li>
+<li><b>Medium (5 to 50 Hz):</b> harmonics stop lining up, so the sound turns inharmonic and clangorous. Bass loses its pitch first, because a fixed number of hertz is a bigger interval low down.</li>
+<li><b>Large (100 Hz and up):</b> metallic, bell-like, robotic. Up-shifts sound glassy and thin; down-shifts fold through zero and rumble.</li>
+<li><b>Chords:</b> every note moves by the same hertz, so intervals sour quickly above a few hertz. Single notes take far more.</li>
+</ul>
+<h3>Following the note (the strongest form)</h3>
+<ul>
+<li>Run it per voice with the shift a <b>ratio of each note's pitch</b>. The timbre then stays the same across the keyboard and chords stay in tune with each other. Tracking one note exists (Echobode's MIDI mode, Filterverse's BarberPole); a ratio per voice, so every note of a chord has its own, does not.</li>
+<li><b>Ratio ½:</b> a hollow, clarinet-like octave down. <b>Ratio 1:</b> the fundamental gone, brighter. <b>⅓, ¼:</b> sparser voicings. <b>An odd ratio:</b> the same bell on every note. <b>Tiny ratios:</b> a chorus that doesn't wobble more on bass.</li>
+</ul>
+<h3>What it draws</h3>
+<ul>
+<li>Slowly: the figure visibly turns. At audio rate: <b>a Lissajous ellipse becomes a spirograph rose.</b> At a simple ratio of the note the rose closes and stands still, a symmetric glyph per note; slightly off, it turns slowly.</li>
+</ul>
+<h3>Stereo modes</h3>
+<ul>
+<li><b>Raw (Polar):</b> turn the figure as drawn; drawing direction decides up or down. Unique to an X–Y instrument; ring modulation on mono content.</li>
+<li><b>Clean (analytic):</b> shift both channels the same way; safe in mono.</li>
+<li><b>Mid only:</b> build the pair from the middle; any mono sound becomes a turning circle.</li>
+<li><b>Split:</b> left up, right down (the classic Bode stereo swirl). Not mono-safe.</li>
+</ul>
+<h3>Controls proposed</h3>
+<p>Rate (±0.01 Hz to ±2 kHz, fine zone near zero, or a ratio of the note with detents at ½, 1, 2) · Mode or Handedness · Mix · a Low keep (bass left unshifted, 20 to 500 Hz).</p>
+
+<h2 id="s3">3. Spin in a feedback loop: Vortex <span class="tag shortlist">shortlist</span></h2>
+<p>Found by five reports. Each echo comes back turned (and slightly shrunk) and goes round again.</p>
+<ul>
+<li><b>A fixed twist</b> is a comb filter whose peaks are offset from the harmonic series. 180° per pass: odd harmonics an octave down, hollow. 90°: odd harmonics two octaves down. An irrational twist: pairs of peaks around each harmonic, bell-like or bar-like, which no ordinary comb can make.</li>
+<li><b>A slowly drifting twist</b> slides the peaks forever: barber-pole flanging and phasing.</li>
+<li><b>Longer delays:</b> each echo climbs or falls by another step, giving spiral echoes, gamelan-like arpeggios, endless glides.</li>
+<li><b>On screen:</b> a logarithmic spiral tunnel of rotated, fading copies, like a camera pointed at its own monitor. At the right settings it locks into a still star.</li>
+<li><b>Safety:</b> gain below 1, a limiter on the figure's radius, a DC blocker and filters inside the loop.</li>
+</ul>
+<p><b>Proposed:</b> part of Spin rather than a type of its own: Feedback, Twist and Time knobs on Spin.</p>
+
+<h2 id="s4">4. Shimmer: a frequency-shift chorus <span class="tag shortlist">shortlist</span></h2>
+<p class="meta">Name to change: it collides with shimmer reverb (an octave-up pitch shifter in a reverb loop). "Drift" is proposed.</p>
+<ul>
+<li><b>Spinning copies with no delay are only tremolo:</b> they add up to one figure that breathes and turns, however many copies.</li>
+<li><b>With a short delay per copy</b> (5 to 30 ms) they become an ensemble. Unlike a normal chorus, every partial beats at the same rate and the pitch never wobbles back and forth: motion without vibrato.</li>
+<li><b>One delay knob covers the range:</b> none gives swirl, a few ms barber-pole flanging, 10 to 30 ms shimmer chorus, longer gives spiral echoes.</li>
+<li>Three to six copies at unrelated rates is the useful range. A Wander control (random drift) removes the repeating pattern. High-pass the shifted copies so the bass stays dry and centred.</li>
+</ul>
+<p><b>Proposed:</b> a Shimmer mode of the existing Chorus, not a new module.</p>
+
+<h2 id="s5">5. Rosette: symmetry chooses the harmonics <span class="tag shortlist">shortlist</span></h2>
+<ul>
+<li>Add copies of a note's figure, each delayed by a fraction of the note's period and turned by the matching angle. The figure snaps into an <b>n-fold rosette</b>, and only harmonics that fit that symmetry survive.</li>
+<li><b>2 petals:</b> odd harmonics only, hollow and clarinet-like. <b>Higher counts:</b> sparser, organ-stop and vowel-like voicings. A spin on top turns the rosette.</li>
+<li>It removes harmonics rather than adding them, so it is the opposite of every stage that failed. The picture is literally the harmonic set.</li>
+<li>Needs the voice's exact period, which the synth knows. Period-locked combs are old (the prior-art audit); what is new is choosing by <b>turning direction</b>: on our figure the harmonics alternate direction, so Rosette can keep the counter-clockwise members of a set and drop the clockwise ones, which no ordinary comb can. Honestly described: a handedness-selective symmetry filter. Untested by ear.</li>
+</ul>
+
+<h2 id="s6">6. Resonators that know which way the figure turns <span class="tag shortlist">shortlist</span></h2>
+<h3>Orbit: the gyroscopic resonator</h3>
+<ul>
+<li>One stereo mass on a spring with a force that pushes it sideways to its motion (like a magnetic field, or a pendulum on a spinning Earth). The single resonance <b>splits in two</b>: counter-clockwise motion rings higher, clockwise rings lower, and the gap is the control.</li>
+<li><b>Small split:</b> a line-shaped figure slowly turns while it rings (Foucault precession), a built-in auto-pan at the resonance with no LFO.</li>
+<li><b>On our instrument:</b> because the fundamental and harmonics 5, 9 turn one way and 3, 7, 11 the other, Orbit would pick out one set against the other: a harmonic, in-tune voicing no EQ can make.</li>
+<li>Stable under any modulation when built as two complex one-pole filters. No audio product found doing this.</li>
+</ul>
+<h3>Phasor resonator bank</h3>
+<ul>
+<li>The same idea as a bank of tuned, decaying rotating pointers (Mathews and Smith). <b>Handedness</b> chooses which rotation excites each mode: draw a circle clockwise and only one rings. Constant peak level at any tuning; modes can glide or take vibrato cleanly; notes restrike without clicks.</li>
+<li>Every transient draws an inward spiral; flat figures become round.</li>
+</ul>
+<h3>Axis: the tilted two-mode spring</h3>
+<ul>
+<li>A spring stiffer in one direction than the other, tilted by an angle. Two resonant peaks (vowel-like), beating when close, a "tilt-wah" as the angle moves. At 45° it is a mid/side resonator with separate tunings. You see the figure lean along the spring.</li>
+<li>Caution: at 45° the side mode vanishes in mono.</li>
+</ul>
+<h3>The plain spring</h3>
+<ul><li>A plain 2D mass on a spring is just a resonant low-pass on each channel. Useful as the base of the others, not unique on its own. <span class="tag drop">as a type</span></li></ul>
+<p><b>Proposed:</b> Orbit, Axis and the phasor bank as one Plane type: Pitch (following the note), Decay, Handedness or Split, Angle.</p>
+
+<h2 id="s7">7. Physical and nonlinear: reacts to how hard you play <span class="tag test">test by ear</span></h2>
+<p>These bend with level, so they can drift back towards grit on chords. Where they belong (one note at a time, chords, or both) is for testing to decide, not a rule made now.</p>
+<h3>Gravity wells</h3>
+<ul>
+<li>Invisible points that pull the figure, with momentum. Softened inverse-square, Gaussian, or a double well (Duffing).</li>
+<li>Loud notes swing wide, orbit lower and glide up as they decay; soft notes ring at the well's own pitch. Capture, slingshots and hopping between wells at stronger settings; chaos at the extreme.</li>
+<li>Wells off-centre add even harmonics and turn mono into stereo; off the diagonal they need mirroring to stay mono-safe. Needs oversampling, an energy cap and a DC blocker.</li>
+</ul>
+<h3>Tension</h3>
+<ul><li>A spring that stiffens (or slackens) as it stretches: struck notes start sharp and fall (gong-like) or start flat and rise. Best as a knob on a resonator, not a type.</li></ul>
+<h3>Beam: the speed limit</h3>
+<ul>
+<li><b>Plain speed limit (slew):</b> nothing until the figure moves faster than the limit, then straight constant-speed lines; sines become triangles whose size no longer depends on level. Acts on level and pitch together. On chords the treble gets chewed in time with the bass (TIM): grainy rather than fuzzy.</li>
+<li><b>Circular limit:</b> a turning circle <b>shrinks instead of bending</b>, with no harmonics added; a fast sound on one side slows the other (stereo TIM). Per-channel limits turn circles into diamonds.</li>
+<li><b>Beam with mass (Inertia):</b> a resonant spring whose resonance sags and smears on loud notes. Its core is the same spring as Orbit and Axis, so it could be an Inertia knob there.</li>
+<li><b>Extras:</b> the beam draws dim, even "rails" at its speed limit; slewing the <b>Scan read head</b> instead of the output is a variant for the loop study.</li>
+</ul>
+
+<h2 id="s8">8. The screen as memory <span class="tag study">loop study</span></h2>
+<div class="box ours"><p><b>Already built.</b> The reports' main architecture advice, a low-resolution phosphor memory in the audio engine, independent of the display's frame rate, with the graphics card only drawing, is how the core works now, and Scan reads it to the sample. One report's flagship idea ("Ghost Scan": a second beam reading the glowing screen back into sound) is essentially Scan.</p></div>
+<h3>Phosphor kinetics and Afterglow <span class="tag shortlist">shortlist</span></h3>
+<ul>
+<li>Real phosphors don't fade exponentially: bright light fades fast and dim light lingers, so a loud hit and a soft one end in the <b>same faint ghost</b>. A normal delay can't do that.</li>
+<li><b>Afterglow (a rack module):</b> an echo whose feedback is tied to the screen's Persistence, with a Kinetics knob from ordinary echo to phosphor decay, and an optional two-phosphor tail: a bright flash fading into a warm afterglow, with the trail changing colour on screen.</li>
+<li><b>Kinetics on Persistence itself:</b> changes how the picture fades, so the whole Scan loop behaves differently. Riskier; for the loop study.</li>
+</ul>
+<h3>Loop experiments</h3>
+<ul>
+<li><b>Scan at a pitch of its own:</b> a chord's figure read as one tone, so harmony collapses into timbre.</li>
+<li><b>Phosphor Loop and Glow Gravity:</b> the glow as a landscape. The beam is pulled into its own trails (sticky figures, drones, lock-in) or pushed away (diffusing, airy). With flow, zoom or swirl applied to the glow, trails move like smoke and the sound follows. The most unique idea in the research, and the riskiest feedback.</li>
+<li><b>A small spin inside the Scan loop:</b> the old public-address trick (about 5 Hz of shift gives roughly 6 dB more stable gain) could let the Picture be pushed harder before it runs away, and draws spirals as it does.</li>
+<li><b>Scan String:</b> the voice's drawn loop as a ring of masses on springs (scanned synthesis), moving slower than 15 Hz while being read at the note's pitch. Timbre sloshes and lags behind the sound while the pitch stays steady; the figure wobbles like jelly. Per voice.</li>
+<li><b>Scan-feedback resonator:</b> grains or echoes drawn on the screen and read back become a comb tuned by their rate. Three reports reached this.</li>
+</ul>
+<h3>Dropped here</h3>
+<ul>
+<li><b>Glow-blur echo</b> <span class="tag drop">dropped</span>: close to a level-dependent low-pass delay, and the Picture's Softness already blurs what Scan reads.</li>
+<li><b>Spectral phosphor</b> <span class="tag drop">dropped for now</span>: heavy, about 40 ms of latency, and it turns the figure into fog. Maybe later alongside Paint.</li>
+</ul>
+
+<h2 id="s9">9. Touch: playing the picture <span class="tag study">later</span></h2>
+<ul>
+<li><b>A performance feature of the screen, not a rack module.</b> Point at the figure; the engine finds when the beam passed there (searching a second or so of recent beam path, choosing among crossings by closeness, continuity, drag direction and brightness) and replays that moment as grains.</li>
+<li><b>On a held note</b> a point is only one phase of a repeating cycle, so it mostly gives the same note back. It comes alive on the <b>trail</b>: touching what you just played.</li>
+<li><b>Afterglow scrub:</b> grains drift back in time as the glow fades, so sound and picture fade together.</li>
+<li><b>Freeze on a long press,</b> using a shared-phase trick so each partial keeps its ellipse and the figure stays recognisable.</li>
+<li><b>Period-locked grains:</b> the synth knows each voice's exact period, so grains line up and the figure stays sharp at any density.</li>
+<li><b>Gestures:</b> Bow (sound in proportion to how fast you rub the figure) and Fence (a click each time the finger crosses a line, so a dense Lissajous becomes a ratchet).</li>
+<li><b>Costs:</b> it must answer within about 10 ms to feel playable (fine in the plugin, varies in browsers); multi-touch only on touch screens.</li>
+</ul>
+
+<h2 id="s10">10. Dropped or deprioritised, and why</h2>
+<div class="scroll"><table>
+<thead><tr><th>Idea</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Mirror, fold, quantise, clip, twist (today's Plane), Bulge, Swirl and similar warps</td><td>Point-by-point bends: distortion by definition. Snap survives as Crush, the one you use.</td></tr>
+<tr><td>Fixed rotation, scale, shear</td><td>Only a pan or width. They come alive only when turning (Spin) or in a loop (Vortex). Moved to Space.</td></tr>
+<tr><td>Static wave terrain</td><td>A fixed 2D lookup is another waveshaper. Kept only with a moving or self-written terrain (the Phosphor Loop).</td></tr>
+<tr><td>Vector phaseshaping</td><td>Phase-distortion timbres; better as an oscillator than an effect.</td></tr>
+<tr><td>Power (multiplying the angle)</td><td>Still harmonic, but changes register rather than brightness. Kept on the prototype page only to compare with Rosette.</td></tr>
+<tr><td>Polygon "Shape"</td><td>Striking on screen, still harmonic. Prior art: Chapman and Grierson (ICMC 2014); Hohnerlein, Rest and Smith (ICMC 2016, DAFx-17).</td></tr>
+<tr><td>Rotation-matrix reverb</td><td>Overlaps the Reverb.</td></tr>
+<tr><td>Leslie</td><td>Pitch wobble plus volume, not frequency shift; a reference only.</td></tr>
+<tr><td>Per-bin spectral rotation</td><td>Latency and smearing.</td></tr>
+<tr><td>2D granular as a module</td><td>Sounds like ordinary granular; better inside Touch.</td></tr>
+</tbody></table></div>
+<p class="meta">Product corrections the reports made along the way: the Eventide H910 and H3000 are pitch shifters, not frequency shifters; the Moogerfooger MF-102 is a ring modulator; Serum 2 (not Serum 1) has a Bode shifter; Lexicon's Spin and Wander is delay modulation.</p>
+
+<h2 id="s11">11. Shared engineering</h2>
+<ul>
+<li><b>The Hilbert pair:</b> Olli Niemitalo's two chains of four allpass sections, 8 multiplies a sample, 90° ±0.7° over nearly the whole band, so the wrong sideband sits about 44 dB down, with no latency. <b>Its coefficients must be squared</b>; one public version that wasn't leaked at about −20 dB. Its accurate band starts about 24 Hz at 48 kHz, which matters for bass and very slow spins: Low keep should be a crossover below which nothing is shifted, or use six sections per chain, which reach down to 20 Hz.</li>
+<li><b>Dry/wet:</b> use the filtered copy as the dry reference, or the Mix knob adds phasing at zero shift (unless that is wanted, as Bode's phaser).</li>
+<li><b>The rotating oscillator:</b> keep it in double precision and renormalise it regularly; at very slow rates single precision stalls.</li>
+<li><b>Band edges:</b> low-pass before shifting up (nothing past the top), optionally high-pass before shifting down (no fold through zero).</li>
+<li><b>DC turns into a tone</b> at the shift rate, so block it before any turn and inside every loop.</li>
+<li><b>Loops:</b> gain below 1, a radius limiter, filters inside the loop, a clear-screen panic.</li>
+<li><b>Oversample only the nonlinear parts.</b> Turns, resonators and loops are linear and alias-free.</li>
+<li><b>A mono-safe option on every module,</b> since raw turns become ring modulation or moving combs in mono.</li>
+<li><b>Cost:</b> all of section 2 to 6 is cheap (a few to a few dozen multiplies a sample per voice). Gravity and Beam need oversampling; Scan String and the Phosphor Loop are moderate.</li>
+</ul>
+
+<h2 id="s12">12. The plan, as agreed</h2>
+<div class="box">
+<p><b>The release</b> waits until the plugin feels complete with the oscilloscope drawing style. Paint and anything else found come after. No date pressure.</p>
+<p><b>1. The Plane, rebuilt as the complex plane.</b> One shared engine; four types: <b>Spin</b> (with its loop), <b>Orbit</b> (with Axis and the phasor bank), <b>Rosette</b>, <b>Crush</b>. Old sounds load as "Custom (older sound)" and play exactly as before.</p>
+<p><b>2. Rack additions.</b> <b>Afterglow</b> (the phosphor echo) and <b>Shimmer</b> (a mode of the Chorus).</p>
+<p><b>3. The loop study.</b> Phosphor kinetics on Persistence, Scan at its own pitch, the Phosphor Loop and Glow Gravity, a spin inside the Scan loop, Scan String, slewing the read head, and Touch.</p>
+<p><b>Gravity, Tension and Beam</b> are tested in every mode (one note at a time and chords) and placed by what the testing shows.</p>
+<p><b>Next:</b> one prototype listening page for 1 and 2: every control swept over time and moved by an LFO; a held note, a chord pad, a bass and a plucky arpeggio; reference clips; a blind "can you tell them apart?" section.</p>
+</div>
+
+<h2 id="s13">13. How novel is each? (the prior-art audit)</h2>
+<p>A separate audit checked every idea against products and papers. Its verdicts, from common to new:</p>
+<div class="scroll"><table>
+<thead><tr><th>Verdict</th><th>Ideas</th><th>So</th></tr></thead>
+<tbody>
+<tr><td>Essentially existing</td><td>Plain spring, Axis, the phasor bank, Spin (clean, split, mid), Vortex, the plain speed limit, Tension</td><td>Build them well and say what they are. Spin and Vortex are a full Bode and Echobode-class shifter built in, not inventions.</td></tr>
+<tr><td>Known, with a twist</td><td>Spin following each voice, Shimmer, Scan String, Ghost Scan, the spin in the Scan loop, Gravity wells, Touch, Afterglow, Rosette</td><td>The twist is how each is tied to the drawn figure, each voice's period, or the phosphor.</td></tr>
+<tr><td>Novel as a musical control</td><td><b>Handedness</b>: treating the clockwise and counter-clockwise parts of the figure differently</td><td>Lead with it.</td></tr>
+<tr><td>No product found</td><td><b>Orbit</b> (maths after Smith, Mathews and Smith, Parker and Bovermann); <b>the Phosphor Loop and Glow Gravity</b></td><td>The instrument's strongest identity, after Scan itself.</td></tr>
+</tbody></table></div>
+<p>The closest competitor is osci-render, whose Rotation, Vortex and Kaleidoscope are image transforms of the audio; ours have to be audio-correct (a clean shift, locked to each note's period) to be clearly better. Novel does not mean good: the ear decides, and novelty is the tie-breaker.</p>
+
+</div></div>

@@ -212,6 +212,11 @@ track and your playing on one graticule", not "feat: add rack live lane". The
 body is prose, and it is the right place for the reasoning, the alternatives
 rejected and the bugs found on the way.
 
+**Credit the research.** When an idea, a measure, a number or a design comes
+from someone else's paper, product, patent or post, add it to `CREDITS.md`
+under its subject, with one line on what it gave us (the owner's, 30 Nov), so
+that anyone following an idea starts where we did.
+
 ## Git
 
 Work on the branch you were given and push there. Do not open a pull request
