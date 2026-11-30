@@ -234,19 +234,39 @@ def correlation(x, t0=HELD_ON + 0.7, t1=HELD_OFF):
     return float((a * b).sum() / d) if d > 0 else 0.0
 
 def added(x, ref, t0=HELD_ON + 0.7, t1=HELD_OFF):
-    """What a move added that the source did not have: the energy in bins where the moved sound's
-    total power (both ears) is more than 1 dB over the source's, as a share of the whole, in dB.
-    A linear time-invariant move can only make each frequency louder or quieter in one ear or the
-    other, so between the two ears' sum it adds nothing anywhere the source had nothing; a move that
-    makes new partials does. Read on the both-ear power, which a turn leaves alone, and on the mono
-    sum's, which a turn does not."""
+    """New partials: the energy the moved sound has farther than 3 Hz from anything the source had
+    (a bin within 60 dB of the source's loudest), as a share of the whole, in dB (the floor -90).
+    A linear time-invariant move can make a partial louder or quieter, in one ear or both, but
+    cannot put energy where there was none; a non-linear stage does, and a move that varies in
+    time puts sidebands round each partial at its own rate - inside 3 Hz for anything slower than
+    a Spin of 1.5 Hz, which `added` therefore does not count, and the page says so. (Until 30 Nov
+    this counted any bin 1 dB louder, which read Width 150's louder side as an addition.)"""
     p = spectrum(x, t0, t1); q = spectrum(ref, t0, t1)
     fr = np.arange(len(p)); band = (fr >= 20) & (fr <= 20000)
-    floor = 1e-9 * q[band].max()
-    new = band & (p > 1.26 * (q + floor))
+    had = q > 1e-6 * q[band].max()
+    near = np.convolve(had.astype(float), np.ones(7), "same") > 0
+    new = band & ~near
     if NULL: new[:] = False
     if NULL_HIGH: new = band.copy()
     return db(p[new].sum() / max(p[band].sum(), 1e-30), 1e-9)
+
+def comb_change(x, ref, f0s, t0=HELD_ON + 0.7, t1=HELD_OFF):
+    """How far the mono sum's partials move: the mono sum's power at every harmonic of the notes
+    within 40 dB of the loudest, moved against the source's, and the largest change in dB (a
+    notch a Haas offset cuts, a harmonic a turn cancels). Nought for a move the mono sum cannot hear."""
+    m = lambda y: np.stack([y.sum(1), y.sum(1)], 1)
+    p = spectrum(m(x), t0, t1); q = spectrum(m(ref), t0, t1)
+    def at(s, f): return s[max(0, int(round(f)) - 3):int(round(f)) + 4].sum()
+    hs = sorted({round(k * f, 3) for f in f0s for k in range(1, int(20000 / f) + 1)})
+    top = max(at(q, h) for h in hs)
+    worst = 0.0
+    for h in hs:
+        a, b = at(q, h), at(p, h)
+        if a < 1e-4 * top: continue
+        d = 10 * np.log10(max(b, 1e-30) / a)
+        if NULL: d = 0.0
+        if abs(d) > abs(worst): worst = d
+    return float(max(-60.0, worst)) if not NULL_HIGH else -60.0
 
 def normalise(x, to=-20.0, t0=HELD_ON + 0.7, t1=HELD_OFF):
     """Matched in loudness for listening: the held stretch's RMS at `to` dBFS, peaks under -1."""

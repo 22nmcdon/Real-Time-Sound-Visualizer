@@ -136,9 +136,10 @@
    "grit": -60.0
   },
   "added: the turned saw": -90.0,
-  "added: the saw with a partial": -22.158712888500098,
+  "added: the saw with a partial": -22.15871288659864,
   "added: the saw against itself": -90.0,
-  "added, mono: the turned saw": -8.140255083824263,
+  "comb: the turned saw's mono sum": -5.607376532262975,
+  "comb: the saw against itself": 0.0,
   "move: a steady saw": 3.3518893112676867e-13,
   "move: a sine gliding a semitone": 0.050968789425904534
  },
@@ -271,10 +272,19 @@
    ]
   },
   {
-   "name": "added, mono: a turn does change the mono sum (over -30)",
+   "name": "comb: a turn moves a mono-sum harmonic by 3 dB or more",
    "ok": true,
    "red_under": [
-    "NULL"
+    "NULL",
+    "comb literals"
+   ]
+  },
+  {
+   "name": "comb: the saw against itself moves nothing (under 0.01 dB)",
+   "ok": true,
+   "red_under": [
+    "NULL_HIGH",
+    "comb literals"
    ]
   },
   {

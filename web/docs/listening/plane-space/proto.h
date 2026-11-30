@@ -149,15 +149,17 @@ struct BendOS {
               mono, 1 as it was, 1.5 wider. The mid never changes, so the
               mono sum is the same at any width.
    Turn/Spin  the figure turned by `turn` radians plus `spinHz` turns a
-              second (its phase kept in the state). The mono sum is
-              sqrt(2) times the figure's reach along the diagonal, so a mono
-              figure (a line on the diagonal) turned 90 degrees is all side,
-              silent in mono; `safe` holds the turn of the MID within plus or
-              minus 45 degrees, as a constant-power pan, by turning the mid
-              alone and leaving the side: a mono figure pans, a wide one
-              keeps its width, and nothing cancels. Past 45 degrees the safe
-              turn folds back (at 90 it is where it started), so a safe Spin
-              is an auto-pan between the two speakers rather than a turn.
+              second (its phase kept in the state). A turn is orthogonal, so
+              the two ears' powers added are the same at any angle; but the
+              mono sum is sqrt(2) times the figure's reach along the diagonal,
+              so a mono figure (a line on the diagonal) turned 90 degrees is all
+              side, silent in mono. `safe` folds the angle into plus or minus 45
+              degrees (a triangle of it): over that range a turn of a mono line
+              is a constant-power pan, -3 dB in mono at its ends, and a Spin
+              swings between the speakers rather than through the phase flip.
+              (A first try turned the mid alone and kept the side; on a wide
+              figure the mid and side are correlated, so it changed the
+              both-ear power and moved a still sound: study.py's first run.)
    Offset     the right `offsetMs` later than the left, read between samples:
               a line opens into an ellipse (a Haas delay). The mono sum is a
               comb, its first notch at 1 / (2 offset).
@@ -193,18 +195,11 @@ inline void spaceStep(const SpaceSettings& p, SpaceState& st, double rate, doubl
   const double ang = p.turn + kTwoPiP * st.spin;
   if (p.spinHz != 0) { st.spin += p.spinHz / rate; st.spin -= std::floor(st.spin); }
   if (ang != 0) {
-    if (p.safe) {
-      // the mid as a point on the diagonal, turned within +-45 degrees by a constant-power pan law
-      const double m = (x + y) / 2, s = (x - y) / 2;
-      double a = std::fmod(ang, kTwoPiP);
-      const double pan = std::asin(std::sin(2 * a)) / 2;  // the angle itself within +-45 degrees, folded back past it
-      const double gl = std::cos(pan + kTwoPiP / 8) * std::sqrt(2.0), gr = std::sin(pan + kTwoPiP / 8) * std::sqrt(2.0);
-      x = m * gl + s; y = m * gr - s;
-    } else {
-      const double c = std::cos(ang), sn = std::sin(ang);
-      const double tx = x * c - y * sn;
-      y = x * sn + y * c; x = tx;
-    }
+    // safe: the angle folded into +-45 degrees, a triangle of it, so a Spin swings between the speakers
+    const double a = p.safe ? std::asin(std::sin(2 * ang)) / 2 : ang;
+    const double c = std::cos(a), sn = std::sin(a);
+    const double tx = x * c - y * sn;
+    y = x * sn + y * c; x = tx;
   }
   st.lineR[static_cast<std::size_t>(st.w)] = y;
   st.lineXL[static_cast<std::size_t>(st.w)] = x;

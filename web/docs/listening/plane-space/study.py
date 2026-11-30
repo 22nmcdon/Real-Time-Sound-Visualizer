@@ -255,7 +255,8 @@ SPACE_SOURCES = {
     "saw": ("Saw, one note", SOURCES["saw"][1], [A3]),
     "brass": ("Velocity brass, one note", SOURCES["brass"][1], [A3]),
     "chord": ("Saw, A3 and its third", SOURCES["saw"][1], DYAD),
-    "mono": ("Saw at Width 0 (a line: both ears one signal)", dict(SOURCES["saw"][1], soundWidth=0), [A3]),
+    # Width 0 by the setup needs Draw width on: the heard Width is otherwise the player's, no setup's
+    "mono": ("Saw at Width 0 (a line: both ears one signal)", dict(SOURCES["saw"][1], widthDrawn=True, soundWidth=0), [A3]),
 }
 
 def plain_cross(x, c=0.5):
@@ -274,7 +275,8 @@ def part3():
             res["%s|%s" % (sk, mk)] = {
                 "mono": round(C.mono_loss(x), 2), "mono_moved": round(C.mono_loss(x, ref), 2),
                 "corr": round(C.correlation(x), 3), "loud": round(C.loud(x) - C.loud(ref), 2),
-                "added": round(C.added(x, ref), 1), "added_mono": round(C.added(mono_x, mono_ref), 1),
+                "added": round(C.added(x, ref), 1),
+                "comb": round(C.comb_change(x, ref, [F0] if len(notes) == 1 else [F0, 275.0, F0 * 2 ** (4 / 12)]), 1),
                 "grit": round(C.chord(x, F0, TUNE[len(notes)]), 1),
             }
             if sk in ("saw", "chord", "mono") and args is not None:
@@ -395,8 +397,23 @@ def part4(pool):
     got = pool.map(loop_job, keys)
     tk = [(s, r) for s in ("loop", "brass", "open") for r in (12.5, 25, -25)]
     tg = pool.map(turn_job, tk)
+    # the loop's own chaos for the same sounds: the key 3 ms later, aligned, as the Turn's null
+    null = {sk: land_null(sk) for sk in ("loop", "brass")}
     # the owner's own code: the Turn there, with its Scan of 100 and Picture 96
-    return {"moves": {"%s|%s" % k: v for k, v in zip(keys, got)}, "turn": {"%s|%s" % k: v for k, v in zip(tk, tg)}}
+    return {"moves": {"%s|%s" % k: v for k, v in zip(keys, got)}, "turn": {"%s|%s" % k: v for k, v in zip(tk, tg)},
+            "turn_null_land3ms": null}
+
+def land_null(sk):
+    _, setup, notes = LOOP_SETUPS[sk]
+    lines = lambda at: [["make", RATE, C.code_of(dict(setup, rotate=0)), {}], ["record", "heard", None], ["to", at]] \
+        + [["midi", 0x90, n, 100] for n in notes] + [["to", at + 5.0]] + [["midi", 0x80, n, 0] for n in notes] + [["to", at + 5.5], ["record", "heard"]]
+    a = C.render(lines(1.0), "stock"); b = C.render(lines(1.003), "stock")[144:]
+    on, d = int(1.0 * RATE), []
+    for k in range(2, 20):
+        e = on + k * GAP
+        sa = hspec(pw(a[e - N:e, 0]) + pw(a[e - N:e, 1])); sb = hspec(pw(b[e - N:e, 0]) + pw(b[e - N:e, 1]))
+        d.append(float(np.sqrt(((sa - sb) ** 2).sum())))
+    return round(float(np.mean(d)), 4)
 
 # ---------------------------------------------------------------- 5. what the changes would do to existing setups
 
@@ -460,6 +477,13 @@ def part5():
                            "grit": round(C.chord(x, 110.0, [(440 * 2 ** (0 / 12), 440 * 2 ** (4 / 12), 440 * 2 ** (7 / 12)), (440.0, 550.0, 660.0)]), 1)}
         if k in ("linear_after", "each", "each_soft30"): clips[k] = clip_file("p5-owner-" + k, x)
     out["owner"]["clips"] = clips
+    # the same comparisons with the loop open (Scan 0, Picture 0), where the loop's chaos is not there
+    # to hide a change: what each change does to the Plane's own part of the sound
+    still = dict(OWNER, oscScan=0, pictureAmount=0)
+    sl = C.held_lines(still, {}, notes)
+    base = C.render(sl, "stock")
+    out["owner"]["open_null_land3ms"] = distance(base, C.render(C.held_lines(still, {}, notes, on=C.HELD_ON + 0.003), "stock"))
+    out["owner"]["open"] = {k: distance(base, C.render(sl, "proto", env)) for k, env in variants.items()}
     out["owner"]["pictures"] = {"today": figure(drawn(OWNER, {}, notes, {"PROTO_MODE": "chord"}), ms=40),
                                 "each": figure(drawn(OWNER, {}, notes, variants["each"]), ms=40)}
     return out

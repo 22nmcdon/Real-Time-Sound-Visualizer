@@ -1,0 +1,221 @@
+<h1>The Plane and Space</h1>
+<p class="soft">30 November. A study, not a build: the Plane with two modes and a Soft control, and Space as a module of its own,
+  prototyped in a copy of the instrument's core and heard through the whole of it (the loop, Scan and the picture included).
+  Nothing in the instrument changed. It follows the sound audit's finding (25 Nov) that the Plane's bending stages crush a chord
+  because they act on the figure after the voices are summed.</p>
+<nav><a href="#decide">Decisions</a><a href="#p1">1. Chord or Each note</a><a href="#p2">2. Soft</a><a href="#p3">3. Space</a>
+  <a href="#p4">4. Space and the loop</a><a href="#p5">5. Existing setups</a><a href="#how">How it was made</a></nav>
+
+<h2 id="decide">What to decide</h2>
+<div class="box decide-box">
+  <div class="tag decide">Recommended, for the owner to decide</div>
+  <ol>
+    <li><b>Give the Plane its two modes, Chord and Each note, and keep everything else in it as it is.</b> Each note is what the owner
+      asked for: on a chord from the base sine, Mirror, Clip, Fold and Twist read {grit_each_mirror}, {grit_each_clip}, {grit_each_fold}
+      and {grit_each_twist} dB of chord grit across the three sounds and two chords, where Chord reads {grit_chord_mirror},
+      {grit_chord_clip}, {grit_chord_fold} and {grit_chord_twist}. That is each sound's own clean chord again (the Plane off:
+      {off_sine} from the sine, {off_saw} from the saw, {off_brass} from the brass). Chord stays the crusher it is,
+      and stays the default, so every saved sound plays to the bit as it does today.</li>
+    <li><b>Each note costs about one Plane a voice:</b> {unit2} of the governor's units a voice at 2x (drawn and heard), against a budget
+      of 350, so about {fit2} saw voices with nothing else on. The governor has to count it per voice, and Each note should run at 2x:
+      at 1x it is {unit1} units, but on a saw it aliases about ten decibels more (part 2), whatever Soft does. One way to halve it is
+      described in part 1.</li>
+    <li><b>Make Soft a control of Mirror, Fold and Snap, not of all five.</b> On Snap it is a real control: at 100 the steps are gone
+      (Stair at the floor), the aliasing goes, and chord grit in Chord mode drops by about nine decibels ({snap_grit} from the sine, the saw
+      and the brass). That matches the brief's expectation: the grit drops but does not vanish. <b>On Mirror, Clip and Twist it does not
+      touch chord grit at all</b> (at most {other_grit_moved} dB). Chord grit is intermodulation, which comes from acting on the sum, not from
+      corners, so rounding the corners cannot remove it. Soft does take Mirror's and Fold's energy above 10 kHz on a sine down to the
+      floor. On Fold it makes chord grit worse ({fold_grit}), because the sine folder bends a figure smaller than its radius. That is the
+      other half of what the owner heard: Fold no longer dead before its edge. Clip is already a tanh curve, with no corner to round.</li>
+    <li><b>Make Space a rack module after the Plane, before the EQ, with Width, Turn, Spin and Offset.</b> All of them are linear, and none
+      adds a partial. The one rule it needs is mono: a figure turned 90 degrees, or spun through it, cancels in mono
+      ({mono_turn90} dB on a line at 90). So Turn's range is plus or minus 45 degrees, where it is a constant-power pan ({mono_turn45} dB
+      at 45 on a line), and Spin is a swing within that range rather than a rotation. A full rotation can be offered behind a switch that
+      says it is not mono-safe. Offset is the one move that is a comb in mono (a {mono_off2} dB harmonic at 2 ms), so its range is
+      0 to 20 ms, with the line saying so. Crossfeed of the plain other channel is Width in another unit and should not be a control; the
+      headphone kind (filtered, delayed) is a separate effect and can wait.</li>
+    <li><b>Move Scale X/Y, Shear and Draw width as follows.</b> Scale X and Y and Shear go from the Plane to Space, where they become
+      Width (the symmetric part) and a Balance, if one is wanted. Old codes get a version-16 decode pass that keeps them in front of the
+      bend, where they are today, as a hidden pre-bend matrix: moving them after the bend changes a sound that bends (the owner's code
+      by {owner_open_after} with the loop open, against a null of {owner_open_null}). Today's Turn (the screen's rotation) should become
+      Space's Turn. It already reaches the sound through Scan (part 4), so it was never only a view. Draw width stays in the Picture strip.</li>
+    <li><b>Spin and Offset can make a Settled sound breathe, and that is accepted under the owner's rule of 17 Nov</b> (a change a preset
+      does not contain may take it under the other heading). Velocity brass held still at {brass_none_late} late moves {brass_spin05_late}
+      with a Spin of 0.5 Hz, past Breathing's floor of 0.019. The honesty suite's probe reads the picture's left lane, which a turn moves by
+      itself, so a Space that turns needs the suite to read the turn-invariant measure (both lanes' powers added) that part 4 uses.</li>
+  </ol>
+</div>
+
+<div class="box numbers-box">
+  <div class="tag numbers">What the numbers show, in brief</div>
+  <ul>
+    <li><b>The prototype at rest is today's Plane, to the bit:</b> {rest_ok} of {rest_n} renders byte for byte (every stage, source and chord,
+      and the owner's code). On one note, Each note is Chord except in the last {each_rest_samples} samples after the voice falls silent
+      (at most {each_rest_db} dB). There the voice's oversampler is dropped with the voice, as a real one would not be.</li>
+    <li><b>Each note is louder:</b> {louder} dB on the triad. Bending before the sum does not squash the sum, so switching modes would jump
+      in level unless the mode is matched in gain.</li>
+    <li><b>On one note the two modes are the same</b>, and some stages do something even to a sine's circle. The heard pair is an ellipse
+      (the Width puts the left an eighth of a cycle behind), so Clip and Twist add harmonics to a lone sine (part 1's table); on the drawn
+      circle they would be a gain and a phase turn.</li>
+    <li><b>Snap is the one stage Each note does not make clean:</b> {grit_each_snap} dB per note against {grit_chord_snap} after the sum. A
+      quantised note aliases on its own; with Soft at 30 or more it reaches the floor (part 2).</li>
+    <li><b>Today's Turn does reach the sound,</b> through Scan's read of the picture. On the Velocity brass it moves the heard spectrum
+      {turn_brass} from Turn 0, against {turn_brass_null} for the same sound struck 3 ms later. With the loop open it is nothing, to the bit.
+      The audit measured it only with Scan off.</li>
+    <li><b>The setups affected:</b> {census_bank} of {bank_n} bank presets and {census_corpus} of {corpus_n} corpus setups use a bending stage, and
+      none uses anything Space would take over except one corpus setup (Wide and leaning) and the owner's code. With Chord as the default
+      none of them changes; the owner's code, rendered today and through the prototype at rest, is the same: {owner_today_equal}.</li>
+  </ul>
+</div>
+
+<h2 id="p1">1. Chord or Each note</h2>
+<p>Each stage was rendered from three sounds - the base the instrument opens on (a sine), the base with Saw, and Velocity brass from
+  the bank (Settled, a saw-like sustained sound with Scan 20) - on one held A3, A3 with its major third, and the triad, in both modes.
+  Mirror is on both axes, Twist at 50, Snap at 5, and Clip and Fold at half the lone note's reach, so that they act on one note and
+  more on a chord. The measures are the audit's: <i>chord grit</i> (the share of a held chord's energy in the gaps between every note's
+  harmonics), <i>stair</i> (the steps in the waveform, cycle by cycle), and for one note its harmonics' energy over the fundamental,
+  its spectral centroid in harmonics, and <i>aliasing</i>, the share off the note's harmonic comb, which is all that a function of a
+  repeating figure can put there. In red: chord grit over -20 dB, the bitcrusher's territory. The clips are the triad, matched in
+  loudness; the pictures are the screen's figure, A3 and its third.</p>
+<div class="box judgement-box">
+  <div class="tag judgement">What each stage becomes per note</div>
+  <ul>
+    <li><b>Mirror</b> on a note is a rectifier: on a sine's circle it is the octave up and nothing of the fundamental (the harmonics stand
+      170 dB over it). Per note, a chord becomes the same chord an octave up, cleanly. After the sum it is the grittiest thing on the instrument.</li>
+    <li><b>Clip</b> per note is a gentle compressor of each note's own figure: a few harmonics, at a lower level. After the sum it is the
+      chord's notes pumping against one another.</li>
+    <li><b>Fold</b> per note is a wavefolder on each note's distance from the centre: bright, rich and clean. After the sum it is noise.</li>
+    <li><b>Twist</b> per note turns each note's figure by an angle that grows with its own distance from the centre. On a figure of constant
+      distance (a circle) that is a phase turn and inaudible; on the heard ellipse and on a saw it is a mild brightening. After the sum it
+      is as rough as Fold.</li>
+    <li><b>Snap</b> per note is a quantiser locked to each note: stepped, still aliasing on its own, but with no products between the notes.</li>
+  </ul>
+</div>
+<!--PART1-->
+<h3>What Each note costs</h3>
+<p>Each note runs the Plane's oversampler and bend once per voice, for both the drawn pair (what Scan reads) and the heard pair, where
+  the Plane today runs twice in all. <code>bench.cpp</code> times the Plane's own step against one voice's bend (proto.h's, with the same
+  arithmetic), and the governor's units are the model's own number for the Plane (30 a pass at 2x, 60 at 4x, 3.3 at 1x) scaled by the
+  ratio. A voice's bend is a little cheaper than a Plane pass, since it carries no crossfade, turn or time modules. At 2x, a chord
+  of four saws costs about four times {unit2} units: fine; seven do not fit in 350 with nothing else on. At 4x each voice is {unit4}.
+  The way to halve it: bend each voice's heard pair only and draw that (as Draw width does), which costs one pass a voice. The picture
+  is then the heard figure, which is what the owner hears anyway.</p>
+<!--COST-->
+
+<h2 id="p2">2. Soft</h2>
+<p>Soft runs from 0 (today's stage, to the bit) to 100. The curves are proto.h's: <b>Mirror</b>'s fold line becomes x tanh(x/e), a bend
+  a tenth of full scale wide at 100; <b>Twist</b>'s distance becomes sqrt(m<sup>2</sup> + e<sup>2</sup>) - e, which takes the point off
+  its cone; <b>Clip</b>, already tanh, crossfades towards a gentler knee, m / sqrt(1 + (m/r)<sup>2</sup>); <b>Fold</b>'s triangle becomes the
+  smooth triangle asin(a sin p)/asin(a) with a = 1 - Soft, and its bounce at the centre becomes a pass through it, so at 100 it is the
+  sine folder r sin(pi m / 2r); <b>Snap</b>'s steps become risers n + 1/2 sign(u)|2u|<sup>p</sup> with p = 1 + 1/Soft, flat in the middle of each
+  step and with no corner anywhere. Measured: energy above 10 kHz and aliasing on one note, at 2x and at 1x; and chord grit in both modes.</p>
+<div class="box judgement-box">
+  <div class="tag judgement">What Soft 100 should mean, stage by stage</div>
+  <ul>
+    <li><b>Snap</b>: the rounded staircase above, p = 2. At 100 the stair reads at the floor and the aliasing goes; it sounds like a
+      soft waveshaper with a stepped colour, and in Chord mode about nine decibels less crushed. This is the stage Soft is for. Snap
+      with Soft 30 at 1x aliases less than hard Snap at 2x, so a soft Snap could run without the oversampler.</li>
+    <li><b>Mirror</b>: the fold line one tenth of full scale wide. It takes the top-octave fizz off a sine's octave and leaves the chord grit
+      where it is. Worth having for the note; it is not the cure for the crusher, which is Each note.</li>
+    <li><b>Fold</b>: the sine folder. It is a different sound, alive below the radius and smoother above it. Worth having, and the page
+      should say that Soft makes Fold act sooner.</li>
+    <li><b>Clip and Twist</b>: nothing to round. Clip is tanh already; Twist's cone point is too small a corner to hear (every reading
+      moved by less than a decibel). Leave Soft off them rather than give them a control that does nothing.</li>
+  </ul>
+</div>
+<!--PART2-->
+
+<h2 id="p3">3. Space</h2>
+<p>Space is prototyped as one function of the pair, its settings and a state (proto.h's <code>spaceStep</code>): Width on the side,
+  then the Turn and Spin, then the Offset (the right channel later), then Crossfeed. It sits in a copy of the Plane after the bend and
+  before the EQ and the time modules, and acts on the drawn pair as well as the heard. Each move is measured against the same render
+  without it: the mono sum's level against both ears' powers, and how far the move moved that; the correlation between the ears; the
+  level; <i>new partials</i> (energy farther than 3 Hz from anything the source had); and the largest change of a harmonic in the mono
+  sum. The sources are the saw, the brass, the saw's A3 and its third, and the saw drawn and heard as a line (Width 0, which needs
+  Draw width on), the case where a turn matters most. In red: a mono loss of 2.5 dB or more, a mono-sum harmonic down 6 dB or more,
+  or new partials over -50 dB.</p>
+<div class="box judgement-box">
+  <div class="tag judgement">Which moves to keep</div>
+  <ul>
+    <li><b>Width</b>: keep. It never changes the mono sum, adds nothing, and is the plainest stereo control there is.</li>
+    <li><b>Turn</b>: keep, within plus or minus 45 degrees. It adds no partial (the both-ear spectrum is the same at any angle), but the mono
+      sum is the figure's reach along the diagonal: a line turned 90 degrees cancels ({mono_turn90} dB), while at 45 it is a pan to one side
+      ({mono_turn45} dB, the constant-power law). On the ordinary saw the loss is smaller ({saw_turn45} and {saw_turn90} dB at 45 and 90),
+      because the heard figure is already wide. On the brass a turn reaches Scan and changes the sound itself (new partials up to
+      {brass_turn_added} dB), which is part 4's finding seen from here.</li>
+    <li><b>Spin</b>: keep as a swing (the safe reading, {mono_turn90safe} dB at 90, where it has folded back), offer the full rotation as an
+      option. Spin varies in time, so it puts sidebands round every partial at twice its rate; at 0.5 Hz those sit inside a partial's
+      width and read as no new partials. On a still sound it only moves the image; on a sound with Scan it moves what Scan reads (part 4).</li>
+    <li><b>Offset</b>: keep, with its range kept short. It is the one move that changes the mono sum's colour: a comb whose first notch is
+      at 1/(2 offset), {mono_off05} dB at a harmonic for 0.5 ms, {mono_off2} at 2 ms and {mono_off10} at 10 ms on a line. It also opens a line
+      into an ellipse on the screen, which is what it is for.</li>
+    <li><b>Crossfeed</b>: drop the plain kind. Each channel taking some of the other is Width scaled by a gain (a correlation of
+      {cross_plain_corr} at 50, the same as Width at about a third). Headphone crossfeed, filtered and delayed, is a different effect,
+      for listening rather than for the figure, and can wait.</li>
+    <li><b>Spread by pitch</b> was not prototyped. It is not a move of the figure: it pans each voice by its pitch, so it belongs in the
+      voice, beside Each note, and costs a pair of gains a voice. Cheap to build later, but nothing here measures it.</li>
+  </ul>
+</div>
+<!--PART3-->
+
+<h2 id="p4">4. Space and the loop</h2>
+<p>With the Picture amount up, the figure is what Scan reads and what the picture responds to, so a figure that Space keeps moving could
+  keep a held note moving: a Settled sound would breathe. Measured as <code>web/tests/honestytest.py</code> measures a heading, on the
+  core: one note (C4) held ten seconds, every quarter second the distance between fifth-octave spectra a quarter second apart, early
+  (0.3 to 2 s) and late (the last three seconds), the worst of two moments of the key. Three readings: the suite's own probe (the picture's
+  left lane), the picture's two lanes with their powers added (which a turn leaves alone), and the heard pair, both ears. The null is the
+  base with the loop open, where Space can move nothing but the image.</p>
+<!--PART4_MOVES-->
+<div class="box judgement-box">
+  <div class="tag judgement">What it shows</div>
+  <ul>
+    <li><b>With the loop open, nothing moves</b> (every reading at most {open_spin_late} late): Space on its own does not make a sound breathe.</li>
+    <li><b>With Scan reading the figure it can.</b> Velocity brass, Settled at {brass_none_late} late, reads {brass_spin01_late} with Spin 0.1 Hz and
+      {brass_spin05_late} with Spin 0.5 Hz (the safe swing: {brass_spin05safe_late}). Turn 45, held still, stays Settled ({brass_turn45_late});
+      Offset 10 ms reads {brass_off10_late}. The suite's own probe reads the Spin higher still ({brass_spin01_suite} and {brass_spin05_suite}),
+      because the left lane changes with the turn itself; the both-lane reading does not see that, so it is the one to judge a turning Space by.</li>
+    <li><b>The base with the loop at work</b> breathes with or without Space; Space changes how much, not whether.</li>
+  </ul>
+</div>
+<h3>Does today's Turn reach what Scan reads?</h3>
+<p>The audit found Turn did nothing to the sound, measured with Scan off. Here the heard pair at Turn 0 is set against Turn 45, 90 and
+  -90, over five seconds held, and against the loop's own chaos (the same sound struck 3 ms later).</p>
+<!--PART4_TURN-->
+<p>With the loop open the Turn is nothing, to the bit, as the audit found. With Scan reading the picture, Turn changes what is heard:
+  on the Settled brass {turn_brass} of spectral distance against {turn_brass_null} for its own chaos, and up to a decibel of level; on the
+  breathing base {turn_loop} against {turn_loop_null}. So today's Turn is not only a view, and wherever it goes it has to stay where Scan reads.</p>
+
+<h2 id="p5">5. What the changes would do to existing setups</h2>
+<!--PART5_CENSUS-->
+<p>With Chord the default and Soft at nought, every one of these plays as it does today: the prototype at rest is the Plane to the bit
+  (part 1, and the owner's code byte for byte). The changes that would move a saved sound are the ones a decode pass would make:</p>
+<ul>
+  <li><b>Scale X/Y and Shear moved after the bend.</b> On the owner's code (Twist 15 and Snap 6 after Scale 77 and 63), this changes the
+    sound by {owner_open_after} with the loop open, against a null of {owner_open_null}: audible. As played (Scan 100, Picture 96), the
+    loop's own chaos is as large as the change ({owner_after} against {owner_null}), so it cannot be told apart there by measure, only by ear.
+    Hence the recommendation: an old code keeps the matrix in front of the bend (a pre-bend matrix, decoded and hidden), and only
+    Space's own Width and Balance come after.</li>
+  <li><b>Each note on the owner's code</b> moves it {owner_each} as played ({owner_open_each} with the loop open) and {owner_each_loud} dB
+    louder. The Twist and Snap there are small, so it is a change of colour rather than of character; it is the owner's to hear.</li>
+  <li><b>Today's Turn</b> moving into Space keeps its field (<code>rotate</code>); no setup in the bank or the corpus uses it.</li>
+</ul>
+<!--PART5_OWNER-->
+<!--PART5_FIGS-->
+
+<h2 id="how">How it was made</h2>
+<p><code>proto.h</code> holds the prototypes as functions of their input, settings and a state handed to them, with no globals, so each could
+  be a rack module's instance: <code>bendPoint</code> (the bend with Soft), <code>BendOS</code> (the Plane's oversampler, its arithmetic
+  exactly, over any bend), and <code>spaceStep</code>. <code>build.py</code> copies <code>core/include</code> and patches three headers to
+  hear them, each patch an exact replacement whose anchor must be found once: the Plane runs <code>bendPoint</code> when Soft is over nought,
+  skips its bend in Each note, and runs Space before the EQ; each poly voice runs its drawn and heard pairs through a <code>BendOS</code> of
+  its own before the sum. In Dyad and Mono there is no sum to go before, so the Plane stays where it is. The renderer is the core's
+  <code>render_cpp</code>, built twice, and the copy reads what to prototype from the environment, its one concession to a global.
+  <code>study.py</code> renders and measures, <code>validate.py</code> checks the measures, and <code>page.py</code> writes this page.</p>
+<p>The measures are the audit's, copied (its branch is not this one's), and each was checked against references whose answers are known,
+  then checked again with the measure broken on purpose: {n_checks} checks, {n_fails} failures, every one seen to go red under a null. Two
+  things the checks found: the audit's own null for Stair did not make jumps impossible on an exact staircase, whose context is nought
+  (the copy here makes it so); and this study's first <i>new partials</i> counted any louder partial as new, which read a wider Width as an
+  addition. Two the runs found: the study's first mono source was not mono, since a setup's Width needs Draw width on; and a first safe
+  Turn that panned the mid alone changed the both-ear power of a wide figure and moved a still sound, so the safe reading is now the plain
+  Turn folded into plus or minus 45 degrees.</p>
+<!--VALIDATE-->

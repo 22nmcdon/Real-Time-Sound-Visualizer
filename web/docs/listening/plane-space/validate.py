@@ -62,7 +62,8 @@ def read_all():
     out["added: the saw with a partial"] = C.added(R["saw with a partial added at 1 kHz, -20 dB"], R["saw"])
     out["added: the saw against itself"] = C.added(R["saw"], R["saw"])
     m = lambda x: np.stack([x.sum(1), x.sum(1)], 1)
-    out["added, mono: the turned saw"] = C.added(m(R["saw turned 45 degrees"]), m(ref))
+    out["comb: the turned saw's mono sum"] = C.comb_change(R["saw turned 45 degrees"], ref, [f0])
+    out["comb: the saw against itself"] = C.comb_change(R["saw"], R["saw"], [f0])
     # the honesty movement: a steady saw, and one gliding a semitone over the hold
     glide = np.sin(2 * np.pi * np.cumsum(f0 * 2 ** (t / C.HELD_END / 12)) / FS)
     steady = saw()
@@ -94,7 +95,8 @@ def checks(r):
         ("added: a turn adds nothing across both ears (-60 or under)", r["added: the turned saw"] <= -60),
         ("added: the saw against itself, nothing (-60 or under)", r["added: the saw against itself"] <= -60),
         ("added: a partial at -20 dB is found (-26 to -14)", -26 <= r["added: the saw with a partial"] <= -14),
-        ("added, mono: a turn does change the mono sum (over -30)", r["added, mono: the turned saw"] > -30),
+        ("comb: a turn moves a mono-sum harmonic by 3 dB or more", abs(r["comb: the turned saw's mono sum"]) >= 3),
+        ("comb: the saw against itself moves nothing (under 0.01 dB)", abs(r["comb: the saw against itself"]) < 0.01),
         ("move: a steady saw does not move (under 0.002)", r["move: a steady saw"] < 0.002),
         ("move: a gliding sine does (over 0.01)", r["move: a sine gliding a semitone"] > 0.01),
     ]
@@ -122,6 +124,8 @@ def main():
             if isinstance(r[k], dict): r[k][key] = lit if key != "mono" else (lit if "opposite" in k else -40.0)
         nulls.append((key, {n: ok for n, ok in checks(r)}))
     # movement: the two references swapped
+    r = json.loads(json.dumps(real)); r["comb: the turned saw's mono sum"], r["comb: the saw against itself"] = 0.0, -60.0
+    nulls.append(("comb literals", {n: ok for n, ok in checks(r)}))
     r = json.loads(json.dumps(real)); r["move: a steady saw"], r["move: a sine gliding a semitone"] = real["move: a sine gliding a semitone"], real["move: a steady saw"]
     nulls.append(("move swapped", {n: ok for n, ok in checks(r)}))
     reddened = {n: [f for f, res in nulls if not res[n]] for n, _ in got}
