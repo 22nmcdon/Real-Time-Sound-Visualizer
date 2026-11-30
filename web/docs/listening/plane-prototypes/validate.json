@@ -1,0 +1,211 @@
+{
+ "reads": {
+  "dirs ccw": [
+   -0.0,
+   -70.0
+  ],
+  "dirs cw": [
+   -70.0,
+   -0.0
+  ],
+  "added same": -90.0,
+  "added partial": -22.15871288659864,
+  "grit clean": -60.0,
+  "grit rectified": -1.6326480440024378,
+  "mono line": 0.0,
+  "mono opposite": -90.0,
+  "mono quad": -3.010302221089494,
+  "loud sine": -9.0309391427795,
+  "shifted grit right": -60.0,
+  "shifted grit wrong": -3.6403361862388114e-13
+ },
+ "checks": {
+  "a ccw circle reads counter-clockwise": true,
+  "a cw circle reads clockwise": true,
+  "nothing added to itself": true,
+  "a partial at 1 kHz is added": true,
+  "a clean triad has no grit": true,
+  "a rectified triad has grit": true,
+  "a line loses nothing in mono": true,
+  "opposite channels vanish in mono": true,
+  "a quadrature pair loses 3 dB": true,
+  "a sine of 0.5 reads -9.03 dB": true,
+  "a triad shifted 20 Hz is clean off its shifted places": true,
+  "and gritty off its unshifted ones": true
+ },
+ "nulls": {
+  "null": {
+   "a ccw circle reads counter-clockwise": false,
+   "a cw circle reads clockwise": false,
+   "nothing added to itself": true,
+   "a partial at 1 kHz is added": false,
+   "a clean triad has no grit": true,
+   "a rectified triad has grit": false,
+   "a line loses nothing in mono": true,
+   "opposite channels vanish in mono": true,
+   "a quadrature pair loses 3 dB": true,
+   "a sine of 0.5 reads -9.03 dB": true,
+   "a triad shifted 20 Hz is clean off its shifted places": true,
+   "and gritty off its unshifted ones": false
+  },
+  "high": {
+   "a ccw circle reads counter-clockwise": true,
+   "a cw circle reads clockwise": true,
+   "nothing added to itself": false,
+   "a partial at 1 kHz is added": true,
+   "a clean triad has no grit": false,
+   "a rectified triad has grit": true,
+   "a line loses nothing in mono": true,
+   "opposite channels vanish in mono": true,
+   "a quadrature pair loses 3 dB": true,
+   "a sine of 0.5 reads -9.03 dB": true,
+   "a triad shifted 20 Hz is clean off its shifted places": false,
+   "and gritty off its unshifted ones": true
+  },
+  "literal": {
+   "a ccw circle reads counter-clockwise": true,
+   "a cw circle reads clockwise": true,
+   "nothing added to itself": true,
+   "a partial at 1 kHz is added": true,
+   "a clean triad has no grit": true,
+   "a rectified triad has grit": true,
+   "a line loses nothing in mono": false,
+   "opposite channels vanish in mono": false,
+   "a quadrature pair loses 3 dB": false,
+   "a sine of 0.5 reads -9.03 dB": false,
+   "a triad shifted 20 Hz is clean off its shifted places": true,
+   "and gritty off its unshifted ones": true
+  }
+ },
+ "image": [
+  [
+   "4",
+   "12",
+   "-18.7"
+  ],
+  [
+   "4",
+   "16",
+   "-26.4"
+  ],
+  [
+   "4",
+   "20",
+   "-36.9"
+  ],
+  [
+   "4",
+   "25",
+   "-52.2"
+  ],
+  [
+   "4",
+   "30",
+   "-44.3"
+  ],
+  [
+   "4",
+   "40",
+   "-57.2"
+  ],
+  [
+   "4",
+   "60",
+   "-44.3"
+  ],
+  [
+   "4",
+   "110",
+   "-48.8"
+  ],
+  [
+   "4",
+   "440",
+   "-50.5"
+  ],
+  [
+   "4",
+   "1760",
+   "-44.3"
+  ],
+  [
+   "4",
+   "7040",
+   "-49.7"
+  ],
+  [
+   "6",
+   "12",
+   "-56.9"
+  ],
+  [
+   "6",
+   "16",
+   "-61.9"
+  ],
+  [
+   "6",
+   "20",
+   "-55.6"
+  ],
+  [
+   "6",
+   "25",
+   "-61.7"
+  ],
+  [
+   "6",
+   "30",
+   "-64.9"
+  ],
+  [
+   "6",
+   "40",
+   "-55.0"
+  ],
+  [
+   "6",
+   "60",
+   "-66.6"
+  ],
+  [
+   "6",
+   "110",
+   "-73.4"
+  ],
+  [
+   "6",
+   "440",
+   "-69.5"
+  ],
+  [
+   "6",
+   "1760",
+   "-67.5"
+  ],
+  [
+   "6",
+   "7040",
+   "-111.4"
+  ]
+ ],
+ "image_checks": {
+  "four sections leave the image under -40 dB from 25 Hz up": true,
+  "six sections leave it under -54 dB from 12 Hz up": true,
+  "four sections leak above -30 dB at 12 Hz (the band's edge is real)": true
+ },
+ "image_null": {
+  "four sections leave the image under -40 dB from 25 Hz up": false,
+  "six sections leave it under -54 dB from 12 Hz up": false,
+  "four sections leak above -30 dB at 12 Hz (the band's edge is real)": true
+ },
+ "ssb": {
+  "the reference shifter moves 220 Hz to 270": true,
+  "and leaves no image at 170": true
+ },
+ "ssb_null": {
+  "the reference shifter moves 220 Hz to 270": false,
+  "and leaves no image at 170": false
+ },
+ "failures": []
+}

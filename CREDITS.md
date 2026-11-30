@@ -98,6 +98,20 @@ the place we learned it, and the original if we know it.
 - **Michael Gerzon**, "Unitary (energy-preserving) multichannel networks with feedback",
   *Electronics Letters* 12(11) (1976).
 
+## Signal-processing building blocks
+
+- **Laurent de Soras**, HIIR's `PolyphaseIir2Designer` (the elliptic-function design of polyphase
+  halfband allpass coefficients): reproduced in Python to confirm that Niemitalo's squared
+  coefficients are its eight-coefficient design, and to design the six-section Hilbert pair the
+  Plane prototypes compare against it (`web/docs/listening/plane-prototypes/`).
+- **Siegfried Linkwitz**, "Active Crossover Networks for Noncoincident Drivers", *JAES* 24(1) (1976):
+  the fourth-order crossover whose two halves sum to an allpass, which Spin's **Low keep** splits
+  the bass off with.
+- **Robert Bristow-Johnson**, "Cookbook formulae for audio EQ biquad filter coefficients": the
+  Butterworth low and high passes that crossover is built from.
+- **Edwin Catmull and Raphael Rom**, "A class of local interpolating splines" (1974): the four-point
+  read between samples that the **Rosette**'s period-locked copies use.
+
 ## Products and artists we compared against
 
 - Frequency shifters and shifting delays: Sonic Charge **Echobode**, Valhalla **FreqEcho** (and Sean
