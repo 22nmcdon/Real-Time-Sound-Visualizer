@@ -6,7 +6,7 @@ What would go wrong, and what is checked for it, each with its null:
 
 - In the wrong place: after the Plane and before the EQ, as Plane::step runs
   it (racktest.py holds the whole order).
-- A switch that is not a view over the values: off takes Width, Turn, Spin
+- A switch that is not a view over the values: off takes Width, Turn, Swing
   and Offset to rest and keeps what they were; on puts those back - not the
   start, so they are set away from it first; and with nothing kept on gives
   its start, Width 130. The null is the values read before the switch.
@@ -16,9 +16,9 @@ What would go wrong, and what is checked for it, each with its null:
   and the lower's left; linked again they are one.
 - Its line: the comb said with an Offset and "not mono-safe" with the whole
   rotation, the line's whole sentence its title; the drawing turns with the
-  Turn (the null: Spin in, which moves the Spin's reach and not the figure,
+  Turn (the null: Swing in, which moves the Swing's reach and not the figure,
   leaves the figure's path as it was).
-- The menu and the switch never heard: Spin in and the whole rotation sent
+- The menu and the switch never heard: Swing in and the whole rotation sent
   to the instrument as controls, as the plugin hears them.
 - Something moving when the menu or the switch is chosen (the owner's rule):
   every box on Space's line, to half a pixel.
@@ -46,8 +46,8 @@ BOXES = """() => Array.from(document.querySelectorAll('#spaceModule .fx-head *')
     Math.round(r.width * 2) / 2, Math.round(r.height * 2) / 2]; })"""
 OWNER = base64.b64encode(json.dumps({"v": 15, "oscScan": 100, "midiMode": "poly", "pictureAmount": 96, "planeOS": 4,
                                      "planeTwist": 15, "planeSnap": 6, "planeScaleX": 77, "planeScaleY": 63}).encode()).decode().rstrip("=")
-VALUES = "() => ['spaceWidth', 'spaceTurn', 'spaceSpin', 'spaceOffset'].map((id) => el[id].value)"
-FOUR = "...['spaceWidth', 'spaceTurn', 'spaceSpin', 'spaceOffset'].map((id) => el[id].value)"
+VALUES = "() => ['spaceWidth', 'spaceTurn', 'spaceSwing', 'spaceOffset'].map((id) => el[id].value)"
+FOUR = "...['spaceWidth', 'spaceTurn', 'spaceSwing', 'spaceOffset'].map((id) => el[id].value)"
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=CHROME, args=["--autoplay-policy=no-user-gesture-required"])
@@ -71,7 +71,7 @@ with sync_playwright() as pw:
     start = p.evaluate(VALUES)
     check("with nothing kept, on gives its start: Width 130 and the rest at rest", start == ["130", "0", "0", "0"], str(start))
     null("at rest before it was pressed", rest == ["100", "0", "0", "0"], str(rest))
-    p.evaluate("""() => { for (const [id, v] of [['spaceWidth', 140], ['spaceTurn', 20], ['spaceSpin', 30], ['spaceOffset', 50]]) {
+    p.evaluate("""() => { for (const [id, v] of [['spaceWidth', 140], ['spaceTurn', 20], ['spaceSwing', 30], ['spaceOffset', 50]]) {
       el[id].value = String(v); el[id].dispatchEvent(new Event('input')); } }""")
     p.wait_for_timeout(200)
     p.locator('[data-fx-on="space"]').click(); p.wait_for_timeout(300)
@@ -96,7 +96,7 @@ with sync_playwright() as pw:
     p.evaluate("() => { el.spaceTurn.value = '-30'; el.spaceTurn.dispatchEvent(new Event('input')); }"); p.wait_for_timeout(200)
     f2 = fig()
     check("the drawing turns with the Turn", f2 != f1, "")
-    null("Spin in, which moves the Spin and not the figure, leaves the figure's path as it was", f1 == f0)
+    null("Swing in, which moves the Swing and not the figure, leaves the figure's path as it was", f1 == f0)
 
     print("\n--- the menu and the switch reach the instrument, and nothing moves ---")
     p.evaluate("() => { window.__calls = []; }")
@@ -105,7 +105,7 @@ with sync_playwright() as pw:
     p.locator("#spaceFull").check(); p.wait_for_timeout(300)
     boxes1 = p.evaluate(BOXES)
     sent = p.evaluate("() => window.__calls.filter((c) => c[0] === 'scopeControl' && (c[1] === 'spaceSync' || c[1] === 'spaceFull')).map((c) => [c[1], c[2]])")
-    check("Spin in and the whole rotation are sent to the instrument as controls", ["spaceSync", "4"] in sent and ["spaceFull", True] in sent,
+    check("Swing in and the whole rotation are sent to the instrument as controls", ["spaceSync", "4"] in sent and ["spaceFull", True] in sent,
           str(sent))
     check("and nothing on Space's line moved when they were chosen, to half a pixel", boxes0 == boxes1,
           str([(x, y) for x, y in zip(boxes0, boxes1) if x != y][:3]))

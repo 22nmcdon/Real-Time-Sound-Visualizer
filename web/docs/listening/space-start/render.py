@@ -1,7 +1,7 @@
 """What Space's switch should give when it has nothing to put back (30 Nov).
 
 Space's switch is a view over its values, as the Plane's is (CLAUDE.md, the
-rack): off takes Width, Turn, Spin and Offset to rest and keeps them, on puts
+rack): off takes Width, Turn, Swing and Offset to rest and keeps them, on puts
 them back, and with nothing kept it gives a start - chosen here by measuring,
 as web/docs/listening/plane-start/ chose the Plane's.
 
@@ -11,7 +11,7 @@ Four candidates, each a player would hear and see at once:
            screen, and the mono sum never changes.
   turn     Turn 20 degrees right: the sound panned at constant power and the figure
            leant; the mono sum down a little.
-  swing    Spin 0.10 Hz: the turn swinging slowly between the speakers, within 45
+  swing    Swing 0.10 Hz: the turn swinging slowly between the speakers, within 45
            degrees; moving, which with Scan reading the figure can keep a held
            note moving.
   offset   Offset 2 ms: the right channel late, a line opened into an ellipse; a
@@ -68,7 +68,7 @@ LANDINGS = [0.9, 1.5]
 CANDIDATES = {
     "width": {"spaceWidth": 130},
     "turn": {"spaceTurn": 20},
-    "swing": {"spaceSpin": 10},
+    "swing": {"spaceSwing": 10},
     "offset": {"spaceOffset": 20},
 }
 RULES = {

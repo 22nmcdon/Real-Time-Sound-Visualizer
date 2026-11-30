@@ -1207,10 +1207,10 @@ class Generator {
   // of its own.
   static bool setPlaneTime(PlaneTimeTone& p, std::string_view field, double v) {
     if (field == "delayMix") p.delayMix = v;
-    // Space (30 Nov): the width, the turn in radians, the spin in hertz, the offset in ms, the whole circle.
+    // Space (30 Nov): the width, the turn in radians, the swing in hertz, the offset in ms, the whole circle.
     else if (field == "spaceWidth") p.spaceWidth = v;
     else if (field == "spaceTurn") p.spaceTurn = v;
-    else if (field == "spaceSpinHz") p.spaceSpinHz = v;
+    else if (field == "spaceSwingHz") p.spaceSwingHz = v;
     else if (field == "spaceOffsetMs") p.spaceOffsetMs = v;
     else if (field == "spaceFull") p.spaceFull = v != 0;
     else if (field == "delayMs") p.delayMs = v;

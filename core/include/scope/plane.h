@@ -83,13 +83,13 @@ struct PlaneTimeTone {
      flat one switched on is ready to shape. Off, no band runs, whatever the
      gains: the same to the bit as no EQ. */
   bool eqOn = false;
-  /* Space (30 Nov, space.h): the width, the turn in radians, the spin's rate
+  /* Space (30 Nov, space.h): the width, the turn in radians, the swing's rate
      in hertz (worked out from its sync and the tempo where it has one), the
-     right channel's offset in ms, and whether the turn and spin have the
+     right channel's offset in ms, and whether the turn and swing have the
      whole circle. At rest it is not run at all. */
-  double spaceWidth = 1, spaceTurn = 0, spaceSpinHz = 0, spaceOffsetMs = 0;
+  double spaceWidth = 1, spaceTurn = 0, spaceSwingHz = 0, spaceOffsetMs = 0;
   bool spaceFull = false;
-  SpaceSettings space() const { return { spaceWidth, spaceTurn, spaceSpinHz, spaceOffsetMs, spaceFull }; }
+  SpaceSettings space() const { return { spaceWidth, spaceTurn, spaceSwingHz, spaceOffsetMs, spaceFull }; }
 };
 
 /* The orders the phaser (p), the chorus (c) and the delay (d) can run in, as

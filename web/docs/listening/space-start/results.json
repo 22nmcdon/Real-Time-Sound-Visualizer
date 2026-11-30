@@ -7,7 +7,7 @@
    "spaceTurn": 20
   },
   "swing": {
-   "spaceSpin": 10
+   "spaceSwing": 10
   },
   "offset": {
    "spaceOffset": 20

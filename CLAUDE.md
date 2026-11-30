@@ -451,7 +451,7 @@ Do not re-litigate these without a reason; each replaced something that failed.
   alike, so the picture shows where the sound is and Scan reads it: Width (0
   to 150 per cent, mid/side, the mono sum kept), Turn (within 45 degrees, a
   constant-power pan, mono-safe; a destination, `gen.spaceTurn`, slot 40),
-  Spin (a smooth swing within 45 degrees at a rate or in bars, `spaceSync`;
+  Swing (a smooth swing within 45 degrees at a rate or in bars, `spaceSync`;
   *all the way round* behind a switch that says it is not mono-safe) and
   Offset (the right up to 20 ms late, a comb in mono, which the line says).
   Each is linear and adds no partial. A stage per instance (`scope/space.h`);
@@ -465,7 +465,7 @@ Do not re-litigate these without a reason; each replaced something that failed.
   new writes them. No conversion of them into Space keeps a sound (the
   matrix after the bend moves a bent sound; a screen turn into Space's would
   turn what is heard), so there is no decode pass and the fields stay
-  additive. A Spin can take a Settled preset under Breathing, accepted under
+  additive. A Swing can take a Settled preset under Breathing, accepted under
   the owner's rule of 17 Nov; `honestytest.py` reads both lanes' powers
   added since then, which a turn leaves alone. `spacetest.py` and the core's
   `pieces/space.py` hold it. **The

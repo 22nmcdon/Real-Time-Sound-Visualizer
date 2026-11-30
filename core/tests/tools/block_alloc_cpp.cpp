@@ -152,8 +152,8 @@ int main(int argc, char** argv) {
   if (path == "turn") slide("rotate", u"20");
   // The Plane's bend on, to flip between Chord and Each note as the blocks go (30 Nov).
   if (path == "planemode") { slide("planeTwist", u"40"); ins.apply(Instrument::control("planeMirror", str("3"))); }
-  // Space spinning with an offset (30 Nov), switched off and on again as the blocks go.
-  if (path == "space") { slide("spaceSpin", u"50"); slide("spaceOffset", u"80"); }
+  // Space swinging with an offset (30 Nov), switched off and on again as the blocks go.
+  if (path == "space") { slide("spaceSwing", u"50"); slide("spaceOffset", u"80"); }
   if (path == "arp") ins.apply(Instrument::control("arpMode", str("up")));
   if (path == "score") ins.apply(Instrument::control("scoreOn", scope::Json::boolean(true)));
   // The wheel given to the Picture amount (11 Nov), as Expression's Wheel menu gives it.

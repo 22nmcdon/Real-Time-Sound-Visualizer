@@ -44,7 +44,7 @@ where it cuts and its Q, and a point's words for a cut's resonance; and again on
 a band's cell and its switch, the five switches, Reset band, and the cuts' new start; and again on 23 Nov,
 the second hand's ink as a row of seven swatches like the first hand's, its menu kept out of sight; and on 30 Nov,
 the Plane's Chord · Each note, its switch and the menu it drives, and its Soft; and again on 30 Nov, Space: its link,
-Width, Turn, Spin, Spin in, Offset and the whole rotation, and the Plane's older moves' words for where they went).
+Width, Turn, Swing, Swing in, Offset and the whole rotation, and the Plane's older moves' words for where they went).
 Each line was checked against the control's code, its section's notes and the help sheet.
 
 ## Questions for the owner
@@ -310,10 +310,10 @@ The band across the top of Play (17 Nov, `play-redesign.md`; with room since 19 
 | linkSpace | Space's link | Whether Space is the same in both hands or this hand's own. Unlinking starts the other hand as a copy; linking copies this one over it. | 135 | - |
 | spaceWidth | Width | The side scaled, the middle kept: nought is mono, 100 as it was, 150 wider. The mono sum never changes. | 103 | - |
 | spaceTurn | Turn | Turns the sound and the figure up to 45 degrees either way: on a mono sound a pan that keeps its power, and mono-safe. | 118 | yes — at 45 degrees a mono line loses 3 dB in mono and no more; past it a line would cancel in mono, so the knob stops there; it can take a source |
-| spaceSpin | Spin | Swings the turn back and forth smoothly at this rate, within 45 degrees. With the Picture reading, it can keep a held note moving. | 130 | yes — under the arrow it can follow the tempo in bars, or go right round, which is not mono-safe; it adds no partial, only movement |
-| spaceSync | Spin in | Ties the Spin's swing to the tempo, from eight bars to a beat; Free uses its own rate. | 86 | - |
+| spaceSwing | Swing | Swings the turn back and forth smoothly at this rate, within 45 degrees. With the Picture reading, it can keep a held note moving. | 130 | yes — under the arrow it can follow the tempo in bars, or go right round, which is not mono-safe; it adds no partial, only movement |
+| spaceSync | Swing in | Ties the Swing to the tempo, from eight bars to a beat; Free uses its own rate. | 86 | - |
 | spaceOffset | Offset | Puts the right channel up to 20 ms later: a line opens into an ellipse. In mono it is a comb, notches through the sound. | 120 | - |
-| spaceFull | Spin all the way round | Turns the sound right round rather than swinging it: through the angles where a mono sound cancels in mono. | 107 | - |
+| spaceFull | Swing all the way round | Turns the sound right round rather than swinging it: through the angles where a mono sound cancels in mono. | 107 | - |
 | eqOn | EQ on | Whether the EQ is in: off, it is not there at all and keeps its curve; on, you hear the curve. Its switch, and the editor's, press it. | 134 | - |
 | eqThumb | The EQ’s curve | What the five points do together, 20 Hz to 20 kHz; flat and grey while the EQ is off. Press it to shape the curve over the tabs. | 128 | - |
 | eqEditorOn | EQ on or off | Off, the EQ is not there at all and its curve is kept; on, you hear the bands switched on. Moving a point switches it on. | 121 | - |

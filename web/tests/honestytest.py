@@ -355,7 +355,7 @@ with sync_playwright() as pw:
     # lanes' powers added read it as still; the left lane alone, the probe until 30 Nov, reads the swing
     # as a sound that moves - the null, and the reason the probe changed.
     import base64 as _b64
-    swung = _b64.b64encode(json.dumps({"v": 15, "shape": "ramp", "midiMode": "poly", "pictureAmount": 0, "spaceSpin": 50}).encode()).decode().rstrip("=")
+    swung = _b64.b64encode(json.dumps({"v": 15, "shape": "ramp", "midiMode": "poly", "pictureAmount": 0, "spaceSwing": 50}).encode()).decode().rstrip("=")
     _, lanes = render([["make", RATE, swung], ["to", 0.9], ["midi", 0x90, 60, 100], ["to", 0.9 + HOLD],
                        ["midi", 0x80, 60, 0], ["to", 0.9 + HOLD + AFTER + 0.1]], record=True)
     on = int(round(0.9 * RATE))

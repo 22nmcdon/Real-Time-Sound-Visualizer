@@ -8584,7 +8584,7 @@ points. The renders are held to hashes made by the core at `testing` 628ff6d
 
 ## Space, and five traps on the way (30 Nov)
 
-Space is the rack's second module, after the Plane and before the EQ: Width, Turn, Spin and Offset,
+Space is the rack's second module, after the Plane and before the EQ: Width, Turn, Swing and Offset,
 each a linear move of the pair, on the drawn and the heard pair alike (`core/include/scope/space.h`,
 a stage per instance for the free rack). `core/tests/pieces/space.py` and `web/tests/spacetest.py`
 hold it. What was not obvious:

@@ -1,6 +1,6 @@
 """Space (30 Nov, the owner's, after the Plane and Space study,
 web/docs/listening/plane-space/ on claude/plane-space-study): where the sound
-sits - Width, Turn, Spin and Offset - after the Plane and before the EQ, on
+sits - Width, Turn, Swing and Offset - after the Plane and before the EQ, on
 the drawn pair and the heard pair alike (scope/space.h).
 
 What would go wrong, and what is checked for it, each with its null:
@@ -33,7 +33,7 @@ What would go wrong, and what is checked for it, each with its null:
 - The drawn and heard not alike: the line's axis on the screen and in the
   ears both move from 45 to 75 degrees under a Turn of 30; the null is the
   Turn at nought.
-- The Spin not following the tempo: in bars, the swing's period is the bars'
+- The Swing not following the tempo: in bars, the swing's period is the bars'
   length at the tempo (a bar at 120 is 2 s); the null is two bars, 4 s.
 - A routing on the Turn read and ignored: an LFO on it moves the axis; the
   null is the same without it.
@@ -160,8 +160,8 @@ def run(kit):
     sine = dict(BASE, midiMode="poly", pictureAmount=0)
     long = dict(off=8.2, end=8.4)
     dry = heard(sine, **long)
-    moves = {"Width 150": {"spaceWidth": 150}, "Turn 30": {"spaceTurn": 30}, "swing 0.5 Hz": {"spaceSpin": 50},
-             "whole rotation 0.5 Hz": {"spaceSpin": 50, "spaceFull": True}, "Offset 10 ms": {"spaceOffset": 100}}
+    moves = {"Width 150": {"spaceWidth": 150}, "Turn 30": {"spaceTurn": 30}, "swing 0.5 Hz": {"spaceSwing": 50},
+             "whole rotation 0.5 Hz": {"spaceSwing": 50, "spaceFull": True}, "Offset 10 ms": {"spaceOffset": 100}}
     adds = {k: added(heard(dict(sine, **v), **long), dry, 8.2) for k, v in moves.items()}
     floor = added(dry, dry, 8.2)
     print("    new partials, dB: %s; the sine's own floor %.1f" % ({k: round(v, 1) for k, v in adds.items()}, floor))
@@ -177,15 +177,15 @@ def run(kit):
     worst = lambda x: min(mono_loss(w) for w in np.array_split(seg(x), int((OFF - ON - 0.6) * 200)))
     t45 = mono_loss(seg(heard(dict(line, spaceTurn=45))))
     check("a Turn of 45 on a mono line costs the constant-power pan's 3.01 dB in mono and no more", abs(t45 + 3.01) < 0.05, "%.2f dB" % t45)
-    sw = worst(heard(dict(line, spaceSpin=50)))
+    sw = worst(heard(dict(line, spaceSwing=50)))
     check("the swing at 0.5 Hz never costs more than that in any 5 ms", sw >= -3.02, "worst %.2f dB" % sw)
     # About a Turn of 30 the swing has 15 degrees left to swing in, and a routing on a Turn of 45 none: neither passes 45.
-    sw30 = worst(heard(dict(line, spaceTurn=30, spaceSpin=50)))
+    sw30 = worst(heard(dict(line, spaceTurn=30, spaceSwing=50)))
     check("swinging about a Turn of 30 it still never costs more than 3.01 dB", sw30 >= -3.02, "worst %.2f dB" % sw30)
     pushed = worst(heard(dict(line, spaceTurn=45, mod="lfo1>gen.spaceTurn@1.000", l0s="square", l0r=1)))
     check("nor does a routing pushing a Turn of 45 further: the turn stops at 45", pushed >= -3.02, "worst %.2f dB" % pushed)
     # The rotation at 0.2 Hz reaches the cancelling angle a quarter of a turn in, 1.25 s, within the held stretch.
-    full = worst(heard(dict(line, spaceSpin=20, spaceFull=True)))
+    full = worst(heard(dict(line, spaceSwing=20, spaceFull=True)))
     null("the whole rotation cancels in mono at its worst moment (-40 dB or below; the study's -90 at 90 degrees)", full <= -40,
          "worst %.1f dB" % full)
 
@@ -217,7 +217,7 @@ def run(kit):
           abs(h30 - 75) < 0.5 and abs(d30 - 75) < 0.5, "heard %.2f, drawn %.2f" % (h30, d30))
     null("at nought both are at 45", abs(h0 - 45) < 0.5 and abs(d0 - 45) < 0.5, "heard %.2f, drawn %.2f" % (h0, d0))
 
-    # --- the spin in bars follows the tempo ---
+    # --- the swing in bars follows the tempo ---
     def period(setup):
         x = heard(setup, off=8.2, end=8.3)[int((ON + 0.5) * RATE):int(8.2 * RATE)]
         # How far the line leans each 20 ms, and the swing's period from its mean crossings.
@@ -228,7 +228,7 @@ def run(kit):
         return float(np.median(np.diff(ups))) * hop / RATE if len(ups) > 2 else 0.0
     bar = period(dict(line, spaceSync="1", bpm=120))
     two = period(dict(line, spaceSync="1/2", bpm=120))
-    check("a Spin of a bar at 120 swings every 2 s", abs(bar - 2) < 0.1, "%.2f s" % bar)
+    check("a Swing of a bar at 120 swings every 2 s", abs(bar - 2) < 0.1, "%.2f s" % bar)
     null("and of half a bar every 1 s", abs(two - 1) < 0.05, "%.2f s" % two)
 
     # --- a routing on the Turn ---
