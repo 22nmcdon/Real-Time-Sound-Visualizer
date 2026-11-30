@@ -448,7 +448,7 @@ def part5():
         "chord_soft30": {"PROTO_MODE": "chord", "PROTO_SOFT": 0.3},
     }
     # the nulls: today against itself a moment later (the loop's own chaos) and a different chord
-    late = C.render(C.held_lines(OWNER, {}, notes, on=HELD_ON + 0.003), "stock")
+    late = C.render(C.held_lines(OWNER, {}, notes, on=C.HELD_ON + 0.003), "stock")
     out["owner"]["null_land3ms"] = distance(today, late)
     out["owner"]["null_other_chord"] = distance(today, C.render(C.held_lines(OWNER, {}, [45, 69, 72, 76]), "stock"))
     out["owner"]["today_grit"] = round(C.chord(today, 110.0, [(220 * 2 ** (12 / 12), 220 * 2 ** (16 / 12), 220 * 2 ** (19 / 12)),
