@@ -126,6 +126,8 @@ inline constexpr RangeSpec kRanges[] = {
   // Its two cuts (23 Nov): each a place on the same law, at 30 Hz and 18 kHz to start since version 15, and its Q in hundredths.
   { "eqCutLowFreq", 0, 1000, 1, 59 }, { "eqCutLowQ", 50, 400, 1, 71 }, { "eqCutHighFreq", 0, 1000, 1, 985 },
   { "eqCutHighQ", 50, 400, 1, 71 },
+  // Space (30 Nov): the width in per cent, the turn in degrees, the spin in hundredths of a hertz, the offset in tenths of a ms.
+  { "spaceWidth", 0, 150, 1, 100 }, { "spaceTurn", -45, 45, 1, 0 }, { "spaceSpin", 0, 200, 1, 0 }, { "spaceOffset", 0, 200, 1, 0 },
   { "inputDepth", 0, 100, 1, 50 },
   { "oscScan", 0, 100, 1, 0 },
   { "scanStrike", 0, 100, 1, 50 },
@@ -205,6 +207,8 @@ inline constexpr SelectSpec kSelects[] = {
   { "planeMirror", "0" "\x1f" "1" "\x1f" "2" "\x1f" "3", "0" },
   { "planeLimit", "0" "\x1f" "1" "\x1f" "2", "0" },
   { "planeSnap", "0" "\x1f" "6" "\x1f" "5", "0" },
+  // Space's spin in bars of the tempo (30 Nov), or free at its rate.
+  { "spaceSync", "" "\x1f" "8" "\x1f" "4" "\x1f" "2" "\x1f" "1" "\x1f" "1/2" "\x1f" "1/4", "" },
   // Where the bend acts (30 Nov): on the chord after the sum, or on each note before it.
   { "planeMode", "chord" "\x1f" "each", "chord" },
   { "delaySync", "" "\x1f" "1/2" "\x1f" "1/4" "\x1f" "1/8d" "\x1f" "1/8" "\x1f" "1/4t" "\x1f" "1/8t" "\x1f" "1/16", "" },
@@ -231,8 +235,9 @@ inline constexpr SelectSpec kSelects[] = {
 inline constexpr const char* kMorphIds[] = {
   // Level in the Generator since G7, after Glide, where the page lays it out.
   "morph", "width", "table", "glide", "amp", "envAttack", "envDecay", "envSustain", "envRelease", "envDelay", "envHold", "quantiseGlide", "tempo",
-  "lag", "lagMix", "acCorner", "planeTwist", "rotate", "planeTurn", "planeRadius", "planeScaleX", "planeScaleY",
-  "planeShear", "planeSoft", "eqLow", "eqMid", "eqHigh", "eqLowFreq", "eqMidFreq", "eqMidWidth", "eqHighFreq", "eqCutLowFreq", "eqCutLowQ", "eqCutHighFreq", "eqCutHighQ", "phaserMix", "phaserRate", "phaserDepth", "phaserFeedback", "chorusMix", "chorusRate", "chorusDepth",
+  // Since 30 Nov the Plane's line has Twist alone, and the older moves sit in its rest after Soft; Space follows.
+  "lag", "lagMix", "acCorner", "planeTwist", "planeRadius", "planeSoft", "planeScaleX", "planeScaleY", "planeShear",
+  "rotate", "planeTurn", "spaceWidth", "spaceTurn", "spaceSpin", "spaceOffset", "eqLow", "eqMid", "eqHigh", "eqLowFreq", "eqMidFreq", "eqMidWidth", "eqHighFreq", "eqCutLowFreq", "eqCutLowQ", "eqCutHighFreq", "eqCutHighQ", "phaserMix", "phaserRate", "phaserDepth", "phaserFeedback", "chorusMix", "chorusRate", "chorusDepth",
   "chorusTime", "chorusFeedback", "delayMix", "delayMs", "delayFeedback", "delayTone", "delayLowCut", "delayWidth",
   "delayWow", "reverbMix", "reverbSize", "reverbTone", "reverbPre", "reverbSpread", "bar0", "bar1", "bar2", "bar3",
   "bar4", "bar5", "bar6", "bar7", "bar8", "freq", "phase", "oscFm", "oscBend", "oscBendAt", "oscRing", "oscSync",

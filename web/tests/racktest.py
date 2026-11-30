@@ -77,8 +77,9 @@ with sync_playwright() as pw:
     # build of the rack put them Delay, Chorus, Phaser under a title saying it
     # was the sound's order; the null is that order.
     # The EQ (17 Nov) after the Plane and before the three: eqtest.py holds it under every order.
-    engine = ["plane", "eq", "phaser", "chorus", "delay", "reverb"]
-    check("Plane, EQ, Phaser, Chorus, Delay, then the Reverb, top to bottom, as the engine runs them",
+    # Space (30 Nov) after the Plane and before the EQ, as Plane::step runs it.
+    engine = ["plane", "space", "eq", "phaser", "chorus", "delay", "reverb"]
+    check("Plane, Space, EQ, Phaser, Chorus, Delay, then the Reverb, top to bottom, as the engine runs them",
           order == engine, str(order))
     check("null: the first build's order is not what is there", order != ["plane", "delay", "chorus", "phaser", "reverb"])
     src = open(os.path.join(ROOT, "core", "include", "scope", "plane.h")).read()
@@ -289,8 +290,9 @@ with sync_playwright() as pw:
           lines["after"]["on"] == "1" and lines["after"]["delay"] == "250 ms · ping-pong"
           and lines["after"]["chorus"] == "1.50 Hz", str(lines["after"]))
     check("and the tab's line names both, in the rack's order", lines["after"]["line"] == "Chorus · delay", lines["after"]["line"])
+    # An older setup's screen turn since 30 Nov, when Space's Turn took the face's.
     check("a plane only turned is the Plane on, in the module and on the tab, where it was Dry before F5",
-          lines["turned"] == {"plane": "turned 36°", "line": "Plane"}, str(lines["turned"]))
+          lines["turned"] == {"plane": "screen turned 36°", "line": "Plane"}, str(lines["turned"]))
 
     print("\n--- one open at a time, and an off module folds to its line ---")
     opens = p.evaluate("""async () => {

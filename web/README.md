@@ -8581,3 +8581,38 @@ instrument never hears it; the suite reads the call the face makes. And `bend_cp
 `bendPoint` at Soft nought to a literal copy of the old `Plane::op`, bit for bit, over 864,000
 points. The renders are held to hashes made by the core at `testing` 628ff6d
 (`pieces/planemodes.json`), since no golden recording has a Plane scenario.
+
+## Space, and five traps on the way (30 Nov)
+
+Space is the rack's second module, after the Plane and before the EQ: Width, Turn, Spin and Offset,
+each a linear move of the pair, on the drawn and the heard pair alike (`core/include/scope/space.h`,
+a stage per instance for the free rack). `core/tests/pieces/space.py` and `web/tests/spacetest.py`
+hold it. What was not obvious:
+
+- **A turn slower than the window reads as new partials.** The study's measure of new partials
+  (energy farther than 3 Hz from anything the source had) uses one-second windows. Inside one, a
+  rotation at 0.5 Hz is not stationary, its sidebands leak past 3 Hz, and the whole rotation read
+  -47.5 dB, over the -50 bound. Over windows of two and of four seconds it reads the floor, -90.
+  The study's own -45.9 for the same rotation is the same leak. The piece measures over two seconds
+  and says why.
+- **Mono loss in windows of a tenth of a second cannot see the cancellation.** A rotation at 0.5 Hz
+  sweeps 18 degrees in a tenth of a second, so it never sits at the angle that cancels: worst
+  -14.9 dB. In windows of 5 ms, at 0.2 Hz, it reads -47.6. The swing's check uses the same 5 ms.
+- **Nothing converts the Plane's old moves into Space.** The matrix after the bend moves a bent
+  sound (the study: eight times its null on the owner's code), and the screen's rotation moved
+  into Space would turn what is heard, which the screen's never did. So Scale X and Y, Shear, the
+  screen's turn and the upper hand's own turn stay where they always acted, out of sight unless a
+  setup has one away from rest (`#planeOld`), and there is no decode pass. The fields stay
+  additive, and the version is still 15. `pieces/space.py` holds the owner's code, the corpus'
+  "Wide and leaning" and every bank preset to the testing core's hashes.
+- **The Width start tips "Tines at the radius" into Breathing at any width tried.** Its clipped
+  figure under Scan moves with any change to the figure, even Width 110. Every candidate took
+  something out (`web/docs/listening/space-start/render.py`), so Width 130 was chosen as the
+  plainest: it leaves the mono sum alone and turns the first knob on the line.
+- **A child of the rest's grid takes one column.** The rest is a three-column grid in the Bench.
+  Space's drawing and options went into one column, their words wrapped onto four lines, and at
+  960x600 the tab scrolled. `grid-column: 1 / -1` puts them across the row.
+
+`honestytest.py` reads both of the picture's lanes since 30 Nov, their band powers added, so a turn
+alone is not read as a sound that moves. Its new check holds that: a saw swung with no Picture reads
+as still on both lanes and moving on the left alone. Every preset kept its heading under the change.

@@ -4534,7 +4534,8 @@ golden.section("a steady block, on the audio thread")
 # G8: a steady block of the whole instrument allocates nothing - the capture,
 # the picture's meter, the voices' budget, the rack, the morph walked by an
 # LFO, notes struck and let go, the arpeggio, the score and the wheels, and
-# since 30 Nov the Plane flipped between Chord and Each note - where before it
+# since 30 Nov the Plane flipped between Chord and Each note and Space switched
+# off and on with its spin and offset running - where before it
 # made 40 to 100 allocations and 90 to 210 kilobytes a 512-frame block, any of
 # which can wait on the allocator's lock. Each path is played twenty seconds
 # and then counted for four hundred blocks, and says with a number of its own
@@ -4547,7 +4548,7 @@ def balloc(*args):
     out = subprocess.run([bexe, *map(str, args)], check=True, capture_output=True, text=True).stdout.split()
     return out[0], int(out[1]), int(out[2]), float(out[3])
 _bpaths = ["plain", "held", "input", "bands", "rack", "morph", "photo", "yt", "spect", "lag", "turn", "notes", "arp", "score",
-           "wheel", "picture", "planemode"]
+           "wheel", "picture", "planemode", "space"]
 _brows = [balloc(p) for p in _bpaths]
 _bmade = balloc("made", "plain")
 _bhost = balloc("host")

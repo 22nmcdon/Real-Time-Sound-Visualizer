@@ -329,7 +329,7 @@ struct Brain {
      HandSection (the page's handLinks, false there where true here), and the
      Picture section's Amount and Strike on each hand in the sliders' units
      (pictureHands), which the sliders show one of. */
-  std::array<bool, 12> handOwn {};
+  std::array<bool, 13> handOwn {};
   /* How each hand's picture responds (11 Nov, the-picture-amount.md): what it
      responds to (0 Change, 1 Level, 2 Both), its rise and fall in
      milliseconds, and whether it swells by itself. */
@@ -402,6 +402,12 @@ struct Brain {
        leaves out - a gain of nought, a cut at its end - so the plane's own
        skip is the switch, and an off band is out to the bit. */
     bool eqLowOn = true, eqMidOn = true, eqHighOn = true, eqCutLowOn = false, eqCutHighOn = false;
+    /* Space (30 Nov): the width as a share, the turn in degrees, the spin's
+       rate in hertz and its sync in bars ("" free), the offset in ms, and
+       whether the spin is a whole rotation. */
+    double spWidth = 1, spTurn = 0, spSpin = 0, spOffset = 0;
+    std::string spSync;
+    bool spFull = false;
     std::optional<double> sent;  // the synced time last sent, which only the clock writes
   } echo;
   // Layer B's own echo and chorus (the page's `echoB`), under the plane's
@@ -642,7 +648,7 @@ inline bool isVoiceControl(std::string_view id) {
    rather than stored. */
 enum HandSection : int {
   kHandGen, kHandAmpEnv, kHandVcf, kHandOsc, kHandShp, kHandPicture, kHandPlane, kHandPhaser, kHandChorus, kHandDelay,
-  kHandReverb, kHandEq, kHandSections
+  kHandReverb, kHandEq, kHandSpace, kHandSections
 };
 struct HandSectionSpec {
   const char* name; const char* link; std::vector<std::string_view> controls, fields, dests; int bit;
@@ -692,6 +698,9 @@ inline const std::array<HandSectionSpec, kHandSections>& handSections() {
       { "bEqLow", "bEqLowFreq", "bEqMid", "bEqMidFreq", "bEqMidWidth", "bEqHigh", "bEqHighFreq", "bEqOn",
         "bEqCutLowFreq", "bEqCutLowQ", "bEqCutHighFreq", "bEqCutHighQ",
         "bEqCutLowOn", "bEqLowOn", "bEqMidOn", "bEqHighOn", "bEqCutHighOn" }, {}, 16 },
+    // Space (30 Nov), after the EQ, so every section before it keeps its place.
+    { "space", "linkSpace", { "spaceWidth", "spaceTurn", "spaceSpin", "spaceSync", "spaceOffset", "spaceFull" },
+      { "bSpaceWidth", "bSpaceTurn", "bSpaceSpin", "bSpaceSync", "bSpaceOffset", "bSpaceFull" }, { "gen.spaceTurn" }, 32 },
   } };
   return specs;
 }
@@ -817,7 +826,7 @@ inline void showLayerOnPanel(Brain& b, const Generator& gen, int layer) {
   b.keptA = layer == 1;
   b.panelLayer = layer;
 }
-static_assert(kHandSections == 12, "Brain::handOwn has a place for each section");
+static_assert(kHandSections == 13, "Brain::handOwn has a place for each section");
 inline bool handLinked(const Brain& b, int sec) { return handLinked(b.handOwn, sec); }
 
 /* handSet: a control on a section with a link, written - both layers while
@@ -891,7 +900,7 @@ inline void pictureAmountTo(Brain& b, const Keyboard& keys, double v) {
 // B's own time modules, the generator's `timeOwn` (timeOwnMask).
 inline int timeOwnMask(const Brain& b) {
   int mask = 0;
-  for (const int sec : { kHandPhaser, kHandChorus, kHandDelay, kHandReverb, kHandEq })
+  for (const int sec : { kHandPhaser, kHandChorus, kHandDelay, kHandReverb, kHandEq, kHandSpace })
     if (!handLinked(b, sec)) mask |= handSections()[static_cast<std::size_t>(sec)].bit;
   return mask;
 }
@@ -996,7 +1005,7 @@ inline std::string planeSide(const Brain& b, const Keyboard& keys) { return rack
    side alone is not (G8). */
 inline std::string_view echoSides(const Brain& b, const Keyboard& keys, char (&text)[32]) {
   std::size_t n = 0;
-  for (const int sec : { kHandPhaser, kHandChorus, kHandDelay, kHandReverb, kHandEq }) {
+  for (const int sec : { kHandPhaser, kHandChorus, kHandDelay, kHandReverb, kHandEq, kHandSpace }) {
     const std::string side = rackSide(b, keys, sec);
     if (n > 0) text[n++] = ',';
     for (const char c : side) if (n < sizeof text) text[n++] = c;
@@ -1032,6 +1041,19 @@ inline double delayTimeMs(const Brain& b, const Brain::EchoState& e) {
   return beats > 0 ? std::fmin(2000, beats * 60000 / b.clock.bpm) : e.ms;
 }
 inline double delayTimeMs(const Brain& b) { return delayTimeMs(b, b.echo); }
+/* Space's spin in hertz (30 Nov): its rate, or with a sync a swing every so
+   many bars of the clock's tempo - "1/2" and "1/4" a half and a quarter of a
+   bar - as the delay's time follows the tempo. */
+inline double spaceSyncBars(const std::string& sync) {
+  if (sync.empty()) return 0;
+  const auto slash = sync.find('/');
+  if (slash == std::string::npos) return jsStringToNumber(utf8To16(sync));
+  return jsStringToNumber(utf8To16(sync.substr(0, slash))) / jsStringToNumber(utf8To16(sync.substr(slash + 1)));
+}
+inline double spaceSpinHz(const Brain& b, const Brain::EchoState& e) {
+  const double bars = spaceSyncBars(e.spSync);
+  return bars > 0 && std::isfinite(bars) && b.clock.bpm > 0 ? b.clock.bpm / 60 / (4 * bars) : e.spSpin;
+}
 // echoBFollow, echoTarget: B's own echo a copy of A's, and which of the two
 // the section's controls write - the plane's choice, one switch for both.
 inline void echoBFollow(Brain& b) {
@@ -1085,6 +1107,12 @@ inline void syncEchoPanel(Brain& b, const Keyboard& keys) {
   b.panel.setRangeNumber("eqCutLowQ", jsMathRound(eq.eqCutLowQ * 100));
   b.panel.setRangeNumber("eqCutHighFreq", eq.eqCutHighPos);
   b.panel.setRangeNumber("eqCutHighQ", jsMathRound(eq.eqCutHighQ * 100));
+  const Brain::EchoState& sp = echoTarget(b, keys, kHandSpace);
+  b.panel.setRangeNumber("spaceWidth", jsMathRound(sp.spWidth * 100));
+  b.panel.setRangeNumber("spaceTurn", jsMathRound(sp.spTurn));
+  b.panel.setRangeNumber("spaceSpin", jsMathRound(sp.spSpin * 100));
+  b.panel.setRangeNumber("spaceOffset", jsMathRound(sp.spOffset * 10));
+  b.panel.setSelect("spaceSync", utf8To16(sp.spSync));
 }
 /* The EQ's frequencies from their knobs' places (17 Nov), the page's EQ_BANDS:
    four octaves from 40 Hz for the low shelf, six from 125 Hz for the mid, four
@@ -1110,6 +1138,12 @@ inline void eqSend(Generator& gen, const Brain::EchoState& e, int layer) {
   gen.set("eqCutLowHz", e.eqCutLowOn ? eqHz(3, e.eqCutLowPos) : 20, layer); gen.set("eqCutLowQ", e.eqCutLowQ, layer);
   gen.set("eqCutHighHz", e.eqCutHighOn ? eqHz(4, e.eqCutHighPos) : 20000, layer); gen.set("eqCutHighQ", e.eqCutHighQ, layer);
   gen.set("eqOn", e.eqOn ? 1 : 0, layer);
+}
+
+inline void spaceSend(const Brain& b, Generator& gen, const Brain::EchoState& e, int layer) {
+  gen.set("spaceWidth", e.spWidth, layer); gen.set("spaceTurn", e.spTurn * kPi / 180, layer);
+  gen.set("spaceSpinHz", spaceSpinHz(b, e), layer); gen.set("spaceOffsetMs", e.spOffset, layer);
+  gen.set("spaceFull", e.spFull ? 1 : 0, layer);
 }
 
 // syncPlane, syncEcho, syncCrossings, syncQuantiser: the state written to the
@@ -1162,6 +1196,9 @@ inline void syncEchoB(Brain& b, Generator& gen) {
     f.eqCutLowPos = a.eqCutLowPos; f.eqCutLowQ = a.eqCutLowQ; f.eqCutHighPos = a.eqCutHighPos; f.eqCutHighQ = a.eqCutHighQ;
     f.eqLowOn = a.eqLowOn; f.eqMidOn = a.eqMidOn; f.eqHighOn = a.eqHighOn; f.eqCutLowOn = a.eqCutLowOn; f.eqCutHighOn = a.eqCutHighOn;
   }
+  if (handLinked(b, kHandSpace)) {
+    f.spWidth = a.spWidth; f.spTurn = a.spTurn; f.spSpin = a.spSpin; f.spSync = a.spSync; f.spOffset = a.spOffset; f.spFull = a.spFull;
+  }
   gen.set("timeOwn", timeOwnMask(b), 1);
   const Brain::EchoState& e = b.echoB;
   gen.set("delayMix", e.mix, 1); gen.set("delayMs", delayTimeMs(b, e), 1); gen.set("delayFeedback", e.feedback, 1);
@@ -1174,6 +1211,7 @@ inline void syncEchoB(Brain& b, Generator& gen) {
   gen.set("reverbMix", e.rvMix, 1); gen.set("reverbSize", e.rvSize, 1); gen.set("reverbTone", e.rvTone, 1);
   gen.set("reverbPreMs", e.rvPre, 1); gen.set("reverbSpread", e.rvSpread, 1);
   eqSend(gen, e, 1);
+  spaceSend(b, gen, e, 1);
   gen.set("fxOrder", fxOrderIndex(b), 1);
 }
 inline void syncEcho(Brain& b, Generator& gen) {
@@ -1188,6 +1226,7 @@ inline void syncEcho(Brain& b, Generator& gen) {
   gen.set("reverbMix", e.rvMix); gen.set("reverbSize", e.rvSize); gen.set("reverbTone", e.rvTone);
   gen.set("reverbPreMs", e.rvPre); gen.set("reverbSpread", e.rvSpread);
   eqSend(gen, e, 0);
+  spaceSend(b, gen, e, 0);
   gen.set("fxOrder", fxOrderIndex(b));
 }
 inline void syncQuantiser(const Brain& b, Generator& gen) {
@@ -1243,6 +1282,11 @@ inline bool clockFrame(Brain& b, Generator& gen, double now) {
     const double ms = delayTimeMs(b, b.echoB);
     if (delayFollows(b.clock, ms, b.echoB.sent)) { b.echoB.sent = ms; gen.set("delayMs", ms, 1); sent = true; }
   }
+  /* Space's spin in bars follows the tempo too (30 Nov), every frame: its
+     phase runs on through a change of rate, so a jittering clock moves the
+     swing's speed and never steps it, and nothing glides to need the slack. */
+  if (!b.echo.spSync.empty()) gen.set("spaceSpinHz", spaceSpinHz(b, b.echo));
+  if (!handLinked(b, kHandSpace) && !b.echoB.spSync.empty()) gen.set("spaceSpinHz", spaceSpinHz(b, b.echoB), 1);
   return sent;
 }
 // setTempo, with the slider it writes.
@@ -1887,6 +1931,9 @@ inline void restoreSetup(const Json& partial, Brain& brain, Generator& gen, Keyb
     e.eqOn = fieldFlag("eqOn");
     e.eqLowOn = fieldFlag("eqLowOn"); e.eqMidOn = fieldFlag("eqMidOn"); e.eqHighOn = fieldFlag("eqHighOn");
     e.eqCutLowOn = fieldFlag("eqCutLowOn"); e.eqCutHighOn = fieldFlag("eqCutHighOn");
+    // Space (30 Nov): additive, so a code without it is at rest, as it played.
+    e.spWidth = fieldNum("spaceWidth") / 100; e.spTurn = fieldNum("spaceTurn"); e.spSpin = fieldNum("spaceSpin") / 100;
+    e.spSync = utf16To8(fieldStr("spaceSync")); e.spOffset = fieldNum("spaceOffset") / 10; e.spFull = fieldFlag("spaceFull");
     setA("delayMix", e.mix);
     setA("delayMs", delayTimeMs(brain));
     setA("delayFeedback", e.feedback);
@@ -1899,6 +1946,7 @@ inline void restoreSetup(const Json& partial, Brain& brain, Generator& gen, Keyb
     setA("reverbMix", e.rvMix); setA("reverbSize", e.rvSize); setA("reverbTone", e.rvTone);
     setA("reverbPreMs", e.rvPre); setA("reverbSpread", e.rvSpread);
     eqSend(gen, e, 0);
+    spaceSend(brain, gen, e, 0);
     /* Layer B's own echo and chorus, with its plane (bPlane): a field the
        setup lacks is A's, as B's plane's are. */
     echoBFollow(brain);
@@ -1961,6 +2009,16 @@ inline void restoreSetup(const Json& partial, Brain& brain, Generator& gen, Keyb
         f.eqLowOn = ownFlag("bEqLowOn", e.eqLowOn); f.eqMidOn = ownFlag("bEqMidOn", e.eqMidOn);
         f.eqHighOn = ownFlag("bEqHighOn", e.eqHighOn); f.eqCutLowOn = ownFlag("bEqCutLowOn", e.eqCutLowOn);
         f.eqCutHighOn = ownFlag("bEqCutHighOn", e.eqCutHighOn);
+      }
+      if (!handLinked(brain, kHandSpace)) {
+        f.spWidth = slide("bSpaceWidth", 100, e.spWidth);
+        f.spTurn = slide("bSpaceTurn", 1, e.spTurn);
+        f.spSpin = slide("bSpaceSpin", 100, e.spSpin);
+        f.spOffset = slide("bSpaceOffset", 10, e.spOffset);
+        const auto sync = own("bSpaceSync");
+        f.spSync = sync ? utf16To8(sync->s) : e.spSync;
+        const auto full = own("bSpaceFull");
+        f.spFull = full ? full->b : e.spFull;
       }
     }
     syncEchoB(brain, gen);
@@ -2230,7 +2288,7 @@ inline void sliderInput(const std::string& id, Brain& b, Generator& gen, Keyboar
            || id == "reverbSize" || id == "reverbTone" || id == "reverbPre" || id == "reverbSpread"
            || id == "eqLow" || id == "eqLowFreq" || id == "eqMid" || id == "eqMidFreq" || id == "eqMidWidth"
            || id == "eqHigh" || id == "eqHighFreq" || id == "eqCutLowFreq" || id == "eqCutLowQ" || id == "eqCutHighFreq"
-           || id == "eqCutHighQ") {
+           || id == "eqCutHighQ" || id == "spaceWidth" || id == "spaceTurn" || id == "spaceSpin" || id == "spaceOffset") {
     // Each module's own target (G6).
     const int sec = handSectionOfControl(id);
     Brain::EchoState& e = echoTarget(b, keys, sec);
@@ -2265,6 +2323,10 @@ inline void sliderInput(const std::string& id, Brain& b, Generator& gen, Keyboar
     else if (id == "eqCutLowFreq") e.eqCutLowPos = v;
     else if (id == "eqCutLowQ") e.eqCutLowQ = v / 100;
     else if (id == "eqCutHighFreq") e.eqCutHighPos = v;
+    else if (id == "spaceWidth") e.spWidth = v / 100;
+    else if (id == "spaceTurn") e.spTurn = v;
+    else if (id == "spaceSpin") e.spSpin = v / 100;
+    else if (id == "spaceOffset") e.spOffset = v / 10;
     else e.eqCutHighQ = v / 100;
     syncEchoPanel(b, keys);
     syncEcho(b, gen);
@@ -2361,6 +2423,9 @@ inline bool controlChange(const std::string& id, const std::u16string& written, 
     syncPlanePanel(b, keys); syncPlane(b, gen);
   }
   else if (id == "delaySync") { echoTarget(b, keys, kHandDelay).sync = text; syncEchoPanel(b, keys); syncEcho(b, gen); }
+  // Space's spin in bars, and its whole rotation (30 Nov).
+  else if (id == "spaceSync") { echoTarget(b, keys, kHandSpace).spSync = text; syncEchoPanel(b, keys); syncEcho(b, gen); }
+  else if (id == "spaceFull") { echoTarget(b, keys, kHandSpace).spFull = checked; syncEcho(b, gen); }
   // F5b: the rack's order, one for both layers whichever is on the panel; a menu
   // value it has not got reads "" and is the first order, as on the page.
   else if (id == "fxOrder") {
@@ -2526,6 +2591,8 @@ inline void copyHand(Brain& b, Generator& gen, int sec, int from, int to) {
       t.eqHigh = f.eqHigh; t.eqHighPos = f.eqHighPos; t.eqOn = f.eqOn;
       t.eqCutLowPos = f.eqCutLowPos; t.eqCutLowQ = f.eqCutLowQ; t.eqCutHighPos = f.eqCutHighPos; t.eqCutHighQ = f.eqCutHighQ;
       t.eqLowOn = f.eqLowOn; t.eqMidOn = f.eqMidOn; t.eqHighOn = f.eqHighOn; t.eqCutLowOn = f.eqCutLowOn; t.eqCutHighOn = f.eqCutHighOn;
+    } else if (sec == kHandSpace) {
+      t.spWidth = f.spWidth; t.spTurn = f.spTurn; t.spSpin = f.spSpin; t.spSync = f.spSync; t.spOffset = f.spOffset; t.spFull = f.spFull;
     } else {
       t.rvMix = f.rvMix; t.rvSize = f.rvSize; t.rvTone = f.rvTone; t.rvPre = f.rvPre; t.rvSpread = f.rvSpread;
     }
@@ -2571,6 +2638,9 @@ inline bool handsEqual(const Brain& b, const Generator& gen, int sec) {
   if (sec == kHandPhaser) return f.phaser == e.phaser && f.phRate == e.phRate && f.phDepth == e.phDepth && f.phFeedback == e.phFeedback;
   if (sec == kHandReverb)
     return f.rvMix == e.rvMix && f.rvSize == e.rvSize && f.rvTone == e.rvTone && f.rvPre == e.rvPre && f.rvSpread == e.rvSpread;
+  if (sec == kHandSpace)
+    return f.spWidth == e.spWidth && f.spTurn == e.spTurn && f.spSpin == e.spSpin && f.spSync == e.spSync
+        && f.spOffset == e.spOffset && f.spFull == e.spFull;
   if (sec == kHandEq)
     return f.eqLow == e.eqLow && f.eqLowPos == e.eqLowPos && f.eqMid == e.eqMid && f.eqMidPos == e.eqMidPos
         && f.eqWidth == e.eqWidth && f.eqHigh == e.eqHigh && f.eqHighPos == e.eqHighPos && f.eqOn == e.eqOn

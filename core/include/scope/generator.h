@@ -66,9 +66,10 @@ constexpr int Bend = Turn + 1, BendAt = Bend + 1;  // the voice's bend and where
 constexpr int Phaser = BendAt + 1;  // the phaser's amount (P8e)
 constexpr int DelayTone = Phaser + 1;  // the delay's tone (8 Nov)
 constexpr int Reverb = DelayTone + 1, ReverbSize = Reverb + 1, ReverbTone = ReverbSize + 1;  // P9
-constexpr int Used = ReverbTone + 1;  // the slots the loop reads
+constexpr int SpaceTurn = ReverbTone + 1;  // Space's Turn (30 Nov), both hands'
+constexpr int Used = SpaceTurn + 1;  // the slots the loop reads
 // Held where they were before G2 emptied the drawings' slots between them.
-static_assert(Drawbar == 7 && EchoTime == 25 && Width == 27 && Table == 28 && Turn == 32 && Used == 40,
+static_assert(Drawbar == 7 && EchoTime == 25 && Width == 27 && Table == 28 && Turn == 32 && SpaceTurn == 40 && Used == 41,
               "a slot moved: the page's GEN_DESTS numbers them too");
 }  // namespace slot
 
@@ -538,8 +539,9 @@ class Generator {
     const bool layered = b_.voices.has_value();
     const double roleGlide = poleFor(4, rate_);
     bool twistRouted = false, fmRouted = false, syncRouted = false, shapeRouted = false, echoRouted = false;
-    bool turnRouted = false, phaserRouted = false, bendRouted = false, reverbRouted = false;
+    bool turnRouted = false, phaserRouted = false, bendRouted = false, reverbRouted = false, spaceRouted = false;
     for (const auto& r : routes_) {
+      if (r.slot == slot::SpaceTurn) spaceRouted = true;
       if (r.slot == slot::Reverb) reverbRouted = true;
       if (r.slot == slot::Twist) twistRouted = true;
       if (r.slot == slot::Echo) echoRouted = true;
@@ -551,11 +553,13 @@ class Generator {
       if (r.slot == slot::Sync) syncRouted = true;
       if (r.slot == slot::Drive || r.slot == slot::Fold) shapeRouted = true;
     }
-    const int timeOwn = b_.timeOwn & 31;
+    const int timeOwn = b_.timeOwn & 63;  // 32 Space's, since 30 Nov
     // A sample's walk of a stage's crossfade, the page's `switchStep`.
     const double switchStep = 1000 / (a_.switchMs * rate_);
     const int switchPrime = a_.switchMs > 0 ? kSwitchPrime : 0;
     plane_.setSwitchStep(switchStep, switchPrime);
+    plane_.setSpaceRouted(spaceRouted);
+    planeH_.setSpaceRouted(spaceRouted);
     const bool planeOn = plane_.setup(a_, twistRouted, echoRouted, layered && (b_.planeOwn || timeOwn != 0) ? &b_ : nullptr,
                                       b_.planeTurn, turnRouted, phaserRouted, reverbRouted, b_.planeOwn, timeOwn, poly, layered);
     /* Each note (30 Nov): a Poly hand whose Plane bends each note before the
@@ -1203,6 +1207,12 @@ class Generator {
   // of its own.
   static bool setPlaneTime(PlaneTimeTone& p, std::string_view field, double v) {
     if (field == "delayMix") p.delayMix = v;
+    // Space (30 Nov): the width, the turn in radians, the spin in hertz, the offset in ms, the whole circle.
+    else if (field == "spaceWidth") p.spaceWidth = v;
+    else if (field == "spaceTurn") p.spaceTurn = v;
+    else if (field == "spaceSpinHz") p.spaceSpinHz = v;
+    else if (field == "spaceOffsetMs") p.spaceOffsetMs = v;
+    else if (field == "spaceFull") p.spaceFull = v != 0;
     else if (field == "delayMs") p.delayMs = v;
     else if (field == "delayFeedback") p.delayFeedback = v;
     else if (field == "delayPingPong") p.delayPingPong = v != 0;
@@ -1441,10 +1451,10 @@ class Generator {
   void planeTick(double dt, bool heard = false) {
     const PlanePushes a { modOr0(slot::Radius), modOr0(slot::Twist), modOr0(slot::Echo), modOr0(slot::EchoTime), 0,
                           modOr0(slot::Phaser), modOr0(slot::DelayTone), modOr0(slot::Reverb),
-                          modOr0(slot::ReverbSize), modOr0(slot::ReverbTone) };
+                          modOr0(slot::ReverbSize), modOr0(slot::ReverbTone), modOr0(slot::SpaceTurn) };
     const PlanePushes b { modBOr0(slot::Radius), modBOr0(slot::Twist), modBOr0(slot::Echo), modBOr0(slot::EchoTime),
                           modBOr0(slot::Turn), modBOr0(slot::Phaser), modBOr0(slot::DelayTone), modBOr0(slot::Reverb),
-                          modBOr0(slot::ReverbSize), modBOr0(slot::ReverbTone) };
+                          modBOr0(slot::ReverbSize), modBOr0(slot::ReverbTone), modBOr0(slot::SpaceTurn) };
     plane_.tick(a_, a, dt, &b_, b);
     if (heard) planeH_.tick(a_, a, dt, &b_, b);
   }

@@ -31,6 +31,7 @@
 #include <vector>
 
 #include "scope/bend.h"
+#include "scope/space.h"
 #include "scope/voice.h"
 #include "scope/wave.h"
 
@@ -82,6 +83,13 @@ struct PlaneTimeTone {
      flat one switched on is ready to shape. Off, no band runs, whatever the
      gains: the same to the bit as no EQ. */
   bool eqOn = false;
+  /* Space (30 Nov, space.h): the width, the turn in radians, the spin's rate
+     in hertz (worked out from its sync and the tempo where it has one), the
+     right channel's offset in ms, and whether the turn and spin have the
+     whole circle. At rest it is not run at all. */
+  double spaceWidth = 1, spaceTurn = 0, spaceSpinHz = 0, spaceOffsetMs = 0;
+  bool spaceFull = false;
+  SpaceSettings space() const { return { spaceWidth, spaceTurn, spaceSpinHz, spaceOffsetMs, spaceFull }; }
 };
 
 /* The orders the phaser (p), the chorus (c) and the delay (d) can run in, as
@@ -107,6 +115,7 @@ struct PlaneTone : PlaneLayerTone {
 struct PlanePushes {
   double radius = 0, twist = 0, echo = 0, echoTime = 0, turn = 0, phaser = 0, delayTone = 0;
   double reverb = 0, reverbSize = 0, reverbTone = 0;  // P9
+  double spaceTurn = 0;  // Space's Turn (30 Nov), in quarters of pi
 };
 
 class Plane {
@@ -152,6 +161,11 @@ class Plane {
     std::array<std::array<double, 5>, 5> eqC {};
     std::array<std::array<double, 2>, 5> eqAt { { { NAN, NAN }, { NAN, NAN }, { NAN, NAN }, { NAN, NAN }, { NAN, NAN } } };
     double eqWidthAt = NAN;
+    /* Space (30 Nov): asked this block (a setting away from rest, or a
+       routing on its Turn), its instance's state, and whether it runs this
+       sample - asked, or still gliding back to rest. */
+    bool spAsked = false, spLive = false;
+    SpaceState sp;
   };
 
   explicit Plane(double rate)
@@ -160,7 +174,9 @@ class Plane {
         chorusMax_(static_cast<int>(std::ceil(0.05 * rate)) + 4),
         delayGlide_(1 - std::exp(-1 / std::fmax(1.0, 50 * rate / 1000))), phaserTop_(0.45 * rate),
         taps2_(lowpassTaps(2)), taps4_(lowpassTaps(4)) {
+    spaceMake(timeA_.sp, rate); spaceMake(timeB_.sp, rate);
     for (auto& fx : fx_) {
+      fx.spl.make(rate);
       fx.dl.assign(static_cast<std::size_t>(delayMax_), 0.0f);
       fx.dr.assign(static_cast<std::size_t>(delayMax_), 0.0f);
       fx.cl.assign(static_cast<std::size_t>(chorusMax_), 0.0f);
@@ -183,11 +199,12 @@ class Plane {
   // B's tone when it has anything of its own in force (the page's `withB`),
   // `shapeOwn` whether that is its plane (`planeOwn`), with `turnB` its turn
   // in radians, and `timeOwn` which of its time modules (G6: 1 the phaser, 2
-  // the chorus, 4 the delay, 8 the reverb; 16 the EQ since 17 Nov). A `b`
-  // alone is all of them, as it was while B's own effects were one switch.
+  // the chorus, 4 the delay, 8 the reverb; 16 the EQ since 17 Nov, 32 Space
+  // since 30 Nov). A `b` alone is all of them, as it was while B's own
+  // effects were one switch.
   bool setup(const PlaneTone& t, bool twistRouted, bool echoRouted, const PlaneLayerTone* b = nullptr,
              double turnB = 0, bool turnRouted = false, bool phaserRouted = false, bool reverbRouted = false,
-             bool shapeOwn = true, int timeOwn = 31, bool polyA = false, bool polyB = false) {
+             bool shapeOwn = true, int timeOwn = 63, bool polyA = false, bool polyB = false) {
     phaserRouted_ = phaserRouted;
     reverbRouted_ = reverbRouted;
     const int want = t.planeOS == 4 ? 4 : t.planeOS == 1 ? 1 : 2;
@@ -197,7 +214,7 @@ class Plane {
     }
     shapeSet(shapeA_, t, twistRouted, 0, polyA);
     shapeOwnB_ = b != nullptr && shapeOwn;
-    timeOwnB_ = b != nullptr ? timeOwn & 31 : 0;
+    timeOwnB_ = b != nullptr ? timeOwn & 63 : 0;
     ownB_ = shapeOwnB_ || timeOwnB_ != 0;
     if (shapeOwnB_) shapeSet(shapeB_, *b, twistRouted, turnB, polyB);
     turnRoutedB_ = turnRouted;  // read only where B has its own
@@ -208,6 +225,8 @@ class Plane {
     timeSet(timeA_, t, echoRouted);
     if (timeOwnB_ != 0) timeSet(timeB_, *b, echoRouted);
     timeOn_ = timeA_.on || (timeOwnB_ != 0 && timeB_.on);
+    // Space counts as a time module for what the plane costs and whether it runs at all.
+    if (timeA_.spAsked || timeA_.spLive || ((timeOwnB_ & 32) && (timeB_.spAsked || timeB_.spLive))) timeOn_ = true;
     // A new block for the pairs' modules, as the page's planeSetup: asked of each pair as it is stepped.
     for (auto& fx : fx_) { fx.was = fx.ran; fx.ran = 0; }
     return linearOn_ || nonlinearOn_ || timeOn_;
@@ -275,6 +294,8 @@ class Plane {
       const double tx = x * s.tc - y * s.ts;
       y = x * s.ts + y * s.tc; x = tx;
     }
+    // Space (30 Nov), after the bend and the turn and before the EQ: its place is fixed, as the EQ's is.
+    if (T.spLive) { timeRuns(fx_[pair], 32); spaceStep(T.sp, fx_[pair].spl, x, y); }
     if (T.on) { timeStep(fx_[pair], T, x, y); x = this->x; y = this->y; }
     this->x = x; this->y = y;
   }
@@ -303,6 +324,10 @@ class Plane {
     const bool wanted = shapeA_.bends || (shapeOwnB_ && shapeB_.bends);
     return wanted && factor_ > 1 ? (32 * factor_ - factor_) / factor_ : 0;
   }
+  // A routing on Space's Turn, which runs it at rest as the echo's routing runs the delay; set before `setup`.
+  void setSpaceRouted(bool on) { spaceRouted_ = on; }
+  // Where layer A's Space is this sample, for the face (its drawing) and a harness.
+  const SpaceState& spaceA() const { return timeA_.sp; }
   // A sample's walk of the non-linear stage's crossfade, set each block.
   void setSwitchStep(double step, int prime) { switchStep_ = step; switchPrime_ = prime; }
   // Each pair's share where `setup` asks it, with no crossfade: the generator's first block.
@@ -331,6 +356,7 @@ class Plane {
     T.revC = std::cos(spread); T.revS = std::sin(spread);
     eqSet(T, t);
     T.on = T.delayOn || t.chorusMix > 0 || T.phOn || T.revOn || T.eqBands != 0;
+    T.spAsked = t.space().asked() || spaceRouted_;
   }
   /* The EQ's three bands as Web Audio's BiquadFilterNode makes them (the
      Audio EQ Cookbook, with the shelves' slope at one, as the node has
@@ -421,9 +447,13 @@ class Plane {
       T.revG = A.revG;
     }
     if (!(own & 16)) { T.eqBands = A.eqBands; T.eqC = A.eqC; T.eqAt = A.eqAt; T.eqWidthAt = A.eqWidthAt; }
+    if (!(own & 32)) { T.spAsked = A.spAsked; T.spLive = A.spLive; T.sp = A.sp; }
   }
   void timeTick(Time& T, const PlanePushes& p, double dt) {
     const PlaneTimeTone& t = *T.t;
+    // Space: ticked while asked, and on while it glides back to rest, then skipped.
+    if (T.spAsked || T.sp.moving) { spaceTick(t.space(), T.sp, rate_, p.spaceTurn); T.spLive = T.sp.moving || T.spAsked; }
+    else T.spLive = false;
     if (T.delayOn) {
       T.echo = std::fmax(0.0, std::fmin(1.0, t.delayMix + p.echo * 0.5));
       T.echoMs = p.echoTime == 0 ? t.delayMs : t.delayMs * std::pow(2.0, p.echoTime);
@@ -555,6 +585,7 @@ class Plane {
     // The EQ's: each band's two states a channel (transposed direct form II), and the bands it last ran.
     std::array<std::array<double, 2>, 5> eqL {}, eqR {};
     int eqWas = 0;
+    SpaceLine spl;  // Space's right channel's history (30 Nov)
   };
 
   /* A module switched on starts from silence (11 Nov), as the page's
@@ -563,6 +594,7 @@ class Plane {
      was rejected. Filled in place, so nothing is allocated here: the delay's
      two lines are the most of it, about 0.7 MB at 48 kHz, once a switch-on. */
   static void timeFresh(TimeFx& fx, int bit) {
+    if (bit == 32) { fx.spl.clear(); return; }
     if (bit == 16) { for (auto& st : fx.eqL) st.fill(0); for (auto& st : fx.eqR) st.fill(0); fx.eqWas = 0; return; }
     if (bit == 1) { fx.ps.fill(0); fx.pl = 0; fx.pr = 0; }
     else if (bit == 2) { std::fill(fx.cl.begin(), fx.cl.end(), 0.0f); std::fill(fx.cr.begin(), fx.cr.end(), 0.0f); }
@@ -754,6 +786,7 @@ class Plane {
   int delayMax_, chorusMax_;
   double delayGlide_, phaserTop_;
   bool phaserRouted_ = false;  // a routing on the phaser's amount runs it at nought, as the echo's does
+  bool spaceRouted_ = false;   // and one on Space's Turn runs Space at rest
   std::vector<double> taps2_, taps4_;
   int factor_ = 0;
   std::array<Oversampler, 2> os_;
