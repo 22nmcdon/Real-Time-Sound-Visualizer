@@ -8582,7 +8582,7 @@ instrument never hears it; the suite reads the call the face makes. And `bend_cp
 points. The renders are held to hashes made by the core at `testing` 628ff6d
 (`pieces/planemodes.json`), since no golden recording has a Plane scenario.
 
-## Space, and five traps on the way (30 Nov)
+## Space, and seven traps on the way (30 Nov)
 
 Space is the rack's second module, after the Plane and before the EQ: Width, Turn, Swing and Offset,
 each a linear move of the pair, on the drawn and the heard pair alike (`core/include/scope/space.h`,
@@ -8612,7 +8612,17 @@ hold it. What was not obvious:
 - **A child of the rest's grid takes one column.** The rest is a three-column grid in the Bench.
   Space's drawing and options went into one column, their words wrapped onto four lines, and at
   960x600 the tab scrolled. `grid-column: 1 / -1` puts them across the row.
+- **The rack folded only while a module was open.** A seventh line left every effect on with
+  nothing open 22 px over at 1200x680, and `windowtest.py`'s check for that state asked only that
+  the knobs showed, so it passed while the tab scrolled. `fitRack` folds by room with nothing open
+  too, and the check now requires no scroll, with the fold taken off as its null.
+- **Tests that drag onto a control hold its place.** `patchtest.py` and `modrowtest.py` dropped
+  cards on the Plane's Turn, the screen's rotation, which is now out of sight under the Plane's
+  older moves: a `None` box, not a failed check. They drop on Space's Turn now.
 
 `honestytest.py` reads both of the picture's lanes since 30 Nov, their band powers added, so a turn
 alone is not read as a sound that moves. Its new check holds that: a saw swung with no Picture reads
-as still on both lanes and moving on the left alone. Every preset kept its heading under the change.
+as still on both lanes and moving on the left alone. Added powers are blind to a turn held through the
+window, not to one moving inside it: at 0.5 Hz the swing cost 0.015 within each 93 ms window, three
+times Still's bound, and at 0.1 Hz it reads 0.0007 - the cost goes with the rate squared. Every preset
+kept its heading under the change.

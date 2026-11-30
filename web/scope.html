@@ -1703,8 +1703,9 @@ span.fx-handle { visibility: hidden; }
    testing): only the EQ's showed while off, so a module's settings could not be looked at before it was
    switched on. Opening never switches it on - the switch is a view over values, and the arrow is not one. */
 .fx-module[data-on="0"]:not([data-open]):not(#eqModule) .fx-main { display: none; }
-/* And while one module is open, the others fold to their line too, switch and
-   summary still there - only when the tab has no room for their knobs (F8,
+/* And the modules not open fold to their line too, switch and summary still
+   there - only when the tab has no room for their knobs (F8, and since 30 Nov
+   with nothing open as well,
    fitRack). F5 folded them always: with all four on and Plane open the tab
    was 181 px over at 1400x900. F7's header and F8's verdict under the screen
    gave that back, so at 1400x900 their knobs show as the design draws them;
@@ -4089,7 +4090,7 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
                     <div class="menu-row">
                       <label class="menu-label" for="spaceSync">Swing in</label>
                       <div class="grow"><select id="spaceSync" style="flex:1 1 auto">
-                        <option value="">Free, its rate</option><option value="8">8 bars</option><option value="4">4 bars</option>
+                        <option value="">Free</option><option value="8">8 bars</option><option value="4">4 bars</option>
                         <option value="2">2 bars</option><option value="1">A bar</option><option value="1/2">Half a bar</option>
                         <option value="1/4">A beat</option></select></div>
                     </div>
@@ -27349,15 +27350,17 @@ function openFx(fx, only) {
   }
   if (fitRack() && faceLaidOut) layoutBenchBody();
 }
-/* Whether the other modules fold while one is open: only if the tab would
+/* Whether the modules not open fold to their lines: only if the tab would
    scroll with their knobs showing. Measured with them showing, and folded in
-   the same frame, so nothing is painted in between. */
+   the same frame, so nothing is painted in between. Until 30 Nov only while
+   one was open: Space's seventh line left the rack with every effect on and
+   nothing open 22 px over at 1200x680, and the rule is the room. */
 function fitRack() {
   const rack = document.getElementById("rackGroup");
   if (!rack) return;
   const was = rack.dataset.tight !== undefined;
   delete rack.dataset.tight;
-  const tight = !!rack.dataset.open && !!rack.closest(".bench-body")
+  const tight = !!rack.closest(".bench-body")
     && el.benchBody.scrollHeight > el.benchBody.clientHeight + 1;
   if (tight) rack.dataset.tight = "";
   return was !== tight;
@@ -27365,7 +27368,7 @@ function fitRack() {
 function paintRack() {
   // A module switched on or off by a value changes the rack's height.
   // A rack that folds or unfolds is dealt again, so it is held at the height it is.
-  if (fxOpen && fitRack()) layoutBenchBody();
+  if (fitRack()) layoutBenchBody();
   for (const fx of ["plane", "space", "eq", "phaser", "chorus", "delay", "reverb"]) {
     const module = document.querySelector('.fx-module[data-fx="' + fx + '"]');
     if (!module) continue;
@@ -30142,7 +30145,7 @@ function setBenchTab(id) {
        module opened while another tab showed came back to Space & Memory
        unfolded and over - 4 px at 1400x900 and 12 at 1100x860 once the EQ's
        line was in - until the tab lines' next paint a quarter second later. */
-    if (fxOpen && fitRack()) layoutBenchBody();
+    if (fitRack()) layoutBenchBody();
     /* Ink's drawings fitted again once the cards are built (19 Nov): the chosen card stands taller and the
        fit made under the old ones left Ink 9 px over at 1440x900 until the observer's next frame. */
     if (benchTab === "ink") paintInk();
@@ -30736,16 +30739,17 @@ const SEARCH_SYNONYMS = {
   distortion: "drive fold clip mirror", overdrive: "drive clip", saturation: "drive clip",
   lofi: "crush rate", vcf: "voice filter cutoff", sweep: "cutoff envelope", tracking: "track",
   keytrack: "track", brightness: "cutoff", wah: "cutoff voice filter", decimate: "rate", samplerate: "rate", swirl: "twist", reflect: "mirror",
-  echo: "echo delay", reverb: "delay chorus", flanger: "chorus", width: "scale", balance: "scale",
-  crossfeed: "shear",
+  echo: "echo delay", reverb: "delay chorus", flanger: "chorus",
+  // Where the sound sits is Space's since 30 Nov, not the Plane's Scale and Shear, which only an older setup shows.
+  width: "width", balance: "turn", pan: "turn", autopan: "swing", stereo: "width turn swing offset", haas: "offset", crossfeed: "width",
   fm: "fm ratio", dx7: "fm ratio", bell: "fm ratio", modulator: "ratio fm ring",
   ringmod: "ring", am: "ring", suboscillator: "sub", bass: "sub", supersaw: "unison spread",
   detune: "unison spread", thick: "unison", fat: "unison sub",
   pitch: "frequency pitch", volume: "amplitude level volume", loudness: "amplitude level",
   mic: "microphone mic input device", speakers: "hear monitor", octave: "frequency interval",
   envelope: "envelope attack decay sustain release",
-  // The screen's rotation is the Plane's Turn since F5.
-  rotation: "turn rotation", rotate: "turn rotation", spin: "turn",
+  // The screen's rotation was the Plane's Turn from F5; since 30 Nov turning the sound and its figure is Space's.
+  rotation: "turn rotation", rotate: "turn rotation", spin: "swing turn",
 };
 
 function rowText(row) {

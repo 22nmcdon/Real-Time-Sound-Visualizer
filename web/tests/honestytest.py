@@ -351,11 +351,15 @@ with sync_playwright() as pw:
     check("no preset holds the limiter past six decibels on a four-note chord", not strained, str(strained))
 
     # The measure itself (30 Nov): a figure that only turns does not move the sound. With no Picture, so
-    # nothing reads the figure, a saw swung by Space at 0.5 Hz has the same spectrum throughout, and both
+    # nothing reads the figure, a saw swung by Space at 0.1 Hz has the same spectrum throughout, and both
     # lanes' powers added read it as still; the left lane alone, the probe until 30 Nov, reads the swing
-    # as a sound that moves - the null, and the reason the probe changed.
+    # as a sound that moves - the null, and the reason the probe changed. Added powers are blind to a
+    # turn held through the window, not to one moving inside it: each lane's gain varies across the
+    # window's 93 ms, and the two gains' spread costs a little power, the more the faster it moves. At
+    # 0.5 Hz that read 0.015 (the first run, 30 Nov), at 0.1 Hz a twenty-fifth as much, and a held
+    # chord's swing is slow; the headings' probes judge movement over seconds.
     import base64 as _b64
-    swung = _b64.b64encode(json.dumps({"v": 15, "shape": "ramp", "midiMode": "poly", "pictureAmount": 0, "spaceSwing": 50}).encode()).decode().rstrip("=")
+    swung = _b64.b64encode(json.dumps({"v": 15, "shape": "ramp", "midiMode": "poly", "pictureAmount": 0, "spaceSwing": 10}).encode()).decode().rstrip("=")
     _, lanes = render([["make", RATE, swung], ["to", 0.9], ["midi", 0x90, 60, 100], ["to", 0.9 + HOLD],
                        ["midi", 0x80, 60, 0], ["to", 0.9 + HOLD + AFTER + 0.1]], record=True)
     on = int(round(0.9 * RATE))

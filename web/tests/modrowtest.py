@@ -198,26 +198,31 @@ with sync_playwright() as pw:
     null("on, the dot is not where it was off", photo["on"] != photo["off"])
 
     print("\n--- the Photocell, routable from its card ---")
-    # A real drag of the card onto the Plane's Turn, with the photocell off:
-    # the drag switches it on, and the routing moves the screen's rotation.
-    # The Plane open, so its Turn is on show whether or not the Plane is on.
-    p.evaluate("() => { el.photoButton.click(); state.modRoutings = []; touchRoutings(); setBenchTab('space'); openFx('plane', true); }")
+    # A real drag of the card onto Space's Turn, with the photocell off: the
+    # drag switches it on, and the instrument is told the routing. (The
+    # Plane's Turn, the screen's rotation, until 30 Nov, when Space took the
+    # turn and the screen's went under the Plane's older moves. A generator
+    # slot has no reading on the face, so what the turn does to the sound and
+    # the figure is the core's pieces/space.py, "a routing on Space's Turn
+    # moves the line".) Space open, so its Turn is on show whether or not it is on.
+    p.evaluate("() => { el.photoButton.click(); state.modRoutings = []; touchRoutings(); setBenchTab('space'); openFx('space', true); }")
     p.wait_for_timeout(300)
     card = p.locator('.mod-card[data-source="photo.1"]').bounding_box()
-    knob = p.locator('[data-mod-dest="view.rotate"] .knob-face').first.bounding_box()
+    knob = p.locator('[data-mod-dest="gen.spaceTurn"] .knob-face').first.bounding_box()
     p.mouse.move(card["x"] + card["width"] / 2, card["y"] + card["height"] / 2); p.mouse.down()
     p.mouse.move(card["x"] + 40, card["y"] - 40, steps=4)
     p.mouse.move(knob["x"] + knob["width"] / 2, knob["y"] + knob["height"] / 2, steps=8); p.mouse.up()
     p.wait_for_timeout(1500)
     routed = p.evaluate("""() => ({ on: photo.on, routes: state.modRoutings.map((r) => r.sourceId + '>' + r.destId),
-      value: photo.value, turn: state.rotateMod })""")
+      value: photo.value, told: hostSync.routings })""")
     p.evaluate("() => movePhoto(0.02, 0.02)"); p.wait_for_timeout(2200)
-    dark = p.evaluate("() => ({ value: photo.value, turn: state.rotateMod })")
+    dark = p.evaluate("() => ({ value: photo.value })")
     print("    %s; in the dark %s" % (routed, dark))
     check("dragged off with the photocell off, it is switched on and routed onto the Turn",
-          routed["on"] and routed["routes"] == ["photo.1>view.rotate"], str(routed))
-    check("and on the figure it turns the screen", routed["value"] > 0.1 and abs(routed["turn"]) > 0.01, str(routed))
-    null("in the dark it reads nought and turns nothing", dark["value"] < 0.02 and abs(dark["turn"]) < 0.005, str(dark))
+          routed["on"] and routed["routes"] == ["photo.1>gen.spaceTurn"], str(routed))
+    check("and on the figure it reads light, and the instrument is told the routing",
+          routed["value"] > 0.1 and str(routed["told"]).startswith("photo.1>gen.spaceTurn@"), str(routed))
+    null("in the dark it reads nought", dark["value"] < 0.02, str(dark))
     offered = p.evaluate("""() => { el.photoButton.click(); state.modRoutings = []; touchRoutings();
       // The control's editor, opened as its menu opens it since G5b (from the shoulder's dots until then).
       const row = document.querySelector('[data-mod-dest="gen.vcf"]') || document.querySelector('[data-mod-dest]');
