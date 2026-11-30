@@ -56,6 +56,7 @@ PATCHES = {
          "    if (proto::sumActive()) proto::sumStep(pst_[pair], rate_, x, y);\n"
          "    if (T.on) { timeStep(fx_[pair], T, x, y); x = this->x; y = this->y; }\n    this->x = x; this->y = y;\n  }"),
         ("          const double fb = std::fmax(0.0, std::fmin(0.9, t.delayFeedback));\n",
+         "          proto::delayShift(&fx, echoL, echoR, rate_);\n"
          "          const double fb = proto::delayFade(std::fmax(0.0, std::fmin(0.9, t.delayFeedback)), &fx, echoL, echoR, fx.dNow, rate_);\n"),
         ("  double x = 0, y = 0;\n\n  // Whether layer B's own plane",
          "  double x = 0, y = 0;\n  std::array<proto::SumState, 2> pst_ {};  // the prototypes' type on the sum and rack module, a pair's\n\n"

@@ -606,6 +606,22 @@ inline double delayFade(double fb, const void* key, double echoL, double echoR, 
   return fb / (1 + 20 * c.get("KINETICS", 0) * env);
 }
 
+/* Vortex as a choice on the Delay (round 3): "shift each repeat". What comes
+   back is shifted cleanly by SHIFT hertz (each channel made analytic and
+   turned) before it is heard and fed back, so every pass is shifted again: the
+   k-th repeat k times SHIFT away, a spiral. With SHIFT unset the Delay is the
+   core's to the bit. */
+struct DelayShiftState { Hilbert hl, hr; Phasor ph; };
+inline void delayShift(const void* key, double& echoL, double& echoR, double rate) {
+  const Config& c = config();
+  if (!c.has("SHIFT")) return;
+  static std::map<const void*, DelayShiftState> st;
+  DelayShiftState& s = st[key];
+  const cd e = s.ph.step(c.get("SHIFT", 0) / rate);
+  echoL = (s.hl.step(echoL) * e).real();
+  echoR = (s.hr.step(echoR) * e).real();
+}
+
 /* ---------------------------------------------------------------- Drift
 
    A frequency-shift ensemble: three to six copies of the sound, each its own
@@ -635,6 +651,10 @@ inline void driftStep(DriftState& st, double rate, double& x, double& y) {
   const int n = std::max(1, std::min(6, static_cast<int>(std::lround(c.get("COPIES", 4)))));
   const double delay = c.get("DELAY", 15), rateHz = c.get("RATE", 0.5), wander = c.get("WANDER", 0), mix = c.get("MIX", 0.5);
   const double width = c.get("WIDTH", 0);
+  /* SPREAD (round 3, the rescaled Width's second half): the right ear's copies
+     read the delays in the other order and shift the other way, so the two
+     ears' copies are unrelated as well as apart. */
+  const double spread = c.get("SPREAD", 0);
   st.line.size(static_cast<int>(rate * 0.1));
   double lowL, lowR, hiL, hiR;
   st.xl.set(150, rate); st.xr.set(150, rate);
@@ -656,7 +676,15 @@ inline void driftStep(DriftState& st, double rate, double& x, double& y) {
     const double back = d * rate / 1000;
     const double pan = (i % 2 == 0 ? 1 : -1) * width;
     wl += (1 + pan) * (st.line.read(back) * e).real();
-    wr += (1 - pan) * (st.lineR.read(back) * e).real();
+    if (spread > 0) {
+      // The mirror copy: the delay of copy n-1-i and the conjugate turn.
+      const int j = n - 1 - i;
+      const double dj = (n == 1 ? 0.5 : static_cast<double>(j) / (n - 1)) * (delay - 5) + 5;
+      const double r1 = (st.lineR.read(back) * e).real(), r2 = (st.lineR.read(dj * rate / 1000) * std::conj(e)).real();
+      wr += (1 - pan) * ((1 - spread) * r1 + spread * r2);
+    } else {
+      wr += (1 - pan) * (st.lineR.read(back) * e).real();
+    }
   }
   const double sc = 1 / std::sqrt(static_cast<double>(n));
   x = lowL + (1 - mix * 0.5) * hiL + mix * sc * wl;
