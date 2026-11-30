@@ -322,7 +322,7 @@ P.append("""
     measure is broken on purpose. Failures: %s.</li>
   <li>Your preset is the cross-reading one from the Plane and Space study, with its Twist and Snap taken out so the type replaces them.</li>
 </ul>
-<p class="soft">Sources are in CREDITS.md: Niemitalo's Hilbert pair, HIIR's design, Bode and Echobode, Mathews and Smith's phasor filter,
+<p class="soft">Sources are in REFERENCES.md: Niemitalo's Hilbert pair, HIIR's design, Bode and Echobode, Mathews and Smith's phasor filter,
   Wardle, Schroeder, Weinreich, Esqueda, Valimaki and Parker, and the Becquerel law for the phosphor.</p>
 </main>
 </body>
