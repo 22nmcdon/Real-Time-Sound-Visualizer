@@ -8508,3 +8508,25 @@ first octave is 28 px, a tenth is 9 px, the old four octaves are the inner 63 pe
 travel and the last six the rest. Shift is finer still near nought: two tenths take 60 px. The
 arrows step a tenth near nought as the browser's own did, and more further out. `vcftest.py`
 drags it with the real mouse and presses the real keys.
+
+## Five starter presets into the bank, and what a new preset has to pass (30 Nov)
+
+Felt piano, Plucked wire, Round bass and Velocity brass went under Settled and Tidal glass under
+Breathing (the owner's five of six from `web/docs/listening/starter-presets/`). Each measured
+under its own heading by `honestytest.py`, close to the study's figures. Three things were not
+obvious from the steps CLAUDE.md lists:
+
+- `presets.h` is one of the sources the page records for its compiled core. After
+  `write_presets.py`, run `core/wasm/build.py`, even though the module comes out the same to the
+  byte. Otherwise the wasm suite fails on a stale record.
+- The heading is not the only measure a preset answers to. `core/tests/pieces/clicks.py` plays
+  every bank preset through twelve passages, chords among them, and allows nothing over 1e-3 above
+  15 kHz and no more than a tenth of what the core without its note-change fixes makes.
+  Velocity brass, at the study's Resonance of 18, made 15 faint bursts on chords, the loudest
+  0.0011. The unfixed core made the same 15, so a tenth was impossible. Resonance from 2 to 16 left
+  one to thirteen with no steady edge, and the level at 35 left three. At nought there are none,
+  so it shipped at nought, the one change from the study. Run the clicks piece on a candidate
+  before the owner hears it.
+- The restore goldens draw from the bank: every bank setup, and random setups and operations
+  picked from the corpus and the bank. A preset added or changed moves nine of their runs, so
+  they are rewritten with `--write-golden --because` naming the bank as what changed.
