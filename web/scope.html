@@ -12244,7 +12244,7 @@ function brainProcessor() {
          the report says which. Posted about once a second, never per chunk,
          so the post costs this thread nothing it can notice. */
       const fine = typeof performance !== "undefined" && !!performance && typeof performance.now === "function";
-      this.fine = fine;
+      this.clock = fine ? () => performance.now() : () => Date.now();
       this.timing = { n: 0, sum: 0, max: 0, late: 0, fine, deadline: 0, hist: new Uint32Array(TIMING_BINS + 1) };
       this.timingPost = 0;
       /* What is posted, made once (1 Dec): the histogram copied into its own
@@ -12289,8 +12289,7 @@ function brainProcessor() {
     process(inputs, outputs) {
       const b = this.brain, out = outputs[0];
       if (!b || !out || !out[0]) return true;
-      // The clock read here and below, not through a function: a number returned is one made (1 Dec).
-      const n = out[0].length, fine = this.fine, t0 = fine ? performance.now() : Date.now();
+      const n = out[0].length, t0 = this.clock();
       if (this.picture[0].length !== n) this.picture = [0, 1, 2, 3, 4, 5].map(() => new Float32Array(n));
       try {
         // The page's input when one is connected: a channel or two, or a rack's lanes, or none.
@@ -12333,7 +12332,7 @@ function brainProcessor() {
         const state = b.state();
         if (state) this.port.postMessage({ state });
       } catch (error) { this.fail(error); }
-      this.timed((fine ? performance.now() : Date.now()) - t0, n);
+      this.timed(this.clock() - t0, n);
       return true;
     }
     timed(ms, n) {
