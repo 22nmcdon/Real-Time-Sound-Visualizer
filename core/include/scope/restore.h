@@ -391,6 +391,13 @@ struct Brain {
     bool pingPong = false;
     double tone = 1, lowCut = 0, width = 1, wow = 0;  // F5c
     double chorus = 0, rate = 0.6, depthMs = 3, centreMs = 12, chorusFeedback = 0;
+    /* The Delay's fade and shift, the Chorus's mode and Drift's three (1 Dec,
+       drift.h): Phosphor or Even, each repeat's shift in hertz, Drift or the
+       Chorus, Drift's copies, its Wander and its Width as shares. */
+    bool phosphor = false;
+    double shiftHz = 0;
+    bool drift = false;
+    double driftCopies = 4, driftWander = 0, driftWidth = 0.5;
     double phaser = 0, phRate = 0.3, phDepth = 0.7, phFeedback = 0.3;  // P8e
     double rvMix = 0, rvSize = 0.4, rvTone = 0.6, rvPre = 10, rvSpread = 0;  // P9
     // The EQ (17 Nov): each gain in dB, each frequency as its knob's place (0 to 1000 on the cutoff's law since
@@ -692,12 +699,14 @@ inline const std::array<HandSectionSpec, kHandSections>& handSections() {
       { "gen.radius", "gen.twist", "gen.turn" }, 0 },
     { "phaser", "linkPhaser", { "phaserMix", "phaserRate", "phaserDepth", "phaserFeedback" },
       { "bPhaserMix", "bPhaserRate", "bPhaserDepth", "bPhaserFeedback" }, { "gen.phaser" }, 1 },
-    { "chorus", "linkChorus", { "chorusMix", "chorusRate", "chorusDepth", "chorusTime", "chorusFeedback" },
-      { "bChorusMix", "bChorusRate", "bChorusDepth", "bChorusTime", "bChorusFeedback" }, {}, 2 },
+    { "chorus", "linkChorus", { "chorusMix", "chorusRate", "chorusDepth", "chorusTime", "chorusFeedback", "chorusMode",
+                                "driftCopies", "driftWander", "driftWidth" },
+      { "bChorusMix", "bChorusRate", "bChorusDepth", "bChorusTime", "bChorusFeedback", "bChorusMode", "bDriftCopies",
+        "bDriftWander", "bDriftWidth" }, {}, 2 },
     { "delay", "linkDelay", { "delayMix", "delayMs", "delaySync", "delayFeedback", "delayPingPong", "delayTone", "delayLowCut",
-                              "delayWidth", "delayWow" },
+                              "delayWidth", "delayWow", "delayFade", "delayShift" },
       { "bDelayMix", "bDelayMs", "bDelaySync", "bDelayFeedback", "bDelayPingPong", "bDelayTone", "bDelayLowCut", "bDelayWidth",
-        "bDelayWow" },
+        "bDelayWow", "bDelayFade", "bDelayShift" },
       { "gen.echo", "gen.echoTime", "gen.delayTone" }, 4 },
     { "reverb", "linkReverb", { "reverbMix", "reverbSize", "reverbTone", "reverbPre", "reverbSpread" },
       { "bReverbMix", "bReverbSize", "bReverbTone", "bReverbPre", "bReverbSpread" },
@@ -1139,11 +1148,17 @@ inline void syncEchoPanel(Brain& b, const Keyboard& keys) {
   b.panel.setRangeNumber("delayLowCut", jsMathRound(e.lowCut * 100));
   b.panel.setRangeNumber("delayWidth", jsMathRound(e.width * 100));
   b.panel.setRangeNumber("delayWow", jsMathRound(e.wow * 100));
+  b.panel.setRangeNumber("delayShift", jsMathRound(e.shiftHz * 10));
+  b.panel.setSelect("delayFade", e.phosphor ? u"phosphor" : u"even");
   b.panel.setRangeNumber("chorusMix", jsMathRound(ec.chorus * 100));
   b.panel.setRangeNumber("chorusRate", jsMathRound(ec.rate * 100));
   b.panel.setRangeNumber("chorusDepth", jsMathRound(ec.depthMs * 10));
   b.panel.setRangeNumber("chorusTime", jsMathRound(ec.centreMs * 10));
   b.panel.setRangeNumber("chorusFeedback", jsMathRound(ec.chorusFeedback * 100));
+  b.panel.setSelect("chorusMode", ec.drift ? u"drift" : u"chorus");
+  b.panel.setRangeNumber("driftCopies", jsMathRound(ec.driftCopies));
+  b.panel.setRangeNumber("driftWander", jsMathRound(ec.driftWander * 100));
+  b.panel.setRangeNumber("driftWidth", jsMathRound(ec.driftWidth * 100));
   b.panel.setRangeNumber("phaserMix", jsMathRound(ep.phaser * 100));
   b.panel.setRangeNumber("phaserRate", jsMathRound(ep.phRate * 100));
   b.panel.setRangeNumber("phaserDepth", jsMathRound(ep.phDepth * 100));
@@ -1204,6 +1219,13 @@ inline void spaceSend(const Brain& b, Generator& gen, const Brain::EchoState& e,
   gen.set("spaceFull", e.spFull ? 1 : 0, layer);
 }
 
+// The Delay's fade and shift and the Chorus's mode and Drift (1 Dec), a layer's.
+inline void modesSend(Generator& gen, const Brain::EchoState& e, int layer) {
+  gen.set("delayPhosphor", e.phosphor ? 1 : 0, layer); gen.set("delayShiftHz", e.shiftHz, layer);
+  gen.set("chorusDrift", e.drift ? 1 : 0, layer); gen.set("driftCopies", e.driftCopies, layer);
+  gen.set("driftWander", e.driftWander, layer); gen.set("driftWidth", e.driftWidth, layer);
+}
+
 // syncPlane, syncEcho, syncCrossings, syncQuantiser: the state written to the
 // generator whole.
 // Layer B's, into layer B; following A's while it has none of its own.
@@ -1250,9 +1272,11 @@ inline void syncEchoB(Brain& b, Generator& gen) {
   if (handLinked(b, kHandDelay)) {
     f.mix = a.mix; f.ms = a.ms; f.sync = a.sync; f.feedback = a.feedback; f.pingPong = a.pingPong;
     f.tone = a.tone; f.lowCut = a.lowCut; f.width = a.width; f.wow = a.wow;
+    f.phosphor = a.phosphor; f.shiftHz = a.shiftHz;
   }
   if (handLinked(b, kHandChorus)) {
     f.chorus = a.chorus; f.rate = a.rate; f.depthMs = a.depthMs; f.centreMs = a.centreMs; f.chorusFeedback = a.chorusFeedback;
+    f.drift = a.drift; f.driftCopies = a.driftCopies; f.driftWander = a.driftWander; f.driftWidth = a.driftWidth;
   }
   if (handLinked(b, kHandPhaser)) { f.phaser = a.phaser; f.phRate = a.phRate; f.phDepth = a.phDepth; f.phFeedback = a.phFeedback; }
   if (handLinked(b, kHandReverb)) {
@@ -1274,6 +1298,7 @@ inline void syncEchoB(Brain& b, Generator& gen) {
   gen.set("delayTone", e.tone, 1); gen.set("delayLowCut", e.lowCut, 1); gen.set("delayWidth", e.width, 1); gen.set("delayWow", e.wow, 1);
   gen.set("chorusDepthMs", e.depthMs, 1); gen.set("chorusMs", e.centreMs, 1);
   gen.set("chorusFeedback", e.chorusFeedback, 1);
+  modesSend(gen, e, 1);
   gen.set("phaserMix", e.phaser, 1); gen.set("phaserRate", e.phRate, 1); gen.set("phaserDepth", e.phDepth, 1);
   gen.set("phaserFeedback", e.phFeedback, 1);
   gen.set("reverbMix", e.rvMix, 1); gen.set("reverbSize", e.rvSize, 1); gen.set("reverbTone", e.rvTone, 1);
@@ -1289,6 +1314,7 @@ inline void syncEcho(Brain& b, Generator& gen) {
   gen.set("delayPingPong", e.pingPong ? 1 : 0); gen.set("chorusMix", e.chorus); gen.set("chorusRate", e.rate);
   gen.set("delayTone", e.tone); gen.set("delayLowCut", e.lowCut); gen.set("delayWidth", e.width); gen.set("delayWow", e.wow);
   gen.set("chorusDepthMs", e.depthMs); gen.set("chorusMs", e.centreMs); gen.set("chorusFeedback", e.chorusFeedback);
+  modesSend(gen, e, 0);
   gen.set("phaserMix", e.phaser); gen.set("phaserRate", e.phRate); gen.set("phaserDepth", e.phDepth);
   gen.set("phaserFeedback", e.phFeedback);
   gen.set("reverbMix", e.rvMix); gen.set("reverbSize", e.rvSize); gen.set("reverbTone", e.rvTone);
@@ -2013,6 +2039,10 @@ inline void restoreSetup(const Json& partial, Brain& brain, Generator& gen, Keyb
     e.depthMs = fieldNum("chorusDepth") / 10;
     e.centreMs = fieldNum("chorusTime") / 10;
     e.chorusFeedback = fieldNum("chorusFeedback") / 100;
+    // The modes (1 Dec): additive, so a code without them is Even, unshifted and the Chorus, as it played.
+    e.phosphor = fieldStr("delayFade") == u"phosphor"; e.shiftHz = fieldNum("delayShift") / 10;
+    e.drift = fieldStr("chorusMode") == u"drift"; e.driftCopies = fieldNum("driftCopies");
+    e.driftWander = fieldNum("driftWander") / 100; e.driftWidth = fieldNum("driftWidth") / 100;
     e.phaser = fieldNum("phaserMix") / 100;
     e.phRate = fieldNum("phaserRate") / 100;
     e.phDepth = fieldNum("phaserDepth") / 100;
@@ -2040,6 +2070,7 @@ inline void restoreSetup(const Json& partial, Brain& brain, Generator& gen, Keyb
     setA("delayTone", e.tone); setA("delayLowCut", e.lowCut); setA("delayWidth", e.width); setA("delayWow", e.wow);
     setA("chorusMix", e.chorus); setA("chorusRate", e.rate); setA("chorusDepthMs", e.depthMs);
     setA("chorusMs", e.centreMs); setA("chorusFeedback", e.chorusFeedback);
+    modesSend(gen, e, 0);
     setA("phaserMix", e.phaser); setA("phaserRate", e.phRate); setA("phaserDepth", e.phDepth);
     setA("phaserFeedback", e.phFeedback);
     setA("reverbMix", e.rvMix); setA("reverbSize", e.rvSize); setA("reverbTone", e.rvTone);
@@ -2068,6 +2099,9 @@ inline void restoreSetup(const Json& partial, Brain& brain, Generator& gen, Keyb
         f.lowCut = slide("bDelayLowCut", 100, e.lowCut);
         f.width = slide("bDelayWidth", 100, e.width);
         f.wow = slide("bDelayWow", 100, e.wow);
+        const auto fade = own("bDelayFade");
+        f.phosphor = fade ? fade->s == u"phosphor" : e.phosphor;
+        f.shiftHz = slide("bDelayShift", 10, e.shiftHz);
       }
       if (!handLinked(brain, kHandChorus)) {
         f.chorus = slide("bChorusMix", 100, e.chorus);
@@ -2075,6 +2109,11 @@ inline void restoreSetup(const Json& partial, Brain& brain, Generator& gen, Keyb
         f.depthMs = slide("bChorusDepth", 10, e.depthMs);
         f.centreMs = slide("bChorusTime", 10, e.centreMs);
         f.chorusFeedback = slide("bChorusFeedback", 100, e.chorusFeedback);
+        const auto mode = own("bChorusMode");
+        f.drift = mode ? mode->s == u"drift" : e.drift;
+        f.driftCopies = slide("bDriftCopies", 1, e.driftCopies);
+        f.driftWander = slide("bDriftWander", 100, e.driftWander);
+        f.driftWidth = slide("bDriftWidth", 100, e.driftWidth);
       }
       if (!handLinked(brain, kHandPhaser)) {
         f.phaser = slide("bPhaserMix", 100, e.phaser);
@@ -2403,7 +2442,8 @@ inline void sliderInput(const std::string& id, Brain& b, Generator& gen, Keyboar
   // B's alone, whichever layer is on the panel.
   else if (id == "planeTurn") { b.planeB.turn = v / 100; syncPlanePanel(b, keys); syncPlane(b, gen); }
   else if (id == "delayMix" || id == "delayMs" || id == "delayFeedback" || id == "delayTone" || id == "delayLowCut"
-           || id == "delayWidth" || id == "delayWow" || id == "chorusMix" || id == "chorusRate"
+           || id == "delayWidth" || id == "delayWow" || id == "delayShift" || id == "driftCopies" || id == "driftWander"
+           || id == "driftWidth" || id == "chorusMix" || id == "chorusRate"
            || id == "chorusDepth" || id == "chorusTime" || id == "chorusFeedback" || id == "phaserMix"
            || id == "phaserRate" || id == "phaserDepth" || id == "phaserFeedback" || id == "reverbMix"
            || id == "reverbSize" || id == "reverbTone" || id == "reverbPre" || id == "reverbSpread"
@@ -2420,6 +2460,10 @@ inline void sliderInput(const std::string& id, Brain& b, Generator& gen, Keyboar
     else if (id == "delayLowCut") e.lowCut = v / 100;
     else if (id == "delayWidth") e.width = v / 100;
     else if (id == "delayWow") e.wow = v / 100;
+    else if (id == "delayShift") e.shiftHz = v / 10;
+    else if (id == "driftCopies") e.driftCopies = v;
+    else if (id == "driftWander") e.driftWander = v / 100;
+    else if (id == "driftWidth") e.driftWidth = v / 100;
     else if (id == "chorusMix") e.chorus = v / 100;
     else if (id == "chorusRate") e.rate = v / 100;
     else if (id == "chorusDepth") e.depthMs = v / 10;
@@ -2568,6 +2612,9 @@ inline bool controlChange(const std::string& id, const std::u16string& written, 
     syncEcho(b, gen);
   }
   else if (id == "delayPingPong") { echoTarget(b, keys, kHandDelay).pingPong = checked; syncEcho(b, gen); }
+  // The Delay's fade and the Chorus's mode (1 Dec), each module's own target; a value the menu has not got is the first.
+  else if (id == "delayFade") { echoTarget(b, keys, kHandDelay).phosphor = text == "phosphor"; syncEchoPanel(b, keys); syncEcho(b, gen); }
+  else if (id == "chorusMode") { echoTarget(b, keys, kHandChorus).drift = text == "drift"; syncEchoPanel(b, keys); syncEcho(b, gen); }
   // The EQ's switch, a field (17 Nov), as the ping-pong is: the module's own target.
   else if (id == "eqOn") { echoTarget(b, keys, kHandEq).eqOn = checked; syncEcho(b, gen); }
   // Each band's own switch (23 Nov), the same way.
@@ -2715,9 +2762,10 @@ inline void copyHand(Brain& b, Generator& gen, int sec, int from, int to) {
     Brain::EchoState& t = from == 0 ? b.echoB : b.echo;
     if (sec == kHandDelay) {
       t.mix = f.mix; t.ms = f.ms; t.sync = f.sync; t.feedback = f.feedback; t.pingPong = f.pingPong;
-      t.tone = f.tone; t.lowCut = f.lowCut; t.width = f.width; t.wow = f.wow;
+      t.tone = f.tone; t.lowCut = f.lowCut; t.width = f.width; t.wow = f.wow; t.phosphor = f.phosphor; t.shiftHz = f.shiftHz;
     } else if (sec == kHandChorus) {
       t.chorus = f.chorus; t.rate = f.rate; t.depthMs = f.depthMs; t.centreMs = f.centreMs; t.chorusFeedback = f.chorusFeedback;
+      t.drift = f.drift; t.driftCopies = f.driftCopies; t.driftWander = f.driftWander; t.driftWidth = f.driftWidth;
     } else if (sec == kHandPhaser) {
       t.phaser = f.phaser; t.phRate = f.phRate; t.phDepth = f.phDepth; t.phFeedback = f.phFeedback;
     } else if (sec == kHandEq) {
@@ -2769,10 +2817,12 @@ inline bool handsEqual(const Brain& b, const Generator& gen, int sec) {
   const Brain::EchoState &e = b.echo, &f = b.echoB;
   if (sec == kHandDelay)
     return f.mix == e.mix && f.ms == e.ms && f.sync == e.sync && f.feedback == e.feedback && f.pingPong == e.pingPong
-        && f.tone == e.tone && f.lowCut == e.lowCut && f.width == e.width && f.wow == e.wow;
+        && f.tone == e.tone && f.lowCut == e.lowCut && f.width == e.width && f.wow == e.wow
+        && f.phosphor == e.phosphor && f.shiftHz == e.shiftHz;
   if (sec == kHandChorus)
     return f.chorus == e.chorus && f.rate == e.rate && f.depthMs == e.depthMs && f.centreMs == e.centreMs
-        && f.chorusFeedback == e.chorusFeedback;
+        && f.chorusFeedback == e.chorusFeedback && f.drift == e.drift && f.driftCopies == e.driftCopies
+        && f.driftWander == e.driftWander && f.driftWidth == e.driftWidth;
   if (sec == kHandPhaser) return f.phaser == e.phaser && f.phRate == e.phRate && f.phDepth == e.phDepth && f.phFeedback == e.phFeedback;
   if (sec == kHandReverb)
     return f.rvMix == e.rvMix && f.rvSize == e.rvSize && f.rvTone == e.rvTone && f.rvPre == e.rvPre && f.rvSpread == e.rvSpread;

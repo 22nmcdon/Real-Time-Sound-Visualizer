@@ -7,7 +7,7 @@ can automate it and the hand it applies to; the sentence here comes after them. 
 150 characters each. *Paragraph* marks the controls whose card (opened from *More*) needs
 more than the line can carry, with what it should say.
 
-431 controls: 431 lines, none marked as removed by a later stage, 94 wanting a paragraph
+461 controls: 461 lines, none marked as removed by a later stage, 110 wanting a paragraph
 (counted again in G5a, which added the Routings panel's, the Photocell's editor's and the
 Envelope's two switches, and moved the fade to Routings; in G5b, which added a depth's
 three - its slider, its number and its cross - wherever a row of depths is, and whose
@@ -47,7 +47,8 @@ the Plane's Chord · Each note, its switch and the menu it drives, and its Soft;
 Width, Turn, Swing, Swing in, Offset and the whole rotation, and the Plane's older moves' words for where they went;
 and on 1 Dec, the Plane's types: the Type switch and the menu it drives, Spin's Mix, Rate (of the note and in
 hertz), Rate in, its switch and menu, Hand and Low keep, and the host's Plane amount, hidden, with Twist and the bends
-Custom's).
+Custom's); and again on 1 Dec, the Delay's Shift and its Even · Phosphor with the menu it drives, and the Chorus's
+Chorus · Drift with its menu and Drift's Width, Copies and Wander, the Centre's words saying Drift's Delay.
 Each line was checked against the control's code, its section's notes and the help sheet.
 
 ## Questions for the owner
@@ -374,8 +375,13 @@ The band across the top of Play (17 Nov, `play-redesign.md`; with room since 19 
 | chorusMix | Mix | How much chorus you hear; nought is off. A late copy of the pair whose lateness swings, so the figure breathes and turns. | 121 | - |
 | chorusRate | Rate | How fast the copy’s lateness swings, one channel on a sine and the other on its cosine: the pace the figure breathes and turns at. | 130 | - |
 | chorusDepth | Depth | How far the copy’s lateness swings either side of Centre. More is a wider wobble in pitch and a figure that breathes further. | 125 | - |
-| chorusTime | Centre | How late the copy sits, from 1 to 30 ms. Short, with Feedback up, it rings as a flanger; longer is a looser doubling. | 117 | - |
+| chorusTime | Centre · Delay | How late the copy sits, 1 to 30 ms; short, with Feedback up, it rings. In Drift, Delay: how late the latest copy sits, from 5 ms. | 129 | - |
 | chorusFeedback | Feedback | Feeds the copy back into itself, which makes the chorus a flanger: with a short Centre it rings at a pitch of its own. | 118 | - |
+| chorusModes | Chorus · Drift | The Chorus, a late copy swinging in time, or Drift: three to six copies, each shifted by its own slow hertz, so it moves with no wobble in pitch. | 145 | yes — Drift is a frequency-shift ensemble: each copy beats against the sound at its own rate, rates that share no small ratio, so the motion never lines up; the copies are high passed at 150 Hz, so the bass stays dry and in the middle; Depth and Feedback are the Chorus's alone, Width, Copies and Wander Drift's; Mix, Rate and the Delay (the Chorus's Centre) are both's |
+| chorusMode | Mode | The Chorus's mode: the Chorus, or Drift. | 40 | - |
+| driftWidth | Width | Spreads Drift's copies to the two sides. 50% is about the Chorus's width; 100% makes the ears unrelated and loses about 3 dB in mono. | 133 | yes — measured on a held triad at a Mix of 60: the left and right alike by 0.69 at nought, 0.34 at 50%, 0.09 at 75% and -0.11 at 100%, against the Chorus's 0.64; in mono the copies are where they were at every Width, so what the Width adds to the sides is lost there, 1.0 dB more than the dry at 50%, 1.9 at 75% and 2.8 at 100%; the line says not mono-safe from 75% |
+| driftCopies | Copies | How many shifted copies Drift makes, three to six, each its own lateness and its own slow shift. More is thicker. | 113 | - |
+| driftWander | Wander | Lets each copy's shift wander on its own, so the motion never quite repeats. At nought each shift is steady. | 108 | - |
 
 ### Delay
 
@@ -391,6 +397,9 @@ The band across the top of Play (17 Nov, `play-redesign.md`; with room since 19 
 | delayWow | Wow | Drifts the delay time slowly, as a tape’s speed drifts, so each repeat is a little off pitch and its ghost figure turns. | 120 | - |
 | delaySync | Sync | Free, or the time as a note value of the tempo in Perform, following it when it moves. While it is synced, Time is greyed. | 122 | - |
 | delayPingPong | Ping-pong | Sends each repeat to the other side, so the ghost figures alternate between the figure and its reflection across the diagonal. | 126 | - |
+| delayShift | Shift | Turns each repeat this many hertz up or down before it is heard and fed back, so the repeats climb or fall a step a pass. Nought is off. | 136 | yes — a clean frequency shift, every partial moved by the same hertz, so a repeat is not transposed but bent out of tune and further each pass; inside the loop a low pass at the top less the shift and, shifted down, a high pass at the shift keep a pass from wrapping past the top or through nought, so it stays bounded at any Feedback |
+| delayFades | Even · Phosphor | How the repeats fade. Even: each by the Feedback. Phosphor: a loud one faster and a soft one slower, so their trails end at the same faint level. | 145 | yes — a phosphor's light fades hyperbolically, bright light fast and dim light slowly; here each pass's Feedback is divided by one plus twenty times how loud the repeat coming back is; the law is fixed, with no Kinetics knob: the Feedback already says how long a trail is |
+| delayFade | Fade | How the repeats fade: Even, by the Feedback, or Phosphor, loud ones faster than soft. | 85 | - |
 
 ### Reverb
 

@@ -195,6 +195,17 @@ class Generator {
      8), the bank 35 to 50 on four notes (median 36), and on eight, which the
      governor had stepped down, 16.5 to 18 (median 17). Set at the dear end,
      as the other terms are; the prototypes' bench read 7 and 36. */
+  /* What the Chorus's Drift, the Delay's shift and its Phosphor fade cost a
+     pass (1 Dec, drift.h): each runs once a pair, on the mix, never a voice,
+     so it is counted and nothing is stepped down for it. Timed as budget.py
+     times, every case once a round in eleven rounds, each in a turned order,
+     against the same round's chord, a saw chord of four in units of the
+     Plane's own pass at 2x (30): Drift over the Chorus 18 to 18.7 a pass at
+     six copies with Wander (its dear end; 14 at four, still), the shift over
+     the Delay 8 to 8.3, Phosphor 0.9 to 1.3, three runs each. Set at the
+     dear end, as the other terms are. Drift was 40 until each copy's rate
+     was set every 16 samples rather than every one (drift.h says why). */
+  static constexpr double kDriftCost = 20, kShiftCost = 9, kPhosphorCost = 2;
   static constexpr double kOrbitCost = 9, kOrbitBankCost = 40, kOrbitBankThinCost = 20;  // each of the level match's two poles (eachMatch says why)
   // Every key a pedal can hold, and the tails let ring past them: more is made room for as it comes.
   static constexpr std::size_t kVoicesKept = 128 + 2 * kPolyTails;  // and as many again fading out (reconcileVoices)
@@ -1256,6 +1267,13 @@ class Generator {
     else if (field == "delayLowCut") p.delayLowCut = v;
     else if (field == "delayWidth") p.delayWidth = v;
     else if (field == "delayWow") p.delayWow = v;
+    // The Delay's Phosphor fade and its shift in hertz, the Chorus's Drift and its three (1 Dec, drift.h).
+    else if (field == "delayPhosphor") p.delayPhosphor = v != 0;
+    else if (field == "delayShiftHz") p.delayShiftHz = v;
+    else if (field == "chorusDrift") p.chorusDrift = v != 0;
+    else if (field == "driftCopies") p.driftCopies = static_cast<int>(v);
+    else if (field == "driftWander") p.driftWander = v;
+    else if (field == "driftWidth") p.driftWidth = v;
     else if (field == "chorusMix") p.chorusMix = v;
     else if (field == "chorusRate") p.chorusRate = v;
     else if (field == "chorusDepthMs") p.chorusDepthMs = v;
@@ -1714,6 +1732,8 @@ class Generator {
     const auto orbitCost = [&](int kind, bool thin) { return kind == 0 ? 0.0 : kind == 1 ? kOrbitCost : thin ? kOrbitBankThinCost : kOrbitBankCost; };
     const double fixed = (!planeOn ? 0 : passes * ((plane_.nonlinearOn() ? planeCost : 0) + (plane_.timeOn() ? 5.3 : 0)
                                                    + (plane_.spinOn() ? kSpinCost : 0)
+                                                   + (plane_.driftOn() ? kDriftCost : 0) + (plane_.shiftOn() ? kShiftCost : 0)
+                                                   + (plane_.phosphorOn() ? kPhosphorCost : 0)
                                                    + (plane_.orbitOn() ? (plane_.orbitBankOn() ? kOrbitBankCost : kOrbitCost) : 0)))
                          + ((eachA ? 1 : 0) + (eachB ? 1 : 0)) * kEachMatchCost;
     const double costA = voiceCost(a_, askedA, askedF, fmRouted, syncRouted, shapeRouted) + (eachA ? eachCost(false) : 0)

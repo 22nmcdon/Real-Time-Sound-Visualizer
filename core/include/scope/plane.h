@@ -31,6 +31,7 @@
 #include <vector>
 
 #include "scope/bend.h"
+#include "scope/drift.h"
 #include "scope/space.h"
 #include "scope/orbit.h"
 #include "scope/spin.h"
@@ -81,7 +82,19 @@ struct PlaneTimeTone {
   bool delayPingPong = false;
   // F5c: the repeats' tone (1 open), low cut (0 off), width (1 as it was) and wow (0 still).
   double delayTone = 1, delayLowCut = 0, delayWidth = 1, delayWow = 0;
+  /* The Delay's fade and its shift (1 Dec, drift.h): Phosphor in place of
+     Even (false, as it always was), and each repeat turned by this many
+     hertz, nought for none. */
+  bool delayPhosphor = false;
+  double delayShiftHz = 0;
   double chorusMix = 0, chorusRate = 0.6, chorusDepthMs = 3, chorusMs = 12, chorusFeedback = 0;
+  /* The Chorus's mode (1 Dec, drift.h): Drift in place of the Chorus (false,
+     as it always was), its copies, its Wander and its Width (nought to one,
+     a half about the Chorus's own). It shares the Chorus's Mix, Rate and Time. */
+  bool chorusDrift = false;
+  int driftCopies = 4;
+  double driftWander = 0, driftWidth = 0.5;
+  DriftSettings drift() const { return { driftCopies, chorusMs, chorusRate, driftWander, driftWidth, chorusMix }; }
   // P8e, the phaser: amount, sweep in hertz, range (0 to 1 of its octaves), resonance.
   double phaserMix = 0, phaserRate = 0.3, phaserDepth = 0.7, phaserFeedback = 0.3;
   // F5b: which order the three run in after the plane, an index into kFxOrders.
@@ -215,6 +228,7 @@ class Plane {
       fx.dr.assign(static_cast<std::size_t>(delayMax_), 0.0f);
       fx.cl.assign(static_cast<std::size_t>(chorusMax_), 0.0f);
       fx.cr.assign(static_cast<std::size_t>(chorusMax_), 0.0f);
+      fx.drift.make(rate);  // Drift's lines (1 Dec), here and not on the audio thread
     }
     // The reverb's lines, each layer's two channels, made here and not on the audio thread.
     for (int i = 0; i < kReverbLines; i++) reverbLen_[i] = std::max(1, static_cast<int>(jsRound(kReverbLineMs[i] * rate / 1000)));
@@ -262,6 +276,10 @@ class Plane {
     timeSet(timeA_, t, echoRouted);
     if (timeOwnB_ != 0) timeSet(timeB_, *b, echoRouted);
     timeOn_ = timeA_.on || (timeOwnB_ != 0 && timeB_.on);
+    // Drift and the repeats' shift (1 Dec), what the governor costs a pass of each by: on, or a shift still fading out.
+    driftOn_ = timeDrifts(timeA_) || ((timeOwnB_ & 2) && timeDrifts(timeB_));
+    shiftOn_ = timeShifts(timeA_, 0) || ((timeOwnB_ & 4) && timeShifts(timeB_, 1));
+    phosphorOn_ = (timeA_.delayOn && t.delayPhosphor) || ((timeOwnB_ & 4) && timeB_.delayOn && b != nullptr && b->delayPhosphor);
     // Space counts as a time module for what the plane costs and whether it runs at all.
     if (timeA_.spAsked || timeA_.spLive || ((timeOwnB_ & 32) && (timeB_.spAsked || timeB_.spLive))) timeOn_ = true;
     // A new block for the pairs' modules, as the page's planeSetup: asked of each pair as it is stepped.
@@ -419,6 +437,10 @@ class Plane {
     obIn_[1] = (shapeOwnB_ ? shapeB_ : shapeA_).orbitSum ? 1 : 0;
   }
   bool timeOn() const { return timeOn_; }
+  // The Chorus in Drift, and the Delay shifting its repeats (1 Dec), on either pair: what the governor counts.
+  bool driftOn() const { return driftOn_; }
+  bool shiftOn() const { return shiftOn_; }
+  bool phosphorOn() const { return phosphorOn_; }
   // Spin on a pair here, or fading out of it (1 Dec): what the governor costs a pass of it by.
   bool spinOn() const { return spinOn_; }
   // And Orbit, and whether its bank's eight are asked there.
@@ -430,6 +452,10 @@ class Plane {
   static double reverbT60(double size) { return kReverbT60Low * std::pow(kReverbT60Span, size); }
 
  private:
+  static bool timeDrifts(const Time& T) { return T.t != nullptr && T.t->chorusMix > 0 && T.t->chorusDrift; }
+  bool timeShifts(const Time& T, int pair) const {
+    return T.delayOn && (T.t->delayShiftHz != 0 || fx_[static_cast<std::size_t>(pair)].rs.live());
+  }
   // A routing on the echo's level keeps the line running at nought.
   void timeSet(Time& T, const PlaneTimeTone& t, bool echoRouted) const {
     T.t = &t;
@@ -708,6 +734,11 @@ class Plane {
     std::array<std::array<double, 2>, 5> eqL {}, eqR {};
     int eqWas = 0;
     SpaceLine spl;  // Space's right channel's history (30 Nov)
+    // The Delay's shift and Phosphor fade, and the Chorus's Drift with the mode it last ran in (1 Dec, drift.h).
+    RepeatShift rs;
+    PhosphorFade pf;
+    DriftState drift;
+    bool chDrift = false;
   };
 
   /* A module switched on starts from silence (11 Nov), as the page's
@@ -719,10 +750,11 @@ class Plane {
     if (bit == 32) { fx.spl.clear(); return; }
     if (bit == 16) { for (auto& st : fx.eqL) st.fill(0); for (auto& st : fx.eqR) st.fill(0); fx.eqWas = 0; return; }
     if (bit == 1) { fx.ps.fill(0); fx.pl = 0; fx.pr = 0; }
-    else if (bit == 2) { std::fill(fx.cl.begin(), fx.cl.end(), 0.0f); std::fill(fx.cr.begin(), fx.cr.end(), 0.0f); }
+    else if (bit == 2) { std::fill(fx.cl.begin(), fx.cl.end(), 0.0f); std::fill(fx.cr.begin(), fx.cr.end(), 0.0f); fx.drift.clear(); }
     else if (bit == 4) {
       std::fill(fx.dl.begin(), fx.dl.end(), 0.0f); std::fill(fx.dr.begin(), fx.dr.end(), 0.0f);
       fx.dNow = -1; fx.tl = 0; fx.tr = 0; fx.hl = 0; fx.hr = 0; fx.wph = 0;
+      fx.rs.clear(); fx.pf = PhosphorFade();
     } else {
       for (auto* c : { &fx.rvx, &fx.rvy }) {
         std::fill(c->pre.begin(), c->pre.end(), 0.0);
@@ -840,6 +872,15 @@ class Plane {
       } else if (stage == 'c') {
         if (t.chorusMix > 0) {
           timeRuns(fx, 2);
+          /* The mode changed while the module runs (1 Dec): the one coming in
+             starts from silence, as a module switched on does, rather than
+             from what its lines held when it was last chosen. */
+          if (t.chorusDrift != fx.chDrift) {
+            fx.chDrift = t.chorusDrift;
+            if (fx.chDrift) fx.drift.clear();
+            else { std::fill(fx.cl.begin(), fx.cl.end(), 0.0f); std::fill(fx.cr.begin(), fx.cr.end(), 0.0f); }
+          }
+          if (fx.chDrift) { driftStep(t.drift(), fx.drift, rate_, x, y); continue; }
           const double base = t.chorusMs * rate_ / 1000, depth = t.chorusDepthMs * rate_ / 1000;
           const double lim = chorusMax_ - 3;
           const double wl = readLine(fx.cl, fx.cw, std::fmax(1.0, std::fmin(lim, base + depth * T.sin)), chorusMax_);
@@ -869,7 +910,13 @@ class Plane {
           // Tone and low cut in the loop, skipped open and off, as the page's.
           if (T.toneA > 0) { fx.tl += T.toneA * (echoL - fx.tl); fx.tr += T.toneA * (echoR - fx.tr); echoL = fx.tl; echoR = fx.tr; }
           if (T.cutA > 0) { fx.hl += T.cutA * (echoL - fx.hl); fx.hr += T.cutA * (echoR - fx.hr); echoL -= fx.hl; echoR -= fx.hr; }
-          const double fb = std::fmax(0.0, std::fmin(0.9, t.delayFeedback));
+          /* Shift each repeat (1 Dec), before it is heard and fed back; not run
+             at all at nought and faded out, so the old Delay is the same to the bit. */
+          fx.rs.step(t.delayShiftHz, rate_, switchStep_, echoL, echoR);
+          double fb = std::fmax(0.0, std::fmin(0.9, t.delayFeedback));
+          // Phosphor (1 Dec): a loud repeat's feedback cut back hard, a faint one's barely; Even is the Feedback as it was.
+          if (t.delayPhosphor) fb = fx.pf.feedback(fb, echoL, echoR, rate_);
+          else fx.pf.env = 0;
           const auto w = static_cast<std::size_t>(fx.dw);
           if (t.delayPingPong) { fx.dl[w] = static_cast<float>(x + fb * echoR); fx.dr[w] = static_cast<float>(y + fb * echoL); }
           else { fx.dl[w] = static_cast<float>(x + fb * echoL); fx.dr[w] = static_cast<float>(y + fb * echoR); }
@@ -917,6 +964,7 @@ class Plane {
   double switchStep_ = 1;
   int switchPrime_ = 0;
   std::array<TimeFx, 2> fx_;
+  bool driftOn_ = false, shiftOn_ = false, phosphorOn_ = false;
   bool linearOn_ = false, nonlinearOn_ = false, timeOn_ = false, ownB_ = false, turnRoutedB_ = false, spinOn_ = false;
   // Spin on each pair here (1 Dec): its instance, its fade in and priming, and the note it follows.
   std::array<SpinState, 2> spin_ {};
