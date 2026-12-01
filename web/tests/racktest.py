@@ -214,6 +214,39 @@ with sync_playwright() as pw:
     check("a type chosen with the module on starts it: Crush at 6 bits, on", plane["crush"] == {"type": "crush", "snap": "6", "on": True},
           str(plane["crush"]))
 
+    print("\n--- the Plane's line fits across, in every type, down to 960x600 ---")
+    # Batch 1 of the types (1 Dec) put Spin's Rate and the module's arrow past the line's right edge at 1100 and
+    # 960 wide while every height check passed: the line is held across here, each type on, at each window.
+    wide = {}
+    for w, h in ((1660, 1050), (1400, 900), (1200, 680), (1100, 680), (960, 600)):
+        p.set_viewport_size({"width": w, "height": h}); p.wait_for_timeout(400)
+        wide["%dx%d" % (w, h)] = p.evaluate("""async () => {
+          const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+          setView('bench'); setBenchTab('space'); openFx(null);
+          const head = document.querySelector('#planeGroup .fx-head'), out = {};
+          for (const [t, id, v] of [['spin', 'spinMix', '50'], ['crush', 'planeSnap', '6'], ['custom', 'planeTwist', '15']]) {
+            setControl('planeType', t); setControl(id, v); paintRack(); await wait(80);
+            const arrow = head.querySelector('.fx-open').getBoundingClientRect(), box = head.getBoundingClientRect();
+            out[t] = { over: head.scrollWidth - head.clientWidth, arrowIn: arrow.right <= box.right + 0.5 };
+            setControl(id, '0');
+          }
+          setControl('planeType', 'spin'); paintRack();
+          return out;
+        }""")
+    p.set_viewport_size({"width": 1400, "height": 900}); p.wait_for_timeout(400)
+    print("    %s" % wide)
+    check("the Plane's line runs over nowhere, its arrow inside, in Spin, Crush and Custom at five windows",
+          all(v["over"] <= 0 and v["arrowIn"] for t in wide.values() for v in t.values()), str(wide))
+    pushed = p.evaluate("""async () => {
+      setControl('planeType', 'spin'); setControl('spinMix', '50'); paintRack();
+      const head = document.querySelector('#planeGroup .fx-head'), extra = document.createElement('span');
+      extra.style.cssText = 'flex: 0 0 900px; display: block'; head.querySelector('.fx-main').appendChild(extra);
+      await new Promise((r) => setTimeout(r, 80));
+      const over = head.scrollWidth - head.clientWidth; extra.remove(); setControl('spinMix', '0'); paintRack();
+      return over;
+    }""")
+    check("null: a line made 900 px wider does read as over", pushed > 0, str(pushed))
+
     print("\n--- what a switch kept belongs to the sound it was kept from ---")
     kept = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));

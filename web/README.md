@@ -8741,5 +8741,10 @@ version-16 pass; Orbit and the open view's drawings are the second batch.
   a check at Picture nought cannot see it), and no fade at the pair in hertz all passed the
   first piece; each has a check now. The one that survives is the asked cost: Spin left out
   of what the governor compares to decide whether to ask again, which the units cannot show.
+- **Every fit check measured height; the Plane's line ran over sideways.** With the Type and
+  Chord · Each note side by side, Spin's Rate and the module's arrow sat past the line's right
+  edge at 1100 and 960 wide (33 and 67 px) and the line's summary had no room even at
+  1400x900, while fittest and patchtest passed. The two switches are stacked in one cell now,
+  and racktest holds the line across in all three types at five windows, with a null.
 - **Crush's grid is moved between the line and the rest.** It is Crush's main control and
   one of Custom's several, and controls are moved, never copied (`syncPlaneType`).

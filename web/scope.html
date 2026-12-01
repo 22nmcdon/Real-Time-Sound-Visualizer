@@ -1643,7 +1643,10 @@ span.fx-handle { visibility: hidden; }
 /* The Plane's type (1 Dec): its switch first on the line, Custom's place kept while it is hidden, so
    a type chosen moves nothing before it; and the type's own controls, on the line and in the rest, shown
    for their type alone (data-plane-for, read off #planeGroup's data-type). */
-.plane-type-cell { flex: 0 0 auto; align-self: center; margin-right: 4px; }
+.plane-type-cell { flex: 0 0 auto; }
+.plane-switches { flex: 0 0 auto; align-self: center; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-right: 4px; }
+#planeGroup .fx-main > .plane-switches { flex: 0 0 auto; }
+.plane-switches > .plane-mode-cell { align-self: flex-start; margin-right: 0; }
 #planeGroup .fx-main > .plane-type-cell { flex: 0 0 auto; }
 .plane-types button { min-width: 0; }
 .plane-types button[data-unneeded] { visibility: hidden; }
@@ -3864,6 +3867,9 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
                        time. The switch drives the hidden menu, which the plugin, undo and a setup
                        hear, as Chord · Each note's does. Custom is an older setup's bends, shown
                        only while a setup has them, its place kept so nothing moves. -->
+                  <!-- The two switches stacked in one cell (1 Dec): side by side they took 240 px of a line
+                       with none to spare at 1100 wide and below, and pushed Spin's Rate and the arrow out. -->
+                  <div class="plane-switches">
                   <div class="plane-type-cell" id="planeTypeRow">
                     <select id="planeType" hidden aria-label="The Plane's type">
                       <option value="spin" selected>Spin</option>
@@ -3890,6 +3896,7 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
                       aria-label="Where the Plane bends: the chord, or each note"><button type="button" role="radio"
                       data-mode="chord" aria-checked="true">Chord</button><button type="button" role="radio"
                       data-mode="each" aria-checked="false">Each note</button></span>
+                  </div>
                   </div>
                   <!-- Spin's Mix and Rate (1 Dec): the Rate a ratio of each note's pitch, or in
                        hertz, one knob shown by Rate in (the rest). -->
