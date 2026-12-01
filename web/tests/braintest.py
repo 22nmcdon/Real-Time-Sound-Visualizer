@@ -603,7 +603,16 @@ with sync_playwright() as pw:
       el.bars.value = '800000000'; el.bar0.dispatchEvent(new Event('input'));
       out.bars = [genSettings(0).bars.join(''), genSettings(1).bars.join('')];
       document.getElementById('editHandA').click(); await wait(50);
-      midiNoteOn(48, 100); midiNoteOn(72, 100); await wait(700);
+      /* Read once the instrument has said it holds the notes - a chunk's readings carry its envelope,
+         so one above nought was made after they were struck - and then 700 ms of what it played (1 Dec).
+         Until then 700 ms of the wall's time, which on a loaded page is chunks made before the notes,
+         the class of the layerplane read that went red in a full run. */
+      out.envBefore = state.source.envelope;
+      midiNoteOn(48, 100); midiNoteOn(72, 100);
+      const t0 = performance.now();
+      while (!(state.source.envelope > 0) && performance.now() - t0 < 20000) await wait(10);
+      out.struckAfter = state.source.envelope > 0 ? Math.round(performance.now() - t0) : -1;
+      await waitHeard(700);
       const w = state.source.getLatestWindow(8192);
       out.figures = sourceFigures();
       out.hz = w.map((lane) => estimateFrequency(lane, state.source.sampleRate));
@@ -636,6 +645,8 @@ with sync_playwright() as pw:
           seen["figures"] == [[0, 1], [2, 3]] and layered(seen["hz"], 130.81, 261.63)
           and seen["names"] == ["A \u00b7 X", "A \u00b7 Y", "B \u00b7 X", "B \u00b7 Y"], "%s %s" % (seen["hz"], seen["names"]))
     check("and the reading fails with the figures the other way round", not layered(seen["hz"], 261.63, 130.81))
+    check("it was read after the instrument said it held the notes, whose envelope was at nought before them",
+          seen["struckAfter"] >= 0 and seen["envBefore"] == 0, "%s ms, %s before" % (seen["struckAfter"], seen["envBefore"]))
     check("the generator's envelope is a source the page can read: up while a note is held, back down after",
           seen["envelope"] > 0.3 and seen["envelopeAfter"] < 0.01, "%.3f then %.3f" % (seen["envelope"], seen["envelopeAfter"]))
     check("the fade's dot follows a note: in the wait, then past it", seen["inWait"] == "delay" and seen["later"] in ("decay", "sustain")

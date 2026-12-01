@@ -283,9 +283,31 @@ with sync_playwright() as pw:
       el.midiLayers.value = 'split'; el.midiLayers.dispatchEvent(new Event('change'));
       await wait(200);
       midiNoteOn(48, 100); midiNoteOn(55, 100); midiNoteOn(72, 100); await wait(500);
-      // Each read waits for half a second of what the instrument played after the change, not of the wall's time (21 Nov).
+      /* Each read waits until the instrument says it has taken the change, then for half a second of
+         what it played after (1 Dec). Until then it waited half a second of sound from the press
+         (waitHeard, 21 Nov), which counts the frames the page takes in from the press on - and a loaded
+         page takes in the chunks the worklet made before the press as well, still queued for it. In a
+         full run the echo's link read 1.497, B's lanes still holding the echo, once: the link heard
+         later than the 0.16 s of slack the 16384-sample window left. The instrument's state lists the
+         hands it has taken (pluginHands), and it is posted after the block that played them, so the
+         chunks the page takes after it has read it are all from after the change. */
+      const handsTaken = async () => {
+        const s = await scopeHost.call('scopeState');
+        return s && s.code ? JSON.parse(atob(s.code)).pluginHands || [] : [];
+      };
+      const tailIs = (hands, tail) => JSON.stringify(hands.slice(-tail.length)) === JSON.stringify(tail);
+      const waits = {};
+      // `tail`, the last hands the instrument must say it took, is never the tail before the press, so the wait cannot be met early.
+      const heard = async (name, tail, ms = 500, most = 20000) => {
+        const t0 = performance.now(), before = tailIs(await handsTaken(), tail);
+        while (!tailIs(await handsTaken(), tail)) {
+          if (performance.now() - t0 > most) { waits[name] = { took: -1, before }; return; }
+          await wait(10);
+        }
+        waits[name] = { took: Math.round(performance.now() - t0), before };
+        await waitHeard(ms);
+      };
       const lows = async () => {
-        await waitHeard(500);
         const w = state.source.getLatestWindow(4096);
         return { lanes: w.length, aX: Math.min(...w[0]), bX: Math.min(...w[2]), bPeak: Math.max(...w[2].map(Math.abs)) };
       };
@@ -296,9 +318,11 @@ with sync_playwright() as pw:
       // B's own type Custom first (1 Dec): Mirror is Custom's, and a fresh setup is Spin.
       el.planeType.value = 'custom'; el.planeType.dispatchEvent(new Event('change'));
       el.planeMirror.value = '1'; el.planeMirror.dispatchEvent(new Event('change'));
+      await heard('own', [['c', 'planeType', 'custom'], ['c', 'planeMirror', '1']]);
       const own = await lows();
       // Linked again from the lower hand, whose plane is bare, so B's goes.
       hand(0); press('linkPlane');
+      await heard('together', [['k', 'editHandA'], ['k', 'linkPlane']]);
       const together = await lows();
       // B's own echo, 21 ms late at half level: B's 523 Hz note is ten
       // periods and a fiftieth late, so it adds near enough in step - B's
@@ -307,19 +331,25 @@ with sync_playwright() as pw:
          its peak over 4096 samples wandered 2.1 per cent with nothing changed - past the 2 per cent asked, so on a
          loaded run, the reads further apart, it went red (1.021, 1.024). Over 16384 it holds within 0.5. */
       const big = async () => {
-        await waitHeard(500);
         const w = state.source.getLatestWindow(16384);
         return { a: Math.max(...w[0].map(Math.abs)), b: Math.max(...w[2].map(Math.abs)) };
       };
       const slide = (id, v) => { el[id].value = String(v); el[id].dispatchEvent(new Event('input')); };
+      await waitHeard(500);
       const eDry = await big();
       hand(1); press('linkDelay'); await wait(50);
       slide('delayFeedback', 0); slide('delayMs', 21); slide('delayMix', 50);
+      await heard('eOwn', [['k', 'linkDelay'], ['s', 'delayFeedback', '0'], ['s', 'delayMs', '21'], ['s', 'delayMix', '50']]);
       const eOwn = await big();
       hand(0); press('linkDelay');
+      // The null, the wait cut to nothing: the window is all from before the link, B's echo in it.
+      const eCut = await big();
+      await heard('eBack', [['k', 'editHandA'], ['k', 'linkDelay']]);
       const eBack = await big();
+      // And the wait's own null: a hand never sent is never said to be taken, and the wait gives up.
+      await heard('never', [['k', 'noSuchHand']], 500, 400);
       midiPanic();
-      return { own, together, eDry, eOwn, eBack, kind: state.source.kind, driver: (state.source && state.source.postsLfos ? 'instrument' : 'none') };
+      return { own, together, eDry, eOwn, eCut, eBack, waits, kind: state.source.kind, driver: (state.source && state.source.postsLfos ? 'instrument' : 'none') };
     }""")
     print("    %s: lowest X, A's and B's: B's own mirror %.3f %.3f; linked %.3f %.3f"
           % (inst["kind"], inst["own"]["aX"], inst["own"]["bX"], inst["together"]["aX"], inst["together"]["bX"]))
@@ -334,6 +364,14 @@ with sync_playwright() as pw:
           abs(eo["b"] / ed["b"] - 1.5) < 0.05 and abs(eo["a"] / ed["a"] - 1) < 0.02, "%.3f %.3f" % (eo["b"] / ed["b"], eo["a"] / ed["a"]))
     check("and linked again from the lower, where the echo is A's and dry, B's are as they were", abs(ebk["b"] / ed["b"] - 1) < 0.02,
           "%.3f" % (ebk["b"] / ed["b"]))
+    w = inst["waits"]
+    print("    the instrument said it had taken each change after (ms): %s" % {k: v["took"] for k, v in w.items()})
+    check("each read waited until the instrument said it had taken the change, which it had not before the press",
+          all(w[k]["took"] >= 0 and not w[k]["before"] for k in ("own", "together", "eOwn", "eBack")), str(w))
+    check("null: a hand never sent is never said to be taken, and the wait gives up rather than passing",
+          w["never"]["took"] == -1, str(w["never"]))
+    check("null: the echo's link read with the wait cut to nothing holds B's echo still, and fails the check above",
+          abs(inst["eCut"]["b"] / ed["b"] - 1) > 0.3, "%.3f" % (inst["eCut"]["b"] / ed["b"]))
 
     check("no page errors", not bad, "; ".join(bad[:3]))
     b.close()
