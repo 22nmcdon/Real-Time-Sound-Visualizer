@@ -263,18 +263,20 @@ def run(kit):
     # Which harmonics it rings, by the bank hearing counter-clockwise: each of the six lifted past 3 dB or left within one.
     # The ring is the same at any Width, read at the full quarter turn; what it adds to differs with the Width (the heard
     # left is later or earlier against it), so the choice is read, not the decibels.
-    bank = {"planeType": "orbit", "orbitModes": "bank", "orbitDecay": 900, "orbitAmount": 100}
+    obank = {"planeType": "orbit", "orbitModes": "bank", "orbitDecay": 900, "orbitAmount": 100}
     chose = lambda l: [bool(v > 3) for v in l]
-    b100, b50, bcw = lifts(dict(bank, orbitHand=100), 100), lifts(dict(bank, orbitHand=100), 50), lifts(dict(bank, orbitHand=-100), 100)
+    b100, b50, bcw = lifts(dict(obank, orbitHand=100), 100), lifts(dict(obank, orbitHand=100), 50), lifts(dict(obank, orbitHand=-100), 100)
     clear = lambda l: all(v > 3 or abs(v) < 1 for v in l)
     check("Orbit's bank chooses the same harmonics at Width 50 as at 100: %s" % chose(b100),
           chose(b50) == chose(b100) and any(chose(b100)) and not all(chose(b100)) and clear(b50) and clear(b100),
           "%s against %s" % (np.round(b50, 2), np.round(b100, 2)))
     null("and hearing the other way it chooses the others: %s" % chose(bcw), chose(bcw) != chose(b100), str(np.round(bcw, 2)))
 
+    # On the saw's triad, which has harmonics turning both ways: the base is a sine, which at its full quarter turn
+    # turns only clockwise, so an Orbit hearing counter-clockwise has nothing there to ring (-38.8 dB, rightly).
     def differs(setup, notes=TRIAD):
-        dry = held(kit, BASE, notes, t=3.0)[int(1.0 * RATE):]
-        wet = held(kit, dict(BASE, **setup), notes, t=3.0)[int(1.0 * RATE):]
+        dry = held(kit, SAW, notes, t=3.0)[int(1.0 * RATE):]
+        wet = held(kit, dict(SAW, **setup), notes, t=3.0)[int(1.0 * RATE):]
         return 10 * np.log10(np.mean((wet - dry) ** 2) / np.mean(dry ** 2))
     strong = differs({"planeType": "orbit", "orbitModes": "bank", "orbitDecay": 4000, "orbitHand": 100, "orbitAmount": 150})
     gentle = differs({"planeType": "orbit", "orbitModes": "one", "orbitPitch": 300, "orbitDecay": 900, "orbitHand": 100,
@@ -284,8 +286,8 @@ def run(kit):
     null("round 2's (Pitch 3, 900 ms, Amount 0.35, one pair) differs far less: %.1f dB" % gentle, gentle < strong - 6)
 
     ub, uo = units({"planeType": "orbit", "orbitAmount": 100}), units({"planeType": "orbit", "orbitModes": "one", "orbitAmount": 100})
-    check("Orbit's bank on each of four notes costs four of kOrbitBankCost (36), and one pair four of kOrbitCost (7): %.1f and %.1f"
-          % (ub - u0, uo - u0), abs(ub - u0 - 144) < 1e-9 and abs(uo - u0 - 28) < 1e-9)
+    check("Orbit's bank on each of four notes costs four of kOrbitBankCost (40), and one pair four of kOrbitCost (9): %.1f and %.1f"
+          % (ub - u0, uo - u0), abs(ub - u0 - 160) < 1e-9 and abs(uo - u0 - 36) < 1e-9)
     # The governor's step down of the bank: read from the budget's word, which the face says.
     def thin_word(setup):
         heavy = dict(BASE, shape="drawbars", oscUnison=7, **setup)

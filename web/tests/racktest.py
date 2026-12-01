@@ -224,7 +224,7 @@ with sync_playwright() as pw:
           const wait = (ms) => new Promise((r) => setTimeout(r, ms));
           setView('bench'); setBenchTab('space'); openFx(null);
           const head = document.querySelector('#planeGroup .fx-head'), out = {};
-          for (const [t, id, v] of [['spin', 'spinMix', '50'], ['crush', 'planeSnap', '6'], ['custom', 'planeTwist', '15']]) {
+          for (const [t, id, v] of [['spin', 'spinMix', '50'], ['orbit', 'orbitAmount', '75'], ['crush', 'planeSnap', '6'], ['custom', 'planeTwist', '15']]) {
             setControl('planeType', t); setControl(id, v); paintRack(); await wait(80);
             const arrow = head.querySelector('.fx-open').getBoundingClientRect(), box = head.getBoundingClientRect();
             out[t] = { over: head.scrollWidth - head.clientWidth, arrowIn: arrow.right <= box.right + 0.5 };
@@ -235,7 +235,7 @@ with sync_playwright() as pw:
         }""")
     p.set_viewport_size({"width": 1400, "height": 900}); p.wait_for_timeout(400)
     print("    %s" % wide)
-    check("the Plane's line runs over nowhere, its arrow inside, in Spin, Crush and Custom at five windows",
+    check("the Plane's line runs over nowhere, its arrow inside, in Spin, Orbit, Crush and Custom at five windows",
           all(v["over"] <= 0 and v["arrowIn"] for t in wide.values() for v in t.values()), str(wide))
     pushed = p.evaluate("""async () => {
       setControl('planeType', 'spin'); setControl('spinMix', '50'); paintRack();
@@ -246,6 +246,34 @@ with sync_playwright() as pw:
       return over;
     }""")
     check("null: a line made 900 px wider does read as over", pushed > 0, str(pushed))
+
+    print("\n--- the Plane's drawing: its type's, from the settings, still ---")
+    # Batch 2 (1 Dec): Spin's rose, Orbit's spiral and Crush's grid in the rest, Custom none; each drawn again
+    # when a control moves and at no other time, as Ink's drawings are.
+    fig = p.evaluate("""async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      openFx('plane', true); await wait(100);
+      const svg = el.planeFigure, out = {};
+      for (const t of ['spin', 'orbit', 'crush', 'custom']) {
+        setControl('planeType', t); await wait(50);
+        out[t] = { shown: svg.getBoundingClientRect().width > 0, html: svg.innerHTML };
+      }
+      setControl('planeType', 'spin'); setControl('spinMix', '100'); setControl('spinRatio', '50'); await wait(50);
+      const a = svg.innerHTML; await wait(1200); const still = svg.innerHTML === a;
+      setControl('spinRatio', '51'); await wait(50); const moved = svg.innerHTML !== a;
+      setControl('spinRatio', '50'); setControl('spinMix', '0');
+      setControl('planeType', 'orbit'); setControl('orbitHand', '100'); await wait(50); const ccw = svg.innerHTML;
+      setControl('orbitHand', '-100'); await wait(50); const cw = svg.innerHTML;
+      setControl('orbitHand', '100'); setControl('planeType', 'spin'); openFx(null);
+      return { out, still, moved, hands: ccw !== cw };
+    }""")
+    shown = {t: v["shown"] for t, v in fig["out"].items()}
+    check("the rest draws Spin's, Orbit's and Crush's figures, each its own, and Custom none",
+          shown == {"spin": True, "orbit": True, "crush": True, "custom": False}
+          and len({fig["out"][t]["html"] for t in ("spin", "orbit", "crush")}) == 3, str(shown))
+    check("still: a second with nothing moved draws nothing new", fig["still"])
+    check("null: a Rate moved by a hundredth draws it again, and Orbit's spiral turns the way its Hand hears",
+          fig["moved"] and fig["hands"], str((fig["moved"], fig["hands"])))
 
     print("\n--- what a switch kept belongs to the sound it was kept from ---")
     kept = p.evaluate("""async () => {

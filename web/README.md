@@ -8748,3 +8748,32 @@ version-16 pass; Orbit and the open view's drawings are the second batch.
   and racktest holds the line across in all three types at five windows, with a null.
 - **Crush's grid is moved between the line and the rest.** It is Crush's main control and
   one of Custom's several, and controls are moved, never copied (`syncPlaneType`).
+## The Plane's types, batch 2: Orbit and the drawings (1 Dec)
+
+Orbit (`core/include/scope/orbit.h`) is a direction-aware resonator: Mathews and Smith's
+complex one-pole, at a Pitch that is a share of each note, ringing only for a partial turning
+its way. It runs on each Poly voice, or on the pair in Mono and Dyad. The Plane's rest draws the
+type (`paintPlaneFigure`). `core/tests/pieces/planetypes.py` holds it. What was not obvious:
+
+- **The base sound is a pure sine, and Orbit hearing counter-clockwise has nothing to ring
+  in it.** At its full quarter turn a sine turns only clockwise. The strong setting read
+  -38.8 dB from the dry on the base triad, which is right. The check plays a saw, whose
+  harmonics turn both ways, and reads 7.9 dB (round 3 heard 4.9 to 7.1 on pads).
+- **"The same harmonics at any Width" is a choice, not a level.** The ring is worked out
+  from the voice at its full quarter turn, so it is identical at every Width. But it is added
+  to the heard pair, whose left channel is later or earlier against it at another Width, so a
+  partial's level moves by up to 1.6 dB. The check reads which harmonics rise past 3 dB.
+- **A knob alone in a row is drawn as a line.** Custom's Twist followed Crush's grid cell, so
+  it counted as alone and took a line's width. At 960x600 in Custom that ran 30 px past the
+  edge. The grid's cell moved after the Twist; range inputs keep their order, so the morph's
+  walk is unchanged.
+- **Custom's place in the type switch is no longer kept.** With Orbit the switch had four
+  places and the line's summary 2 px at 960x600. Custom only arrives with a setup and only
+  leaves when another type is chosen, which replaces the line's knobs anyway. The switch's
+  left edge, and everything before it, never moves.
+- **Crush's real grid is under a pixel at 56 px.** The drawing is a magnified piece of the
+  circle at 45 degrees, at the true step, not the grid drawn coarser than it is.
+- **The governor's step down of the bank fades the upper four harmonics out over the switch
+  time, then empties their rings.** Cutting them at once would be a step in the sound.
+  Coming back, they ring up from silence. The face says "Orbit rings four harmonics of
+  eight", from a new place in the budget the instrument serves (`orbitThin`, the 11th).

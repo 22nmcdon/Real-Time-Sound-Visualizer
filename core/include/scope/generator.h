@@ -189,9 +189,13 @@ class Generator {
      prototypes' bench read 7 for the four-section pair and 9 for the six. */
   static constexpr double kSpinCost = 8;
   /* What Orbit costs a voice or a pass (1 Dec): the one pair, the bank of
-     eight, and the bank stepped down to four. Placeholders until timed as
-     kSpinCost was; the prototypes' bench read 7 and 36. */
-  static constexpr double kOrbitCost = 7, kOrbitBankCost = 36, kOrbitBankThinCost = 19;  // each of the level match's two poles (eachMatch says why)
+     eight, and the bank stepped down to four. Timed as kSpinCost was, a saw
+     chord of four and of eight in two hands, five rounds each case beside the
+     bare chord and the Plane's own pass: the pair 7 to 9.5 a voice (median
+     8), the bank 35 to 50 on four notes (median 36), and on eight, which the
+     governor had stepped down, 16.5 to 18 (median 17). Set at the dear end,
+     as the other terms are; the prototypes' bench read 7 and 36. */
+  static constexpr double kOrbitCost = 9, kOrbitBankCost = 40, kOrbitBankThinCost = 20;  // each of the level match's two poles (eachMatch says why)
   // Every key a pedal can hold, and the tails let ring past them: more is made room for as it comes.
   static constexpr std::size_t kVoicesKept = 128 + 2 * kPolyTails;  // and as many again fading out (reconcileVoices)
 
