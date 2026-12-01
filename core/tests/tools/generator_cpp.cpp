@@ -13,6 +13,32 @@
 #include "scope/generator.h"
 #include "scope/sources.h"
 
+/* The recorded runs route by slot number, as the page's generator took
+   them, and eleven of those slots were a rack module's until the free rack's
+   R1 (1 Dec) gave each instance's place four slots of its own after them
+   (generator.h's slot::rack). This is the one map from the old slots to the
+   places the core reads, written once; every other slot is as it was. A run
+   asks for an accumulator of so many slots, and a route past its end was
+   ignored by the page's typed array: such a route stays ignored (-1), and
+   the core is made long enough for the places. */
+int gSlots = 0;
+int recordedSlot(int s) {
+  namespace sl = scope::slot;
+  if (s >= gSlots) return -1;
+  if (s == sl::Radius) return sl::rack(scope::kRackPlane, 0);
+  if (s == sl::Twist) return sl::rack(scope::kRackPlane, 1);
+  if (s == sl::Turn) return sl::rack(scope::kRackPlane, 2);
+  if (s == sl::SpaceTurn) return sl::rack(scope::kRackSpace, 0);
+  if (s == sl::Phaser) return sl::rack(scope::kRackPhaser, 0);
+  if (s == sl::Echo) return sl::rack(scope::kRackDelay, 0);
+  if (s == sl::EchoTime) return sl::rack(scope::kRackDelay, 1);
+  if (s == sl::DelayTone) return sl::rack(scope::kRackDelay, 2);
+  if (s == sl::Reverb) return sl::rack(scope::kRackReverb, 0);
+  if (s == sl::ReverbSize) return sl::rack(scope::kRackReverb, 1);
+  if (s == sl::ReverbTone) return sl::rack(scope::kRackReverb, 2);
+  return s;
+}
+
 namespace {
 std::vector<std::string> splitOn(const std::string& text, char sep) {
   std::vector<std::string> out;
@@ -59,7 +85,8 @@ void run(const std::vector<std::string>& head, const Events& events) {
     lfos[static_cast<std::size_t>(i)].rate = num(parts[1]);
   }
   std::vector<std::unique_ptr<scope::CycleTables>> scans;  // outlives the core, which reads them by pointer
-  scope::Generator core(rate, static_cast<int>(num(p["slots"])), lfos, static_cast<std::uint32_t>(num(p["seed"])));
+  gSlots = static_cast<int>(num(p["slots"]));
+  scope::Generator core(rate, std::max(gSlots, scope::slot::Used), lfos, static_cast<std::uint32_t>(num(p["seed"])));
   /* At the Width these runs were recorded at, one, the page's default then: the
      instrument opens at a half since 17 Nov (the owner's), which ears.py,
      widthtest.py and the shell test hold; a run that wants another sets it. */
@@ -102,7 +129,7 @@ void run(const std::vector<std::string>& head, const Events& events) {
               const auto g = splitOn(r, '/');
               scope::Route route;
               route.index = static_cast<int>(num(g[0]));
-              route.held = num(g[1]); route.heldB = num(g[2]); route.slot = static_cast<int>(num(g[3]));
+              route.held = num(g[1]); route.heldB = num(g[2]); route.slot = recordedSlot(static_cast<int>(num(g[3])));
               route.amount = num(g[4]); route.amountB = num(g[5]); route.unipolar = (static_cast<int>(num(g[6])) & 1) != 0;
               route.loop = (static_cast<int>(num(g[6])) & 2) != 0;
               list.push_back(route);

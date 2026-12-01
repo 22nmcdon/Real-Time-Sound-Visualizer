@@ -41,6 +41,14 @@ const wasmBytes = process.env.WASM_FILE ? new Uint8Array(fs.readFileSync(process
   return Uint8Array.from(Buffer.from(page.slice(at + 22, page.indexOf("\"/* WASM_CORE_END */", at)), "base64"));
 })();
 const module = new WebAssembly.Module(wasmBytes);
+/* The recorded runs route by slot number, and eleven of those were a rack
+   module's until the free rack's R1 (1 Dec) gave each instance's place four
+   of its own after slot 40: generator_cpp.cpp's recordedSlot, the same map,
+   and a route past the run's own count of slots ignored, as it was. */
+const RACK_SLOT = (place, param) => 41 + 4 * place + param;
+const RECORDED_SLOT = { 17: RACK_SLOT(0, 0), 18: RACK_SLOT(0, 1), 32: RACK_SLOT(0, 2), 40: RACK_SLOT(1, 0), 35: RACK_SLOT(3, 0),
+                        24: RACK_SLOT(5, 0), 25: RACK_SLOT(5, 1), 36: RACK_SLOT(5, 2), 37: RACK_SLOT(6, 0), 38: RACK_SLOT(6, 1),
+                        39: RACK_SLOT(6, 2) };
 const build = (seed) => (rate, slots, lfos) => made(module, rate, slots, lfos, seed);
 
 // The tables are typed arrays, as a page could hand them over: the compiled
@@ -61,7 +69,8 @@ function run(head, events) {
     const [shape, hz] = (p["lfo" + i] || "sine,0.2").split(",");
     return { shape, rate: Number(hz), depth: 0.5, phase: 0, held: 0, value: 0, epoch: 0 };
   });
-  const core = build(Number(p.seed))(rate, Number(p.slots), lfos);
+  // Long enough for the rack's places; a route past the run's own count is ignored (RECORDED_SLOT says why).
+  const core = build(Number(p.seed))(rate, Math.max(Number(p.slots), 69), lfos);
   // At the Width the runs were recorded at, one, as generator_cpp sets it (the default is a half since 17 Nov).
   core.set("stereoWidth", 1); core.set("drawnWidth", 1);
   const out = [];
@@ -81,7 +90,7 @@ function run(head, events) {
         core.setRoutes(a[0] === "none" ? [] : a[0].split("+").map((r) => {
           const [index, held, heldB, slot, amount, amountB, unipolar] = r.split("/").map(Number);
           // The last number is the flags, as the wasm route has them: one unipolar, two the loop's.
-          return { index: index < 0 ? undefined : index, held, heldB, slot, amount, amountB, unipolar: (unipolar & 1) === 1,
+          return { index: index < 0 ? undefined : index, held, heldB, slot: slot >= Number(p.slots) ? -1 : RECORDED_SLOT[slot] ?? slot, amount, amountB, unipolar: (unipolar & 1) === 1,
                    loop: (unipolar & 2) === 2 };
         }));
       } else if (cmd === "gate") core.gate(a[0] === "1", Number(a[1]));
