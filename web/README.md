@@ -8649,6 +8649,54 @@ window, not to one moving inside it: at 0.5 Hz the swing cost 0.015 within each 
 times Still's bound, and at 0.1 Hz it reads 0.0007 - the cost goes with the rate squared. Every preset
 kept its heading under the change.
 
+## Three checks that failed under load (1 Dec)
+
+None was the instrument. Each was a check reading at the wrong moment.
+
+- **The budget's timings, against a machine whose speed moves.** `core/tests/pieces/budget.py`
+  timed each feature once, as the best of five seconds in a process of its own, and read it
+  against the median of all of them. It failed about one run in two, on a different feature
+  each time (morph 1.7, saw 2.0, sine 1.9 against 1.6), and once on its null. On the thread's
+  own processor time and with nothing else running, the same saw chord pinned to one processor
+  read 24 ms one second and 31 ms the next. The cloud machine has two speeds, each lasting
+  seconds, and the best of five inside one process cannot leave a state that outlasts the
+  process. So a case caught slow was read against a median taken mostly fast, and each case
+  moved by 0.13 to 0.41 of the median from run to run. Now every case is timed once a round,
+  in eleven rounds, each in a turned order, and read against its own round's median, and the
+  ratio is the median of those. A case and the median it is judged by then share the machine's
+  state, and a round the state changes in is outvoted. The null's worst case against one sine
+  voice is timed the same way, side by side. Ten runs in a row: all passed, with the largest
+  reading 1.47 and each case's spread 0.06 to 0.28 (before: three in six on testing, and 1.57
+  on a passing run here). It costs 40 seconds more. The general rule: **a ratio between two
+  timings is only a measure if both were taken in the same state of the machine.** Interleave
+  them; do not take them minutes apart and trust the best of each. Min-of-N alone was not enough.
+- **A fixed wait racing a settle that is checked on a tick.** `planemodetest.py` read the undo
+  history 500 ms after a press, against `UNDO_SETTLE` of 400 ms. But `watchUndo` looks every
+  120 ms: once to see the change, then again to see it has held. So the step lands 400 to
+  640 ms after the press, and the read found none three runs in six. Wait for the history to
+  gain its step (`wait_for_function`), with a generous timeout. Fixing it found a second fault
+  that had been hiding. The Plane's switch, clicked 300 ms before the press, had always merged
+  with the press into one step. So undo had switched the Plane off as well, and the null after
+  it ("opening the module moves the line's boxes") had been red only because of that: an off
+  module's line moves when it opens, an on one's does not. The test now waits for the switch's
+  own step and switches the Plane off on purpose before that null. Undo is now checked as
+  undoing exactly the press: one step, counted from before it. Its null is a dispatched,
+  untrusted press, which reads nought steps.
+- **A smoothing that settles by frames, waited for by the clock.** `eqtest.py` read the EQ
+  editor's spectrum (`eqEd.spec`) 1200 ms after each change, to a hundredth of a decibel. That
+  spectrum keeps a quarter of each new frame (`EQ_SPEC_SMOOTH`), so a 1 dB step is still 0.01 dB
+  short after 16 frames. Alone, 1200 ms is 72 frames. Beside two suites and two busy loops it
+  was 17 to 37, and in the full runs that failed it worked out at about 10: `ends`, a reading
+  taken 0.96 dB above the one before it, was left 0.047 dB short (and 0.0115 dB on an earlier
+  run). It never failed alone, so it looked like noise. It reproduces on demand with DevTools'
+  CPU throttling on the page (`Emulation.setCPUThrottlingRate`): 4x read 0.0065, 8x 0.30 and
+  16x 2.7. Every reading now waits the 1200 ms for the sound and then 48 frames of the
+  spectrum, and records the frames it got, which a check holds at 48 or more. Throttled 4x, 8x
+  and 16x it reads 0.0000. Its null, the frame wait cut short, reads 0 frames and 3.75 dB, and
+  both checks go red. CPU throttling is the cheap way to make a load-only flake happen on
+  demand. The general rule: **wait for whatever the reading depends on.** Here that is frames
+  of the smoothing, not seconds.
+
 ## The Plane's types, batch 1: the engine, Spin, Crush and Custom (1 Dec)
 
 The owner's decision after the Plane prototypes' three listening rounds
