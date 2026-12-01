@@ -29,6 +29,12 @@ and what is checked for it, each with its null:
   until its own batch and as an old project's hands keep it), are `gen.echo`
   in the version-16 code to the bit. The null: `fx.dl2.mix`, an instance the
   rack does not hold, reaches nothing.
+- Today's names in a version-17 setup read as the module's settings (a
+  name read two ways): the figure's fields under today's names, stamped 17,
+  play the rack at rest; the null, the same as a version-16 code, is heard.
+- The tail a host is told counting a module the rack does not hold: with no
+  delay or reverb it is the release alone; the null, the same figure with
+  them in, reads their repeats and decay.
 - Real time: the face's order menu moved through all six orders, every
   eighth block for hundreds of blocks, reorders the rack, and the blocks
   that follow allocate nothing on the audio thread (block_alloc_cpp's
@@ -160,6 +166,19 @@ def run(kit):
           h(code(dict(gone, **{"dl1.mix": 45}), 17)) == h(code(gone, 17)))
     null("the same field with the instance in the rack is heard",
          h(code(dict(gone, **{"dl1.mix": 45, "rack": "pl1 sp1 eq1 ph1 ch1 dl1 rv1"}), 17)) != h(code(gone, 17)))
+
+    # Today's names in a version-17 setup mean nothing (setup.h's faceSetupOf drops them).
+    check("today's names in a version-17 setup are not read: the figure's fields under them play the base's rack at rest",
+          h(code(dict(FIG, rack="pl1 sp1 eq1 ph1 ch1 dl1 rv1"), 17)) == h(code({k: x for k, x in FIG.items() if k not in V17}, 17)))
+    null("the same fields as a version-16 code are heard", h(code(FIG, 16)) != h(code({k: x for k, x in FIG.items() if k not in V17}, 17)))
+
+    # The tail a host is told, over the rack's list (Instrument::tailSeconds).
+    def tail(c):
+        return float(kit.render([["make", RATE, c], ["read", "tail"]])[-1]["tail"][0])
+    short = tail(code(v17(FIG, "pl1 sp1 eq1 ph1 ch1"), 17))
+    check("a delay and a reverb the rack does not hold add nothing to the tail a host is told: the release alone, %.2f s" % short,
+          abs(short - 0.18) < 1e-9)
+    null("the same with them in the rack reads their repeats and decay too", tail(code(v17(FIG), 17)) > 1)
 
     # Routings on their instance.
     r16 = old["routing gen.echo"]

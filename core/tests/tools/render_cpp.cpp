@@ -484,6 +484,8 @@ class Render {
       std::printf("eye %.9g %.9g %s\n", m.seen(), m.seenRate(), m.verdict().c_str());
     } else if (name == "limiter") {
       std::printf("limiter %.9g %.9g %d\n", static_cast<double>(inst_.limiterReduction()), inst_.limiting(), inst_.latency());
+    } else if (name == "tail") {
+      std::printf("tail %.17g\n", inst_.tailSeconds());  // the tail a host is told, in seconds (the free rack's R1 reads it)
     } else if (name == "stagedelay") {
       std::printf("stagedelay %d\n", inst_.stageDelay());
     } else if (name == "budget") {

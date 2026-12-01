@@ -123,7 +123,10 @@ def main():
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
     after = os.path.join(ROOT, "core", "build", "render_proof_after")
     os.makedirs(os.path.dirname(after), exist_ok=True)
-    subprocess.run(["g++", "-std=c++17", "-O2", "-I", os.path.join(ROOT, "core", "include"),
+    # RACK_PROOF_INCLUDE: another copy of the core to build the after side from (the mutation run's).
+    include = os.environ.get("RACK_PROOF_INCLUDE") or os.path.join(ROOT, "core", "include")
+    if os.environ.get("RACK_PROOF_INCLUDE"): after += "-" + str(abs(hash(include)) % 100000)
+    subprocess.run(["g++", "-std=c++17", "-O2", "-I", include,
                     os.path.join(TESTS, "tools", "render_cpp.cpp"), "-o", after], check=True)
     setups = [s for s in gather() if not only or only in s[0]]
     work = [(n, c, poly) for n, c in setups for poly in (False, True)]
