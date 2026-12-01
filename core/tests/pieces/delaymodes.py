@@ -25,6 +25,9 @@ with its null:
   note's third repeat against the loud one's. Even keeps them 9 dB apart (the
   null, which must stay apart, or the reading cannot see a gap); Phosphor
   brings them within 1.5 dB.
+- Shifted up, something constant turned into a tone that climbs: the tail
+  of a narrow pulse under 60 Hz, -64 dB; the null, a 31 Hz saw, which the
+  reading finds there.
 - Shift each repeat not moving each pass by the set hertz: a short 1 kHz
   burst through the Delay, each of four repeats' peak read off its own
   window, k times the shift away, up and down; the null, no shift, every
@@ -76,8 +79,8 @@ OURS = {
     "chorus pad": dict(PAD, chorusMix=50),
     "flanger": dict(PAD, chorusMix=70, chorusTime=15, chorusFeedback=80, chorusDepth=10),
     "chorus then delay": dict(PLUCK, chorusMix=40, fxOrder="cdp"),
-    "a hand's own delay": dict(PLUCK, layers="split", splitAt=60, bDelayMix=70, bDelayFeedback=80),
-    "a hand's own chorus": dict(PAD, layers="split", splitAt=60, chorusMix=30, bChorusMix=80, bChorusRate=200),
+    "a hand's own delay": dict(PLUCK, layers="split", splitAt=60, bPlane=True, bDelayMix=70, bDelayFeedback=80),
+    "a hand's own chorus": dict(PAD, layers="split", splitAt=60, bPlane=True, chorusMix=30, bChorusMix=80, bChorusRate=200),
 }
 
 
@@ -141,7 +144,31 @@ def run(kit):
     CH = dict(PAD, chorusMix=50)
     others = {"driftWidth": 100, "driftCopies": 6, "driftWander": 80}
     check("the Chorus with Drift's Width, Copies and Wander moved is the Chorus to the bit", hheld(dict(CH, **others)) == hheld(CH))
-    null("and in Drift they are heard", hheld(dict(CH, chorusMode="drift", **others)) != hheld(dict(CH, chorusMode="drift")))
+    drift0 = hheld(dict(CH, chorusMode="drift"))
+    heard = {k: hheld(dict(CH, chorusMode="drift", **{k: v})) != drift0 for k, v in others.items()}
+    null("and in Drift each of them is heard on its own", all(heard.values()), str(heard))
+    # Each hand's own mode, read from its twin: B in Drift, A the Chorus.
+    # A rack module's B fields count only with bPlane on, as they always have (restore.h).
+    SPLIT = dict(CH, layers="split", splitAt=60, bPlane=True)
+    def split_hash(more):
+        x = render(kit, dict(SPLIT, **more), [(0.1, [0x90, n, 100]) for n in (48, 52, 67, 72)], 1.2)
+        return hashlib.sha1(x.tobytes()).hexdigest()
+    plain_split = split_hash({})
+    check("the upper hand's own Drift, as bChorusMode, is heard", split_hash({"bChorusMode": "drift"}) != plain_split)
+    null("and its own Chorus, which is A's, is not", split_hash({"bChorusMode": "chorus"}) == plain_split)
+
+    # --- a mode coming back starts from silence ---
+    # Drift, then the Chorus at 0.6 s, then Drift again at 1.0 s, against the Chorus until 1.0 s and Drift after: once
+    # Drift comes back its lines start empty, so the two are the same from there, whatever Drift held before.
+    def modes(first):
+        extra = ([["control", "chorusMode", "drift"], ["to", 0.6]] if first else [["to", 0.6]]) + \
+                [["control", "chorusMode", "chorus"], ["to", 1.0], ["control", "chorusMode", "drift"]]
+        return render(kit, dict(CH, chorusMode="chorus"), [(0.1, [0x90, n, 100]) for n in (57, 60, 64)], 1.6, extra=extra)
+    went, stayed = modes(True), modes(False)
+    i = int(1.0 * RATE) + 256
+    check("Drift chosen again starts from empty lines: after it the sound is the same whether or not it ran before",
+          np.array_equal(went[i:], stayed[i:]))
+    null("before it they differ", not np.array_equal(went[:int(0.6 * RATE)], stayed[:int(0.6 * RATE)]))
 
     # --- Phosphor ---
     ev, t = [], 0.3
@@ -214,6 +241,21 @@ def run(kit):
     null("shifted up, the same repeats climb and stay (%s dB against the unshifted), so the reading sees repeats that survive"
          % [round(v, 1) for v in up], min(up) > -3)
 
+    # Shifted up, the high pass at 20 Hz is the loop's DC blocker. The instrument takes DC out before the rack, so what
+    # it guards is small: a 10 per cent pulse shifted 5 Hz a pass reads under 60 Hz -64 dB of its tail, and the same
+    # with the high pass at 1 Hz -56.5 (the mutation pass, 1 Dec). Rendered, not timed, so the margin is the sound's.
+    def under60(setup, note=57):
+        x = render(kit, setup, [(0.1, [0x90, note, 100]), (0.6, [0x80, note, 0])], 4.0, what="heard")
+        seg = x[int(0.8 * RATE):int(4.0 * RATE), 0]
+        p = np.abs(np.fft.rfft(seg * np.hanning(len(seg)))) ** 2
+        hz = np.fft.rfftfreq(len(seg), 1 / RATE)
+        return db(p[(hz > 2) & (hz < 60)].sum() / p.sum())
+    PULSE = dict(SINE, shape="pulse", width=10, freq=220, amp=60, delayMix=100, delayMs=200, delayFeedback=85)
+    dc = under60(dict(PULSE, delayShift=50))
+    check("shifted up 5 Hz a pass, nothing constant is turned into a tone: under 60 Hz %.1f dB of the tail" % dc, dc < -60)
+    low = under60(dict(PULSE, shape="ramp", delayShift=0), 23)    # B0, 31 Hz
+    null("a 31 Hz saw through the same Delay reads %.1f dB there, so the reading sees what is low" % low, low > -30)
+
     # --- Drift's width and its mono loss ---
     triad = [(0.2, [0x90, n, 100]) for n in (57, 60, 64)]
     def ears(setup):
@@ -236,6 +278,15 @@ def run(kit):
           all(a > b for a, b in zip(corr, corr[1:])) and abs(corr[0] - dry[0]) < 0.05 and corr[-1] < 0.05, str(corr))
     check("its mono loss: under 1.5 dB at the middle and 2 to 4 dB at the top, where the line says not mono-safe",
           -loss[2] < 1.5 and 2 < -loss[-1] < 4 and -loss[3] > 1.5, str(loss))
+    def balance(setup):
+        x = render(kit, setup, triad, 8.5)
+        seg = x[int(2 * RATE):int(8 * RATE)]
+        return db(np.mean(seg[:, 0] ** 2)) - db(np.mean(seg[:, 1] ** 2))
+    bal = [balance(dict(DR, driftWidth=w)) for w in (50, 100)]
+    check("Drift's copies go to both sides alike: left against right %.2f and %.2f dB at Width 50 and 100" % tuple(bal),
+          all(abs(v) < 1 for v in bal))
+    leaned = balance(dict(PAD, spaceTurn=30))
+    null("a sound turned 30 degrees by Space reads %.1f dB, so the reading can see a lean" % leaned, abs(leaned) > 3)
     ch0, ch1 = ears(dict(PAD, chorusMix=60, driftWidth=0)), ears(dict(PAD, chorusMix=60, driftWidth=100))
     null("the Chorus at Drift's two ends reads the same (%.3f and %.3f): the Width is what the reading sees" % (ch0[0], ch1[0]),
          ch0 == ch1)
@@ -265,8 +316,10 @@ def run(kit):
     null("the Twist at 2x does: %d" % late({"planeType": "custom", "planeTwist": 20}), late({"planeType": "custom", "planeTwist": 20}) == 31)
 
     # --- the shift switched on mid-trail ---
+    # A sine's trail, whose steps from sample to sample are small and even, so a jump of phase stands out.
     def step(switch_ms):
-        x = render(kit, dict(PLUCK, delayFeedback=80), [(0.1, [0x90, 69, 110]), (0.2, [0x80, 69, 0])], 2.0,
+        x = render(kit, dict(SINE, delayMix=100, delayMs=500, delayFeedback=80, atk=5, rel=5),
+                   [(0.1, [0x90, 81, 110]), (0.9, [0x80, 81, 0])], 2.0,
                    extra=[["control", "switchMs", str(switch_ms)], ["to", 1.0], ["slider", "delayShift", "300"]])
         d = np.abs(np.diff(x, axis=0)).max(axis=1)
         i = int(1.0 * RATE)

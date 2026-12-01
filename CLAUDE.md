@@ -525,7 +525,28 @@ Do not re-litigate these without a reason; each replaced something that failed.
   the drawn total curve at its band's frequency, its seven knobs moved in
   under it as the values the points write (`setControl`, a knob's path), and
   the Spect view's analysis faint behind it, smoothed, only while open
-  (`eqSpectrumStep`, about 0.2 ms a frame). `eqeditortest.py` holds it. Lines and switches are read off the values a
+  (`eqSpectrumStep`, about 0.2 ms a frame). `eqeditortest.py` holds it. **The Delay and the Chorus have a second way
+  each** (1 Dec, the owner's, after the Plane prototypes' rounds 2 and 3;
+  `scope/drift.h`, on `analytic.h`'s engine, once a pair on the mix, never
+  a voice). In the Delay's rest, *Shift* (`delayShift`, tenths of a hertz
+  either way, nought off) turns each repeat before it is heard and fed back,
+  band-limited at 24 dB an octave so nothing wraps past the top or through
+  nought, and *Even · Phosphor* (`delayFade`, a switch over a hidden menu):
+  Phosphor divides each pass's Feedback by one plus twenty times the
+  returning level, a fixed law with no Kinetics knob, so loud and soft
+  trails end level. The Chorus's rest begins with *Chorus · Drift*
+  (`chorusMode`): Drift is three to six shifted copies sharing the Chorus's
+  Mix, Rate and Time (labelled Delay), with Copies and Wander in the rest and
+  its Width (`driftWidth`, round 3's rescaled law, 50 about the Chorus's
+  width) on the line where Depth is, so choosing a mode moves nothing on the
+  line; each mode's switch and knobs are one row across the rest
+  (`.fx-knobs-row`), so the rest is one height in either mode, and the
+  Delay's five knobs are one row so the tab fits at 960x600. The line says
+  *not mono-safe* from Drift's Width 75. Additive with B twins, Even and
+  the Chorus today's sound to the bit; none is a modulation destination (a
+  shift a source could sweep through nought, and Drift's Width under a
+  source would swing the mono loss). `delaymodestest.py` and the core's
+  `pieces/delaymodes.py` hold it. Lines and switches are read off the values a
   few times a second (`paintRack`). It replaced the Display, Plane and
   "Delay, chorus and phaser" sections; the Numbers read switch went to
   Scope & measure's Measure. Since F5b the order of the phaser, chorus and

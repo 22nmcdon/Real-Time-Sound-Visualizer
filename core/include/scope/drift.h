@@ -31,9 +31,12 @@ namespace scope {
 
    Inside the delay's loop, so three things keep it safe however long it
    runs. The loop's gain is under one (the Feedback stops at 0.9, and the
-   shift is a turn, which changes no partial's level). A DC blocker before
-   the turn: a constant turned at a rate is a tone at that rate, and in a
-   loop it would be one more each pass. And the band each pass is limited
+   shift is a turn, which changes no partial's level). Nothing constant
+   reaches the turn: a constant turned at a rate is a tone at that rate, and
+   in a loop it would be one more each pass, so the high pass below, at
+   20 Hz at the least, is the DC blocker (analytic.h's one-pole at 5 Hz was
+   in front of it too, until the mutation pass found it could change nothing
+   the high pass had not already taken). And the band each pass is limited
    to: shifted up, a partial within the shift of the top would wrap past
    it and come back as a low one, so a low pass at the top less the shift;
    shifted down, one under the shift would go through nought and come back
@@ -52,7 +55,6 @@ namespace scope {
 struct RepeatShift {
   Hilbert hl, hr;
   Phasor ph;
-  DcBlock dl, dr;
   std::array<LrBiquad, 2> lpl, lpr, hpl, hpr;  // each two Butterworth sections, 24 dB an octave
   double in = 0;      // the shifted repeat's share, walking to one while asked and to nought after
   double hz = 0;      // the shift last asked away from nought, which a fade out goes on turning by
@@ -72,11 +74,10 @@ struct RepeatShift {
       for (auto* f : { &lpl, &lpr }) for (auto& b : *f) b.set(std::fmax(40.0, top), rate, false);
       for (auto* f : { &hpl, &hpr }) for (auto& b : *f) b.set(std::fmin(bottom, 0.4 * rate), rate, true);
     }
-    const double k = dcPole(rate);
     const auto band = [](std::array<LrBiquad, 2>& lp, std::array<LrBiquad, 2>& hp, double v) {
       return hp[1].step(hp[0].step(lp[1].step(lp[0].step(v))));
     };
-    const double l = band(lpl, hpl, dl.step(L, k)), r = band(lpr, hpr, dr.step(R, k));
+    const double l = band(lpl, hpl, L), r = band(lpr, hpr, R);
     const Cplx e = ph.step(hz / rate);
     const Cplx al = hl.step(l), ar = hr.step(r);
     const double sl = al.real() * e.real() - al.imag() * e.imag(), sr = ar.real() * e.real() - ar.imag() * e.imag();
