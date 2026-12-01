@@ -10,6 +10,9 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const page = fs.readFileSync(process.env.SCOPE_PAGE || path.join(here, "..", "..", "..", "web", "scope.html"), "utf8");
 function definition(name) {
+  // A one-line constant, as SERVED_LENGTH is.
+  const line = page.indexOf("\nconst " + name + " = ");
+  if (line >= 0) return page.slice(line + 1, page.indexOf("\n", line + 1) + 1);
   const start = page.indexOf("\nfunction " + name + "(");
   if (start < 0) throw new Error("no definition of " + name + " in scope.html");
   return page.slice(start + 1, page.indexOf("\n}\n", start) + 2);
@@ -18,7 +21,8 @@ const bytes = process.env.WASM_FILE ? new Uint8Array(fs.readFileSync(process.env
   const at = page.indexOf("/* WASM_CORE_BEGIN */\"");
   return Uint8Array.from(Buffer.from(page.slice(at + 22, page.indexOf("\"/* WASM_CORE_END */", at)), "base64"));
 })();
-const makeWasmBrain = new Function('"use strict";\n' + definition("makeWasmBrain") + "\nreturn makeWasmBrain;")();
+// SERVED_LENGTH since the readings went as typed-array packets (testing, 1 Dec): the brain's reads size them by it.
+const makeWasmBrain = new Function('"use strict";\n' + definition("SERVED_LENGTH") + definition("makeWasmBrain") + "\nreturn makeWasmBrain;")();
 const module = new WebAssembly.Module(bytes);
 
 // %.9g, as the C library writes it, so a float reads the same from both sides.
