@@ -171,7 +171,16 @@ struct OrbitState {
 /* The ring of one input point `z` (each voice's pair at its full quarter
    turn), at a note's pitch, its state an instance's: what is added to the
    heard pair, already at the Amount and trimmed. The dry is the caller's to
-   trim, by `st.trim`. */
+   trim, by `st.trim`.
+
+   Where an exciter would feed in (the owner's "excite" idea, 1 Dec, a
+   listening study to come; nothing here does it yet): `z` is all the modes
+   hear, so a per-voice burst at note-on - a mallet's click, perhaps the
+   Picture's Strike - would be added to `z` by the caller (voices.h, where
+   the voice's pair is read) before this call, beside the voice's own pair
+   and never into the dry. Each mode's input gain is g = 1 - r, so a burst
+   is heard at the same level at any Decay. A sine, which feeds only its
+   fundamental's clockwise mode, would then set every harmonic ringing. */
 inline Cplx orbitRing(const OrbitSettings& s, OrbitState& st, double noteHz, double rate, Cplx z) {
   const double r = std::exp(-6.907755 / (std::fmax(1.0, s.decayMs) * 0.001 * rate)), g = 1 - r;
   const double nyq = 0.49 * rate;
