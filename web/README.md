@@ -8732,5 +8732,14 @@ version-16 pass; Orbit and the open view's drawings are the second batch.
   Its default moved from the middle to the bottom: an old project that automated Twist with
   the Plane otherwise off now loads as Spin and moves Spin's Mix, which a lane at its old
   middle sets to 50.
+- **Spin's allpass moves a chord's peaks, and the limiter answers.** At a rate of nought
+  every partial is the dry's to 0.002 dB before the limiter, but the chord's phases are turned,
+  its crest rises, and on the base triad the limiter takes 0.8 dB more after it. A lone note
+  does not move. Read Spin's levels before the limiter (`prelimit`), or this looks like a fault.
+- **The mutation pass found three checks missing.** Dry taken from the input rather than
+  the allpassed branch, Radial leaking into Spin (only while the Picture pushes the twist, so
+  a check at Picture nought cannot see it), and no fade at the pair in hertz all passed the
+  first piece; each has a check now. The one that survives is the asked cost: Spin left out
+  of what the governor compares to decide whether to ask again, which the units cannot show.
 - **Crush's grid is moved between the line and the rest.** It is Crush's main control and
   one of Custom's several, and controls are moved, never copied (`syncPlaneType`).

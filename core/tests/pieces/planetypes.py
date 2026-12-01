@@ -182,6 +182,31 @@ def run(kit):
     p_raw, seg_raw = power(raw)
     null("and Raw's images are off them (%.1f dB)" % off_comb(p_raw, shifted), off_comb(p_raw, shifted) > -30)
 
+    # --- a rate of nought adds no phasing at any Mix: the dry is the allpassed branch ---
+    def levels(setup):
+        p, _ = power(held(kit, dict(BASE, **setup), TRIAD))
+        return np.array([10 * np.log10(near(p, k * f) + 1e-30) for f in hz for k in range(1, 6)])
+    # Only the partials there are: the base sound's absent ones read the window's skirts, 50 to 100 dB down.
+    dry_levels = levels({})
+    there = dry_levels > dry_levels.max() - 40
+    flat = levels({"spinMix": 50, "spinRatio": 0})
+    moved0 = float(np.abs(flat - dry_levels)[there].max())
+    check("at a rate of nought and a Mix of 50, every partial of the chord at the dry's level: %.3f dB the most apart" % moved0,
+          moved0 < 0.05)
+    beat = float(np.abs(levels({"spinMix": 50, "spinRatio": 1}) - dry_levels)[there].max())
+    null("at a rate of one the same reading moves (%.1f dB): it sees a change of level" % beat, beat > 3)
+
+    # --- Custom's bends stay Custom's ---
+    def heard_hash(setup):
+        x = held(kit, dict(BASE, **setup), TRIAD, t=1.0)
+        return hashlib.sha1(x.tobytes()).hexdigest()
+    # At the Picture's default, so the twist's slot runs the bend in Spin too: what an edit left must not ride on it.
+    plain = heard_hash({"pictureAmount": 60})
+    leak = heard_hash({"pictureAmount": 60, "planeLimit": 1, "planeRadius": 20, "planeMirror": 3, "planeTwist": 40})
+    check("Spin, off, with an edit's Mirror, Radial and Twist left behind, is the plain sound to the bit, the Picture pushing the twist",
+          leak == plain)
+    null("the same in Custom is not", heard_hash({"pictureAmount": 60, "planeType": "custom", "planeLimit": 1, "planeRadius": 20}) != plain)
+
     # --- Clean's mono sum is the dry's ---
     def mono_loss(seg):
         return 10 * np.log10(np.mean((seg[:, 0] + seg[:, 1]) ** 2) / (2 * np.mean(seg[:, 0] ** 2 + seg[:, 1] ** 2)))
@@ -229,14 +254,16 @@ def run(kit):
     null("the Twist at 2x does: %d" % lt, lt == 31)
 
     # --- Spin switched in mid-chord ---
-    def step(switch_ms):
+    def step(switch_ms, more=None):
         extra = [["control", "switchMs", str(switch_ms)], ["to", 1.0], ["slider", "spinMix", "100"]]
-        x = held(kit, dict(BASE, spinHand=0), TRIAD, extra=extra, t=1.5)
+        x = held(kit, dict(BASE, spinHand=0, **(more or {})), TRIAD, extra=extra, t=1.5)
         d = np.abs(np.diff(x, axis=0)).max(axis=1)
         around = d[int(1.0 * RATE) - 64:int(1.0 * RATE) + 4800].max()
         steady = max(d[int(0.6 * RATE):int(0.95 * RATE)].max(), d[int(1.2 * RATE):int(1.45 * RATE)].max())
         return around, steady
     a, s = step(30)
+    ah, sh = step(30, {"spinIn": "hz", "spinHz": 4000})
+    check("and on the pair, in hertz, no step larger than the chord's own: %.4f against %.4f" % (ah, sh), ah <= 1.05 * sh)
     check("Spin switched on mid-chord makes no step larger than the chord's own: %.4f against %.4f" % (a, s), a <= 1.05 * s)
     a0, s0 = step(0)
     null("switched at once it does: %.4f against %.4f" % (a0, s0), a0 > 1.05 * s0)
