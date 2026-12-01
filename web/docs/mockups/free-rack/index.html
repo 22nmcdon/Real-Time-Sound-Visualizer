@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free rack mockup</title>
+<!--
+  A static mockup for web/docs/free-rack.md, section 6: the Space & Memory tab
+  with a grown rack. Three states side by side: today's six (fits, no scroll),
+  a grown rack scrolled to its top with the Each note zone, and the same rack
+  with Add's menu open and the ceiling's word. Nothing here runs; the colours
+  are DESIGN.md's brand tokens, the sizes the 1400x900 face's roughly.
+-->
+<style>
+:root {
+  --cream: #faf6f0; --cream-2: #f2ebe1; --paper: #fffcf7; --charcoal: #241f1d;
+  --text: #3a332f; --text-soft: #6b615a; --line: #e4d9cc; --blush: #d9a6a0;
+  --blush-deep: #c07f79; --gold: #b08d57; --sage: #6f7f63; --rust: #a4553f;
+  --unresolved: #b6afa4;
+  --sans: Jost, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "Playfair Display", Georgia, serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px 16px; background: var(--cream); color: var(--text); font: 13px/1.4 var(--sans); }
+h1 { font: 600 22px var(--serif); color: var(--charcoal); margin: 0 0 4px; }
+p.lede { margin: 0 0 20px; color: var(--text-soft); max-width: 70ch; }
+.row { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+figure { margin: 0; flex: 1 1 320px; max-width: 420px; }
+figcaption { margin-top: 8px; color: var(--text-soft); }
+figcaption b { color: var(--charcoal); font-weight: 600; }
+
+.tab { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; height: 520px; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); flex: none; }
+.head .title { font: 600 15px var(--serif); color: var(--charcoal); }
+.head .sum { color: var(--text-soft); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.add { border: 1px solid var(--blush); background: var(--paper); color: var(--charcoal); border-radius: 14px; padding: 3px 12px; font: inherit; }
+.add[aria-expanded="true"] { border-color: var(--blush-deep); box-shadow: 0 0 0 2px #c07f7933; }
+.list { flex: 1; overflow-y: auto; padding: 6px 0; scrollbar-width: thin; }
+.zone { position: sticky; top: 0; z-index: 1; background: var(--cream-2); color: var(--text-soft); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 12px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.mod { display: grid; grid-template-columns: 14px 18px 1fr auto auto 16px; align-items: center; gap: 8px; padding: 7px 12px; border-bottom: 1px solid var(--line); }
+.mod .grip { color: var(--unresolved); letter-spacing: -2px; cursor: grab; }
+.mod .icon { width: 16px; height: 16px; border-radius: 4px; background: var(--line); }
+.mod .name { color: var(--charcoal); font-weight: 500; }
+.mod .name small { color: var(--text-soft); font-weight: 400; margin-left: 6px; }
+.pill { border: 1px solid var(--line); border-radius: 10px; padding: 1px 8px; font-size: 11px; color: var(--text-soft); min-width: 34px; text-align: center; }
+.on .pill { border-color: var(--sage); color: var(--sage); }
+.knobs { display: flex; gap: 6px; }
+.knob { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); position: relative; }
+.on .knob { border-color: var(--blush-deep); }
+.dots { color: var(--text-soft); text-align: center; }
+.mod .warn { grid-column: 3 / -1; color: var(--rust); font-size: 11px; }
+.mod .word { grid-column: 3 / -1; color: var(--gold); font-size: 11px; }
+.open { background: var(--cream); }
+.rest { grid-column: 1 / -1; display: flex; gap: 14px; padding: 8px 0 2px 40px; }
+.rest .knob { width: 30px; height: 30px; }
+.rest span { display: block; color: var(--text-soft); font-size: 11px; text-align: center; margin-top: 2px; }
+.menu { position: absolute; top: 42px; right: 12px; width: 250px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px #241f1d22; z-index: 3; padding: 4px 0; }
+.menu div { padding: 6px 12px; }
+.menu div b { color: var(--charcoal); font-weight: 500; display: block; }
+.menu div i { font-style: normal; color: var(--text-soft); font-size: 11px; }
+.menu .full { opacity: 0.5; }
+.menu .foot { border-top: 1px solid var(--line); color: var(--rust); font-size: 11px; }
+.fade { position: absolute; left: 0; right: 0; bottom: 0; height: 28px; background: linear-gradient(transparent, var(--paper)); pointer-events: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --cream: #1d1a18; --cream-2: #26221f; --paper: #2b2623; --charcoal: #f3ece3; --text: #e3dad0; --text-soft: #a99d92; --line: #3d3631; }
+}
+:root[data-theme="dark"] { --cream: #1d1a18; --cream-2: #26221f; --paper: #2b2623; --charcoal: #f3ece3; --text: #e3dad0; --text-soft: #a99d92; --line: #3d3631; }
+</style>
+</head>
+<body>
+<h1>A free rack</h1>
+<p class="lede">The Space &amp; Memory tab, three ways. The tab is the same height in all three; only the list of modules under its head scrolls. See <code>web/docs/free-rack.md</code>, section 6.</p>
+
+<div class="row">
+
+<figure>
+  <div class="tab">
+    <div class="head"><span class="title">Space &amp; Memory</span><span class="sum">Plane · delay</span><button class="add">Add</button></div>
+    <div class="list">
+      <div class="zone">The chord</div>
+      <div class="mod on"><span class="grip">⋮⋮</span><span class="icon"></span><span class="name">Plane <small>twist 54°</small></span><span class="pill">On</span><span class="knobs"><i class="knob"></i><i class="knob"></i></span><span class="dots">⋯</span></div>
+      <div class="mod"><span class="grip">⋮⋮</span><span class="icon"></span><span class="name">EQ <small>Off</small></span><span class="pill">Off</span><span class="knobs"><i class="knob"></i><i class="knob"></i></span><span class="dots">⋯</span></div>
+      <div class="mod"><span class="grip">⋮⋮</span><span class="icon"></span><span class="name">Phaser <small>Off</small></span><span class="pill">Off</span><span class="knobs"><i class="knob"></i><i class="knob"></i></span><span class="dots">⋯</span></div>
+      <div class="mod"><span class="grip">⋮⋮</span><span class="icon"></span><span class="name">Chorus <small>Off</small></span><span class="pill">Off</span><span class="knobs"><i class="knob"></i><i class="knob"></i></span><span class="dots">⋯</span></div>
+      <div class="mod on open"><span class="grip">⋮⋮</span><span class="icon"></span><span class="name">Delay <small>375 ms</small></span><span class="pill">On</span><span class="knobs"><i class="knob"></i><i class="knob"></i></span><span class="dots">⋯</span>
+        <div class="rest"><div><i class="knob"></i><span>Time</span></div><div><i class="knob"></i><span>Feedback</span></div><div><i class="knob"></i><span>Tone</span></div><div><i class="knob"></i><span>Low cut</span></div><div><i class="knob"></i><span>Width</span></div></div></div>
+      <div class="mod"><span class="grip">⋮⋮</span><span class="icon"></span><span class="name">Reverb <small>Off</small></span><span class="pill">Off</span><span class="knobs"><i class="knob"></i><i class="knob"></i></span><span class="dots">⋯</span></div>
+    </div>
+  </div>
+  <figcaption><b>Today's six, as stage R1 leaves them.</b> One open at a time, the rest at their lines; nothing scrolls. Names carry no number while there is one of a kind.</figcaption>
+</figure>
+
+<figure>
+  <div class="tab">
+    <div class="head"><span class="title">Space &amp; Memory</span><span class="sum">Plane (each note) · EQ · delay · delay · reverb · Plane</span><button class="add">Add</button></div>
+    <div class="list">
+      <div class="zone">Each note</div>
+      <div class="mod on"><span class="grip">⋮⋮</span><span class="icon"></span><span class="name">Plane 2 <small>fold at 0.40</small></span><span class="pill">On</span><span class="knobs"><i class="knob"></i><i class="knob"></i></span><span class="dots">⋯</span></div>
+      <div class="zone">The chord</div>
+      <div class="mod on"><span class="grip">⋮⋮</span><span class="icon"></span><span class="name">EQ <small>low +3 dB at 160 Hz</small></span><span class="pill">On</span><span class="knobs"><i class="knob"></i><i class="knob"></i></span><span class="dots">⋯</span></div>
+      <div class="mod on"><span class="grip">⋮⋮</span><span class="icon"></span><span class="name">Delay 1 <small>1/8 · ping-pong</small></span><span class="pill">On</span><span class="knobs"><i class="knob"></i><i class="knob"></i></span><span class="dots">⋯</span></div>
+      <div class="mod on"><span class="grip">⋮⋮</span><span class="icon"></span><span class="name">Delay 2 <small>750 ms</small></span><span class="pill">On</span><span class="knobs"><i class="knob"></i><i class="knob"></i></span><span class="dots">⋯</span></div>
+      <div class="mod"><span class="grip">⋮⋮</span><span class="icon"></span><span class="name">Chorus <small>Off</small></span><span class="pill">Off</span><span class="knobs"><i class="knob"></i><i class="knob"></i></span><span class="dots">⋯</span></div>
+      <div class="mod on"><span class="grip">⋮⋮</span><span class="icon"></span><span class="name">Reverb <small>Hall · keeps the figure</small></span><span class="pill">On</span><span class="knobs"><i class="knob"></i><i class="knob"></i></span><span class="dots">⋯</span></div>
+      <div class="mod on"><span class="grip">⋮⋮</span><span class="icon"></span><span class="name">Plane 1 <small>twist 54°</small></span><span class="pill">On</span><span class="knobs"><i class="knob"></i><i class="knob"></i></span><span class="dots">⋯</span><span class="word">after the reverb: shapes its cloud</span></div>
+      <div class="mod"><span class="grip">⋮⋮</span><span class="icon"></span><span class="name">Phaser <small>Off</small></span><span class="pill">Off</span><span class="knobs"><i class="knob"></i><i class="knob"></i></span><span class="dots">⋯</span></div>
+      <div class="mod on"><span class="grip">⋮⋮</span><span class="icon"></span><span class="name">Delay 3 <small>90 ms</small></span><span class="pill">On</span><span class="knobs"><i class="knob"></i><i class="knob"></i></span><span class="dots">⋯</span><span class="word">after the reverb: repeats its cloud</span></div>
+      <div class="mod"><span class="grip">⋮⋮</span><span class="icon"></span><span class="name">EQ 2 <small>Off</small></span><span class="pill">Off</span><span class="knobs"><i class="knob"></i><i class="knob"></i></span><span class="dots">⋯</span></div>
+    </div>
+    <div class="fade"></div>
+  </div>
+  <figcaption><b>A grown rack, scrolled.</b> The Each note zone is above the line; a Plane dragged across it changes mode. The zone labels stay pinned while their zone is in view. Plane 1 kept its number though it moved: numbers are for life, so the host's Twist knob still drives it.</figcaption>
+</figure>
+
+<figure>
+  <div class="tab">
+    <div class="head"><span class="title">Space &amp; Memory</span><span class="sum">…</span><button class="add" aria-expanded="true">Add</button></div>
+    <div class="menu">
+      <div><b>Plane</b><i>Bends, folds and turns the figure; each note or the chord</i></div>
+      <div><b>EQ</b><i>Three bands and two cuts</i></div>
+      <div><b>Phaser</b><i>Two moving notches</i></div>
+      <div><b>Chorus</b><i>A moving copy, or a flanger</i></div>
+      <div><b>Delay</b><i>Repeats, in time or free</i></div>
+      <div class="full"><b>Reverb</b><i>No room: a reverb would pass the rack's budget</i></div>
+      <div><b>Space</b><i>Turn, spin and width of the stereo field</i></div>
+      <div class="foot">Room for one more Delay, or three Phasers. Goes in before the first Reverb.</div>
+    </div>
+    <div class="list">
+      <div class="zone">The chord</div>
+      <div class="mod on"><span class="grip">⋮⋮</span><span class="icon"></span><span class="name">EQ</span><span class="pill">On</span><span class="knobs"><i class="knob"></i><i class="knob"></i></span><span class="dots">⋯</span></div>
+      <div class="mod on"><span class="grip">⋮⋮</span><span class="icon"></span><span class="name">Reverb 1</span><span class="pill">On</span><span class="knobs"><i class="knob"></i><i class="knob"></i></span><span class="dots">⋯</span></div>
+      <div class="mod on"><span class="grip">⋮⋮</span><span class="icon"></span><span class="name">Reverb 2</span><span class="pill">On</span><span class="knobs"><i class="knob"></i><i class="knob"></i></span><span class="dots">⋯</span></div>
+      <div class="mod on"><span class="grip">⋮⋮</span><span class="icon"></span><span class="name">Reverb 3</span><span class="pill">On</span><span class="knobs"><i class="knob"></i><i class="knob"></i></span><span class="dots">⋯</span></div>
+    </div>
+  </div>
+  <figcaption><b>Add, near the ceiling.</b> A type that would pass the budget is greyed with its reason, and the menu says how much room is left and where the new module goes. A code that asks for more than fits plays what fits, in order, and the rest pass the sound through and say so on their lines (not drawn).</figcaption>
+</figure>
+
+</div>
+</body>
+</html>
