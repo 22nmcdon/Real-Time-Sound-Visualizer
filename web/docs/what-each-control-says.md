@@ -46,7 +46,7 @@ the second hand's ink as a row of seven swatches like the first hand's, its menu
 the Plane's Chord · Each note, its switch and the menu it drives, and its Soft; and again on 30 Nov, Space: its link,
 Width, Turn, Swing, Swing in, Offset and the whole rotation, and the Plane's older moves' words for where they went;
 and on 1 Dec, the Plane's types: the Type switch and the menu it drives, Spin's Mix, Rate (of the note and in
-hertz), Rate in, its switch and menu, Hand and Low keep, and the host's Plane amount, with Twist and the bends
+hertz), Rate in, its switch and menu, Hand and Low keep, and the host's Plane amount, hidden, with Twist and the bends
 Custom's).
 Each line was checked against the control's code, its section's notes and the help sheet.
 
@@ -297,6 +297,7 @@ The band across the top of Play (17 Nov, `play-redesign.md`; with room since 19 
 | spinIn | Rate in | What Spin's rate is in: a ratio of each note's pitch, or hertz. | 63 | - |
 | spinHand | Hand | Clean shifts every partial up, mono-safe. Raw turns the figure as drawn: what turns against it goes down, an octave under a lead at ×0.5. | 137 | yes — between them the two halves of the figure turn at different rates; Raw's octave down needs Width under 100, where the note draws an ellipse rather than a circle |
 | spinLowKeep | Low keep | Leaves everything under this frequency unshifted, so the bass stays where it is while what is above it moves. Off at nought. | 124 | - |
+| planeAmount | Plane amount | The host's one knob on the Plane: Spin's Mix, Crush's grid, or an older setup's Twist. Never shown; its dot is on that control. | 127 | - |
 | planeTwist | Twist | Custom's: turns each point by more the further it is from the middle, so loud parts swirl and the quiet centre stays still. | 129 | yes — the reading is the turn at full scale; a source swirls it half a turn at most; with Picture above nought, Memory pushes it when the figure stops moving, in every type |
 | rotate | Screen turn | From an older setup: turns the figure on the screen only, and Scan reads it turned. Space's Turn turns the sound itself. | 120 | yes — shown only while a setup has it away from nought; nothing new writes it; worth most with a source on it; Numbers read decides whether the readings follow it |
 | planeTurn | B's turn | From an older setup: the upper hand's own turn, while the Plane is its own. Space's Turn, the hand's own, does it now. | 118 | - |

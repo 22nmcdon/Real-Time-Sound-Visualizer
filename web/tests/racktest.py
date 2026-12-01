@@ -137,7 +137,10 @@ with sync_playwright() as pw:
     plane = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const pill = document.querySelector('.fx-on[data-fx-on="plane"]');
-      const read = () => Object.fromEntries(PLANE_SHAPING.map(([id]) => [id, el[id].value]));
+      /* Custom's switch, as the Plane's was until its types (1 Dec): an older setup's bends, put away
+         and back. Spin's, the fresh setup's, is checked after. */
+      setControl('planeType', 'custom');
+      const read = () => Object.fromEntries(planeShaping().map(([id]) => [id, el[id].value]));
       const engine = () => [plane.mirror, plane.limit, plane.twist, plane.snap, plane.scaleX, plane.scaleY,
                             plane.shear, state.rotate];
       const away = { planeMirror: '1', planeLimit: '1', planeTwist: '20', planeSnap: '6',
@@ -164,7 +167,23 @@ with sync_playwright() as pw:
       planeB.own = true;
       const own = fxOn('plane');
       planeB.own = false; setControl('planeTurn', '0'); paintRack();
-      return { opened, startOff, away, set, off, back, rest: Object.fromEntries(PLANE_SHAPING), shared, own };
+      const rest = Object.fromEntries(planeShaping());
+      // Spin (1 Dec): with nothing kept on is its start, a Mix of 50; off takes the Mix to nought and back.
+      for (const [id, v] of Object.entries(away)) setControl(id, id === 'planeTurn' ? '0' : rest[id]);
+      setControl('planeType', 'spin'); delete fxKept[0].plane; paintRack();
+      const spin0 = { mix: el.spinMix.value, on: fxOn('plane') };
+      pill.click(); await wait(50);
+      const spinOn = { mix: el.spinMix.value, engine: plane.spinMix, on: fxOn('plane') };
+      setControl('spinMix', '70');
+      pill.click(); await wait(50);
+      const spinOff = { mix: el.spinMix.value, on: fxOn('plane') };
+      pill.click(); await wait(50);
+      const spinBack = { mix: el.spinMix.value, on: fxOn('plane') };
+      // A type chosen with the module on starts the new type: Crush at 6 bits.
+      el.planeTypes.querySelector('[data-type="crush"]').click(); await wait(50);
+      const crush = { type: plane.type, snap: el.planeSnap.value, on: fxOn('plane') };
+      setControl('planeSnap', '0'); setControl('planeType', 'spin'); setControl('spinMix', '0'); paintRack();
+      return { opened, startOff, away, set, off, back, rest, shared, own, spin0, spinOn, spinOff, spinBack, crush };
     }""")
     print("    %s" % plane)
     # Until 17 Nov this was "opens its rest and moves nothing", which is how
@@ -186,12 +205,20 @@ with sync_playwright() as pw:
           and plane["back"]["engine"] == plane["set"]["engine"], str(plane["back"]))
     check("B's own turn is nothing while B shares A's plane, and the Plane on once B has its own",
           plane["shared"] is False and plane["own"] is True, str((plane["shared"], plane["own"])))
+    check("Spin, the fresh setup's type, is off at a Mix of nought and starts at 50, in the control and the engine",
+          plane["spin0"] == {"mix": "0", "on": False} and plane["spinOn"] == {"mix": "50", "engine": 0.5, "on": True},
+          str((plane["spin0"], plane["spinOn"])))
+    check("and off takes its Mix to nought and puts back the 70 it had", plane["spinOff"] == {"mix": "0", "on": False}
+          and plane["spinBack"] == {"mix": "70", "on": True}, str((plane["spinOff"], plane["spinBack"])))
+    check("null: Spin's start is not Custom's Twist", plane["spinOn"]["mix"] != "0" and plane["opened"]["twist"] == "15")
+    check("a type chosen with the module on starts it: Crush at 6 bits, on", plane["crush"] == {"type": "crush", "snap": "6", "on": True},
+          str(plane["crush"]))
 
     print("\n--- what a switch kept belongs to the sound it was kept from ---")
     kept = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const pill = (fx) => document.querySelector('.fx-on[data-fx-on="' + fx + '"]');
-      const shaping = () => JSON.stringify(PLANE_SHAPING.map(([id]) => el[id].value));
+      const shaping = () => JSON.stringify(planeShaping().map(([id]) => el[id].value));
       // Kept, nothing loaded between: the null, which puts the 55 back.
       restore({ delayMix: 55 }); paintRack();
       pill('delay').click(); await wait(30); pill('delay').click(); await wait(30);
@@ -202,10 +229,11 @@ with sync_playwright() as pw:
       pill('delay').click(); await wait(30);
       const loaded = { mix: el.delayMix.value, engine: echo.mix };
       // The Plane, shaped and switched off, then a load: on is its start again, not the shaping kept.
-      restore({}); openFx(null);
+      // Custom's (1 Dec): an older setup's type, named in the setup as a code from before it would be.
+      restore({ planeType: 'custom' }); openFx(null);
       setControl('planeMirror', '1'); setControl('planeTwist', '20'); paintRack();
       pill('plane').click(); await wait(30);
-      restore({}); openFx(null);
+      restore({ planeType: 'custom' }); openFx(null);
       pill('plane').click(); await wait(30);
       const plane = { mirror: el.planeMirror.value, twist: el.planeTwist.value };
       pill('plane').click(); await wait(30);
@@ -511,7 +539,7 @@ with sync_playwright() as pw:
         return { tags: Object.fromEntries(fxs.map((fx) => [fx, [...seen[fx]].join(' | ')])), bars, filled, boxes, natural, line };
       };
       // Every module switched on for the boxes, so each switch is the same width and only the tag can differ.
-      const allOn = { delayMix: 40, phaserMix: 30, chorusMix: 30, reverbMix: 15, eqLow: 30, planeTwist: 15 };
+      const allOn = { delayMix: 40, phaserMix: 30, chorusMix: 30, reverbMix: 15, eqLow: 30, spinMix: 50 };
       const off = await run(100, {}), on = await run(100, { delayMix: 40, phaserMix: 30 }), none = await run(0, {});
       const level = await run(100, allOn);
       restore({}); await wait(300);

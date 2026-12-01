@@ -354,7 +354,9 @@ with sync_playwright() as pw:
     plugin = re.findall(r'\{ "[a-z0-9]+", "[A-Za-z0-9 ]+", "([A-Za-z0-9]+)", \d, (?:true|false) \}', src[:src.index("} };")])
     marks = p.evaluate("""() => ({
       list: HOST_PARAMS,
-      marked: Array.from(document.querySelectorAll('.host-param')).map((r) => r.querySelector('input[type=range]').id),
+      // The Plane amount (1 Dec) is a hidden slider whose dot is on its type's main control: read through hostParamOf.
+      marked: Array.from(document.querySelectorAll('.host-param')).map((r) => hostParamOf((r.querySelector('input[type=range]') || r.querySelector('select')).id)),
+      plainMarked: Array.from(document.querySelectorAll('.host-param')).map((r) => (r.querySelector('input[type=range]') || r.querySelector('select')).id),
       dot: getComputedStyle(el.vcfCut.closest('.menu-row').querySelector('.menu-label'), '::before').backgroundColor,
       none: getComputedStyle(el.freq.closest('.menu-row').querySelector('.menu-label'), '::before').content,
     })""")
@@ -368,6 +370,18 @@ with sync_playwright() as pw:
           and plugin[5:7] == ["output", "stereoWidth"],
           str((marks["list"], plugin)))
     check("every one, and only those, is marked on the face", sorted(marks["marked"]) == sorted(plugin), str(marks["marked"]))
+    # The Plane amount's dot follows the type (1 Dec): Spin's Mix, then Crush's grid, then Custom's Twist.
+    dots = p.evaluate("""() => {
+      const dot = () => Array.from(document.querySelectorAll('#planeGroup .host-param'))
+        .map((r) => (r.querySelector('input[type=range]') || r.querySelector('select')).id);
+      const out = [dot()];
+      for (const t of ['crush', 'custom', 'spin']) { el.planeType.value = t; el.planeType.dispatchEvent(new Event('change')); out.push(dot()); }
+      return out;
+    }""")
+    check("the Plane amount's dot is on its type's main control: Spin's Mix, Crush's grid, Custom's Twist",
+          dots == [["spinMix"], ["planeSnap"], ["planeTwist"], ["spinMix"]], str(dots))
+    check("null: the face's own ids, unmapped, are not the plugin's list: the Plane amount is hidden, its dot elsewhere",
+         sorted(marks["plainMarked"]) != sorted(plugin) and "spinMix" in marks["plainMarked"], str(marks["plainMarked"]))
     check("with a gold dot, and a control that is not one has none",
           marks["dot"] == "rgb(176, 141, 87)" and marks["none"] in ("none", "normal"), str((marks["dot"], marks["none"])))
 

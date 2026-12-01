@@ -3903,7 +3903,7 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
                   <div class="menu-row" data-plane-for="spin" id="spinRatioRow">
                     <label class="menu-label" for="spinRatio">Rate</label>
                     <div class="grow">
-                      <input type="range" id="spinRatio" min="-200" max="400" value="50" data-knob-mark="50">
+                      <input type="range" id="spinRatio" min="-200" max="400" value="50">
                       <span class="reading" id="spinRatioValue">&times;0.50</span>
                     </div>
                   </div>
@@ -31748,6 +31748,7 @@ const CONTROL_WORDS = {
   "spinIn": ["Rate in", "What Spin's rate is in: a ratio of each note's pitch, or hertz."],
   "spinHand": ["Hand", "Clean shifts every partial up, mono-safe. Raw turns the figure as drawn: what turns against it goes down, an octave under a lead at ×0.5."],
   "spinLowKeep": ["Low keep", "Leaves everything under this frequency unshifted, so the bass stays where it is while what is above it moves. Off at nought."],
+  "planeAmount": ["Plane amount", "The host's one knob on the Plane: Spin's Mix, Crush's grid, or an older setup's Twist. Never shown; its dot is on that control."],
   "planeTwist": ["Twist", "Custom's: turns each point by more the further it is from the middle, so loud parts swirl and the quiet centre stays still."],
   "rotate": ["Screen turn", "From an older setup: turns the figure on the screen only, and Scan reads it turned. Space's Turn turns the sound itself."],
   "planeTurn": ["B's turn", "From an older setup: the upper hand's own turn, while the Plane is its own. Space's Turn, the hand's own, does it now."],

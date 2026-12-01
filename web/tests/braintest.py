@@ -388,6 +388,8 @@ with sync_playwright() as pw:
       await new Promise((r) => setTimeout(r, 300));
       out.mic = [state.monitorLive, Math.round(state.source.gain * 100) / 100];
       // Through the plane: X folded onto its right half, so the left lane never goes below nought.
+      // Mirror is Custom's since the Plane's types (1 Dec): a fresh setup is Spin.
+      el.planeType.value = 'custom'; el.planeType.dispatchEvent(new Event('change', { bubbles: true }));
       el.planeMirror.value = '1'; el.planeMirror.dispatchEvent(new Event('change', { bubbles: true }));
       await new Promise((r) => setTimeout(r, 500));
       const [l] = state.source.getLatestWindow(4096);

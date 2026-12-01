@@ -137,6 +137,8 @@ SWEEP = """async ([bands]) => {
     document.getElementById('editHandB').click();
     // Each still linked when its turn comes: the Generator has two pills (18 Nov), and the second, pressed after the first, would link it again.
     document.querySelectorAll('.hand-link[aria-pressed="true"]').forEach((link) => { if (link.getAttribute('aria-pressed') === 'true') link.click(); });
+    // Custom's rest, the Plane's tallest (1 Dec: Mirror, Radial, its Radius, Snap, Oversampling and Soft).
+    el.planeType.value = 'custom'; el.planeType.dispatchEvent(new Event('change'));
     el.planeLimit.value = '1'; el.planeLimit.dispatchEvent(new Event('change')); await wait(120);
     planeRows = [el.planeTurnRow.hidden, !el.rotateRow.hidden, el.planeRadiusRow.hidden,
                  document.getElementById('handsPick').hidden,

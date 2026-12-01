@@ -110,6 +110,8 @@ with sync_playwright() as pw:
       await __mic(false); await __wait(600);
       let w = __win();
       const out = { kind: state.source.kind, low0: [Math.min(...w[0]), Math.min(...w[1])], where: el.planeWhere.textContent };
+      // Mirror is Custom's since the Plane's types (1 Dec): a fresh setup is Spin.
+      el.planeType.value = 'custom'; el.planeType.dispatchEvent(new Event('change', { bubbles: true }));
       __set('planeMirror', 3, 'change'); await __wait(1500);
       w = __win();
       out.low3 = [Math.min(...w[0]), Math.min(...w[1])];

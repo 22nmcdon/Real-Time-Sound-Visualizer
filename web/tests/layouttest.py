@@ -170,8 +170,9 @@ with sync_playwright() as pw:
       setView('bench'); setMenuOpen(false);
       setBenchTab('play');
       setEnlarged(true);
-      showControl('planeMirror');
-      const bench = { view: view(), tab: benchTab, seen: el.planeMirror.offsetWidth > 0 };
+      // Spin's Hand, in the Plane's rest (1 Dec): Mirror is Custom's, shown only while the type is Custom.
+      showControl('spinHand');
+      const bench = { view: view(), tab: benchTab, seen: el.spinHand.closest('.menu-row').offsetWidth > 0 };
       setEnlarged(true);
       showControl('filterCutoff');
       const measure = { view: view(), open: !el.measurePanel.hidden,

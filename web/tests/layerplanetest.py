@@ -293,6 +293,8 @@ with sync_playwright() as pw:
       const hand = (h) => document.getElementById(h ? 'editHandB' : 'editHandA').click();
       const press = (id) => document.getElementById(id).click();
       hand(1); press('linkPlane'); await wait(50);
+      // B's own type Custom first (1 Dec): Mirror is Custom's, and a fresh setup is Spin.
+      el.planeType.value = 'custom'; el.planeType.dispatchEvent(new Event('change'));
       el.planeMirror.value = '1'; el.planeMirror.dispatchEvent(new Event('change'));
       const own = await lows();
       // Linked again from the lower hand, whose plane is bare, so B's goes.

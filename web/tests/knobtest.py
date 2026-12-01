@@ -225,7 +225,8 @@ with sync_playwright() as pw:
     # The Radius is marked at 0.2 and two taps land there; it still opens at
     # 0.4. The Radial menu on first, since a radius with nothing at it is
     # hidden. Two taps on the Cutoff, unmarked, beside it as the null.
-    p.evaluate("() => { el.planeLimit.value = '1'; el.planeLimit.dispatchEvent(new Event('change')); showControl('planeRadius'); }")
+    # Radial is Custom's since the Plane's types (1 Dec): a fresh setup is Spin.
+    p.evaluate("() => { el.planeType.value = 'custom'; el.planeType.dispatchEvent(new Event('change')); el.planeLimit.value = '1'; el.planeLimit.dispatchEvent(new Event('change')); showControl('planeRadius'); }")
     p.wait_for_timeout(300)
     setv(p, "planeRadius", 70)
     rb = p.locator("#planeRadiusRow .knob-face").bounding_box()
@@ -239,7 +240,7 @@ with sync_playwright() as pw:
           marked["v"] == "20" and marked["rest"] == "40" and abs(marked["radius"] - 0.2) < 1e-9
           and abs(marked["t"] - (20 - 2) / 98 * 270) < 1e-9 and marked["others"] == 1, str(marked))
     null("the mark is not at the default's angle", abs(marked["t"] - (40 - 2) / 98 * 270) > 10, str(marked["t"]))
-    p.evaluate("() => { el.planeLimit.value = '0'; el.planeLimit.dispatchEvent(new Event('change')); }")
+    p.evaluate("() => { el.planeLimit.value = '0'; el.planeLimit.dispatchEvent(new Event('change')); el.planeType.value = 'spin'; el.planeType.dispatchEvent(new Event('change')); }")
 
     print("\n--- the picture lights the name, and a modulation is a ring on the face ---")
     lit = p.evaluate("""() => { const row = el.oscFm.closest('[data-mod-dest]'), label = row.querySelector(':scope > .menu-label');

@@ -55,6 +55,8 @@ with sync_playwright() as pw:
     p.evaluate("""() => { window.__calls = []; const call = scopeHost.call.bind(scopeHost);
       scopeHost.call = (name, ...args) => { window.__calls.push([name, ...args]); return call(name, ...args); }; }""")
     p.evaluate("() => { setView('bench'); setBenchTab('space'); }"); p.wait_for_timeout(300)
+    # Custom's bends, where the switch acts (1 Dec: a fresh setup is Spin, which acts on each note by design).
+    p.evaluate("() => { el.planeType.value = 'custom'; el.planeType.dispatchEvent(new Event('change')); }"); p.wait_for_timeout(200)
     p.locator('[data-fx-on="plane"]').click()
     # Switching the Plane on is a step of its own: waited for, so the press
     # below is a step alone and undo of it is undo of the press, not of both.
