@@ -163,6 +163,13 @@ struct StageBundle { const char* source; const char* dest; double weight; };
 inline constexpr StageBundle kStageBundles[] = {
   { "stage.glow", "gen.fold", 0.5 },
   { "stage.motion", "gen.echo", 0.5 },
+  /* Memory on the Plane's old Twist: pushed on every sound with a Picture
+     amount, so the twist stage runs on nearly every sound there is. Since
+     the Plane's types (1 Dec) the twist's slot - this push and any routing -
+     acts before the type in all of them, and only the Twist knob is Custom's
+     (plane.h's shapeSet), so every older sound plays to the bit. Whether
+     Memory should push something else is the owner's to decide: it would
+     change every sound. */
   { "stage.memory", "gen.twist", 0.3 },
   { "stage.memory", "gen.phase", 0.3 },
   { "stage.memory", "gen.phaser", 0.3 },
