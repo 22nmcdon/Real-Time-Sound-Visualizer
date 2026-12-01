@@ -238,7 +238,8 @@ with sync_playwright() as pw:
       out.back = { ...echoB }; delete out.back.sent; delete saved.sent; out.saved = saved;
       loadCode(encodeSetup({ bPlane: true, bDelayMix: 45, delayMix: 20, delayFeedback: 60 }));
       out.partial = { ...echoB };
-      // The delay's nine - five, and F5c's tone, low cut, width and wow - and none of the chorus's, which stayed linked.
+      // The delay's eleven - five, F5c's tone, low cut, width and wow, and since 1 Dec its fade and shift - and none of
+      // the chorus's, which stayed linked.
       out.onHas = Object.keys(decodeSetup(code)).filter((k) => /^bDelay|^bChorus/.test(k)).length;
       out.offHas = Object.keys(decodeSetup(offCode)).filter((k) => /^bDelay|^bChorus/.test(k)).length;
       loadCode(encodeSetup({}));
@@ -264,7 +265,7 @@ with sync_playwright() as pw:
           not tboth["own"] and tboth["aMix"] == 0.3 and tboth["bMix"] == 0.3 and tboth["genA"] == 0.3
           and tboth["timeOwn"] == 0 and tboth["said"] == "Both", str(tboth))
     check("B's own echo is written into a code and read back as it was",
-          tp["back"] == tp["saved"] and tp["saved"]["sync"] == "1/4" and tp["saved"]["chorus"] == 0.6 and tp["onHas"] == 9,
+          tp["back"] == tp["saved"] and tp["saved"]["sync"] == "1/4" and tp["saved"]["chorus"] == 0.6 and tp["onHas"] == 11,
           "%r / %r %r" % (tp["saved"], tp["back"], tp["onHas"]))
     check("a code of B's own with a field missing takes A's for it, and linked none of it is written",
           tp["partial"]["mix"] == 0.45 and tp["partial"]["feedback"] == 0.6 and tp["offHas"] == 0, str(tp["partial"]))
