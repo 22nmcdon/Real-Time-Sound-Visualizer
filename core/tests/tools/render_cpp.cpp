@@ -528,8 +528,10 @@ int main(int argc, char** argv) {
   }
   if (argc == 2 && std::string(argv[1]) == "--slots") {
     namespace s = scope::slot;
+    // The module's on their instances' places since the free rack's R1 (slot::rack).
     std::printf("freq %d amp %d phase %d twist %d fm %d drive %d fold %d vcf %d echo %d phaser %d reverb %d used %d\n", s::Freq, s::Amp,
-                s::Phase, s::Twist, s::Fm, s::Drive, s::Fold, s::Vcf, s::Echo, s::Phaser, s::Reverb, s::Used);
+                s::Phase, s::rack(scope::kRackPlane, 1), s::Fm, s::Drive, s::Fold, s::Vcf, s::rack(scope::kRackDelay, 0),
+                s::rack(scope::kRackPhaser, 0), s::rack(scope::kRackReverb, 0), s::Used);
     return 0;
   }
   if (argc == 6 && std::string(argv[1]) == "--response") return response(argv);

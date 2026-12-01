@@ -3232,9 +3232,9 @@ def face_line(line):
         if m.group(2).startswith('"') and m.group(2)[1:-1] in _ORDERS17: return m.group(0)
         return m.group(1) if m.group(3) == "," else ("" if m.group(1) == "," else m.group(1))
     return re.sub(r'([{,])"fxOrder":(%s)(,|(?=}))' % _SCALAR, order, line).replace("{,", "{").replace(",}", "}")
-# A snapshot that is not a plain object is the page's own JavaScript's to encode
-# (makeWasmSetupCodec), stamped with the page's SETUP_VERSION, today's until its batch.
-swa_want = [(sjs17[i] if scmds[i][7:].lstrip().startswith("{") else l) if l.startswith("code ") else face_line(l)
+# The page's SETUP_VERSION is 17 too, so a snapshot that is not a plain object,
+# the page's own JavaScript's to encode, is stamped as the core stamps.
+swa_want = [sjs17[i] if l.startswith("code ") else re.sub(r'(?<=[{,])"v":16(?=[,}])', '"v":17', face_line(l))
             for i, l in enumerate(sjs)]
 check("the site's codec, compiled, on all %d commands: the page's lines to the character, through the binding" % len(scmds),
       swa == swa_want, next(("line %d: %s | %s" % (i, a[:80], b[:80]) for i, (a, b) in enumerate(zip(swa, swa_want)) if a != b), ""))

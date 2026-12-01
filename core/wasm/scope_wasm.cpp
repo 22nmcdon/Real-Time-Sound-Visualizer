@@ -358,7 +358,9 @@ EXPORT(setup_out_length) int setupOutLength() { return static_cast<int>(setupOut
    face's names (delayMix, fxOrder, gen.echo): its snapshot is a version-16
    setup, brought up to date here by the core's own pass before it is
    encoded, and a setup read is handed back in those names (faceSetupOf),
-   stamped 16 as the face it is. The page's batch moves this into the page's
+   with the version it came up to, the page's SETUP_VERSION. Every snapshot
+   the page encodes is its own and carries no version; one that said 17 in
+   today's names would be taken as written. The page's batch moves this into the page's
    snapshot and restore, and takes it out of here. */
 EXPORT(setup_encode) int setupEncode() {
   auto snap = scope::jsonParse(setupIn);
@@ -366,7 +368,7 @@ EXPORT(setup_encode) int setupEncode() {
   if (snap->type == scope::Json::Type::Object) {
     const scope::Json* v = snap->get("v");
     if (!v || (v->type == scope::Json::Type::Number && v->n == 16)) {
-      snap->set("v", scope::Json::number(16));
+      snap->set("v", scope::Json::number(16));  // today's names: version 16's, brought up by the pass
       scope::migrateSetup(*snap);
       if (!v) snap->erase("v");
     }
@@ -383,11 +385,7 @@ EXPORT(setup_decode) int setupDecode() {
   const auto decoded = scope::decodeSetup(setupIn);
   if (decoded.kind == scope::DecodedSetup::Kind::Unreadable) return 0;
   if (decoded.kind == scope::DecodedSetup::Kind::Throws) return 1;
-  scope::Json face = scope::faceSetupOf(decoded.setup);
-  if (face.type == scope::Json::Type::Object)
-    if (const scope::Json* v = face.get("v"); v && v->type == scope::Json::Type::Number && v->n == scope::kSetupVersion)
-      face.set("v", scope::Json::number(16));
-  setupOut = scope::jsonStringify(face);
+  setupOut = scope::jsonStringify(scope::faceSetupOf(decoded.setup));
   return 2;
 }
 
