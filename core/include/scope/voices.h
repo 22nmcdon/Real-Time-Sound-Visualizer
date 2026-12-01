@@ -154,6 +154,7 @@ struct Voice {
   // And Orbit on it (1 Dec, orbit.h), emptied as Spin's is the first time it runs.
   OrbitState orbit;
   int orbitMode = 0;
+  double orbitHz = 0;  // the pitch its ring last rang at, which its tail keeps (OrbitTails)
   std::array<double, 2> gains {}, targets {};
   std::vector<double> ring;  // the quarter turn's, made the first time it turns
   int at = 0;
@@ -245,6 +246,7 @@ struct VoiceContext {
   const OrbitSettings* orbit = nullptr;
   double orbitW = 1;
   bool orbitHighOut = false;
+  OrbitTails* orbitTails = nullptr;  // the hand's rings let go, rung out after its voices (orbit.h)
   /* What retired voices leave: a quarter turn's ring and a shaper each, for
      the next voices born to take rather than make. A voice made both the
      first time it turned or was shaped, 33 kilobytes, so every note struck -
@@ -434,6 +436,13 @@ inline void sound(std::vector<Voice>& voices, const LayerTone& tone, const WaveT
   const bool bending = hearing && c.each != nullptr;
   const bool spinning = hearing && c.spin != nullptr;
   const bool orbiting = hearing && c.orbit != nullptr;
+  /* Orbit's rings let go (orbit.h), before the voices, so a ring a voice
+     hands over in this sample rings on from the next: nothing is added where
+     there are none, so no other sound's sum moves. */
+  if (orbiting && c.orbitTails != nullptr && c.orbitTails->n > 0) {
+    const Cplx ring = orbitTailsStep(*c.orbit, *c.orbitTails, c.rate, c.orbitHighOut);
+    c.heard[0] += c.orbitW * ring.real(); c.heard[1] += c.orbitW * ring.imag();
+  }
   // The rings of voices let go, heard out on the left (RingTail says why),
   // summed among the voices in the order they were born.
   const bool tailing = hearing && tails != nullptr;
@@ -575,8 +584,10 @@ inline void sound(std::vector<Voice>& voices, const LayerTone& tone, const WaveT
         if (orbiting) {
           if (voice.orbitMode == 0) { voice.orbit.clear(); voice.orbitMode = 1; }
           if (c.orbitHighOut) voice.orbit.clearHigh();
-          const Cplx ring = orbitRing(*c.orbit, voice.orbit, std::fabs(f), c.rate, Cplx(lateBy(heardQuarter), a));
-          hx += c.orbitW * ring.real(); hy += c.orbitW * ring.imag();
+          voice.orbitHz = std::fabs(f);
+          const Cplx ring = orbitRing(*c.orbit, voice.orbit, voice.orbitHz, c.rate, Cplx(lateBy(heardQuarter), a));
+          const double dry = 1 - c.orbitW * (1 - voice.orbit.trim);
+          hx = dry * hx + c.orbitW * ring.real(); hy = dry * hy + c.orbitW * ring.imag();
         }
         c.heard[0] += hx;
         c.heard[1] += hy;
@@ -588,6 +599,13 @@ inline void sound(std::vector<Voice>& voices, const LayerTone& tone, const WaveT
       voice.turn = 0;
     }
     c.mix[0] += left * g[0]; c.mix[1] += a * g[1];
+    /* A voice faded out by the governor or past kPolyTails is skipped from
+       the next sample, though it is erased only at the block's end: its Orbit
+       ring goes to the tails now, so it is not missing for the block's rest. */
+    if (cut && orbiting && c.orbitTails != nullptr && voice.orbitMode != 0) {
+      if (orbitLoudest(voice.orbit) >= 1e-5) c.orbitTails->keep(voice.orbit, voice.orbitHz, voice.born, c.cutSamples);
+      voice.orbitMode = 0;
+    }
     // The governor's fade done: the ring heard out from the next sample, and not in this one's sum again.
     if (cut && tailing) {
       const std::size_t at = tailRing(voice, tails, f > 0 ? c.rate / (4 * std::fabs(f)) : 0);

@@ -164,6 +164,12 @@ int main(int argc, char** argv) {
     ins.apply(Instrument::control("planeType", str("crush"))); ins.apply(Instrument::control("planeSnap", str("6")));
     ins.apply(Instrument::control("planeType", str("spin"))); slide("spinMix", u"60");
   }
+  /* Orbit at its strongest (1 Dec), notes struck and let go as on `notes`, so
+     each voice's ring is handed to the tails and rung out from a fixed array
+     (orbit.h's OrbitTails), never made. */
+  if (path == "orbit") {
+    ins.apply(Instrument::control("planeType", str("orbit"))); slide("orbitRing", u"100"); slide("orbitColour", u"70");
+  }
   // Space swinging with an offset (30 Nov), switched off and on again as the blocks go.
   if (path == "space") { slide("spaceSwing", u"50"); slide("spaceOffset", u"80"); }
   if (path == "arp") ins.apply(Instrument::control("arpMode", str("up")));
@@ -186,7 +192,7 @@ int main(int argc, char** argv) {
   int bornFirst = -1, bornLast = -1;
   long modeFlips = 0;
   bool eachWas = false, wideWas = false;
-  int typeWas = -1;
+  int typeWas = -1, tailsMost = 0;
   const auto newest = [&] {
     int most = 0;
     for (const auto* pool : { &ins.generator().voices(), &ins.generator().voicesB() })
@@ -199,8 +205,9 @@ int main(int argc, char** argv) {
         inL[static_cast<std::size_t>(i)] = static_cast<float>(0.4 * std::sin((tick * block + i) * 0.05));
         inR[static_cast<std::size_t>(i)] = static_cast<float>(0.3 * std::sin((tick * block + i) * 0.031));
       }
-      if (path == "notes" && tick % 8 == 0) for (const auto& m : on) events.push_back({ block / 5, m, 3 });
-      if (path == "notes" && tick % 8 == 4) for (const auto& m : off) events.push_back({ block / 3, m, 3 });
+      const bool striking = path == "notes" || path == "orbit";
+      if (striking && tick % 8 == 0) for (const auto& m : on) events.push_back({ block / 5, m, 3 });
+      if (striking && tick % 8 == 4) for (const auto& m : off) events.push_back({ block / 3, m, 3 });
       // On `wheel`, the pitch wheel and the mod wheel moving every block, as a player's hand on them sends.
       std::uint8_t bend[3] = { 0xE0, 0, static_cast<std::uint8_t>(64 + 40 * std::sin(static_cast<double>(tick) * 0.07)) };
       std::uint8_t mod[3] = { 0xB0, 1, static_cast<std::uint8_t>(64 + 60 * std::sin(static_cast<double>(tick) * 0.03)) };
@@ -234,6 +241,7 @@ int main(int argc, char** argv) {
       if (!counted) continue;
       if (ins.generator().budget().eachAsked != eachWas) { eachWas = !eachWas; modeFlips++; }
       if (path == "planetype" && ins.tone().planeType != typeWas) { typeWas = ins.tone().planeType; modeFlips++; }
+      if (path == "orbit") tailsMost = std::max(tailsMost, ins.generator().orbitTails(0) + ins.generator().orbitTails(1));
       if (path == "space") { const bool wide = ins.tone().spaceWidth != 1; if (wide != wideWas) { wideWas = wide; modeFlips++; } }
       for (int i = 0; i < block; ++i) heard += std::fabs(left[static_cast<std::size_t>(i)]) + std::fabs(right[static_cast<std::size_t>(i)]);
       const double cut = ins.slider(path == "picture" || path == "nought" ? "pictureAmount" : "vcfCut");
@@ -282,6 +290,8 @@ int main(int argc, char** argv) {
   if (path == "space") did = static_cast<double>(modeFlips);
   // planetype (1 Dec): how many times the generator's type changed in the counted blocks.
   if (path == "planetype") did = static_cast<double>(modeFlips);
+  // orbit (1 Dec): the most of Orbit's rings let go heard at once in the counted blocks.
+  if (path == "orbit") did = tailsMost;
   std::printf("%s %ld %ld %.9g\n", path.c_str(), spent, size, did);
   return 0;
 }

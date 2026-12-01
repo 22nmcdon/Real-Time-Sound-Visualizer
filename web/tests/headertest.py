@@ -378,8 +378,8 @@ with sync_playwright() as pw:
       for (const t of ['orbit', 'crush', 'custom', 'spin']) { el.planeType.value = t; el.planeType.dispatchEvent(new Event('change')); out.push(dot()); }
       return out;
     }""")
-    check("the Plane amount's dot is on its type's main control: Spin's Mix, Orbit's Amount, Crush's grid, Custom's Twist",
-          dots == [["spinMix"], ["orbitAmount"], ["planeSnap"], ["planeTwist"], ["spinMix"]], str(dots))
+    check("the Plane amount's dot is on its type's main control: Spin's Mix, Orbit's Ring, Crush's grid, Custom's Twist",
+          dots == [["spinMix"], ["orbitRing"], ["planeSnap"], ["planeTwist"], ["spinMix"]], str(dots))
     check("null: the face's own ids, unmapped, are not the plugin's list: the Plane amount is hidden, its dot elsewhere",
          sorted(marks["plainMarked"]) != sorted(plugin) and "spinMix" in marks["plainMarked"], str(marks["plainMarked"]))
     check("with a gold dot, and a control that is not one has none",

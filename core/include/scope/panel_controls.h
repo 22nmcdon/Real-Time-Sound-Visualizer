@@ -102,12 +102,9 @@ inline constexpr RangeSpec kRanges[] = {
   { "spinHand", 0, 100, 1, 100 },
   { "spinLowKeep", 0, 400, 1, 0 },
   { "planeAmount", 0, 100, 0.5, 0 },
-  // Orbit's (1 Dec): Amount and Pitch in hundredths, Decay in ms, Hand and Split in hundredths.
-  { "orbitAmount", 0, 300, 1, 0 },
-  { "orbitPitch", 25, 800, 1, 100 },
-  { "orbitDecay", 20, 8000, 1, 2000 },
-  { "orbitHand", -100, 100, 1, 100 },
-  { "orbitSplit", 0, 2000, 1, 0 },
+  // Orbit's two knobs (1 Dec): Ring and Colour, in hundredths.
+  { "orbitRing", 0, 100, 1, 0 },
+  { "orbitColour", 0, 100, 1, 50 },
   { "delayMix", 0, 100, 1, 0 },
   { "delayMs", 10, 2000, 1, 375 },
   { "delayFeedback", 0, 90, 1, 35 },
@@ -229,7 +226,6 @@ inline constexpr SelectSpec kSelects[] = {
   // The Plane's type (1 Dec), and what Spin's rate is in.
   { "planeType", "spin" "\x1f" "orbit" "\x1f" "crush" "\x1f" "custom", "spin" },
   { "spinIn", "note" "\x1f" "hz", "note" },
-  { "orbitModes", "bank" "\x1f" "one", "bank" },
   { "delaySync", "" "\x1f" "1/2" "\x1f" "1/4" "\x1f" "1/8d" "\x1f" "1/8" "\x1f" "1/4t" "\x1f" "1/8t" "\x1f" "1/16", "" },
   { "fxOrder", "pcd" "\x1f" "pdc" "\x1f" "cpd" "\x1f" "cdp" "\x1f" "dpc" "\x1f" "dcp", "pcd" },
   { "inputMode", "0" "\x1f" "1" "\x1f" "2" "\x1f" "3", "0" },
@@ -256,8 +252,8 @@ inline constexpr const char* kMorphIds[] = {
   "morph", "width", "table", "glide", "amp", "envAttack", "envDecay", "envSustain", "envRelease", "envDelay", "envHold", "quantiseGlide", "tempo",
   // Since 30 Nov the older moves sit in the Plane's rest after Soft; Space follows. Since 1 Dec the line
   // has Spin's Mix and two rates before Custom's Twist, and Spin's rest its Hand and Low keep.
-  "lag", "lagMix", "acCorner", "spinMix", "spinRatio", "spinHz", "orbitAmount", "orbitPitch", "planeTwist", "spinHand", "spinLowKeep",
-  "orbitDecay", "orbitHand", "orbitSplit", "planeRadius", "planeSoft", "planeScaleX", "planeScaleY", "planeShear",
+  "lag", "lagMix", "acCorner", "spinMix", "spinRatio", "spinHz", "orbitRing", "orbitColour", "planeTwist", "spinHand", "spinLowKeep",
+  "planeRadius", "planeSoft", "planeScaleX", "planeScaleY", "planeShear",
   "rotate", "planeTurn", "spaceWidth", "spaceTurn", "spaceSwing", "spaceOffset", "eqLow", "eqMid", "eqHigh", "eqLowFreq", "eqMidFreq", "eqMidWidth", "eqHighFreq", "eqCutLowFreq", "eqCutLowQ", "eqCutHighFreq", "eqCutHighQ", "phaserMix", "phaserRate", "phaserDepth", "phaserFeedback", "chorusMix", "chorusRate", "chorusDepth",
   "chorusTime", "chorusFeedback", "delayMix", "delayMs", "delayFeedback", "delayTone", "delayLowCut", "delayWidth",
   "delayWow", "reverbMix", "reverbSize", "reverbTone", "reverbPre", "reverbSpread", "bar0", "bar1", "bar2", "bar3",

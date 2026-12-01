@@ -198,6 +198,12 @@ change to the interface, not to anything saved.
 
 ## House style
 
+**A control must change the sound at every step of its travel** (the owner, 1
+Dec, after Orbit's six controls left it silent at many of their settings). An
+effect that can do nothing at some settings gets fewer, combined controls, each
+a path through the parameters on which every step changes something, and a
+check that measures every step on the sounds it is for, a sine included.
+
 Comments explain **why**, not what, and are written in prose. British spelling
 in prose (`colour`), CSS keywords unchanged (`color:`). ASCII hyphens rather
 than em-dashes inside code comments; real punctuation in Markdown.
@@ -462,13 +468,28 @@ Do not re-litigate these without a reason; each replaced something that failed.
   amount (`planeAmountTo`: in Custom the old Twist on the old law).
   **Orbit** (`scope/orbit.h`, the second batch) is a direction-aware
   resonator on each Poly voice, following its note, read at the voice's
-  full quarter turn whatever the Width (the owner's): Amount and Pitch on
-  the line, Modes (the bank of eight or one pair), Decay, Hand and Split in
-  the rest; its start an Amount of 0.75 on the bank, half way to round 3's
-  strong 1.5; the governor's step down the bank's upper four, faded out
-  before a copy or a voice. The rest draws the type (`paintPlaneFigure`):
-  Spin's rose, Orbit's spiral, Crush's grid magnified. `planetypes.py` (the
-  core's piece) holds it.
+  full quarter turn whatever the Width (the owner's). **Two knobs** on the
+  line since the same day (the owner, on testing: silent on a sine at
+  every setting maxed, crackling, and six controls that often did
+  nothing): **Ring**, how much and how long, from off (the dry to the bit)
+  to round 3's strong bank at 4 s, and **Colour**, where it rings - the
+  bank's weight moving up the harmonics, a lean between the two ways that
+  never reaches one side, a split near the top - each a path through the
+  old six (`orbitFrom`, page and core) on which every 5 per cent changes a
+  sine, a saw, a pad and a piano. Nothing else on the face: the rest has
+  the spiral, drawn from both knobs, and a line of what it does, which on a
+  pure tone is only a swell and a tail. Stored as `orbitRing` and
+  `orbitColour` (B twins under `linksSettle`); the six it had that
+  morning are read by nothing, so such a code loads with Orbit at Ring
+  nought (it never reached main). The voice, dry and ring, is trimmed by
+  how much the Colour rings, so loudness stays within about 5 dB of the dry
+  (round 3 was heard matched). A ring let go rings out in a hand's tails
+  (`OrbitTails`, a fixed array), which the governor counts and lets go
+  first. Its start a Ring of 60; the host's Plane amount is the Ring; the
+  governor's step down the bank's upper four, faded out before a copy or a
+  voice. The rest draws the type (`paintPlaneFigure`): Spin's rose,
+  Orbit's spiral, Crush's grid magnified. `orbitknobs.py` and
+  `planetypes.py` (the core's pieces) and `racktest.py` hold it.
   The Plane's line has **Chord · Each note** first (30 Nov, the owner's, after
   the Plane and Space study, `web/docs/listening/plane-space/`): where the
   bending stages act, on the sum as they always did (Chord, the default, the

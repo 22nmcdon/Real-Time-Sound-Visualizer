@@ -78,6 +78,7 @@
 //   planetype the Plane's type (1 Dec), each hand's as the generator numbers them (plane.h's PlaneType),
 //             then the panel's Spin Mix, Twist, Snap and Plane amount
 //   orbitthin whether the governor has Orbit's bank stepped down to four (1 Dec), 1 or 0
+//   orbittails how many of Orbit's rings let go each hand is ringing out (1 Dec), A then B
 //   grid lgrid hearing scan reads tone routed meter layers    instrument_reads.h's
 #include <cmath>
 #include <complex>
@@ -486,6 +487,8 @@ class Render {
                   inst_.slider("planeTwist"), inst_.menu("planeSnap").c_str(), inst_.slider("planeAmount"));
     } else if (name == "orbitthin") {
       std::printf("orbitthin %d\n", inst_.generator().budget().orbitThin ? 1 : 0);
+    } else if (name == "orbittails") {
+      std::printf("orbittails %d %d\n", inst_.generator().orbitTails(0), inst_.generator().orbitTails(1));
 #endif
     } else if (name == "grid") reads::grid(inst_);
     else if (name == "lgrid") reads::lgrid(inst_);

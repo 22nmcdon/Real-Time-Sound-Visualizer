@@ -68,11 +68,9 @@ struct PlaneShapeTone {
      hertz, nought for none. */
   bool spinByNote = true;
   double spinRatio = 0.5, spinHz = 0, spinHand = 1, spinMix = 0, spinLowKeep = 0;
-  /* Orbit (1 Dec, orbit.h): the bank of eight or the one pair, the pitch as a
-     ratio of the note, the decay in milliseconds, the split in hertz, the
-     hand from -1 to 1 and the amount, nought off. */
-  bool orbitBank = true;
-  double orbitPitch = 1, orbitDecayMs = 2000, orbitSplit = 0, orbitHand = 1, orbitAmount = 0;
+  /* Orbit (1 Dec, orbit.h): its two knobs, Ring (nought off) and Colour,
+     each nought to one; orbitFrom makes the rest of them. */
+  double orbitRing = 0, orbitColour = 0.5;
 };
 
 // And its echo and chorus, which layer B has its own of too.
@@ -363,7 +361,8 @@ class Plane {
         oin = s.orbitSum ? std::fmin(1.0, oin + switchStep_) : std::fmax(0.0, oin - switchStep_);
         if (oin > 0) {
           const Cplx ring = orbitRing(s.orbit, orbit_[pair], noteHz_[pair], rate_, Cplx(x, y));
-          x += oin * ring.real(); y += oin * ring.imag();
+          const double dry = 1 - oin * (1 - orbit_[pair].trim);
+          x = dry * x + oin * ring.real(); y = dry * y + oin * ring.imag();
         }
       }
     }
@@ -423,7 +422,6 @@ class Plane {
   bool spinOn() const { return spinOn_; }
   // And Orbit, and whether its bank's eight are asked there.
   bool orbitOn() const { return orbitOn_; }
-  bool orbitBankOn() const { return shapeA_.orbit.bank || (shapeOwnB_ && shapeB_.orbit.bank); }
   // The note a pair's Spin follows by ratio where it runs here (Mono and Dyad: the lower note), in hertz.
   void setNoteHz(Pair pair, double hz) { noteHz_[pair] = hz; }
   // The reverb's decay to 60 dB down at a size, in seconds, as timeTick sets its gains: the tail a host is told.
@@ -647,16 +645,12 @@ class Plane {
     s.spin.mix = std::isfinite(t.spinMix) ? std::fmax(0.0, std::fmin(1.0, t.spinMix)) : 0;
     s.spin.lowKeepHz = std::isfinite(t.spinLowKeep) ? std::fmax(0.0, std::fmin(0.45 * rate_, t.spinLowKeep)) : 0;
     s.spin.glide = spinGlide(rate_);
-    s.orbits = s.type == kPlaneOrbit && t.orbitAmount > 0;
+    s.orbits = s.type == kPlaneOrbit && std::isfinite(t.orbitRing) && t.orbitRing > 0;
     s.orbitEach = s.orbits && poly;
     s.orbitSum = s.orbits && !poly;
-    s.orbit.bank = t.orbitBank;
-    s.orbit.pitch = std::isfinite(t.orbitPitch) ? std::fmax(0.0, std::fmin(16.0, t.orbitPitch)) : 1;
-    s.orbit.decayMs = std::isfinite(t.orbitDecayMs) ? std::fmax(1.0, std::fmin(20000.0, t.orbitDecayMs)) : 2000;
-    s.orbit.splitHz = std::isfinite(t.orbitSplit) ? std::fmax(0.0, std::fmin(100.0, t.orbitSplit)) : 0;
-    s.orbit.hand = std::isfinite(t.orbitHand) ? std::fmax(-1.0, std::fmin(1.0, t.orbitHand)) : 1;
-    s.orbit.amount = std::isfinite(t.orbitAmount) ? std::fmax(0.0, std::fmin(3.0, t.orbitAmount)) : 0;
+    s.orbit = orbitFrom(t.orbitRing, t.orbitColour);
     s.orbit.glide = orbitGlide(rate_);
+    s.orbit.hzGlide = orbitHzGlide(rate_);
     s.snap = (custom || crush) && t.planeSnap > 0 ? 2 / std::pow(2.0, t.planeSnap) : 0;
     s.sx = t.planeScaleX; s.sy = t.planeScaleY; s.shear = t.planeShear;
     s.turn = turn; s.tc = std::cos(turn); s.ts = std::sin(turn);

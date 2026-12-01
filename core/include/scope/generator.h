@@ -188,14 +188,15 @@ class Generator {
      and 6.6 to 7.2 a pass, three runs each; set at the dear end. The
      prototypes' bench read 7 for the four-section pair and 9 for the six. */
   static constexpr double kSpinCost = 8;
-  /* What Orbit costs a voice or a pass (1 Dec): the one pair, the bank of
-     eight, and the bank stepped down to four. Timed as kSpinCost was, a saw
+  /* What Orbit costs a voice or a pass (1 Dec): the bank of eight, and the
+     bank stepped down to four (the one pair went with the two knobs, the same
+     day). Timed as kSpinCost was, a saw
      chord of four and of eight in two hands, five rounds each case beside the
      bare chord and the Plane's own pass: the pair 7 to 9.5 a voice (median
      8), the bank 35 to 50 on four notes (median 36), and on eight, which the
      governor had stepped down, 16.5 to 18 (median 17). Set at the dear end,
      as the other terms are; the prototypes' bench read 7 and 36. */
-  static constexpr double kOrbitCost = 9, kOrbitBankCost = 40, kOrbitBankThinCost = 20;  // each of the level match's two poles (eachMatch says why)
+  static constexpr double kOrbitBankCost = 40, kOrbitBankThinCost = 20;
   // Every key a pedal can hold, and the tails let ring past them: more is made room for as it comes.
   static constexpr std::size_t kVoicesKept = 128 + 2 * kPolyTails;  // and as many again fading out (reconcileVoices)
 
@@ -491,6 +492,8 @@ class Generator {
   double lineRatio() const { return dyadRatio_ > 0 ? dyadRatio_ : 1; }
   bool painting() const { return painting_; }
   const Budget& budget() const { return budget_; }
+  // How many of Orbit's rings let go are ringing in a hand (orbit.h): for the tests.
+  int orbitTails(int l) const { return orbitTails_[static_cast<std::size_t>(l & 1)].n; }
   // Where layer `l`'s voice was in its cycle at the last tick, 0 to 1, or -1 (scanHeadOf).
   double scanHead(int l) const { return scanHead_[l == 1 ? 1 : 0]; }
   static bool cutting(const Voice& v) { return v.gone || v.fade > 0; }
@@ -620,7 +623,7 @@ class Generator {
     // The upper note counted while the interval has one, not through a crossfade's 30 ms: what
     // the governor asks has to be the same wherever a host's blocks fall.
     govern(fmRouted, syncRouted, shapeRouted, planeOn, mixing, twoPlanes, dyadBase != 1, eachA, eachB, spinA, spinB,
-           orbitA ? (shapeA.orbit.bank ? 2 : 1) : 0, orbitB ? (shapeB.orbit.bank ? 2 : 1) : 0);
+           orbitA ? 2 : 0, orbitB ? 2 : 0);
     voiceFxFor(a_, vxA_, fmRouted, syncRouted, shapeRouted);
     const int wantShape = a_.shapeOS == 4 && govFactor_ == 4 ? 4 : 2;
     if (wantShape != ctx_.shapeFactor) {
@@ -1137,6 +1140,10 @@ class Generator {
         if (!voice.held && (voice.env.stage() == Mseg::Stage::Idle || voice.gone)) {
           // Its ring heard out on the left first, where what is heard is asked (RingTail says why).
           if (mixing) tailRing((*pool)[v], tails, quarterOf((*pool)[v], rate_));
+          // Its Orbit ring rung out after it, not cut with it (orbit.h, OrbitTails).
+          const std::size_t l = pool == &voices_ ? 0 : 1;
+          if (orbitW_[l] > 0 && voice.orbitMode != 0 && orbitLoudest(voice.orbit) >= 1e-5)
+            orbitTails_[l].keep(voice.orbit, voice.orbitHz, voice.born, ctx_.cutSamples);
           retireVoice((*pool)[v], ctx_);
           pool->erase(pool->begin() + static_cast<long>(v));
         }
@@ -1310,13 +1317,9 @@ class Generator {
     else if (field == "spinHand") p.spinHand = v;
     else if (field == "spinMix") p.spinMix = v;
     else if (field == "spinLowKeep") p.spinLowKeep = v;
-    // Orbit's (1 Dec): the bank (1) or the one pair, the pitch's ratio, the decay in ms, the split in hertz, the hand and the amount.
-    else if (field == "orbitBank") p.orbitBank = v != 0;
-    else if (field == "orbitPitch") p.orbitPitch = v;
-    else if (field == "orbitDecayMs") p.orbitDecayMs = v;
-    else if (field == "orbitSplit") p.orbitSplit = v;
-    else if (field == "orbitHand") p.orbitHand = v;
-    else if (field == "orbitAmount") p.orbitAmount = v;
+    // Orbit's (1 Dec): its Ring and its Colour, each nought to one.
+    else if (field == "orbitRing") p.orbitRing = v;
+    else if (field == "orbitColour") p.orbitColour = v;
     else return false;
     return true;
   }
@@ -1571,11 +1574,14 @@ class Generator {
     double& w = orbitW_[static_cast<std::size_t>(l)];
     double& hw = orbitHighW_[static_cast<std::size_t>(l)];
     ctx_.orbit = nullptr;
-    if (!live) return;
+    ctx_.orbitTails = nullptr;
+    OrbitTails& tails = orbitTails_[static_cast<std::size_t>(l)];
+    if (!live) { tails.clear(); return; }
     if (want && w == 0) for (auto& v : l == 1 ? voicesB_ : voices_) v.orbitMode = 0;
     w = want ? std::fmin(1.0, w + step) : std::fmax(0.0, w - step);
     hw = orbitThin_ ? std::fmax(0.0, hw - step) : std::fmin(1.0, hw + step);
-    if (w == 0) return;
+    if (w == 0) { tails.clear(); return; }
+    ctx_.orbitTails = &tails;
     orbitOf_[static_cast<std::size_t>(l)] = plane_.shapeOf(l == 1).orbit;
     orbitOf_[static_cast<std::size_t>(l)].highW = hw;
     ctx_.orbit = &orbitOf_[static_cast<std::size_t>(l)];
@@ -1708,20 +1714,26 @@ class Generator {
        voice of a hand that spins each note. Nothing cheaper keeps its sound,
        so it is not stepped down: it is counted, and the copies and voices
        give way to it as to any other cost of a voice. */
-    /* Orbit (1 Dec): the one pair or the bank of eight a voice, or a pass
+    /* Orbit (1 Dec): the bank of eight a voice, or a pass
        on a pair in Mono and Dyad. Stepped down before a copy or a voice goes:
        the bank's upper four faded out (orbitThin_), which the line says. */
-    const auto orbitCost = [&](int kind, bool thin) { return kind == 0 ? 0.0 : kind == 1 ? kOrbitCost : thin ? kOrbitBankThinCost : kOrbitBankCost; };
+    const auto orbitCost = [&](int kind, bool thin) { return kind == 0 ? 0.0 : thin ? kOrbitBankThinCost : kOrbitBankCost; };
+    /* Orbit's rings let go (orbit.h): each as dear as a voice's Orbit, which
+       is the same arithmetic less the input, and the first to give way. */
+    int tailsA = orbitA != 0 ? orbitTails_[0].ringing() : 0, tailsB = orbitB != 0 ? orbitTails_[1].ringing() : 0;
+    const auto tailCost = [&](bool thin) { return tailsA * orbitCost(orbitA, thin) + tailsB * orbitCost(orbitB, thin); };
     const double fixed = (!planeOn ? 0 : passes * ((plane_.nonlinearOn() ? planeCost : 0) + (plane_.timeOn() ? 5.3 : 0)
                                                    + (plane_.spinOn() ? kSpinCost : 0)
-                                                   + (plane_.orbitOn() ? (plane_.orbitBankOn() ? kOrbitBankCost : kOrbitCost) : 0)))
+                                                   + (plane_.orbitOn() ? kOrbitBankCost : 0)))
                          + ((eachA ? 1 : 0) + (eachB ? 1 : 0)) * kEachMatchCost;
     const double costA = voiceCost(a_, askedA, askedF, fmRouted, syncRouted, shapeRouted) + (eachA ? eachCost(false) : 0)
                          + (spinA ? kSpinCost : 0) + orbitCost(orbitA, false);
     const double costB = voiceCost(b_, askedB, askedF, fmRouted, syncRouted, shapeRouted) + (eachB ? eachCost(false) : 0)
                          + (spinB ? kSpinCost : 0) + orbitCost(orbitB, false);
-    const bool free = ctx_.chordMoved || costA != askedCostA_ || costB != askedCostB_ || fixed != askedFixed_;
-    ctx_.chordMoved = false; askedCostA_ = costA; askedCostB_ = costB; askedFixed_ = fixed;
+    const double tailsAsked = tailCost(false);
+    const bool free = ctx_.chordMoved || costA != askedCostA_ || costB != askedCostB_ || fixed != askedFixed_
+                      || tailsAsked != askedTails_;
+    ctx_.chordMoved = false; askedCostA_ = costA; askedCostB_ = costB; askedFixed_ = fixed; askedTails_ = tailsAsked;
     int nA = askedA, nB = askedB, factor = askedF;
     bool late = false, thin = false;
     if (!free) {
@@ -1729,11 +1741,17 @@ class Generator {
       thin = orbitThin_;
     }
     const auto total = [&] {
-      return fixed + countA * (voiceCost(a_, nA, factor, fmRouted, syncRouted, shapeRouted) + (eachA ? eachCost(late) : 0)
+      return fixed + tailCost(thin) + countA * (voiceCost(a_, nA, factor, fmRouted, syncRouted, shapeRouted) + (eachA ? eachCost(late) : 0)
                                + (spinA ? kSpinCost : 0) + orbitCost(orbitA, thin))
              + countB * (voiceCost(b_, nB, factor, fmRouted, syncRouted, shapeRouted) + (eachB ? eachCost(late) : 0)
                          + (spinB ? kSpinCost : 0) + orbitCost(orbitB, thin));
     };
+    // A ring let go gives way first, the oldest of the hand with more, faded over the cut.
+    while (total() > kVoiceBudget && tailsA + tailsB > 0) {
+      const int l = tailsA >= tailsB ? 0 : 1;
+      orbitTails_[static_cast<std::size_t>(l)].fadeOldest(ctx_.cutSamples);
+      (l == 0 ? tailsA : tailsB)--;
+    }
     if (factor == 4 && total() > kVoiceBudget) factor = 2;
     /* Then Each note down to the base rate, before a copy or a voice goes
        (the owner's, 30 Nov): about a tenth of the cost, and more aliasing on
@@ -1916,7 +1934,7 @@ class Generator {
   VoiceFx vxA_, vxB_;
   double scanPer_ = rate_ / kScanRate, scanClock_ = 0;
   std::array<double, 2> scanHead_ { { -1, -1 } };
-  double askedCostA_ = -1, askedCostB_ = -1, askedFixed_ = -1;
+  double askedCostA_ = -1, askedCostB_ = -1, askedFixed_ = -1, askedTails_ = -1;
   int govFactor_ = 4;
   Budget budget_;
   // Each note (30 Nov): each hand's bend, its fade and priming, its level match's two powers, and the step down.
@@ -1932,6 +1950,7 @@ class Generator {
   // Orbit on each note (1 Dec): each hand's settings, its fade, the bank's upper four's, and the step down.
   std::array<OrbitSettings, 2> orbitOf_ {};
   std::array<double, 2> orbitW_ {}, orbitHighW_ { 1, 1 };
+  std::array<OrbitTails, 2> orbitTails_ {};
   bool orbitThin_ = false;
   bool painting_ = false;
   Shaper shapeL_, shapeR_;

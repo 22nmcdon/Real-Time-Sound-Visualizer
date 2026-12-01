@@ -224,7 +224,7 @@ with sync_playwright() as pw:
           const wait = (ms) => new Promise((r) => setTimeout(r, ms));
           setView('bench'); setBenchTab('space'); openFx(null);
           const head = document.querySelector('#planeGroup .fx-head'), out = {};
-          for (const [t, id, v] of [['spin', 'spinMix', '50'], ['orbit', 'orbitAmount', '75'], ['crush', 'planeSnap', '6'], ['custom', 'planeTwist', '15']]) {
+          for (const [t, id, v] of [['spin', 'spinMix', '50'], ['orbit', 'orbitRing', '60'], ['crush', 'planeSnap', '6'], ['custom', 'planeTwist', '15']]) {
             setControl('planeType', t); setControl(id, v); paintRack(); await wait(80);
             const arrow = head.querySelector('.fx-open').getBoundingClientRect(), box = head.getBoundingClientRect();
             out[t] = { over: head.scrollWidth - head.clientWidth, arrowIn: arrow.right <= box.right + 0.5 };
@@ -262,18 +262,62 @@ with sync_playwright() as pw:
       const a = svg.innerHTML; await wait(1200); const still = svg.innerHTML === a;
       setControl('spinRatio', '51'); await wait(50); const moved = svg.innerHTML !== a;
       setControl('spinRatio', '50'); setControl('spinMix', '0');
-      setControl('planeType', 'orbit'); setControl('orbitHand', '100'); await wait(50); const ccw = svg.innerHTML;
-      setControl('orbitHand', '-100'); await wait(50); const cw = svg.innerHTML;
-      setControl('orbitHand', '100'); setControl('planeType', 'spin'); openFx(null);
-      return { out, still, moved, hands: ccw !== cw };
+      /* Orbit's spiral follows both knobs (1 Dec): drawn at every 5 per cent of Ring and of Colour, each a
+         drawing of its own, as each step changes the sound; and the same value twice draws the same. */
+      setControl('planeType', 'orbit');
+      const spirals = {};
+      for (const [knob, other, value] of [['orbitRing', 'orbitColour', '50'], ['orbitColour', 'orbitRing', '60']]) {
+        setControl(other, value); const seen = [];
+        for (let v = 0; v <= 100; v += 5) { setControl(knob, String(v)); await wait(20); seen.push(svg.innerHTML); }
+        spirals[knob] = new Set(seen).size;
+      }
+      setControl('orbitColour', '30'); await wait(20); const again1 = svg.innerHTML;
+      setControl('orbitColour', '30'); await wait(20); const again2 = svg.innerHTML;
+      setControl('orbitRing', '0'); setControl('orbitColour', '50'); setControl('planeType', 'spin'); openFx(null);
+      return { out, still, moved, spirals, again: again1 === again2 };
     }""")
     shown = {t: v["shown"] for t, v in fig["out"].items()}
     check("the rest draws Spin's, Orbit's and Crush's figures, each its own, and Custom none",
           shown == {"spin": True, "orbit": True, "crush": True, "custom": False}
           and len({fig["out"][t]["html"] for t in ("spin", "orbit", "crush")}) == 3, str(shown))
     check("still: a second with nothing moved draws nothing new", fig["still"])
-    check("null: a Rate moved by a hundredth draws it again, and Orbit's spiral turns the way its Hand hears",
-          fig["moved"] and fig["hands"], str((fig["moved"], fig["hands"])))
+    check("null: a Rate moved by a hundredth draws it again", fig["moved"])
+    check("Orbit's spiral is drawn anew at every 5 per cent of Ring and of Colour: %s different drawings of 21 each" % fig["spirals"],
+          fig["spirals"] == {"orbitRing": 21, "orbitColour": 21}, str(fig["spirals"]))
+    check("null: the same Colour twice draws the same spiral, so the count above reads the knob", fig["again"])
+
+    print("\n--- Orbit's face: two knobs, every step a change (1 Dec, the owner's) ---")
+    face = p.evaluate("""async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      setView('bench'); setBenchTab('space'); openFx('plane', true); setControl('planeType', 'orbit'); await wait(80);
+      const seen = (q) => [...document.querySelectorAll(q)].filter((e) => e.getBoundingClientRect().width > 0);
+      const line = seen('#planeGroup .fx-head [data-plane-for~="orbit"] input[type=range]').map((e) => e.id);
+      const rest = seen('#planeGroup .fx-rest [data-plane-for~="orbit"] input, #planeGroup .fx-rest [data-plane-for~="orbit"] select').map((e) => e.id);
+      const gone = ['orbitAmount', 'orbitPitch', 'orbitDecay', 'orbitHand', 'orbitSplit', 'orbitModes'].filter((id) => document.getElementById(id));
+      const note = el.orbitNote.getBoundingClientRect().width > 0 ? el.orbitNote.textContent.replace(/\\s+/g, ' ').trim() : '';
+      // The host's knob is the Ring; and the morph walks both knobs.
+      setControl('planeAmount', '40'); await wait(20); const ring40 = el.orbitRing.value;
+      const morph = MORPH_IDS.filter((id) => id.startsWith('orbit'));
+      // The line says what it does once it rings, and nothing of Orbit at nought.
+      setControl('orbitRing', '0'); paintRack(); await wait(80);
+      const off = document.querySelector('#planeGroup .fx-head').textContent.replace(/\\s+/g, ' ');
+      setControl('orbitRing', '100'); setControl('orbitColour', '95'); paintRack(); await wait(80);
+      const on = document.querySelector('#planeGroup .fx-head').textContent.replace(/\\s+/g, ' ');
+      setControl('orbitRing', '0'); setControl('orbitColour', '50'); setControl('planeType', 'spin'); openFx(null);
+      return { line, rest, gone, note, ring40, morph, off, on };
+    }""")
+    print("    %s" % {k: face[k] for k in ("line", "rest", "gone", "ring40", "morph")})
+    check("Orbit's line has its two knobs and nothing else of its own: Ring and Colour", face["line"] == ["orbitRing", "orbitColour"],
+          str(face["line"]))
+    check("and its rest no control at all, the six it had gone from the page", face["rest"] == [] and face["gone"] == [],
+          "%s %s" % (face["rest"], face["gone"]))
+    check("its rest says what it does, and what it can on a pure tone: %r" % face["note"][:60],
+          "pure tone" in face["note"] and "swell" in face["note"])
+    check("the host's Plane amount is the Ring: 40 writes a Ring of 40", face["ring40"] == "40", face["ring40"])
+    check("the morph walks both knobs", sorted(face["morph"]) == ["orbitColour", "orbitRing"], str(face["morph"]))
+    check("the line says how long it rings, where and that it moves, at Ring 100 and Colour 95: %r" % face["on"][-80:],
+          "rings 4.0 s" in face["on"] and "shimmer" in face["on"] and "moving" in face["on"])
+    check("null: at Ring nought the line says none of it", "rings" not in face["off"] and "shimmer" not in face["off"])
 
     print("\n--- what a switch kept belongs to the sound it was kept from ---")
     kept = p.evaluate("""async () => {

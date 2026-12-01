@@ -8836,3 +8836,115 @@ type (`paintPlaneFigure`). `core/tests/pieces/planetypes.py` holds it. What was 
   time, then empties their rings.** Cutting them at once would be a step in the sound.
   Coming back, they ring up from silence. The face says "Orbit rings four harmonics of
   eight", from a new place in the budget the instrument serves (`orbitThin`, the 11th).
+
+## Orbit's crackle and its two knobs (1 Dec)
+
+The owner tried Orbit on testing and found three things: it was silent on a sine with every
+setting maxed, "it produces a lot of cracking and audio blips", and its six controls often did
+nothing. `core/tests/pieces/orbitknobs.py` holds what came of each.
+
+**The crackle had four causes, found in this order by sample, not by guess.** Each fix has its
+own null in the piece: a copy of the core with that fix taken out, on a passage it is for.
+
+- **A voice's ring was cut when the voice was erased.** A Poly voice is erased when its
+  release ends, and its Orbit ring went with it. Seconds of decay were cut in one sample, at
+  full level, about two clicks a note: 921 over 24 passages on a sine, 730 on the pad, none dry.
+  The ring now goes to a hand's tails (`OrbitTails` in `orbit.h`, a fixed array of sixteen), and
+  rings on at the voice's last pitch with nothing going in until it is 100 dB down. Past eight,
+  the oldest fades out over the governor's 10 ms cut. The governor counts each tail as a voice's
+  Orbit and lets tails go first. The null, without the tails: 43 clicks.
+- **A voice faded out was skipped for the rest of its block before its ring was handed on.**
+  That fixed the sine, but the pad still clicked 16 ms after a note. Sample by sample the left
+  channel dropped by 0.155 and came back 16 samples later. The old core showed the same drop
+  without the return. A voice faded out by the governor or past `kPolyTails` is marked `gone` at
+  the sample its fade ends, and `sound` skips it from then on, but it is erased only at the
+  block's end. Its ring now goes to the tails in the sample it goes. The tails are stepped before
+  the voices, so a ring handed over in a sample rings on from the next, never twice. The null:
+  32 clicks.
+- **In Mono and Dyad the one ring retuned to a new note in one sample.** A complex one-pole
+  retuned keeps its level, but its slope steps by the ratio of the pitches. It is the fault the
+  dry note's 2 ms slew fixed on 24 Nov. The ring's pitch now glides over 3 ms
+  (`orbitHzGlide`). The null: 14 clicks on Dyad leaps.
+- **The ring drove the limiter.** At Amount 3 the ring is twelve times a mode's unity gain.
+  The crossed hands' pre-limiter peak was 1.64 against the dry's 0.6, and the limiter's gain
+  moving on a low ring clicked on a 15 ms train, the low note's period. Before the limiter there
+  was no click at all. The fix is the loudness trim below. The null, without it: 17 clicks over
+  the crossed hands' 24 passages at Colour 0, and none on the other sounds.
+
+Two candidates were checked and cleared. The Hand's weights never passed unity, being held to
+one. The governor's thinning already faded the upper four out before emptying them.
+
+**Round 3 was heard matched in loudness, the instrument is not.** `settle/study.py` scales every
+clip to -20 dB RMS (`gain_for`), so the owner chose the strong setting without hearing that it
+made a chord 4 to 12 dB louder: sine +9.5, felt piano +11.8, pad +4.2, crossed hands +6.3.
+Orbit now trims the whole voice, dry and ring, by `1 / (1 + 4 A k)`. Here `k` is the weight a
+note's loudness meets, each harmonic counted by 1/k⁴, times 0.7. Over the phrase (a chord
+struck, held, let go and rung out, then a note), in dB against the dry:
+
+| weighting | sine | saw | pad | felt piano |
+|---|---|---|---|---|
+| none (the old engine at round 3's Amount, Hand 0) | +9.5 | +9.0 | +4.2 | +11.8 |
+| even over the eight harmonics, ×0.5 | +9.6 to −7.7 | +7.8 to −7.4 | +8.1 to −7.7 | +9.9 to −7.9 |
+| 1/k², ×0.5 | +5.9 to −4.3 | +4.1 to −4.0 | +4.4 to −4.2 | +6.1 to −4.5 |
+| 1/k⁴, ×0.7, the old lean | +3.0 to −4.5 | +1.6 to −4.1 | +2.0 to −4.4 | +3.5 to −4.7 |
+| 1/k⁴, ×0.7, the lean as shipped | +2.8 to −4.4 | +1.2 to −4.2 | +2.1 to −4.3 | +3.3 to −4.6 |
+
+Each range is at Colour 0, 50 and 100 and Ring 50 and 100. A static trim costs the attack: a
+struck note starts under its dry level and the ring swells to it. That is what a strong
+resonator sounds like at matched loudness, and what the owner heard. A follower would have
+matched start and tail alike. It would also have ducked the ring as the note under it stopped,
+which is the tail, so it was not tried.
+
+**Two knobs, each a path on which every step changes something.** The owner's rule, now in
+CLAUDE.md's house style: a control must change the sound at every step of its travel. *Ring*
+moves the Amount (1.5 r^1.5) and the Decay (120 ms to 4 s, log) together. *Colour* moves a
+bump of weight up the eight harmonics, a lean between the two ways that never reaches one
+side, and a split near the top. The piece measures every 5 per cent of each on a sine, a saw,
+the pad and the felt piano. Ring's steps are read against the dry, at Colour 0, 50 and 100.
+Colour's are read against the ring itself, at Ring 10, 50 and 100, since at Ring 10 the whole
+ring is faint. Least step: Ring −45.6 dB, the first at Colour 100 on a sine; Colour −33.2 dB,
+at Ring 10 on a sine. The nulls hold a knob still past a point, and read −287 and −274 dB.
+Three dead stretches were found on the way, all by the sine, whose one partial turns
+clockwise at its full quarter turn:
+
+- weighed as the old Hand was, 1 + h and 1 − h held to one, the clockwise modes sat at one for
+  Colour's lower half, so a sine heard only a change of level there. The ways are now weighed
+  0.75 ± h/2;
+- centred on the fundamental at nought, the bump's flat top left the first steps at −51 dB
+  once the level was matched out. Its centre now starts half an octave under the fundamental;
+- the bump's floor of a fifth is what keeps the sine ringing at Colour's top.
+
+The trim moves with the knobs, so "every step changes something" could have been met by
+loudness alone. Ring's steps were checked with the level matched out too, and still read
+−46 dB or more. Colour's are read against the ring, which a level change alone does not reach.
+
+**Codes from Orbit's morning on testing.** The six fields (`orbitModes`, `orbitPitch`,
+`orbitDecay`, `orbitSplit`, `orbitHand`, `orbitAmount`) are read by nothing now. A code with
+them loads with Orbit chosen at Ring nought, which is off; switching it on gives the start, a
+Ring of 60. No mapping from six to two would keep a sound: most of the six's settings are what
+the owner found doing nothing. Orbit never reached main, so there is no decode pass and no
+version bump.
+
+**On a pure tone it can only swell and carry on.** A sine has one partial, so no setting of
+anything can ring a second one. The rest says so in a line beside the spiral, and the info
+line's card says it too.
+
+**A `.menu-note` on the Bench is never shown.** `.bench-body .menu-note` hides them all. The
+note in Orbit's rest has a class of its own (`.plane-note`); `racktest.py` reads it shown.
+
+**The mutation pass found two holes, and a broken mutant that looked like a third.** Eight
+mutants of the new code were run under the whole of `orbitknobs.py`. Six were caught at once:
+the tails' cost uncounted, a tail dropped at −20 dB, a tail at 0 Hz, the floor taken out, the
+dry left untrimmed, and a tail past the cap dropped rather than faded. The last of those first
+read as missed. Its edit left a parameter unused, the pieces build with `-Werror`, and the
+mutation script counted FAIL lines and never looked at the exit code. Count a mutant whose
+build fails as unrun, not missed. Two were real misses:
+
+- **The weights stepped rather than glided.** A step in the weights matters only while Colour
+  moves under a sounding chord, and no check moved it there. Now each knob is turned in tenths,
+  up and down, over a held chord. Unglided weights click 23 to 28 times on a sine, a filtered
+  saw and the pad; the core does not click.
+- **Ring's Decay held at 4 s.** Ring's Amount still moved, so no step went dead, and nothing
+  checked that Ring lengthens the ring. Now the tail after a note is read for how long it takes
+  to fall 60 dB. It reads 488, 1397 and 4000 ms at Ring 40, 70 and 100, which is what Ring asks,
+  to the millisecond. The mutant reads 4000 for all three.
