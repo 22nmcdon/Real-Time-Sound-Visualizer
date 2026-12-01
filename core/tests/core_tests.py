@@ -32,7 +32,7 @@ something it must not accept - the recorded values shifted by one sample, a
 scenario with one value changed, a copy of the core with one line broken
 (`mutant`) - and must fail.
 """
-import os, re, subprocess, sys, glob, math
+import collections, os, re, subprocess, sys, glob, math
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CORE = os.path.dirname(HERE)
@@ -2180,11 +2180,36 @@ golden.section("the matrix", "matrix")
 # scope::Matrix, through the same commands. A line a command: the events
 # fired and the picture's offsets written, the routes the generator is given
 # each frame, the stored depths, and how much is heard and fading.
+# The free rack's R1 (1 Dec): the matrix recording names the eleven module
+# destinations as the page did (gen.echo) on their old slots, registered among
+# the generator's; the core registers each instance's after the generator's
+# own (matrix.h's rackDests), on its place's slots. The one map, written once.
+_RACK_DESTS16 = [("gen.radius", 17, "fx.pl1.radius", 41), ("gen.twist", 18, "fx.pl1.twist", 42), ("gen.turn", 32, "fx.pl1.turn", 43),
+                 ("gen.spaceTurn", 40, "fx.sp1.turn", 45), ("gen.phaser", 35, "fx.ph1.mix", 53), ("gen.echo", 24, "fx.dl1.mix", 61),
+                 ("gen.echoTime", 25, "fx.dl1.time", 62), ("gen.delayTone", 36, "fx.dl1.tone", 63), ("gen.reverb", 37, "fx.rv1.mix", 65),
+                 ("gen.reverbSize", 38, "fx.rv1.size", 66), ("gen.reverbTone", 39, "fx.rv1.tone", 67)]
+_RD_NAME = {o: n for o, _, n, _ in _RACK_DESTS16}
+_RD_SLOT = {str(s): str(t) for _, s, _, t in _RACK_DESTS16}
+def matrix17(text):
+    def dests(m):
+        parts = m.group(1).split("+")
+        rack = {p.split("/")[0]: p for p in parts if p.split("/")[0] in _RD_NAME}
+        rest = [p for p in parts if p.split("/")[0] not in _RD_NAME]
+        if not rack: return m.group(0)
+        block = ["%s/%s/%s" % (n, t, rack[o].split("/", 2)[2]) for o, _, n, t in _RACK_DESTS16 if o in rack]
+        last = max([i for i, p in enumerate(rest) if p.startswith("gen.")], default=-1)
+        return "dests " + "+".join(rest[:last + 1] + block + rest[last + 1:])
+    text = re.sub(r"dests (\S+)", dests, text)
+    text = re.sub(r"(?<=[ +])([^ /+]+/[^ /+]+/[^ /+]+/)(\d+)(/[^ /+]+/[^ /+]+/\d+)(?=[ +\n]|$)",
+                  lambda m: m.group(1) + _RD_SLOT.get(m.group(2), m.group(2)) + m.group(3), text)
+    return re.sub(r"gen\.(radius|twist|turn|spaceTurn|phaser|echo|echoTime|delayTone|reverb|reverbSize|reverbTone)(?![A-Za-z0-9])",
+                  lambda m: _RD_NAME["gen." + m.group(1)], text)
+golden.reader("matrix", lambda name, text: matrix17(text))
 mexe = build("matrix_cpp")
 def mboth(text, name="matrix_one.txt"):
     path = os.path.join(BUILD, name)
     with open(path, "w") as f: f.write(text)
-    js = golden.recorded("matrix", path).stdout
+    js = matrix17(golden.recorded("matrix", path).stdout)
     return js, subprocess.run([mexe, path], check=True, capture_output=True, text=True).stdout
 
 # The sources every run has: an LFO the loop reads for itself, a held level,
@@ -2454,9 +2479,10 @@ def route_amounts(line):
     m = re.search(r"routes (\S+)", line)
     return [] if not m or m.group(1) == "-" else [float(r.split("/")[4]) for r in m.group(1).split("+")]
 # The drawings' seven went in G2 and the slots after them did not move:
-# B's turn is on 32, after where the solid's three spins were.
+# B's turn was on 32, after where the solid's three spins were, and since the
+# free rack's R1 is its instance's, the Plane's, on the Plane's place (43).
 check("the generator's destinations are the page's, each on its slot, and none of the drawings'",
-      "gen.turn/32/0" in mout("routes") and "gen.width/27/0" in mout("routes")
+      "fx.pl1.turn/43/0" in mout("routes") and "gen.turn/" not in mout("routes") and "gen.width/27/0" in mout("routes")
       and "gen.amp/1/1" in mout("routes") and mout("routes").count("/0+") >= 30
       and not any(d in mout("routes") for d in ("gen.spinZ/", "gen.detail/", "gen.swing/", "gen.tumble/", "gen.depth/")))
 # A line a command, after the sources every run has: the routing taken off at 16 is heard until its fade, begun at the
@@ -2504,8 +2530,9 @@ def stage_holds(out):
     stages = [l for l in lines if l.startswith("stage")]
     if not frames_ or len(stages) < 4: return False
     fold = any(slot == 22 and abs(held - 0.12) < 1e-12 for held, slot, _ in route_list(frames_[0]))
-    eased = any(any(s == 18 and a == 0 for _, s, a in route_list(l)) and
-                any(s == 18 and a == 1 and abs(h - 0.15) < 1e-12 for h, s, a in route_list(l)) for l in frames_)
+    # The twist on the Plane's place since the free rack's R1 (42; it was 18).
+    eased = any(any(s == 42 and a == 0 for _, s, a in route_list(l)) and
+                any(s == 42 and a == 1 and abs(h - 0.15) < 1e-12 for h, s, a in route_list(l)) for l in frames_)
     heard = [int(l.split("heard ")[1].split()[0]) for l in stages]
     return fold and eased and heard == [5, 6, 2, 7]
 check("the stage's routes: heard at the amount, within reach, never faded, gone at nought", stage_holds(mout("stage")))
@@ -2851,7 +2878,6 @@ V15 += [{"v": 14, "eqOn": True, "bEqCutHighFreq": 500, "bPlane": True, "layers":
         {"freq": 330}, {"v": 13, "eqCutLowFreq": 300}, {"v": 15, "eqCutLowFreq": 300, "eqOn": True}]
 V15_FROM = len(scmds)
 scmds += ["decode " + code_of(_json.dumps(st, separators=(",", ":"))) for st in V15]
-sjs, scpp = sboth(scmds, "setup.txt")
 # The free rack's R1 (1 Dec): the recording is of codes and setups in today's
 # names, made before the rack's version 17. Each recorded line is mapped here,
 # once, to what the same answer is in version 17 - each of today's module
@@ -2895,6 +2921,8 @@ def _morph17(text):
     return "=" + _parts(text[1:], ",", one)
 def json17(text, defaults=False):
     """An object's JSON text, today's names to version 17's (see above)."""
+    # Only a line that came up to 16 is renamed: one naming a later version is as it says, in the core as on the page.
+    if not defaults and not re.search(r'(?<=[{,])"v":16(?=[,}])', text): return text
     for old, new in RACK_BINDINGS_PAGE.items():
         text = re.sub(r'(?<=[{,])"%s":' % re.escape(old), '"%s":' % new, text) if not defaults else \
                re.sub(r'(?<=[{,])"%s":%s(,?)' % (re.escape(old), _SCALAR), "", text)
@@ -2924,6 +2952,22 @@ def line17(line):
         return "code " + base64.b64encode(json17(raw).encode("latin-1")).decode().rstrip("=")
     if line.startswith("{"): return json17(line, defaults=True)
     return line
+def table17(text):
+    """The table of fields as the core has it since version 17: the page's
+    rows less those the rack's instances took, `rack` in fxOrder's place."""
+    rows = _json.loads(text, object_pairs_hook=collections.OrderedDict)
+    out = collections.OrderedDict()
+    for k, v in rows.items():
+        if k == "fxOrder": out["rack"] = ["pl1 sp1 eq1 ph1 ch1 dl1 rv1", ["rack"]]
+        elif k not in RACK_BINDINGS_PAGE: out[k] = v
+    return _json.dumps(out, separators=(",", ":"))
+def setup17(name, text):
+    def one(l):
+        if l.startswith('{"gen":["wave"]'): return table17(l)
+        return line17(l)
+    return "\n".join(one(l) for l in text.split("\n"))
+golden.reader("setup", setup17)
+sjs, scpp = sboth(scmds, "setup.txt")
 sjs17 = [line17(l) for l in sjs]
 bad = [i for i, (a, b) in enumerate(zip(sjs17, scpp)) if a != b]
 check("the recording's map to version 17 moves something: %d lines of %d, codes, reads and the defaults"
@@ -3080,7 +3124,8 @@ check("codes with integer keys keep V8's order", any(l.startswith('read {"1":5,"
 # features' fields and their routes and keeps everything else as written.
 v4_read = sjs[scmds.index("decode " + code_of(V4_CODE))]
 # The version a code comes up to (12 since the EQ's switch became a field, 17 Nov), read from the core.
-_setup_v = int(re.search(r"kSetupVersion = (\d+)", open(os.path.join(CORE, "include", "scope", "setup.h")).read()).group(1))
+# The version the recording's own lines came up to: 16. The free rack's R1 (17) is the core's, held to them through the map above.
+_setup_v = 16
 check("a version-4 code comes up to date without the crossings', threshold's and pluck's fields or routes, the rest as written",
       v4_read.startswith("read ") and '"v":%d' % _setup_v in v4_read and '"freq":330' in v4_read
       and '"mod":" lfo1>gen.amp@0.400"' in v4_read and not any('"%s"' % k in v4_read for k in GONE_V5), v4_read)
@@ -3181,7 +3226,10 @@ def face_line(line):
         if m.group(2).startswith('"') and m.group(2)[1:-1] in _ORDERS17: return m.group(0)
         return m.group(1) if m.group(3) == "," else ("" if m.group(1) == "," else m.group(1))
     return re.sub(r'([{,])"fxOrder":(%s)(,|(?=}))' % _SCALAR, order, line).replace("{,", "{").replace(",}", "}")
-swa_want = [sjs17[i] if l.startswith("code ") else face_line(l) for i, l in enumerate(sjs)]
+# A snapshot that is not a plain object is the page's own JavaScript's to encode
+# (makeWasmSetupCodec), stamped with the page's SETUP_VERSION, today's until its batch.
+swa_want = [(sjs17[i] if scmds[i][7:].lstrip().startswith("{") else l) if l.startswith("code ") else face_line(l)
+            for i, l in enumerate(sjs)]
 check("the site's codec, compiled, on all %d commands: the page's lines to the character, through the binding" % len(scmds),
       swa == swa_want, next(("line %d: %s | %s" % (i, a[:80], b[:80]) for i, (a, b) in enumerate(zip(swa, swa_want)) if a != b), ""))
 swrong = os.path.join(BUILD, "setup_wrong.txt")
@@ -5121,6 +5169,8 @@ def rboth(setups, name):
     out = subprocess.run([rexe, path, rsources], check=True, capture_output=True, text=True).stdout
     page = golden.recorded("restore_page.py", path, core=[rexe, path, rsources], core_out=out).stdout.strip().split("\n")
     return [rack_of_recorded(l) for l in page], out.strip().split("\n")
+golden.reader("restore", lambda name, text: "\n".join(rack_of_recorded(l) if l.strip().startswith("{") else l
+                                                       for l in text.split("\n")))
 def rbad(page, port):
     if len(page) != len(port): return ["%d against %d" % (len(page), len(port))]
     out = []

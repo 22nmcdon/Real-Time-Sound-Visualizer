@@ -224,6 +224,7 @@ class Golden:
         self.files = {}           # slug -> {key: entry}, as loaded
         self.cwrong = {}          # slug -> [what differed], the core against the file
         self.pairs = {}           # slug -> runs the core was compared with the file on directly
+        self.readers = {}         # slug -> a map from the recording to today's answer (reader)
         self.served = {}          # input path -> (key, entry, scenario lines), for the core's run after
         self.core_seen = {}       # input path -> (tool, output), the core's last run, for a recorded run asked for after it
         subprocess.run = self.run
@@ -456,7 +457,18 @@ class Golden:
         if key.split(":")[0] != exe[:-len("_cpp")] + "_js.mjs" or self._key(key.split(":")[0], path)[0] != key: return
         self._pair(s, entry, exe, r.stdout, os.path.basename(path), inp)
 
+    def reader(self, slug, fn):
+        """A section's map from what was recorded to what the core answers
+        now, for a change that renames without changing what is meant (the
+        free rack's R1, 1 Dec: today's module names and slots to the
+        instances'). `fn(input name, recorded text)` is applied to a recorded
+        run kept whole before the core is compared with it directly; the
+        section's own reading of the recording is its own, and the file is
+        never rewritten by it."""
+        self.readers[slug] = fn
+
     def _pair(self, s, entry, exe, out, name, inp):
+        if s in self.readers and "output" in entry: entry = dict(entry, output=self.readers[s](name, entry["output"]))
         self.pairs[s] += 1
         said = against(entry, out, self.tol, inp)
         if said: self.cwrong[s].append("%s on %s: %s" % (exe, name, said))

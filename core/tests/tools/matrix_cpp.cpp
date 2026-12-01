@@ -11,6 +11,16 @@
 
 #include "scope/matrix.h"
 #include "scope/screen.h"
+#include "scope/setup.h"
+
+/* The recorded scenarios name the module destinations as the page did before
+   the free rack's R1 (gen.echo); each is the instance version 17 made of it
+   (setup.h's rackDestRenamed16), in a command and in a routings text alike. */
+std::string dest16(const std::string& d) {
+  const auto to = scope::rackDestRenamed16(scope::utf8To16(d));
+  return to ? scope::utf16To8(*to) : d;
+}
+std::string text16(const std::string& t) { return scope::utf16To8(scope::renameRoutingDests(scope::utf8To16(t), scope::rackDestRenamed16)); }
 
 namespace {
 double num(const std::string& w) {
@@ -94,11 +104,11 @@ void run(const std::vector<std::vector<std::string>>& commands) {
       const std::string id = d.id;
       d.fire = [&log, id](double amount) { log.push_back("fire " + id + " " + show(amount)); };
       m.registerDest(std::move(d));
-    } else if (cmd == "route") m.add(arg(1), arg(2), num(arg(3)));
-    else if (cmd == "unroute") m.remove(arg(1), arg(2));
-    else if (cmd == "amount") m.setAmount(arg(1), arg(2), num(arg(3)));
-    else if (cmd == "load") m.load(scope::Matrix::decode(arg(1)));
-    else if (cmd == "edit") m.setRoutings(scope::Matrix::decode(arg(1)));
+    } else if (cmd == "route") m.add(arg(1), dest16(arg(2)), num(arg(3)));
+    else if (cmd == "unroute") m.remove(arg(1), dest16(arg(2)));
+    else if (cmd == "amount") m.setAmount(arg(1), dest16(arg(2)), num(arg(3)));
+    else if (cmd == "load") m.load(scope::Matrix::decode(text16(arg(1))));
+    else if (cmd == "edit") m.setRoutings(scope::Matrix::decode(text16(arg(1))));
     else if (cmd == "forget") { m.unregisterSource(arg(1)); m.touch(); }
     // The Picture slider, in per cent: PictureRun hands the amount over each
     // frame, and the page's handler touches the routings.
@@ -113,10 +123,10 @@ void run(const std::vector<std::vector<std::string>>& commands) {
       m.setStageAmount(num(arg(1)) / 100, num(arg(2).empty() ? arg(1) : arg(2)) / 100);
       wheeled = true;
     }
-    else if (cmd == "amountb") m.setAmountB(arg(1), arg(2), num(arg(3)));
+    else if (cmd == "amountb") m.setAmountB(arg(1), dest16(arg(2)), num(arg(3)));
     else if (cmd == "loadb") {
-      auto list = scope::Matrix::decode(arg(1));
-      scope::Matrix::applyB(list, arg(2));
+      auto list = scope::Matrix::decode(text16(arg(1)));
+      scope::Matrix::applyB(list, text16(arg(2)));
       m.load(list);
     }
     else if (cmd == "fade") {
