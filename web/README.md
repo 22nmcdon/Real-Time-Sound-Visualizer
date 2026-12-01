@@ -8837,6 +8837,37 @@ type (`paintPlaneFigure`). `core/tests/pieces/planetypes.py` holds it. What was 
   Coming back, they ring up from silence. The face says "Orbit rings four harmonics of
   eight", from a new place in the budget the instrument serves (`orbitThin`, the 11th).
 
+## The Delay's fade and shift, and the Chorus's Drift (1 Dec)
+
+The owner's decisions after the Plane prototypes' rounds 2 and 3: Even · Phosphor and *Shift* on
+the Delay, Chorus · Drift on the Chorus, in `core/include/scope/drift.h` on `analytic.h`'s engine.
+`core/tests/pieces/delaymodes.py` and `delaymodestest.py` hold them. What was not obvious:
+
+- **A phasor given a new rate every sample costs a sine and a cosine.** Drift's Wander moves each
+  copy's shift every sample, and `Phasor::step` works out `std::polar` whenever its rate changes:
+  six a sample, half of what Drift cost (40 units a pass at six copies). Each copy's rate is now set
+  every 16 samples, a third of a millisecond, against a walk smoothed over a fifth of a second: 19
+  units. Replacing `std::complex`'s product (which checks for infinities) and the line reads'
+  modulo bought nothing measurable; the sine and cosine were all of it. Time before you guess.
+- **A short burst is not one frequency.** The first check that a shift down never comes back
+  through nought fed a 50 ms burst at 98 Hz and found the tail 22 dB under the unshifted repeats,
+  which looked like a leak. A 50 ms burst is 20 Hz wide, so its lower edge reached nought a pass
+  early. Held 0.4 s through a 600 ms Delay, each repeat is one line, and the repeat that would have
+  gone through is 72 dB under. The band limits were made 24 dB an octave on the way (at 12, a
+  repeat at 8 Hz under a shift of 30 loses only 16 dB before it turns through nought), but the
+  check's fixture was the larger fault. For anything read in frequency, make the fixture as narrow
+  as the claim.
+- **A knob's cap is turned by its value, so its bounding box is too.** Measuring that nothing on
+  the Chorus's line moves when Drift swaps Depth for Width in one place found the cap 26 px against
+  18.5: a square rotated by 45 degrees more. A box measure over a knob whose value differs between
+  the two readings leaves the cap out, and holds a label or a reading by its centre and height,
+  since its text is a different word.
+- **A rest that changes its number of cells changes its number of rows, and the rack refolds.**
+  Drift's rest has one cell more than the Chorus's, so it wrapped to a second row, `fitRack`
+  tightened the other lines and the Chorus's own line moved up 90 px. Each mode's switch and knobs
+  are one row across the rest (`.fx-knobs-row`), whatever their number; the Delay's five knobs the
+  same, which is also what made its rest fit at 960x600 with Shift added.
+
 ## Orbit's crackle and its two knobs (1 Dec)
 
 The owner tried Orbit on testing and found three things: it was silent on a sine with every

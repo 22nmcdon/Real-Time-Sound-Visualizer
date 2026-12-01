@@ -172,6 +172,8 @@ int main(int argc, char** argv) {
   }
   // Space swinging with an offset (30 Nov), switched off and on again as the blocks go.
   if (path == "space") { slide("spaceSwing", u"50"); slide("spaceOffset", u"80"); }
+  // The Chorus and the Delay on (1 Dec), to go between their modes as the blocks go.
+  if (path == "delaymodes") { slide("chorusMix", u"50"); slide("delayMix", u"40"); slide("delayFeedback", u"80"); }
   if (path == "arp") ins.apply(Instrument::control("arpMode", str("up")));
   if (path == "score") ins.apply(Instrument::control("scoreOn", scope::Json::boolean(true)));
   // The wheel given to the Picture amount (11 Nov), as Expression's Wheel menu gives it.
@@ -233,6 +235,14 @@ int main(int argc, char** argv) {
         ins.apply(Instrument::control("planeType", str(tick % 24 == 0 ? "spin" : tick % 24 == 8 ? "crush" : "custom")));
       // On `space` its Width away from rest and back every eighth block: a module coming in and going out, its line emptied in place.
       if (path == "space" && tick % 8 == 0) slide("spaceWidth", tick % 16 == 0 ? u"140" : u"100");
+      /* On `delaymodes` every eighth block the Chorus goes to Drift and back, the fade to Phosphor and back
+         and the repeats' shift on and off: each mode coming in starts from lines emptied in place. */
+      if (path == "delaymodes" && tick % 8 == 0) {
+        const bool on = tick % 16 == 0;
+        ins.apply(Instrument::control("chorusMode", str(on ? "drift" : "chorus")));
+        ins.apply(Instrument::control("delayFade", str(on ? "phosphor" : "even")));
+        slide("delayShift", on ? u"70" : u"0");
+      }
       counting = counted;
       ins.block(left.data(), right.data(), block, events.data(), events.size(), nullptr, host ? &moved : nullptr, host ? 1 : 0,
                 fed ? &input : nullptr);
@@ -243,6 +253,10 @@ int main(int argc, char** argv) {
       if (path == "planetype" && ins.tone().planeType != typeWas) { typeWas = ins.tone().planeType; modeFlips++; }
       if (path == "orbit") tailsMost = std::max(tailsMost, ins.generator().orbitTails(0) + ins.generator().orbitTails(1));
       if (path == "space") { const bool wide = ins.tone().spaceWidth != 1; if (wide != wideWas) { wideWas = wide; modeFlips++; } }
+      if (path == "delaymodes") {
+        const bool drift = ins.tone().chorusDrift && ins.tone().delayPhosphor && ins.tone().delayShiftHz != 0;
+        if (drift != wideWas) { wideWas = drift; modeFlips++; }
+      }
       for (int i = 0; i < block; ++i) heard += std::fabs(left[static_cast<std::size_t>(i)]) + std::fabs(right[static_cast<std::size_t>(i)]);
       const double cut = ins.slider(path == "picture" || path == "nought" ? "pictureAmount" : "vcfCut");
       lo = std::fmin(lo, cut); hi = std::fmax(hi, cut);
@@ -288,6 +302,8 @@ int main(int argc, char** argv) {
   if (path == "planemode") did = static_cast<double>(modeFlips);
   // space: how many times Space's Width went away from rest and back in the counted blocks.
   if (path == "space") did = static_cast<double>(modeFlips);
+  // delaymodes: how many times the three went to Drift, Phosphor and a shift and back in the counted blocks.
+  if (path == "delaymodes") did = static_cast<double>(modeFlips);
   // planetype (1 Dec): how many times the generator's type changed in the counted blocks.
   if (path == "planetype") did = static_cast<double>(modeFlips);
   // orbit (1 Dec): the most of Orbit's rings let go heard at once in the counted blocks.

@@ -120,11 +120,15 @@ inline constexpr RangeSpec kRanges[] = {
   { "delayLowCut", 0, 100, 1, 0 },
   { "delayWidth", 0, 200, 1, 100 },
   { "delayWow", 0, 100, 1, 0 },
+  // The Delay's shift each repeat (1 Dec), in tenths of a hertz either way.
+  { "delayShift", -300, 300, 1, 0 },
   { "chorusMix", 0, 100, 1, 0 },
   { "chorusRate", 5, 500, 1, 60 },
   { "chorusDepth", 0, 100, 1, 30 },
   { "chorusTime", 10, 300, 1, 120 },
   { "chorusFeedback", 0, 90, 1, 0 },
+  // Drift's (1 Dec): its Width in per cent, its copies and its Wander.
+  { "driftWidth", 0, 100, 1, 50 }, { "driftCopies", 3, 6, 1, 4 }, { "driftWander", 0, 100, 1, 0 },
   { "phaserMix", 0, 100, 1, 0 },
   { "phaserRate", 5, 500, 1, 30 },
   { "phaserDepth", 0, 100, 1, 70 },
@@ -227,6 +231,9 @@ inline constexpr SelectSpec kSelects[] = {
   { "planeType", "spin" "\x1f" "orbit" "\x1f" "crush" "\x1f" "custom", "spin" },
   { "spinIn", "note" "\x1f" "hz", "note" },
   { "delaySync", "" "\x1f" "1/2" "\x1f" "1/4" "\x1f" "1/8d" "\x1f" "1/8" "\x1f" "1/4t" "\x1f" "1/8t" "\x1f" "1/16", "" },
+  // The Delay's fade and the Chorus's mode (1 Dec).
+  { "delayFade", "even" "\x1f" "phosphor", "even" },
+  { "chorusMode", "chorus" "\x1f" "drift", "chorus" },
   { "fxOrder", "pcd" "\x1f" "pdc" "\x1f" "cpd" "\x1f" "cdp" "\x1f" "dpc" "\x1f" "dcp", "pcd" },
   { "inputMode", "0" "\x1f" "1" "\x1f" "2" "\x1f" "3", "0" },
   { "scoreStep", "1/16" "\x1f" "1/8" "\x1f" "1/4", "1/16" },
@@ -255,8 +262,10 @@ inline constexpr const char* kMorphIds[] = {
   "lag", "lagMix", "acCorner", "spinMix", "spinRatio", "spinHz", "orbitRing", "orbitColour", "planeTwist", "spinHand", "spinLowKeep",
   "planeRadius", "planeSoft", "planeScaleX", "planeScaleY", "planeShear",
   "rotate", "planeTurn", "spaceWidth", "spaceTurn", "spaceSwing", "spaceOffset", "eqLow", "eqMid", "eqHigh", "eqLowFreq", "eqMidFreq", "eqMidWidth", "eqHighFreq", "eqCutLowFreq", "eqCutLowQ", "eqCutHighFreq", "eqCutHighQ", "phaserMix", "phaserRate", "phaserDepth", "phaserFeedback", "chorusMix", "chorusRate", "chorusDepth",
-  "chorusTime", "chorusFeedback", "delayMix", "delayMs", "delayFeedback", "delayTone", "delayLowCut", "delayWidth",
-  "delayWow", "reverbMix", "reverbSize", "reverbTone", "reverbPre", "reverbSpread", "bar0", "bar1", "bar2", "bar3",
+  // Drift's Width where the Chorus's Depth is on the line, and its Copies and Wander after the rest (1 Dec);
+  // the Delay's Shift after Wow.
+  "driftWidth", "chorusTime", "chorusFeedback", "driftCopies", "driftWander", "delayMix", "delayMs", "delayFeedback",
+  "delayTone", "delayLowCut", "delayWidth", "delayWow", "delayShift", "reverbMix", "reverbSize", "reverbTone", "reverbPre", "reverbSpread", "bar0", "bar1", "bar2", "bar3",
   "bar4", "bar5", "bar6", "bar7", "bar8", "freq", "phase", "oscFm", "oscBend", "oscBendAt", "oscRing", "oscSync",
   "oscSub", "oscSpread", "shpDrive", "shpFold", "vcfCut", "vcfRes", "vcfTrack", "vcfEnvAmt", "vcfAtk", "vcfDec",
   "vcfSus", "vcfRel", "vcfDelay", "vcfHold", "vcfVel", "inputDepth", "filterCutoff", "filterRes",

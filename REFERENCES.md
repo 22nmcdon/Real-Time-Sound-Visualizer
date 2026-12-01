@@ -17,7 +17,8 @@ into the code (JUCE, a library, a table) are a separate, legal matter and live w
 
 - **Harald Bode**, US patent 4,399,326, "Audio signal processing system" (1983), and "History of
   Electronic Sound Modification", *JAES* (1984). The Bode frequency shifter; a shifter inside a
-  phaser for barber-pole phasing; "spiraling echo".
+  phaser for barber-pole phasing; "spiraling echo", which is the Delay's *Shift each repeat* (1 Dec):
+  a shifter inside the echo's loop, each repeat a step further on.
 - **Scott Wardle**, "A Hilbert-Transformer Frequency Shifter for Audio", DAFx-98. The single-sideband
   shifter as an analytic signal times a complex exponential, and the image leakage as a function of
   the quadrature error.
@@ -40,7 +41,8 @@ into the code (JUCE, a library, a table) are a separate, legal matter and live w
   *JAES* 24(1) (1976): the fourth-order crossover whose two halves add to an allpass, which is
   Spin's Low keep - the bass split off and left unshifted without a notch where the halves meet.
 - **Jürgen Haible**, notes on frequency shifters: a constant beat rate across harmonics as a chorus
-  unlike a delay chorus.
+  unlike a delay chorus. The Chorus's **Drift** (1 Dec): three to six copies, each a little late
+  and each shifted by its own unrelated slow rate.
 - US patent 5,671,287, "Stereophonic signal processor": treating left plus j times right as one
   complex signal.
 - The prior-art audit's point that positive and negative frequency separation is standard in
@@ -86,7 +88,9 @@ into the code (JUCE, a library, a table) are a separate, legal matter and live w
 - **m1el**, woscope and "How to draw oscilloscope lines with math and WebGL": the Gaussian beam and
   brightness falling with beam speed.
 - Phosphor decay: the Becquerel (inverse power) law, for example **Lattanzi, Casasanta and Garra**,
-  arXiv:2103.05979: **Afterglow**'s kinetics.
+  arXiv:2103.05979: **Afterglow**'s kinetics, and since 1 Dec the Delay's **Phosphor** fade, each
+  pass's feedback divided by one plus twenty times the returning repeat's level, its rate constant
+  fixed at one (the prototypes' round 3, which measured loud and soft trails level there).
 
 ## Oscillators, shapes and granular
 
