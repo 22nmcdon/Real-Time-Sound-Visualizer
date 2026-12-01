@@ -93,6 +93,15 @@ inline constexpr RangeSpec kRanges[] = {
   { "planeShear", -100, 100, 1, 0 },
   // The bend's Soft (30 Nov), after the Plane's matrix in its rest.
   { "planeSoft", 0, 100, 1, 0 },
+  /* The Plane's type's (1 Dec): Spin's Mix, its rate as hundredths of the
+     note or of a hertz, its hand and Low keep in hertz; and the host's Plane
+     amount, in halves, never seen. */
+  { "spinMix", 0, 100, 1, 0 },
+  { "spinRatio", -200, 400, 1, 50 },
+  { "spinHz", -5000, 5000, 1, 0 },
+  { "spinHand", 0, 100, 1, 100 },
+  { "spinLowKeep", 0, 400, 1, 0 },
+  { "planeAmount", 0, 100, 0.5, 0 },
   { "delayMix", 0, 100, 1, 0 },
   { "delayMs", 10, 2000, 1, 375 },
   { "delayFeedback", 0, 90, 1, 35 },
@@ -211,6 +220,9 @@ inline constexpr SelectSpec kSelects[] = {
   { "spaceSync", "" "\x1f" "8" "\x1f" "4" "\x1f" "2" "\x1f" "1" "\x1f" "1/2" "\x1f" "1/4", "" },
   // Where the bend acts (30 Nov): on the chord after the sum, or on each note before it.
   { "planeMode", "chord" "\x1f" "each", "chord" },
+  // The Plane's type (1 Dec), and what Spin's rate is in.
+  { "planeType", "spin" "\x1f" "crush" "\x1f" "custom", "spin" },
+  { "spinIn", "note" "\x1f" "hz", "note" },
   { "delaySync", "" "\x1f" "1/2" "\x1f" "1/4" "\x1f" "1/8d" "\x1f" "1/8" "\x1f" "1/4t" "\x1f" "1/8t" "\x1f" "1/16", "" },
   { "fxOrder", "pcd" "\x1f" "pdc" "\x1f" "cpd" "\x1f" "cdp" "\x1f" "dpc" "\x1f" "dcp", "pcd" },
   { "inputMode", "0" "\x1f" "1" "\x1f" "2" "\x1f" "3", "0" },
@@ -235,8 +247,9 @@ inline constexpr SelectSpec kSelects[] = {
 inline constexpr const char* kMorphIds[] = {
   // Level in the Generator since G7, after Glide, where the page lays it out.
   "morph", "width", "table", "glide", "amp", "envAttack", "envDecay", "envSustain", "envRelease", "envDelay", "envHold", "quantiseGlide", "tempo",
-  // Since 30 Nov the Plane's line has Twist alone, and the older moves sit in its rest after Soft; Space follows.
-  "lag", "lagMix", "acCorner", "planeTwist", "planeRadius", "planeSoft", "planeScaleX", "planeScaleY", "planeShear",
+  // Since 30 Nov the older moves sit in the Plane's rest after Soft; Space follows. Since 1 Dec the line
+  // has Spin's Mix and two rates before Custom's Twist, and Spin's rest its Hand and Low keep.
+  "lag", "lagMix", "acCorner", "spinMix", "spinRatio", "spinHz", "planeTwist", "spinHand", "spinLowKeep", "planeRadius", "planeSoft", "planeScaleX", "planeScaleY", "planeShear",
   "rotate", "planeTurn", "spaceWidth", "spaceTurn", "spaceSwing", "spaceOffset", "eqLow", "eqMid", "eqHigh", "eqLowFreq", "eqMidFreq", "eqMidWidth", "eqHighFreq", "eqCutLowFreq", "eqCutLowQ", "eqCutHighFreq", "eqCutHighQ", "phaserMix", "phaserRate", "phaserDepth", "phaserFeedback", "chorusMix", "chorusRate", "chorusDepth",
   "chorusTime", "chorusFeedback", "delayMix", "delayMs", "delayFeedback", "delayTone", "delayLowCut", "delayWidth",
   "delayWow", "reverbMix", "reverbSize", "reverbTone", "reverbPre", "reverbSpread", "bar0", "bar1", "bar2", "bar3",

@@ -437,8 +437,31 @@ Do not re-litigate these without a reason; each replaced something that failed.
   module's start: its Mix (`FX_MIX`) or the Plane's Twist of 15
   (`PLANE_START`, chosen by measuring three,
   `web/docs/listening/plane-start/`, held to no heading: 17 Nov, the
-  presets, below); `core/tests/pieces/starts.py` holds what it is. The
-  Plane's line has **Chord · Each note** first (30 Nov, the owner's, after
+  presets, below); `core/tests/pieces/starts.py` holds what it is. **The
+  Plane has a Type** since 1 Dec (the owner's, after the Plane prototypes'
+  three rounds, `web/docs/listening/plane-prototypes/` on
+  `claude/plane-prototypes`): one at a time, over one engine
+  (`scope/analytic.h`: the Hilbert pair, six sections, a double phasor, DC
+  blockers), its switch first on the line driving the hidden `#planeType`.
+  **Spin** (`scope/spin.h`) is a frequency shifter on each Poly voice at its
+  own pitch (or on the pair, in hertz or in Mono and Dyad), Mix and Rate on
+  the line, Rate in, Hand (Clean to Raw) and Low keep in the rest; it adds
+  no latency, and the governor counts it (`kSpinCost`) with nothing to step
+  down. **Crush** is today's Snap alone, Soft and where it acts with it.
+  **Custom** is an older setup's bends - Mirror, Radial, the Twist knob,
+  Snap beside them, Each note - played as they were; it shows only while it
+  is the type (its place in the switch kept) and nothing new makes it. A
+  version-16 pass in the core's `migrateSetup` names an older code's type,
+  and the setup's default is Spin at a Mix of nought. The Twist's slot is
+  every type's: the Picture's Memory pushes it on every sound with a Picture
+  amount (`kStageBundles`), so it acts before the type in all of them and
+  only the knob is Custom's - else nearly every sound would have changed.
+  The switch is the type's main amount (`planeShaping`, `planeStart`): Spin
+  at a Mix of 50, Crush 6 bits, Custom a Twist of 15. The host's `twist`
+  knob is **Plane amount**, the hidden `planeAmount` slider, the type's main
+  amount (`planeAmountTo`: in Custom the old Twist on the old law). Orbit
+  comes in the second batch. `planetypes.py` (the core's piece) holds it.
+  The Plane's line has **Chord · Each note** first (30 Nov, the owner's, after
   the Plane and Space study, `web/docs/listening/plane-space/`): where the
   bending stages act, on the sum as they always did (Chord, the default, the
   old Plane to the bit) or on each Poly voice's heard pair before it, drawn

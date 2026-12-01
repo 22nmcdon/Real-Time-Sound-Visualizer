@@ -1087,6 +1087,8 @@ class Instrument {
   double bandGain(int lane) const { return bandGain_[static_cast<std::size_t>(lane)]; }
   double lfoRate(int i) const { return lfos_[static_cast<std::size_t>(i)].rate; }
   double slider(const char* id) const { return brain_->panel.range(id); }
+  // A menu's value on the panel, as a slider's: a harness's way to what the face shows.
+  const std::string& menu(const char* id) const { return brain_->panel.select(id); }
   /* Which layer the panel's voice controls write: the plugin's host
      parameters on those controls read back when it changes, since the same
      slider then shows the other layer's value. */
@@ -1165,6 +1167,22 @@ class Instrument {
       hand.a.push_back(Json::string(std::string_view("c"))); hand.a.push_back(Json::string(std::string_view("paintPersistence")));
       hand.a.push_back(Json::string(std::string_view(jsNumberToString(brain_->paintPersistence))));
       remember("c:paintPersistence", std::move(hand));
+    } else if (id == "planeAmount") {
+      /* The Plane amount (1 Dec) is kept as the control it moved, the type's
+         own on the face - Spin's Mix, Custom's Twist, Crush's grid - so a
+         state reopened has the value where the face has it, and a type chosen
+         later is not handed an amount meant for another. */
+      const Brain::PlaneShape& p = planeTarget(*brain_, *keyboard_);
+      const std::string control = planeAmountControl(p);
+      if (control == "planeSnap") {
+        hand.a.push_back(Json::string(std::string_view("c"))); hand.a.push_back(Json::string(std::string_view(control)));
+        hand.a.push_back(Json::string(std::string_view(brain_->panel.select(control))));
+        remember("c:" + control, std::move(hand));
+      } else {
+        hand.a.push_back(Json::string(std::string_view("s"))); hand.a.push_back(Json::string(std::string_view(control)));
+        hand.a.push_back(Json::string(std::string_view(jsNumberToString(brain_->panel.range(control)))));
+        remember("s:" + control, std::move(hand));
+      }
     } else {
       hand.a.push_back(Json::string(std::string_view("s"))); hand.a.push_back(Json::string(std::string_view(id)));
       hand.a.push_back(Json::string(std::string_view(jsNumberToString(brain_->panel.range(id)))));

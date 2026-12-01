@@ -371,6 +371,10 @@ struct Brain {
     double mirror = 0, limit = 0, radius = 0.4, twist = 0, snap = 0, scaleX = 1, scaleY = 1, shear = 0;
     // Each note (1) or Chord (0), and the bend's Soft, nought to one (30 Nov).
     double each = 0, soft = 0;
+    /* The type (1 Dec), as plane.h numbers it (kPlaneSpin and the rest), and
+       Spin's: the rate by note (1) or in hertz (0), the ratio, the hertz, the
+       hand (nought Raw, one Clean), the mix nought to one, and Low keep in hertz. */
+    double type = kPlaneSpin, spinByNote = 1, spinRatio = 0.5, spinHz = 0, spinHand = 1, spinMix = 0, spinLowKeep = 0;
   };
   struct PlaneState : PlaneShape { double os = 2; } plane;
   // Layer B's own (the page's `planeB`): kept a copy of A's while it has none,
@@ -676,8 +680,10 @@ inline const std::array<HandSectionSpec, kHandSections>& handSections() {
       { "bPictureAmount", "bScan", "bScanStrike", "bPictureResponds", "bPictureSwell", "bPictureFeel", "bPictureRise", "bPictureFall" },
       {}, 0 },
     { "plane", "linkPlane", { "planeMirror", "planeLimit", "planeRadius", "planeTwist", "planeSnap", "planeScaleX", "planeScaleY",
-                              "planeShear", "planeTurn", "planeMode", "planeSoft" },
-      { "bMirror", "bLimit", "bRadius", "bTwist", "bSnap", "bScaleX", "bScaleY", "bShear", "bTurn", "bPlaneMode", "bPlaneSoft" },
+                              "planeShear", "planeTurn", "planeMode", "planeSoft", "planeType", "spinMix", "spinIn", "spinRatio",
+                              "spinHz", "spinHand", "spinLowKeep", "planeAmount" },
+      { "bMirror", "bLimit", "bRadius", "bTwist", "bSnap", "bScaleX", "bScaleY", "bShear", "bTurn", "bPlaneMode", "bPlaneSoft",
+        "bPlaneType", "bSpinMix", "bSpinIn", "bSpinRatio", "bSpinHz", "bSpinHand", "bSpinLowKeep" },
       { "gen.radius", "gen.twist", "gen.turn" }, 0 },
     { "phaser", "linkPhaser", { "phaserMix", "phaserRate", "phaserDepth", "phaserFeedback" },
       { "bPhaserMix", "bPhaserRate", "bPhaserDepth", "bPhaserFeedback" }, { "gen.phaser" }, 1 },
@@ -1018,6 +1024,37 @@ inline bool echoSidesAre(const Brain& b, const Keyboard& keys, const std::string
   return echoSides(b, keys, text) == shown;
 }
 inline void planeBFollow(Brain& b) { static_cast<Brain::PlaneShape&>(b.planeB) = b.plane; }
+/* The type's word on the face and in a setup, and back (1 Dec). A word it has
+   not got is Spin, the setup's default. */
+inline double planeTypeOf(std::u16string_view t) {
+  return t == u"custom" ? kPlaneCustom : t == u"crush" ? kPlaneCrush : t == u"orbit" ? kPlaneOrbit : kPlaneSpin;
+}
+inline std::u16string_view planeTypeName(double t) {
+  return t == kPlaneCustom ? u"custom" : t == kPlaneCrush ? u"crush" : t == kPlaneOrbit ? u"orbit" : u"spin";
+}
+/* The Plane amount (1 Dec): the host's one knob on the Plane, the "twist"
+   parameter renamed, which keeps its id and place. It is the type's main
+   amount, nought to a hundred: Spin's Mix; Crush's grid, off below a quarter,
+   6 bits to three quarters and 5 bits above, read back at 0, 50 and 100;
+   and in Custom the old Twist on the old knob's law, twist = 2a - 100, so a
+   project's automation of it, normalised as a host keeps it, writes the
+   twist it always wrote. In halves, so that law reaches every whole twist. */
+inline double planeAmountOf(const Brain::PlaneShape& p) {
+  if (p.type == kPlaneCustom) return (jsMathRound(p.twist * 100) + 100) / 2;
+  if (p.type == kPlaneCrush) return p.snap == 5 ? 100 : p.snap == 6 ? 50 : 0;
+  return jsMathRound(p.spinMix * 100);
+}
+inline void planeAmountTo(Brain::PlaneShape& p, double a) {
+  if (!std::isfinite(a)) return;
+  a = std::fmax(0.0, std::fmin(100.0, a));
+  if (p.type == kPlaneCustom) p.twist = (2 * a - 100) / 100;
+  else if (p.type == kPlaneCrush) p.snap = a < 25 ? 0 : a < 75 ? 6 : 5;
+  else p.spinMix = jsMathRound(a) / 100;
+}
+// The panel's control the Plane amount is, for the type the panel shows: what a hand on it is kept as.
+inline const char* planeAmountControl(const Brain::PlaneShape& p) {
+  return p.type == kPlaneCustom ? "planeTwist" : p.type == kPlaneCrush ? "planeSnap" : "spinMix";
+}
 inline void syncPlanePanel(Brain& b, const Keyboard& keys) {
   const auto pct = [](double v) { return jsMathRound(v * 100); };
   const auto n = [](double v) { return toU16(jsNumberToString(v)); };
@@ -1034,6 +1071,14 @@ inline void syncPlanePanel(Brain& b, const Keyboard& keys) {
   b.panel.setRangeNumber("planeShear", pct(p.shear));
   b.panel.setSelect("planeMode", p.each != 0 ? u"each" : u"chord");
   b.panel.setRangeNumber("planeSoft", pct(p.soft));
+  b.panel.setSelect("planeType", std::u16string(planeTypeName(p.type)));
+  b.panel.setRangeNumber("spinMix", pct(p.spinMix));
+  b.panel.setSelect("spinIn", p.spinByNote != 0 ? u"note" : u"hz");
+  b.panel.setRangeNumber("spinRatio", pct(p.spinRatio));
+  b.panel.setRangeNumber("spinHz", pct(p.spinHz));
+  b.panel.setRangeNumber("spinHand", pct(p.spinHand));
+  b.panel.setRangeNumber("spinLowKeep", jsMathRound(p.spinLowKeep));
+  b.panel.setRangeNumber("planeAmount", planeAmountOf(p));
 }
 // A's echo's time in force, or B's own.
 inline double delayTimeMs(const Brain& b, const Brain::EchoState& e) {
@@ -1159,6 +1204,9 @@ inline void syncPlaneB(Brain& b, Generator& gen) {
   gen.set("planeScaleX", p.scaleX, 1); gen.set("planeScaleY", p.scaleY, 1); gen.set("planeShear", p.shear, 1);
   gen.set("planeTurn", p.turn * kTwoPi, 1);
   gen.set("planeEach", p.each, 1); gen.set("planeSoft", p.soft, 1);
+  gen.set("planeType", p.type, 1); gen.set("spinByNote", p.spinByNote, 1); gen.set("spinRatio", p.spinRatio, 1);
+  gen.set("spinHz", p.spinHz, 1); gen.set("spinHand", p.spinHand, 1); gen.set("spinMix", p.spinMix, 1);
+  gen.set("spinLowKeep", p.spinLowKeep, 1);
 }
 inline void syncPlane(Brain& b, Generator& gen) {
   syncPlaneB(b, gen);
@@ -1168,6 +1216,9 @@ inline void syncPlane(Brain& b, Generator& gen) {
   gen.set("planeSnap", p.snap); gen.set("planeScaleX", p.scaleX); gen.set("planeScaleY", p.scaleY);
   gen.set("planeShear", p.shear);
   gen.set("planeEach", p.each); gen.set("planeSoft", p.soft);
+  gen.set("planeType", p.type); gen.set("spinByNote", p.spinByNote); gen.set("spinRatio", p.spinRatio);
+  gen.set("spinHz", p.spinHz); gen.set("spinHand", p.spinHand); gen.set("spinMix", p.spinMix);
+  gen.set("spinLowKeep", p.spinLowKeep);
 }
 // The order's index in the engine's table, as the page's fxOrderIndex; one it has not got is the first.
 inline int fxOrderIndex(const Brain& b) {
@@ -1869,6 +1920,14 @@ inline void restoreSetup(const Json& partial, Brain& brain, Generator& gen, Keyb
     // Each note and Soft (30 Nov): additive, so a code without them is Chord at Soft nought, as it played.
     p.each = fieldStr("planeMode") == u"each" ? 1 : 0;
     p.soft = fieldNum("planeSoft") / 100;
+    // The type and Spin's (1 Dec): additive beside version 16's pass, which names an older bend's type.
+    p.type = planeTypeOf(fieldStr("planeType"));
+    p.spinMix = fieldNum("spinMix") / 100;
+    p.spinByNote = fieldStr("spinIn") == u"hz" ? 0 : 1;
+    p.spinRatio = fieldNum("spinRatio") / 100;
+    p.spinHz = fieldNum("spinHz") / 100;
+    p.spinHand = fieldNum("spinHand") / 100;
+    p.spinLowKeep = fieldNum("spinLowKeep");
     /* Layer B's own plane: not in the defaults, so a field the setup lacks
        is A's; with it off, B follows A. */
     Brain::PlaneBState& q = brain.planeB;
@@ -1890,11 +1949,20 @@ inline void restoreSetup(const Json& partial, Brain& brain, Generator& gen, Keyb
       q.turn = slide("bTurn", 0);
       if (const auto m = own("bPlaneMode")) q.each = m->s == u"each" ? 1 : 0;
       q.soft = slide("bPlaneSoft", p.soft);
+      if (const auto t = own("bPlaneType")) q.type = planeTypeOf(t->s);
+      q.spinMix = slide("bSpinMix", p.spinMix);
+      if (const auto m = own("bSpinIn")) q.spinByNote = m->s == u"hz" ? 0 : 1;
+      q.spinRatio = slide("bSpinRatio", p.spinRatio);
+      q.spinHz = slide("bSpinHz", p.spinHz);
+      q.spinHand = slide("bSpinHand", p.spinHand);
+      q.spinLowKeep = menu("bSpinLowKeep", p.spinLowKeep);
     }
     setA("planeMirror", p.mirror); setA("planeLimit", p.limit); setA("planeRadius", p.radius); setA("planeOS", p.os);
     setA("planeTwist", p.twist * kTwoPi); setA("planeSnap", p.snap);
     setA("planeScaleX", p.scaleX); setA("planeScaleY", p.scaleY); setA("planeShear", p.shear);
     setA("planeEach", p.each); setA("planeSoft", p.soft);
+    setA("planeType", p.type); setA("spinByNote", p.spinByNote); setA("spinRatio", p.spinRatio); setA("spinHz", p.spinHz);
+    setA("spinHand", p.spinHand); setA("spinMix", p.spinMix); setA("spinLowKeep", p.spinLowKeep);
     syncPlaneB(brain, gen);
     syncPlanePanel(brain, keys);
   }
@@ -2279,6 +2347,20 @@ inline void sliderInput(const std::string& id, Brain& b, Generator& gen, Keyboar
     syncPlanePanel(b, keys);
     syncPlane(b, gen);
   }
+  // Spin's (1 Dec), each in its own units: the ratio and the hertz in hundredths, Low keep in hertz.
+  else if (id == "spinMix" || id == "spinRatio" || id == "spinHz" || id == "spinHand" || id == "spinLowKeep") {
+    Brain::PlaneShape& p = planeTarget(b, keys);
+    if (id == "spinLowKeep") p.spinLowKeep = v;
+    else (id == "spinMix" ? p.spinMix : id == "spinRatio" ? p.spinRatio : id == "spinHz" ? p.spinHz : p.spinHand) = v / 100;
+    syncPlanePanel(b, keys);
+    syncPlane(b, gen);
+  }
+  // The Plane amount (1 Dec): the host's knob, the type's main amount (planeAmountTo says how).
+  else if (id == "planeAmount") {
+    planeAmountTo(planeTarget(b, keys), v);
+    syncPlanePanel(b, keys);
+    syncPlane(b, gen);
+  }
   // B's alone, whichever layer is on the panel.
   else if (id == "planeTurn") { b.planeB.turn = v / 100; syncPlanePanel(b, keys); syncPlane(b, gen); }
   else if (id == "delayMix" || id == "delayMs" || id == "delayFeedback" || id == "delayTone" || id == "delayLowCut"
@@ -2420,6 +2502,15 @@ inline bool controlChange(const std::string& id, const std::u16string& written, 
   // Chord or Each note (30 Nov): a word, so not `number`.
   else if (id == "planeMode") {
     planeTarget(b, keys).each = text == "each" ? 1 : 0;
+    syncPlanePanel(b, keys); syncPlane(b, gen);
+  }
+  // The type and Spin's rate's unit (1 Dec): words too.
+  else if (id == "planeType") {
+    planeTarget(b, keys).type = planeTypeOf(utf8To16(text));
+    syncPlanePanel(b, keys); syncPlane(b, gen);
+  }
+  else if (id == "spinIn") {
+    planeTarget(b, keys).spinByNote = text == "hz" ? 0 : 1;
     syncPlanePanel(b, keys); syncPlane(b, gen);
   }
   else if (id == "delaySync") { echoTarget(b, keys, kHandDelay).sync = text; syncEchoPanel(b, keys); syncEcho(b, gen); }
@@ -2626,7 +2717,9 @@ inline bool handsEqual(const Brain& b, const Generator& gen, int sec) {
     const Brain::PlaneShape &p = b.plane, &q = b.planeB;
     return q.mirror == p.mirror && q.limit == p.limit && q.radius == p.radius && q.twist == p.twist && q.snap == p.snap
         && q.scaleX == p.scaleX && q.scaleY == p.scaleY && q.shear == p.shear && b.planeB.turn == 0
-        && q.each == p.each && q.soft == p.soft;
+        && q.each == p.each && q.soft == p.soft && q.type == p.type && q.spinByNote == p.spinByNote
+        && q.spinRatio == p.spinRatio && q.spinHz == p.spinHz && q.spinHand == p.spinHand && q.spinMix == p.spinMix
+        && q.spinLowKeep == p.spinLowKeep;
   }
   const Brain::EchoState &e = b.echo, &f = b.echoB;
   if (sec == kHandDelay)

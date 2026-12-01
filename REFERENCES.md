@@ -22,8 +22,12 @@ into the code (JUCE, a library, a table) are a separate, legal matter and live w
   shifter as an analytic signal times a complex exponential, and the image leakage as a function of
   the quadrature error.
 - **Olli Niemitalo**, the IIR allpass Hilbert pair (comp.dsp, 2003; his notes): two chains of four
-  one-multiply sections, 90° ±0.7° over 0.998 of Nyquist. The quadrature engine we would use.
-  Laurent de Soras's **HIIR** library designs other orders.
+  one-multiply sections, 90° ±0.7° over 0.998 of Nyquist. The quadrature engine Spin is built on
+  (scope/analytic.h, 1 Dec), its coefficients squared as his notes use them: a public copy that
+  left them unsquared leaked the wrong sideband at about -20 dB.
+- **Laurent de Soras**, **HIIR** (the halfband IIR design in his library, reproduced in the
+  prototypes' hil.py): the six-section refit at a transition of 0.0002 that the Plane uses, holding
+  the quarter turn to -56.9 dB of image at 12 Hz where Niemitalo's four sections leak -18.7 dB.
 - **Julius O. Smith III**, CCRMA online books (*Spectral Audio Signal Processing*, *Physical Audio
   Signal Processing*): the Hilbert transform design example, and the complex resonator, which
   "resonates only for one positive or negative frequency".
@@ -32,6 +36,9 @@ into the code (JUCE, a library, a table) are a separate, legal matter and live w
 - **Manfred R. Schroeder**, "Improvement of Acoustic-Feedback Stability by Frequency Shifting",
   *JASA* 36(9):1718-1724 (1964). About 5 Hz of shift in a feedback loop for about 6 dB more usable
   gain: the idea of a spin inside the Scan loop.
+- **Siegfried Linkwitz and Russ Riley**, "Active Crossover Networks for Noncoincident Drivers",
+  *JAES* 24(1) (1976): the fourth-order crossover whose two halves add to an allpass, which is
+  Spin's Low keep - the bass split off and left unshifted without a notch where the halves meet.
 - **Jürgen Haible**, notes on frequency shifters: a constant beat rate across harmonics as a chorus
   unlike a delay chorus.
 - US patent 5,671,287, "Stereophonic signal processor": treating left plus j times right as one

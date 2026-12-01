@@ -75,6 +75,8 @@
 //   stagedelay how late the oversampled stages put the sound, in samples (Generator::stageDelay),
 //             what the plugin adds to the limiter's latency for its host
 //   budget    the voice budget: units, Each note asked and stepped down (1 or 0), A's copies, notes let go
+//   planetype the Plane's type (1 Dec), each hand's as the generator numbers them (plane.h's PlaneType),
+//             then the panel's Spin Mix, Twist, Snap and Plane amount
 //   grid lgrid hearing scan reads tone routed meter layers    instrument_reads.h's
 #include <cmath>
 #include <complex>
@@ -476,6 +478,12 @@ class Render {
     } else if (name == "budget") {
       const auto& b = inst_.generator().budget();
       std::printf("budget %.9g %d %d %d %d\n", b.units, b.eachAsked ? 1 : 0, b.eachLate ? 1 : 0, b.unison[0], b.silenced);
+#if __has_include("scope/analytic.h")  // a core from before the types records without it (planetypes.py)
+    } else if (name == "planetype") {
+      // The Plane's type (1 Dec): each hand's as the generator has it, then the panel's Spin Mix, Twist, Snap and Plane amount.
+      std::printf("planetype %d %d %.9g %.9g %s %.9g\n", inst_.tone().planeType, inst_.generator().toneB().planeType, inst_.slider("spinMix"),
+                  inst_.slider("planeTwist"), inst_.menu("planeSnap").c_str(), inst_.slider("planeAmount"));
+#endif
     } else if (name == "grid") reads::grid(inst_);
     else if (name == "lgrid") reads::lgrid(inst_);
     else if (name == "hearing") reads::hearing(inst_);

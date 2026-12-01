@@ -86,6 +86,7 @@ void ScopeProcessor::readBack(Keep keep) {
   }
   panelLayer_ = instrument_.panelLayer();
   drawsPaint_ = instrument_.drawsPaint();
+  planeAmount_ = instrument_.slider("planeAmount");
 }
 
 bool ScopeProcessor::queue(std::optional<scope::Instrument::Command> command) {
@@ -471,6 +472,10 @@ void ScopeProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBu
   /* Trace and Paint switched (painting, step 2): the Persistence knob shows
      the other one's value now, so it reads back as a layer turned does. */
   else if (instrument_.drawsPaint() != drawsPaint_) readBack(Keep::sinceApplied);
+  /* The Plane amount is the type's main amount (1 Dec): a type chosen, or its
+     Mix or Twist moved on the face, moves it with no move of its own slider,
+     so it reads back when it differs from what was last read back. */
+  else if (!(instrument_.slider("planeAmount") == planeAmount_)) readBack(Keep::sinceApplied);
   // Each parameter the host has moved since the last block, to its slider.
   moved_.clear();
   for (std::size_t i = 0; i < kKnobs.size(); ++i) {

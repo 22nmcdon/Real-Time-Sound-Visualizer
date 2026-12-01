@@ -4548,7 +4548,7 @@ def balloc(*args):
     out = subprocess.run([bexe, *map(str, args)], check=True, capture_output=True, text=True).stdout.split()
     return out[0], int(out[1]), int(out[2]), float(out[3])
 _bpaths = ["plain", "held", "input", "bands", "rack", "morph", "photo", "yt", "spect", "lag", "turn", "notes", "arp", "score",
-           "wheel", "picture", "planemode", "space"]
+           "wheel", "picture", "planemode", "space", "planetype"]
 _brows = [balloc(p) for p in _bpaths]
 _bmade = balloc("made", "plain")
 _bhost = balloc("host")

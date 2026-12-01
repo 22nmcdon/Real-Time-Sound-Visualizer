@@ -178,7 +178,14 @@ class Generator {
      about four fifths, not the nine tenths a bare bend would: a voice's ring
      reads and the fade cost the same at either rate. */
   static constexpr double kEachCost2 = 27, kEachCost4 = 52, kEachCostLate = 6, kEachMatchCost = 3.3;
-  static constexpr double kEachFollowMs = 250;  // each of the level match's two poles (eachMatch says why)
+  static constexpr double kEachFollowMs = 250;
+  /* What Spin costs a voice, or a pass of it on a pair (1 Dec): timed
+     natively as the Each note terms were, a saw chord of four and of eight in
+     two hands with Spin on each note and on the pairs in hertz, against the
+     same chord bare, in units of the Plane's own pass at 2x (30): 5.9 a voice
+     and 6.6 to 7.2 a pass, three runs each; set at the dear end. The
+     prototypes' bench read 7 for the four-section pair and 9 for the six. */
+  static constexpr double kSpinCost = 8;  // each of the level match's two poles (eachMatch says why)
   // Every key a pedal can hold, and the tails let ring past them: more is made room for as it comes.
   static constexpr std::size_t kVoicesKept = 128 + 2 * kPolyTails;  // and as many again fading out (reconcileVoices)
 
@@ -569,6 +576,11 @@ class Generator {
     const Plane::Shape &shapeA = plane_.shapeOf(false), &shapeB = plane_.shapeOf(true);
     const bool eachA = poly && shapeA.each && shapeA.bends, eachB = layered && shapeB.each && shapeB.bends;
     const bool eachLiveA = eachA || eachW_[0] > 0, eachLiveB = eachB || eachW_[1] > 0;
+    /* Spin on each note (1 Dec): a Poly hand whose Spin follows each note's
+       pitch runs it on every voice before the sum, and draws what is heard of
+       it, as Each note does; faded in and out over the switch time. */
+    const bool spinA = poly && shapeA.spinEach, spinB = layered && shapeB.spinEach;
+    const bool spinLiveA = spinA || spinW_[0] > 0, spinLiveB = spinB || spinW_[1] > 0;
     /* What is heard goes through a plane of its own, set and ticked as the
        picture's (16 Nov): the effects and the shaping act on every note in
        both ears as they act on the figure, and the picture's plane never sees
@@ -585,8 +597,8 @@ class Generator {
        The heard pair still has a plane of its own where it is asked, which
        leaves the bend out as the drawn one's does, so the time modules' lines
        go on through a change of mode as they were. */
-    const bool drawA = drawnToo || eachLiveA, drawB = drawnToo || eachLiveB;
-    const bool mixing = heard || drawnToo || eachLiveA || eachLiveB;
+    const bool drawA = drawnToo || eachLiveA || spinLiveA, drawB = drawnToo || eachLiveB || spinLiveB;
+    const bool mixing = heard || drawnToo || eachLiveA || eachLiveB || spinLiveA || spinLiveB;
     const bool twoPlanes = heard && !drawnToo;
     planeH_.setSwitchStep(switchStep, switchPrime);
     planeH_.setup(a_, twistRouted, echoRouted, layered && (b_.planeOwn || timeOwn != 0) ? &b_ : nullptr,
@@ -594,7 +606,7 @@ class Generator {
     const double dyadBase = intervalRatio(a_.interval, a_.just) * std::pow(2.0, a_.octaves);
     // The upper note counted while the interval has one, not through a crossfade's 30 ms: what
     // the governor asks has to be the same wherever a host's blocks fall.
-    govern(fmRouted, syncRouted, shapeRouted, planeOn, mixing, twoPlanes, dyadBase != 1, eachA, eachB);
+    govern(fmRouted, syncRouted, shapeRouted, planeOn, mixing, twoPlanes, dyadBase != 1, eachA, eachB, spinA, spinB);
     voiceFxFor(a_, vxA_, fmRouted, syncRouted, shapeRouted);
     const int wantShape = a_.shapeOS == 4 && govFactor_ == 4 ? 4 : 2;
     if (wantShape != ctx_.shapeFactor) {
@@ -614,6 +626,8 @@ class Generator {
       planeH_.settleSwitch();
       eachW_ = { eachA ? 1.0 : 0.0, eachB ? 1.0 : 0.0 };
       eachWait_ = { 0, 0 };
+      spinW_ = { spinA ? 1.0 : 0.0, spinB ? 1.0 : 0.0 };
+      spinWait_ = { 0, 0 };
     }
     // The bend's offset blocker, and the oscillator held on a second after a bend (the page says why).
     vxA_.dcK = vxB_.dcK = poleFor(1000 / (kTwoPi * kBendDcHz), rate_);
@@ -740,6 +754,7 @@ class Generator {
 
       if (poly) {
         eachWalk(0, eachA, eachLiveA, switchStep, switchPrime);
+        spinWalk(0, spinA, spinLiveA, switchStep, switchPrime);
         // The quarter turn always (polyRound went 16 Nov): a lone note and an inner voice draw a ring.
         sound(voices_, a_, bars, amount, std::pow(2.0, mod(slot::Freq) + pitchOct), 1 - mod(slot::Amp), dt, roleGlide, vxA_, ctx_,
               true, glide, mixing ? width : -1, &tailsA_);
@@ -751,6 +766,8 @@ class Generator {
                            : ctx_.qMask ? quantise(qA_, freq, ctx_.qMask, ctx_.qHold, ctx_.qGlide) : freq) * fmIn;
         const double prevHz = lastHz_ > 0 ? lastHz_ : hz;
         lastHz_ = hz;
+        // The note Spin follows by ratio on a hand with no sum (1 Dec): the lower one.
+        plane_.setNoteHz(Plane::A, std::fabs(hz)); planeH_.setNoteHz(Plane::A, std::fabs(hz));
         if (clockReset) { phaseL_ = 0; phaseR_ = 0; }
         /* A change of interval (16 Nov, option A of web/docs/one-to-two-notes.md):
            the right put back in step with the left at the new ratio, and the
@@ -1047,6 +1064,7 @@ class Generator {
         shapeFade(vxB_, switchStep, switchPrime);
         if (vxB_.shapeRun) setShaping(ctx_.shaping, b_, modBOr0(slot::Drive) * 0.5, modBOr0(slot::Fold) * 0.5);
         eachWalk(1, eachB, eachLiveB, switchStep, switchPrime);
+        spinWalk(1, spinB, spinLiveB, switchStep, switchPrime);
         sound(voicesB_, b_, barsOfB, amountOfB, std::pow(2.0, modB(slot::Freq) + pitchOct), 1 - modB(slot::Amp), dt, roleGlide,
               vxB_, ctx_, true, glide, mixing ? width : -1, &tailsB_);
         bx = ctx_.mix[0]; by = ctx_.mix[1];
@@ -1266,6 +1284,14 @@ class Generator {
     // The bend's Soft, nought to one, and Each note (30 Nov).
     else if (field == "planeSoft") p.planeSoft = v;
     else if (field == "planeEach") p.planeEach = v != 0;
+    // The type, and Spin's (1 Dec): the rate by note (1) or in hertz (0), its two rates, the hand, the mix and Low keep.
+    else if (field == "planeType") p.planeType = static_cast<int>(v);
+    else if (field == "spinByNote") p.spinByNote = v != 0;
+    else if (field == "spinRatio") p.spinRatio = v;
+    else if (field == "spinHz") p.spinHz = v;
+    else if (field == "spinHand") p.spinHand = v;
+    else if (field == "spinMix") p.spinMix = v;
+    else if (field == "spinLowKeep") p.spinLowKeep = v;
     else return false;
     return true;
   }
@@ -1488,6 +1514,30 @@ class Generator {
     ctx_.eachFactor = plane_.factor();
     ctx_.eachLate = eachLate_;
   }
+  /* Spin's fade on each note for a hand (1 Dec), a sample's step, as Each
+     note's: coming in, its voices' states are emptied, it runs unheard while
+     their chains fill (kSwitchPrime), then fades in. Then the voices' context
+     is told the settings and the fade, or none. */
+  void spinWalk(int l, bool want, bool live, double step, int prime) {
+    double& w = spinW_[static_cast<std::size_t>(l)];
+    int& wait = spinWait_[static_cast<std::size_t>(l)];
+    ctx_.spin = nullptr;
+    if (!live) { wait = 0; return; }
+    if (!want) wait = 0;
+    bool priming = false;
+    if (want && w == 0) {
+      if (wait == 0) {
+        wait = prime + 1;
+        for (auto& v : l == 1 ? voicesB_ : voices_) v.spinMode = 0;
+      }
+      priming = --wait > 0;
+    }
+    if (!priming) w = want ? std::fmin(1.0, w + step) : std::fmax(0.0, w - step);
+    if (!priming && w == 0) return;
+    spinOf_[static_cast<std::size_t>(l)] = plane_.shapeOf(l == 1).spin;
+    ctx_.spin = &spinOf_[static_cast<std::size_t>(l)];
+    ctx_.spinW = w;
+  }
   /* Each note's level, matched to Chord's (30 Nov). Bent before the sum, a
      chord is no longer squashed by the bend after it, so Each note comes out
      up to 4.9 dB louder than Chord on a triad through Clip or Fold (the
@@ -1588,7 +1638,7 @@ class Generator {
   }
 
   void govern(bool fmRouted, bool syncRouted, bool shapeRouted, bool planeOn, bool heard, bool twoPlanes, bool dyadUpper,
-              bool eachA = false, bool eachB = false) {
+              bool eachA = false, bool eachB = false, bool spinA = false, bool spinB = false) {
     const bool poly = a_.voices.has_value(), layered = b_.voices.has_value();
     Pools pools;
     if (poly) pools.at[pools.n++] = &voices_;
@@ -1610,18 +1660,27 @@ class Generator {
        pass leaves the bend out for that hand, which nonlinearOn says. */
     const int pf = plane_.factor();
     const auto eachCost = [&](bool late) { return pf == 1 ? kEachCostLate : late ? kEachCostLate : pf == 4 ? kEachCost4 : kEachCost2; };
-    const double fixed = (!planeOn ? 0 : passes * ((plane_.nonlinearOn() ? planeCost : 0) + (plane_.timeOn() ? 5.3 : 0)))
+    /* Spin (1 Dec): a pass of it here for each pair it runs on, and on each
+       voice of a hand that spins each note. Nothing cheaper keeps its sound,
+       so it is not stepped down: it is counted, and the copies and voices
+       give way to it as to any other cost of a voice. */
+    const double fixed = (!planeOn ? 0 : passes * ((plane_.nonlinearOn() ? planeCost : 0) + (plane_.timeOn() ? 5.3 : 0)
+                                                   + (plane_.spinOn() ? kSpinCost : 0)))
                          + ((eachA ? 1 : 0) + (eachB ? 1 : 0)) * kEachMatchCost;
-    const double costA = voiceCost(a_, askedA, askedF, fmRouted, syncRouted, shapeRouted) + (eachA ? eachCost(false) : 0);
-    const double costB = voiceCost(b_, askedB, askedF, fmRouted, syncRouted, shapeRouted) + (eachB ? eachCost(false) : 0);
+    const double costA = voiceCost(a_, askedA, askedF, fmRouted, syncRouted, shapeRouted) + (eachA ? eachCost(false) : 0)
+                         + (spinA ? kSpinCost : 0);
+    const double costB = voiceCost(b_, askedB, askedF, fmRouted, syncRouted, shapeRouted) + (eachB ? eachCost(false) : 0)
+                         + (spinB ? kSpinCost : 0);
     const bool free = ctx_.chordMoved || costA != askedCostA_ || costB != askedCostB_ || fixed != askedFixed_;
     ctx_.chordMoved = false; askedCostA_ = costA; askedCostB_ = costB; askedFixed_ = fixed;
     int nA = askedA, nB = askedB, factor = askedF;
     bool late = false;
     if (!free) { nA = std::min(nA, vxA_.cap); nB = std::min(nB, vxB_.cap); factor = std::min(factor, govFactor_); late = eachLate_; }
     const auto total = [&] {
-      return fixed + countA * (voiceCost(a_, nA, factor, fmRouted, syncRouted, shapeRouted) + (eachA ? eachCost(late) : 0))
-             + countB * (voiceCost(b_, nB, factor, fmRouted, syncRouted, shapeRouted) + (eachB ? eachCost(late) : 0));
+      return fixed + countA * (voiceCost(a_, nA, factor, fmRouted, syncRouted, shapeRouted) + (eachA ? eachCost(late) : 0)
+                               + (spinA ? kSpinCost : 0))
+             + countB * (voiceCost(b_, nB, factor, fmRouted, syncRouted, shapeRouted) + (eachB ? eachCost(late) : 0)
+                         + (spinB ? kSpinCost : 0));
     };
     if (factor == 4 && total() > kVoiceBudget) factor = 2;
     /* Then Each note down to the base rate, before a copy or a voice goes
@@ -1810,6 +1869,10 @@ class Generator {
   std::array<int, 2> eachWait_ {};
   double eachFollow_ = poleFor(kEachFollowMs, rate_);
   bool eachLate_ = false;
+  // Spin on each note (1 Dec): each hand's settings, and its fade and priming.
+  std::array<SpinSettings, 2> spinOf_ {};
+  std::array<double, 2> spinW_ {};
+  std::array<int, 2> spinWait_ {};
   bool painting_ = false;
   Shaper shapeL_, shapeR_;
   Crush crushL_, crushR_;

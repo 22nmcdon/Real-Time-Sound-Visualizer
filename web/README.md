@@ -8648,3 +8648,41 @@ as still on both lanes and moving on the left alone. Added powers are blind to a
 window, not to one moving inside it: at 0.5 Hz the swing cost 0.015 within each 93 ms window, three
 times Still's bound, and at 0.1 Hz it reads 0.0007 - the cost goes with the rate squared. Every preset
 kept its heading under the change.
+
+## The Plane's types, batch 1: the engine, Spin, Crush and Custom (1 Dec)
+
+The owner's decision after the Plane prototypes' three listening rounds
+(`web/docs/listening/plane-prototypes/` on `claude/plane-prototypes`): the Plane is one
+type at a time over one engine. This batch builds the engine (`core/include/scope/analytic.h`:
+the Hilbert pair, a double phasor, DC blockers), Spin (`scope/spin.h`), Crush, Custom and the
+version-16 pass; Orbit and the open view's drawings are the second batch.
+`core/tests/pieces/planetypes.py` holds it. What was not obvious:
+
+- **The Picture pushes the old Twist on nearly every sound.** `kStageBundles` routes the
+  Picture's Memory to `gen.twist` at 0.3, so any setup with a Picture amount runs the twist
+  stage: the base sine at the default amount costs 135 units and is 62 samples late, at a
+  Picture of nought 13.5 and none. A type that dropped the twist would have changed almost
+  every saved sound, so the twist's *slot* - the Picture's push and any routing - acts before
+  the type in all of them, and only the Twist knob is Custom's. The brief's "41 of 268 setups
+  use the bends" counted the fields; by sound, 11 of the old library differ when forced to
+  Spin, the rest only through the slot, which every type keeps.
+- **A fresh setup is Spin, so a test that turns Mirror or Twist on a default page hears
+  nothing.** The engine's own default stays Custom (a generator set field by field plays as it
+  always did, and the generator-level recordings hold); the setup's is Spin. Every suite and
+  harness that set Custom's controls on a default instrument now sets `planeType` to
+  `custom` first, and says so.
+- **Spin in hertz is the same on the sum as on each note.** A frequency shift is linear, so
+  in hertz it runs once on the pair at the Plane's place; only a ratio of each note's pitch
+  needs a Spin a voice. Mono and Dyad have no sum, so there it runs on the pair at the lower
+  note's pitch.
+- **Spin's dry is the allpassed signal, and off has to be no Spin at all.** At a Mix of
+  nought the stage still turns the phase, so the switch is the Mix and the stage is skipped
+  outright below it, faded in and out over the switch time like the bend.
+- **The host's knob had to keep the old Twist's normalised law.** A project's automation of
+  `twist` is stored normalised; the new Plane amount is 0 to 100 in halves, and in Custom
+  writes `twist = 2a - 100`, which lands every old normalised value on the twist it wrote.
+  Its default moved from the middle to the bottom: an old project that automated Twist with
+  the Plane otherwise off now loads as Spin and moves Spin's Mix, which a lane at its old
+  middle sets to 50.
+- **Crush's grid is moved between the line and the rest.** It is Crush's main control and
+  one of Custom's several, and controls are moved, never copied (`syncPlaneType`).

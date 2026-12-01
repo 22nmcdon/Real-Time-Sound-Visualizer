@@ -1335,7 +1335,7 @@ int main() {
     // 19 Nov: LFO 1's Rate, version 8, appended after them, in a group of its own (lfo-drawn.md).
     check("the host's parameters are the loop's fourteen, the morph, the amp envelope's two, then LFO 1's Rate, each one of the panel's sliders, read back from the setup",
           p.getParameters().size() == 18
-          && names == "Picture, Scan, Strike, Softness, Persistence, Output, Width, Level, Cutoff, Warp, Twist, Delay mix, Phaser mix, Reverb mix, Morph, Attack, Release, LFO 1 rate"
+          && names == "Picture, Scan, Strike, Softness, Persistence, Output, Width, Level, Cutoff, Warp, Plane amount, Delay mix, Phaser mix, Reverb mix, Morph, Attack, Release, LFO 1 rate"
           && p.knob("attack")->get() == 8 && p.knob("release")->get() == 180
           // The base's LFO 1 at 0.2 Hz, its free rate in hundredths, as the panel's slider holds it.
           && p.knob("lfo1rate")->get() == 20 && p.slider("lfoRate0") == 20
@@ -1347,13 +1347,14 @@ int main() {
           // F7c's three, each its own slider: strike and softness differ at
           // the page's defaults (50 and 30), so one wired to the other's fails.
           && p.knob("strike")->get() == p.slider("scanStrike") && p.knob("softness")->get() == p.slider("scanSoft")
-          && p.knob("twist")->get() == p.slider("planeTwist") && p.knob("strike")->get() != p.slider("scanSoft")
+          // The twist renamed the Plane amount (1 Dec), on a slider of its own: the type's main amount.
+          && p.knob("twist")->get() == p.slider("planeAmount") && p.knob("strike")->get() != p.slider("scanSoft")
           && p.knob("echo")->get() == 45 && p.knob("level")->get() == 55 && p.knob("cutoff")->get() == 667
           && p.knob("picture")->get() == 60 && p.knob("scan")->get() == 0 && p.knob("bend")->get() == 0,
           names + "; echo " + num(p.knob("echo")->get()) + ", level " + num(p.knob("level")->get()) + ", cutoff "
           + num(p.knob("cutoff")->get()) + ", picture " + num(p.knob("picture")->get()));
     check("the morph is in a group of its own after the bank, and no macro is a parameter any more",
-          grouped == "Instrument: Picture Scan Strike Softness Persistence Output Width Level Cutoff Warp Twist Delay mix Phaser mix Reverb mix; Setups: Morph; Amp envelope: Attack Release; LFO 1: LFO 1 rate"
+          grouped == "Instrument: Picture Scan Strike Softness Persistence Output Width Level Cutoff Warp Plane amount Delay mix Phaser mix Reverb mix; Setups: Morph; Amp envelope: Attack Release; LFO 1: LFO 1 rate"
           && p.knob("output") == p.getParameters()[5] && p.knob("width") == p.getParameters()[6] && p.knob("level") == p.getParameters()[7]
           && p.knob("phaser") == p.getParameters()[12] && p.knob("reverb") == p.getParameters()[13]
           && p.knob("morph") == p.getParameters()[14] && p.knob("attack") == p.getParameters()[15] && p.knob("release") == p.getParameters()[16]
@@ -2332,6 +2333,8 @@ int main() {
     check("and what it hears is no longer a loop through its own sound: the hearing's sources are counted as loops only before",
           loopBefore && !loopAfter, std::string(loopBefore ? "loop" : "not") + " before, " + (loopAfter ? "loop" : "not") + " after");
     // Through the plane: both halves mirrored, the input no longer comes out as it went in (the kaleidoscope, until it was cut).
+    // Mirror is Custom's since the Plane's types (1 Dec), so the type first.
+    fx.pageControl("planeType", scope::Json::string(std::u16string(u"custom")));
     fx.pageControl("planeMirror", scope::Json::string(std::u16string(u"3")));
     feed(fx, at, 1, nullptr);
     const long long from = at;
@@ -4870,7 +4873,8 @@ int main() {
         { "phaser", "setControl('phaserMix', 100)", "setControl('phaserMix', 0)", "phaserMix", 100 },
         { "reverb", "setControl('reverbMix', 100)", "setControl('reverbMix', 0)", "reverbMix", 100 },
         { "EQ", "setEqOn(true); setControl('eqLow', 120); setControl('eqMid', -120); setControl('eqHigh', 120)", "setEqOn(false)", "eqLow", 120 },
-        { "plane", "setControl('planeTwist', 100)", "setControl('planeTwist', 0)", "planeTwist", 100 },
+        // Spin's Mix since the Plane's types (1 Dec): a fresh setup's type, with no Twist of its own.
+        { "plane", "setControl('spinMix', 100)", "setControl('spinMix', 0)", "spinMix", 100 },
       };
       for (const auto& m : modules) {
         ask(juce::String("(() => { ") + m.up + "; return 'up'; })()", 1000);

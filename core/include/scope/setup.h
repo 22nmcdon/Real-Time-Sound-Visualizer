@@ -39,7 +39,7 @@
 
 namespace scope {
 
-constexpr int kSetupVersion = 15;  // SETUP_VERSION
+constexpr int kSetupVersion = 16;  // SETUP_VERSION
 constexpr double kFullScaleDb[9] = { 0, -3, -6, -12, -18, -24, -30, -40, -50 };  // FULL_SCALE_DB
 
 // The table (schema.h, SETUP_FIELDS on the page), parsed once.
@@ -604,6 +604,63 @@ inline bool migrateSetup(Json& setup) {
         if (in(b, cut)) setup.set(kOnB[cut], Json::boolean(true));
         else { setup.set(kOnB[cut], Json::boolean(false)); setup.erase(kAtB[cut]); }
       }
+    }
+  }
+  /* 15 -> 16 (1 Dec, the owner's, after the Plane prototypes): the Plane has
+     a type, Spin, Orbit or Crush, one at a time, and a setup's default is
+     Spin at a Mix of nought, which is no Plane. Today's bends - Mirror,
+     Radial, the Twist knob, Snap beside any of them, and Each note - are
+     played from now on only by the hidden type Custom, which runs them as
+     they always ran; Crush is the Snap alone, with its Soft and where it
+     acts, the same arithmetic to the bit. So a code from before the type
+     that uses them says which: Custom where it has any of Mirror, Radial,
+     the Twist knob, a routing on the Twist (left on Spin it would move a
+     knob the face no longer shows, though it would still sound), or Each
+     note with no Snap (the Picture's push on the Twist, which every type
+     keeps, acts on each note there); Crush where it has the Snap and none of
+     those; and nothing, the default, where it has none. A pass rather than
+     a default read two ways: since 16 a code with a Twist away from nought
+     and no type is Spin with a Twist nobody hears, which is a sound of its
+     own. Each value read as restore reads it - a menu held to its options,
+     a slider to its range - so a value restore would have dropped decides
+     nothing. The upper hand's where it has any of its own: its own values,
+     else the lower's, as restore reads it, and written only where that
+     differs from the lower's, so a hand that was one stays linked. */
+  if (!(v >= 16) && setup.type == Json::Type::Object) {
+    const auto num = [&](const Json* j) { const double x = jsToNumber(j); return j && std::isfinite(x) ? x : 0.0; };
+    const auto menuIn = [](double x, std::initializer_list<double> opts) {
+      for (const double o : opts) if (x == o) return x;
+      return 0.0;
+    };
+    const Json* mod = setup.get("mod");
+    const bool twistRouted = mod && mod->type == Json::Type::String && mod->s.find(u">gen.twist@") != std::u16string::npos;
+    struct Bends { double mirror, limit, twist, snap; bool each; };
+    const auto typeOf = [&](const Bends& b) -> const char* {
+      if (b.mirror != 0 || b.limit != 0 || b.twist != 0 || twistRouted) return "custom";
+      if (b.snap != 0) return "crush";
+      return b.each ? "custom" : nullptr;
+    };
+    const auto each = [](const Json* j) { return j && j->type == Json::Type::String && j->s == u"each"; };
+    const Bends a { menuIn(num(setup.get("planeMirror")), { 1, 2, 3 }), menuIn(num(setup.get("planeLimit")), { 1, 2 }),
+                    std::fmax(-100.0, std::fmin(100.0, num(setup.get("planeTwist")))),
+                    menuIn(num(setup.get("planeSnap")), { 5, 6 }), each(setup.get("planeMode")) };
+    const char* typeA = typeOf(a);
+    if (typeA) setup.set("planeType", Json::string(std::string_view(typeA)));
+    bool ownB = false;
+    for (const char* k : { "bMirror", "bLimit", "bTwist", "bSnap", "bPlaneMode" }) if (setup.get(k)) ownB = true;
+    if (ownB) {
+      const auto pick = [&](const char* k, double av, std::initializer_list<double> opts, bool menu) {
+        const Json* j = setup.get(k);
+        if (!j || !std::isfinite(jsToNumber(j))) return av;
+        return menu ? menuIn(num(j), opts) : std::fmax(-100.0, std::fmin(100.0, num(j)));
+      };
+      const Json* bm = setup.get("bPlaneMode");
+      const Bends b { pick("bMirror", a.mirror, { 1, 2, 3 }, true), pick("bLimit", a.limit, { 1, 2 }, true),
+                      pick("bTwist", a.twist, {}, false), pick("bSnap", a.snap, { 5, 6 }, true),
+                      bm && bm->type == Json::Type::String ? each(bm) : a.each };
+      const char* typeB = typeOf(b);
+      const std::string_view nameA = typeA ? typeA : "spin", nameB = typeB ? typeB : "spin";
+      if (nameA != nameB) setup.set("bPlaneType", Json::string(nameB));
     }
   }
   if (setup.type == Json::Type::Object) setup.set("v", Json::number(kSetupVersion));

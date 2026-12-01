@@ -79,9 +79,9 @@ int main() {
   // JUCE's sake); parity reads that list and requires this one to be it.
   // In the plugin's kKnobs order, which core_tests.py reads and holds this to (F7c added three, the reverb one,
   // G7 the Output before the level, the Width after it on 12 Nov, the amp envelope's Attack and Release on 18 Nov,
-  // and LFO 1's Rate on 19 Nov).
+  // and LFO 1's Rate on 19 Nov; the twist the Plane amount, on a slider of its own, 1 Dec).
   for (const char* id : { "pictureAmount", "oscScan", "scanStrike", "scanSoft", "scanMemory", "output", "stereoWidth", "amp", "vcfCut", "oscBend",
-                          "planeTwist", "delayMix", "phaserMix", "reverbMix", "morphPos", "envAttack", "envRelease", "lfoRate0" }) {
+                          "planeAmount", "delayMix", "phaserMix", "reverbMix", "morphPos", "envAttack", "envRelease", "lfoRate0" }) {
     const scope::RangeSpec* r = scope::rangeSpec(id);
     const double from = brain.panel.range(id);
     /* Up from the bottom, or down from the top for one that starts at its

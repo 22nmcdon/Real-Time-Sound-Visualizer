@@ -237,7 +237,12 @@ class ScopeProcessor final : public juce::AudioProcessor, private juce::Timer {
     { "width", "Width", "stereoWidth", 6, true },
     { "level", "Level", "amp", 1, true },
     { "cutoff", "Cutoff", "vcfCut", 1, true }, { "bend", "Warp", "oscBend", 2, true },
-    { "twist", "Twist", "planeTwist", 3, true },
+    /* The Plane amount (1 Dec): the twist renamed, keeping its id and place,
+       on a slider of its own that is the Plane's type's main amount (the
+       core's planeAmountTo says how): Spin's Mix, Crush's grid, and in Custom
+       the old Twist on the old knob's law, so a project's automation of it
+       plays an older sound as it did. */
+    { "twist", "Plane amount", "planeAmount", 3, true },
     // Shown as Delay mix since F5, the rack's name for the effect and its
     // amount; the id stays echo, so automation already written follows it.
     { "echo", "Delay mix", "delayMix", 1, true },
@@ -340,6 +345,7 @@ class ScopeProcessor final : public juce::AudioProcessor, private juce::Timer {
   std::array<bool, kKnobs.size()> gesture_ {};  // a change gesture open on each, message thread only
   int panelLayer_ = 0;                          // the layer the panel showed at the last block
   bool drawsPaint_ = false;                     // whether the screen drew the painting at the last block (step 2)
+  double planeAmount_ = 0;                      // the Plane amount at the last read back (1 Dec): a type or a hand on the face moves it
   /* Which parameters a load leaves as the host set them (readBack): none;
      those moved since they were last applied (a prepare with nothing
      waiting, the panel's layer turned); or those moved since a state or

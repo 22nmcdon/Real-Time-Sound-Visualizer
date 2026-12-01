@@ -44,7 +44,10 @@ where it cuts and its Q, and a point's words for a cut's resonance; and again on
 a band's cell and its switch, the five switches, Reset band, and the cuts' new start; and again on 23 Nov,
 the second hand's ink as a row of seven swatches like the first hand's, its menu kept out of sight; and on 30 Nov,
 the Plane's Chord · Each note, its switch and the menu it drives, and its Soft; and again on 30 Nov, Space: its link,
-Width, Turn, Swing, Swing in, Offset and the whole rotation, and the Plane's older moves' words for where they went).
+Width, Turn, Swing, Swing in, Offset and the whole rotation, and the Plane's older moves' words for where they went;
+and on 1 Dec, the Plane's types: the Type switch and the menu it drives, Spin's Mix, Rate (of the note and in
+hertz), Rate in, its switch and menu, Hand and Low keep, and the host's Plane amount, with Twist and the bends
+Custom's).
 Each line was checked against the control's code, its section's notes and the help sheet.
 
 ## Questions for the owner
@@ -285,14 +288,23 @@ The band across the top of Play (17 Nov, `play-redesign.md`; with room since 19 
 | id | name | line | chars | paragraph |
 |---|---|---|---|---|
 | linkPlane | Plane’s link | Whether the Plane is the same in both hands or this hand’s own. Unlinking starts the other hand as a copy; linking copies this one over it. | 139 | - |
-| planeTwist | Twist | Turns each point by more the further it is from the middle, so loud parts swirl and the quiet centre stays still: a stereo turn that follows level. | 147 | yes — the reading is the turn at full scale; a source swirls it half a turn at most; with Picture above nought, Memory pushes it when the figure stops moving |
+| planeTypes | Type | One kind of Plane at a time. Spin shifts each note's partials; Crush puts the sound on a grid. Custom is an older setup's bends, as they were. | 142 | yes — Custom shows only while a setup has it, and nothing new makes it; choosing a type with the Plane on starts the new type; the Picture's Memory turns the figure in every type, as it always did |
+| planeType | Type | The Plane's type: Spin, Crush, or Custom for an older setup's bends. | 68 | - |
+| spinMix | Mix | How much of the shifted sound you hear. At nought Spin is off; between, the shift beats against the note, and a figure turns as it plays. | 137 | yes — the dry half is the same sound through the same allpass, so a rate of nought adds no phasing at any Mix |
+| spinRatio | Rate | How far each partial is shifted, as a part of each note's own pitch, so a chord stays in tune with itself. At ×0.5 a fifth above becomes a new root. | 148 | yes — at a simple ratio (a half, one, one and a half) the figure closes into a rose and stands still; just off one it turns; below nought it shifts down |
+| spinHz | Rate | How far every partial is shifted, in hertz, the same for every note: slow, a barber pole; faster, a chord turns inharmonic, bell-like. | 134 | - |
+| spinIns | Rate in | Whether Spin's rate follows each note's pitch, so a chord keeps its intervals, or is the same number of hertz for every note. | 125 | - |
+| spinIn | Rate in | What Spin's rate is in: a ratio of each note's pitch, or hertz. | 63 | - |
+| spinHand | Hand | Clean shifts every partial up, mono-safe. Raw turns the figure as drawn: what turns against it goes down, an octave under a lead at ×0.5. | 137 | yes — between them the two halves of the figure turn at different rates; Raw's octave down needs Width under 100, where the note draws an ellipse rather than a circle |
+| spinLowKeep | Low keep | Leaves everything under this frequency unshifted, so the bass stays where it is while what is above it moves. Off at nought. | 124 | - |
+| planeTwist | Twist | Custom's: turns each point by more the further it is from the middle, so loud parts swirl and the quiet centre stays still. | 129 | yes — the reading is the turn at full scale; a source swirls it half a turn at most; with Picture above nought, Memory pushes it when the figure stops moving, in every type |
 | rotate | Screen turn | From an older setup: turns the figure on the screen only, and Scan reads it turned. Space's Turn turns the sound itself. | 120 | yes — shown only while a setup has it away from nought; nothing new writes it; worth most with a source on it; Numbers read decides whether the readings follow it |
 | planeTurn | B's turn | From an older setup: the upper hand's own turn, while the Plane is its own. Space's Turn, the hand's own, does it now. | 118 | - |
 | planeMirror | Mirror | Folds the figure onto one half of itself; to the ear, the octave-up pedal, every harmonic even. The folded wave sits above zero. | 128 | yes — which half each choice folds; the offset reaches the speakers unless AC coupling, under Vertical, takes it off |
 | planeLimit | Radial | What happens where the figure meets a circle of the Radius. Clip rounds loud parts off without bending the stereo image; Fold reflects them back in. | 148 | - |
 | planeRadius | Radius | Where the clip or fold acts, as a part of full scale. Smaller, and more of the figure meets the circle: quieter and more distorted. | 131 | yes — marked at 0.2, where the owner found the clip quieter and distorted in a way worth keeping; two taps land there; shown only while Radial is on |
 | planeSnap | Snap | Puts both channels on a grid: a bitcrusher to the ear and pixels on the screen. Five bits is the coarser. | 105 | - |
-| planeModes | Chord · Each note | Where the bends act. Chord bends the sum of the notes, which turns a chord to grit; Each note bends every note alone, and a chord stays a chord. | 144 | yes — Each note is matched to Chord's level as you play, settling over about half a second; in Dyad and Mono the notes are not summed, so the two are the same; under a full voice budget Each note steps down to 1× before a note goes, and the line says so |
+| planeModes | Chord · Each note | Where Crush and Custom act. Chord bends the sum of the notes, which turns a chord to grit; Each note bends every note alone. | 129 | yes — Each note is matched to Chord's level as you play, settling over about half a second; in Dyad and Mono the notes are not summed, so the two are the same; under a full voice budget Each note steps down to 1× before a note goes, and the line says so; Spin acts on each note by design, so the switch shows Each note, faint, under it |
 | planeMode | Chord · Each note | Where the bends act: on the chord, after the notes are summed, or on each note before the sum. | 94 | - |
 | planeOS1 | Oversampling (1×) | The bending ones at the sample rate: cheapest, and what they add above half of it folds back as stray notes out of the key. | 123 | yes — the bending ones are Mirror, Radial, Twist and Snap; while any is on the picture and sound are 0.7 ms later; the clip’s worst stray tone at 4 kHz is 27, 55 and 108 dB down at 1×, 2× and 4× |
 | planeOS2 | Oversampling (2×) | The bending ones at twice the sample rate, the default, so most of the stray tones they add are filtered off rather than folded back. | 133 | yes — as 1× |

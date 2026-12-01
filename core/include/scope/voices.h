@@ -23,6 +23,7 @@
 #include <vector>
 
 #include "scope/bend.h"
+#include "scope/spin.h"
 #include "scope/envelope.h"
 #include "scope/mseg.h"
 #include "scope/noise.h"
@@ -144,6 +145,11 @@ struct Voice {
      base rate), else the factor - so a change is met once (`eachBend`). */
   BendOversampler bendOs;
   int bendMode = 0;
+  /* Spin on this voice (1 Dec, spin.h): its instance, at its own pitch, on its
+     heard pair before the sum; `spinMode` nought until it is emptied for a
+     Spin coming in (`sound`), so a voice never plays a state left from before. */
+  SpinState spin;
+  int spinMode = 0;
   std::array<double, 2> gains {}, targets {};
   std::vector<double> ring;  // the quarter turn's, made the first time it turns
   int at = 0;
@@ -225,6 +231,10 @@ struct VoiceContext {
   bool eachLate = false;
   double eachW = 1;
   std::array<double, 2> heardDry {};
+  /* Spin on each note (1 Dec): the settings a voice of this hand goes through
+     before the sum, or none, and how far it is faded in (`spinW`). */
+  const SpinSettings* spin = nullptr;
+  double spinW = 1;
   /* What retired voices leave: a quarter turn's ring and a shaper each, for
      the next voices born to take rather than make. A voice made both the
      first time it turned or was shaped, 33 kilobytes, so every note struck -
@@ -412,6 +422,7 @@ inline void sound(std::vector<Voice>& voices, const LayerTone& tone, const WaveT
   c.heardDry = { 0, 0 };
   const bool hearing = width >= 0;
   const bool bending = hearing && c.each != nullptr;
+  const bool spinning = hearing && c.spin != nullptr;
   // The rings of voices let go, heard out on the left (RingTail says why),
   // summed among the voices in the order they were born.
   const bool tailing = hearing && tails != nullptr;
@@ -539,6 +550,14 @@ inline void sound(std::vector<Voice>& voices, const LayerTone& tone, const WaveT
         if (bending) {
           c.heardDry[0] += hx; c.heardDry[1] += hy;
           eachBend(voice, c, hx, hy);
+        }
+        // Spin (1 Dec) at the voice's own pitch, its state emptied the first time it runs.
+        if (spinning) {
+          if (voice.spinMode == 0) { voice.spin.clear(); voice.spinMode = 1; }
+          double nx = hx, ny = hy;
+          spinStep(*c.spin, voice.spin, std::fabs(f), c.rate, nx, ny);
+          if (c.spinW < 1) { hx = switchBlend(hx, nx, c.spinW); hy = switchBlend(hy, ny, c.spinW); }
+          else { hx = nx; hy = ny; }
         }
         c.heard[0] += hx;
         c.heard[1] += hy;

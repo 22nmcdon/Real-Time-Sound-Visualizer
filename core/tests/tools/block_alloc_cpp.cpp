@@ -151,7 +151,19 @@ int main(int argc, char** argv) {
   if (path == "lag") ins.apply(Instrument::control("lagOn", scope::Json::boolean(true)));
   if (path == "turn") slide("rotate", u"20");
   // The Plane's bend on, to flip between Chord and Each note as the blocks go (30 Nov).
-  if (path == "planemode") { slide("planeTwist", u"40"); ins.apply(Instrument::control("planeMirror", str("3"))); }
+  // Custom's bends (1 Dec: a fresh setup is Spin, which has none).
+  if (path == "planemode") {
+    ins.apply(Instrument::control("planeType", str("custom")));
+    slide("planeTwist", u"40"); ins.apply(Instrument::control("planeMirror", str("3")));
+  }
+  /* The Plane's types (1 Dec): Spin at a Mix on each note, Crush's grid and Custom's bends all set, to go between
+     the three as the blocks go - Spin's states made with the voices, nothing made as a type comes in. */
+  if (path == "planetype") {
+    ins.apply(Instrument::control("planeType", str("custom")));
+    slide("planeTwist", u"40"); ins.apply(Instrument::control("planeMirror", str("3")));
+    ins.apply(Instrument::control("planeType", str("crush"))); ins.apply(Instrument::control("planeSnap", str("6")));
+    ins.apply(Instrument::control("planeType", str("spin"))); slide("spinMix", u"60");
+  }
   // Space swinging with an offset (30 Nov), switched off and on again as the blocks go.
   if (path == "space") { slide("spaceSwing", u"50"); slide("spaceOffset", u"80"); }
   if (path == "arp") ins.apply(Instrument::control("arpMode", str("up")));
@@ -174,6 +186,7 @@ int main(int argc, char** argv) {
   int bornFirst = -1, bornLast = -1;
   long modeFlips = 0;
   bool eachWas = false, wideWas = false;
+  int typeWas = -1;
   const auto newest = [&] {
     int most = 0;
     for (const auto* pool : { &ins.generator().voices(), &ins.generator().voicesB() })
@@ -209,6 +222,8 @@ int main(int argc, char** argv) {
          not counted: the instrument remembers a hand on the face by making
          its record, by design, as `host` shows for a host's knob. */
       if (path == "planemode" && tick % 8 == 0) ins.apply(Instrument::control("planeMode", str(tick % 16 == 0 ? "each" : "chord")));
+      if (path == "planetype" && tick % 8 == 0)
+        ins.apply(Instrument::control("planeType", str(tick % 24 == 0 ? "spin" : tick % 24 == 8 ? "crush" : "custom")));
       // On `space` its Width away from rest and back every eighth block: a module coming in and going out, its line emptied in place.
       if (path == "space" && tick % 8 == 0) slide("spaceWidth", tick % 16 == 0 ? u"140" : u"100");
       counting = counted;
@@ -218,6 +233,7 @@ int main(int argc, char** argv) {
       events.clear();
       if (!counted) continue;
       if (ins.generator().budget().eachAsked != eachWas) { eachWas = !eachWas; modeFlips++; }
+      if (path == "planetype" && ins.tone().planeType != typeWas) { typeWas = ins.tone().planeType; modeFlips++; }
       if (path == "space") { const bool wide = ins.tone().spaceWidth != 1; if (wide != wideWas) { wideWas = wide; modeFlips++; } }
       for (int i = 0; i < block; ++i) heard += std::fabs(left[static_cast<std::size_t>(i)]) + std::fabs(right[static_cast<std::size_t>(i)]);
       const double cut = ins.slider(path == "picture" || path == "nought" ? "pictureAmount" : "vcfCut");
@@ -264,6 +280,8 @@ int main(int argc, char** argv) {
   if (path == "planemode") did = static_cast<double>(modeFlips);
   // space: how many times Space's Width went away from rest and back in the counted blocks.
   if (path == "space") did = static_cast<double>(modeFlips);
+  // planetype (1 Dec): how many times the generator's type changed in the counted blocks.
+  if (path == "planetype") did = static_cast<double>(modeFlips);
   std::printf("%s %ld %ld %.9g\n", path.c_str(), spent, size, did);
   return 0;
 }

@@ -32,10 +32,20 @@
 
 #include "scope/bend.h"
 #include "scope/space.h"
+#include "scope/spin.h"
 #include "scope/voice.h"
 #include "scope/wave.h"
 
 namespace scope {
+
+/* The Plane's type (1 Dec, the owner's, after the Plane prototypes): one at a
+   time, over analytic.h's engine. Custom is today's bend, every stage of it as
+   it was (Mirror, Radial, Twist, Snap, Soft and where they act), which an
+   older setup that uses them loads as (setup.h's version-16 pass), and the
+   engine's own default, so a generator set field by field plays as it always
+   did; a setup's default is Spin, at a Mix of nought, which is no Plane.
+   Crush is today's Snap alone, with its Soft and where it acts. */
+enum PlaneType { kPlaneCustom = 0, kPlaneSpin = 1, kPlaneOrbit = 2, kPlaneCrush = 3 };
 
 // The fields of a layer's tone that bend its pair, which layer B has its own
 // of; the page's defaults.
@@ -51,6 +61,12 @@ struct PlaneShapeTone {
      only on a Poly hand's voices; the generator says which hands are. */
   double planeSoft = 0;
   bool planeEach = false;
+  int planeType = kPlaneCustom;
+  /* Spin (1 Dec, spin.h): the rate a ratio of each note (`spinByNote`) or in
+     hertz, the hand from nought (Raw) to one (Clean), the mix, and Low keep in
+     hertz, nought for none. */
+  bool spinByNote = true;
+  double spinRatio = 0.5, spinHz = 0, spinHand = 1, spinMix = 0, spinLowKeep = 0;
 };
 
 // And its echo and chorus, which layer B has its own of too.
@@ -135,6 +151,14 @@ class Plane {
        time); `bends` is whether a bend is asked at all, in either place. */
     bool each = false, bends = false;
     BendSettings bend() const { return { mirror, limit, radius, twist, snap, soft }; }
+    /* The type (1 Dec), and Spin: on (`spins`, a Mix away from nought), and
+       where - on each Poly voice by its own pitch (`spinEach`, the generator
+       runs it), or on the pair here (`spinSum`: in hertz, which is the same
+       arithmetic on the sum as on each note, the shift being linear; or in a
+       hand with no sum, Mono and Dyad, at its lower note's pitch). */
+    int type = kPlaneCustom;
+    bool spins = false, spinEach = false, spinSum = false;
+    SpinSettings spin;
   };
   // And its time stage: the page's `timeOf`.
   struct Time {
@@ -222,6 +246,8 @@ class Plane {
     linearOn_ = shapeA_.linear || (shapeOwnB_ && (shapeB_.linear || shapeB_.turn != 0 || turnRoutedB_));
     // Or a pair's stage still fading out, which has to be stepped to get there.
     nonlinearOn_ = shapeA_.nonlinear || (shapeOwnB_ && shapeB_.nonlinear) || nlIn_[0] > 0 || nlIn_[1] > 0;
+    // Spin on the pair, or still fading out of it (1 Dec).
+    spinOn_ = shapeA_.spinSum || (shapeOwnB_ && shapeB_.spinSum) || spIn_[0] > 0 || spIn_[1] > 0;
     timeSet(timeA_, t, echoRouted);
     if (timeOwnB_ != 0) timeSet(timeB_, *b, echoRouted);
     timeOn_ = timeA_.on || (timeOwnB_ != 0 && timeB_.on);
@@ -229,7 +255,7 @@ class Plane {
     if (timeA_.spAsked || timeA_.spLive || ((timeOwnB_ & 32) && (timeB_.spAsked || timeB_.spLive))) timeOn_ = true;
     // A new block for the pairs' modules, as the page's planeSetup: asked of each pair as it is stepped.
     for (auto& fx : fx_) { fx.was = fx.ran; fx.ran = 0; }
-    return linearOn_ || nonlinearOn_ || timeOn_;
+    return linearOn_ || nonlinearOn_ || timeOn_ || spinOn_;
   }
 
   // This sample's radius, twist and echo from their pushes, and the chorus's
@@ -237,10 +263,11 @@ class Plane {
   void tick(const PlaneTone& t, const PlanePushes& a, double dt, const PlaneLayerTone* b = nullptr,
             const PlanePushes& pb = {}) {
     shapeA_.radius = std::fmax(0.02, std::fmin(1.0, t.planeRadius + a.radius * 0.5));
-    shapeA_.twist = std::fmax(-kTwoPi, std::fmin(kTwoPi, t.planeTwist + a.twist * kPi));
+    // The Twist knob is Custom's alone (1 Dec); its slot's pushes act in every type (shapeSet says why).
+    shapeA_.twist = std::fmax(-kTwoPi, std::fmin(kTwoPi, (shapeA_.type == kPlaneCustom ? t.planeTwist : 0) + a.twist * kPi));
     if (shapeOwnB_ && b) {
       shapeB_.radius = std::fmax(0.02, std::fmin(1.0, b->planeRadius + pb.radius * 0.5));
-      shapeB_.twist = std::fmax(-kTwoPi, std::fmin(kTwoPi, b->planeTwist + pb.twist * kPi));
+      shapeB_.twist = std::fmax(-kTwoPi, std::fmin(kTwoPi, (shapeB_.type == kPlaneCustom ? b->planeTwist : 0) + pb.twist * kPi));
       // B's turn under a routing, a sample at a time.
       if (turnRoutedB_) {
         const double turn = turnB_ + pb.turn * kPi;
@@ -290,6 +317,29 @@ class Plane {
         y = switchBlend(y, ny, in);
       }
     }
+    /* Spin on the pair (1 Dec), where the bend is: faded in and out over the
+       switch time as the bend is, its state emptied as it comes in, then run
+       unheard while the chains fill. At a note's pitch in Mono and Dyad
+       (setNoteHz), any in hertz. */
+    {
+      double& sin_ = spIn_[pair];
+      int& swait = spWait_[pair];
+      if (!s.spinSum) swait = 0;
+      if (s.spinSum || sin_ > 0) {
+        bool priming = false;
+        if (s.spinSum && sin_ == 0) {
+          if (swait == 0) { swait = switchPrime_ + 1; spin_[pair].clear(); }
+          priming = --swait > 0;
+        }
+        if (!priming) sin_ = s.spinSum ? std::fmin(1.0, sin_ + switchStep_) : std::fmax(0.0, sin_ - switchStep_);
+        if (priming || sin_ > 0) {
+          double nx = x, ny = y;
+          spinStep(s.spin, spin_[pair], noteHz_[pair], rate_, nx, ny);
+          x = switchBlend(x, nx, sin_);
+          y = switchBlend(y, ny, sin_);
+        }
+      }
+    }
     if (s.turn != 0) {
       const double tx = x * s.tc - y * s.ts;
       y = x * s.ts + y * s.tc; x = tx;
@@ -335,8 +385,15 @@ class Plane {
     nlIn_[0] = shapeA_.nonlinear ? 1 : 0;
     nlIn_[1] = (shapeOwnB_ ? shapeB_ : shapeA_).nonlinear ? 1 : 0;
     nlWait_ = { 0, 0 };
+    spIn_[0] = shapeA_.spinSum ? 1 : 0;
+    spIn_[1] = (shapeOwnB_ ? shapeB_ : shapeA_).spinSum ? 1 : 0;
+    spWait_ = { 0, 0 };
   }
   bool timeOn() const { return timeOn_; }
+  // Spin on a pair here, or fading out of it (1 Dec): what the governor costs a pass of it by.
+  bool spinOn() const { return spinOn_; }
+  // The note a pair's Spin follows by ratio where it runs here (Mono and Dyad: the lower note), in hertz.
+  void setNoteHz(Pair pair, double hz) { noteHz_[pair] = hz; }
   // The reverb's decay to 60 dB down at a size, in seconds, as timeTick sets its gains: the tail a host is told.
   static double reverbT60(double size) { return kReverbT60Low * std::pow(kReverbT60Span, size); }
 
@@ -527,15 +584,38 @@ class Plane {
     return v;
   }
 
-  static void shapeSet(Shape& s, const PlaneShapeTone& t, bool twistRouted, double turn, bool poly) {
+  void shapeSet(Shape& s, const PlaneShapeTone& t, bool twistRouted, double turn, bool poly) const {
     s.linear = t.planeScaleX != 1 || t.planeScaleY != 1 || t.planeShear != 0;
-    s.bends = t.planeMirror != 0 || t.planeLimit != 0 || t.planeTwist != 0 || twistRouted || t.planeSnap > 0;
-    s.each = poly && t.planeEach;
+    /* The type (1 Dec): Custom bends as it always did; Crush is the Snap
+       alone, whatever Mirror, Radial and Twist an edit in Custom left behind;
+       Spin and Orbit bend nothing of their own. What every type keeps is the
+       twist's slot: the Picture's Memory pushes it on every sound with a
+       Picture amount (matrix.h's kStageBundles), so the base sine has always
+       run the twist stage, and a routing on it is the player's. Taken out of
+       the other types, that push would have changed nearly every sound there
+       is; so it acts in all four, before the type, and only the Twist knob
+       is Custom's. Where it acts is Custom's and Crush's switch; Spin and
+       Orbit leave it on the chord, as the default always had it. */
+    s.type = t.planeType == kPlaneSpin || t.planeType == kPlaneOrbit || t.planeType == kPlaneCrush ? t.planeType : kPlaneCustom;
+    const bool custom = s.type == kPlaneCustom, crush = s.type == kPlaneCrush;
+    s.bends = custom ? t.planeMirror != 0 || t.planeLimit != 0 || t.planeTwist != 0 || twistRouted || t.planeSnap > 0
+                     : twistRouted || (crush && t.planeSnap > 0);
+    s.each = poly && t.planeEach && (custom || crush);
     s.nonlinear = s.bends && !s.each;
     s.soft = std::isfinite(t.planeSoft) ? std::fmax(0.0, std::fmin(1.0, t.planeSoft)) : 0;
-    s.mirror = t.planeMirror;
-    s.limit = t.planeLimit;
-    s.snap = t.planeSnap > 0 ? 2 / std::pow(2.0, t.planeSnap) : 0;
+    s.mirror = custom ? t.planeMirror : 0;
+    s.limit = custom ? t.planeLimit : 0;
+    s.spins = s.type == kPlaneSpin && t.spinMix > 0;
+    s.spinEach = s.spins && poly && t.spinByNote;
+    s.spinSum = s.spins && !s.spinEach;
+    s.spin.byNote = t.spinByNote;
+    s.spin.ratio = std::isfinite(t.spinRatio) ? std::fmax(-4.0, std::fmin(4.0, t.spinRatio)) : 0;
+    s.spin.hz = std::isfinite(t.spinHz) ? std::fmax(-2000.0, std::fmin(2000.0, t.spinHz)) : 0;
+    s.spin.hand = std::isfinite(t.spinHand) ? std::fmax(0.0, std::fmin(1.0, t.spinHand)) : 1;
+    s.spin.mix = std::isfinite(t.spinMix) ? std::fmax(0.0, std::fmin(1.0, t.spinMix)) : 0;
+    s.spin.lowKeepHz = std::isfinite(t.spinLowKeep) ? std::fmax(0.0, std::fmin(0.45 * rate_, t.spinLowKeep)) : 0;
+    s.spin.glide = spinGlide(rate_);
+    s.snap = (custom || crush) && t.planeSnap > 0 ? 2 / std::pow(2.0, t.planeSnap) : 0;
     s.sx = t.planeScaleX; s.sy = t.planeScaleY; s.shear = t.planeShear;
     s.turn = turn; s.tc = std::cos(turn); s.ts = std::sin(turn);
   }
@@ -795,7 +875,12 @@ class Plane {
   double switchStep_ = 1;
   int switchPrime_ = 0;
   std::array<TimeFx, 2> fx_;
-  bool linearOn_ = false, nonlinearOn_ = false, timeOn_ = false, ownB_ = false, turnRoutedB_ = false;
+  bool linearOn_ = false, nonlinearOn_ = false, timeOn_ = false, ownB_ = false, turnRoutedB_ = false, spinOn_ = false;
+  // Spin on each pair here (1 Dec): its instance, its fade in and priming, and the note it follows.
+  std::array<SpinState, 2> spin_ {};
+  std::array<double, 2> spIn_ {};
+  std::array<int, 2> spWait_ {};
+  std::array<double, 2> noteHz_ { 220, 220 };
   bool shapeOwnB_ = false;  // B's own plane in force (planeOwn)
   int timeOwnB_ = 0;        // B's own time modules in force (timeOwn's bits)
   double turnB_ = 0;
