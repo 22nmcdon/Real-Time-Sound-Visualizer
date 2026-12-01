@@ -8649,7 +8649,7 @@ window, not to one moving inside it: at 0.5 Hz the swing cost 0.015 within each 
 times Still's bound, and at 0.1 Hz it reads 0.0007 - the cost goes with the rate squared. Every preset
 kept its heading under the change.
 
-## Four checks that failed under load (1 Dec)
+## Five checks that failed under load (1 Dec)
 
 None was the instrument. Each was a check reading at the wrong moment.
 
@@ -8730,6 +8730,31 @@ None was the instrument. Each was a check reading at the wrong moment.
   now asserts the braces. The general rule: **a spread is a measure only over enough of the
   motion's own period, sampled where the motion is.** Read in the signal's time and over whole
   cycles, not by how often the page gets round to looking.
+- **A read counted from the press, of chunks made before it.** `layerplanetest.py` pressed a
+  hand's link, moved its Plane or its echo, and read B's lanes once half a second of sound had
+  come in from the press (`waitHeard`, 21 Nov). But the page counts every chunk it takes in from
+  then on, and a loaded page is behind: the chunks the worklet made before the press are still
+  queued for it, and they count. In one full run, on the Plane's second batch, the echo's link read
+  1.497 where 1.000 is right, B's lanes still holding the echo. The link had been heard later than
+  the 0.16 s of slack that a 16384-sample window leaves in half a second. It never failed alone or
+  beside two busy loops (16 runs, testing and the branch). Throttled 4x, the old test failed three
+  runs in three, on the other two reads that follow a change: B's own mirror and B's own echo read
+  as though neither had been made. Now each read waits until the instrument says it has taken the
+  change, then for half a second of sound. The instrument's state lists the hands it has taken
+  (`pluginHands`), and it is posted after the block that played them, so every chunk the page
+  takes in after reading it is from after the change. Each wait names the hands it expects at the
+  tail, never the tail before the press, and gives up after 20 s; a check holds all four waits to
+  having been met. Its nulls: a hand never sent is never said to be taken, so the wait gives up;
+  and the echo's link read with the wait cut to nothing reads 1.497, B's echo still in it.
+  Throttled 4x the instrument took 120 to 820 ms to say so; beside two busy loops, 33 to 165 ms.
+  Ten runs of each: all passed, every read 1.000. `braintest.py`'s read of the two hands' figures
+  after the Generator's link waited 700 ms of the wall's time after the notes, the same class; it
+  now waits for a chunk whose envelope says the notes are held (held at nought before them), then
+  700 ms of sound. No other suite reads the instrument's sound after a link: the rest of the
+  hands' checks (`handstest.py`, `planemodetest.py`, `msegtest.py` and others) read the page's
+  own state, which a press changes at once. The general rule: **a wait counted in sound is only
+  sound after the change if it starts when the instrument says it has the change**, not when the
+  page sent it.
 
 ## The Plane's types, batch 1: the engine, Spin, Crush and Custom (1 Dec)
 
