@@ -8980,6 +8980,65 @@ build fails as unrun, not missed. Two were real misses:
   to fall 60 dB. It reads 488, 1397 and 4000 ms at Ring 40, 70 and 100, which is what Ring asks,
   to the millisecond. The mutant reads 4000 for all three.
 
+## What the worklet allocated, and why it moved with the load (1 Dec)
+
+`workletcosttest.py`'s "under 600 KB a second allocated on the audio thread" read 553 to 600
+alone and 636 in a full run, and failed. The figure was not a steady state. Counted exactly (a
+young generation large enough that nothing is collected, the heap's growth read across a
+known number of blocks), the old worklet allocated 2.2 KB a block in its first seconds, falling
+to about 410 bytes after some forty seconds. The check's ten seconds were mostly the engine
+warming up. In V8's lower tiers every number that is not a small integer is a heap object,
+so code that moves doubles through JavaScript allocates until TurboFan has compiled it. TurboFan
+compiles on another thread, later the busier the machine is. So the same code allocated more
+under load, and that was the whole of the flake.
+
+The fix is to keep numbers out of JavaScript on the audio thread, rather than to hope it
+compiles sooner. What was allocating, by size:
+
+- **The readings, read on the audio thread: about 290 KB a second.** Every chunk the brain's
+  `readings()` read some two hundred of the core's numbers into an object of some thirty
+  (`servedReadings` among it), 1.8 to 2.5 KB a reading while unoptimised. The brain now fills
+  a packet (`packet()`): the raw readings copied with `Float64Array.set`, the grid, a Scan
+  table only when its stamp moves, the fade's lines, the painting's stamps. The worklet
+  posts that, and the page reads it with `brainReadingsFrom`, the same code moved out of
+  `makeWasmBrain`, which the brain's `readings()` still uses for the stand-in and the tests.
+  Played old and new from every bank preset and the base, each with Paint as well, with chords
+  changing (25 setups, 19,000 chunks): every chunk's lanes the same to the bit and every
+  reading the same value, -0, NaN and undefined told apart. A decoder with one field misread
+  went red in all 25.
+- **The posted lists emptied and pushed: about 40 KB a second.** `list.length = 0` lets go of
+  the backing store, so every push after it made one again, every chunk. They are written by
+  index now, and their length changes only with the lane count.
+- **Smaller:** the picture's lanes copied into the chunk a sample at a time (now one `set` a
+  lane a block), a `for...of` iterator for every recycled message, and an `Array.from` of the
+  timing histogram once a second.
+
+Tried and not kept: storing the block timer's state in a `Float64Array` made it worse (each
+load from it is a heap number in the lower tiers too), and reading the clock inline rather
+than through a closure saved nothing measurable (208 against 208).
+
+Ten runs of the check each, alone and beside two suites looping (`racktest.py`, `lanetest.py`),
+before and after interleaved so that each pair shared the machine's state:
+
+| | alone | beside two suites |
+|---|---|---|
+| before (testing, 8c1e942) | 539 to 586 KB/s | 523 to 659 KB/s, four failed |
+| after | 208 to 221 KB/s | 205 to 217 KB/s |
+
+About 90 KB a second of what is left is the harness's own (its message objects, and the
+global it writes the time into a block). In steady state the worklet itself allocates about
+40 KB a second: a view for each lane handed back, and the clock's two numbers a block. The
+bound is now 300 KB a second, 36 per cent above the highest reading. Its null, `READ_HERE`
+in `workletalloc.mjs`, reads each packet on the audio thread again, as the worklet did until
+now. It reads 384 to 409, alone and beside two suites, so it goes red.
+
+The general rule: **an allocation measured over a JIT's warm-up is a measure of the
+machine's load, not of the code.** Code that only stops allocating once it is compiled has to
+be written so that it does not depend on that. Copy typed arrays with `set` rather than by
+the element, and leave decoding to the thread that can afford it. For a reading of the code
+alone, count after a long warm-up with collection held off, then profile what remains
+(`HeapProfiler.startSampling` over an inspector session; `GCProfiler` only gives totals).
+
 ## The free rack's R1: instances underneath, the core's batch (1 Dec)
 
 The rack became a list of instances (`web/docs/free-rack.md`, R1): a setup's `rack` names its

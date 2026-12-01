@@ -24,6 +24,7 @@ globalThis.registerProcessor = (name, cls) => { if (name === "scope-brain") Proc
 const posted = { chunks: 0, other: 0, errors: [] };
 // The page's answers, delivered before the next block: a worklet takes its messages between blocks.
 const answers = [];
+let readHere = null;
 let processor = null;
 globalThis.AudioWorkletProcessor = class {
   constructor() {
@@ -37,6 +38,9 @@ globalThis.AudioWorkletProcessor = class {
         if (m && m.error) posted.errors.push(m.error);
         if (m && m.lanes) {
           posted.chunks++;
+          /* READ_HERE, the bound's null: each packet read into the page's
+             shapes on this thread, as the worklet did until 1 Dec. */
+          if (m.packet && process.env.READ_HERE) readHere = globalThis.__readings(m.packet, readHere);
           // NO_RECYCLE, the null: a page that never sends the buffers back.
           if (processor && processor.wantsBack && !process.env.NO_RECYCLE) answers.push(m.lanes.map((lane) => lane.buffer));
         } else posted.other++;
@@ -62,7 +66,8 @@ for (const name of ["Float32Array", "Float64Array", "Uint8Array", "Uint16Array",
     }
   };
 }
-(0, eval)(fs.readFileSync(modulePath, "utf8"));
+// The page's reader of a packet, lifted out of the module's own scope for the null below.
+(0, eval)(fs.readFileSync(modulePath, "utf8") + "\n;globalThis.__readings = typeof brainReadingsFrom === 'function' ? brainReadingsFrom : null;");
 const bytes = fs.readFileSync(wasmPath);
 const module = new WebAssembly.Module(bytes);
 // What the page hands over: the module where the worklet takes one, the bytes where it compiled its own.

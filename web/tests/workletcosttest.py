@@ -10,7 +10,9 @@ What would go wrong, and what is checked for it:
   module in Node with a chord held and counts what the heap grew by between
   collections. The null is the same run with the page never sending the
   lanes back, which must cost more, so the figure is one the harness can see
-  move;
+  move. And (1 Dec) the readings read into the page's shapes on the page, not
+  here: the worklet posts the core's numbers as they are, and the bound's
+  null reads each packet on this thread, as the worklet did until then;
 - the core compiled twice, once here and again on the audio thread from a
   copy of its bytes: the node is made with the module this page compiled,
   read off the options the page hands to AudioWorkletNode. And the
@@ -35,7 +37,15 @@ CHROME = os.environ.get("CHROME", "/opt/pw-browsers/chromium-1194/chrome-linux/c
 # second. After: 0.35 MB a second on the heap (the harness alone is 0.07),
 # no typed array's bytes, 188 views a second (the lanes handed back, two a
 # chunk), 0.4 collections a second. Each line is between, with room both ways.
-CEILING = 600_000
+# By 1 Dec the heap's figure read 539 to 586 KB a second alone and 523 to 659
+# beside two suites, failing the 600 then four runs in ten: most of it the
+# readings read here, every number of them boxed until the engine had
+# compiled the code, which it does later the busier the machine. With them
+# read on the page, 208 to 221 alone and 205 to 217 beside two suites, ten
+# runs each, about 90 of it this harness's own messages. The line is 300,
+# 36 per cent over the highest; the null, the readings read here again, is
+# 389.
+CEILING = 300_000
 ARRAY_CEILING = 50_000
 VIEW_CEILING = 500
 
@@ -86,6 +96,9 @@ with sync_playwright() as pw:
           "%s bytes a second" % got.get("arrayBytesPerSecond"))
     check("and under %d views a second onto memory that exists" % VIEW_CEILING, got.get("viewsPerSecond", 1e9) < VIEW_CEILING,
           "%s a second" % got.get("viewsPerSecond"))
+    here = measure({"READ_HERE": "1"})
+    check("null: with the readings read on the audio thread again, over the line",
+          here.get("bytesPerSecond", 0) > CEILING, "%s bytes a second" % here.get("bytesPerSecond"))
     null = measure({"NO_RECYCLE": "1"})
     check("null: with the lanes never sent back, new lanes are made, over the line",
           null.get("arrayBytesPerSecond", 0) > ARRAY_CEILING, "%s bytes a second" % null.get("arrayBytesPerSecond"))
