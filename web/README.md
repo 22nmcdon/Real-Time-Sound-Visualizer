@@ -8711,7 +8711,19 @@ None was the instrument. Each was a check reading at the wrong moment.
   the count of readings to the span's and nothing lost, and its null is three turns. Reading
   the two-second ring instead lost 122 of 160 windows at 16x, because the page fell two seconds
   behind between polls. Three turns read 0.0046 to 0.0085 alone, since the figure wanders and a
-  turn's burst can be faint. Six read 0.0056 to 0.0075, for 22 seconds more. Cutting the wait to
+  turn's burst can be faint. Six read 0.0056 to 0.0075, for 22 seconds more. Ten runs of each,
+  old reading against new, under CPU throttling or beside two busy loops:
+
+  | load | old: 20 readings | new: six turns |
+  |---|---|---|
+  | 4x | 0.0039 to 0.0078, two under the bound | 0.0055 to 0.0072 |
+  | 8x | 0.0047 to 0.0084 | 0.0060 to 0.0068 |
+  | 16x | 0.0040 to 0.0083, one at it, read over 24 to 43 s of sound | 0.0061 to 0.0072 |
+  | busy loops | 0.0043 to 0.0077 | 0.0049 to 0.0082 |
+
+  All forty new runs passed, with none lost. The sound's own spread still varies from run to
+  run, by how far the figure wanders, which is why the busy loops' lowest reading (0.0049) is
+  under the throttled ones'. That margin is the sound's, and no wait can widen it. Cutting the wait to
   one second of sound read 19 readings and 0.0012, and both checks went red. Fixing it turned up
   one more trap. The held run splices its stop in before the loop's `await`, and an unbraced
   `while` took the stop as its whole body and spun the page for the three-minute cap. The suite
