@@ -218,6 +218,15 @@ with sync_playwright() as pw:
     print("\n--- the deeper cut, in the sound ---")
     cut = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      // Settled by frames, not by a clock (1 Dec): the editor's spectrum keeps a
+      // quarter of each new frame (EQ_SPEC_SMOOTH), so a step of 1 dB is still
+      // 0.01 dB short after 16 frames. Until 1 Dec each reading was taken 1200 ms
+      // after its change - 72 frames alone, but under the pool's load as few as
+      // 10, which left a reading 0.05 dB short of where it was going. So 1200 ms
+      // for the sound to change, and then 48 frames of the spectrum after it,
+      // which leave 0.75^48 of any step, 0.0004 dB of the largest here.
+      const frames = [], settle = async () => { await wait(1200); const f = eqEd.specFrames, t = performance.now();
+        while (eqEd.specFrames - f < 48 && performance.now() - t < 60000) await wait(20); frames.push(eqEd.specFrames - f); };
       restore({}); setRunning(true); openEqEditor();
       setControl('eqLow', -160);
       const knob = { value: el.eqLow.value, reading: el.eqLowValue.textContent, sent: genSettings(0).eqLow };
@@ -228,13 +237,14 @@ with sync_playwright() as pw:
       const out = {};
       // The low shelf taken to 20 kHz, so a held note is wholly under it.
       for (const [name, on, g] of [['dry', false, 0], ['cut16', true, -160], ['cut12', true, -120]]) {
-        setEqOn(on); setControl('eqLowFreq', 1000); setControl('eqLow', g); await wait(1200);
+        setEqOn(on); setControl('eqLowFreq', 1000); setControl('eqLow', g); await settle();
         out[name] = peak();
       }
       midiNoteOff(57); closeEqEditor(); restore({});
-      return { knob, past, out };
+      return { knob, past, out, frames };
     }""")
     print("    %s" % cut)
+    check("each reading of the deeper cut was taken after 48 frames of the spectrum had settled it", min(cut["frames"]) >= 48, str(cut["frames"]))
     check("the gains' knob goes to -16 dB, reads it, and the engine is sent -16; past it, it is held there",
           cut["knob"] == {"value": "-160", "reading": "−16.0 dB", "sent": -16} and cut["past"] == {"value": "-160", "sent": -16}, str(cut))
     fall = cut["out"]["cut16"] - cut["out"]["dry"]
@@ -252,6 +262,15 @@ with sync_playwright() as pw:
     q.evaluate("() => { setView('bench'); setBenchTab('space'); }"); q.wait_for_timeout(300)
     cuts = q.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      // Settled by frames, not by a clock (1 Dec): the editor's spectrum keeps a
+      // quarter of each new frame (EQ_SPEC_SMOOTH), so a step of 1 dB is still
+      // 0.01 dB short after 16 frames. Until 1 Dec each reading was taken 1200 ms
+      // after its change - 72 frames alone, but under the pool's load as few as
+      // 10, which left a reading 0.05 dB short of where it was going. So 1200 ms
+      // for the sound to change, and then 48 frames of the spectrum after it,
+      // which leave 0.75^48 of any step, 0.0004 dB of the largest here.
+      const frames = [], settle = async () => { await wait(1200); const f = eqEd.specFrames, t = performance.now();
+        while (eqEd.specFrames - f < 48 && performance.now() - t < 60000) await wait(20); frames.push(eqEd.specFrames - f); };
       // The Picture at nought: at its default the loop reshapes a held note, and its level drifts by a fifth of a decibel.
       restore({ pictureAmount: 0 }); setRunning(true); openEqEditor();
       const fresh = { knobs: ['eqCutLowFreq', 'eqCutLowQ', 'eqCutHighFreq', 'eqCutHighQ'].map((id) => el[id].value),
@@ -273,15 +292,15 @@ with sync_playwright() as pw:
       for (const [name, on, low, high, lowOn] of [['off', false, 0, 1000, true], ['ends', true, 0, 1000, true], ['low1k', true, 566, 1000, true],
                                                   ['high1k', true, 0, 566, true], ['low1kOff', true, 566, 1000, false]]) {
         setEqOn(on); setControl('eqLow', 30); setControl('eqCutLowFreq', low); setControl('eqCutHighFreq', high);
-        setEqBandOn(3, lowOn); setEqBandOn(4, true); await wait(1200);
+        setEqBandOn(3, lowOn); setEqBandOn(4, true); await settle();
         out[name] = peak(); out.switch[name] = el.eqOn.checked;
       }
       setEqBandOn(3, true);
       // With the EQ's shelf at nought too, so "ends" is the dry note: a check that the cuts at rest do nothing.
-      setControl('eqLow', 0); setControl('eqCutLowFreq', 0); setControl('eqCutHighFreq', 1000); await wait(1200);
+      setControl('eqLow', 0); setControl('eqCutLowFreq', 0); setControl('eqCutHighFreq', 1000); await settle();
       out.endsFlat = peak();
       out.switch.endsFlat = el.eqOn.checked;
-      setEqOn(false); await wait(1200); out.dry = peak(); out.switch.dry = el.eqOn.checked;
+      setEqOn(false); await settle(); out.dry = peak(); out.switch.dry = el.eqOn.checked;
       midiNoteOff(57); closeEqEditor();
       const line = (() => { restore({}); setEqOn(true); setControl('eqCutLowFreq', 400); setControl('eqCutHighFreq', 800);
                             setEqBandOn(3, true); setEqBandOn(4, true); paintRack();
@@ -293,10 +312,11 @@ with sync_playwright() as pw:
       restore(decodeSetup(code({ v: 13, eqOn: true, eqLow: 30 }))); const old = [genSettings(0).eqCutLowHz, genSettings(0).eqCutHighHz];
       restore(decodeSetup(code({ v: 14, eqOn: true, eqCutLowFreq: 400 }))); const named = [genSettings(0).eqCutLowHz, genSettings(0).eqCutHighHz];
       restore({});
-      return { fresh, atOnce, atEnds, out, line, lineOff, old, named };
+      return { fresh, atOnce, atEnds, out, line, lineOff, old, named, frames };
     }""")
     q.close()
     print("    %s" % cuts)
+    check("each reading of the cuts was taken after 48 frames of the spectrum had settled it", min(cuts["frames"]) >= 48, str(cuts["frames"]))
     o = cuts["out"]
     check("the EQ's switch where each reading wants it: off, on, on, on, on, on, off",
           o["switch"] == {"off": False, "ends": True, "low1k": True, "high1k": True, "low1kOff": True, "endsFlat": True, "dry": False},

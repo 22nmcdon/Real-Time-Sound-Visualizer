@@ -8649,9 +8649,9 @@ window, not to one moving inside it: at 0.5 Hz the swing cost 0.015 within each 
 times Still's bound, and at 0.1 Hz it reads 0.0007 - the cost goes with the rate squared. Every preset
 kept its heading under the change.
 
-## Two checks that failed one run in two (1 Dec)
+## Three checks that failed under load (1 Dec)
 
-Neither was the instrument. Both were a check reading at the wrong moment.
+None was the instrument. Each was a check reading at the wrong moment.
 
 - **The budget's timings, against a machine whose speed moves.** `core/tests/pieces/budget.py`
   timed each feature once, as the best of five seconds in a process of its own, and read it
@@ -8682,3 +8682,17 @@ Neither was the instrument. Both were a check reading at the wrong moment.
   own step and switches the Plane off on purpose before that null. Undo is now checked as
   undoing exactly the press: one step, counted from before it. Its null is a dispatched,
   untrusted press, which reads nought steps.
+- **A smoothing that settles by frames, waited for by the clock.** `eqtest.py` read the EQ
+  editor's spectrum (`eqEd.spec`) 1200 ms after each change, to a hundredth of a decibel. That
+  spectrum keeps a quarter of each new frame (`EQ_SPEC_SMOOTH`), so a 1 dB step is still 0.01 dB
+  short after 16 frames. Alone, 1200 ms is 72 frames. Beside two suites and two busy loops it
+  was 17 to 37, and in the full runs that failed it worked out at about 10: `ends`, a reading
+  taken 0.96 dB above the one before it, was left 0.047 dB short (and 0.0115 dB on an earlier
+  run). It never failed alone, so it looked like noise. It reproduces on demand with DevTools'
+  CPU throttling on the page (`Emulation.setCPUThrottlingRate`): 4x read 0.0065, 8x 0.30 and
+  16x 2.7. Every reading now waits the 1200 ms for the sound and then 48 frames of the
+  spectrum, and records the frames it got, which a check holds at 48 or more. Throttled 4x, 8x
+  and 16x it reads 0.0000. Its null, the frame wait cut short, reads 0 frames and 3.75 dB, and
+  both checks go red. CPU throttling is the cheap way to make a load-only flake happen on
+  demand. The general rule: **wait for whatever the reading depends on.** Here that is frames
+  of the smoothing, not seconds.
