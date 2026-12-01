@@ -83,8 +83,14 @@ const scope::Json* corpusFind(const char* name) {
       for (std::size_t n; (n = std::fread(buf, 1, sizeof buf, f)) > 0;) text.append(buf, n);
       std::fclose(f);
     }
-    const auto parsed = scope::jsonParse(scope::utf8To16(text));
-    return parsed ? *parsed : scope::Json::array();
+    auto parsed = scope::jsonParse(scope::utf8To16(text));
+    if (!parsed) return scope::Json::array();
+    /* The corpus is in the names of its day; since the free rack's R1 each
+       setup is brought up to version 17 by the pass, as a code of that day is,
+       so the instrument reads the instances' names every check here meant. */
+    for (auto& section : parsed->a)
+      for (auto& entry : section.a[1].a) scope::migrateRack16(entry.a[1]);
+    return *parsed;
   }();
   for (const auto& section : library.a)
     for (const auto& entry : section.a[1].a)
@@ -97,6 +103,8 @@ const scope::Json& corpusSetup(const char* name) {
   std::exit(2);
 }
 // The same, written out for SCOPE_PRESET, which takes a setup as JSON.
+// A setup in today's names brought up to version 17 by the free rack's pass (R1), as the page's codec brings its snapshot.
+scope::Json migrated16(scope::Json s) { scope::migrateRack16(s); return s; }
 std::string corpusText(const char* name) { return scope::utf16To8(scope::jsonStringify(corpusSetup(name))); }
 /* What a check that asks for no preset opens on. The plugin opens on the base
    since P8h, a plain still sine; every check here that names nothing was
@@ -1067,7 +1075,8 @@ int main() {
       loopFlags = photo && round && photo->picture() && round->picture();
     }
     check("the photocell and the picture's sources are the loop's, and hold a depth to their reach: half, and boredom 0.3",
-          loopFlags && held == "photo.1>gen.ratio@0.500;picture.bored>gen.twist@-0.300", held);
+          // The twist is the Plane's instance's since the free rack's R1, the page's gen.twist renamed as the instrument takes it.
+          loopFlags && held == "photo.1>gen.ratio@0.500;picture.bored>fx.pl1.twist@-0.300", held);
     unsetenv("SCOPE_HOLD_NOTE");
     /* The view's hands as the state keeps them: a display undoes the one
        before, the photocell's switch keeps every press with a hand between
@@ -1259,7 +1268,7 @@ int main() {
       auto p = std::make_unique<ScopeProcessor>();
       p->prepareToPlay(rate, step);  // a step a block, so the ring is read between the instrument's steps (6 Nov)
       oldBoot();
-      if (!routed) p->matrix().remove("hear.bright", "gen.twist");
+      if (!routed) p->matrix().remove("hear.bright", "fx.pl1.twist");  // the Plane's instance's since the free rack's R1
       scope::Matrix ownMatrix;
       scope::HearingSources own(ownMatrix);
       own.hears(true);
@@ -4384,11 +4393,12 @@ int main() {
     const auto base = told(-1);
     const auto breathing = told(program("Harmonic tone"));
     // The radial clip, as Tines at the radius had it, loaded from the page.
-    const auto clipCode = scope::encodeSetup(*scope::jsonParse(scope::utf8To16(
+    // In today's names, brought up to version 17 before it is encoded, as the page's codec does (the free rack's R1).
+    const auto clipCode = scope::encodeSetup(migrated16(*scope::jsonParse(scope::utf8To16(
         R"({"shape":"sine","freq":220,"timebase":3,"midiMode":"poly","oscRatio":1,"oscFm":8,"vcfType":1,"vcfCut":700,)"
         R"("atk":1,"dec":1000,"sus":25,"rel":500,"display":"xy","persistence":"0.3","oscScan":50,"scanStrike":100,)"
         // Custom named (1 Dec): a code made now is not read by the version-16 pass, and Radial is Custom's.
-        R"("pictureAmount":0,"planeType":"custom","planeLimit":1,"planeRadius":20})")));
+        R"("pictureAmount":0,"planeType":"custom","planeLimit":1,"planeRadius":20})"))));
     const bool clipTaken = clipCode && lat.pageSetup(*clipCode, "");
     const auto tines = clipTaken ? told(-1) : std::make_pair(-1, -1);
     // A Settled sound: the bank's first under that heading, by heading rather than by name.

@@ -384,6 +384,13 @@ void ScopeProcessor::prepareToPlay(double sampleRate, int samplesPerBlock) {
   const char* wanted = std::getenv("SCOPE_PRESET");
   std::optional<scope::Json> written;
   if (wanted && wanted[0] == '{') written = scope::jsonParse(scope::utf8To16(wanted));
+  /* Written in today's names, as the corpus and the page's presets are until
+     the page's batch of the free rack's R1: brought up to version 17 by its
+     pass, unless it says it is already. */
+  if (written && written->type == scope::Json::Type::Object) {
+    const scope::Json* v = written->get("v");
+    if (!(v && v->type == scope::Json::Type::Number && v->n >= scope::kSetupVersion)) scope::migrateRack16(*written);
+  }
   const scope::Preset* preset = wanted && !written ? scope::findPreset(wanted) : nullptr;
   {
     /* A state the host handed over and not yet loaded wins. Then, prepared
