@@ -8649,7 +8649,7 @@ window, not to one moving inside it: at 0.5 Hz the swing cost 0.015 within each 
 times Still's bound, and at 0.1 Hz it reads 0.0007 - the cost goes with the rate squared. Every preset
 kept its heading under the change.
 
-## Three checks that failed under load (1 Dec)
+## Four checks that failed under load (1 Dec)
 
 None was the instrument. Each was a check reading at the wrong moment.
 
@@ -8696,6 +8696,28 @@ None was the instrument. Each was a check reading at the wrong moment.
   both checks go red. CPU throttling is the cheap way to make a load-only flake happen on
   demand. The general rule: **wait for whatever the reading depends on.** Here that is frames
   of the smoothing, not seconds.
+- **A spread of twenty readings of a sound that bursts.** `scantest.py`'s "the turning fifth
+  read back moves its timbre" asks the Scanned fifth's brightness to spread more than 0.004.
+  Under load it read 0.0039 one run in eight, and 0.0036 once alone. The brightness is not a
+  wobble round a mean. It sits near 0.04 and bursts to 0.06 or 0.07 for half a second about
+  once a turn of the figure, and the figure turns once in 2.68 s (A3 against an equal fifth). The
+  check took twenty readings, each the latest window when the page had waited a quarter second,
+  over five seconds, which is under two turns. So the spread was mostly whether a reading landed
+  in a burst. Under load the readings landed wherever the page was late, 0.3 to 0.8 s of sound
+  apart at 8x throttling, and over 38 s of sound at 16x. On the same sounds alone, that estimator
+  read 0.0035 to 0.0086 over twelve runs. Now every chunk the instrument posts is taped as the
+  source takes it (the test wraps `absorb`). Once six turns have been heard, a window is read
+  every twentieth of a second of the tape, each at its own place in the sound. A check holds
+  the count of readings to the span's and nothing lost, and its null is three turns. Reading
+  the two-second ring instead lost 122 of 160 windows at 16x, because the page fell two seconds
+  behind between polls. Three turns read 0.0046 to 0.0085 alone, since the figure wanders and a
+  turn's burst can be faint. Six read 0.0056 to 0.0075, for 22 seconds more. Cutting the wait to
+  one second of sound read 19 readings and 0.0012, and both checks went red. Fixing it turned up
+  one more trap. The held run splices its stop in before the loop's `await`, and an unbraced
+  `while` took the stop as its whole body and spun the page for the three-minute cap. The suite
+  now asserts the braces. The general rule: **a spread is a measure only over enough of the
+  motion's own period, sampled where the motion is.** Read in the signal's time and over whole
+  cycles, not by how often the page gets round to looking.
 
 ## The Plane's types, batch 1: the engine, Spin, Crush and Custom (1 Dec)
 

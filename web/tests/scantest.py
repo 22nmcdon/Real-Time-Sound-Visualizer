@@ -32,7 +32,7 @@ sixty frames a second of the sound: the controls and a setup code's round
 trip, the split's depth, and the first minute, heard there.
 Every assertion has its null beside it.
 """
-import os, statistics, sys
+import os, re, statistics, sys
 from playwright.sync_api import sync_playwright
 import corpus
 
@@ -195,16 +195,38 @@ with sync_playwright() as pw:
       await waitHeard(600);
       /* Read every quarter second of what the instrument played, for `seconds` of it (21 Nov): read by the wall's
          clock, a slow container's five seconds held less of the fifth's turning, and the spread read 0.0036 where
-         0.004 is asked, alone in the serial group. */
-      const out = [], heard0 = state.source.framesTaken, rate = state.source.sampleRate || 48000;
-      for (let k = 0; k < seconds * 4; k++) {
+         0.004 is asked, alone in the serial group.
+         Read every twentieth of a second of it, each window at its own place in what was heard, over whole turns
+         of the figure (1 Dec). Reading the latest window when the page got round to it put each reading wherever the
+         page was late: under load a quarter second's reads landed 0.3 to 0.8 s of sound apart, and throttled 16
+         times, two seconds apart - twenty readings over five seconds, under two turns, or over 38. The brightness is
+         not a wobble about a mean but a level with a burst at 0.06 to 0.07 for half a second every turn or so, so
+         the spread was whether a reading landed in a burst, and read 0.0039 to 0.0090 under load. A ring of two
+         seconds read every quarter second loses windows when the page falls two seconds behind (16 times
+         throttled, 122 of 160), so every chunk the instrument posts is taped as the source takes it, and the
+         windows are read off the tape once the span has been heard. `lost` counts the frames of the span the tape
+         did not get, which is none unless the wait was cut off at three minutes of the wall's time. */
+      const src = state.source, rate = src.sampleRate || 48000, N = 4096, step = Math.round(rate / 20);
+      const heard0 = src.framesTaken, frames = Math.round(seconds * rate), tape = new Float32Array(frames);
+      const absorb = src.absorb;
+      let taped = 0;
+      src.absorb = function (lanes, readings) {
+        const from = this.framesTaken - heard0, l = lanes[0];
+        for (let k = 0; k < l.length; k++) if (from + k >= 0 && from + k < frames) { tape[from + k] = l[k]; taped++; }
+        return absorb.call(this, lanes, readings);
+      };
+      const t0 = performance.now();
+      while (src.framesTaken - heard0 < frames && performance.now() - t0 < 180000) {
         await waitHeard(250);
-        const [l] = state.source.getLatestWindow(4096);
-        let e = 0, d = 0;
-        for (let k = 1; k < l.length; k++) { e += l[k] * l[k]; d += (l[k] - l[k - 1]) ** 2; }
-        out.push([(state.source.framesTaken - heard0) / rate, e > 1e-9 ? Math.sqrt(d / e) : 0, Math.sqrt(e / l.length)]);
       }
-      return { out, host: state.source.kind === 'host' };
+      src.absorb = absorb;
+      const out = [], lost = frames - taped;
+      for (let end = N; end <= Math.min(frames, src.framesTaken - heard0); end += step) {
+        let e = 0, d = 0;
+        for (let k = end - N + 1; k < end; k++) { e += tape[k] * tape[k]; d += (tape[k] - tape[k - 1]) ** 2; }
+        out.push([end / rate, e > 1e-9 ? Math.sqrt(d / e) : 0, Math.sqrt(e / N)]);
+      }
+      return { out, lost, rate, host: state.source.kind === 'host' };
     }"""
     def site(query, scan_on, script=None, args=None):
         bb = pw.chromium.launch(executable_path=CHROME, args=["--autoplay-policy=no-user-gesture-required"])
@@ -216,13 +238,30 @@ with sync_playwright() as pw:
         if pp.locator("#helpClose").is_visible(): pp.locator("#helpClose").click()
         pp.locator("#trace").click(position={"x": 5, "y": 5})   # the press a browser waits for
         pp.wait_for_timeout(800)
-        got = pp.evaluate(script or SITE, args or [scan_on, 5])
+        got = pp.evaluate(script or SITE, args or [scan_on, SPAN])
         got["errors"] = errs
         bb.close()
         return got
+    # Six turns of the figure: the Scanned fifth's A3 against an equal fifth, a hair narrow of 3:2, turns once in
+    # 1 / (220 (1.5 - 2^(7/12))) = 2.68 s. Five seconds was under two, so whether a turn's burst of brightness was
+    # in the reading at all was luck (1 Dec). Measured over twelve runs alone, on the same sounds: twenty readings
+    # over five seconds, as before, read 0.0035 to 0.0086; every twentieth of a second over three turns, 0.0046 to
+    # 0.0085, since the figure wanders on its own and a turn's burst can be faint; over six, 0.0056 to 0.0075. Six
+    # cost 22 seconds more than five seconds did.
+    TURN = 1 / (220 * (1.5 - 2 ** (7 / 12)))
+    SPAN = 6 * TURN
+    # Every twentieth of a second of the span, a window of 4096 ending at each: how many readings the span holds.
+    want = lambda run: (round(SPAN * run["rate"]) - 4096) // round(run["rate"] / 20) + 1
+    def covered(run):
+        return len(run["out"]) == want(run) and run["lost"] == 0
     on, off = site("", True), site("", False)
     son, soff = sd([(t_, v) for t_, v, _ in on["out"]]), sd([(t_, v) for t_, v, _ in off["out"]])
-    print("    site: brightness with Scan +- %.4f, without +- %.4f; loud %.3f" % (son, soff, max(r for _, _, r in on["out"])))
+    print("    site: brightness with Scan +- %.4f, without +- %.4f; loud %.3f; read %d and %d of %d, %d and %d lost"
+          % (son, soff, max(r for _, _, r in on["out"]), len(on["out"]), len(off["out"]), want(on), on["lost"], off["lost"]))
+    check("the brightness was read every twentieth of a second over six turns of the figure, none lost",
+          covered(on) and covered(off), "%d and %d readings of %d, %d and %d lost" % (len(on["out"]), len(off["out"]), want(on), on["lost"], off["lost"]))
+    null("a reading of three turns is not six", not covered(dict(on, out=[x for x in on["out"] if x[0] <= 3 * TURN])))
+    null("nor is one that lost a window", not covered(dict(on, lost=1)))
     check("on the site's instrument, the turning fifth read back moves its timbre",
           on["host"] and son > 0.004 and max(r for _, _, r in on["out"]) > 0.02, "%.4f, on the instrument %s" % (son, on["host"]))
     null("and with Depth at nought there it stands still", off["host"] and soff < 0.001, "%.4f" % soff)
@@ -247,8 +286,11 @@ with sync_playwright() as pw:
     # machine stopped it earlier in what was played than the readings say, and "before the stop" held some of after.
     HELD = SITE.replace("await waitHeard(250);", "if (stopAt !== null && state.running && (state.source.framesTaken - heard0) / rate >= stopAt) setRunning(false);\n        await waitHeard(250);") \
         .replace("async ([scanOn, seconds]) => {", "async ([scanOn, seconds, stopAt]) => {") \
-        .replace("return { out, host:", "setRunning(true);\n      return { out, host:")
-    assert HELD.count("setRunning(false)") == 1 and "stopAt" in HELD
+        .replace("return { out, lost, rate, host:", "setRunning(true);\n      return { out, lost, rate, host:")
+    # The stop goes in the reading's loop, beside its wait: a loop without braces would take the stop as its whole body
+    # and spin the page for the wait's three minutes, which happened once (1 Dec).
+    assert HELD.count("setRunning(false)") == 1 and HELD.count("setRunning(true)") == 1 and "stopAt" in HELD
+    assert re.search(r"\{\s*if \(stopAt !== null[^\n]*\n\s*await waitHeard\(250\);\s*\}", HELD)
     held, free = site("", True, HELD, [True, 8, 2]), site("", True, HELD, [True, 8, None])
     hv, fv = [(t_, v) for t_, v, _ in held["out"]], [(t_, v) for t_, v, _ in free["out"]]
     before = [x for x in hv if x[0] < 2]
