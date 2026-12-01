@@ -2926,10 +2926,11 @@ check("version 15: every old cut, %d places on each cut and hand, decodes on whe
 check("null: and the codes as written, unmigrated, fail the same reading", bool(_v15_wrong(V15)))
 ex15 = v15[-3:]
 check("an old code with no cut gains no switch and no place; a code from before 14 is brought through both passes; one made "
-      "at 15 keeps what it says, its cut off; and every decode is stamped 15",
+      "at 15 keeps what it says, its cut off; and every decode is stamped with the version it comes up to (16 since the Plane's type)",
       ex15[0] and not any(k in ex15[0] for k in _AT15 + _ON15) and ex15[1] and ex15[1].get("eqCutLowOn") is True
       and ex15[1]["eqCutLowFreq"] == 300 and ex15[2] and ex15[2].get("eqCutLowFreq") == 300 and "eqCutLowOn" not in ex15[2]
-      and all(r and r["v"] == 15 for r in v15), repr(ex15)[:400])
+      and all(r and r["v"] == int(re.search(r"kSetupVersion = (\d+)", open(os.path.join(CORE, "include", "scope", "setup.h")).read()).group(1))
+              for r in v15), repr(ex15)[:400])
 # The site's setup codes (5e), as the page makes them: its defaults and its
 # table of fields read off the page as it evaluates them, and the compiled
 # core's codec, from the module the page carries, through the page's own
