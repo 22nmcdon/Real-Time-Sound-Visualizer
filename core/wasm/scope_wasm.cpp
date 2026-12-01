@@ -583,7 +583,9 @@ EXPORT(brain_readings) double* brainReadings() {
                      static_cast<double>(b.silenced), scope::Generator::kVoiceBudget,
                      static_cast<double>(g.envelopeStage()), g.envelopeVelocity(),
                      // Each note (30 Nov) in two of the noughts: asked, and stepped down by the governor.
-                     b.eachAsked ? 1.0 : 0.0, b.eachLate ? 1.0 : 0.0, 0, 0 });
+                     b.eachAsked ? 1.0 : 0.0, b.eachLate ? 1.0 : 0.0,
+                     // And Orbit's bank stepped down to four (1 Dec), in the next.
+                     b.orbitThin ? 1.0 : 0.0, 0 });
   for (const auto& o : instrument->lfos()) brainRead.insert(brainRead.end(), { o.phase, o.held, o.value });
   const auto& layers = instrument->layerPictures();
   brainRead.push_back(layers.live() ? 1.0 : 0.0);

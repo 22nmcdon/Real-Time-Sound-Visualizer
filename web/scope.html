@@ -1651,9 +1651,14 @@ span.fx-handle { visibility: hidden; }
 .plane-types button { min-width: 0; }
 .plane-types button[data-unneeded] { visibility: hidden; }
 #planeGroup[data-type="spin"] [data-plane-for]:not([data-plane-for~="spin"]),
+#planeGroup[data-type="orbit"] [data-plane-for]:not([data-plane-for~="orbit"]),
 #planeGroup[data-type="crush"] [data-plane-for]:not([data-plane-for~="crush"]),
 #planeGroup[data-type="custom"] [data-plane-for]:not([data-plane-for~="custom"]) { display: none; }
 .plane-snap-line { display: contents; }
+.plane-figure { width: 56px; height: 56px; align-self: center; }
+.plane-figure .pf-axis { stroke: var(--line); stroke-width: 0.8; }
+.plane-figure .pf-fig { stroke: var(--charcoal); stroke-width: 1.1; fill: none; stroke-linejoin: round; }
+.plane-figure .pf-faint { stroke: var(--text-soft); stroke-width: 0.9; fill: none; opacity: 0.55; }
 /* Space's rest (30 Nov): its drawing of where the sound sits beside the sync and the whole turn, one
    row across the rest's grid, so the open module is no taller than the drawing - at 960x600 a column of
    the grid wrapped the switch's words onto four lines and the tab scrolled. */
@@ -3873,12 +3878,14 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
                   <div class="plane-type-cell" id="planeTypeRow">
                     <select id="planeType" hidden aria-label="The Plane's type">
                       <option value="spin" selected>Spin</option>
+                      <option value="orbit">Orbit</option>
                       <option value="crush">Crush</option>
                       <option value="custom">Custom (older sound)</option>
                     </select>
                     <span class="switch mini caps plane-types" id="planeTypes" role="radiogroup"
                       aria-label="The Plane's type"><button type="button" role="radio"
                       data-type="spin" aria-checked="true">Spin</button><button type="button" role="radio"
+                      data-type="orbit" aria-checked="false">Orbit</button><button type="button" role="radio"
                       data-type="crush" aria-checked="false">Crush</button><button type="button" role="radio"
                       data-type="custom" aria-checked="false" data-unneeded="1"
                       title="An older setup's bends, played as they always were">Custom</button></span>
@@ -3921,6 +3928,22 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
                       <span class="reading" id="spinHzValue">0 Hz</span>
                     </div>
                   </div>
+                  <!-- Orbit's Amount and Pitch (1 Dec): how much ring is added, to 3 (round 3's strong is
+                       1.5), and where it rings, a ratio of each note's pitch. -->
+                  <div class="menu-row" data-plane-for="orbit">
+                    <label class="menu-label" for="orbitAmount">Amount</label>
+                    <div class="grow">
+                      <input type="range" id="orbitAmount" min="0" max="300" value="0">
+                      <span class="reading" id="orbitAmountValue">off</span>
+                    </div>
+                  </div>
+                  <div class="menu-row" data-plane-for="orbit">
+                    <label class="menu-label" for="orbitPitch">Pitch</label>
+                    <div class="grow">
+                      <input type="range" id="orbitPitch" min="25" max="800" value="100">
+                      <span class="reading" id="orbitPitchValue">&times;1.00</span>
+                    </div>
+                  </div>
                   <!-- Crush's grid lives here while Crush is the type, and in the rest for Custom:
                        moved, never copied (syncPlanePanel). -->
                   <div class="plane-snap-line" id="planeSnapLine" data-plane-for="crush"></div>
@@ -3941,6 +3964,10 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
               </div>
               <div class="fx-rest" hidden>
                 <!-- Together / A / B was here until G6, the module's link now. -->
+                <!-- The type drawn (1 Dec): Spin's rose, Orbit's spiral, Crush's grid, from the settings
+                     and still, as Ink's drawings are (paintPlaneFigure). Custom has none of its own. -->
+                <svg class="plane-figure" id="planeFigure" viewBox="0 0 64 64" data-plane-for="spin orbit crush"
+                  aria-label="The Plane's type drawn"></svg>
                 <!-- Spin's rest (1 Dec): what its Rate is in, its Hand from Raw to Clean, and Low keep. -->
                 <div class="menu-row" data-plane-for="spin">
                   <span class="menu-label">Rate in</span>
@@ -3965,6 +3992,41 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
                     <div class="grow">
                       <input type="range" id="spinLowKeep" min="0" max="400" value="0">
                       <span class="reading" id="spinLowKeepValue">off</span>
+                    </div>
+                  </div>
+                </div>
+                <!-- Orbit's rest (1 Dec): the bank of eight harmonics or the one pair, how long it rings,
+                     which way it hears, and the split between the two ways' tunings. -->
+                <div class="menu-row" data-plane-for="orbit">
+                  <span class="menu-label">Modes</span>
+                  <select id="orbitModes" hidden aria-label="Orbit's modes">
+                    <option value="bank" selected>The bank of eight</option>
+                    <option value="one">One pair</option>
+                  </select>
+                  <span class="switch mini caps" id="orbitModesSwitch" role="radiogroup" aria-label="Orbit's modes: the bank of eight harmonics, or one pair"><button
+                    type="button" role="radio" data-modes="bank" aria-checked="true">Bank</button><button
+                    type="button" role="radio" data-modes="one" aria-checked="false">One</button></span>
+                </div>
+                <div class="fx-knobs" data-plane-for="orbit">
+                  <div class="menu-row">
+                    <label class="menu-label" for="orbitDecay">Decay</label>
+                    <div class="grow">
+                      <input type="range" id="orbitDecay" min="20" max="8000" value="2000">
+                      <span class="reading" id="orbitDecayValue">2.0 s</span>
+                    </div>
+                  </div>
+                  <div class="menu-row">
+                    <label class="menu-label" for="orbitHand">Hand</label>
+                    <div class="grow">
+                      <input type="range" id="orbitHand" min="-100" max="100" value="100">
+                      <span class="reading" id="orbitHandValue">&#8634; only</span>
+                    </div>
+                  </div>
+                  <div class="menu-row">
+                    <label class="menu-label" for="orbitSplit">Split</label>
+                    <div class="grow">
+                      <input type="range" id="orbitSplit" min="0" max="2000" value="0">
+                      <span class="reading" id="orbitSplitValue">0 Hz</span>
                     </div>
                   </div>
                 </div>
@@ -6434,7 +6496,16 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
         &times;0.5 a lead gains an octave under it while the Width is under 100. At a simple ratio
         the figure closes into a rose and stands still; just off one it turns. <i>Low keep</i>
         leaves the bass under its corner unshifted. Spin acts on each note of a Poly chord at the
-        note's own pitch, and draws what you hear; it adds no delay. <i>Crush</i> puts both
+        note's own pitch, and draws what you hear; it adds no delay. <i>Orbit</i> is a resonator
+        that knows which way the figure turns: a ring at its <i>Pitch</i>, a part of each note's
+        own, that sings only for a harmonic turning its way, as the <i>Hand</i> under the arrow
+        chooses (counter-clockwise, clockwise, or both, a plain resonator). <i>Amount</i> is how much
+        ring is added - 1.5 is strong, a halo over each chord that carries it into the next - and
+        <i>Decay</i> how long it rings. <i>Modes</i> rings at the first eight harmonics of the Pitch
+        (the bank) or at the Pitch alone; <i>Split</i> pulls the two ways' tunings apart. Each
+        voice is read at its full quarter turn, whatever the Width, so a way picks the same
+        harmonics at any Width. When the voice budget runs short the bank rings four of its eight
+        before a copy or a note goes, and the line says so. <i>Crush</i> puts both
         channels on a grid, at six bits or five, with <i>Soft</i> and <i>Chord &middot; Each
         note</i>, below. A setup made before 1 December that bends - Mirror, Radial, the Twist, or
         Each note - loads as <i>Custom</i>, which plays those as they always played and shows
@@ -7936,6 +8007,8 @@ for (const id of ["screenTools", "screenZoom", "measureButton", "measurePanel", 
                   "planeType", "planeTypes", "planeTypeRow", "planeAmount", "planeSnapRow", "planeSnapLine", "planeSnapHome",
                   "spinMix", "spinMixValue", "spinRatio", "spinRatioValue", "spinRatioRow", "spinHz", "spinHzValue", "spinHzRow",
                   "spinIn", "spinIns", "spinHand", "spinHandValue", "spinLowKeep", "spinLowKeepValue",
+                  "orbitAmount", "orbitAmountValue", "orbitPitch", "orbitPitchValue", "orbitModes", "orbitModesSwitch",
+                  "orbitDecay", "orbitDecayValue", "orbitHand", "orbitHandValue", "orbitSplit", "orbitSplitValue",
                   "spaceWidth", "spaceWidthValue", "spaceTurn", "spaceTurnValue", "spaceSwing", "spaceSpinValue", "spaceOffset",
                   "spaceOffsetValue", "spaceSync", "spaceFull", "spaceFigure", "linkSpace",
                   "oscGroup", "shpGroup", "oscSay", "shpSay", "inkDrift", "inkDraws", "oscRow", "oscWaveBox", "oscXYBox", "oscWave", "oscXY",
@@ -13213,12 +13286,14 @@ const LFO_LEVELS = 2 * (1 + 32);
 /* The voice budget as the plugin serves it last in lfos.bin (Instrument::
    budgetServed, 24 Nov): the units, each hand's copies asked and playing,
    the shaper's oversampling asked and given, and the held notes let go. */
-const BUDGET_SERVED = 10;
+const BUDGET_SERVED = 11;
 function budgetServedRead(v, at) {
   // And since 30 Nov whether a hand bends each note, and whether the governor has stepped that down.
   return { units: v[at], asked: [v[at + 1], v[at + 3]], unison: [v[at + 2], v[at + 4]],
            askedFactor: v[at + 5], factor: v[at + 6], silenced: v[at + 7], most: 350,
-           eachAsked: v[at + 8] === 1, eachLate: v[at + 9] === 1 };
+           eachAsked: v[at + 8] === 1, eachLate: v[at + 9] === 1,
+           // And since 1 Dec whether Orbit's bank is stepped down to four.
+           orbitThin: v[at + 10] === 1 };
 }
 
 /* The fade's gains as the instrument serves them (Instrument::fadeServed, 5b's
@@ -13316,7 +13391,8 @@ function makeWasmBrain(module, rate, block, code) {
     envelopeStruck: [0, 0],
     // Each LFO's line and its points' levels this pass (19 Nov, Instrument::lfoLevels).
     lfoLevels: new Array(lfoLevels_).fill(-1),
-    budget: { units: 0, asked: [0, 0], unison: [0, 0], askedFactor: 0, factor: 0, silenced: 0, most: 0, eachAsked: false, eachLate: false },
+    budget: { units: 0, asked: [0, 0], unison: [0, 0], askedFactor: 0, factor: 0, silenced: 0, most: 0, eachAsked: false, eachLate: false,
+              orbitThin: false },
     lfos: [[0, 0, 0], [0, 0, 0]],
     layers: { live: false, stages: [layerKept(), layerKept()], moves: ["A", "A"] },
     scan: { paths: [null, null], reads: [0, 0], heads: [0, 0], tables: [undefined, undefined] },
@@ -13392,7 +13468,7 @@ function makeWasmBrain(module, rate, block, code) {
       const budget = o.budget;
       budget.units = r[2]; budget.asked[0] = r[3]; budget.asked[1] = r[4]; budget.unison[0] = r[5]; budget.unison[1] = r[6];
       budget.askedFactor = r[7]; budget.factor = r[8]; budget.silenced = r[9]; budget.most = r[10];
-      budget.eachAsked = r[13] === 1; budget.eachLate = r[14] === 1;
+      budget.eachAsked = r[13] === 1; budget.eachLate = r[14] === 1; budget.orbitThin = r[15] === 1;
       for (let k = 0; k < 3; k++) { o.lfos[0][k] = r[17 + k]; o.lfos[1][k] = r[20 + k]; }
       o.layers.live = r[23] === 1;
       layer(24, o.layers.stages[0]); layer(30, o.layers.stages[1]);
@@ -19007,6 +19083,7 @@ function budgetSaid(b, layered) {
   if (thin.length) parts.push("unison " + thin.join(", "));
   if (b.factor < b.askedFactor) parts.push("shaping at " + b.factor + "\u00d7");
   if (b.eachLate) parts.push("each note bent at 1\u00d7");
+  if (b.orbitThin) parts.push("Orbit rings four harmonics of eight");
   if (b.silenced > 0) parts.push(b.silenced + " held note" + (b.silenced === 1 ? "" : "s") + " let go");
   return parts.length ? "voice budget: " + parts.join(" \u00b7 ") : "";
 }
@@ -19272,10 +19349,11 @@ const HAND_SECTIONS = {
   plane: { tab: "space", name: "Plane",
            controls: ["planeMirror", "planeLimit", "planeRadius", "planeTwist", "planeSnap", "planeScaleX", "planeScaleY",
                       "planeShear", "planeTurn", "planeMode", "planeSoft", "planeType", "spinMix", "spinIn", "spinRatio",
-                      "spinHz", "spinHand", "spinLowKeep", "planeAmount"],
+                      "spinHz", "spinHand", "spinLowKeep", "planeAmount", "orbitModes", "orbitPitch", "orbitDecay",
+                      "orbitSplit", "orbitHand", "orbitAmount"],
            fields: ["bMirror", "bLimit", "bRadius", "bTwist", "bSnap", "bScaleX", "bScaleY", "bShear", "bTurn",
                     "bPlaneMode", "bPlaneSoft", "bPlaneType", "bSpinMix", "bSpinIn", "bSpinRatio", "bSpinHz", "bSpinHand",
-                    "bSpinLowKeep"],
+                    "bSpinLowKeep", "bOrbitModes", "bOrbitPitch", "bOrbitDecay", "bOrbitSplit", "bOrbitHand", "bOrbitAmount"],
            dests: ["gen.radius", "gen.twist", "gen.turn"] },
   phaser: { tab: "space", name: "Phaser", controls: ["phaserMix", "phaserRate", "phaserDepth", "phaserFeedback"],
             fields: ["bPhaserMix", "bPhaserRate", "bPhaserDepth", "bPhaserFeedback"], dests: ["gen.phaser"],
@@ -22210,9 +22288,15 @@ const SETUP_FIELDS = {
      hertz. The type defaults to Spin at a Mix of nought, which is no Plane;
      an older code that bends is given Custom or Crush by the core's
      version-16 pass (scope/setup.h), not by reading planeTwist two ways. */
-  planeType: ["spin", ["menu", ["spin", "crush", "custom"]]], spinMix: [0, ["within", 0, 100]],
+  planeType: ["spin", ["menu", ["spin", "orbit", "crush", "custom"]]], spinMix: [0, ["within", 0, 100]],
   spinIn: ["note", ["menu", ["note", "hz"]]], spinRatio: [50, ["within", -200, 400]], spinHz: [0, ["within", -5000, 5000]],
   spinHand: [100, ["within", 0, 100]], spinLowKeep: [0, ["within", 0, 400]],
+  /* Orbit's (1 Dec): the bank of eight or one pair, the pitch in hundredths of
+     the note, the decay in ms, the split in hundredths of a hertz, the hand
+     -100 (clockwise only) to 100 (counter-clockwise only), and the amount in
+     hundredths, to 3. Additive: a code without them has Orbit off. */
+  orbitModes: ["bank", ["menu", ["bank", "one"]]], orbitPitch: [100, ["within", 25, 800]], orbitDecay: [2000, ["within", 20, 8000]],
+  orbitSplit: [0, ["within", 0, 2000]], orbitHand: [100, ["within", -100, 100]], orbitAmount: [0, ["within", 0, 300]],
   /* Whether layer B has a plane of its own; its fields (bMirror and the
      rest) are not here, as B's sound's are not - see restore. Here so that
      a code with it off is the code it always was. */
@@ -22324,7 +22408,9 @@ const SETUP_FIELDS = {
   bPlaneMode: [null, ["twin", "planeMode"]], bPlaneSoft: [null, ["twin", "planeSoft"]],
   bPlaneType: [null, ["twin", "planeType"]], bSpinMix: [null, ["twin", "spinMix"]], bSpinIn: [null, ["twin", "spinIn"]],
   bSpinRatio: [null, ["twin", "spinRatio"]], bSpinHz: [null, ["twin", "spinHz"]], bSpinHand: [null, ["twin", "spinHand"]],
-  bSpinLowKeep: [null, ["twin", "spinLowKeep"]], bDelayMix: [null, ["twin", "delayMix"]],
+  bSpinLowKeep: [null, ["twin", "spinLowKeep"]], bOrbitModes: [null, ["twin", "orbitModes"]],
+  bOrbitPitch: [null, ["twin", "orbitPitch"]], bOrbitDecay: [null, ["twin", "orbitDecay"]], bOrbitSplit: [null, ["twin", "orbitSplit"]],
+  bOrbitHand: [null, ["twin", "orbitHand"]], bOrbitAmount: [null, ["twin", "orbitAmount"]], bDelayMix: [null, ["twin", "delayMix"]],
   bDelayMs: [null, ["twin", "delayMs"]], bDelaySync: [null, ["twin", "delaySync"]], bDelayFeedback: [null, ["twin", "delayFeedback"]],
   bDelayPingPong: [null, ["twin", "delayPingPong"]], bDelayTone: [null, ["twin", "delayTone"]],
   bDelayLowCut: [null, ["twin", "delayLowCut"]], bDelayWidth: [null, ["twin", "delayWidth"]], bDelayWow: [null, ["twin", "delayWow"]], bChorusMix: [null, ["twin", "chorusMix"]], bChorusRate: [null, ["twin", "chorusRate"]],
@@ -22558,6 +22644,9 @@ function snapshot() {
     planeType: plane.type, spinMix: Math.round(plane.spinMix * 100), spinIn: plane.spinIn,
     spinRatio: Math.round(plane.spinRatio * 100), spinHz: Math.round(plane.spinHz * 100),
     spinHand: Math.round(plane.spinHand * 100), spinLowKeep: Math.round(plane.spinLowKeep),
+    orbitModes: plane.orbitModes, orbitPitch: Math.round(plane.orbitPitch * 100), orbitDecay: Math.round(plane.orbitDecay),
+    orbitSplit: Math.round(plane.orbitSplit * 100), orbitHand: Math.round(plane.orbitHand * 100),
+    orbitAmount: Math.round(plane.orbitAmount * 100),
     /* Layer B's own rack, in A's units, each module only while it is the
        upper hand's own (G6; until then all of them while bPlane said so).
        bPlane still says whether B has anything of its own in the rack, so a
@@ -22572,6 +22661,9 @@ function snapshot() {
       bPlaneType: planeB.type, bSpinMix: Math.round(planeB.spinMix * 100), bSpinIn: planeB.spinIn,
       bSpinRatio: Math.round(planeB.spinRatio * 100), bSpinHz: Math.round(planeB.spinHz * 100),
       bSpinHand: Math.round(planeB.spinHand * 100), bSpinLowKeep: Math.round(planeB.spinLowKeep),
+      bOrbitModes: planeB.orbitModes, bOrbitPitch: Math.round(planeB.orbitPitch * 100), bOrbitDecay: Math.round(planeB.orbitDecay),
+      bOrbitSplit: Math.round(planeB.orbitSplit * 100), bOrbitHand: Math.round(planeB.orbitHand * 100),
+      bOrbitAmount: Math.round(planeB.orbitAmount * 100),
     }),
     ...(linked("delay") ? {} : {
       bDelayMix: Math.round(echoB.mix * 100), bDelayMs: echoB.ms, bDelaySync: echoB.sync,
@@ -22902,6 +22994,12 @@ function restoreInto(partial) {
   plane.spinHz = setupField(s, "spinHz") / 100;
   plane.spinHand = setupField(s, "spinHand") / 100;
   plane.spinLowKeep = setupField(s, "spinLowKeep");
+  plane.orbitModes = setupField(s, "orbitModes");
+  plane.orbitPitch = setupField(s, "orbitPitch") / 100;
+  plane.orbitDecay = setupField(s, "orbitDecay");
+  plane.orbitSplit = setupField(s, "orbitSplit") / 100;
+  plane.orbitHand = setupField(s, "orbitHand") / 100;
+  plane.orbitAmount = setupField(s, "orbitAmount") / 100;
   /* Layer B's own plane: additive, and not in DEFAULTS, for the reason B's
      sound is not - a field a code lacks is A's, which a default of its own
      could not say. A code from before it, or with it off, has B follow A. */
@@ -22930,6 +23028,12 @@ function restoreInto(partial) {
     planeB.spinHz = slide("bSpinHz", plane.spinHz);
     planeB.spinHand = slide("bSpinHand", plane.spinHand);
     planeB.spinLowKeep = menu("bSpinLowKeep", plane.spinLowKeep);
+    planeB.orbitModes = menu("bOrbitModes", plane.orbitModes);
+    planeB.orbitPitch = slide("bOrbitPitch", plane.orbitPitch);
+    planeB.orbitDecay = menu("bOrbitDecay", plane.orbitDecay);
+    planeB.orbitSplit = slide("bOrbitSplit", plane.orbitSplit);
+    planeB.orbitHand = slide("bOrbitHand", plane.orbitHand);
+    planeB.orbitAmount = slide("bOrbitAmount", plane.orbitAmount);
   }
   syncPlanePanel();
   syncPlane();
@@ -24727,7 +24831,7 @@ function hostHand(hand) {
 const HOST_CONTROLS = new Set([
   "interval", "inputMode", "shape", "shpOS",
   "oscRatio", "oscSubOct", "oscSubShape", "oscUnison", "shpBits", "shpRate", "vcfType",
-  "planeMirror", "planeLimit", "planeSnap", "planeMode", "planeType", "spinIn", "spaceSync", "spaceFull", "delaySync", "delayPingPong", "eqOn", "fxOrder",
+  "planeMirror", "planeLimit", "planeSnap", "planeMode", "planeType", "spinIn", "orbitModes", "spaceSync", "spaceFull", "delaySync", "delayPingPong", "eqOn", "fxOrder",
   "eqCutLowOn", "eqLowOn", "eqMidOn", "eqHighOn", "eqCutHighOn",
   "keyRoot", "keyScale", "quantise",
   "midiDrawCount", "midiDrawWhich", "midiPolyJust", "midiLayers", "midiLayerPair", "pictureMovesA", "pictureMovesB",
@@ -25631,13 +25735,16 @@ el.midiOutCh.addEventListener("change", midiOutChoose);
 
 /* The Plane's type and Spin's as a setup starts them (1 Dec): Spin at a Mix of
    nought, which is no Plane. */
-const PLANE_TYPE_START = { type: "spin", spinMix: 0, spinIn: "note", spinRatio: 0.5, spinHz: 0, spinHand: 1, spinLowKeep: 0 };
+const PLANE_TYPE_START = { type: "spin", spinMix: 0, spinIn: "note", spinRatio: 0.5, spinHz: 0, spinHand: 1, spinLowKeep: 0,
+                           orbitModes: "bank", orbitPitch: 1, orbitDecay: 2000, orbitSplit: 0, orbitHand: 1, orbitAmount: 0 };
 // The generator's numbering of the types (plane.h's PlaneType).
 const PLANE_TYPE_NUMBER = { custom: 0, spin: 1, orbit: 2, crush: 3 };
 // A hand's type and Spin's, as the generator's fields.
 const planeTypeFields = (p) => [["planeType", PLANE_TYPE_NUMBER[p.type] ?? 1], ["spinByNote", p.spinIn !== "hz"],
                                 ["spinRatio", p.spinRatio], ["spinHz", p.spinHz], ["spinHand", p.spinHand],
-                                ["spinMix", p.spinMix], ["spinLowKeep", p.spinLowKeep]];
+                                ["spinMix", p.spinMix], ["spinLowKeep", p.spinLowKeep],
+                                ["orbitBank", p.orbitModes !== "one"], ["orbitPitch", p.orbitPitch], ["orbitDecayMs", p.orbitDecay],
+                                ["orbitSplit", p.orbitSplit], ["orbitHand", p.orbitHand], ["orbitAmount", p.orbitAmount]];
 /* The plane section, and delay and chorus. The panel's values are kept
    here in the controls' own terms and written to the generator whole. */
 const plane = { mirror: 0, limit: 0, radius: 0.4, os: 2, twist: 0, snap: 0,
@@ -25656,7 +25763,8 @@ const plane = { mirror: 0, limit: 0, radius: 0.4, os: 2, twist: 0, snap: 0,
    hertz, spinHand nought Raw to one Clean, spinMix nought to one, spinLowKeep
    hertz); each hand's own with the rest. */
 const PLANE_SHAPE = ["mirror", "limit", "radius", "twist", "snap", "scaleX", "scaleY", "shear", "mode", "soft",
-                     "type", "spinMix", "spinIn", "spinRatio", "spinHz", "spinHand", "spinLowKeep"];
+                     "type", "spinMix", "spinIn", "spinRatio", "spinHz", "spinHand", "spinLowKeep",
+                     "orbitModes", "orbitPitch", "orbitDecay", "orbitSplit", "orbitHand", "orbitAmount"];
 const planeB = { own: false, mirror: 0, limit: 0, radius: 0.4, twist: 0, snap: 0,
                  scaleX: 1, scaleY: 1, shear: 0, mode: "chord", soft: 0, turn: 0, ...PLANE_TYPE_START };
 function planeBFollow() { for (const k of PLANE_SHAPE) planeB[k] = plane[k]; }
@@ -26011,6 +26119,102 @@ const spinRatioText = (r) => "\u00d7" + r.toFixed(2);
 const spinHzText = (hz) => (Math.abs(hz) < 10 ? hz.toFixed(2) : hz.toFixed(1)) + " Hz";
 const spinHandText = (h) => (h >= 1 ? "Clean" : h <= 0 ? "Raw" : Math.round(h * 100) + "% clean");
 const spinLowKeepText = (hz) => (hz > 0 ? Math.round(hz) + " Hz" : "off");
+/* Orbit's (1 Dec): the amount off at nought, the pitch as a ratio, the decay in seconds, the hand by the
+   way it hears (counter-clockwise, clockwise, or both), the split in hertz. */
+const orbitAmountText = (a) => (a > 0 ? a.toFixed(2) : "off");
+const orbitDecayText = (ms) => (ms < 1000 ? Math.round(ms) + " ms" : (ms / 1000).toFixed(1) + " s");
+const orbitHandText = (h) => (h >= 1 ? "\u21ba only" : h <= -1 ? "\u21bb only" : h === 0 ? "both ways" : (h > 0 ? "\u21ba " : "\u21bb ") + Math.round(Math.abs(h) * 100) + "%");
+const orbitSplitText = (hz) => (hz < 10 ? hz.toFixed(2) : hz.toFixed(1)) + " Hz";
+/* The Plane's type drawn (1 Dec), in its rest, from the settings and nothing
+   else, so it changes when a control does and at no other time.
+
+   Spin: a saw's first eight harmonics as a voice at the Width plays them (its
+   left its right late by the Width's share of a quarter of its period), each
+   split into what turns each way - spin.h's P and N, in closed form, since
+   the analytic signal of a sine is known - and turned as the Hand turns them,
+   by the Rate as a share of the note (in hertz, of A3's 220). Drawn over as
+   many of the note's cycles as it takes to close, up to eight: at a simple
+   ratio a rose standing still, just off one a figure still turning, drawn
+   over eight.
+
+   Orbit: the ring of its first mode answering a strike, a spiral turning the
+   way it hears (counter-clockwise up the page's way, as the screen draws) for
+   as many turns as the Decay gives it, its radius falling to 60 dB down; the
+   other way faint, as much as the Hand lets it ring; the bank's next three
+   harmonics smaller inside it.
+
+   Crush: a circle of 0.8 put on the grid at its bits, with Soft's rounded
+   risers - its true grid, a sixty-fourth or a thirty-second of full scale,
+   which is under a pixel at this size, so the drawing is a magnified piece
+   of the circle at 45 degrees, the plain arc faint behind it. */
+function paintPlaneFigure(p = planeTarget()) {
+  const svg = el.planeFigure;
+  if (!svg) return;
+  const at = (x, y) => (32 + 26 * x).toFixed(1) + " " + (32 - 26 * y).toFixed(1);
+  const line = (pts) => pts.map(([x, y], k) => (k ? "L" : "M") + at(x, y)).join("");
+  let html = '<line class="pf-axis" x1="4" y1="32" x2="60" y2="32"/><line class="pf-axis" x1="32" y1="4" x2="32" y2="60"/>';
+  if (p.type === "spin") {
+    const r = p.spinIn === "hz" ? p.spinHz / 220 : p.spinRatio, hand = p.spinHand;
+    const width = Math.max(0, Math.min(1, Number(el.stereoWidth ? el.stereoWidth.value : 50) / 100));
+    // The closing span: the smallest whole count of the note's cycles, up to eight, in which r turns whole.
+    let cycles = 8;
+    for (let q = 1; q <= 8; q++) if (Math.abs(r * q - Math.round(r * q)) < 1e-6) { cycles = q; break; }
+    const pts = [], n = 160 * cycles;
+    let most = 1e-9;
+    for (let j = 0; j <= n; j++) {
+      const t = 2 * Math.PI * cycles * j / n;
+      let zx = 0, zy = 0;
+      for (let k = 1; k <= 8; k++) {
+        const a = (k % 2 ? 1 : -1) / k, lag = k * width * Math.PI / 2;
+        // sin(k t) for the right and sin(k t - lag) for the left; analytic: -i e^{i phase}.
+        const aLr = a * Math.sin(k * t - lag), aLi = -a * Math.cos(k * t - lag), aRr = a * Math.sin(k * t), aRi = -a * Math.cos(k * t);
+        const Pr = (aLr - aRi) / 2, Pi = (aLi + aRr) / 2, Nr = (aLr + aRi) / 2, Ni = (-aLi + aRr) / 2;
+        const tp = (2 * hand - 1) * r * t, tn = -r * t;
+        zx += Pr * Math.cos(tp) - Pi * Math.sin(tp) + Nr * Math.cos(tn) - Ni * Math.sin(tn);
+        zy += Pr * Math.sin(tp) + Pi * Math.cos(tp) + Nr * Math.sin(tn) + Ni * Math.cos(tn);
+      }
+      const mix = p.spinMix;
+      // The dry half, at the Mix: the plain sum, unturned.
+      let px = 0, py = 0;
+      for (let k = 1; k <= 8; k++) { const a = (k % 2 ? 1 : -1) / k; px += a * Math.sin(k * t - k * width * Math.PI / 2); py += a * Math.sin(k * t); }
+      const x = (1 - mix) * px + mix * zx, y = (1 - mix) * py + mix * zy;
+      pts.push([x, y]); most = Math.max(most, Math.hypot(x, y));
+    }
+    html += '<path class="pf-fig" d="' + line(pts.map(([x, y]) => [x / most, y / most])) + '"/>';
+  } else if (p.type === "orbit") {
+    const turns = 2 + 10 * Math.min(1, p.orbitDecay / 8000), h = Math.max(-1, Math.min(1, p.orbitHand));
+    const arm = (dir, scale) => Array.from({ length: 241 }, (_, j) => {
+      const u = j / 240, rad = scale * Math.exp(-6.9 * u), th = dir * 2 * Math.PI * turns * u * Math.max(0.25, p.orbitPitch);
+      return [rad * Math.cos(th), rad * Math.sin(th)];
+    });
+    const ccw = Math.min(1, 1 + h), cw = Math.min(1, 1 - h);
+    for (const [dir, w] of [[1, ccw], [-1, cw]]) {
+      if (w <= 0) continue;
+      html += '<path class="' + (w >= 1 && (dir > 0 ? h >= 0 : h <= 0) ? "pf-fig" : "pf-faint") + '" d="' + line(arm(dir, 0.95)) + '"/>';
+    }
+    if (p.orbitModes !== "one") {
+      for (let k = 2; k <= 4; k++) html += '<path class="pf-faint" d="' + line(arm(h >= 0 ? 1 : -1, 0.95 / k).map(([x, y], j) => {
+        const th = (k - 1) * 2 * Math.PI * j / 240; return [x * Math.cos(th) - y * Math.sin(th), x * Math.sin(th) + y * Math.cos(th)];
+      })) + '"/>';
+    }
+  } else if (p.type === "crush") {
+    const bits = p.snap || 6, step = 2 / Math.pow(2, bits), s = p.soft;
+    const grid = (v) => {
+      const q = v / step, n = Math.round(q), u = q - n;
+      return (s > 0 ? n + 0.5 * Math.sign(u) * Math.pow(Math.abs(2 * u), 1 + 1 / s) : n) * step;
+    };
+    // The window: 0.16 of full scale either side of the circle's point at 45 degrees, filling the drawing.
+    const c = 0.8 * Math.SQRT1_2, half = 0.16, zoom = (x, y) => [(x - c) / half, (y - c) / half];
+    const arc = (snap) => Array.from({ length: 241 }, (_, j) => {
+      const t = Math.PI / 4 + (j / 240 - 0.5) * 0.5;
+      const x = 0.8 * Math.cos(t), y = 0.8 * Math.sin(t);
+      return snap ? zoom(grid(x), grid(y)) : zoom(x, y);
+    });
+    html = '<path class="pf-faint" d="' + line(arc(false)) + '"/><path class="pf-fig" d="' + line(arc(true)) + '"/>';
+  }
+  if (svg.dataset.drawn !== html) { svg.innerHTML = html; svg.dataset.drawn = html; }
+}
+
 /* The Plane amount (1 Dec), the core's planeAmountOf and planeAmountTo
    (scope/restore.h) line for line: the host's one knob on the Plane, the
    type's main amount - Spin's Mix, Crush's grid (off, 6 bits, 5 bits, read
@@ -26018,6 +26222,7 @@ const spinLowKeepText = (hz) => (hz > 0 ? Math.round(hz) + " Hz" : "off");
 function planeAmountOf(p) {
   if (p.type === "custom") return (Math.round(p.twist * 100) + 100) / 2;
   if (p.type === "crush") return p.snap === 5 ? 100 : p.snap === 6 ? 50 : 0;
+  if (p.type === "orbit") return Math.round(p.orbitAmount * 100 / 3 * 2) / 2;
   return Math.round(p.spinMix * 100);
 }
 function planeAmountTo(p, a) {
@@ -26025,10 +26230,12 @@ function planeAmountTo(p, a) {
   a = Math.max(0, Math.min(100, a));
   if (p.type === "custom") p.twist = (2 * a - 100) / 100;
   else if (p.type === "crush") p.snap = a < 25 ? 0 : a < 75 ? 6 : 5;
+  else if (p.type === "orbit") p.orbitAmount = Math.round(3 * a) / 100;
   else p.spinMix = Math.round(a) / 100;
 }
 // The control the Plane amount is for a type: where its host dot is drawn and what a gesture on it is.
-const planeAmountControl = (p) => (p.type === "custom" ? "planeTwist" : p.type === "crush" ? "planeSnap" : "spinMix");
+const planeAmountControl = (p) => (p.type === "custom" ? "planeTwist" : p.type === "crush" ? "planeSnap"
+  : p.type === "orbit" ? "orbitAmount" : "spinMix");
 // What the section was last drawn showing, so a frame that changes nothing
 // about which layer it is redraws nothing (syncPlaneLayer).
 let planeShown = "";
@@ -26079,7 +26286,7 @@ function syncPlaneType(p) {
     b.setAttribute("aria-checked", String(b.dataset.type === p.type));
     if (b.dataset.type === "custom") { if (p.type === "custom") delete b.dataset.unneeded; else b.dataset.unneeded = "1"; }
   }
-  const shown = p.type === "spin" ? "each" : p.mode;
+  const shown = p.type === "spin" || p.type === "orbit" ? "each" : p.mode;
   for (const b of el.planeModes.querySelectorAll("button")) b.setAttribute("aria-checked", String(b.dataset.mode === shown));
   el.spinMix.value = String(Math.round(p.spinMix * 100));
   el.spinMixValue.textContent = Math.round(p.spinMix * 100) + "%";
@@ -26095,14 +26302,27 @@ function syncPlaneType(p) {
   el.spinHandValue.textContent = spinHandText(p.spinHand);
   el.spinLowKeep.value = String(Math.round(p.spinLowKeep));
   el.spinLowKeepValue.textContent = spinLowKeepText(p.spinLowKeep);
+  el.orbitAmount.value = String(Math.round(p.orbitAmount * 100));
+  el.orbitAmountValue.textContent = orbitAmountText(p.orbitAmount);
+  el.orbitPitch.value = String(Math.round(p.orbitPitch * 100));
+  el.orbitPitchValue.textContent = spinRatioText(p.orbitPitch);
+  el.orbitModes.value = p.orbitModes;
+  for (const b of el.orbitModesSwitch.querySelectorAll("button")) b.setAttribute("aria-checked", String(b.dataset.modes === p.orbitModes));
+  el.orbitDecay.value = String(Math.round(p.orbitDecay));
+  el.orbitDecayValue.textContent = orbitDecayText(p.orbitDecay);
+  el.orbitHand.value = String(Math.round(p.orbitHand * 100));
+  el.orbitHandValue.textContent = orbitHandText(p.orbitHand);
+  el.orbitSplit.value = String(Math.round(p.orbitSplit * 100));
+  el.orbitSplitValue.textContent = orbitSplitText(p.orbitSplit);
   el.planeAmount.value = String(planeAmountOf(p));
+  paintPlaneFigure(p);
   const snapHome = p.type === "crush" ? el.planeSnapLine : el.planeSnapHome.parentNode;
   if (el.planeSnapRow.parentNode !== snapHome) {
     if (p.type === "crush") el.planeSnapLine.appendChild(el.planeSnapRow);
     else el.planeSnapHome.after(el.planeSnapRow);
   }
   const main = planeAmountControl(p);
-  for (const id of ["spinMix", "planeTwist", "planeSnap"]) {
+  for (const id of ["spinMix", "orbitAmount", "planeTwist", "planeSnap"]) {
     const row = el[id].closest(".menu-row");
     if (row && row.classList.contains("host-param") !== (id === main)) row.classList.toggle("host-param", id === main);
   }
@@ -26237,6 +26457,12 @@ const PLANE_CONTROLS = [
   [el.spinHand, "input", (v) => { planeTarget().spinHand = v / 100; }],
   [el.spinLowKeep, "input", (v) => { planeTarget().spinLowKeep = v; }],
   [el.planeAmount, "input", (v) => { planeAmountTo(planeTarget(), v); }],
+  // Orbit's (1 Dec).
+  [el.orbitAmount, "input", (v) => { planeTarget().orbitAmount = v / 100; }],
+  [el.orbitPitch, "input", (v) => { planeTarget().orbitPitch = v / 100; }],
+  [el.orbitDecay, "input", (v) => { planeTarget().orbitDecay = v; }],
+  [el.orbitHand, "input", (v) => { planeTarget().orbitHand = v / 100; }],
+  [el.orbitSplit, "input", (v) => { planeTarget().orbitSplit = v / 100; }],
   // B's alone, whichever layer is on the panel: A has no turn of its own.
   [el.planeTurn, "input", (v) => { planeB.turn = v / 100; }],
 ];
@@ -26261,7 +26487,7 @@ for (const k of [1, 2, 4]) {
 // The type and Spin's rate's unit (1 Dec): words, as the mode is.
 el.planeType.addEventListener("change", () => {
   const t = el.planeType.value;
-  planeTarget().type = t === "crush" || t === "custom" ? t : "spin";
+  planeTarget().type = t === "crush" || t === "custom" || t === "orbit" ? t : "spin";
   syncPlanePanel(); syncPlane(); paintRack();
 });
 el.spinIn.addEventListener("change", () => {
@@ -26279,6 +26505,16 @@ el.planeTypes.addEventListener("click", (event) => {
   el.planeType.dispatchEvent(new Event("change", { bubbles: true }));
   if (wasOn && !fxOn("plane")) for (const [id, value] of planeStart()) setControl(id, value);
   paintRack();
+});
+el.orbitModes.addEventListener("change", () => {
+  planeTarget().orbitModes = el.orbitModes.value === "one" ? "one" : "bank";
+  syncPlanePanel(); syncPlane(); paintRack();
+});
+el.orbitModesSwitch.addEventListener("click", (event) => {
+  const b = event.target.closest("button[data-modes]");
+  if (!b || el.orbitModes.value === b.dataset.modes) return;
+  el.orbitModes.value = b.dataset.modes;
+  el.orbitModes.dispatchEvent(new Event("change", { bubbles: true }));
 });
 el.spinIns.addEventListener("click", (event) => {
   const b = event.target.closest("button[data-in]");
@@ -27393,7 +27629,7 @@ const REVERB_MOVES_ABOVE = 0.2;
 /* Since 1 Dec the Plane's own shaping is its type's - Spin's Mix, Crush's
    grid, Custom's four bends - beside the older moves every type keeps. */
 const PLANE_OLDER = [["planeScaleX", "100"], ["planeScaleY", "100"], ["planeShear", "0"], ["rotate", "0"], ["planeTurn", "0"]];
-const PLANE_TYPE_SHAPING = { spin: [["spinMix", "0"]], crush: [["planeSnap", "0"]],
+const PLANE_TYPE_SHAPING = { spin: [["spinMix", "0"]], orbit: [["orbitAmount", "0"]], crush: [["planeSnap", "0"]],
                              custom: [["planeMirror", "0"], ["planeLimit", "0"], ["planeTwist", "0"], ["planeSnap", "0"]] };
 const planeShaping = () => [...(PLANE_TYPE_SHAPING[planeTarget().type] || PLANE_TYPE_SHAPING.spin), ...PLANE_OLDER];
 /* What the Plane's switch gives with nothing kept (17 Nov): Twist at 15, 54
@@ -27412,7 +27648,10 @@ const PLANE_START = [["planeTwist", "15"]];
    of 50 at its default rate, half of each note, Clean - the prototypes' chord
    setting, which keeps a chord a chord and moves the sound plainly; Crush's 6
    bits, the finer of its two grids. Neither is held to a heading (17 Nov). */
-const PLANE_STARTS = { spin: [["spinMix", "50"]], crush: [["planeSnap", "6"]], custom: PLANE_START };
+/* Orbit's (1 Dec): an Amount of 0.75, half way to round 3's strong 1.5, on its defaults - the bank of
+   eight, a decay of two seconds, hearing counter-clockwise - so the ring is plain from the first chord and
+   the strong setting is the knob's middle. */
+const PLANE_STARTS = { spin: [["spinMix", "50"]], orbit: [["orbitAmount", "75"]], crush: [["planeSnap", "6"]], custom: PLANE_START };
 const planeStart = () => PLANE_STARTS[planeTarget().type] || PLANE_STARTS.spin;
 /* Space's switch (30 Nov) is a view over its values, as the Plane's is: off takes Width, Turn, Swing
    (and its sync) and Offset to rest and keeps them; on puts them back, or with nothing kept gives its
@@ -27540,6 +27779,14 @@ function fxSummary(fx) {
       out.push(p.spinIn === "hz" ? "shift " + spinHzText(p.spinHz) : "shift " + spinRatioText(p.spinRatio) + " each note");
       out.push(p.spinHand >= 1 ? "clean" : p.spinHand <= 0 ? "raw, turns the figure" : spinHandText(p.spinHand).toLowerCase());
       if (p.spinLowKeep > 0) out.push("keeps below " + spinLowKeepText(p.spinLowKeep));
+    }
+    /* Orbit (1 Dec): its modes, where it rings, how long, which way; and the governor's step down of the
+       bank, as Each note's is said. */
+    if (p.type === "orbit" && p.orbitAmount > 0) {
+      const b = genBudget();
+      out.push((p.orbitModes === "one" ? "rings " : "eight rings from ") + spinRatioText(p.orbitPitch) + " each note");
+      out.push(orbitDecayText(p.orbitDecay) + ", " + orbitHandText(p.orbitHand));
+      if (b && b.orbitThin) out.push("four of eight, the voice budget");
     }
     const custom = p.type === "custom";
     if (custom && n("planeMirror")) out.push("mirror " + ["", "X", "Y", "both"][n("planeMirror")]);
@@ -27676,7 +27923,7 @@ function paintRack() {
        before (30 Nov): shown faint there, and kept in its place, so nothing moves. */
     if (fx === "plane") {
       // And for Spin (1 Dec), which acts on each note by design: shown faint, at Each note (syncPlaneType).
-      const moot = midi.mode !== "poly" || planeTarget().type === "spin";
+      const moot = midi.mode !== "poly" || planeTarget().type === "spin" || planeTarget().type === "orbit";
       if ((el.planeModeRow.dataset.moot === "1") !== moot) { if (moot) el.planeModeRow.dataset.moot = "1"; else delete el.planeModeRow.dataset.moot; }
     }
     const tag = module.querySelector(".fx-picture"), named = fxPictureTag(fx), live = fxPictureLive(fx);
@@ -31032,6 +31279,7 @@ const SEARCH_SYNONYMS = {
   // The Plane's types (1 Dec): Spin is a frequency shifter, and a ring modulator in Raw.
   frequencyshifter: "spin", shifter: "spin", freqshift: "spin", bode: "spin", barberpole: "spin", spin: "spin rate",
   subharmonic: "spin hand", octavedown: "spin hand", type: "type plane",
+  resonator: "orbit", sympathetic: "orbit", ring: "ring orbit", halo: "orbit decay", phasor: "orbit",
   keytrack: "track", brightness: "cutoff", wah: "cutoff voice filter", decimate: "rate", samplerate: "rate", swirl: "twist", reflect: "mirror",
   echo: "echo delay", reverb: "delay chorus", flanger: "chorus",
   // Where the sound sits is Space's since 30 Nov, not the Plane's Scale and Shear, which only an older setup shows.
@@ -31746,8 +31994,8 @@ const CONTROL_WORDS = {
   "shpCycle": ["Two cycles", "Two cycles of the oscillator before (dashed) and after the shaper and the crush, with Rate's holds at the note's frequency."],
   "fxOrder": ["Rack order", "Which of the phaser, chorus and delay comes first. Drag a module by its handle, or the arrow keys; the Plane and EQ stay first, the Reverb last."],
   "linkPlane": ["Plane’s link", "Whether the Plane is the same in both hands or this hand’s own. Unlinking starts the other hand as a copy; linking copies this one over it."],
-  "planeTypes": ["Type", "One kind of Plane at a time. Spin shifts each note's partials; Crush puts the sound on a grid. Custom is an older setup's bends, as they were."],
-  "planeType": ["Type", "The Plane's type: Spin, Crush, or Custom for an older setup's bends."],
+  "planeTypes": ["Type", "One kind of Plane at a time. Spin shifts each note's partials; Orbit rings over them; Crush puts them on a grid. Custom is an older setup's."],
+  "planeType": ["Type", "The Plane's type: Spin, Orbit, Crush, or Custom for an older setup's bends."],
   "spinMix": ["Mix", "How much of the shifted sound you hear. At nought Spin is off; between, the shift beats against the note, and a figure turns as it plays."],
   "spinRatio": ["Rate", "How far each partial is shifted, as a part of each note's own pitch, so a chord stays in tune with itself. At ×0.5 a fifth above becomes a new root."],
   "spinHz": ["Rate", "How far every partial is shifted, in hertz, the same for every note: slow, a barber pole; faster, a chord turns inharmonic, bell-like."],
@@ -31755,7 +32003,14 @@ const CONTROL_WORDS = {
   "spinIn": ["Rate in", "What Spin's rate is in: a ratio of each note's pitch, or hertz."],
   "spinHand": ["Hand", "Clean shifts every partial up, mono-safe. Raw turns the figure as drawn: what turns against it goes down, an octave under a lead at ×0.5."],
   "spinLowKeep": ["Low keep", "Leaves everything under this frequency unshifted, so the bass stays where it is while what is above it moves. Off at nought."],
-  "planeAmount": ["Plane amount", "The host's one knob on the Plane: Spin's Mix, Crush's grid, or an older setup's Twist. Never shown; its dot is on that control."],
+  "orbitAmount": ["Amount", "How much ring Orbit adds over each note. At nought it is off; 1.5 is strong, a held ring that carries one chord into the next."],
+  "orbitPitch": ["Pitch", "Where Orbit rings, as a part of each note's pitch, so a chord rings in tune. Between harmonics it is silent; on one turning its way it sings."],
+  "orbitModesSwitch": ["Modes", "Bank rings at the first eight harmonics of the Pitch, each the way the Hand hears; One rings at the Pitch alone, a pair, one each way."],
+  "orbitModes": ["Modes", "Orbit's modes: the bank of eight harmonics, or one pair."],
+  "orbitDecay": ["Decay", "How long Orbit's ring takes to fall 60 dB once nothing feeds it: short is a knock, long a held halo over the chord."],
+  "orbitHand": ["Hand", "Which way Orbit hears: only what turns counter-clockwise on the screen, only clockwise, or both at the middle, a plain resonator."],
+  "orbitSplit": ["Split", "Pulls the two ways' tunings apart, up for one and down for the other, so a line between them beats and precesses slowly."],
+  "planeAmount": ["Plane amount", "The host's one knob on the Plane: Spin's Mix, Orbit's Amount, Crush's grid, or an older setup's Twist. Its dot is on that control."],
   "planeTwist": ["Twist", "Custom's: turns each point by more the further it is from the middle, so loud parts swirl and the quiet centre stays still."],
   "rotate": ["Screen turn", "From an older setup: turns the figure on the screen only, and Scan reads it turned. Space's Turn turns the sound itself."],
   "planeTurn": ["B's turn", "From an older setup: the upper hand's own turn, while the Plane is its own. Space's Turn, the hand's own, does it now."],
@@ -32092,7 +32347,7 @@ const SAY_KEYS = [
   ["#vcfTypes button", "vcfType"],
   // The Plane's Chord · Each note (30 Nov), which says what the menu it drives says, and more.
   ["#planeModes button", "planeModes"],
-  ["#planeTypes button", "planeTypes"], ["#spinIns button", "spinIns"],
+  ["#planeTypes button", "planeTypes"], ["#spinIns button", "spinIns"], ["#orbitModesSwitch button", "orbitModesSwitch"],
   // The split row's six places, by notes (19 Nov): each says what the count is.
   ["#midiCountPlaces button", "midiCountPlaces"],
 ];

@@ -32,6 +32,7 @@
 
 #include "scope/bend.h"
 #include "scope/space.h"
+#include "scope/orbit.h"
 #include "scope/spin.h"
 #include "scope/voice.h"
 #include "scope/wave.h"
@@ -67,6 +68,11 @@ struct PlaneShapeTone {
      hertz, nought for none. */
   bool spinByNote = true;
   double spinRatio = 0.5, spinHz = 0, spinHand = 1, spinMix = 0, spinLowKeep = 0;
+  /* Orbit (1 Dec, orbit.h): the bank of eight or the one pair, the pitch as a
+     ratio of the note, the decay in milliseconds, the split in hertz, the
+     hand from -1 to 1 and the amount, nought off. */
+  bool orbitBank = true;
+  double orbitPitch = 1, orbitDecayMs = 2000, orbitSplit = 0, orbitHand = 1, orbitAmount = 0;
 };
 
 // And its echo and chorus, which layer B has its own of too.
@@ -159,6 +165,10 @@ class Plane {
     int type = kPlaneCustom;
     bool spins = false, spinEach = false, spinSum = false;
     SpinSettings spin;
+    /* Orbit (1 Dec): on (an Amount away from nought), on each Poly voice by
+       its pitch (`orbitEach`), or on the pair here in Mono and Dyad. */
+    bool orbits = false, orbitEach = false, orbitSum = false;
+    OrbitSettings orbit;
   };
   // And its time stage: the page's `timeOf`.
   struct Time {
@@ -248,6 +258,7 @@ class Plane {
     nonlinearOn_ = shapeA_.nonlinear || (shapeOwnB_ && shapeB_.nonlinear) || nlIn_[0] > 0 || nlIn_[1] > 0;
     // Spin on the pair, or still fading out of it (1 Dec).
     spinOn_ = shapeA_.spinSum || (shapeOwnB_ && shapeB_.spinSum) || spIn_[0] > 0 || spIn_[1] > 0;
+    orbitOn_ = shapeA_.orbitSum || (shapeOwnB_ && shapeB_.orbitSum) || obIn_[0] > 0 || obIn_[1] > 0;
     timeSet(timeA_, t, echoRouted);
     if (timeOwnB_ != 0) timeSet(timeB_, *b, echoRouted);
     timeOn_ = timeA_.on || (timeOwnB_ != 0 && timeB_.on);
@@ -255,7 +266,7 @@ class Plane {
     if (timeA_.spAsked || timeA_.spLive || ((timeOwnB_ & 32) && (timeB_.spAsked || timeB_.spLive))) timeOn_ = true;
     // A new block for the pairs' modules, as the page's planeSetup: asked of each pair as it is stepped.
     for (auto& fx : fx_) { fx.was = fx.ran; fx.ran = 0; }
-    return linearOn_ || nonlinearOn_ || timeOn_ || spinOn_;
+    return linearOn_ || nonlinearOn_ || timeOn_ || spinOn_ || orbitOn_;
   }
 
   // This sample's radius, twist and echo from their pushes, and the chorus's
@@ -340,6 +351,22 @@ class Plane {
         }
       }
     }
+    /* Orbit on the pair (1 Dec), in Mono and Dyad, after Spin's place: its
+       ring added at the note's pitch, faded in and out as Spin is. The pair
+       here is whatever this plane is given - the drawn pair, the heard one -
+       so in Dyad its directions are the Phase's and the Width's, which a
+       voice's full quarter turn is not: Poly's voices read that. */
+    {
+      double& oin = obIn_[pair];
+      if (s.orbitSum || oin > 0) {
+        if (s.orbitSum && oin == 0) orbit_[pair].clear();
+        oin = s.orbitSum ? std::fmin(1.0, oin + switchStep_) : std::fmax(0.0, oin - switchStep_);
+        if (oin > 0) {
+          const Cplx ring = orbitRing(s.orbit, orbit_[pair], noteHz_[pair], rate_, Cplx(x, y));
+          x += oin * ring.real(); y += oin * ring.imag();
+        }
+      }
+    }
     if (s.turn != 0) {
       const double tx = x * s.tc - y * s.ts;
       y = x * s.ts + y * s.tc; x = tx;
@@ -388,10 +415,15 @@ class Plane {
     spIn_[0] = shapeA_.spinSum ? 1 : 0;
     spIn_[1] = (shapeOwnB_ ? shapeB_ : shapeA_).spinSum ? 1 : 0;
     spWait_ = { 0, 0 };
+    obIn_[0] = shapeA_.orbitSum ? 1 : 0;
+    obIn_[1] = (shapeOwnB_ ? shapeB_ : shapeA_).orbitSum ? 1 : 0;
   }
   bool timeOn() const { return timeOn_; }
   // Spin on a pair here, or fading out of it (1 Dec): what the governor costs a pass of it by.
   bool spinOn() const { return spinOn_; }
+  // And Orbit, and whether its bank's eight are asked there.
+  bool orbitOn() const { return orbitOn_; }
+  bool orbitBankOn() const { return shapeA_.orbit.bank || (shapeOwnB_ && shapeB_.orbit.bank); }
   // The note a pair's Spin follows by ratio where it runs here (Mono and Dyad: the lower note), in hertz.
   void setNoteHz(Pair pair, double hz) { noteHz_[pair] = hz; }
   // The reverb's decay to 60 dB down at a size, in seconds, as timeTick sets its gains: the tail a host is told.
@@ -615,6 +647,16 @@ class Plane {
     s.spin.mix = std::isfinite(t.spinMix) ? std::fmax(0.0, std::fmin(1.0, t.spinMix)) : 0;
     s.spin.lowKeepHz = std::isfinite(t.spinLowKeep) ? std::fmax(0.0, std::fmin(0.45 * rate_, t.spinLowKeep)) : 0;
     s.spin.glide = spinGlide(rate_);
+    s.orbits = s.type == kPlaneOrbit && t.orbitAmount > 0;
+    s.orbitEach = s.orbits && poly;
+    s.orbitSum = s.orbits && !poly;
+    s.orbit.bank = t.orbitBank;
+    s.orbit.pitch = std::isfinite(t.orbitPitch) ? std::fmax(0.0, std::fmin(16.0, t.orbitPitch)) : 1;
+    s.orbit.decayMs = std::isfinite(t.orbitDecayMs) ? std::fmax(1.0, std::fmin(20000.0, t.orbitDecayMs)) : 2000;
+    s.orbit.splitHz = std::isfinite(t.orbitSplit) ? std::fmax(0.0, std::fmin(100.0, t.orbitSplit)) : 0;
+    s.orbit.hand = std::isfinite(t.orbitHand) ? std::fmax(-1.0, std::fmin(1.0, t.orbitHand)) : 1;
+    s.orbit.amount = std::isfinite(t.orbitAmount) ? std::fmax(0.0, std::fmin(3.0, t.orbitAmount)) : 0;
+    s.orbit.glide = orbitGlide(rate_);
     s.snap = (custom || crush) && t.planeSnap > 0 ? 2 / std::pow(2.0, t.planeSnap) : 0;
     s.sx = t.planeScaleX; s.sy = t.planeScaleY; s.shear = t.planeShear;
     s.turn = turn; s.tc = std::cos(turn); s.ts = std::sin(turn);
@@ -881,6 +923,10 @@ class Plane {
   std::array<double, 2> spIn_ {};
   std::array<int, 2> spWait_ {};
   std::array<double, 2> noteHz_ { 220, 220 };
+  // Orbit on each pair here (1 Dec): its instance and its fade.
+  bool orbitOn_ = false;
+  std::array<OrbitState, 2> orbit_ {};
+  std::array<double, 2> obIn_ {};
   bool shapeOwnB_ = false;  // B's own plane in force (planeOwn)
   int timeOwnB_ = 0;        // B's own time modules in force (timeOwn's bits)
   double turnB_ = 0;

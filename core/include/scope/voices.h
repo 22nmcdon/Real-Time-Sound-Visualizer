@@ -23,6 +23,7 @@
 #include <vector>
 
 #include "scope/bend.h"
+#include "scope/orbit.h"
 #include "scope/spin.h"
 #include "scope/envelope.h"
 #include "scope/mseg.h"
@@ -150,6 +151,9 @@ struct Voice {
      Spin coming in (`sound`), so a voice never plays a state left from before. */
   SpinState spin;
   int spinMode = 0;
+  // And Orbit on it (1 Dec, orbit.h), emptied as Spin's is the first time it runs.
+  OrbitState orbit;
+  int orbitMode = 0;
   std::array<double, 2> gains {}, targets {};
   std::vector<double> ring;  // the quarter turn's, made the first time it turns
   int at = 0;
@@ -235,6 +239,12 @@ struct VoiceContext {
      before the sum, or none, and how far it is faded in (`spinW`). */
   const SpinSettings* spin = nullptr;
   double spinW = 1;
+  /* Orbit on each note (1 Dec): the settings, or none, its fade in, and
+     whether the governor has the bank's upper four out (`orbitHighOut`:
+     their rings emptied once faded). */
+  const OrbitSettings* orbit = nullptr;
+  double orbitW = 1;
+  bool orbitHighOut = false;
   /* What retired voices leave: a quarter turn's ring and a shaper each, for
      the next voices born to take rather than make. A voice made both the
      first time it turned or was shaped, 33 kilobytes, so every note struck -
@@ -423,6 +433,7 @@ inline void sound(std::vector<Voice>& voices, const LayerTone& tone, const WaveT
   const bool hearing = width >= 0;
   const bool bending = hearing && c.each != nullptr;
   const bool spinning = hearing && c.spin != nullptr;
+  const bool orbiting = hearing && c.orbit != nullptr;
   // The rings of voices let go, heard out on the left (RingTail says why),
   // summed among the voices in the order they were born.
   const bool tailing = hearing && tails != nullptr;
@@ -558,6 +569,14 @@ inline void sound(std::vector<Voice>& voices, const LayerTone& tone, const WaveT
           spinStep(*c.spin, voice.spin, std::fabs(f), c.rate, nx, ny);
           if (c.spinW < 1) { hx = switchBlend(hx, nx, c.spinW); hy = switchBlend(hy, ny, c.spinW); }
           else { hx = nx; hy = ny; }
+        }
+        /* Orbit (1 Dec): its ring worked out from the voice at its full quarter
+           turn, whatever the Width (orbit.h says why), and added to what is heard. */
+        if (orbiting) {
+          if (voice.orbitMode == 0) { voice.orbit.clear(); voice.orbitMode = 1; }
+          if (c.orbitHighOut) voice.orbit.clearHigh();
+          const Cplx ring = orbitRing(*c.orbit, voice.orbit, std::fabs(f), c.rate, Cplx(lateBy(heardQuarter), a));
+          hx += c.orbitW * ring.real(); hy += c.orbitW * ring.imag();
         }
         c.heard[0] += hx;
         c.heard[1] += hy;

@@ -459,8 +459,16 @@ Do not re-litigate these without a reason; each replaced something that failed.
   The switch is the type's main amount (`planeShaping`, `planeStart`): Spin
   at a Mix of 50, Crush 6 bits, Custom a Twist of 15. The host's `twist`
   knob is **Plane amount**, the hidden `planeAmount` slider, the type's main
-  amount (`planeAmountTo`: in Custom the old Twist on the old law). Orbit
-  comes in the second batch. `planetypes.py` (the core's piece) holds it.
+  amount (`planeAmountTo`: in Custom the old Twist on the old law).
+  **Orbit** (`scope/orbit.h`, the second batch) is a direction-aware
+  resonator on each Poly voice, following its note, read at the voice's
+  full quarter turn whatever the Width (the owner's): Amount and Pitch on
+  the line, Modes (the bank of eight or one pair), Decay, Hand and Split in
+  the rest; its start an Amount of 0.75 on the bank, half way to round 3's
+  strong 1.5; the governor's step down the bank's upper four, faded out
+  before a copy or a voice. The rest draws the type (`paintPlaneFigure`):
+  Spin's rose, Orbit's spiral, Crush's grid magnified. `planetypes.py` (the
+  core's piece) holds it.
   The Plane's line has **Chord · Each note** first (30 Nov, the owner's, after
   the Plane and Space study, `web/docs/listening/plane-space/`): where the
   bending stages act, on the sum as they always did (Chord, the default, the

@@ -244,13 +244,69 @@ def run(kit):
           float(sp[2]) == 40 and float(cu[3]) == 15 and cr[4] == "6" and float(cr[5]) == 50, "%s %s %s" % (sp, cu, cr))
     null("and in Spin it leaves the Twist where it was", float(sp[3]) == 0, str(sp))
 
+    # --- Orbit (batch 2): it rings only what turns its way, chooses the same harmonics at any Width, and goes strong ---
+    SAW = dict(BASE, shape="ramp")
+    def lifts(setup, width):
+        """Each of A3's first six harmonics' level through Orbit, less the dry's, in dB, at a Width."""
+        def lv(st):
+            p, _ = power(held(kit, dict(SAW, **st), [A3], width=width))
+            return np.array([10 * np.log10(near(p, 220 * k) + 1e-30) for k in range(1, 7)])
+        return lv(setup) - lv({})
+    one = {"planeType": "orbit", "orbitModes": "one", "orbitPitch": 300, "orbitDecay": 900, "orbitAmount": 100}
+    ccw100, cw100 = lifts(dict(one, orbitHand=100), 100), lifts(dict(one, orbitHand=-100), 100)
+    plain100 = lifts(dict(one, orbitHand=0), 100)
+    check("at Width 100, A3's third harmonic turns counter-clockwise: Orbit hearing that way lifts it %.1f dB" % ccw100[2],
+          ccw100[2] > 6, str(np.round(ccw100, 2)))
+    check("and hearing clockwise, which nothing at three times the note does, leaves it: %.2f dB" % cw100[2],
+          abs(cw100[2]) < 0.5, str(np.round(cw100, 2)))
+    null("both ways at once, a plain resonator, lifts it too (%.1f dB)" % plain100[2], plain100[2] > 6)
+    # Which harmonics it rings, by the bank hearing counter-clockwise: each of the six lifted past 3 dB or left within one.
+    # The ring is the same at any Width, read at the full quarter turn; what it adds to differs with the Width (the heard
+    # left is later or earlier against it), so the choice is read, not the decibels.
+    bank = {"planeType": "orbit", "orbitModes": "bank", "orbitDecay": 900, "orbitAmount": 100}
+    chose = lambda l: [bool(v > 3) for v in l]
+    b100, b50, bcw = lifts(dict(bank, orbitHand=100), 100), lifts(dict(bank, orbitHand=100), 50), lifts(dict(bank, orbitHand=-100), 100)
+    clear = lambda l: all(v > 3 or abs(v) < 1 for v in l)
+    check("Orbit's bank chooses the same harmonics at Width 50 as at 100: %s" % chose(b100),
+          chose(b50) == chose(b100) and any(chose(b100)) and not all(chose(b100)) and clear(b50) and clear(b100),
+          "%s against %s" % (np.round(b50, 2), np.round(b100, 2)))
+    null("and hearing the other way it chooses the others: %s" % chose(bcw), chose(bcw) != chose(b100), str(np.round(bcw, 2)))
+
+    def differs(setup, notes=TRIAD):
+        dry = held(kit, BASE, notes, t=3.0)[int(1.0 * RATE):]
+        wet = held(kit, dict(BASE, **setup), notes, t=3.0)[int(1.0 * RATE):]
+        return 10 * np.log10(np.mean((wet - dry) ** 2) / np.mean(dry ** 2))
+    strong = differs({"planeType": "orbit", "orbitModes": "bank", "orbitDecay": 4000, "orbitHand": 100, "orbitAmount": 150})
+    gentle = differs({"planeType": "orbit", "orbitModes": "one", "orbitPitch": 300, "orbitDecay": 900, "orbitHand": 100,
+                      "orbitAmount": 35})
+    check("round 3's strong setting (the bank, 4 s, Amount 1.5) is plainly heard: it differs from the dry by %.1f dB" % strong,
+          strong > 0)
+    null("round 2's (Pitch 3, 900 ms, Amount 0.35, one pair) differs far less: %.1f dB" % gentle, gentle < strong - 6)
+
+    ub, uo = units({"planeType": "orbit", "orbitAmount": 100}), units({"planeType": "orbit", "orbitModes": "one", "orbitAmount": 100})
+    check("Orbit's bank on each of four notes costs four of kOrbitBankCost (36), and one pair four of kOrbitCost (7): %.1f and %.1f"
+          % (ub - u0, uo - u0), abs(ub - u0 - 144) < 1e-9 and abs(uo - u0 - 28) < 1e-9)
+    # The governor's step down of the bank: read from the budget's word, which the face says.
+    def thin_word(setup):
+        heavy = dict(BASE, shape="drawbars", oscUnison=7, **setup)
+        lines = [["make", RATE, code(heavy, 16)], ["to", 0.05]] + [["midi", 0x90, n, 100] for n in (48, 52, 55, 59, 62, 65)]
+        lines += [["to", 0.4], ["read", "orbitthin"]]
+        return kit.render(lines)[-1]["orbitthin"]
+    tb, to = thin_word({"planeType": "orbit", "orbitAmount": 100}), thin_word({"planeType": "orbit", "orbitModes": "one", "orbitAmount": 100})
+    check("a heavy chord of six with Orbit's bank: the governor rings four of its eight before a copy goes", tb[0] == "1", str(tb))
+    null("with one pair there is nothing to step down", to[0] == "0", str(to))
+
+    oa = amount({"planeType": "orbit"}, 50)
+    check("the Plane amount in Orbit is its Amount over 0 to 3: 50 is 1.5", float(oa[5]) == 50, str(oa))
+
     # --- latency ---
     def late(setup):
         lines = [["make", RATE, code(dict(BASE, **setup), 16)], ["to", 0.05], ["midi", 0x90, A3, 100], ["to", 0.2],
                  ["read", "stagedelay"]]
         return int(kit.render(lines)[-1]["stagedelay"][0])
     ls, lt = late({"spinMix": 100}), late({"planeType": "custom", "planeTwist": 20})
-    check("Spin puts nothing late to tell a host: %d samples" % ls, ls == 0)
+    lo = late({"planeType": "orbit", "orbitAmount": 150})
+    check("Spin and Orbit put nothing late to tell a host: %d and %d samples" % (ls, lo), ls == 0 and lo == 0)
     null("the Twist at 2x does: %d" % lt, lt == 31)
 
     # --- Spin switched in mid-chord ---
