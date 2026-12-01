@@ -4387,7 +4387,8 @@ int main() {
     const auto clipCode = scope::encodeSetup(*scope::jsonParse(scope::utf8To16(
         R"({"shape":"sine","freq":220,"timebase":3,"midiMode":"poly","oscRatio":1,"oscFm":8,"vcfType":1,"vcfCut":700,)"
         R"("atk":1,"dec":1000,"sus":25,"rel":500,"display":"xy","persistence":"0.3","oscScan":50,"scanStrike":100,)"
-        R"("pictureAmount":0,"planeLimit":1,"planeRadius":20})")));
+        // Custom named (1 Dec): a code made now is not read by the version-16 pass, and Radial is Custom's.
+        R"("pictureAmount":0,"planeType":"custom","planeLimit":1,"planeRadius":20})")));
     const bool clipTaken = clipCode && lat.pageSetup(*clipCode, "");
     const auto tines = clipTaken ? told(-1) : std::make_pair(-1, -1);
     // A Settled sound: the bank's first under that heading, by heading rather than by name.
