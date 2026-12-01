@@ -42,6 +42,7 @@ for it, each with its null:
   crossfade (an instant switch, the switch time nought) as the null.
 """
 import base64, hashlib, json, os, re, sys
+from pieces.kit import bank_today
 import numpy as np
 
 RATE = 48000
@@ -57,9 +58,8 @@ def code(setup):
 
 
 def bank():
-    s = open(os.path.join(CORE, "include", "scope", "presets.h")).read()
-    lib = json.loads("".join(re.findall(r'R"preset\((.*?)\)preset"', s, re.S)))
-    base = json.loads(re.search(r'R"base\((.*?)\)base"', s, re.S).group(1))
+    # In today's names (kit.bank_today: presets.h is version 17's since the free rack's R1).
+    lib, base = bank_today(os.path.join(CORE, "include"))
     return {e[0]: e[1] for sec in lib for e in sec[1]}, base
 
 

@@ -99,16 +99,48 @@ inline std::vector<ModDest> genDests() {
   add("gen.freq", slot::Freq); add("gen.amp", slot::Amp, true); add("gen.phase", slot::Phase);
   add("gen.ratio", slot::Ratio);
   for (int k = 0; k < 9; k++) add("gen.bar" + std::to_string(k), slot::Drawbar + k);
-  add("gen.morph", slot::Morph); add("gen.radius", slot::Radius); add("gen.twist", slot::Twist);
+  add("gen.morph", slot::Morph);
   add("gen.fm", slot::Fm); add("gen.sync", slot::Sync); add("gen.drive", slot::Drive); add("gen.fold", slot::Fold);
-  add("gen.vcf", slot::Vcf); add("gen.echo", slot::Echo); add("gen.echoTime", slot::EchoTime);
+  add("gen.vcf", slot::Vcf);
   add("gen.width", slot::Width); add("gen.table", slot::Table);
-  add("gen.turn", slot::Turn);
   add("gen.bend", slot::Bend); add("gen.bendAt", slot::BendAt);
-  add("gen.phaser", slot::Phaser);
-  add("gen.delayTone", slot::DelayTone);
-  add("gen.reverb", slot::Reverb); add("gen.reverbSize", slot::ReverbSize); add("gen.reverbTone", slot::ReverbTone);
-  add("gen.spaceTurn", slot::SpaceTurn);  // Space's Turn (30 Nov)
+  /* The eleven that were a module's - gen.radius, gen.twist, gen.turn,
+     gen.echo, gen.echoTime, gen.delayTone, gen.phaser, gen.reverb and its
+     size and tone, gen.spaceTurn - are the rack's instances' since R1
+     (rackDests, below), and a code's are renamed by setup.h's version-17
+     pass. */
+  return out;
+}
+
+/* The rack's destinations (free-rack R1): each instance's, "fx.<id>.<param>",
+   on its place's slots, for the instances a rack holds - given as (place,
+   number) - so a routing to an instance the rack does not hold reaches
+   nothing, as one to any destination not registered. The params a type
+   takes a routing on are kRackDestParamNames' (setup.h's kRackDestParams). */
+inline constexpr const char* kRackDestParamNames[kRackPlaces][4] = {
+  { "radius", "twist", "turn", nullptr }, { "turn", nullptr, nullptr, nullptr }, { nullptr, nullptr, nullptr, nullptr },
+  { "mix", nullptr, nullptr, nullptr }, { nullptr, nullptr, nullptr, nullptr }, { "mix", "time", "tone", nullptr },
+  { "mix", "size", "tone", nullptr },
+};
+inline std::string rackInstanceId(int place, int number) { return std::string(kRackCodes[place]) + std::to_string(number); }
+inline std::vector<ModDest> rackDests(const std::vector<std::pair<int, int>>& instances) {
+  std::vector<ModDest> out;
+  for (const auto& [place, number] : instances) {
+    for (int k = 0; k < 4; k++) {
+      const char* param = kRackDestParamNames[place][k];
+      if (!param) continue;
+      ModDest d;
+      d.id = "fx." + rackInstanceId(place, number) + "." + param;
+      d.slot = slot::rack(place, k);
+      out.push_back(std::move(d));
+    }
+  }
+  return out;
+}
+// Today's seven, as a rack with no `rack` field holds them.
+inline std::vector<std::pair<int, int>> rackDefaultInstances() {
+  std::vector<std::pair<int, int>> out;
+  for (int p = 0; p < kRackPlaces; p++) out.emplace_back(p, 1);
   return out;
 }
 
@@ -162,7 +194,10 @@ inline bool routingAllowed(const ModSource* source, const ModDest* dest) {
 struct StageBundle { const char* source; const char* dest; double weight; };
 inline constexpr StageBundle kStageBundles[] = {
   { "stage.glow", "gen.fold", 0.5 },
-  { "stage.motion", "gen.echo", 0.5 },
+  /* A module's push names its type and param, "fx.@<code>.<param>", and
+     lands on the first-made instance of the type the rack holds - the lowest
+     number (free-rack decision 4) - or, with none, on nothing (Matrix::setRack). */
+  { "stage.motion", "fx.@dl.mix", 0.5 },
   /* Memory on the Plane's old Twist: pushed on every sound with a Picture
      amount, so the twist stage runs on nearly every sound there is. Since
      the Plane's types (1 Dec) the twist's slot - this push and any routing -
@@ -170,9 +205,9 @@ inline constexpr StageBundle kStageBundles[] = {
      (plane.h's shapeSet), so every older sound plays to the bit. Whether
      Memory should push something else is the owner's to decide: it would
      change every sound. */
-  { "stage.memory", "gen.twist", 0.3 },
+  { "stage.memory", "fx.@pl.twist", 0.3 },
   { "stage.memory", "gen.phase", 0.3 },
-  { "stage.memory", "gen.phaser", 0.3 },
+  { "stage.memory", "fx.@ph.mix", 0.3 },
 };
 inline bool isStageKey(const std::string& key) { return key.rfind("stage.", 0) == 0; }
 
@@ -203,6 +238,7 @@ class Matrix {
  public:
   Matrix() {
     for (auto& d : genDests()) registerDest(std::move(d));
+    setRack(rackDefaultInstances());
     routes_.reserve(64);
   }
 
@@ -219,6 +255,34 @@ class Matrix {
     dests_.push_back(std::move(dest));
   }
   const std::vector<ModDest>& dests() const { return dests_; }
+  /* The rack the routings reach (free-rack R1), as (place, number) for each
+     instance it holds: the destinations of the last rack go and this one's
+     come, and the Picture's pushes land on the first-made of each type. Done
+     where a setup loads, never per sample: it makes strings. */
+  void setRack(const std::vector<std::pair<int, int>>& instances) {
+    std::vector<ModDest> kept;
+    for (auto& d : dests_) if (d.id.rfind("fx.", 0) != 0) kept.push_back(std::move(d));
+    dests_ = std::move(kept);
+    destIndex_.clear();
+    for (std::size_t i = 0; i < dests_.size(); ++i) destIndex_[dests_[i].id] = i;
+    for (auto& d : rackDests(instances)) registerDest(std::move(d));
+    for (std::size_t i = 0; i < std::size(kStageBundles); ++i) {
+      std::string dest = kStageBundles[i].dest;
+      if (dest.rfind("fx.@", 0) == 0) {
+        const std::string code = dest.substr(4, 2), param = dest.substr(7);
+        int first = 0, place = -1;
+        for (const auto& [p, n] : instances)
+          if (code == kRackCodes[p] && (first == 0 || n < first)) { first = n; place = p; }
+        dest = place < 0 ? std::string() : "fx." + rackInstanceId(place, first) + "." + param;
+      }
+      stageDest_[i] = std::move(dest);
+      if (i < stage_.size()) stage_[i].destId = stageDest_[i];
+    }
+    gateSeen_.clear();
+    dirty_ = true;
+  }
+  // Where a Picture push lands now: its bundle's destination, resolved (setRack).
+  const std::string& stageDest(std::size_t i) const { return stageDest_[i]; }
 
   // --- the routings -------------------------------------------------------------
 
@@ -573,7 +637,7 @@ class Matrix {
     if (amount > 0 || amountB > 0) {
       long serial = 0;
       for (const auto& b : kStageBundles) {
-        Routing r { b.source, b.dest, amount * b.weight, --serial, std::nullopt };
+        Routing r { b.source, stageDest_[stage_.size()], amount * b.weight, --serial, std::nullopt };
         if (amountB != amount) r.amountB = amountB * b.weight;
         stage_.push_back(std::move(r));
       }
@@ -600,7 +664,7 @@ class Matrix {
   void regate() {
     if (!stageGate_) return;
     std::vector<int> now;
-    for (const auto& b : kStageBundles) now.push_back(stageGate_(b.dest));
+    for (const auto& d : stageDest_) now.push_back(stageGate_(d));
     if (now != gateSeen_) { gateSeen_ = std::move(now); dirty_ = true; }
   }
   const std::vector<Routing>& stage() const { return stage_; }
@@ -1000,6 +1064,7 @@ class Matrix {
   std::vector<Route> routes_;
   mutable std::vector<Routing> heard_;
   std::vector<Routing> stage_;
+  std::array<std::string, std::size(kStageBundles)> stageDest_ {};
   double stageAt_ = -1, stageAtB_ = -1;  // no amount yet, so the first is made
   std::function<int(const std::string&)> stageGate_;  // a render's off means off; none in the instrument
   std::vector<int> gateSeen_;

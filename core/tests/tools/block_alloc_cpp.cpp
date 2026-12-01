@@ -135,7 +135,7 @@ int main(int argc, char** argv) {
   const auto slide = [&](const char* id, const char16_t* v) { ins.apply(*Instrument::slider(id, v)); };
   if (path == "input") ins.apply(Instrument::click("srcMic"));
   if (path == "bands") { ins.apply(Instrument::click("srcMic")); ins.apply(Instrument::control("srcBands", str("1"))); }
-  if (path == "rack" || path == "morph" || path == "host") {
+  if (path == "rack" || path == "rackorder" || path == "morph" || path == "host") {
     slide("delayMix", u"40"); slide("phaserMix", u"40"); slide("chorusMix", u"40"); slide("reverbMix", u"30"); slide("planeTwist", u"50");
   }
   if (path == "morph" || path == "host") {
@@ -194,6 +194,7 @@ int main(int argc, char** argv) {
   int bornFirst = -1, bornLast = -1;
   long modeFlips = 0;
   bool eachWas = false, wideWas = false;
+  std::string orderWas;  // the rack's order as last seen, rackorder's
   int typeWas = -1, tailsMost = 0;
   const auto newest = [&] {
     int most = 0;
@@ -235,6 +236,19 @@ int main(int argc, char** argv) {
         ins.apply(Instrument::control("planeType", str(tick % 24 == 0 ? "spin" : tick % 24 == 8 ? "crush" : "custom")));
       // On `space` its Width away from rest and back every eighth block: a module coming in and going out, its line emptied in place.
       if (path == "space" && tick % 8 == 0) slide("spaceWidth", tick % 16 == 0 ? u"140" : u"100");
+      /* The free rack's R1: the face's order menu moved every eight blocks
+         through all six orders, which reorders the rack's instances where they
+         stand and hands the new order to both racks - in place, nothing made. */
+      if (path == "rackorder" && tick % 8 == 0) {
+        static const char* const kOrders[] = { "pdc", "cpd", "cdp", "dpc", "dcp", "pcd" };
+        ins.apply(Instrument::control("fxOrder", str(kOrders[(tick / 8) % 6])));
+      }
+      if (path == "rackorder") {
+        const auto& r = ins.generator().rack();
+        std::string now;
+        for (int k = 0; k < r.count(); k++) now += static_cast<char>('0' + r.at(k));
+        if (now != orderWas) { orderWas = now; modeFlips++; }
+      }
       /* On `delaymodes` every eighth block the Chorus goes to Drift and back, the fade to Phosphor and back
          and the repeats' shift on and off: each mode coming in starts from lines emptied in place. */
       if (path == "delaymodes" && tick % 8 == 0) {
@@ -302,6 +316,7 @@ int main(int argc, char** argv) {
   if (path == "planemode") did = static_cast<double>(modeFlips);
   // space: how many times Space's Width went away from rest and back in the counted blocks.
   if (path == "space") did = static_cast<double>(modeFlips);
+  if (path == "rackorder") did = static_cast<double>(modeFlips);  // orders taken: the face moved it, and the rack heard
   // delaymodes: how many times the three went to Drift, Phosphor and a shift and back in the counted blocks.
   if (path == "delaymodes") did = static_cast<double>(modeFlips);
   // planetype (1 Dec): how many times the generator's type changed in the counted blocks.

@@ -867,7 +867,7 @@ check("and against B's own repeats given A's tone",
 # and a core with its emptying taken out (plane.h's timeRuns without
 # timeFresh) keeps one, so it is the emptying these hold and not something
 # else that falls silent.
-fresh_core = mutant("functions_cpp", "plane.h", "    if (!(fx.was & bit)) timeFresh(fx, bit);\n", "", "unemptied")
+fresh_core = mutant("functions_cpp", "plane.h", "    if (!p.was) fresh();\n", "    (void)fresh;\n", "unemptied")
 for over in FRESH_RUNS:
     k = next(i for i, l in enumerate(lines) if l == plane_call(over))
     off, back = over["ev"].split(";")
@@ -1594,7 +1594,7 @@ gnull("time-own-delay", "set timeOwn 4 1", "set timeOwn 0 1", "B's delay shared,
 # plane's null, above) keeps B's line through the gap and plays it, which the
 # page's recorded run must not match - so these two runs can tell a line
 # emptied from one kept.
-fresh_gen = mutant("generator_cpp", "plane.h", "    if (!(fx.was & bit)) timeFresh(fx, bit);\n", "", "unemptied")
+fresh_gen = mutant("generator_cpp", "plane.h", "    if (!p.was) fresh();\n", "    (void)fresh;\n", "unemptied")
 for name in ("layers-back", "layers-back-own"):
     i = next(k for k, (n, _) in enumerate(runs) if n == name)
     with open(os.path.join(BUILD, "one_gen.txt"), "w") as f: f.write(runs[i][1] + "\n")
@@ -2613,6 +2613,7 @@ golden.section("setup codes", "setup")
 # code or the setup read back, compared character for character.
 import json as _json, base64
 sexe = build("setup_cpp")
+sexe_setup = sexe  # kept by this name for the free rack's round trip, after sexe is another tool's
 def sboth(lines, name="setup_one.txt"):
     path = os.path.join(BUILD, name)
     with open(path, "w", encoding="utf-8") as f: f.write("\n".join(lines) + "\n")
@@ -2851,7 +2852,85 @@ V15 += [{"v": 14, "eqOn": True, "bEqCutHighFreq": 500, "bPlane": True, "layers":
 V15_FROM = len(scmds)
 scmds += ["decode " + code_of(_json.dumps(st, separators=(",", ":"))) for st in V15]
 sjs, scpp = sboth(scmds, "setup.txt")
-bad = [i for i, (a, b) in enumerate(zip(sjs, scpp)) if a != b]
+# The free rack's R1 (1 Dec): the recording is of codes and setups in today's
+# names, made before the rack's version 17. Each recorded line is mapped here,
+# once, to what the same answer is in version 17 - each of today's module
+# fields renamed to its instance's by the page's RACK_BINDINGS (held to the
+# core's own frozen map just below), `fxOrder` written as `rack` where it is
+# not today's order and gone where it is, the module destinations of the
+# routings and the morph's ends renamed, and the version 16 a line came up to
+# read as 17 - by text, not by the core's pass, so the two are independent.
+# The core's lines are held to the mapped ones; the checks below that read the
+# recording's own content read it as recorded.
+RACK_BINDINGS_PAGE = _json.loads(subprocess.run(["node", os.path.join(HERE, "tools", "setup_page.mjs"), _one("bindings")],
+                                                check=True, capture_output=True, text=True).stdout)
+RACK_RENAMES_CORE = _json.loads(subprocess.run([sexe, _one("renames")], check=True, capture_output=True, text=True).stdout)
+check("the page's RACK_BINDINGS are the core's frozen version-17 map, field for field (%d)" % len(RACK_BINDINGS_PAGE),
+      RACK_BINDINGS_PAGE == RACK_RENAMES_CORE and len(RACK_BINDINGS_PAGE) == 143 and RACK_BINDINGS_PAGE["bTurn"] == "pl1.turn.b",
+      repr(set(RACK_BINDINGS_PAGE.items()) ^ set(RACK_RENAMES_CORE.items()))[:300])
+_ORDERS17 = {o: " ".join(["pl1", "sp1", "eq1"] + [{"p": "ph1", "c": "ch1", "d": "dl1"}[c] for c in o] + ["rv1"])
+             for o in ("pdc", "cpd", "cdp", "dpc", "dcp")}
+_DESTS17 = {"gen.radius": "fx.pl1.radius", "gen.twist": "fx.pl1.twist", "gen.turn": "fx.pl1.turn", "gen.spaceTurn": "fx.sp1.turn",
+            "gen.phaser": "fx.ph1.mix", "gen.echo": "fx.dl1.mix", "gen.echoTime": "fx.dl1.time", "gen.delayTone": "fx.dl1.tone",
+            "gen.reverb": "fx.rv1.mix", "gen.reverbSize": "fx.rv1.size", "gen.reverbTone": "fx.rv1.tone"}
+_MORPH17 = dict({k: v for k, v in RACK_BINDINGS_PAGE.items() if not v.endswith(".b")}, planeTurn="pl1.turn")
+_SCALAR = r'(?:"(?:[^"\\]|\\.)*"|-?[0-9][0-9.eE+-]*|true|false|null)'
+def _js_str(text):
+    """A string as JSON.stringify writes it, for the ASCII the routings and morph ends hold here."""
+    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+def _parts(text, sep, rename_part):
+    return sep.join(rename_part(p) for p in text.split(sep))
+def _dest17(part):
+    a = part.find(">")
+    if a < 0: return part
+    at = part.find("@", a + 1)
+    dest = part[a + 1:] if at < 0 else part[a + 1:at]
+    return part if dest not in _DESTS17 else part[:a + 1] + _DESTS17[dest] + ("" if at < 0 else part[at:])
+def _morph17(text):
+    if not text.startswith("="): return text
+    def one(p):
+        c = p.find(":")
+        i = p if c < 0 else p[:c]
+        return p if i not in _MORPH17 else _MORPH17[i] + ("" if c < 0 else p[c:])
+    return "=" + _parts(text[1:], ",", one)
+def json17(text, defaults=False):
+    """An object's JSON text, today's names to version 17's (see above)."""
+    for old, new in RACK_BINDINGS_PAGE.items():
+        text = re.sub(r'(?<=[{,])"%s":' % re.escape(old), '"%s":' % new, text) if not defaults else \
+               re.sub(r'(?<=[{,])"%s":%s(,?)' % (re.escape(old), _SCALAR), "", text)
+    def order(m):
+        value = m.group(2)
+        if defaults: return m.group(1) + '"rack":"pl1 sp1 eq1 ph1 ch1 dl1 rv1"' + m.group(3)
+        if value[1:-1] in _ORDERS17 and value.startswith('"'): return m.group(1) + '"rack":"%s"' % _ORDERS17[value[1:-1]] + m.group(3)
+        return m.group(1) if m.group(3) == "," else ("" if m.group(1) == "," else m.group(1))
+    text = re.sub(r'([{,])"fxOrder":(%s)(,|(?=}))' % _SCALAR, order, text)
+    text = text.replace("{,", "{").replace(",}", "}")
+    def strings(key, fn):
+        nonlocal text
+        def one(m):
+            raw = _json.loads(m.group(2))
+            new = fn(raw)
+            return m.group(1) + (_js_str(new) if new != raw else m.group(2))
+        text = re.sub(r'((?<=[{,])"%s":)("(?:[^"\\]|\\.)*")' % key, one, text)
+    for k in ("mod", "modB"): strings(k, lambda t: _parts(t, ";", _dest17))
+    for k in ("morphA", "morphB"): strings(k, _morph17)
+    if not defaults: text = re.sub(r'(?<=[{,])"v":16(?=[,}])', '"v":17', text)
+    return text
+def line17(line):
+    if line.startswith("read "): return "read " + json17(line[5:])
+    if line.startswith("code "):
+        code = line[5:]
+        raw = base64.b64decode(code + "=" * (-len(code) % 4)).decode("latin-1")
+        return "code " + base64.b64encode(json17(raw).encode("latin-1")).decode().rstrip("=")
+    if line.startswith("{"): return json17(line, defaults=True)
+    return line
+sjs17 = [line17(l) for l in sjs]
+bad = [i for i, (a, b) in enumerate(zip(sjs17, scpp)) if a != b]
+check("the recording's map to version 17 moves something: %d lines of %d, codes, reads and the defaults"
+      % (sum(1 for a, b in zip(sjs, sjs17) if a != b), len(sjs)),
+      sum(1 for a, b in zip(sjs, sjs17) if a != b and a.startswith("code ")) >= 100
+      and sum(1 for a, b in zip(sjs, sjs17) if a != b and a.startswith("read ")) >= 100 and sjs17[0] != sjs[0])
+check("null: unmapped, the recording is not the core's", sum(1 for a, b in zip(sjs, scpp) if a != b) > 200)
 v11 = sjs[V11_FROM:V11_FROM + len(V11)]
 check("version 11: a Picture amount saved before it reads as the push it meant, 47 as 75.2, the top at 100, and one saved at 11 as it was",
       '"pictureAmount":75.2' in v11[0] and '"pictureAmount":100' in v11[1] and '"bPictureAmount":48' in v11[1]
@@ -2869,7 +2948,11 @@ check("version 13: a code from before the drawn envelopes gets the old envelope'
       and '"v":%s' % re.search(r"kSetupVersion = (\d+)", open(os.path.join(CORE, "include", "scope", "setup.h")).read()).group(1) in v13[0],
       " | ".join(x[:140] for x in v13))
 check("null: the codes as written name no shape", not any(_old("envShape", _json.dumps(st)) for st in V13))
-v14 = [_json.loads(l[5:]) if l.startswith("read ") else None for l in scpp[V14_FROM:V14_FROM + len(V14)]]
+# Read in today's names (the face's, setup.h's faceSetupOf), which these checks were written in.
+def face_obj(d):
+    back = {v: k for k, v in RACK_BINDINGS_PAGE.items()}
+    return {back.get(k, k): v for k, v in d.items()} if isinstance(d, dict) else d
+v14 = [face_obj(_json.loads(l[5:])) if l.startswith("read ") else None for l in scpp[V14_FROM:V14_FROM + len(V14)]]
 def _old_hz(k, p): lo, octs = V14_OLD[k]; return lo * 2 ** (octs * max(0, min(100, p)) / 100)
 def _new_hz(p): return 20 * 1000 ** (max(0, min(1000, p)) / 1000)
 def _v14_miss(rows):
@@ -2895,7 +2978,7 @@ check("an old code with the EQ in it and a band left out has that band's old mid
       and "bEqHighFreq" not in ex[2] and ex[3] and abs(_new_hz(ex[3]["eqLowFreq"]) - 160) < 1e-9 * 160
       and ex[3]["bEqMidFreq"] == "abc" and ex[4] and ex[4]["eqLowFreq"] == 50 and ex[0]["v"] >= 14,
       repr(ex)[:400])
-v15 = [_json.loads(l[5:]) if l.startswith("read ") else None for l in scpp[V15_FROM:V15_FROM + len(V15)]]
+v15 = [face_obj(_json.loads(l[5:])) if l.startswith("read ") else None for l in scpp[V15_FROM:V15_FROM + len(V15)]]
 def _v15_in(p, cut):
     """In before version 15, as restore read it: a number held to the knob's ends, its hertz past the cut's end."""
     if p is None: p = 0
@@ -2941,16 +3024,30 @@ def spage(path, page=None):
     return subprocess.run(["node", os.path.join(HERE, "tools", "setup_page.mjs"), path], env=env,
                           check=True, capture_output=True, text=True).stdout.split("\n")
 swa = spage(os.path.join(BUILD, "setup.txt"))
-check("the page's defaults, key for key and value for value, as recorded and as the page has them now",
-      sjs[0] == scpp[0] and swa[0] == scpp[0] and sjs[0].count(":") > 170)
+check("the page's defaults, key for key and value for value, as recorded (through the rack's map) and as the page has them now",
+      sjs17[0] == scpp[0] and swa[0] == sjs[0] and sjs[0].count(":") > 170 and '"rack":"pl1 sp1 eq1 ph1 ch1 dl1 rv1"' in scpp[0])
 # The table they come from (SETUP_FIELDS, schema.h since 7 Nov): every menu
 # and range restore reads a setup by, which the core held in restore.h by
 # hand until then. Written out by write_schema.py; this is what says it was.
 fjs, fcpp = sboth(["fields"], "setup_fields.txt")
 fpage = spage(os.path.join(BUILD, "setup_fields.txt"))
-check("the table of fields and rules the core reads a setup by is the page's, as recorded and as it is now, character for character",
-      fjs[0] == fcpp[0] and fpage[0] == fcpp[0] and '"planeSnap":[0,["menu",[0,5,6]]]' in fjs[0] and '"bSnap":[null,["twin","planeSnap"]]' in fjs[0],
-      "%d against %d characters" % (len(fjs[0]), len(fcpp[0])))
+# Since the free rack's R1 the core's table is the page's less every field
+# RACK_BINDINGS gives an instance, with `rack` in fxOrder's place, and the
+# instances read by RACK_TYPES: write_schema.py's derivation, held here.
+sys.path.insert(0, os.path.join(HERE, "tools"))
+import write_schema as _ws
+_page4 = subprocess.run(["node", os.path.join(HERE, "tools", "setup_page.mjs"),
+                         _one("fields\nracktypes\nrackdefault\nbindings")], check=True, capture_output=True, text=True).stdout.strip().split("\n")
+_want_table, _want_types = _ws.core_tables(_page4)
+_core_types = subprocess.run([sexe, _one("racktypes")], check=True, capture_output=True, text=True).stdout.strip()
+check("the table of fields and rules the core reads a setup by is the page's as recorded and as it is now, less the fields "
+      "the rack's instances took, character for character",
+      fjs[0] == fpage[0] and _want_table == fcpp[0] and '"planeOS":[2,["menu",[1,2,4]]]' in fcpp[0] and '"delayMix"' not in fcpp[0]
+      and '"bSnap"' not in fcpp[0] and '"rack":["pl1 sp1 eq1 ph1 ch1 dl1 rv1",["rack"]]' in fcpp[0]
+      and '"planeSnap":[0,["menu",[0,5,6]]]' in fjs[0] and '"bSnap":[null,["twin","planeSnap"]]' in fjs[0],
+      "%d against %d characters" % (len(_want_table), len(fcpp[0])))
+check("and its rack's types are the page's RACK_TYPES, character for character", _want_types == _core_types
+      and '"snap":[0,["menu",[0,5,6]]]' in _core_types and _core_types.count('"code"') == 7)
 # Its null: the page with Snap's menu back to every bit, read beside the
 # same core, does not compare.
 snapped_page = os.path.join(BUILD, "scope_snap_null.html")
@@ -2958,7 +3055,15 @@ with open(os.path.join(HERE, "..", "..", "web", "scope.html"), encoding="utf-8")
 assert snap_text.count('planeSnap: [0, ["menu", [0, 5, 6]]]') == 1
 with open(snapped_page, "w", encoding="utf-8") as f: f.write(snap_text.replace('planeSnap: [0, ["menu", [0, 5, 6]]]', 'planeSnap: [0, ["menu", [0, 1, 2, 3, 4, 5, 6]]]'))
 fnull = spage(os.path.join(BUILD, "setup_fields.txt"), snapped_page)[0]
-check("null: a page whose Snap offers every bit again is not the core's table", fnull != fcpp[0] and fnull.startswith("{"))
+check("null: a page whose Snap offers every bit again is not the core's table", fnull != fjs[0] and fnull.startswith("{"))
+_snap_null = subprocess.run(["node", os.path.join(HERE, "tools", "setup_page.mjs"), _one("fields\nracktypes\nrackdefault\nbindings")],
+                            env=dict(os.environ, SCOPE_PAGE=snapped_page), check=True, capture_output=True, text=True).stdout.strip().split("\n")
+try:
+    _ws.core_tables(_snap_null)
+    _snap_stopped = False
+except SystemExit:
+    _snap_stopped = True
+check("null: and that page's own row, disagreeing with RACK_TYPES, stops write_schema's derivation", _snap_stopped)
 enc = [i for i, c in enumerate(scmds) if c.startswith("encode")]
 dec = [i for i, c in enumerate(scmds) if c.startswith("decode")]
 check("%d snapshots encode to the page's code, character for character" % len(enc),
@@ -3065,8 +3170,20 @@ check("and the comparison fails against the page's lines one command out of step
 # The site's codec (spage, above) on every command: its lines are the page's
 # own JavaScript codec's as recorded, to the character, throws and
 # unreadable included.
-check("the site's codec, compiled, on all %d commands: the page's lines to the character" % len(scmds),
-      swa == sjs, next(("line %d: %s | %s" % (i, a[:80], b[:80]) for i, (a, b) in enumerate(zip(swa, sjs)) if a != b), ""))
+# Since the free rack's R1 the page's codec crosses the binding (scope_wasm.cpp):
+# a code it makes is version 17's, and a setup it reads is handed back in
+# today's names - each line the recording's, but that an old code's `fxOrder`
+# at today's order, or one restore would not take, is gone (the pass takes it
+# out, and the face reads none as today's).
+def face_line(line):
+    if not line.startswith("read "): return line
+    def order(m):
+        if m.group(2).startswith('"') and m.group(2)[1:-1] in _ORDERS17: return m.group(0)
+        return m.group(1) if m.group(3) == "," else ("" if m.group(1) == "," else m.group(1))
+    return re.sub(r'([{,])"fxOrder":(%s)(,|(?=}))' % _SCALAR, order, line).replace("{,", "{").replace(",}", "}")
+swa_want = [sjs17[i] if l.startswith("code ") else face_line(l) for i, l in enumerate(sjs)]
+check("the site's codec, compiled, on all %d commands: the page's lines to the character, through the binding" % len(scmds),
+      swa == swa_want, next(("line %d: %s | %s" % (i, a[:80], b[:80]) for i, (a, b) in enumerate(zip(swa, swa_want)) if a != b), ""))
 swrong = os.path.join(BUILD, "setup_wrong.txt")
 with open(swrong, "w", encoding="utf-8") as f:
     f.write("\n".join(c.replace('"freq":330', '"freq":331') for c in scmds) + "\n")
@@ -4972,12 +5089,38 @@ def rdiff(a, b, path=""):
     if isinstance(a, (bool, str)) or a is None or isinstance(b, (bool, str)) or b is None:
         return [] if a == b and type(a) == type(b) else ["%s: %r against %r" % (path, a, b)]
     return [] if abs(a - b) <= TOL * max(1.0, abs(a)) else ["%s: %r against %r" % (path, a, b)]
+# The free rack's R1 (1 Dec): the brain the page recorded named the rack's
+# order and the upper hand's own modules as they were then - the tone's
+# `fxOrder`, an index into the six orders of the phaser, chorus and delay (a
+# hand each, B's always A's in restore), and B's `planeOwn` and `timeOwn`
+# (TIME_OWN's bits: 1 the phaser, 2 the chorus, 4 the delay, 8 the reverb, 16
+# the EQ, 32 Space). The core records the rack it plays, by its instances'
+# codes, and B's own by place (1 << place, rack_places.h). This is the one map
+# from the first to the second, written once and reviewed; the recording is
+# still the judge, and nothing in it is re-recorded.
+FX_ORDERS_OLD = ["pcd", "pdc", "cpd", "cdp", "dpc", "dcp"]
+RACK_PLACE = {"pl": 0, "sp": 1, "eq": 2, "ph": 3, "ch": 4, "dl": 5, "rv": 6}
+TIME_OWN_PLACE = {1: "ph", 2: "ch", 4: "dl", 8: "rv", 16: "eq", 32: "sp"}
+def rack_of_recorded(line):
+    o = _json.loads(line)
+    a, b = o.get("a"), o.get("b")
+    if isinstance(a, dict) and "fxOrder" in a:
+        order = FX_ORDERS_OLD[int(a.pop("fxOrder"))]
+        o["rack"] = " ".join(["pl", "sp", "eq"] + [{"p": "ph", "c": "ch", "d": "dl"}[c] for c in order] + ["rv"])
+    if isinstance(b, dict) and "planeOwn" in b:
+        b.pop("fxOrder", None)
+        own = 1 << RACK_PLACE["pl"] if b.pop("planeOwn") else 0
+        town = int(b.pop("timeOwn"))
+        for bit, code in TIME_OWN_PLACE.items():
+            if town & bit: own |= 1 << RACK_PLACE[code]
+        b["own"] = own
+    return _json.dumps(o)
 def rboth(setups, name):
     path = os.path.join(BUILD, name)
     with open(path, "w", encoding="utf-8") as f: f.write("\n".join(setups) + "\n")
     out = subprocess.run([rexe, path, rsources], check=True, capture_output=True, text=True).stdout
     page = golden.recorded("restore_page.py", path, core=[rexe, path, rsources], core_out=out).stdout.strip().split("\n")
-    return page, out.strip().split("\n")
+    return [rack_of_recorded(l) for l in page], out.strip().split("\n")
 def rbad(page, port):
     if len(page) != len(port): return ["%d against %d" % (len(page), len(port))]
     out = []
@@ -5006,13 +5149,20 @@ clib = subprocess.run([rexe, "--library"], check=True, capture_output=True, text
 # The bank is small since P8g and two headings since P8h, so the floor is the
 # bank's own: Settled and Breathing, neither of them empty.
 plib_sections = _json.loads(plib) if plib.startswith("[[") else []
-check("the preset library is the page's, preset for preset, character for character", plib == clib
+# The page writes its bank in today's names until its own batch of the free
+# rack's R1, and the core holds it through the version-17 pass
+# (write_presets.py writes it that way); the page's sections are read as written.
+import write_presets as _wp
+plib17 = _wp.through_the_pass(plib) if plib.startswith("[[") else plib
+check("the preset library is the page's, preset for preset, character for character, through the version-17 pass", plib17 == clib
+      and plib17 != plib and '"dl1.mix"' in clib and '"delayMix"' not in clib
       and [t for t, _, _ in plib_sections] == ["Settled", "Breathing"] and all(entries for _, entries, _ in plib_sections),
       "%d against %d characters" % (len(plib), len(clib)))
 # The base (P8h): what the page opens on, and the plugin, and New starts from.
 pbase = rpage("--base").strip()
 cbase = subprocess.run([rexe, "--base"], check=True, capture_output=True, text=True).stdout.strip()
-check("the base the instrument opens on is the page's, character for character", pbase == cbase and '"shape":"sine"' in pbase,
+check("the base the instrument opens on is the page's, character for character, through the version-17 pass",
+      _wp.through_the_pass(pbase, one=True) == cbase and '"shape":"sine"' in pbase,
       "%s against %s" % (pbase, cbase))
 # The setups every restore below is drawn from: the library as it stood before
 # P8g, 268 presets kept whole as a corpus (core/tests/scenarios), and then the
@@ -5027,6 +5177,39 @@ bank_setups = rpage("--presets").strip().split("\n")
 presets = corpus_setups + bank_setups
 ppage, pport = rboth(presets, "restore_presets.txt")
 pbad = rbad(ppage, pport)
+# The free rack's R1 (1 Dec): every version-16 code - the old library's and
+# the bank's - decoded (and so migrated to 17),
+# encoded and decoded again restores the same brain as decoded once, field for
+# field. The null: the decoded setup read back in today's names but stamped 17,
+# which the core then takes as written - every module at its start - and which
+# must restore differently for the setups that use the rack.
+def _rt(setups):
+    codes = ["decode " + code_of(_json.dumps(dict({"v": 16}, **_json.loads(t)), ensure_ascii=False, separators=(",", ":")))
+             for t in setups]
+    path = os.path.join(BUILD, "rack_roundtrip_1.txt")
+    with open(path, "w", encoding="utf-8") as f: f.write("\n".join(codes) + "\n")
+    once = [l[5:] for l in subprocess.run([sexe_setup, path], check=True, capture_output=True, text=True).stdout.split("\n") if l]
+    with open(path, "w", encoding="utf-8") as f: f.write("\n".join("encode " + l for l in once) + "\n")
+    recoded = [l for l in subprocess.run([sexe_setup, path], check=True, capture_output=True, text=True).stdout.split("\n") if l]
+    with open(path, "w", encoding="utf-8") as f: f.write("\n".join("decode " + l[5:] for l in recoded) + "\n")
+    twice = [l[5:] for l in subprocess.run([sexe_setup, path], check=True, capture_output=True, text=True).stdout.split("\n") if l]
+    return once, twice
+def _unascii(line): return re.sub(r"\{u\+([0-9a-f]{4})\}", lambda m: chr(int(m.group(1), 16)), line)
+_rt_setups = [t for t in presets if all(ord(c) < 256 for c in t)]
+_once, _twice = _rt(_rt_setups)
+def _brains(lines, name):
+    path = os.path.join(BUILD, name)
+    with open(path, "w", encoding="utf-8") as f: f.write("\n".join(_unascii(l) for l in lines) + "\n")
+    return subprocess.run([rexe, path, rsources], check=True, capture_output=True, text=True).stdout.strip().split("\n")
+_b1, _b2 = _brains(_once, "rack_roundtrip_once.txt"), _brains(_twice, "rack_roundtrip_twice.txt")
+_rtbad = rbad(_b1, _b2)
+check("every version-16 code of the %d (the old library and the bank), decoded, encoded and decoded again, restores the "
+      "same brain as decoded once" % len(_rt_setups),
+      len(_once) == len(_twice) == len(_rt_setups) >= 270 and not _rtbad and sum('"v":17' in l for l in _once) == len(_once),
+      "; ".join(_rtbad[:3]))
+_faced = [_json.dumps(dict(face_obj(_json.loads(_unascii(l))), v=17), ensure_ascii=False, separators=(",", ":")) for l in _once]
+check("null: the same setups in today's names stamped 17 restore differently where they use the rack",
+      sum(1 for x, y in zip(_b1, _brains(_faced, "rack_roundtrip_null.txt")) if x != y) >= 30)
 check("all %d of the old library's setups and the page's %d presets load to the same instrument"
       % (len(corpus_setups), len(bank_setups)), len(corpus_setups) == 268 and len(bank_setups) >= 8 and not pbad,
       pbad[0] if pbad else "")

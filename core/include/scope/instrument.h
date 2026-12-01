@@ -996,21 +996,25 @@ class Instrument {
      to 9 s), the larger of the two hands', where either Mix is up or a
      routing reaches its level, and at the size a routing on it can push to.
      The cost: a still sine with neither on reports three seconds of tail it
-     will never use, which a host spends processing silence. */
+     will never use, which a host spends processing silence. Since the free
+     rack's R1 over the rack's list: a delay or a reverb the rack does not
+     hold adds nothing, and a routing counts by its instance's destination. */
   double tailSeconds() const {
     const Tone& a = core_->tone();
     const LayerBSettings& b = core_->toneB();
     bool timeRouted = false, reverbRouted = false, sizeRouted = false;
     const auto look = [&](const std::vector<Routing>& list) {
       for (const auto& r : list) {
-        if (r.destId == "gen.echoTime") timeRouted = true;
-        if (r.destId == "gen.reverb") reverbRouted = true;
-        if (r.destId == "gen.reverbSize") sizeRouted = true;
+        const RackDest d = rackDestOf(r.destId);
+        if (d.id.place == kRackDelay && d.param == 1) timeRouted = true;
+        if (d.id.place == kRackReverb && d.param == 0) reverbRouted = true;
+        if (d.id.place == kRackReverb && d.param == 1) sizeRouted = true;
       }
     };
     look(matrix_->routings());
     look(matrix_->stage());
-    const bool bOwnDelay = (b.timeOwn & 4) != 0, bOwnReverb = (b.timeOwn & 8) != 0;
+    const bool bOwnDelay = (b.own & (1 << kRackDelay)) != 0, bOwnReverb = (b.own & (1 << kRackReverb)) != 0;
+    const Rack& rack = core_->rack();
     double tail = std::fmax(a.env.releaseMs, b.env.releaseMs) / 1000;
     const auto repeats = [](double feedback) {
       const double fb = std::fmax(0.0, std::fmin(0.9, feedback));
@@ -1019,13 +1023,13 @@ class Instrument {
     double delayMs = a.delayMs, feedback = a.delayFeedback;
     if (bOwnDelay) { delayMs = std::fmax(delayMs, b.delayMs); feedback = std::fmax(feedback, b.delayFeedback); }
     if (timeRouted) delayMs = std::fmax(delayMs, 2000.0);
-    tail += delayMs / 1000 * (repeats(feedback) + 1);
-    if (a.reverbMix > 0 || (bOwnReverb && b.reverbMix > 0) || reverbRouted) {
+    if (rack.has(kRackDelay)) tail += delayMs / 1000 * (repeats(feedback) + 1);
+    if (rack.has(kRackReverb) && (a.reverbMix > 0 || (bOwnReverb && b.reverbMix > 0) || reverbRouted)) {
       double size = bOwnReverb ? std::fmax(a.reverbSize, b.reverbSize) : a.reverbSize;
       if (sizeRouted) size += 0.5;
       size = std::fmax(0.0, std::fmin(1.0, size));
       const double pre = (bOwnReverb ? std::fmax(a.reverbPreMs, b.reverbPreMs) : a.reverbPreMs) / 1000;
-      tail += pre + Plane::reverbT60(size);
+      tail += pre + Rack::reverbT60(size);
     }
     return std::fmin(60.0, tail);
   }
@@ -1044,8 +1048,9 @@ class Instrument {
      at nought, while it has a plane of its own). What that costs: a Mix
      turned to nought by hand, a host knob or a routing's base is "off" too,
      since the switch keeps no state of its own to tell them apart. The upper
-     hand's module is its own only where its link says (timeOwn, planeOwn),
-     else the lower's. */
+     hand's module is its own only where its link says (its place's bit of
+     `own`), else the lower's. The destination is the Picture's push as the
+     matrix resolved it, the first-made instance of its type (R1). */
   void setOffMeansOff(bool on) {
     if (!on) { matrix_->setStageGate(nullptr); return; }
     matrix_->setStageGate([this](const std::string& dest) {
@@ -1057,15 +1062,17 @@ class Instrument {
       };
       const bool unturned = brain_->view.capture.rotate == 0;
       bool offA = false, offB = false;
-      if (dest == "gen.echo") {
+      const RackDest d = rackDestOf(dest);
+      const auto own = [&](int place) { return (b.own & (1 << place)) != 0; };
+      if (d.id.place == kRackDelay && d.param == 0) {
         offA = !(a.delayMix > 0);
-        offB = (b.timeOwn & 4) ? !(b.delayMix > 0) : offA;
-      } else if (dest == "gen.phaser") {
+        offB = own(kRackDelay) ? !(b.delayMix > 0) : offA;
+      } else if (d.id.place == kRackPhaser && d.param == 0) {
         offA = !(a.phaserMix > 0);
-        offB = (b.timeOwn & 1) ? !(b.phaserMix > 0) : offA;
-      } else if (dest == "gen.twist") {
+        offB = own(kRackPhaser) ? !(b.phaserMix > 0) : offA;
+      } else if (d.id.place == kRackPlane && d.param == 1) {
         offA = shapeAtRest(a) && unturned;
-        offB = b.planeOwn ? shapeAtRest(b) && b.planeTurn == 0 && unturned : offA;
+        offB = own(kRackPlane) ? shapeAtRest(b) && b.planeTurn == 0 && unturned : offA;
       } else {
         return 0;  // the fold and the phase are no rack module's: the Picture pushes them as ever
       }
@@ -1355,13 +1362,23 @@ class Instrument {
      opens. A text with no bar is one from before, every routing heard. */
   void route(const std::string& text) {
     // Since G6, after a second bar, the upper hand's own depths, as `modB` has them.
-    const std::size_t bar = text.find('|');
-    const std::size_t bar2 = bar == std::string::npos ? bar : text.find('|', bar + 1);
-    std::vector<Routing> list = Matrix::decode(std::string_view(text).substr(0, bar));
-    if (bar2 != std::string::npos) Matrix::applyB(list, std::string_view(text).substr(bar2 + 1));
+    /* A text whose destinations are today's face's names, which every face
+       sends until the page's own batch of the free rack, and every project
+       saved before it keeps among its hands: its module destinations renamed
+       to the instances' as setup.h's version-17 pass renames a code's. One
+       meaning either way - gen.echo has named nothing else - so this reads
+       no name two ways. The silenced sources between the bars are sources. */
+    const std::string renamed = utf16To8(renameRoutingDests(utf8To16(text), rackDestRenamed16));
+    const std::size_t bar = renamed.find('|');
+    const std::size_t bar2 = bar == std::string::npos ? bar : renamed.find('|', bar + 1);
+    std::vector<Routing> list = Matrix::decode(std::string_view(renamed).substr(0, bar));
+    if (bar2 != std::string::npos) {
+      const std::string b = utf16To8(renameRoutingDests(utf8To16(renamed.substr(bar2 + 1)), rackDestRenamed16));
+      Matrix::applyB(list, b);
+    }
     matrix_->keep(list,
                   bar == std::string::npos ? std::vector<std::string>()
-                                           : Matrix::silentIds(std::string_view(text).substr(bar + 1, bar2 == std::string::npos ? std::string::npos : bar2 - bar - 1)),
+                                           : Matrix::silentIds(std::string_view(renamed).substr(bar + 1, bar2 == std::string::npos ? std::string::npos : bar2 - bar - 1)),
                   false);
     Json hand = Json::array();
     hand.a.push_back(Json::string(std::string_view("r"))); hand.a.push_back(Json::string(std::string_view("")));

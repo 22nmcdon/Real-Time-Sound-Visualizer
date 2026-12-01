@@ -34,7 +34,7 @@ import base64, json, os, re, shutil, subprocess
 
 import numpy as np
 
-from pieces.kit import BUILD, CORE, HERE, INCLUDE
+from pieces.kit import BUILD, CORE, HERE, INCLUDE, bank_today
 
 RATE = 48000
 CHORDS = {
@@ -48,12 +48,11 @@ TRIM_DB = -3.5    # what the core is held to put on (kHeadroom)
 
 def bank():
     """The base and the bank as presets.h holds them: [(name, setup)]."""
-    text = open(os.path.join(INCLUDE, "scope", "presets.h"), encoding="utf-8").read()
-    pieces = re.findall(r'R"preset\((.*?)\)preset"', text, re.S)
-    base = re.search(r'R"base\((.*?)\)base"', text, re.S).group(1)
-    version = int(re.search(r"kSetupVersion = (\d+)", open(os.path.join(INCLUDE, "scope", "setup.h")).read()).group(1))
-    out = [("the base (Plain sine)", json.loads(base))]
-    for section in json.loads("".join(pieces)):
+    # In today's names, stamped 16, the version they are in (kit.bank_today: presets.h is version 17's since the free rack's R1).
+    lib, base = bank_today(INCLUDE)
+    version = 16
+    out = [("the base (Plain sine)", base)]
+    for section in lib:
         for entry in section[1]:
             out.append((entry[0], entry[1]))
     return out, version

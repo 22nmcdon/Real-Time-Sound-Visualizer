@@ -1,4 +1,12 @@
-"""Write core/include/scope/schema.h out from the page's SETUP_FIELDS.
+"""Write core/include/scope/schema.h out from the page's SETUP_FIELDS and RACK_TYPES.
+
+Since the free rack's R1 (1 Dec) the core's table is the setup's as version 17
+has it: the page's SETUP_FIELDS less every field RACK_BINDINGS binds to an
+instance (those are the instances' now, read by RACK_TYPES), with `fxOrder`'s
+place taken by `rack`. Until the page's own batch of R1 the page still keeps
+its rows for the modules under today's names, so the table is derived here
+rather than copied; a row of the page's that RACK_TYPES disagrees with is an
+error here, so the two cannot drift while both exist.
 
 The table is read the way the core's tests read DEFAULTS - lifted out of
 web/scope.html by setup_page.mjs, and stringified as the page evaluates it -
@@ -11,7 +19,7 @@ than a drift.
     python3 core/tests/tools/write_schema.py           write it
     python3 core/tests/tools/write_schema.py --check   say whether it is current
 """
-import os, subprocess, sys, tempfile
+import collections, json, os, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HEADER = os.path.join(HERE, "..", "..", "include", "scope", "schema.h")
@@ -34,6 +42,12 @@ namespace scope {
 
 inline const char* const kSetupFieldsPieces[] = {
 """
+MIDDLE = """};
+
+// The rack's types (free-rack R1): RACK_TYPES as the page evaluates it - each
+// type's code and its parameters, each [default, rule] in the table's grammar.
+inline const char* const kRackTypesPieces[] = {
+"""
 BOTTOM = """};
 
 }  // namespace scope
@@ -42,21 +56,43 @@ BOTTOM = """};
 
 def page_fields():
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
-        f.write("fields\n")
+        f.write("fields\nracktypes\nrackdefault\nbindings\n")
         path = f.name
     try:
         out = subprocess.run(["node", os.path.join(HERE, "setup_page.mjs"), path], check=True,
                              capture_output=True, text=True).stdout.strip()
     finally:
         os.unlink(path)
-    if not out.startswith("{") or ")fields\"" in out:
+    lines = out.split("\n")
+    if len(lines) != 4 or not lines[0].startswith("{") or ")fields\"" in out:
         sys.exit("the page's SETUP_FIELDS did not come back as JSON: %r" % out[:80])
-    return out
+    return lines
 
 
-def header_for(text):
-    pieces = "".join('  R"fields(%s)fields",\n' % text[i:i + PIECE] for i in range(0, len(text), PIECE))
-    return TOP + pieces + BOTTOM
+def core_tables(lines):
+    """The core's table and RACK_TYPES, as text, from the page's four lines."""
+    fields = json.loads(lines[0], object_pairs_hook=collections.OrderedDict)
+    types = json.loads(lines[1], object_pairs_hook=collections.OrderedDict)
+    default = json.loads(lines[2])
+    bindings = json.loads(lines[3])
+    codes = {t["code"]: t for t in types.values()}
+    for old, inst in bindings.items():
+        code, param = inst.split(".")[0][:2], inst.split(".")[1]
+        row = codes[code]["params"][param]
+        if not inst.endswith(".b") and fields[old] != row:
+            sys.exit("SETUP_FIELDS.%s is %r and RACK_TYPES' %s is %r" % (old, fields[old], inst, row))
+    out = collections.OrderedDict()
+    for key, row in fields.items():
+        if key == "fxOrder": out["rack"] = [default, ["rack"]]
+        elif key not in bindings: out[key] = row
+    compact = lambda x: json.dumps(x, separators=(",", ":"), ensure_ascii=False)
+    return compact(out), compact(types)
+
+
+def header_for(lines):
+    table, types = core_tables(lines)
+    piece = lambda text, tag: "".join('  R"%s(%s)%s",\n' % (tag, text[i:i + PIECE], tag) for i in range(0, len(text), PIECE))
+    return TOP + piece(table, "fields") + MIDDLE + piece(types, "rack") + BOTTOM
 
 
 def main():

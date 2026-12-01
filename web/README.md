@@ -8979,3 +8979,41 @@ build fails as unrun, not missed. Two were real misses:
   checked that Ring lengthens the ring. Now the tail after a note is read for how long it takes
   to fall 60 dB. It reads 488, 1397 and 4000 ms at Ring 40, 70 and 100, which is what Ring asks,
   to the millisecond. The mutant reads 4000 for all three.
+
+## The free rack's R1: instances underneath, the core's batch (1 Dec)
+
+The rack became a list of instances (`web/docs/free-rack.md`, R1): a setup's `rack` names its
+modules in order (`pl1 sp1 eq1 ph1 ch1 dl1 rv1` when it writes nothing), each instance's settings
+are fields scoped by its id (`dl1.mix`, `dl1.mix.b`), and the core's version-17 pass
+(`scope/setup.h`'s `migrateRack16`) renames every older code's by a frozen map, which the page's
+`RACK_BINDINGS` is held to. The core's `Plane` is a `Rack` of stages run in that order. Nothing
+heard changed: 325 setups rendered by the core at 8c1e942 and by this one agree to the bit
+(`core/tests/proof/rack_proof.py`), and the goldens are not rewritten. What a future reader would
+otherwise find again:
+
+- **The page still speaks today's names until its own batch.** Its codec crosses the binding in
+  `core/wasm/scope_wasm.cpp`: a snapshot is a version-16 setup brought up to 17 there, and a setup
+  read comes back in today's names (`faceSetupOf`), stamped 16. So the page's lines are the
+  recording's to the character except that an old code's `fxOrder` at today's order vanishes:
+  the pass takes it out, and the face reads none as today's. A routings text the face sends naming
+  `gen.echo` is renamed where the instrument takes it (`Instrument::route`), which also covers every
+  plugin project whose hands kept one; `gen.echo` has never meant anything else, so no name is read
+  two ways.
+- **A test that reads `presets.h` reads version 17's names.** Five pieces took the bank out of the
+  header and stamped it with a version - `planetypes.py` with 15, which ran the Plane's pass over it
+  - and laid today's names over it. Read through `kit.bank_today`, which turns the header back into
+  today's names with the core's own `faceSetupOf`; a stamp of 17 on today's names would have been
+  read as written, every module at its start, and the 285 hashes would have moved for a reason that
+  was the test's.
+- **The old plane ran each hand in its own order.** The tone held `fxOrder` a hand, and the plane
+  functions' recording has a run with B's own delay in another order than A's. Restore always gave
+  both hands one order, and the rack is one list, so the harness (`functions_cpp`) plays that run on
+  two racks, each stepping one pair through the order its hand ran, set and ticked alike - which is
+  the old plane's state pair for pair.
+- **A null for an allocation has to escape.** `pieces/rack.py`'s first null for the rack's order
+  handed over through a local `std::vector`, and read nought: GCC elides a new and delete it can
+  see paired. The mutant now keeps what it makes. And `block_alloc_cpp` never counts the command a
+  hand on the face sends (the instrument records it, by design), only the blocks after, so the
+  null has to be in the per-block path - a rack that makes something each block it is set up.
+- **`shape: "saw"` is not a shape.** An unknown name plays the harmonic tone, silently; the proof's
+  own setups were written with it for an hour. The ramp is `"ramp"`.

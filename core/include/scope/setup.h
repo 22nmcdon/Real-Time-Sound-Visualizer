@@ -27,19 +27,23 @@
 
 #pragma once
 
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include <initializer_list>
+#include <vector>
 #include <cstdlib>
 #include <optional>
 #include <string>
 #include <string_view>
 
 #include "scope/json.h"
+#include "scope/rack_places.h"
 #include "scope/schema.h"
 
 namespace scope {
 
-constexpr int kSetupVersion = 16;  // SETUP_VERSION
+constexpr int kSetupVersion = 17;  // SETUP_VERSION
 constexpr double kFullScaleDb[9] = { 0, -3, -6, -12, -18, -24, -30, -40, -50 };  // FULL_SCALE_DB
 
 // The table (schema.h, SETUP_FIELDS on the page), parsed once.
@@ -163,12 +167,339 @@ inline std::optional<double> fullScaleAt(const Json* key) {
 
 inline double jsMax(double a, double b) { return std::isnan(a) || std::isnan(b) ? NAN : (a > b ? a : b); }
 inline double jsMin(double a, double b) { return std::isnan(a) || std::isnan(b) ? NAN : (a < b ? a : b); }
+// --- the rack as instances (free-rack R1, 1 Dec; web/docs/free-rack.md) ---------
+//
+// A setup names its modules in `rack`, a string of instance ids in the order
+// they run - a type's code and a number for life ("dl1") - and each
+// instance's settings are flat fields scoped by its id (`dl1.mix`), the
+// upper hand's own with ".b" after (`dl1.mix.b`), read by the type's rule
+// and, missing or unusable, the lower hand's value: the twins' rule,
+// generalised. RACK_TYPES (schema.h, the page's) is each type's code and
+// parameters; the places below are the core's own and never stored.
+//
+// Two choices the design left, taken here. R1 builds no module on the fly
+// (the warmed pool that would let it is R4's), so a rack holds at most one
+// instance of each type: a second is dropped, as an unknown or malformed
+// entry is, and R4 lifts that with the pool. And the Plane's oversampling
+// (`planeOS`) and the screen's turn (`rotate`) stay the setup's, one each:
+// the governor steps the one factor, and the screen is one screen.
+
+/* The places of the core's instance table, one a type in R1, in today's
+   order; a place's number is never stored (timeOwn's bits, the routings'
+   accumulator) and its order is RACK_DEFAULT's. */
+// (rack_places.h: RackPlace and kRackCodes.)
+inline constexpr const char* kRackDefault = "pl1 sp1 eq1 ph1 ch1 dl1 rv1";  // RACK_DEFAULT
+
+// RACK_TYPES, parsed once: by place, the type's row (its code and params).
+inline const std::array<const Json*, kRackPlaces>& rackTypes() {
+  static const Json types = [] {
+    std::string text;
+    for (const char* piece : kRackTypesPieces) text += piece;
+    return *jsonParse(utf8To16(text));
+  }();
+  static const std::array<const Json*, kRackPlaces> byPlace = [] {
+    std::array<const Json*, kRackPlaces> out {};
+    for (const auto& [name, row] : types.o)
+      for (int p = 0; p < kRackPlaces; p++)
+        if (row.get("code")->s == toU16(kRackCodes[p])) out[static_cast<std::size_t>(p)] = &row;
+    return out;
+  }();
+  return byPlace;
+}
+inline int rackPlaceOfCode(std::u16string_view code) {
+  for (int p = 0; p < kRackPlaces; p++) if (code == toU16(kRackCodes[p])) return p;
+  return -1;
+}
+// A param's [default, rule], or none.
+inline const Json* rackParam(int place, std::u16string_view param) {
+  if (place < 0 || place >= kRackPlaces) return nullptr;
+  return rackTypes()[static_cast<std::size_t>(place)]->get("params")->get(std::u16string(param));
+}
+
+// An instance id read: its place (type) and number, or place -1 for one malformed.
+struct RackId { int place = -1; int number = 0; };
+inline RackId rackIdOf(std::u16string_view id) {
+  RackId out;
+  if (id.size() < 3 || id.size() > 6) return out;
+  const int place = rackPlaceOfCode(id.substr(0, 2));
+  if (place < 0 || id[2] < u'1' || id[2] > u'9') return out;
+  int n = 0;
+  for (std::size_t i = 2; i < id.size(); i++) {
+    if (id[i] < u'0' || id[i] > u'9') return out;
+    n = n * 10 + (id[i] - u'0');
+  }
+  return { place, n };
+}
+inline std::u16string rackIdText(int place, int number) { return toU16(kRackCodes[place]) + toU16(std::to_string(number)); }
+
+/* The ["rack"] rule: the ids read entry by entry, apart on white space; an
+   entry of an unknown type, a malformed one, one repeated, or (R1) a second
+   of a type is dropped, and a Plane is moved to the top (decision 9), its
+   place among the Planes kept. Anything but a string is the default. So a
+   hand-edited code still plays something, as a bad value in a `within`
+   field falls back to its default. */
+inline std::vector<RackId> rackEntries(const Json* v) {
+  std::u16string text = v && v->type == Json::Type::String ? v->s : toU16(kRackDefault);
+  std::vector<RackId> out;
+  std::array<bool, kRackPlaces> seen {};
+  std::size_t at = 0;
+  const auto space = [](char16_t c) { return c == u' ' || c == u'\t' || c == u'\n' || c == u'\r' || c == u'\f' || c == u'\v'; };
+  while (at < text.size()) {
+    while (at < text.size() && space(text[at])) at++;
+    std::size_t end = at;
+    while (end < text.size() && !space(text[end])) end++;
+    if (end > at) {
+      const RackId id = rackIdOf(std::u16string_view(text).substr(at, end - at));
+      if (id.place >= 0 && !seen[static_cast<std::size_t>(id.place)]) {
+        seen[static_cast<std::size_t>(id.place)] = true;
+        out.push_back(id);
+      }
+    }
+    at = end;
+  }
+  std::stable_partition(out.begin(), out.end(), [](const RackId& r) { return r.place == kRackPlane; });
+  return out;
+}
+inline std::u16string rackText(const std::vector<RackId>& entries) {
+  std::u16string out;
+  for (const auto& e : entries) { if (!out.empty()) out += u' '; out += rackIdText(e.place, e.number); }
+  return out;
+}
+// The instance of a place in a rack, or none.
+inline std::optional<RackId> rackInstance(const std::vector<RackId>& entries, int place) {
+  for (const auto& e : entries) if (e.place == place) return e;
+  return std::nullopt;
+}
+
+/* An instance field's key read: "<id>.<param>" or "<id>.<param>.b", with
+   the param one of its type's. Anything else is none. */
+struct RackKey { RackId id; std::u16string param; bool b = false; };
+inline std::optional<RackKey> rackKeyOf(std::u16string_view key) {
+  const std::size_t dot = key.find(u'.');
+  if (dot == std::u16string_view::npos) return std::nullopt;
+  const RackId id = rackIdOf(key.substr(0, dot));
+  if (id.place < 0) return std::nullopt;
+  std::u16string_view rest = key.substr(dot + 1);
+  bool b = false;
+  if (rest.size() > 2 && rest.substr(rest.size() - 2) == u".b") { b = true; rest = rest.substr(0, rest.size() - 2); }
+  if (!rackParam(id.place, rest)) return std::nullopt;
+  return RackKey { id, std::u16string(rest), b };
+}
+
+/* The frozen map from today's fields to the instances version 17 made of
+   them: written once, reviewed, and never changed, since a code from before
+   17 means exactly these names forever. RACK_BINDINGS on the page is held to
+   it by core_tests.py. A's old name, empty for the Plane's turn, which only
+   the upper hand ever had (bTurn: the lower hand's is the screen's). */
+struct RackRename { const char* code; const char* param; const char* a; const char* b; };
+inline constexpr RackRename kRackRenames16[] = {
+  { "pl", "mirror", "planeMirror", "bMirror" },
+  { "pl", "limit", "planeLimit", "bLimit" },
+  { "pl", "radius", "planeRadius", "bRadius" },
+  { "pl", "twist", "planeTwist", "bTwist" },
+  { "pl", "snap", "planeSnap", "bSnap" },
+  { "pl", "scaleX", "planeScaleX", "bScaleX" },
+  { "pl", "scaleY", "planeScaleY", "bScaleY" },
+  { "pl", "shear", "planeShear", "bShear" },
+  { "pl", "mode", "planeMode", "bPlaneMode" },
+  { "pl", "soft", "planeSoft", "bPlaneSoft" },
+  { "pl", "type", "planeType", "bPlaneType" },
+  { "pl", "spinMix", "spinMix", "bSpinMix" },
+  { "pl", "spinIn", "spinIn", "bSpinIn" },
+  { "pl", "spinRatio", "spinRatio", "bSpinRatio" },
+  { "pl", "spinHz", "spinHz", "bSpinHz" },
+  { "pl", "spinHand", "spinHand", "bSpinHand" },
+  { "pl", "spinLowKeep", "spinLowKeep", "bSpinLowKeep" },
+  { "pl", "orbitRing", "orbitRing", "bOrbitRing" },
+  { "pl", "orbitColour", "orbitColour", "bOrbitColour" },
+  { "pl", "turn", "", "bTurn" },
+  { "sp", "width", "spaceWidth", "bSpaceWidth" },
+  { "sp", "turn", "spaceTurn", "bSpaceTurn" },
+  { "sp", "swing", "spaceSwing", "bSpaceSwing" },
+  { "sp", "sync", "spaceSync", "bSpaceSync" },
+  { "sp", "offset", "spaceOffset", "bSpaceOffset" },
+  { "sp", "full", "spaceFull", "bSpaceFull" },
+  { "eq", "low", "eqLow", "bEqLow" },
+  { "eq", "lowFreq", "eqLowFreq", "bEqLowFreq" },
+  { "eq", "mid", "eqMid", "bEqMid" },
+  { "eq", "midFreq", "eqMidFreq", "bEqMidFreq" },
+  { "eq", "midWidth", "eqMidWidth", "bEqMidWidth" },
+  { "eq", "high", "eqHigh", "bEqHigh" },
+  { "eq", "highFreq", "eqHighFreq", "bEqHighFreq" },
+  { "eq", "cutLowFreq", "eqCutLowFreq", "bEqCutLowFreq" },
+  { "eq", "cutLowQ", "eqCutLowQ", "bEqCutLowQ" },
+  { "eq", "cutHighFreq", "eqCutHighFreq", "bEqCutHighFreq" },
+  { "eq", "cutHighQ", "eqCutHighQ", "bEqCutHighQ" },
+  { "eq", "cutLowOn", "eqCutLowOn", "bEqCutLowOn" },
+  { "eq", "lowOn", "eqLowOn", "bEqLowOn" },
+  { "eq", "midOn", "eqMidOn", "bEqMidOn" },
+  { "eq", "highOn", "eqHighOn", "bEqHighOn" },
+  { "eq", "cutHighOn", "eqCutHighOn", "bEqCutHighOn" },
+  { "eq", "on", "eqOn", "bEqOn" },
+  { "ph", "mix", "phaserMix", "bPhaserMix" },
+  { "ph", "rate", "phaserRate", "bPhaserRate" },
+  { "ph", "depth", "phaserDepth", "bPhaserDepth" },
+  { "ph", "feedback", "phaserFeedback", "bPhaserFeedback" },
+  { "ch", "mix", "chorusMix", "bChorusMix" },
+  { "ch", "rate", "chorusRate", "bChorusRate" },
+  { "ch", "depth", "chorusDepth", "bChorusDepth" },
+  { "ch", "time", "chorusTime", "bChorusTime" },
+  { "ch", "feedback", "chorusFeedback", "bChorusFeedback" },
+  { "ch", "mode", "chorusMode", "bChorusMode" },
+  { "ch", "copies", "driftCopies", "bDriftCopies" },
+  { "ch", "wander", "driftWander", "bDriftWander" },
+  { "ch", "width", "driftWidth", "bDriftWidth" },
+  { "dl", "mix", "delayMix", "bDelayMix" },
+  { "dl", "ms", "delayMs", "bDelayMs" },
+  { "dl", "sync", "delaySync", "bDelaySync" },
+  { "dl", "feedback", "delayFeedback", "bDelayFeedback" },
+  { "dl", "pingPong", "delayPingPong", "bDelayPingPong" },
+  { "dl", "tone", "delayTone", "bDelayTone" },
+  { "dl", "lowCut", "delayLowCut", "bDelayLowCut" },
+  { "dl", "width", "delayWidth", "bDelayWidth" },
+  { "dl", "wow", "delayWow", "bDelayWow" },
+  { "dl", "fade", "delayFade", "bDelayFade" },
+  { "dl", "shift", "delayShift", "bDelayShift" },
+  { "rv", "mix", "reverbMix", "bReverbMix" },
+  { "rv", "size", "reverbSize", "bReverbSize" },
+  { "rv", "tone", "reverbTone", "bReverbTone" },
+  { "rv", "pre", "reverbPre", "bReverbPre" },
+  { "rv", "spread", "reverbSpread", "bReverbSpread" }
+};
+/* And the routings' destinations: the eleven that were a module's become the
+   instance's, by the module's own parameter name. */
+inline constexpr const char* kRackDestRenames16[][2] = {
+  { "gen.radius", "fx.pl1.radius" }, { "gen.twist", "fx.pl1.twist" }, { "gen.turn", "fx.pl1.turn" },
+  { "gen.spaceTurn", "fx.sp1.turn" }, { "gen.phaser", "fx.ph1.mix" }, { "gen.echo", "fx.dl1.mix" },
+  { "gen.echoTime", "fx.dl1.time" }, { "gen.delayTone", "fx.dl1.tone" }, { "gen.reverb", "fx.rv1.mix" },
+  { "gen.reverbSize", "fx.rv1.size" }, { "gen.reverbTone", "fx.rv1.tone" },
+};
+// The routings' destination params each type takes, in its slots' order (four at most a place).
+inline constexpr const char* kRackDestParams[kRackPlaces][4] = {
+  { "radius", "twist", "turn", nullptr }, { "turn", nullptr, nullptr, nullptr }, { nullptr, nullptr, nullptr, nullptr },
+  { "mix", nullptr, nullptr, nullptr }, { nullptr, nullptr, nullptr, nullptr }, { "mix", "time", "tone", nullptr },
+  { "mix", "size", "tone", nullptr },
+};
+// A destination "fx.<id>.<param>": its place, number and the param's slot within the place, or place -1.
+struct RackDest { RackId id; int param = -1; };
+inline RackDest rackDestOf(std::string_view dest) {
+  RackDest out;
+  if (dest.substr(0, 3) != "fx.") return out;
+  const std::size_t dot = dest.find('.', 3);
+  if (dot == std::string_view::npos) return out;
+  const RackId id = rackIdOf(toU16(dest.substr(3, dot - 3)));
+  if (id.place < 0) return out;
+  const std::string_view param = dest.substr(dot + 1);
+  for (int k = 0; k < 4; k++) {
+    const char* p = kRackDestParams[id.place][k];
+    if (p && param == p) return { id, k };
+  }
+  return out;
+}
+
+/* A routings text (`src>dest@amount;...`) with each destination renamed by
+   `rename`, everything else as it was to the character. The destination is
+   what follows the first arrow up to the next "@", as the matrix reads it. */
+template <class Rename>
+std::u16string renameRoutingDests(const std::u16string& text, Rename rename) {
+  std::u16string out;
+  std::size_t at = 0;
+  while (true) {
+    const std::size_t end = text.find(u';', at);
+    std::u16string part = text.substr(at, end == std::u16string::npos ? std::u16string::npos : end - at);
+    const std::size_t arrow = part.find(u'>');
+    if (arrow != std::u16string::npos) {
+      const std::size_t amp = part.find(u'@', arrow + 1);
+      const std::u16string dest = part.substr(arrow + 1, amp == std::u16string::npos ? std::u16string::npos : amp - arrow - 1);
+      if (auto to = rename(dest)) part = part.substr(0, arrow + 1) + *to + (amp == std::u16string::npos ? u"" : part.substr(amp));
+    }
+    out += part;
+    if (end == std::u16string::npos) break;
+    out += u';';
+    at = end + 1;
+  }
+  return out;
+}
+// A morph end's text ("=id:value,...", its shapes after) with each id renamed by `rename`.
+template <class Rename>
+std::u16string renameMorphIds(const std::u16string& text, Rename rename) {
+  if (text.empty() || text[0] != u'=') return text;
+  std::u16string out = u"=";
+  std::size_t at = 1;
+  while (true) {
+    const std::size_t end = text.find(u',', at);
+    std::u16string part = text.substr(at, end == std::u16string::npos ? std::u16string::npos : end - at);
+    const std::size_t colon = part.find(u':');
+    if (auto to = rename(part.substr(0, colon))) part = *to + (colon == std::u16string::npos ? u"" : part.substr(colon));
+    out += part;
+    if (end == std::u16string::npos) break;
+    out += u',';
+    at = end + 1;
+  }
+  return out;
+}
+// Today's routing destinations and morph ids to the instances' (the pass's, and a hand's text from before 17).
+inline std::optional<std::u16string> rackDestRenamed16(const std::u16string& dest) {
+  for (const auto& r : kRackDestRenames16) if (dest == toU16(r[0])) return toU16(r[1]);
+  return std::nullopt;
+}
+inline std::optional<std::u16string> rackMorphRenamed16(const std::u16string& id) {
+  if (id == u"planeTurn") return std::u16string(u"pl1.turn");
+  for (const auto& r : kRackRenames16)
+    if (*r.a && id == toU16(r.a)) return toU16(r.code) + u"1." + toU16(r.param);
+  return std::nullopt;
+}
+
 // --- reading a field by its rule (the page's setupField and setupOwn) ------------
 
 // The rule a field is read by; a twin's is its A field's.
+/* Today's face's rows for the rack's fields (R1), which faceSetupOf names:
+   each A field its instance's type's row, each B field a twin of its A
+   field (the Plane's bTurn the turn's own rule, as it always was: B's
+   alone), and `fxOrder` the menu of six. The face reads by these until its
+   modules are made from RACK_TYPES (R2); nothing stores them. */
+inline const Json& faceRows() {
+  static const Json rows = [] {
+    Json out = Json::object();
+    for (const auto& r : kRackRenames16) {
+      const Json& row = *rackParam(rackPlaceOfCode(toU16(r.code)), toU16(r.param));
+      if (*r.a) out.set(r.a, row);
+      Json b = Json::array();
+      b.a.push_back(Json::null());
+      if (*r.a) {
+        Json twin = Json::array();
+        twin.a.push_back(Json::string(std::string_view("twin")));
+        twin.a.push_back(Json::string(std::string_view(r.a)));
+        b.a.push_back(twin);
+      } else b.a.push_back(row.a[1]);
+      out.set(r.b, b);
+    }
+    out.set("fxOrder", *jsonParse(u"[\"pcd\",[\"menu\",[\"pcd\",\"pdc\",\"cpd\",\"cdp\",\"dpc\",\"dcp\"]]]"));
+    return out;
+  }();
+  return rows;
+}
+// And DEFAULTS as today's face has them: the setup's, and each face row's that has one.
+inline const Json& faceDefaults() {
+  static const Json defaults = [] {
+    Json d = setupDefaults();
+    for (const auto& [key, row] : faceRows().o)
+      if (row.a[0].type != Json::Type::Null) d.set(key, row.a[0]);
+    return d;
+  }();
+  return defaults;
+}
+
+// A field's row, [default, rule]: the table's, today's face's, or an instance field's type's param (free-rack R1).
+inline const Json* setupRow(std::string_view key) {
+  if (const Json* row = setupFields().get(key)) return row;
+  if (const Json* row = faceRows().get(key)) return row;
+  if (const auto k = rackKeyOf(utf8To16(key))) return rackParam(k->id.place, k->param);
+  return nullptr;
+}
 inline const Json& setupRule(std::string_view key) {
-  const Json& rule = setupFields().get(key)->a[1];
-  if (rule.a[0].s == u"twin") return setupFields().get(rule.a[1].s)->a[1];
+  const Json& rule = setupRow(key)->a[1];
+  if (rule.a[0].s == u"twin") return setupRow(utf16To8(rule.a[1].s))->a[1];
   return rule;
 }
 
@@ -198,7 +529,9 @@ inline Json setupHeld(const Json& rule, const Json* v) {
 // rule will not take it. A switch is on only for true, or off only for false
 // where its default is on.
 inline Json setupField(const Json* v, std::string_view key) {
-  const Json& dflt = setupFields().get(key)->a[0];
+  // The rack's order by its own rule, ["rack"]: what is left of it read entry by entry.
+  if (key == "rack") return Json::string(rackText(rackEntries(v)));
+  const Json& dflt = setupRow(key)->a[0];
   const Json& rule = setupRule(key);
   if (rule.a[0].s == u"flag") {
     const bool given = v && v->type == Json::Type::Bool;
@@ -235,6 +568,8 @@ inline std::optional<std::string> encodeSetup(const Json& snap) {
   diff.set("v", Json::number(kSetupVersion));
   for (const auto& [key, value] : snap.o) {
     const Json* d = defaults.get(key);
+    // An instance field at its type's default is not written (free-rack R1): a module at rest costs its id alone.
+    if (!d) if (const auto k = rackKeyOf(key)) if (!k->b) d = &rackParam(k->id.place, k->param)->a[0];
     if (!d || !strictEquals(value, *d) || key == u"pictureAmount") diff.set(key, value);
   }
   auto code = btoa(jsonStringify(diff));
@@ -275,6 +610,7 @@ inline double eqPlaceOfOldSpan(int band, double place) {
   return above * 1000 / 3;
 }
 
+inline void migrateRack16(Json& setup);
 inline bool migrateSetup(Json& setup) {
   const bool falsy = setup.type == Json::Type::Null || (setup.type == Json::Type::Bool && !setup.b)
                   || (setup.type == Json::Type::Number && (setup.n == 0 || std::isnan(setup.n)))
@@ -663,8 +999,131 @@ inline bool migrateSetup(Json& setup) {
       if (nameA != nameB) setup.set("bPlaneType", Json::string(nameB));
     }
   }
+  /* 16 -> 17 (1 Dec, the free rack's R1, web/docs/free-rack.md): the rack
+     became a list of instances. The order - `fxOrder`, one of six orders of
+     the phaser, chorus and delay between the fixed Plane, Space and EQ and
+     the fixed Reverb - is written as `rack`, and only where it is not
+     today's (no `fxOrder`, "pcd", or one restore would not take, which is
+     the default); `fxOrder` goes. Every module field and its upper hand's
+     twin is renamed to its instance's by the frozen map above, moved as it
+     is, so restore reads it as it read it (a pass moves values, it does not
+     judge them); its place among the keys kept. The routings' destinations
+     that were a module's, in `mod` and `modB`, and the morph's ends' slider
+     ids, are renamed likewise; `modSilent` names sources and is untouched.
+     A pass rather than reading both names: nothing could tell them apart
+     but the version, and a field that is missing means the same in both. */
+  if (!(v >= 17) && setup.type == Json::Type::Object) migrateRack16(setup);
   if (setup.type == Json::Type::Object) setup.set("v", Json::number(kSetupVersion));
   return true;
+}
+
+/* The 16 -> 17 pass alone, for a setup in today's names that carries no
+   version - a preset as the page writes it, a test's setup - which the
+   harnesses bring up to date this way, as a code from before 17 is. */
+inline void migrateRack16(Json& setup) {
+  if (setup.type != Json::Type::Object) return;
+  {
+    if (const Json* order = setup.get("fxOrder")) {
+      static const char* const kOrders[] = { "pcd", "pdc", "cpd", "cdp", "dpc", "dcp" };
+      for (const char* o : kOrders) {
+        if (!(order->type == Json::Type::String && order->s == toU16(o)) || std::string_view(o) == "pcd") continue;
+        std::u16string rack = u"pl1 sp1 eq1";
+        for (const char* c = o; *c; c++) rack += *c == 'p' ? u" ph1" : *c == 'c' ? u" ch1" : u" dl1";
+        rack += u" rv1";
+        // In fxOrder's place, so the keys stand as they did.
+        for (auto& kv : setup.o) if (kv.first == u"fxOrder") { kv.first = u"rack"; kv.second = Json::string(rack); }
+      }
+      setup.erase("fxOrder");
+    }
+    for (auto& kv : setup.o) {
+      for (const auto& r : kRackRenames16) {
+        const std::u16string at = toU16(r.code) + u"1." + toU16(r.param);
+        if (*r.a && kv.first == toU16(r.a)) { kv.first = at; break; }
+        if (kv.first == toU16(r.b)) { kv.first = at + u".b"; break; }
+      }
+    }
+    for (const char* key : { "mod", "modB" }) {
+      const Json* text = setup.get(key);
+      if (text && text->type == Json::Type::String && !text->s.empty())
+        setup.set(key, Json::string(renameRoutingDests(text->s, rackDestRenamed16)));
+    }
+    for (const char* key : { "morphA", "morphB" }) {
+      const Json* text = setup.get(key);
+      if (text && text->type == Json::Type::String) setup.set(key, Json::string(renameMorphIds(text->s, rackMorphRenamed16)));
+    }
+  }
+}
+
+/* The setup as today's face reads it (R1): each instance in the rack under
+   the name of the static module its type is, the order as `fxOrder` where
+   the phaser, chorus and delay are all there, and the routings and the
+   morph's ends under today's names - the binding of the version-17 setup
+   onto a face that is still today's seven modules, written once. The core's
+   restore reads its face (restore.h's Brain) through it, and until the
+   page's own batch so does the page, through its codec (scope_wasm.cpp).
+   `rack` stays, for what plays; an instance not in the rack has no field
+   here, so the face shows that module at its start, and it plays nothing.
+   A field of an instance the rack does not hold is left out. */
+inline Json faceSetupOf(const Json& setup) {
+  if (setup.type != Json::Type::Object) return setup;
+  const std::vector<RackId> rack = rackEntries(setup.get("rack"));
+  const auto inRack = [&](const RackId& id) {
+    for (const auto& e : rack) if (e.place == id.place && e.number == id.number) return true;
+    return false;
+  };
+  Json out = Json::object();
+  for (const auto& [key, value] : setup.o) {
+    if (const auto k = rackKeyOf(key)) {
+      if (!inRack(k->id)) continue;
+      for (const auto& r : kRackRenames16) {
+        if (toU16(r.code) != toU16(kRackCodes[k->id.place]) || k->param != toU16(r.param)) continue;
+        if (k->b) out.set(toU16(r.b), value);
+        else if (*r.a) out.set(toU16(r.a), value);
+      }
+      continue;
+    }
+    out.set(key, value);
+  }
+  /* The order: today's seven with only the phaser, chorus and delay moved is
+     what the face's `fxOrder` says, so it says it in `rack`'s place, where the
+     pass took it from, and `rack` goes; any other rack stays as it is, for
+     what plays. */
+  if (setup.get("rack")) {
+    std::u16string letters, rest;
+    for (const auto& e : rack) {
+      if (e.place == kRackPhaser) letters += u'p';
+      else if (e.place == kRackChorus) letters += u'c';
+      else if (e.place == kRackDelay) letters += u'd';
+      else rest += rackIdText(e.place, e.number) + u' ';
+    }
+    if (letters.size() == 3 && rest == u"pl1 sp1 eq1 rv1 " && rack.size() == 7 && rack[3].number == 1 && rack[4].number == 1
+        && rack[5].number == 1 && rack[6].place == kRackReverb)
+      for (auto& kv : out.o) if (kv.first == u"rack") { kv.first = u"fxOrder"; kv.second = Json::string(letters); }
+  }
+  const auto destBack = [&](const std::u16string& dest) -> std::optional<std::u16string> {
+    const RackDest d = rackDestOf(utf16To8(dest));
+    if (d.id.place < 0 || !inRack(d.id)) return std::nullopt;
+    const std::u16string one = u"fx." + rackIdText(d.id.place, 1) + dest.substr(dest.find(u'.', 3));
+    for (const auto& r : kRackDestRenames16) if (one == toU16(r[1])) return toU16(r[0]);
+    return std::nullopt;
+  };
+  const auto morphBack = [&](const std::u16string& id) -> std::optional<std::u16string> {
+    const auto k = rackKeyOf(id);
+    if (!k || k->b || !inRack(k->id)) return std::nullopt;
+    if (k->id.place == kRackPlane && k->param == u"turn") return std::u16string(u"planeTurn");
+    for (const auto& r : kRackRenames16)
+      if (toU16(r.code) == toU16(kRackCodes[k->id.place]) && k->param == toU16(r.param) && *r.a) return toU16(r.a);
+    return std::nullopt;
+  };
+  for (const char* key : { "mod", "modB" }) {
+    const Json* text = out.get(key);
+    if (text && text->type == Json::Type::String && !text->s.empty()) out.set(key, Json::string(renameRoutingDests(text->s, destBack)));
+  }
+  for (const char* key : { "morphA", "morphB" }) {
+    const Json* text = out.get(key);
+    if (text && text->type == Json::Type::String) out.set(key, Json::string(renameMorphIds(text->s, morphBack)));
+  }
+  return out;
 }
 
 // decodeSetup: nothing for a code that does not read, `throws` for one the

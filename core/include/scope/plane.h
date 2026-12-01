@@ -1,4 +1,4 @@
-// The plane, ported from inside `makeGeneratorCore` in web/scope.html:
+// The rack (until the free rack's R1, 1 Dec, the plane), ported from inside `makeGeneratorCore` in web/scope.html:
 // `planeOp` (mirror, twist, the clip or fold at a radius, the
 // snap), the echo and chorus (`makeTimeFx`, `readLine`, `timeStep`), the
 // non-linear stage's oversampler (`makeOversampler`), and the three calls the
@@ -34,6 +34,7 @@
 #include "scope/drift.h"
 #include "scope/space.h"
 #include "scope/orbit.h"
+#include "scope/rack_places.h"
 #include "scope/spin.h"
 #include "scope/voice.h"
 #include "scope/wave.h"
@@ -95,8 +96,6 @@ struct PlaneTimeTone {
   DriftSettings drift() const { return { driftCopies, chorusMs, chorusRate, driftWander, driftWidth, chorusMix }; }
   // P8e, the phaser: amount, sweep in hertz, range (0 to 1 of its octaves), resonance.
   double phaserMix = 0, phaserRate = 0.3, phaserDepth = 0.7, phaserFeedback = 0.3;
-  // F5b: which order the three run in after the plane, an index into kFxOrders.
-  int fxOrder = 0;
   // P9, the reverb: its mix, size (0 to 1 of a log law of decay times), tone
   // (one open), pre-delay in milliseconds and spread (nought keeps the figure).
   double reverbMix = 0, reverbSize = 0.4, reverbTone = 0.6, reverbPreMs = 10, reverbSpread = 0;
@@ -125,12 +124,11 @@ struct PlaneTimeTone {
   SpaceSettings space() const { return { spaceWidth, spaceTurn, spaceSwingHz, spaceOffsetMs, spaceFull }; }
 };
 
-/* The orders the phaser (p), the chorus (c) and the delay (d) can run in, as
-   the page's FX_ORDER_STAGES: the first is the order they always had. A setup
-   names its order by these letters (fxOrder) and the engine is given the
-   index, which is never stored, so this table can grow without a saved code
-   changing what it means. The plane is always first: its turn is the screen's
-   rotation, which the trigger and the lanes see before anything copies it. */
+/* The orders the phaser (p), the chorus (c) and the delay (d) could run in
+   before the free rack, as the page's FX_ORDER_STAGES: the first is the order
+   they always had. Since R1 the engine runs the setup's `rack` instead, and a
+   code's `fxOrder` is written into it by setup.h's version-17 pass; this
+   table stays for today's face, whose menu still names the six. */
 inline constexpr const char* kFxOrders[] = { "pcd", "pdc", "cpd", "cdp", "dpc", "dcp" };
 inline constexpr int kFxOrderCount = 6;
 
@@ -151,10 +149,41 @@ struct PlanePushes {
   double spaceTurn = 0;  // Space's Turn (30 Nov), in quarters of pi
 };
 
-class Plane {
+/* What routings reach the rack this block (the generator works it out from
+   its routes): each runs its module where its own setting would not - a
+   routing on the echo's level keeps the line running at a Mix of nought. */
+struct RackRouted {
+  bool twist = false, echo = false, turn = false, phaser = false, reverb = false, space = false;
+};
+
+/* The rack (free-rack R1, 1 Dec; web/docs/free-rack.md): the modules as
+   stages, each the arithmetic of its branch of the old `Plane::step` moved
+   as it was, with its own state for each pair it runs on and its own fresh
+   start, run in the rack's order. The order of the floating-point
+   operations along a pair is the order of the list, so today's seven in
+   today's order are the old sum to the bit (core/tests/pieces/rack.py, and
+   the before-and-after render proof). One rack for three pairs: layer A's
+   picture, layer B's, and (as a second Rack, the generator's planeH_) the
+   heard pairs. Layer B can have a module of its own (the upper hand's own,
+   by place: 1 << place), and then its pair goes through B's own state for it.
+
+   Two decisions that differ from the page, neither audible (from the old
+   Plane, and still true):
+
+   - The page makes a pair's delay lines the first time they are wanted, two
+     seconds of them, and keeps them. Here they are made with the rack, since
+     allocating on the audio thread is how a plugin glitches. A line made early
+     holds noughts until it is first written, which is what a line made late
+     starts with, so nothing it plays differs.
+   - The page makes new oversamplers when the factor changes, and the change
+     empties their histories. Here they are emptied in place, at the largest
+     size, for the same reason.
+
+   The delay lines are Float32Arrays in the page, so they are `float` here: a
+   line of doubles would play back values the page never stored. */
+class Rack {
  public:
-  // A pair a layer: since P4 the heard pair is the layers' pictures summed,
-  // and no longer goes through the plane apart from them.
+  // A pair a layer: since P4 the heard pair is the layers' pictures summed.
   enum Pair { A = 0, B = 1 };
 
   // A layer's shape as `setup` and `tick` work it out: the page's `planeOf`.
@@ -181,15 +210,23 @@ class Plane {
     bool orbits = false, orbitEach = false, orbitSum = false;
     OrbitSettings orbit;
   };
-  // And its time stage: the page's `timeOf`.
+  /* And a hand's state of the time modules: the page's `timeOf`. Each
+     stage's own part is marked; they share a struct because a hand with any
+     module of its own runs every time stage from it (`step`), the shared
+     ones copied from A's (`timeShare`), as the old Plane did. */
   struct Time {
     const PlaneTimeTone* t = nullptr;
-    bool on = false, delayOn = false, phOn = false;
-    double echo = 0, echoMs = 375, phase = 0, sin = 0, cos = 1;
-    double ph = 0, phPhase = 0, aL = 0, aR = 0;  // the phaser's amount, sweep, and each channel's coefficient
-    double toneA = 0, cutA = 0;                     // F5c: the repeats' one-poles, nought skipped
-    double toneAt = NAN;                            // the tone the coefficient was last worked out for
-    // P9, the reverb: on, its mix this sample, the size and tone last worked
+    bool on = false;
+    // The delay's: on, its level and time, the repeats' one-poles (nought skipped), the tone last worked out.
+    bool delayOn = false;
+    double echo = 0, echoMs = 375, toneA = 0, cutA = 0, toneAt = NAN;
+    // The chorus's: on (a Mix away from nought), and its sweep.
+    bool chOn = false;
+    double phase = 0, sin = 0, cos = 1;
+    // The phaser's: on, its amount, sweep, and each channel's coefficient.
+    bool phOn = false;
+    double ph = 0, phPhase = 0, aL = 0, aR = 0;
+    // P9, the reverb's: on, its mix this sample, the size and tone last worked
     // out, each line's gain, the input's scale, the tone's one-pole, the
     // pre-delay in samples and Y's taps turned by the spread.
     bool revOn = false;
@@ -197,7 +234,7 @@ class Plane {
     std::array<double, 8> revG {};
     double revIn = 0, revDampA = 0, revC = 1, revS = 0;
     int revPre = 0;
-    /* The EQ (17 Nov): which bands are in (1 the low shelf, 2 the mid, 4 the
+    /* The EQ's (17 Nov): which bands are in (1 the low shelf, 2 the mid, 4 the
        high shelf, and since 23 Nov 8 the low cut and 16 the high cut; a band
        at nought dB, or a cut at its end, is left out, so it is exact), and
        each band's coefficients, b0 b1 b2 a1 a2 over a0, worked out only when
@@ -206,34 +243,36 @@ class Plane {
     std::array<std::array<double, 5>, 5> eqC {};
     std::array<std::array<double, 2>, 5> eqAt { { { NAN, NAN }, { NAN, NAN }, { NAN, NAN }, { NAN, NAN }, { NAN, NAN } } };
     double eqWidthAt = NAN;
-    /* Space (30 Nov): asked this block (a setting away from rest, or a
+    /* Space's (30 Nov): asked this block (a setting away from rest, or a
        routing on its Turn), its instance's state, and whether it runs this
        sample - asked, or still gliding back to rest. */
     bool spAsked = false, spLive = false;
     SpaceState sp;
   };
 
-  explicit Plane(double rate)
+  explicit Rack(double rate)
       : rate_(rate), reverbPreMax_(static_cast<int>(std::ceil(0.1 * rate)) + 4),
         delayMax_(static_cast<int>(std::ceil(2 * rate)) + 4),
         chorusMax_(static_cast<int>(std::ceil(0.05 * rate)) + 4),
         delayGlide_(1 - std::exp(-1 / std::fmax(1.0, 50 * rate / 1000))), phaserTop_(0.45 * rate),
         taps2_(lowpassTaps(2)), taps4_(lowpassTaps(4)) {
     spaceMake(timeA_.sp, rate); spaceMake(timeB_.sp, rate);
-    for (auto& fx : fx_) {
-      fx.spl.make(rate);
-      fx.dl.assign(static_cast<std::size_t>(delayMax_), 0.0f);
-      fx.dr.assign(static_cast<std::size_t>(delayMax_), 0.0f);
-      fx.cl.assign(static_cast<std::size_t>(chorusMax_), 0.0f);
-      fx.cr.assign(static_cast<std::size_t>(chorusMax_), 0.0f);
-      fx.drift.make(rate);  // Drift's lines (1 Dec), here and not on the audio thread
+    for (auto& p : space_) p.spl.make(rate);
+    for (auto& p : chorus_) {
+      p.cl.assign(static_cast<std::size_t>(chorusMax_), 0.0f);
+      p.cr.assign(static_cast<std::size_t>(chorusMax_), 0.0f);
+      p.drift.make(rate);  // Drift's lines (1 Dec), here and not on the audio thread
+    }
+    for (auto& p : delay_) {
+      p.dl.assign(static_cast<std::size_t>(delayMax_), 0.0f);
+      p.dr.assign(static_cast<std::size_t>(delayMax_), 0.0f);
     }
     // The reverb's lines, each layer's two channels, made here and not on the audio thread.
     for (int i = 0; i < kReverbLines; i++) reverbLen_[i] = std::max(1, static_cast<int>(jsRound(kReverbLineMs[i] * rate / 1000)));
     for (int k = 0; k < kReverbDiffusers; k++)
       reverbDiffuseLen_[k] = std::max(1, static_cast<int>(jsRound(kReverbDiffuseMs[k] * rate / 1000)));
-    for (auto& fx : fx_) {
-      for (auto* c : { &fx.rvx, &fx.rvy }) {
+    for (auto& p : reverb_) {
+      for (auto* c : { &p.rvx, &p.rvy }) {
         c->pre.assign(static_cast<std::size_t>(reverbPreMax_), 0.0);
         for (int k = 0; k < kReverbDiffusers; k++) c->ap[k].assign(static_cast<std::size_t>(reverbDiffuseLen_[k]), 0.0);
         for (int i = 0; i < kReverbLines; i++) c->lines[i].assign(static_cast<std::size_t>(reverbLen_[i]), 0.0);
@@ -241,47 +280,65 @@ class Plane {
     }
   }
 
-  // What the plane does this block; true if it does anything. `b` is layer
+  /* The rack's order, by place: each place at most once, set between blocks
+     (restore.h reads it from the setup's `rack`). A place left out is not in
+     the chain at all - not stepped, not ticked, not costed, its routings
+     reaching nothing. Fixed arrays, so a new order allocates nothing. */
+  void setOrder(const int* places, int n) {
+    count_ = 0;
+    in_.fill(false);
+    for (int k = 0; k < n && count_ < kRackPlaces; k++) {
+      const int p = places[k];
+      if (p < 0 || p >= kRackPlaces || in_[static_cast<std::size_t>(p)]) continue;
+      in_[static_cast<std::size_t>(p)] = true;
+      order_[static_cast<std::size_t>(count_++)] = p;
+    }
+  }
+  bool has(int place) const { return in_[static_cast<std::size_t>(place)]; }
+  int count() const { return count_; }
+  int at(int k) const { return order_[static_cast<std::size_t>(k)]; }
+
+  // What the rack does this block; true if it does anything. `b` is layer
   // B's tone when it has anything of its own in force (the page's `withB`),
-  // `shapeOwn` whether that is its plane (`planeOwn`), with `turnB` its turn
-  // in radians, and `timeOwn` which of its time modules (G6: 1 the phaser, 2
-  // the chorus, 4 the delay, 8 the reverb; 16 the EQ since 17 Nov, 32 Space
-  // since 30 Nov). A `b` alone is all of them, as it was while B's own
-  // effects were one switch.
-  bool setup(const PlaneTone& t, bool twistRouted, bool echoRouted, const PlaneLayerTone* b = nullptr,
-             double turnB = 0, bool turnRouted = false, bool phaserRouted = false, bool reverbRouted = false,
-             bool shapeOwn = true, int timeOwn = 63, bool polyA = false, bool polyB = false) {
-    phaserRouted_ = phaserRouted;
-    reverbRouted_ = reverbRouted;
+  // `own` which of its modules are its own, by place (1 << place: the Plane
+  // 1, Space 2, the EQ 4, the phaser 8, the chorus 16, the delay 32, the
+  // reverb 64), with `turnB` its turn in radians.
+  bool setup(const PlaneTone& t, const RackRouted& routed, const PlaneLayerTone* b = nullptr, double turnB = 0,
+             int own = 127, bool polyA = false, bool polyB = false) {
+    phaserRouted_ = routed.phaser;
+    reverbRouted_ = routed.reverb;
+    spaceRouted_ = routed.space;
     const int want = t.planeOS == 4 ? 4 : t.planeOS == 1 ? 1 : 2;
     if (want != factor_) {
       factor_ = want;
       for (auto& os : os_) os.reset(want, want == 4 ? taps4_ : taps2_);
     }
-    shapeSet(shapeA_, t, twistRouted, 0, polyA);
-    shapeOwnB_ = b != nullptr && shapeOwn;
-    timeOwnB_ = b != nullptr ? timeOwn & 63 : 0;
+    shapeSet(shapeA_, t, routed.twist, 0, polyA);
+    shapeOwnB_ = b != nullptr && (own & (1 << kRackPlane));
+    timeOwnB_ = b != nullptr ? own & ~(1 << kRackPlane) & ((1 << kRackPlaces) - 1) : 0;
     ownB_ = shapeOwnB_ || timeOwnB_ != 0;
-    if (shapeOwnB_) shapeSet(shapeB_, *b, twistRouted, turnB, polyB);
-    turnRoutedB_ = turnRouted;  // read only where B has its own
+    if (shapeOwnB_) shapeSet(shapeB_, *b, routed.twist, turnB, polyB);
+    turnRoutedB_ = routed.turn;  // read only where B has its own
     turnB_ = turnB;
-    linearOn_ = shapeA_.linear || (shapeOwnB_ && (shapeB_.linear || shapeB_.turn != 0 || turnRoutedB_));
+    const bool plane = has(kRackPlane);
+    linearOn_ = plane && (shapeA_.linear || (shapeOwnB_ && (shapeB_.linear || shapeB_.turn != 0 || turnRoutedB_)));
     // Or a pair's stage still fading out, which has to be stepped to get there.
-    nonlinearOn_ = shapeA_.nonlinear || (shapeOwnB_ && shapeB_.nonlinear) || nlIn_[0] > 0 || nlIn_[1] > 0;
+    nonlinearOn_ = plane && (shapeA_.nonlinear || (shapeOwnB_ && shapeB_.nonlinear) || nlIn_[0] > 0 || nlIn_[1] > 0);
     // Spin on the pair, or still fading out of it (1 Dec).
-    spinOn_ = shapeA_.spinSum || (shapeOwnB_ && shapeB_.spinSum) || spIn_[0] > 0 || spIn_[1] > 0;
-    orbitOn_ = shapeA_.orbitSum || (shapeOwnB_ && shapeB_.orbitSum) || obIn_[0] > 0 || obIn_[1] > 0;
-    timeSet(timeA_, t, echoRouted);
-    if (timeOwnB_ != 0) timeSet(timeB_, *b, echoRouted);
+    spinOn_ = plane && (shapeA_.spinSum || (shapeOwnB_ && shapeB_.spinSum) || spIn_[0] > 0 || spIn_[1] > 0);
+    orbitOn_ = plane && (shapeA_.orbitSum || (shapeOwnB_ && shapeB_.orbitSum) || obIn_[0] > 0 || obIn_[1] > 0);
+    timeSet(timeA_, t, routed.echo);
+    if (timeOwnB_ != 0) timeSet(timeB_, *b, routed.echo);
     timeOn_ = timeA_.on || (timeOwnB_ != 0 && timeB_.on);
     // Drift and the repeats' shift (1 Dec), what the governor costs a pass of each by: on, or a shift still fading out.
-    driftOn_ = timeDrifts(timeA_) || ((timeOwnB_ & 2) && timeDrifts(timeB_));
-    shiftOn_ = timeShifts(timeA_, 0) || ((timeOwnB_ & 4) && timeShifts(timeB_, 1));
-    phosphorOn_ = (timeA_.delayOn && t.delayPhosphor) || ((timeOwnB_ & 4) && timeB_.delayOn && b != nullptr && b->delayPhosphor);
-    // Space counts as a time module for what the plane costs and whether it runs at all.
-    if (timeA_.spAsked || timeA_.spLive || ((timeOwnB_ & 32) && (timeB_.spAsked || timeB_.spLive))) timeOn_ = true;
+    driftOn_ = timeDrifts(timeA_) || (ownsB(kRackChorus) && timeDrifts(timeB_));
+    shiftOn_ = timeShifts(timeA_, 0) || (ownsB(kRackDelay) && timeShifts(timeB_, 1));
+    phosphorOn_ = (timeA_.delayOn && t.delayPhosphor) || (ownsB(kRackDelay) && timeB_.delayOn && b != nullptr && b->delayPhosphor);
+    // Space counts as a time module for what the rack costs and whether it runs at all.
+    if (timeA_.spAsked || timeA_.spLive || (ownsB(kRackSpace) && (timeB_.spAsked || timeB_.spLive))) timeOn_ = true;
     // A new block for the pairs' modules, as the page's planeSetup: asked of each pair as it is stepped.
-    for (auto& fx : fx_) { fx.was = fx.ran; fx.ran = 0; }
+    const auto newBlock = [](auto& passes) { for (auto& p : passes) { p.was = p.ran; p.ran = false; } };
+    newBlock(space_); newBlock(eq_); newBlock(phaser_); newBlock(chorus_); newBlock(delay_); newBlock(reverb_);
     return linearOn_ || nonlinearOn_ || timeOn_ || spinOn_ || orbitOn_;
   }
 
@@ -305,98 +362,32 @@ class Plane {
     if (timeOwnB_ != 0 && b) { timeTick(timeB_, pb, dt); timeShare(timeB_, timeA_, timeOwnB_); }
   }
 
-  // A pair through the whole of it: the matrix, the non-linear stage inside
-  // the oversampling, layer B's turn, then the chorus and the delay. Through
-  // layer B's own when `layerB` and B has its own, A's otherwise. The
-  // answer is `x`, `y`.
+  // A pair through the rack, in its order. Through layer B's own when
+  // `layerB` and B has its own, A's otherwise. The answer is `x`, `y`.
   void step(Pair pair, double x, double y, bool layerB = false) {
     const Shape& s = layerB && shapeOwnB_ ? shapeB_ : shapeA_;
     const Time& T = layerB && timeOwnB_ != 0 ? timeB_ : timeA_;
-    if (s.linear) {
-      const double sheared = x + s.shear * y;
-      x = s.sx * sheared; y = s.sy * y;
-    }
-    /* Crossfaded in and out over the switch time, a pair at a time, as
-       the voice's shaper is: the oversampler is a delay of its own, so a
-       stage switched straight in or out - a routing on the twist arriving,
-       the Picture amount crossing nought - was a step (the page's
-       planeStep says why). Its history is emptied as it comes in. */
-    double& in = nlIn_[pair];
-    int& wait = nlWait_[pair];
-    if (!s.nonlinear) wait = 0;
-    if (s.nonlinear || in > 0) {
-      // Emptied as it comes in, then run unheard while it fills (kSwitchPrime), then crossfaded.
-      bool priming = false;
-      if (s.nonlinear && in == 0) {
-        if (wait == 0) { wait = switchPrime_ + 1; if (factor_ != 1) os_[pair].clear(); }
-        priming = --wait > 0;
-      }
-      if (!priming) in = s.nonlinear ? std::fmin(1.0, in + switchStep_) : std::fmax(0.0, in - switchStep_);
-      if (priming || in > 0) {
-        cur_ = &s;
-        double nx, ny;
-        if (factor_ == 1) { op(x, y); nx = this->x; ny = this->y; }
-        else {
-          os_[pair].step(x, y, [this](double& px, double& py) { op(px, py); px = this->x; py = this->y; });
-          nx = os_[pair].outX; ny = os_[pair].outY;
-        }
-        x = switchBlend(x, nx, in);
-        y = switchBlend(y, ny, in);
+    for (int k = 0; k < count_; k++) {
+      switch (order_[static_cast<std::size_t>(k)]) {
+        case kRackPlane: planeStep(pair, s, x, y); break;
+        // Space (30 Nov), after the bend and the turn and before the EQ in today's order.
+        case kRackSpace:
+          if (T.spLive) { runs(space_[pair], [&] { space_[pair].spl.clear(); }); spaceStep(T.sp, space_[pair].spl, x, y); }
+          break;
+        case kRackEq: if (T.eqBands != 0) eqStep(eq_[pair], T, x, y); break;
+        case kRackPhaser: if (T.phOn) phaserStep(phaser_[pair], T, x, y); break;
+        case kRackChorus: if (T.chOn) chorusStep(chorus_[pair], T, x, y); break;
+        case kRackDelay: if (T.delayOn) delayStep(delay_[pair], T, x, y); break;
+        case kRackReverb: if (T.revOn) reverbStep(reverb_[pair], T, x, y); break;
+        default: break;
       }
     }
-    /* Spin on the pair (1 Dec), where the bend is: faded in and out over the
-       switch time as the bend is, its state emptied as it comes in, then run
-       unheard while the chains fill. At a note's pitch in Mono and Dyad
-       (setNoteHz), any in hertz. */
-    {
-      double& sin_ = spIn_[pair];
-      int& swait = spWait_[pair];
-      if (!s.spinSum) swait = 0;
-      if (s.spinSum || sin_ > 0) {
-        bool priming = false;
-        if (s.spinSum && sin_ == 0) {
-          if (swait == 0) { swait = switchPrime_ + 1; spin_[pair].clear(); }
-          priming = --swait > 0;
-        }
-        if (!priming) sin_ = s.spinSum ? std::fmin(1.0, sin_ + switchStep_) : std::fmax(0.0, sin_ - switchStep_);
-        if (priming || sin_ > 0) {
-          double nx = x, ny = y;
-          spinStep(s.spin, spin_[pair], noteHz_[pair], rate_, nx, ny);
-          x = switchBlend(x, nx, sin_);
-          y = switchBlend(y, ny, sin_);
-        }
-      }
-    }
-    /* Orbit on the pair (1 Dec), in Mono and Dyad, after Spin's place: its
-       ring added at the note's pitch, faded in and out as Spin is. The pair
-       here is whatever this plane is given - the drawn pair, the heard one -
-       so in Dyad its directions are the Phase's and the Width's, which a
-       voice's full quarter turn is not: Poly's voices read that. */
-    {
-      double& oin = obIn_[pair];
-      if (s.orbitSum || oin > 0) {
-        if (s.orbitSum && oin == 0) orbit_[pair].clear();
-        oin = s.orbitSum ? std::fmin(1.0, oin + switchStep_) : std::fmax(0.0, oin - switchStep_);
-        if (oin > 0) {
-          const Cplx ring = orbitRing(s.orbit, orbit_[pair], noteHz_[pair], rate_, Cplx(x, y));
-          const double dry = 1 - oin * (1 - orbit_[pair].trim);
-          x = dry * x + oin * ring.real(); y = dry * y + oin * ring.imag();
-        }
-      }
-    }
-    if (s.turn != 0) {
-      const double tx = x * s.tc - y * s.ts;
-      y = x * s.ts + y * s.tc; x = tx;
-    }
-    // Space (30 Nov), after the bend and the turn and before the EQ: its place is fixed, as the EQ's is.
-    if (T.spLive) { timeRuns(fx_[pair], 32); spaceStep(T.sp, fx_[pair].spl, x, y); }
-    if (T.on) { timeStep(fx_[pair], T, x, y); x = this->x; y = this->y; }
     this->x = x; this->y = y;
   }
 
   double x = 0, y = 0;
 
-  // Whether layer B's own plane is in force this block.
+  // Whether layer B's own rack is in force this block.
   bool ownB() const { return ownB_; }
   const Shape& shapeB() const { return shapeB_; }
   const Shape& shapeA() const { return shapeA_; }
@@ -418,8 +409,7 @@ class Plane {
     const bool wanted = shapeA_.bends || (shapeOwnB_ && shapeB_.bends);
     return wanted && factor_ > 1 ? (32 * factor_ - factor_) / factor_ : 0;
   }
-  // A routing on Space's Turn, which runs it at rest as the echo's routing runs the delay; set before `setup`.
-  void setSpaceRouted(bool on) { spaceRouted_ = on; }
+  bool spaceRouted() const { return spaceRouted_; }
   // Where layer A's Space is this sample, for the face (its drawing) and a harness.
   const SpaceState& spaceA() const { return timeA_.sp; }
   // A sample's walk of the non-linear stage's crossfade, set each block.
@@ -450,26 +440,28 @@ class Plane {
   static double reverbT60(double size) { return kReverbT60Low * std::pow(kReverbT60Span, size); }
 
  private:
-  static bool timeDrifts(const Time& T) { return T.t != nullptr && T.t->chorusMix > 0 && T.t->chorusDrift; }
+  bool ownsB(int place) const { return (timeOwnB_ & (1 << place)) != 0; }
+  static bool timeDrifts(const Time& T) { return T.chOn && T.t->chorusDrift; }
   bool timeShifts(const Time& T, int pair) const {
-    return T.delayOn && (T.t->delayShiftHz != 0 || fx_[static_cast<std::size_t>(pair)].rs.live());
+    return T.delayOn && (T.t->delayShiftHz != 0 || delay_[static_cast<std::size_t>(pair)].rs.live());
   }
-  // A routing on the echo's level keeps the line running at nought.
+  // A routing on the echo's level keeps the line running at nought. A module not in the rack is off.
   void timeSet(Time& T, const PlaneTimeTone& t, bool echoRouted) const {
     T.t = &t;
-    T.delayOn = t.delayMix > 0 || echoRouted;
+    T.delayOn = has(kRackDelay) && (t.delayMix > 0 || echoRouted);
     // F5c: the page's laws - 500 Hz to 20 kHz for the tone, 20 Hz to 1 kHz for the cut.
     T.cutA = t.delayLowCut > 0 ? 1 - std::exp(-kTwoPi * 20 * std::pow(50.0, std::fmin(1.0, t.delayLowCut)) / rate_) : 0;
-    T.phOn = t.phaserMix > 0 || phaserRouted_;
+    T.chOn = has(kRackChorus) && t.chorusMix > 0;
+    T.phOn = has(kRackPhaser) && (t.phaserMix > 0 || phaserRouted_);
     // The reverb, on its mix or a routing on it, as the echo is.
-    T.revOn = t.reverbMix > 0 || reverbRouted_;
+    T.revOn = has(kRackReverb) && (t.reverbMix > 0 || reverbRouted_);
     T.revPre = static_cast<int>(std::fmax(0.0, std::fmin(static_cast<double>(reverbPreMax_ - 1),
                                                          jsRound(std::fmax(0.0, t.reverbPreMs) * rate_ / 1000))));
     const double spread = std::fmax(0.0, std::fmin(1.0, t.reverbSpread)) * kPi / 2;
     T.revC = std::cos(spread); T.revS = std::sin(spread);
     eqSet(T, t);
-    T.on = T.delayOn || t.chorusMix > 0 || T.phOn || T.revOn || T.eqBands != 0;
-    T.spAsked = t.space().asked() || spaceRouted_;
+    T.on = T.delayOn || T.chOn || T.phOn || T.revOn || T.eqBands != 0;
+    T.spAsked = has(kRackSpace) && (t.space().asked() || spaceRouted_);
   }
   /* The EQ's three bands as Web Audio's BiquadFilterNode makes them (the
      Audio EQ Cookbook, with the shelves' slope at one, as the node has
@@ -550,17 +542,18 @@ class Plane {
   /* A module the hands share while another is B's own (G6) is layer A's to
      the sample, as the page's timeShare: its sweep, its level under A's
      routings and every coefficient worked out from them, so a shared chorus
-     moves as one chorus, as it did while B had no effects of its own. */
+     moves as one chorus, as it did while B had no effects of its own. By
+     place since R1 (`own`'s bits). */
   static void timeShare(Time& T, const Time& A, int own) {
-    if (!(own & 1)) { T.ph = A.ph; T.phPhase = A.phPhase; T.aL = A.aL; T.aR = A.aR; }
-    if (!(own & 2)) { T.phase = A.phase; T.sin = A.sin; T.cos = A.cos; }
-    if (!(own & 4)) { T.echo = A.echo; T.echoMs = A.echoMs; T.toneA = A.toneA; T.toneAt = A.toneAt; }
-    if (!(own & 8)) {
+    if (!(own & (1 << kRackPhaser))) { T.ph = A.ph; T.phPhase = A.phPhase; T.aL = A.aL; T.aR = A.aR; }
+    if (!(own & (1 << kRackChorus))) { T.phase = A.phase; T.sin = A.sin; T.cos = A.cos; }
+    if (!(own & (1 << kRackDelay))) { T.echo = A.echo; T.echoMs = A.echoMs; T.toneA = A.toneA; T.toneAt = A.toneAt; }
+    if (!(own & (1 << kRackReverb))) {
       T.rev = A.rev; T.revIn = A.revIn; T.revDampA = A.revDampA; T.revSizeAt = A.revSizeAt; T.revToneAt = A.revToneAt;
       T.revG = A.revG;
     }
-    if (!(own & 16)) { T.eqBands = A.eqBands; T.eqC = A.eqC; T.eqAt = A.eqAt; T.eqWidthAt = A.eqWidthAt; }
-    if (!(own & 32)) { T.spAsked = A.spAsked; T.spLive = A.spLive; T.sp = A.sp; }
+    if (!(own & (1 << kRackEq))) { T.eqBands = A.eqBands; T.eqC = A.eqC; T.eqAt = A.eqAt; T.eqWidthAt = A.eqWidthAt; }
+    if (!(own & (1 << kRackSpace))) { T.spAsked = A.spAsked; T.spLive = A.spLive; T.sp = A.sp; }
   }
   void timeTick(Time& T, const PlanePushes& p, double dt) {
     const PlaneTimeTone& t = *T.t;
@@ -577,7 +570,7 @@ class Plane {
         T.toneA = tone < 1 ? 1 - std::exp(-kTwoPi * 500 * std::pow(40.0, tone) / rate_) : 0;
       }
     }
-    if (t.chorusMix > 0) {
+    if (T.chOn) {
       T.phase += kTwoPi * t.chorusRate * dt;
       if (T.phase >= kTwoPi) T.phase -= kTwoPi;
       T.sin = std::sin(T.phase); T.cos = std::cos(T.phase);
@@ -715,53 +708,48 @@ class Plane {
     std::array<double, kReverbLines> damp {}, outs {}, back {};
   };
 
-  struct TimeFx {
-    ReverbChannel rvx, rvy;
-    std::vector<float> dl, dr, cl, cr;
-    int dw = 0, cw = 0;
-    double dNow = -1;
-    std::array<double, 4 * kPhaserStages> ps {};  // the phaser's all-pass states, left then right
-    double pl = 0, pr = 0;                        // and what each channel's chain last gave, fed back
-    double tl = 0, tr = 0, hl = 0, hr = 0, wph = 0;  // F5c: the tone's and cut's memories, the wow's phase
-    int ran = 0, was = 0;  // the modules that ran this block and the last, by timeOwn's bits
-    // The EQ's: each band's two states a channel (transposed direct form II), and the bands it last ran.
+
+  /* Each stage's state for one pair (a pass), its own since R1 where the old
+     Plane kept one TimeFx for all of them: what an instance of the stage
+     owns. `ran` and `was`: whether it ran this block and the last. */
+  struct Fresh { bool ran = false, was = false; };
+  struct SpacePass : Fresh { SpaceLine spl; };  // Space's right channel's history (30 Nov)
+  struct EqPass : Fresh {
+    // Each band's two states a channel (transposed direct form II), and the bands it last ran.
     std::array<std::array<double, 2>, 5> eqL {}, eqR {};
     int eqWas = 0;
-    SpaceLine spl;  // Space's right channel's history (30 Nov)
-    // The Delay's shift and Phosphor fade, and the Chorus's Drift with the mode it last ran in (1 Dec, drift.h).
-    RepeatShift rs;
-    PhosphorFade pf;
-    DriftState drift;
+  };
+  struct PhaserPass : Fresh {
+    std::array<double, 4 * kPhaserStages> ps {};  // the all-pass states, left then right
+    double pl = 0, pr = 0;                        // and what each channel's chain last gave, fed back
+  };
+  struct ChorusPass : Fresh {
+    std::vector<float> cl, cr;
+    int cw = 0;
+    DriftState drift;  // Drift (1 Dec, drift.h), with the mode it last ran in
     bool chDrift = false;
   };
+  struct DelayPass : Fresh {
+    std::vector<float> dl, dr;
+    int dw = 0;
+    double dNow = -1;
+    double tl = 0, tr = 0, hl = 0, hr = 0, wph = 0;  // F5c: the tone's and cut's memories, the wow's phase
+    RepeatShift rs;  // the shift and Phosphor fade (1 Dec, drift.h)
+    PhosphorFade pf;
+  };
+  struct ReverbPass : Fresh { ReverbChannel rvx, rvy; };
 
   /* A module switched on starts from silence (11 Nov), as the page's
-     timeFresh: a module that ran in neither this block nor the last has its
-     lines and memories emptied before it runs. The page says why, and what
-     was rejected. Filled in place, so nothing is allocated here: the delay's
-     two lines are the most of it, about 0.7 MB at 48 kHz, once a switch-on. */
-  static void timeFresh(TimeFx& fx, int bit) {
-    if (bit == 32) { fx.spl.clear(); return; }
-    if (bit == 16) { for (auto& st : fx.eqL) st.fill(0); for (auto& st : fx.eqR) st.fill(0); fx.eqWas = 0; return; }
-    if (bit == 1) { fx.ps.fill(0); fx.pl = 0; fx.pr = 0; }
-    else if (bit == 2) { std::fill(fx.cl.begin(), fx.cl.end(), 0.0f); std::fill(fx.cr.begin(), fx.cr.end(), 0.0f); fx.drift.clear(); }
-    else if (bit == 4) {
-      std::fill(fx.dl.begin(), fx.dl.end(), 0.0f); std::fill(fx.dr.begin(), fx.dr.end(), 0.0f);
-      fx.dNow = -1; fx.tl = 0; fx.tr = 0; fx.hl = 0; fx.hr = 0; fx.wph = 0;
-      fx.rs.clear(); fx.pf = PhosphorFade();
-    } else {
-      for (auto* c : { &fx.rvx, &fx.rvy }) {
-        std::fill(c->pre.begin(), c->pre.end(), 0.0);
-        for (auto& buf : c->ap) std::fill(buf.begin(), buf.end(), 0.0);
-        for (auto& line : c->lines) std::fill(line.begin(), line.end(), 0.0);
-        c->damp.fill(0);
-      }
-    }
-  }
-  static void timeRuns(TimeFx& fx, int bit) {
-    if (fx.ran & bit) return;
-    if (!(fx.was & bit)) timeFresh(fx, bit);
-    fx.ran |= bit;
+     timeFresh: a stage that ran in neither this block nor the last has its
+     lines and memories emptied (`fresh`) before it runs. The page says why,
+     and what was rejected. Filled in place, so nothing is allocated here: the
+     delay's two lines are the most of it, about 0.7 MB at 48 kHz, once a
+     switch-on. */
+  template <class Fn>
+  static void runs(Fresh& p, Fn fresh) {
+    if (p.ran) return;
+    if (!p.was) fresh();
+    p.ran = true;
   }
 
   static double readLine(const std::vector<float>& buf, int w, double d, int size) {
@@ -823,122 +811,205 @@ class Plane {
     return out;
   }
 
-  void timeStep(TimeFx& fx, const Time& T, double x, double y) {
+
+  /* The Plane's stage: the matrix, the non-linear stage inside the
+     oversampling, Spin and Orbit on the pair, and layer B's turn. */
+  void planeStep(int pair, const Shape& s, double& x, double& y) {
+    if (s.linear) {
+      const double sheared = x + s.shear * y;
+      x = s.sx * sheared; y = s.sy * y;
+    }
+    /* Crossfaded in and out over the switch time, a pair at a time, as
+       the voice's shaper is: the oversampler is a delay of its own, so a
+       stage switched straight in or out - a routing on the twist arriving,
+       the Picture amount crossing nought - was a step (the page's
+       planeStep says why). Its history is emptied as it comes in. */
+    double& in = nlIn_[static_cast<std::size_t>(pair)];
+    int& wait = nlWait_[static_cast<std::size_t>(pair)];
+    if (!s.nonlinear) wait = 0;
+    if (s.nonlinear || in > 0) {
+      // Emptied as it comes in, then run unheard while it fills (kSwitchPrime), then crossfaded.
+      bool priming = false;
+      if (s.nonlinear && in == 0) {
+        if (wait == 0) { wait = switchPrime_ + 1; if (factor_ != 1) os_[static_cast<std::size_t>(pair)].clear(); }
+        priming = --wait > 0;
+      }
+      if (!priming) in = s.nonlinear ? std::fmin(1.0, in + switchStep_) : std::fmax(0.0, in - switchStep_);
+      if (priming || in > 0) {
+        cur_ = &s;
+        double nx, ny;
+        if (factor_ == 1) { op(x, y); nx = this->x; ny = this->y; }
+        else {
+          auto& os = os_[static_cast<std::size_t>(pair)];
+          os.step(x, y, [this](double& px, double& py) { op(px, py); px = this->x; py = this->y; });
+          nx = os.outX; ny = os.outY;
+        }
+        x = switchBlend(x, nx, in);
+        y = switchBlend(y, ny, in);
+      }
+    }
+    /* Spin on the pair (1 Dec), where the bend is: faded in and out over the
+       switch time as the bend is, its state emptied as it comes in, then run
+       unheard while the chains fill. At a note's pitch in Mono and Dyad
+       (setNoteHz), any in hertz. */
+    {
+      double& sin_ = spIn_[static_cast<std::size_t>(pair)];
+      int& swait = spWait_[static_cast<std::size_t>(pair)];
+      if (!s.spinSum) swait = 0;
+      if (s.spinSum || sin_ > 0) {
+        bool priming = false;
+        if (s.spinSum && sin_ == 0) {
+          if (swait == 0) { swait = switchPrime_ + 1; spin_[static_cast<std::size_t>(pair)].clear(); }
+          priming = --swait > 0;
+        }
+        if (!priming) sin_ = s.spinSum ? std::fmin(1.0, sin_ + switchStep_) : std::fmax(0.0, sin_ - switchStep_);
+        if (priming || sin_ > 0) {
+          double nx = x, ny = y;
+          spinStep(s.spin, spin_[static_cast<std::size_t>(pair)], noteHz_[static_cast<std::size_t>(pair)], rate_, nx, ny);
+          x = switchBlend(x, nx, sin_);
+          y = switchBlend(y, ny, sin_);
+        }
+      }
+    }
+    /* Orbit on the pair (1 Dec), in Mono and Dyad, after Spin's place: its
+       ring added at the note's pitch, faded in and out as Spin is. The pair
+       here is whatever this rack is given - the drawn pair, the heard one -
+       so in Dyad its directions are the Phase's and the Width's, which a
+       voice's full quarter turn is not: Poly's voices read that. */
+    {
+      double& oin = obIn_[static_cast<std::size_t>(pair)];
+      auto& ob = orbit_[static_cast<std::size_t>(pair)];
+      if (s.orbitSum || oin > 0) {
+        if (s.orbitSum && oin == 0) ob.clear();
+        oin = s.orbitSum ? std::fmin(1.0, oin + switchStep_) : std::fmax(0.0, oin - switchStep_);
+        if (oin > 0) {
+          const Cplx ring = orbitRing(s.orbit, ob, noteHz_[static_cast<std::size_t>(pair)], rate_, Cplx(x, y));
+          const double dry = 1 - oin * (1 - ob.trim);
+          x = dry * x + oin * ring.real(); y = dry * y + oin * ring.imag();
+        }
+      }
+    }
+    if (s.turn != 0) {
+      const double tx = x * s.tc - y * s.ts;
+      y = x * s.ts + y * s.tc; x = tx;
+    }
+  }
+
+  /* The EQ (17 Nov): the same three bands on both channels, so a line stays
+     a line: an EQ alike on X and Y changes the figure's size along its length
+     with frequency and never opens it. A band at nought is skipped, so an EQ
+     switched off is not in the sum at all; a band coming back in starts from
+     silence, as a module switched on does. */
+  static void eqStep(EqPass& p, const Time& T, double& x, double& y) {
+    runs(p, [&] { for (auto& st : p.eqL) st.fill(0); for (auto& st : p.eqR) st.fill(0); p.eqWas = 0; });
+    if (const int fresh = T.eqBands & ~p.eqWas) {
+      for (std::size_t k = 0; k < 5; k++)
+        if (fresh & (1 << k)) { p.eqL[k].fill(0); p.eqR[k].fill(0); }
+    }
+    p.eqWas = T.eqBands;
+    // The three bands in the order they always ran, then the two cuts (23 Nov), so the three alone are the old sum to the bit.
+    for (std::size_t k = 0; k < 5; k++) {
+      if (!(T.eqBands & (1 << k))) continue;
+      x = eqBiquad(T.eqC[k], p.eqL[k], x);
+      y = eqBiquad(T.eqC[k], p.eqR[k], y);
+    }
+  }
+
+  static void phaserStep(PhaserPass& p, const Time& T, double& x, double& y) {
     const PlaneTimeTone& t = *T.t;
-    /* The EQ (17 Nov) first, straight after the plane and before the three
-       the setup orders, so the chorus and the delay repeat the equalised
-       pair; its place is fixed, as the Plane's and the Reverb's are. The
-       same three bands on both channels, so a line stays a line: an EQ alike
-       on X and Y changes the figure's size along its length with frequency
-       and never opens it. A band at nought is skipped, so an EQ switched off
-       is not in the sum at all; a band coming back in starts from silence,
-       as a module switched on does. */
-    if (T.eqBands != 0) {
-      timeRuns(fx, 16);
-      if (const int fresh = T.eqBands & ~fx.eqWas) {
-        for (std::size_t k = 0; k < 5; k++)
-          if (fresh & (1 << k)) { fx.eqL[k].fill(0); fx.eqR[k].fill(0); }
-      }
-      fx.eqWas = T.eqBands;
-      // The three bands in the order they always ran, then the two cuts (23 Nov), so the three alone are the old sum to the bit.
-      for (std::size_t k = 0; k < 5; k++) {
-        if (!(T.eqBands & (1 << k))) continue;
-        x = eqBiquad(T.eqC[k], fx.eqL[k], x);
-        y = eqBiquad(T.eqC[k], fx.eqR[k], y);
-      }
+    runs(p, [&] { p.ps.fill(0); p.pl = 0; p.pr = 0; });
+    const double fb = std::fmax(0.0, std::fmin(kPhaserFeedbackMax, t.phaserFeedback));
+    const double wl = allpassChain(p.ps, 0, T.aL, x + fb * p.pl);
+    const double wr = allpassChain(p.ps, 2 * kPhaserStages, T.aR, y + fb * p.pr);
+    p.pl = wl; p.pr = wr;
+    const double m = T.ph;
+    x = x * (1 - m / 2) + wl * m / 2; y = y * (1 - m / 2) + wr * m / 2;
+  }
+
+  void chorusStep(ChorusPass& p, const Time& T, double& x, double& y) {
+    const PlaneTimeTone& t = *T.t;
+    runs(p, [&] { std::fill(p.cl.begin(), p.cl.end(), 0.0f); std::fill(p.cr.begin(), p.cr.end(), 0.0f); p.drift.clear(); });
+    /* The mode changed while the module runs (1 Dec): the one coming in
+       starts from silence, as a module switched on does, rather than
+       from what its lines held when it was last chosen. */
+    if (t.chorusDrift != p.chDrift) {
+      p.chDrift = t.chorusDrift;
+      if (p.chDrift) p.drift.clear();
+      else { std::fill(p.cl.begin(), p.cl.end(), 0.0f); std::fill(p.cr.begin(), p.cr.end(), 0.0f); }
     }
-    /* In the setup's order (F5b): by default the phaser first, so the chorus and
-       the echoes are of the phased pair. Each stage's arithmetic is as it was,
-       so the default order is the old sum to the bit. */
-    const char* order = kFxOrders[t.fxOrder >= 0 && t.fxOrder < kFxOrderCount ? t.fxOrder : 0];
-    for (int k = 0; k < 3; k++) {
-      const char stage = order[k];
-      if (stage == 'p') {
-        if (T.phOn) {
-          timeRuns(fx, 1);
-          const double fb = std::fmax(0.0, std::fmin(kPhaserFeedbackMax, t.phaserFeedback));
-          const double wl = allpassChain(fx.ps, 0, T.aL, x + fb * fx.pl);
-          const double wr = allpassChain(fx.ps, 2 * kPhaserStages, T.aR, y + fb * fx.pr);
-          fx.pl = wl; fx.pr = wr;
-          const double m = T.ph;
-          x = x * (1 - m / 2) + wl * m / 2; y = y * (1 - m / 2) + wr * m / 2;
-        }
-      } else if (stage == 'c') {
-        if (t.chorusMix > 0) {
-          timeRuns(fx, 2);
-          /* The mode changed while the module runs (1 Dec): the one coming in
-             starts from silence, as a module switched on does, rather than
-             from what its lines held when it was last chosen. */
-          if (t.chorusDrift != fx.chDrift) {
-            fx.chDrift = t.chorusDrift;
-            if (fx.chDrift) fx.drift.clear();
-            else { std::fill(fx.cl.begin(), fx.cl.end(), 0.0f); std::fill(fx.cr.begin(), fx.cr.end(), 0.0f); }
-          }
-          if (fx.chDrift) { driftStep(t.drift(), fx.drift, rate_, x, y); continue; }
-          const double base = t.chorusMs * rate_ / 1000, depth = t.chorusDepthMs * rate_ / 1000;
-          const double lim = chorusMax_ - 3;
-          const double wl = readLine(fx.cl, fx.cw, std::fmax(1.0, std::fmin(lim, base + depth * T.sin)), chorusMax_);
-          const double wr = readLine(fx.cr, fx.cw, std::fmax(1.0, std::fmin(lim, base + depth * T.cos)), chorusMax_);
-          const double fb = std::fmax(0.0, std::fmin(0.9, t.chorusFeedback));
-          fx.cl[static_cast<std::size_t>(fx.cw)] = static_cast<float>(x + fb * wl);
-          fx.cr[static_cast<std::size_t>(fx.cw)] = static_cast<float>(y + fb * wr);
-          fx.cw = fx.cw + 1 == chorusMax_ ? 0 : fx.cw + 1;
-          const double m = t.chorusMix;
-          x = x * (1 - m / 2) + wl * m / 2; y = y * (1 - m / 2) + wr * m / 2;
-        }
-      } else {
-        if (T.delayOn) {
-          timeRuns(fx, 4);
-          const double want = std::fmax(1.0, std::fmin(static_cast<double>(delayMax_ - 3), T.echoMs * rate_ / 1000));
-          fx.dNow = fx.dNow < 0 ? want : fx.dNow + (want - fx.dNow) * delayGlide_;
-          // Wow: half a hertz, two milliseconds either side at the most, as the page's.
-          double at = fx.dNow;
-          if (t.delayWow > 0) {
-            fx.wph += kTwoPi * 0.5 / rate_;
-            if (fx.wph >= kTwoPi) fx.wph -= kTwoPi;
-            at = std::fmax(1.0, std::fmin(static_cast<double>(delayMax_ - 3),
-                                          at + std::fmin(1.0, t.delayWow) * (0.002 * rate_) * std::sin(fx.wph)));
-          }
-          double echoL = readLine(fx.dl, fx.dw, at, delayMax_);
-          double echoR = readLine(fx.dr, fx.dw, at, delayMax_);
-          // Tone and low cut in the loop, skipped open and off, as the page's.
-          if (T.toneA > 0) { fx.tl += T.toneA * (echoL - fx.tl); fx.tr += T.toneA * (echoR - fx.tr); echoL = fx.tl; echoR = fx.tr; }
-          if (T.cutA > 0) { fx.hl += T.cutA * (echoL - fx.hl); fx.hr += T.cutA * (echoR - fx.hr); echoL -= fx.hl; echoR -= fx.hr; }
-          /* Shift each repeat (1 Dec), before it is heard and fed back; not run
-             at all at nought and faded out, so the old Delay is the same to the bit. */
-          fx.rs.step(t.delayShiftHz, rate_, switchStep_, echoL, echoR);
-          double fb = std::fmax(0.0, std::fmin(0.9, t.delayFeedback));
-          // Phosphor (1 Dec): a loud repeat's feedback cut back hard, a faint one's barely; Even is the Feedback as it was.
-          if (t.delayPhosphor) fb = fx.pf.feedback(fb, echoL, echoR, rate_);
-          else fx.pf.env = 0;
-          const auto w = static_cast<std::size_t>(fx.dw);
-          if (t.delayPingPong) { fx.dl[w] = static_cast<float>(x + fb * echoR); fx.dr[w] = static_cast<float>(y + fb * echoL); }
-          else { fx.dl[w] = static_cast<float>(x + fb * echoL); fx.dr[w] = static_cast<float>(y + fb * echoR); }
-          fx.dw = fx.dw + 1 == delayMax_ ? 0 : fx.dw + 1;
-          // Width on what is heard and drawn only; one skipped, as the page's.
-          const double wide = std::fmax(0.0, std::fmin(2.0, t.delayWidth));
-          if (wide != 1) {
-            const double mid = (echoL + echoR) / 2, side = (echoL - echoR) / 2 * wide;
-            echoL = mid + side; echoR = mid - side;
-          }
-          x += T.echo * echoL; y += T.echo * echoR;
-        }
-      }
+    if (p.chDrift) { driftStep(t.drift(), p.drift, rate_, x, y); return; }
+    const double base = t.chorusMs * rate_ / 1000, depth = t.chorusDepthMs * rate_ / 1000;
+    const double lim = chorusMax_ - 3;
+    const double wl = readLine(p.cl, p.cw, std::fmax(1.0, std::fmin(lim, base + depth * T.sin)), chorusMax_);
+    const double wr = readLine(p.cr, p.cw, std::fmax(1.0, std::fmin(lim, base + depth * T.cos)), chorusMax_);
+    const double fb = std::fmax(0.0, std::fmin(0.9, t.chorusFeedback));
+    p.cl[static_cast<std::size_t>(p.cw)] = static_cast<float>(x + fb * wl);
+    p.cr[static_cast<std::size_t>(p.cw)] = static_cast<float>(y + fb * wr);
+    p.cw = p.cw + 1 == chorusMax_ ? 0 : p.cw + 1;
+    const double m = t.chorusMix;
+    x = x * (1 - m / 2) + wl * m / 2; y = y * (1 - m / 2) + wr * m / 2;
+  }
+
+  void delayStep(DelayPass& p, const Time& T, double& x, double& y) {
+    const PlaneTimeTone& t = *T.t;
+    runs(p, [&] {
+      std::fill(p.dl.begin(), p.dl.end(), 0.0f); std::fill(p.dr.begin(), p.dr.end(), 0.0f);
+      p.dNow = -1; p.tl = 0; p.tr = 0; p.hl = 0; p.hr = 0; p.wph = 0;
+      p.rs.clear(); p.pf = PhosphorFade();
+    });
+    const double want = std::fmax(1.0, std::fmin(static_cast<double>(delayMax_ - 3), T.echoMs * rate_ / 1000));
+    p.dNow = p.dNow < 0 ? want : p.dNow + (want - p.dNow) * delayGlide_;
+    // Wow: half a hertz, two milliseconds either side at the most, as the page's.
+    double at = p.dNow;
+    if (t.delayWow > 0) {
+      p.wph += kTwoPi * 0.5 / rate_;
+      if (p.wph >= kTwoPi) p.wph -= kTwoPi;
+      at = std::fmax(1.0, std::fmin(static_cast<double>(delayMax_ - 3),
+                                    at + std::fmin(1.0, t.delayWow) * (0.002 * rate_) * std::sin(p.wph)));
     }
-    // The reverb last, after the three in their order, as the page's.
-    if (T.revOn) {
-      timeRuns(fx, 8);
-      reverbChannel(fx.rvx, T, x);
-      reverbChannel(fx.rvy, T, y);
-      double wx = 0, wy = 0;
-      for (std::size_t i = 0; i < kReverbLines; i++) {
-        wx += kReverbRowA[i] * fx.rvx.outs[i];
-        wy += (T.revC * kReverbRowA[i] + T.revS * kReverbRowB[i]) * fx.rvy.outs[i];
-      }
-      const double out = T.rev / std::sqrt(static_cast<double>(kReverbLines));
-      x = x + out * wx; y = y + out * wy;
+    double echoL = readLine(p.dl, p.dw, at, delayMax_);
+    double echoR = readLine(p.dr, p.dw, at, delayMax_);
+    // Tone and low cut in the loop, skipped open and off, as the page's.
+    if (T.toneA > 0) { p.tl += T.toneA * (echoL - p.tl); p.tr += T.toneA * (echoR - p.tr); echoL = p.tl; echoR = p.tr; }
+    if (T.cutA > 0) { p.hl += T.cutA * (echoL - p.hl); p.hr += T.cutA * (echoR - p.hr); echoL -= p.hl; echoR -= p.hr; }
+    /* Shift each repeat (1 Dec), before it is heard and fed back; not run
+       at all at nought and faded out, so the old Delay is the same to the bit. */
+    p.rs.step(t.delayShiftHz, rate_, switchStep_, echoL, echoR);
+    double fb = std::fmax(0.0, std::fmin(0.9, t.delayFeedback));
+    // Phosphor (1 Dec): a loud repeat's feedback cut back hard, a faint one's barely; Even is the Feedback as it was.
+    if (t.delayPhosphor) fb = p.pf.feedback(fb, echoL, echoR, rate_);
+    else p.pf.env = 0;
+    const auto w = static_cast<std::size_t>(p.dw);
+    if (t.delayPingPong) { p.dl[w] = static_cast<float>(x + fb * echoR); p.dr[w] = static_cast<float>(y + fb * echoL); }
+    else { p.dl[w] = static_cast<float>(x + fb * echoL); p.dr[w] = static_cast<float>(y + fb * echoR); }
+    p.dw = p.dw + 1 == delayMax_ ? 0 : p.dw + 1;
+    // Width on what is heard and drawn only; one skipped, as the page's.
+    const double wide = std::fmax(0.0, std::fmin(2.0, t.delayWidth));
+    if (wide != 1) {
+      const double mid = (echoL + echoR) / 2, side = (echoL - echoR) / 2 * wide;
+      echoL = mid + side; echoR = mid - side;
     }
-    this->x = x; this->y = y;
+    x += T.echo * echoL; y += T.echo * echoR;
+  }
+
+  void reverbStep(ReverbPass& p, const Time& T, double& x, double& y) {
+    runs(p, [&] {
+      for (auto* c : { &p.rvx, &p.rvy }) {
+        std::fill(c->pre.begin(), c->pre.end(), 0.0);
+        for (auto& buf : c->ap) std::fill(buf.begin(), buf.end(), 0.0);
+        for (auto& line : c->lines) std::fill(line.begin(), line.end(), 0.0);
+        c->damp.fill(0);
+      }
+    });
+    reverbChannel(p.rvx, T, x);
+    reverbChannel(p.rvy, T, y);
+    double wx = 0, wy = 0;
+    for (std::size_t i = 0; i < kReverbLines; i++) {
+      wx += kReverbRowA[i] * p.rvx.outs[i];
+      wy += (T.revC * kReverbRowA[i] + T.revS * kReverbRowB[i]) * p.rvy.outs[i];
+    }
+    const double out = T.rev / std::sqrt(static_cast<double>(kReverbLines));
+    x = x + out * wx; y = y + out * wy;
   }
 
   double rate_;
@@ -951,13 +1022,23 @@ class Plane {
   bool phaserRouted_ = false;  // a routing on the phaser's amount runs it at nought, as the echo's does
   bool spaceRouted_ = false;   // and one on Space's Turn runs Space at rest
   std::vector<double> taps2_, taps4_;
+  // The order, by place, and which places are in it.
+  std::array<int, kRackPlaces> order_ { kRackPlane, kRackSpace, kRackEq, kRackPhaser, kRackChorus, kRackDelay, kRackReverb };
+  int count_ = kRackPlaces;
+  std::array<bool, kRackPlaces> in_ { true, true, true, true, true, true, true };
   int factor_ = 0;
   std::array<Oversampler, 2> os_;
   std::array<double, 2> nlIn_ {};  // each pair's share of the non-linear stage, the page's fx.nlIn
   std::array<int, 2> nlWait_ {};   // and its samples still to prime, plus one, the page's fx.nlWait
   double switchStep_ = 1;
   int switchPrime_ = 0;
-  std::array<TimeFx, 2> fx_;
+  // Each time stage's state for each pair: an instance's (R1, one a type).
+  std::array<SpacePass, 2> space_;
+  std::array<EqPass, 2> eq_;
+  std::array<PhaserPass, 2> phaser_;
+  std::array<ChorusPass, 2> chorus_;
+  std::array<DelayPass, 2> delay_;
+  std::array<ReverbPass, 2> reverb_;
   bool driftOn_ = false, shiftOn_ = false, phosphorOn_ = false;
   bool linearOn_ = false, nonlinearOn_ = false, timeOn_ = false, ownB_ = false, turnRoutedB_ = false, spinOn_ = false;
   // Spin on each pair here (1 Dec): its instance, its fade in and priming, and the note it follows.
@@ -969,8 +1050,8 @@ class Plane {
   bool orbitOn_ = false;
   std::array<OrbitState, 2> orbit_ {};
   std::array<double, 2> obIn_ {};
-  bool shapeOwnB_ = false;  // B's own plane in force (planeOwn)
-  int timeOwnB_ = 0;        // B's own time modules in force (timeOwn's bits)
+  bool shapeOwnB_ = false;  // B's own Plane in force
+  int timeOwnB_ = 0;        // B's own time modules in force, by place
   double turnB_ = 0;
   Shape shapeA_, shapeB_;
   const Shape* cur_ = &shapeA_;

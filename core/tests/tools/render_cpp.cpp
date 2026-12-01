@@ -20,7 +20,8 @@
 // everything else happens at the sample the render has reached.
 //
 //   ["make", rate, code, patch?]     made at that rate, the setup code loaded with the
-//                                    fields of `patch` (an object) laid over it, as the
+//                                    fields of `patch` (an object, in today's names or the
+//                                    rack's instances', R1) laid over it, as the
 //                                    host's state; a host block of 128 frames
 //   ["slider", id, value] ["setup", code] ["control", id, value] ["click", id]
 //   ["routings", text] ["fade", json]
@@ -129,7 +130,10 @@ int response(char** argv) {
   scope::Json setup = *command->setup;
   const auto patch = scope::jsonParse(scope::utf8To16(argv[3]));
   if (!patch || patch->type != scope::Json::Type::Object) { std::fprintf(stderr, "the patch is not an object\n"); return 2; }
-  for (const auto& kv : patch->o) setup.set(kv.first, kv.second);
+  // A patch in today's names, brought up to version 17 (the free rack's R1) as a code from before it is.
+  scope::Json moved = *patch;
+  scope::migrateRack16(moved);
+  for (const auto& kv : moved.o) setup.set(kv.first, kv.second);
   struct Message { double t; std::uint8_t bytes[3]; };
   std::vector<Message> messages;
   {
@@ -263,7 +267,12 @@ class Render {
       const auto setup = scope::Instrument::setup(text(at(a, 2)));
       if (!setup) { std::fprintf(stderr, "the code does not read\n"); return false; }
       scope::Json s = *setup->setup;
-      if (at(a, 3).type == scope::Json::Type::Object) for (const auto& kv : at(a, 3).o) s.set(kv.first, kv.second);
+      if (at(a, 3).type == scope::Json::Type::Object) {
+        // A patch in today's names, brought up to version 17 (the free rack's R1) as a code from before it is.
+        scope::Json moved = at(a, 3);
+        scope::migrateRack16(moved);
+        for (const auto& kv : moved.o) s.set(kv.first, kv.second);
+      }
       inst_.prepare(rate_, kStep, s);
       now_ = 0;
       inst_.hooks.beforeLimit = [this](const float* l, const float* r, int n) {

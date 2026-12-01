@@ -354,9 +354,23 @@ EXPORT(setup_out_length) int setupOutLength() { return static_cast<int>(setupOut
 // and its length, or -1 where the page's `btoa` throws (a unit past 0xFF).
 // The JSON always parses - JSON.stringify wrote it - so a failure to is the
 // same -1 rather than a case of its own nobody could reach.
+/* Until the page's own batch of the free rack's R1, the page speaks today's
+   face's names (delayMix, fxOrder, gen.echo): its snapshot is a version-16
+   setup, brought up to date here by the core's own pass before it is
+   encoded, and a setup read is handed back in those names (faceSetupOf),
+   stamped 16 as the face it is. The page's batch moves this into the page's
+   snapshot and restore, and takes it out of here. */
 EXPORT(setup_encode) int setupEncode() {
-  const auto snap = scope::jsonParse(setupIn);
+  auto snap = scope::jsonParse(setupIn);
   if (!snap) return -1;
+  if (snap->type == scope::Json::Type::Object) {
+    const scope::Json* v = snap->get("v");
+    if (!v || (v->type == scope::Json::Type::Number && v->n == 16)) {
+      snap->set("v", scope::Json::number(16));
+      scope::migrateSetup(*snap);
+      if (!v) snap->erase("v");
+    }
+  }
   const auto code = scope::encodeSetup(*snap);
   if (!code) return -1;
   setupOut.assign(code->begin(), code->end());
@@ -369,7 +383,11 @@ EXPORT(setup_decode) int setupDecode() {
   const auto decoded = scope::decodeSetup(setupIn);
   if (decoded.kind == scope::DecodedSetup::Kind::Unreadable) return 0;
   if (decoded.kind == scope::DecodedSetup::Kind::Throws) return 1;
-  setupOut = scope::jsonStringify(decoded.setup);
+  scope::Json face = scope::faceSetupOf(decoded.setup);
+  if (face.type == scope::Json::Type::Object)
+    if (const scope::Json* v = face.get("v"); v && v->type == scope::Json::Type::Number && v->n == scope::kSetupVersion)
+      face.set("v", scope::Json::number(16));
+  setupOut = scope::jsonStringify(face);
   return 2;
 }
 

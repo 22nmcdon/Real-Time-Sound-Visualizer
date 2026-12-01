@@ -67,9 +67,19 @@ constexpr int Phaser = BendAt + 1;  // the phaser's amount (P8e)
 constexpr int DelayTone = Phaser + 1;  // the delay's tone (8 Nov)
 constexpr int Reverb = DelayTone + 1, ReverbSize = Reverb + 1, ReverbTone = ReverbSize + 1;  // P9
 constexpr int SpaceTurn = ReverbTone + 1;  // Space's Turn (30 Nov), both hands'
-constexpr int Used = SpaceTurn + 1;  // the slots the loop reads
+/* The rack's (free-rack R1, 1 Dec): four slots a place of the rack's
+   instance table, after every slot there was, a routing's destination
+   `fx.<instance>.<param>` landing in its instance's place (setup.h's
+   kRackDestParams gives each param's slot within it). The eleven slots that
+   were a module's - the radius, twist and B's turn, the echo, its time and
+   tone, the phaser, the reverb's three and Space's turn - are left where
+   they were, unnumbered rather than renumbered, as the drawings' were in G2:
+   nothing writes or reads them now. */
+constexpr int RackFirst = SpaceTurn + 1;
+constexpr int Used = RackFirst + 4 * kRackPlaces;  // the slots the loop reads
+constexpr int rack(int place, int param) { return RackFirst + 4 * place + param; }
 // Held where they were before G2 emptied the drawings' slots between them.
-static_assert(Drawbar == 7 && EchoTime == 25 && Width == 27 && Table == 28 && Turn == 32 && SpaceTurn == 40 && Used == 41,
+static_assert(Drawbar == 7 && EchoTime == 25 && Width == 27 && Table == 28 && Turn == 32 && SpaceTurn == 40 && RackFirst == 41,
               "a slot moved: the page's GEN_DESTS numbers them too");
 }  // namespace slot
 
@@ -90,15 +100,15 @@ struct LayerSettings : LayerTone {
   }
 };
 
-// Layer B's: the voice, and a plane of its own in force only while
-// `planeOwn` is on, `planeTurn` its turn in radians, B's alone; and a phaser,
-// chorus, delay, reverb and EQ of its own, each in force while its bit is set in
-// `timeOwn` (G6, the page's TIME_OWN: 1, 2, 4, 8, and 16 the EQ) - one switch with the
-// plane's until each module had its own link.
+// Layer B's: the voice, and each rack module of its own in force while its
+// place's bit is set in `own` (1 << place, rack_places.h: the Plane 1, Space 2,
+// the EQ 4, the phaser 8, the chorus 16, the delay 32, the reverb 64), with
+// `planeTurn` its turn in radians, B's alone. Until the free rack's R1 the
+// Plane's was `planeOwn` and the others' bits of `timeOwn` (G6, the page's
+// TIME_OWN), one switch with the plane's until each module had its own link.
 struct LayerBSettings : LayerSettings, PlaneLayerTone {
-  bool planeOwn = false;
+  int own = 0;
   double planeTurn = 0;
-  int timeOwn = 0;
 };
 
 // Layer A's tone, which is also the page's: everything but the voice.
@@ -244,14 +254,25 @@ class Generator {
     if (setLayerNumber(t, field, value)) return;
     if (layer == 1) {
       if (setPlaneShape(b_, field, value) || setPlaneTime(b_, field, value)) return;
-      if (field == "planeOwn") b_.planeOwn = value != 0;
-      else if (field == "planeTurn") b_.planeTurn = value;
-      // The page's `timeOwn | 0`: a mask, and anything that is not a number is none.
-      else if (field == "timeOwn") b_.timeOwn = std::isfinite(value) ? static_cast<int>(value) : 0;
+      if (field == "planeTurn") b_.planeTurn = value;
+      // B's own modules by place (R1): a mask, and anything that is not a number is none.
+      else if (field == "own") b_.own = std::isfinite(value) ? static_cast<int>(value) & ((1 << kRackPlaces) - 1) : 0;
+      /* The page's own names for them before R1, which the recorded runs
+         (core/tests/golden) still call: the Plane's own as a switch, the time
+         modules' as TIME_OWN's bits (1 the phaser, 2 the chorus, 4 the delay,
+         8 the reverb, 16 the EQ, 32 Space), each onto its place's bit. */
+      else if (field == "planeOwn") b_.own = (b_.own & ~(1 << kRackPlane)) | (value != 0 ? 1 << kRackPlane : 0);
+      else if (field == "timeOwn") b_.own = (b_.own & (1 << kRackPlane)) | ownOfTimeOwn(std::isfinite(value) ? static_cast<int>(value) : 0);
+      // One order for both hands since R1; B's own call, which restore always made the same as A's, changes nothing.
+      else if (field == "fxOrder") {}
       return;
     }
     Tone& a = a_;
     if (setPlaneShape(a, field, value) || setPlaneTime(a, field, value)) return;
+    /* The page's old order call (F5b), an index into kFxOrders, which the
+       recorded runs still make: the rack's phaser, chorus and delay put in
+       that order where they stand. */
+    if (field == "fxOrder") { setFxOrder(std::isfinite(value) ? static_cast<int>(value) : 0); return; }
     if (field == "freq") a.freq = value;
     else if (field == "interval") a.interval = static_cast<int>(value);
     else if (field == "octaves") a.octaves = value;
@@ -528,20 +549,60 @@ class Generator {
     return turns - std::floor(turns);
   }
 
+  /* The rack's order (free-rack R1), by place: restore.h hands it over from
+     the setup's `rack`, between blocks; both racks, the picture's and the
+     heard pair's, run it. */
+  void setRack(const int* places, int n) { plane_.setOrder(places, n); planeH_.setOrder(places, n); }
+  const Rack& rack() const { return plane_; }
+  // The old `timeOwn` mask (TIME_OWN's bits) as places' bits.
+  static int ownOfTimeOwn(int timeOwn) {
+    static constexpr int kPlaceOfBit[6] = { kRackPhaser, kRackChorus, kRackDelay, kRackReverb, kRackEq, kRackSpace };
+    int own = 0;
+    for (int k = 0; k < 6; k++) if (timeOwn & (1 << k)) own |= 1 << kPlaceOfBit[k];
+    return own;
+  }
+  // The rack's phaser, chorus and delay in kFxOrders' order k (one it has not got is the first), where they stand.
+  void setFxOrder(int k) {
+    const char* order = kFxOrders[k >= 0 && k < kFxOrderCount ? k : 0];
+    std::array<int, kRackPlaces> places {};
+    int n = plane_.count(), three = 0;
+    for (int i = 0; i < n; i++) places[static_cast<std::size_t>(i)] = plane_.at(i);
+    for (int i = 0; i < n; i++) {
+      const int p = places[static_cast<std::size_t>(i)];
+      if (p != kRackPhaser && p != kRackChorus && p != kRackDelay) continue;
+      if (three < 3) {
+        const char c = order[three++];
+        places[static_cast<std::size_t>(i)] = c == 'p' ? kRackPhaser : c == 'c' ? kRackChorus : kRackDelay;
+      }
+    }
+    if (three == 3) setRack(places.data(), n);
+  }
+
+  // Which of the rack's settings a routing runs at rest, from the routes (each its instance's slot).
+  RackRouted rackRouted() const {
+    RackRouted out;
+    for (const auto& r : routes_) {
+      if (r.slot == slot::rack(kRackSpace, 0)) out.space = true;
+      if (r.slot == slot::rack(kRackReverb, 0)) out.reverb = true;
+      if (r.slot == slot::rack(kRackPlane, 1)) out.twist = true;
+      if (r.slot == slot::rack(kRackDelay, 0)) out.echo = true;
+      if (r.slot == slot::rack(kRackPhaser, 0)) out.phaser = true;
+      if (r.slot == slot::rack(kRackPlane, 2)) out.turn = true;
+    }
+    return out;
+  }
+
   // --- S1: a live input through the plane -----------------------------------
 
   void effect(const float* inL, const float* inR, float* outL, float* outR, int n) {
     const double dt = 1 / rate_;
     loopGlideStart();
-    bool twistRouted = false, echoRouted = false, phaserRouted = false, reverbRouted = false;
-    for (const auto& r : routes_) {
-      if (r.slot == slot::Twist) twistRouted = true;
-      if (r.slot == slot::Echo) echoRouted = true;
-      if (r.slot == slot::Phaser) phaserRouted = true;
-      if (r.slot == slot::Reverb) reverbRouted = true;
-    }
+    RackRouted routed = rackRouted();
+    // The input's one pass: no upper hand's turn, and Space's routing as the last block left it, as it always was here.
+    routed.turn = false;
+    routed.space = plane_.spaceRouted();
     plane_.setSwitchStep(1000 / (a_.switchMs * rate_), a_.switchMs > 0 ? kSwitchPrime : 0);
-    const bool planeOn = plane_.setup(a_, twistRouted, echoRouted, nullptr, 0, false, phaserRouted, reverbRouted);
+    const bool planeOn = plane_.setup(a_, routed);
     if (!switchStarted_) { switchStarted_ = true; plane_.settleSwitch(); }
     for (int i = 0; i < n; i++) {
       lfoStep(lfos_[0], rate_, random_);
@@ -549,7 +610,7 @@ class Generator {
       sumRoutes();
       if (planeOn) {
         planeTick(dt);
-        plane_.step(Plane::A, inL[i], inR[i]);
+        plane_.step(Rack::A, inL[i], inR[i]);
         outL[i] = static_cast<float>(plane_.x); outR[i] = static_cast<float>(plane_.y);
       } else {
         outL[i] = inL[i]; outR[i] = inR[i];
@@ -569,35 +630,25 @@ class Generator {
     const bool poly = a_.voices.has_value();
     const bool layered = b_.voices.has_value();
     const double roleGlide = poleFor(4, rate_);
-    bool twistRouted = false, fmRouted = false, syncRouted = false, shapeRouted = false, echoRouted = false;
-    bool turnRouted = false, phaserRouted = false, bendRouted = false, reverbRouted = false, spaceRouted = false;
+    bool fmRouted = false, syncRouted = false, shapeRouted = false, bendRouted = false;
+    const RackRouted routed = rackRouted();
     for (const auto& r : routes_) {
-      if (r.slot == slot::SpaceTurn) spaceRouted = true;
-      if (r.slot == slot::Reverb) reverbRouted = true;
-      if (r.slot == slot::Twist) twistRouted = true;
-      if (r.slot == slot::Echo) echoRouted = true;
-      if (r.slot == slot::Phaser) phaserRouted = true;
-      if (r.slot == slot::Turn) turnRouted = true;
       // The bend is phase modulation as FM is, and switches the oscillator on alike.
       if (r.slot == slot::Fm || r.slot == slot::Bend || r.slot == slot::BendAt) fmRouted = true;
       if (r.slot == slot::Bend) bendRouted = true;
       if (r.slot == slot::Sync) syncRouted = true;
       if (r.slot == slot::Drive || r.slot == slot::Fold) shapeRouted = true;
     }
-    const int timeOwn = b_.timeOwn & 63;  // 32 Space's, since 30 Nov
     // A sample's walk of a stage's crossfade, the page's `switchStep`.
     const double switchStep = 1000 / (a_.switchMs * rate_);
     const int switchPrime = a_.switchMs > 0 ? kSwitchPrime : 0;
     plane_.setSwitchStep(switchStep, switchPrime);
-    plane_.setSpaceRouted(spaceRouted);
-    planeH_.setSpaceRouted(spaceRouted);
-    const bool planeOn = plane_.setup(a_, twistRouted, echoRouted, layered && (b_.planeOwn || timeOwn != 0) ? &b_ : nullptr,
-                                      b_.planeTurn, turnRouted, phaserRouted, reverbRouted, b_.planeOwn, timeOwn, poly, layered);
+    const bool planeOn = plane_.setup(a_, routed, layered && b_.own != 0 ? &b_ : nullptr, b_.planeTurn, b_.own, poly, layered);
     /* Each note (30 Nov): a Poly hand whose Plane bends each note before the
        sum. The plane leaves the bend out for it (Plane::shapeSet) and fades it
        out over the switch time while the voices' own fade in (`eachWalk`).
        Live while it is asked or still fading out. */
-    const Plane::Shape &shapeA = plane_.shapeOf(false), &shapeB = plane_.shapeOf(true);
+    const Rack::Shape &shapeA = plane_.shapeOf(false), &shapeB = plane_.shapeOf(true);
     const bool eachA = poly && shapeA.each && shapeA.bends, eachB = layered && shapeB.each && shapeB.bends;
     const bool eachLiveA = eachA || eachW_[0] > 0, eachLiveB = eachB || eachW_[1] > 0;
     /* Spin on each note (1 Dec): a Poly hand whose Spin follows each note's
@@ -628,8 +679,7 @@ class Generator {
     const bool mixing = heard || drawnToo || eachLiveA || eachLiveB || spinLiveA || spinLiveB || orbitLiveA || orbitLiveB;
     const bool twoPlanes = heard && !drawnToo;
     planeH_.setSwitchStep(switchStep, switchPrime);
-    planeH_.setup(a_, twistRouted, echoRouted, layered && (b_.planeOwn || timeOwn != 0) ? &b_ : nullptr,
-                  b_.planeTurn, turnRouted, phaserRouted, reverbRouted, b_.planeOwn, timeOwn, poly, layered);
+    planeH_.setup(a_, routed, layered && b_.own != 0 ? &b_ : nullptr, b_.planeTurn, b_.own, poly, layered);
     const double dyadBase = intervalRatio(a_.interval, a_.just) * std::pow(2.0, a_.octaves);
     // The upper note counted while the interval has one, not through a crossfade's 30 ms: what
     // the governor asks has to be the same wherever a host's blocks fall.
@@ -798,7 +848,7 @@ class Generator {
         const double prevHz = lastHz_ > 0 ? lastHz_ : hz;
         lastHz_ = hz;
         // The note Spin follows by ratio on a hand with no sum (1 Dec): the lower one.
-        plane_.setNoteHz(Plane::A, std::fabs(hz)); planeH_.setNoteHz(Plane::A, std::fabs(hz));
+        plane_.setNoteHz(Rack::A, std::fabs(hz)); planeH_.setNoteHz(Rack::A, std::fabs(hz));
         if (clockReset) { phaseL_ = 0; phaseR_ = 0; }
         /* A change of interval (16 Nov, option A of web/docs/one-to-two-notes.md):
            the right put back in step with the left at the new ratio, and the
@@ -1078,8 +1128,8 @@ class Generator {
       // Or the hand bends each note (30 Nov), which draws what is heard of it.
       if (drawA) { l = hl; r = hr; }
       if (planeOn) {
-        plane_.step(Plane::A, l, r); l = plane_.x; r = plane_.y;
-        if (twoPlanes) { planeH_.step(Plane::A, hl, hr); hl = planeH_.x; hr = planeH_.y; }
+        plane_.step(Rack::A, l, r); l = plane_.x; r = plane_.y;
+        if (twoPlanes) { planeH_.step(Rack::A, hl, hr); hl = planeH_.x; hr = planeH_.y; }
       }
       // Nothing clamped: the page's block says why.
       outL[i] = static_cast<float>(l);
@@ -1105,8 +1155,8 @@ class Generator {
         if (muteNow_[1] != 1) { const double g = muteNow_[1]; bx *= g; by *= g; hbx *= g; hby *= g; }
         if (drawB) { bx = hbx; by = hby; }
         if (planeOn) {
-          plane_.step(Plane::B, bx, by, true); bx = plane_.x; by = plane_.y;
-          if (twoPlanes) { planeH_.step(Plane::B, hbx, hby, true); hbx = planeH_.x; hby = planeH_.y; }
+          plane_.step(Rack::B, bx, by, true); bx = plane_.x; by = plane_.y;
+          if (twoPlanes) { planeH_.step(Rack::B, hbx, hby, true); hbx = planeH_.x; hby = planeH_.y; }
         }
       }
       if (outBL) { outBL[i] = static_cast<float>(bx); outBR[i] = static_cast<float>(by); }
@@ -1290,7 +1340,6 @@ class Generator {
     else if (field == "phaserRate") p.phaserRate = v;
     else if (field == "phaserDepth") p.phaserDepth = v;
     else if (field == "phaserFeedback") p.phaserFeedback = v;
-    else if (field == "fxOrder") p.fxOrder = static_cast<int>(v);
     else if (field == "reverbMix") p.reverbMix = v;
     else if (field == "reverbSize") p.reverbSize = v;
     else if (field == "reverbTone") p.reverbTone = v;
@@ -1521,12 +1570,16 @@ class Generator {
 
   // And the heard pair's plane where `heard`: the block's alone, which sets it up (`effect` has no heard pair of its own).
   void planeTick(double dt, bool heard = false) {
-    const PlanePushes a { modOr0(slot::Radius), modOr0(slot::Twist), modOr0(slot::Echo), modOr0(slot::EchoTime), 0,
-                          modOr0(slot::Phaser), modOr0(slot::DelayTone), modOr0(slot::Reverb),
-                          modOr0(slot::ReverbSize), modOr0(slot::ReverbTone), modOr0(slot::SpaceTurn) };
-    const PlanePushes b { modBOr0(slot::Radius), modBOr0(slot::Twist), modBOr0(slot::Echo), modBOr0(slot::EchoTime),
-                          modBOr0(slot::Turn), modBOr0(slot::Phaser), modBOr0(slot::DelayTone), modBOr0(slot::Reverb),
-                          modBOr0(slot::ReverbSize), modBOr0(slot::ReverbTone), modBOr0(slot::SpaceTurn) };
+    // Each pushed from its instance's slots (R1), in the order the old slots were read.
+    using slot::rack;
+    const PlanePushes a { modOr0(rack(kRackPlane, 0)), modOr0(rack(kRackPlane, 1)), modOr0(rack(kRackDelay, 0)),
+                          modOr0(rack(kRackDelay, 1)), 0, modOr0(rack(kRackPhaser, 0)), modOr0(rack(kRackDelay, 2)),
+                          modOr0(rack(kRackReverb, 0)), modOr0(rack(kRackReverb, 1)), modOr0(rack(kRackReverb, 2)),
+                          modOr0(rack(kRackSpace, 0)) };
+    const PlanePushes b { modBOr0(rack(kRackPlane, 0)), modBOr0(rack(kRackPlane, 1)), modBOr0(rack(kRackDelay, 0)),
+                          modBOr0(rack(kRackDelay, 1)), modBOr0(rack(kRackPlane, 2)), modBOr0(rack(kRackPhaser, 0)),
+                          modBOr0(rack(kRackDelay, 2)), modBOr0(rack(kRackReverb, 0)), modBOr0(rack(kRackReverb, 1)),
+                          modBOr0(rack(kRackReverb, 2)), modBOr0(rack(kRackSpace, 0)) };
     plane_.tick(a_, a, dt, &b_, b);
     if (heard) planeH_.tick(a_, a, dt, &b_, b);
   }
@@ -1942,8 +1995,8 @@ class Generator {
   VcfState vcfL_, vcfR_;
   std::vector<Voice> voices_, voicesB_;
   RingTails tailsA_, tailsB_;  // each layer's rings let go, heard out on the left (16 Nov)
-  Plane plane_;
-  Plane planeH_;  // what is heard, set and ticked as plane_ is (16 Nov)
+  Rack plane_;
+  Rack planeH_;  // what is heard, set and ticked as plane_ is (16 Nov)
   VoiceContext ctx_;
   Quantiser qA_;
   double lastHz_ = 0;

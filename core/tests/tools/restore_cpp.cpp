@@ -65,7 +65,7 @@ Json layerBJson(const scope::LayerBSettings& t) {
   o.set("chorusMix", num(t.chorusMix)); o.set("chorusRate", num(t.chorusRate)); o.set("chorusDepthMs", num(t.chorusDepthMs));
   o.set("chorusMs", num(t.chorusMs)); o.set("chorusFeedback", num(t.chorusFeedback));
   o.set("phaserMix", num(t.phaserMix)); o.set("phaserRate", num(t.phaserRate)); o.set("phaserDepth", num(t.phaserDepth));
-  o.set("phaserFeedback", num(t.phaserFeedback)); o.set("fxOrder", num(t.fxOrder));
+  o.set("phaserFeedback", num(t.phaserFeedback));
   o.set("reverbMix", num(t.reverbMix)); o.set("reverbSize", num(t.reverbSize)); o.set("reverbTone", num(t.reverbTone));
   o.set("reverbPreMs", num(t.reverbPreMs)); o.set("reverbSpread", num(t.reverbSpread));
   // The EQ (17 Nov), in the generator's units, with --eq (gEq has why).
@@ -77,7 +77,8 @@ Json layerBJson(const scope::LayerBSettings& t) {
     o.set("eqCutLowHz", num(t.eqCutLowHz)); o.set("eqCutLowQ", num(t.eqCutLowQ));
     o.set("eqCutHighHz", num(t.eqCutHighHz)); o.set("eqCutHighQ", num(t.eqCutHighQ));
   }
-  o.set("planeOwn", flag(t.planeOwn)); o.set("planeTurn", num(t.planeTurn)); o.set("timeOwn", num(t.timeOwn));
+  // B's own rack modules by place since the free rack's R1 (the page recorded planeOwn and timeOwn; core_tests maps them).
+  o.set("own", num(t.own)); o.set("planeTurn", num(t.planeTurn));
   o.set("planeMirror", num(t.planeMirror)); o.set("planeRadius", num(t.planeRadius)); o.set("planeLimit", num(t.planeLimit));
   o.set("planeScaleX", num(t.planeScaleX)); o.set("planeScaleY", num(t.planeScaleY)); o.set("planeShear", num(t.planeShear));
   o.set("planeTwist", num(t.planeTwist)); o.set("planeSnap", num(t.planeSnap));
@@ -111,7 +112,7 @@ Json toneJson(const scope::Tone& t) {
   o.set("chorusMix", num(t.chorusMix)); o.set("chorusRate", num(t.chorusRate)); o.set("chorusDepthMs", num(t.chorusDepthMs));
   o.set("chorusMs", num(t.chorusMs)); o.set("chorusFeedback", num(t.chorusFeedback));
   o.set("phaserMix", num(t.phaserMix)); o.set("phaserRate", num(t.phaserRate)); o.set("phaserDepth", num(t.phaserDepth));
-  o.set("phaserFeedback", num(t.phaserFeedback)); o.set("fxOrder", num(t.fxOrder));
+  o.set("phaserFeedback", num(t.phaserFeedback));
   o.set("reverbMix", num(t.reverbMix)); o.set("reverbSize", num(t.reverbSize)); o.set("reverbTone", num(t.reverbTone));
   o.set("reverbPreMs", num(t.reverbPreMs)); o.set("reverbSpread", num(t.reverbSpread));
   // The EQ (17 Nov), in the generator's units, with --eq (gEq has why).
@@ -246,7 +247,12 @@ int main(int argc, char** argv) {
       // until 10 Nov; the page's frame still runs, and nothing else here moves.
       else if (what == "keys") keys.frame();
     } else {
-      scope::restoreSetup(*setup, brain, gen, keys, matrix, lfos);
+      /* A setup in today's names, as the page's restore was handed it, brought
+         up to date by the free rack's version-17 pass as a code from before it is. */
+      Json given = *setup;
+      const Json* v = given.type == Json::Type::Object ? given.get("v") : nullptr;
+      if (!(v && v->type == Json::Type::Number && v->n >= 17)) scope::migrateRack16(given);
+      scope::restoreSetup(given, brain, gen, keys, matrix, lfos);
     }
     /* The lanes a layout draws, as the page's frame has them (syncLayers,
        buildLaneRows, fitChannels) and the instrument's layOutPicture: four
@@ -266,6 +272,12 @@ int main(int argc, char** argv) {
     Json out = Json::object();
     out.set("error", Json::null());
     out.set("a", toneJson(gen.tone()));
+    // The rack's order (R1), by its instances' codes: the page recorded an index into kFxOrders.
+    {
+      std::string order;
+      for (int k = 0; k < gen.rack().count(); k++) order += std::string(order.empty() ? "" : " ") + scope::kRackCodes[gen.rack().at(k)];
+      out.set("rack", str(order));
+    }
     out.set("b", layerBJson(gen.toneB()));
     const auto k = keys.settings();
     Json midi = Json::object();

@@ -50,6 +50,7 @@ import base64, hashlib, json, os, re, subprocess
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
+from pieces.kit import bank_today
 
 RATE = 48000
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -63,9 +64,8 @@ def code(setup, v):
 
 
 def bank():
-    s = open(os.path.join(CORE, "include", "scope", "presets.h")).read()
-    lib = json.loads("".join(re.findall(r'R"preset\((.*?)\)preset"', s, re.S)))
-    base = json.loads(re.search(r'R"base\((.*?)\)base"', s, re.S).group(1))
+    # In today's names (kit.bank_today: presets.h is version 17's since the free rack's R1).
+    lib, base = bank_today(os.path.join(CORE, "include"))
     return [e for sec in lib for e in sec[1]], base
 
 

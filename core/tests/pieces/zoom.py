@@ -24,17 +24,16 @@ import base64, json, os, re, shutil, subprocess
 
 import numpy as np
 
-from pieces.kit import BUILD, HERE, INCLUDE
+from pieces.kit import BUILD, HERE, INCLUDE, bank_today
 
 RATE = 48000
 CHORD = [48, 55, 64]
 
 
 def bank():
-    text = open(os.path.join(INCLUDE, "scope", "presets.h"), encoding="utf-8").read()
-    lib = json.loads("".join(re.findall(r'R"preset\((.*?)\)preset"', text, re.S)))
-    version = int(re.search(r"kSetupVersion = (\d+)", open(os.path.join(INCLUDE, "scope", "setup.h")).read()).group(1))
-    return {e[0]: e[1] for s in lib for e in s[1]}, version
+    # In today's names, stamped 16, the version they are in (kit.bank_today: presets.h is version 17's since the free rack's R1).
+    lib, _ = bank_today(INCLUDE)
+    return {e[0]: e[1] for s in lib for e in s[1]}, 16
 
 
 def code(setup, version):

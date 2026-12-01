@@ -246,6 +246,12 @@ int main(int argc, char** argv) {
       auto d = [&](const std::string& k) { return num(p[k]); };
       const double rate = d("rate");
       scope::PlaneTone t;
+      /* Each hand's order, an index into kFxOrders, as the page's tone held one
+         a hand before the free rack (R1). The run is made by two racks, each
+         stepping one pair through the order that pair's hand ran - B's own
+         where B has a time module of its own, else A's - and both set and
+         ticked alike, so each is the old plane's state for its pair. */
+      int fxA = 0, fxB = 0;
       const std::map<std::string, std::function<void(double)>> fields {
         { "planeMirror", [&](double v) { t.planeMirror = static_cast<int>(v); } },
         { "planeRadius", [&](double v) { t.planeRadius = v; } }, { "planeOS", [&](double v) { t.planeOS = v; } },
@@ -264,7 +270,7 @@ int main(int argc, char** argv) {
         { "phaserMix", [&](double v) { t.phaserMix = v; } }, { "phaserRate", [&](double v) { t.phaserRate = v; } },
         { "phaserDepth", [&](double v) { t.phaserDepth = v; } },
         { "phaserFeedback", [&](double v) { t.phaserFeedback = v; } },
-        { "fxOrder", [&](double v) { t.fxOrder = static_cast<int>(v); } },
+        { "fxOrder", [&](double v) { fxA = static_cast<int>(v); } },
         { "reverbMix", [&](double v) { t.reverbMix = v; } }, { "reverbSize", [&](double v) { t.reverbSize = v; } },
         { "reverbTone", [&](double v) { t.reverbTone = v; } }, { "reverbPreMs", [&](double v) { t.reverbPreMs = v; } },
         { "reverbSpread", [&](double v) { t.reverbSpread = v; } },
@@ -307,7 +313,7 @@ int main(int argc, char** argv) {
         { "bPhaserMix", [&](double v) { b.phaserMix = v; } }, { "bPhaserRate", [&](double v) { b.phaserRate = v; } },
         { "bPhaserDepth", [&](double v) { b.phaserDepth = v; } },
         { "bPhaserFeedback", [&](double v) { b.phaserFeedback = v; } },
-        { "bFxOrder", [&](double v) { b.fxOrder = static_cast<int>(v); } },
+        { "bFxOrder", [&](double v) { fxB = static_cast<int>(v); } },
         { "bReverbMix", [&](double v) { b.reverbMix = v; } }, { "bReverbSize", [&](double v) { b.reverbSize = v; } },
         { "bReverbTone", [&](double v) { b.reverbTone = v; } }, { "bReverbPreMs", [&](double v) { b.reverbPreMs = v; } },
         { "bReverbSpread", [&](double v) { b.reverbSpread = v; } },
@@ -328,7 +334,13 @@ int main(int argc, char** argv) {
         const auto f = splitOn(e, ':');
         events[std::strtol(f[0].c_str(), nullptr, 10)].push_back({ f[1], num(f[2]) });
       }
-      scope::Plane plane(rate);
+      scope::Rack plane(rate), planeB(rate);
+      const auto order = [](int k, scope::Rack& r) {
+        const char* o = scope::kFxOrders[k >= 0 && k < scope::kFxOrderCount ? k : 0];
+        int places[scope::kRackPlaces] = { scope::kRackPlane, scope::kRackSpace, scope::kRackEq, 0, 0, 0, scope::kRackReverb };
+        for (int i = 0; i < 3; i++) places[3 + i] = o[i] == 'p' ? scope::kRackPhaser : o[i] == 'c' ? scope::kRackChorus : scope::kRackDelay;
+        r.setOrder(places, scope::kRackPlaces);
+      };
       std::vector<double> out;
       bool on = false;
       const double tw = scope::kTwoPi;
@@ -342,11 +354,16 @@ int main(int argc, char** argv) {
         }
         if (i % 128 == 0 || ev != events.end()) {
           // `town`, B's own time modules (timeOwn), where a run names it; all of them otherwise, as before.
-          on = p.count("town")
-            ? plane.setup(t, d("twr") == 1, d("ecr") == 1, bown ? &b : nullptr, bturn, d("btr") == 1, d("phr") == 1,
-                          d("rvr") == 1, true, static_cast<int>(d("town")))
-            : plane.setup(t, d("twr") == 1, d("ecr") == 1, bown ? &b : nullptr, bturn, d("btr") == 1, d("phr") == 1,
-                          d("rvr") == 1);
+          const int town = p.count("town") ? static_cast<int>(d("town")) & 63 : 63;
+          scope::RackRouted routed;
+          routed.twist = d("twr") == 1; routed.echo = d("ecr") == 1; routed.turn = d("btr") == 1;
+          routed.phaser = d("phr") == 1; routed.reverb = d("rvr") == 1;
+          const int own = (1 << scope::kRackPlane) | scope::Generator::ownOfTimeOwn(town);
+          order(fxA, plane);
+          order(bown && town != 0 ? fxB : fxA, planeB);
+          const bool onA = plane.setup(t, routed, bown ? &b : nullptr, bturn, own);
+          const bool onB = planeB.setup(t, routed, bown ? &b : nullptr, bturn, own);
+          on = onA || onB;
         }
         const double di = static_cast<double>(i);
         const double rp = static_cast<float>(d("rpush") * std::sin(di * 0.0031));
@@ -390,7 +407,7 @@ int main(int argc, char** argv) {
           const double g[3] = { d("xLow"), d("xMid"), d("xHigh") }, f[3] = { d("xLowHz"), d("xMidHz"), d("xHighHz") };
           for (int k = 0; k < 3; k++) {
             if (g[k] == 0) continue;
-            const auto c = scope::Plane::eqBand(k, g[k], f[k], d("xMidWidth"), rate);
+            const auto c = scope::Rack::eqBand(k, g[k], f[k], d("xMidWidth"), rate);
             for (int ch = 0; ch < 2; ch++) {
               auto& st = z[static_cast<std::size_t>(2 * pair + ch)][static_cast<std::size_t>(k)];
               double& s = ch == 0 ? u : v;
@@ -410,13 +427,14 @@ int main(int argc, char** argv) {
           if (eqat == "post") { outside(x, y, 0); outside(bx, by, 1); }
           out.insert(out.end(), { x, y, bx, by }); continue;
         }
-        plane.tick(t, { rp, tp, ep, etp, 0, pp, dtp, rvp, rvsp, rvtp }, 1 / rate, &b,
-                   { brp, btp, bep, betp, bup, bpp, bdtp, brvp, brvsp, brvtp });
-        plane.step(scope::Plane::A, x, y);
+        for (auto* r : { &plane, &planeB })
+          r->tick(t, { rp, tp, ep, etp, 0, pp, dtp, rvp, rvsp, rvtp }, 1 / rate, &b,
+                  { brp, btp, bep, betp, bup, bpp, bdtp, brvp, brvsp, brvtp });
+        plane.step(scope::Rack::A, x, y);
         double ax = plane.x, ay = plane.y;
         // Each layer's pair once: since P4 there is no heard pair of its own.
-        plane.step(scope::Plane::B, bx, by, true);
-        double qx = plane.x, qy = plane.y;
+        planeB.step(scope::Rack::B, bx, by, true);
+        double qx = planeB.x, qy = planeB.y;
         if (eqat == "post") { outside(ax, ay, 0); outside(qx, qy, 1); }
         out.insert(out.end(), { ax, ay, qx, qy });
       }
@@ -521,11 +539,11 @@ int main(int argc, char** argv) {
     // The EQ's band (17 Nov): `eqBand band db hz widthOct rate`, band 0 the low shelf, 1 the mid, 2 the high shelf;
     // 3 the low cut and 4 the high cut (23 Nov), their plain Q in widthOct's place.
     else if (name == "eqBand") {
-      const auto c = scope::Plane::eqBand(static_cast<int>(num(w[1])), num(w[2]), num(w[3]), num(w[4]), num(w[5]));
+      const auto c = scope::Rack::eqBand(static_cast<int>(num(w[1])), num(w[2]), num(w[3]), num(w[4]), num(w[5]));
       show({ c[0], c[1], c[2], c[3], c[4] });
     }
     // And the mid's Q for a width in octaves, as the node is given it.
-    else if (name == "eqQ") show({ scope::Plane::eqWidthQ(num(w[1])) });
+    else if (name == "eqQ") show({ scope::Rack::eqWidthQ(num(w[1])) });
     else if (name == "svfRun") {
       scope::SvfState s;
       std::vector<double> out;

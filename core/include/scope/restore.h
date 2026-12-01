@@ -426,8 +426,16 @@ struct Brain {
   // Layer B's own echo and chorus (the page's `echoB`), under the plane's
   // switch: kept a copy of A's while B has none, as its plane is.
   EchoState echoB;
-  // F5b: the order the phaser, chorus and delay run in (kFxOrders), one for both layers.
+  // F5b: the order the phaser, chorus and delay run in (kFxOrders), one for both layers: today's face's menu.
   std::string fxOrder = "pcd";
+  /* The rack (free-rack R1), one for both layers: its instances in the order
+     they run, as the setup's `rack` reads (setup.h's rackEntries). What
+     plays; `fxOrder` is the face's view of it, and its menu reorders the
+     phaser, chorus and delay where they stand (rackReorder). A fixed array,
+     so a reorder on the audio thread allocates nothing. */
+  std::array<RackId, kRackPlaces> rack { { { kRackPlane, 1 }, { kRackSpace, 1 }, { kRackEq, 1 }, { kRackPhaser, 1 },
+                                           { kRackChorus, 1 }, { kRackDelay, 1 }, { kRackReverb, 1 } } };
+  int rackCount = kRackPlaces;
   std::string echoShown;  // which layer's echo the section last showed
   // drawnCycle: the four slots' points, and the tables built from them.
   std::array<CyclePoints, kCycleSlots> cycles;
@@ -693,9 +701,9 @@ inline const std::array<HandSectionSpec, kHandSections>& handSections() {
                               "spinHz", "spinHand", "spinLowKeep", "planeAmount", "orbitRing", "orbitColour" },
       { "bMirror", "bLimit", "bRadius", "bTwist", "bSnap", "bScaleX", "bScaleY", "bShear", "bTurn", "bPlaneMode", "bPlaneSoft",
         "bPlaneType", "bSpinMix", "bSpinIn", "bSpinRatio", "bSpinHz", "bSpinHand", "bSpinLowKeep", "bOrbitRing", "bOrbitColour" },
-      { "gen.radius", "gen.twist", "gen.turn" }, 0 },
+      {}, 0 },
     { "phaser", "linkPhaser", { "phaserMix", "phaserRate", "phaserDepth", "phaserFeedback" },
-      { "bPhaserMix", "bPhaserRate", "bPhaserDepth", "bPhaserFeedback" }, { "gen.phaser" }, 1 },
+      { "bPhaserMix", "bPhaserRate", "bPhaserDepth", "bPhaserFeedback" }, {}, 1 },
     { "chorus", "linkChorus", { "chorusMix", "chorusRate", "chorusDepth", "chorusTime", "chorusFeedback", "chorusMode",
                                 "driftCopies", "driftWander", "driftWidth" },
       { "bChorusMix", "bChorusRate", "bChorusDepth", "bChorusTime", "bChorusFeedback", "bChorusMode", "bDriftCopies",
@@ -704,10 +712,10 @@ inline const std::array<HandSectionSpec, kHandSections>& handSections() {
                               "delayWidth", "delayWow", "delayFade", "delayShift" },
       { "bDelayMix", "bDelayMs", "bDelaySync", "bDelayFeedback", "bDelayPingPong", "bDelayTone", "bDelayLowCut", "bDelayWidth",
         "bDelayWow", "bDelayFade", "bDelayShift" },
-      { "gen.echo", "gen.echoTime", "gen.delayTone" }, 4 },
+      {}, 4 },
     { "reverb", "linkReverb", { "reverbMix", "reverbSize", "reverbTone", "reverbPre", "reverbSpread" },
       { "bReverbMix", "bReverbSize", "bReverbTone", "bReverbPre", "bReverbSpread" },
-      { "gen.reverb", "gen.reverbSize", "gen.reverbTone" }, 8 },
+      {}, 8 },
     // The EQ (17 Nov), last so every section before it keeps its place.
     { "eq", "linkEq", { "eqLow", "eqLowFreq", "eqMid", "eqMidFreq", "eqMidWidth", "eqHigh", "eqHighFreq", "eqOn",
                         "eqCutLowFreq", "eqCutLowQ", "eqCutHighFreq", "eqCutHighQ",
@@ -717,7 +725,7 @@ inline const std::array<HandSectionSpec, kHandSections>& handSections() {
         "bEqCutLowOn", "bEqLowOn", "bEqMidOn", "bEqHighOn", "bEqCutHighOn" }, {}, 16 },
     // Space (30 Nov), after the EQ, so every section before it keeps its place.
     { "space", "linkSpace", { "spaceWidth", "spaceTurn", "spaceSwing", "spaceSync", "spaceOffset", "spaceFull" },
-      { "bSpaceWidth", "bSpaceTurn", "bSpaceSwing", "bSpaceSync", "bSpaceOffset", "bSpaceFull" }, { "gen.spaceTurn" }, 32 },
+      { "bSpaceWidth", "bSpaceTurn", "bSpaceSwing", "bSpaceSync", "bSpaceOffset", "bSpaceFull" }, {}, 32 },
   } };
   return specs;
 }
@@ -728,6 +736,9 @@ inline int handSectionOfControl(std::string_view id) {
   return -1;
 }
 inline int handSectionOfDest(std::string_view id) {
+  // A rack instance's destination (R1) is its type's section: one instance a type, and the face's module is it.
+  static constexpr int kSectionOfPlace[kRackPlaces] = { kHandPlane, kHandSpace, kHandEq, kHandPhaser, kHandChorus, kHandDelay, kHandReverb };
+  if (const RackDest d = rackDestOf(id); d.id.place >= 0) return kSectionOfPlace[d.id.place];
   for (int k = 0; k < kHandSections; k++)
     for (const auto d : handSections()[static_cast<std::size_t>(k)].dests) if (d == id) return k;
   return -1;
@@ -914,11 +925,15 @@ inline void pictureAmountTo(Brain& b, const Keyboard& keys, double v) {
   b.panel.setRangeNumber("pictureAmount", v);
   pictureWrite(b, keys, false, b.panel.range("pictureAmount"));
 }
-// B's own time modules, the generator's `timeOwn` (timeOwnMask).
-inline int timeOwnMask(const Brain& b) {
+/* B's own rack modules, the generator's `own`, by place (1 << place; R1).
+   Until R1 the Plane's was `planeOwn` and the rest `timeOwn`, by the bits
+   the sections still carry for the page (1 the phaser ... 32 Space). */
+inline int ownMask(const Brain& b) {
+  static constexpr std::pair<int, int> kPlaceOf[] = { { kHandPlane, kRackPlane }, { kHandSpace, kRackSpace }, { kHandEq, kRackEq },
+                                                      { kHandPhaser, kRackPhaser }, { kHandChorus, kRackChorus },
+                                                      { kHandDelay, kRackDelay }, { kHandReverb, kRackReverb } };
   int mask = 0;
-  for (const int sec : { kHandPhaser, kHandChorus, kHandDelay, kHandReverb, kHandEq, kHandSpace })
-    if (!handLinked(b, sec)) mask |= handSections()[static_cast<std::size_t>(sec)].bit;
+  for (const auto& [sec, place] : kPlaceOf) if (!handLinked(b, sec)) mask |= 1 << place;
   return mask;
 }
 
@@ -1226,7 +1241,7 @@ inline void syncPlaneB(Brain& b, Generator& gen) {
   b.planeB.own = !handLinked(b, kHandPlane);
   if (!b.planeB.own) planeBFollow(b);
   const Brain::PlaneBState& p = b.planeB;
-  gen.set("planeOwn", p.own ? 1 : 0, 1);
+  gen.set("own", ownMask(b), 1);
   gen.set("planeMirror", p.mirror, 1); gen.set("planeLimit", p.limit, 1); gen.set("planeRadius", p.radius, 1);
   gen.set("planeTwist", p.twist * kTwoPi, 1); gen.set("planeSnap", p.snap, 1);
   gen.set("planeScaleX", p.scaleX, 1); gen.set("planeScaleY", p.scaleY, 1); gen.set("planeShear", p.shear, 1);
@@ -1250,10 +1265,36 @@ inline void syncPlane(Brain& b, Generator& gen) {
   gen.set("spinLowKeep", p.spinLowKeep);
   gen.set("orbitRing", p.orbitRing); gen.set("orbitColour", p.orbitColour);
 }
-// The order's index in the engine's table, as the page's fxOrderIndex; one it has not got is the first.
+// The order's index in the face's table, as the page's fxOrderIndex; one it has not got is the first.
 inline int fxOrderIndex(const Brain& b) {
   for (int k = 0; k < kFxOrderCount; k++) if (b.fxOrder == kFxOrders[k]) return k;
   return 0;
+}
+/* The rack with its phaser, chorus and delay in the face's order (`fxOrder`)
+   where the three stand: the face's menu, until R3 moves any module anywhere.
+   A rack without all three keeps its order. In place: nothing allocated. */
+inline void rackReorder(Brain& b) {
+  std::array<int, 3> at {};
+  int n = 0;
+  for (int i = 0; i < b.rackCount; i++) {
+    const int p = b.rack[static_cast<std::size_t>(i)].place;
+    if ((p == kRackPhaser || p == kRackChorus || p == kRackDelay) && n < 3) at[static_cast<std::size_t>(n++)] = i;
+  }
+  if (n != 3 || b.fxOrder.size() != 3) return;
+  std::array<RackId, 3> three {};
+  int m = 0;
+  for (const char c : b.fxOrder) {
+    const int place = c == 'p' ? kRackPhaser : c == 'c' ? kRackChorus : kRackDelay;
+    for (const int i : at) if (b.rack[static_cast<std::size_t>(i)].place == place && m < 3) three[static_cast<std::size_t>(m++)] = b.rack[static_cast<std::size_t>(i)];
+  }
+  if (m != 3) return;
+  for (int k = 0; k < 3; k++) b.rack[static_cast<std::size_t>(at[static_cast<std::size_t>(k)])] = three[static_cast<std::size_t>(k)];
+}
+// The rack's order to both generators' racks (a fixed array: nothing allocated).
+inline void rackSend(const Brain& b, Generator& gen) {
+  std::array<int, kRackPlaces> places {};
+  for (int k = 0; k < b.rackCount; k++) places[static_cast<std::size_t>(k)] = b.rack[static_cast<std::size_t>(k)].place;
+  gen.setRack(places.data(), b.rackCount);
 }
 // Layer B's, into layer B, following A's while it has none of its own.
 inline void syncEchoB(Brain& b, Generator& gen) {
@@ -1282,7 +1323,7 @@ inline void syncEchoB(Brain& b, Generator& gen) {
   if (handLinked(b, kHandSpace)) {
     f.spWidth = a.spWidth; f.spTurn = a.spTurn; f.spSwing = a.spSwing; f.spSync = a.spSync; f.spOffset = a.spOffset; f.spFull = a.spFull;
   }
-  gen.set("timeOwn", timeOwnMask(b), 1);
+  gen.set("own", ownMask(b), 1);
   const Brain::EchoState& e = b.echoB;
   gen.set("delayMix", e.mix, 1); gen.set("delayMs", delayTimeMs(b, e), 1); gen.set("delayFeedback", e.feedback, 1);
   gen.set("delayPingPong", e.pingPong ? 1 : 0, 1); gen.set("chorusMix", e.chorus, 1); gen.set("chorusRate", e.rate, 1);
@@ -1296,7 +1337,6 @@ inline void syncEchoB(Brain& b, Generator& gen) {
   gen.set("reverbPreMs", e.rvPre, 1); gen.set("reverbSpread", e.rvSpread, 1);
   eqSend(gen, e, 1);
   spaceSend(b, gen, e, 1);
-  gen.set("fxOrder", fxOrderIndex(b), 1);
 }
 inline void syncEcho(Brain& b, Generator& gen) {
   syncEchoB(b, gen);
@@ -1312,7 +1352,7 @@ inline void syncEcho(Brain& b, Generator& gen) {
   gen.set("reverbPreMs", e.rvPre); gen.set("reverbSpread", e.rvSpread);
   eqSend(gen, e, 0);
   spaceSend(b, gen, e, 0);
-  gen.set("fxOrder", fxOrderIndex(b));
+  rackSend(b, gen);
 }
 inline void syncQuantiser(const Brain& b, Generator& gen) {
   gen.set("qMask", b.quantise ? keyMask(b.keyRoot, b.keyScale) : 0);
@@ -1591,9 +1631,22 @@ inline std::u16string expressName(Keyboard::Express e) {
   return u"off";
 }
 
-inline void restoreSetup(const Json& partial, Brain& brain, Generator& gen, Keyboard& keys, Matrix& matrix,
+inline void restoreSetup(const Json& partialIn, Brain& brain, Generator& gen, Keyboard& keys, Matrix& matrix,
                          std::vector<Lfo>& lfos) {
-  const Json& defaults = setupDefaults();
+  /* The setup as today's face reads it (free-rack R1): each instance of the
+     rack under its static module's name, its order as `fxOrder` too, and the
+     routings and the morph's ends under today's names (setup.h's
+     faceSetupOf), with the face's defaults; the rack that plays is read from
+     the setup itself. The matrix is given the rack's instances first, so its
+     routings land on them. */
+  const Json partial = faceSetupOf(partialIn);
+  const Json& defaults = faceDefaults();
+  {
+    std::vector<std::pair<int, int>> instances;
+    for (const auto& e : rackEntries(partialIn.type == Json::Type::Object ? partialIn.get("rack") : nullptr))
+      instances.emplace_back(e.place, e.number);
+    matrix.setRack(instances);
+  }
   const bool given = partial.type == Json::Type::Object;
   // s = Object.assign({}, DEFAULTS, partial): the setup's own field, else the default.
   const auto s = [&](std::string_view key) -> const Json* {
@@ -1622,9 +1675,9 @@ inline void restoreSetup(const Json& partial, Brain& brain, Generator& gen, Keyb
           || (v->type == Json::Type::Number && (v->n == 0 || std::isnan(v->n))) || (v->type == Json::Type::String && v->s.empty());
     };
     std::vector<Routing> routed;
-    const Json* mod = given ? partial.get("mod") : nullptr;
+    const Json* mod = given ? partialIn.get("mod") : nullptr;
     if (!falsy(mod)) routed = Matrix::decode(utf16To8(jsToString(*mod)));
-    const Json* modB = given ? partial.get("modB") : nullptr;
+    const Json* modB = given ? partialIn.get("modB") : nullptr;
     if (!falsy(modB)) Matrix::applyB(routed, utf16To8(jsToString(*modB)));
     const Json* bPlane = given ? partial.get("bPlane") : nullptr;
     const bool rackOwn = bPlane && bPlane->type == Json::Type::Bool && bPlane->b;
@@ -2146,16 +2199,20 @@ inline void restoreSetup(const Json& partial, Brain& brain, Generator& gen, Keyb
     }
     syncEchoB(brain, gen);
     syncEchoPanel(brain, keys);
-    // F5b: the order, after the echoes so both layers are told.
+    // F5b: the order, after the echoes so both layers are told: the face's menu, and the rack (R1) that plays.
     brain.fxOrder = utf16To8(fieldStr("fxOrder"));
     panel.setSelect("fxOrder", utf8To16(brain.fxOrder));
-    setA("fxOrder", fxOrderIndex(brain));
-    gen.set("fxOrder", fxOrderIndex(brain), 1);
+    {
+      const std::vector<RackId> entries = rackEntries(given ? partialIn.get("rack") : nullptr);
+      brain.rackCount = 0;
+      for (const auto& e : entries) brain.rack[static_cast<std::size_t>(brain.rackCount++)] = e;
+    }
+    rackSend(brain, gen);
   }
 
   // The routings: the setup's list, or the old enum when it has none.
   {
-    const Json* mod = given ? partial.get("mod") : nullptr;
+    const Json* mod = given ? partialIn.get("mod") : nullptr;
     std::vector<Routing> list;
     if (mod) {
       const bool falsy = mod->type == Json::Type::Null || (mod->type == Json::Type::Bool && !mod->b)
@@ -2163,7 +2220,7 @@ inline void restoreSetup(const Json& partial, Brain& brain, Generator& gen, Keyb
                       || (mod->type == Json::Type::String && mod->s.empty());
       if (!falsy) list = Matrix::decode(utf16To8(jsToString(*mod)));
       // And each routing's own depth on the upper hand (G6), as the page's applyRoutingsB.
-      if (const Json* modB = partial.get("modB")) {
+      if (const Json* modB = partialIn.get("modB")) {
         const bool none = modB->type == Json::Type::Null || (modB->type == Json::Type::Bool && !modB->b)
                        || (modB->type == Json::Type::Number && (modB->n == 0 || std::isnan(modB->n)))
                        || (modB->type == Json::Type::String && modB->s.empty());
@@ -2589,6 +2646,7 @@ inline bool controlChange(const std::string& id, const std::u16string& written, 
   else if (id == "fxOrder") {
     b.fxOrder = text.empty() ? kFxOrders[0] : text;
     panel.setSelect("fxOrder", utf8To16(b.fxOrder));
+    rackReorder(b);
     syncEcho(b, gen);
   }
   else if (id == "delayPingPong") { echoTarget(b, keys, kHandDelay).pingPong = checked; syncEcho(b, gen); }

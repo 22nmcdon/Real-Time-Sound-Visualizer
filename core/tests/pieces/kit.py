@@ -14,13 +14,38 @@ mutation pass can break a header in a scratch directory and watch a check go
 red without leaving a diff in the repository; the tools are built into a
 directory of their own for it, so a mutant never stands in for the real one.
 """
-import hashlib, json, os, subprocess
+import hashlib, re, json, os, subprocess
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # core/tests
 CORE = os.path.dirname(HERE)
 INCLUDE = os.environ.get("PIECES_INCLUDE") or os.path.join(CORE, "include")
 _tag = "" if INCLUDE == os.path.join(CORE, "include") else "-" + hashlib.sha1(INCLUDE.encode()).hexdigest()[:8]
 BUILD = os.path.join(CORE, "build", "pieces" + _tag)
+
+
+def bank_today(include=None):
+    """The bank and the base as presets.h holds them - since the free rack's R1
+    (1 Dec) in version 17's names, the rack's instances - read back into
+    today's names (setup.h's faceSetupOf, through rack_pass_cpp --face), the
+    names the pieces' setups are written in and stamp version 16. Returns
+    (the library [[section, [[name, setup, ...]...], ...]...], the base)."""
+    include = include or INCLUDE
+    text = open(os.path.join(include, "scope", "presets.h"), encoding="utf-8").read()
+    lib = "".join(re.findall(r'R"preset\((.*?)\)preset"', text, re.S))
+    base = re.search(r'R"base\((.*?)\)base"', text, re.S).group(1)
+    os.makedirs(BUILD, exist_ok=True)
+    exe = os.path.join(BUILD, "rack_pass_cpp")
+    if not os.path.exists(exe) or os.path.getmtime(exe) < max(os.path.getmtime(os.path.join(include, "scope", h))
+                                                               for h in ("setup.h", "schema.h", "presets.h")):
+        subprocess.run(["g++", "-std=c++17", "-O1", "-I", include, os.path.join(HERE, "tools", "rack_pass_cpp.cpp"), "-o", exe],
+                       check=True)
+    out = []
+    for body, one in ((lib, False), (base, True)):
+        path = os.path.join(BUILD, "bank-today-%d.json" % one)
+        with open(path, "w", encoding="utf-8") as f: f.write(body)
+        out.append(json.loads(subprocess.run([exe, "--face"] + (["--setup"] if one else []) + [path], check=True,
+                                             capture_output=True, text=True, encoding="utf-8").stdout))
+    return out[0], out[1]
 
 
 class Kit:
