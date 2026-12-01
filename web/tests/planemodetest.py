@@ -55,7 +55,10 @@ with sync_playwright() as pw:
     p.evaluate("""() => { window.__calls = []; const call = scopeHost.call.bind(scopeHost);
       scopeHost.call = (name, ...args) => { window.__calls.push([name, ...args]); return call(name, ...args); }; }""")
     p.evaluate("() => { setView('bench'); setBenchTab('space'); }"); p.wait_for_timeout(300)
-    p.locator('[data-fx-on="plane"]').click(); p.wait_for_timeout(300)
+    p.locator('[data-fx-on="plane"]').click()
+    # Switching the Plane on is a step of its own: waited for, so the press
+    # below is a step alone and undo of it is undo of the press, not of both.
+    p.wait_for_function("() => undoHistory.undo.length >= 1", timeout=10000)
 
     print("\n--- the switch drives the menu, the setup and the instrument ---")
     read = """() => [el.planeMode.value, snapshot().planeMode, Array.from(el.planeModes.querySelectorAll('button')).map((b) => b.getAttribute('aria-checked')),
@@ -63,6 +66,7 @@ with sync_playwright() as pw:
     before = p.evaluate(read)
     p.evaluate("() => { window.__calls = []; }")
     boxes0 = p.evaluate(BOXES)
+    steps0 = p.evaluate("() => undoHistory.undo.length")
     p.locator('#planeModes button[data-mode="each"]').click(); p.wait_for_timeout(500)
     after = p.evaluate(read)
     boxes1 = p.evaluate(BOXES)
@@ -71,10 +75,18 @@ with sync_playwright() as pw:
     null("before the press it was Chord, and nothing was sent", before[:3] == ["chord", "chord", ["true", "false"]], str(before))
     check("nothing on the Plane's line moved when it was chosen, to half a pixel", boxes0 == boxes1,
           str([(x, y) for x, y in zip(boxes0, boxes1) if x != y][:4]))
-    steps = p.evaluate("() => undoHistory.undo.length")
+    # Waited for by the step itself, not a fixed time. Until 1 Dec this read
+    # the history 500 ms after the press, against a change that is a step once
+    # it has held still for 400 ms (UNDO_SETTLE) - but watchUndo looks only
+    # every 120 ms, first to see the change and then to see it has held, so
+    # the step lands 400 to 640 ms after the press, and a read at 500 found
+    # none in one run of two or three. The undo itself was always right.
+    try: p.wait_for_function("(n) => undoHistory.undo.length > n", arg=steps0, timeout=10000)
+    except Exception: pass  # read as nought steps below, and the check says so
+    steps = p.evaluate("() => undoHistory.undo.length") - steps0
     p.evaluate("() => undoStep(true)"); p.wait_for_timeout(400)
     undone = p.evaluate(read)
-    check("the press was a step of undo, and undo puts Chord back", steps >= 1 and undone[0] == "chord" and undone[1] == "chord",
+    check("the press was a step of undo, and undo puts Chord back", steps == 1 and undone[0] == "chord" and undone[1] == "chord",
           "%d steps, %s" % (steps, undone[:2]))
     # Waited for by what it does, not by a fixed time: under the pool's load 400 ms was too soon.
     p.locator('[data-fx-open="plane"]').click()

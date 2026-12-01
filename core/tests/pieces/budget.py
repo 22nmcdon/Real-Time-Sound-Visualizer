@@ -38,8 +38,10 @@ refit, a drawbar chord keeping fewer copies, by a chord.
 
 The timing checks are the only ones in the pieces that read a clock - the
 thread's own processor time since 20 Nov, not the wall, so another process
-running meanwhile no longer counts as the instrument's cost. Each
-case is the best of five seconds (the worst case of three), and the bounds are
+running meanwhile no longer counts as the instrument's cost. Since 1 Dec
+each case is timed in rounds beside every other, and read against its own
+round, since the machine's own speed moves by a third over seconds with
+nothing else running (the model against the machine, below); the bounds are
 wide (half of real time for a governed worst case that takes about a sixth);
 on the wall clock a loaded machine moved the ratios by a tenth or two (morph
 x7 1.54 of the median beside six busy loops, 1.34 alone, against 1.6), and on
@@ -53,6 +55,8 @@ RATE = 44100
 BH = (0.35875, 0.48829, 0.14128, 0.01168)
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIBRARY = os.path.join(os.path.dirname(HERE), "scenarios", "library-p8f.json")
+# How many rounds each timing is taken in; the timing checks read the median round.
+ROUNDS = 11
 
 # Everything on: the case that measured 1.7 seconds a second, on the page, ungoverned.
 ALL = {"shape": "drawbars", "unison": 7, "fmIndex": 2, "syncRatio": 1.5, "subLevel": 0.5, "drive": 0.5,
@@ -146,19 +150,26 @@ def run(kit):
 
     # --- the worst case, governed ---
     # A chord let go into long releases, and a second chord over them: thirty-two voices asked for.
-    worst = go(["gen 44100"] + setall(ALL) + ["set releaseMs 5000 0", "set releaseMs 5000 1",
-               "voices 0 " + chord(36), "voices 1 " + chord(36), "run 4410",
-               "voices 0 " + chord(60), "voices 1 " + chord(60), "run 4410", "budget", "time"])
-    wb, wms = worst.budgets[0], worst.times[0]
-    one = go(["gen 44100", "set shape sine", "voices 0 " + chord(48, n=1), "run 4410", "time"]).times[0]
-    print("    one second of it natively: %.1f ms (one sine voice %.2f ms), the model's %.1f of 350; %s" % (wms, one, wb["units"], wb))
+    worst_lines = ["gen 44100"] + setall(ALL) + ["set releaseMs 5000 0", "set releaseMs 5000 1",
+                   "voices 0 " + chord(36), "voices 1 " + chord(36), "run 4410",
+                   "voices 0 " + chord(60), "voices 1 " + chord(60), "run 4410", "budget"]
+    one_lines = ["gen 44100", "set shape sine", "voices 0 " + chord(48, n=1), "run 4410"]
+    wb = go(worst_lines).budgets[0]
+    # Timed in rounds, the two side by side in each, and judged by the median
+    # of the rounds' ratios: see the model against the machine, below, for why
+    # one timing of each, seconds apart, is not a measure.
+    pairs = [(go(worst_lines + ["time 2"]).times[0], go(one_lines + ["time 2"]).times[0]) for _ in range(ROUNDS)]
+    wms, one = min(w for w, _ in pairs), min(o for _, o in pairs)
+    work = sorted(w / o for w, o in pairs)[len(pairs) // 2]
+    print("    one second of it natively: %.1f ms (one sine voice %.2f ms, %.1f times, the median of %d rounds), the model's %.1f of 350; %s"
+          % (wms, one, work, ROUNDS, wb["units"], wb))
     # On ?brain=js, the page's JavaScript under half of real time; here the
     # core natively. The site runs it as WebAssembly, slower than this, which
     # the pieces do not time.
     check("sixteen held notes and sixteen releasing, everything on, run in under half of real time",
           wms < 500, "%.1f ms" % wms)
-    null("the clock reads the work: the worst case costs more than ten single sine voices", wms > 10 * one,
-         "%.1f against %.2f ms" % (wms, one))
+    null("the clock reads the work: the worst case costs more than ten single sine voices", work > 10,
+         "%.1f times, the median of %d rounds" % (work, ROUNDS))
     check("and the model says the budget holds", wb["units"] <= 350, str(wb["units"]))
     null("and the governor fills it: the same bound at half the budget goes red", not wb["units"] <= 175, str(wb["units"]))
 
@@ -166,20 +177,45 @@ def run(kit):
     def per_layer(cfg, k):
         b = go(["gen 44100"] + setall(cfg) + ["voices 0 " + chord(48, n=k), "voices 1 " + chord(48, n=k), "run 128", "budget"]).budgets[0]
         return b, not thinned(b)
-    model, edges = {}, {}
+    model, edges, scripts = {}, {}, {}
     for name, cfg in CASES.items():
         # As many voices a layer as the model leaves whole, so what is timed is what was asked.
         per = 1
         for k in range(1, 9):
             if not per_layer(cfg, k)[1]: edges[name] = k; break
             per = k
-        r = go(["gen 44100"] + setall(cfg) + ["voices 0 " + chord(48, n=per), "voices 1 " + chord(48, n=per), "run 4410", "budget", "time 5"])
-        model[name] = {"per": per, "ms": r.times[0], "units": r.budgets[0]["units"], "whole": not thinned(r.budgets[0])}
-    ratios = {k: v["ms"] / v["units"] for k, v in model.items()}
-    mid = sorted(ratios.values())[len(ratios) // 2]
+        scripts[name] = ["gen 44100"] + setall(cfg) + ["voices 0 " + chord(48, n=per), "voices 1 " + chord(48, n=per), "run 4410"]
+        b = go(scripts[name] + ["budget"]).budgets[0]
+        model[name] = {"per": per, "units": b["units"], "whole": not thinned(b), "rounds": []}
+    # Timed in rounds, every case once a round in an order turned each round,
+    # and each case read against its own round's median: the ratio is the
+    # median of those. Until 1 Dec each case was timed once, the best of five
+    # seconds in a process of its own, a few seconds after the case before -
+    # and this machine's speed is not one speed over seconds. The same saw
+    # chord, pinned to one processor, read 24 ms in one second and 31 in the
+    # next, in two states that last seconds and change with no other process
+    # running; the best of five inside one process cannot leave a state that
+    # outlasts it. So a case caught in the slow state was read against a
+    # median taken mostly in the fast one, every case's reading moved by 0.13
+    # to 0.41 of the median from run to run, and about half of all runs put
+    # some case - a different one each time - past 1.6. Read inside a round,
+    # a case and the median it is judged by share the machine's state; a
+    # round the state changes in is outvoted by the others.
+    names = list(CASES)
+    for r in range(ROUNDS):
+        turn = names[r % len(names):] + names[:r % len(names)]
+        times = {name: go(scripts[name] + ["time 2"]).times[0] for name in (turn if r % 2 == 0 else turn[::-1])}
+        per_unit = {name: times[name] / model[name]["units"] for name in names}
+        mid_r = sorted(per_unit.values())[len(per_unit) // 2]
+        for name in names:
+            model[name]["rounds"].append(per_unit[name] / mid_r)
+            model[name]["ms"] = min(model[name].get("ms", 1e300), times[name])
+    ratios = {k: sorted(v["rounds"])[len(v["rounds"]) // 2] for k, v in model.items()}
+    mid = sorted(v["ms"] / v["units"] for v in model.values())[len(model) // 2]
     for k, v in model.items():
-        print("    %-16s %d a layer  %7.2f ms  model %6.1f   %.2f of the median" % (k, v["per"], v["ms"], v["units"], ratios[k] / mid))
-    print("    a unit is %.3f ms of work a second, natively" % mid)
+        print("    %-16s %d a layer  %7.2f ms  model %6.1f   %.2f of the median (rounds %.2f to %.2f)"
+              % (k, v["per"], v["ms"], v["units"], ratios[k], min(v["rounds"]), max(v["rounds"])))
+    print("    a unit is %.3f ms of work a second, natively (the median case at its best)" % mid)
     check("every case was measured as asked, the governor leaving it whole", all(v["whole"] for v in model.values()),
           str([k for k, v in model.items() if not v["whole"]]))
     # Its null: a voice more than the probe kept, where it stopped short of
@@ -193,11 +229,11 @@ def run(kit):
     # 0.35 to 0.42, costed dearer than they are: the safe side, which only
     # gives up a copy early. The side that glitches is held; the other is
     # named and recorded, not refitted (web/docs/budget-on-the-core.md).
-    cheap = {k: round(r / mid, 2) for k, r in ratios.items() if r / mid > 1.6}
-    dear = {k: round(r / mid, 2) for k, r in ratios.items() if r / mid < 0.5}
+    cheap = {k: round(r, 2) for k, r in ratios.items() if r > 1.6}
+    dear = {k: round(r, 2) for k, r in ratios.items() if r < 0.5}
     print("    costed dearer than the core spends, under half the median: %s" % dear)
     check("no feature is costed cheaper than the core spends on it, past 1.6 times the median", cheap == {}, str(cheap))
-    wrong = model["morph"]["ms"] / model["saw"]["units"] / mid
+    wrong = ratios["morph"] * model["morph"]["units"] / model["saw"]["units"]
     null("the same rule goes red on a model that costs the morph as a saw", wrong > 1.6, "%.2f of the median" % wrong)
 
     # --- the four terms refitted to the core as WebAssembly (17 Nov) ---
