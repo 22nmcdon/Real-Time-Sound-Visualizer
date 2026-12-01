@@ -6756,7 +6756,8 @@ def _told_before(st, cut, layer):
     if p is None: p = 0
     return 20 * 1000 ** (max(0.0, min(1000.0, float(int(p) if isinstance(p, bool) else p))) / 1000)
 _old15 = [(st, got) for st, got in zip(V15, v15) if got and st.get("v") == 14]
-_c15 = eq_core([_json.dumps(dict({"midiMode": "poly"}, **got)) for _, got in _old15])
+# In today's names (face_obj), so without the version they came up to: restore reads them as such a setup.
+_c15 = eq_core([_json.dumps(dict({"midiMode": "poly"}, **{k: x for k, x in got.items() if k != "v"})) for _, got in _old15])
 _miss15 = []
 for (st, _), r in zip(_old15, _c15):
     for cut, idx in ((0, 8), (1, 10)):
