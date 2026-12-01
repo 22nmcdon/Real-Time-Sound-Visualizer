@@ -88,6 +88,13 @@ with sync_playwright() as pw:
     undone = p.evaluate(read)
     check("the press was a step of undo, and undo puts Chord back", steps == 1 and undone[0] == "chord" and undone[1] == "chord",
           "%d steps, %s" % (steps, undone[:2]))
+    # The null needs the Plane off: an off module's line shows only its head,
+    # and opening it lays out its main knobs, which moves the line's boxes; an
+    # on one's head does not move when it opens. Until 1 Dec the undo above
+    # switched it off unasked - the switch and the press, 300 ms apart, were
+    # one step - so the null was red only by that accident. Switched off here.
+    p.locator('[data-fx-on="plane"]').click()
+    p.wait_for_function("() => document.querySelector('#planeGroup').dataset.on === '0'", timeout=10000)
     # Waited for by what it does, not by a fixed time: under the pool's load 400 ms was too soon.
     p.locator('[data-fx-open="plane"]').click()
     p.wait_for_function("() => !document.querySelector('#planeGroup .fx-rest').hidden && document.querySelector('#planeGroup').dataset.open !== undefined")
