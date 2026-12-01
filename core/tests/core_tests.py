@@ -6661,7 +6661,7 @@ iruns["notes"] = [["make", 48000, 128, icode["Harmonic tone"]]] + blocks(3) + [N
 FADE = _json.dumps({"mode": "both", "envs": [{"delay": 0, "attack": 0.3, "attackMid": 0.5, "decay": 0.5, "decayMid": 0.5,
                     "sustain": 1, "release": 0.4, "releaseMid": 0.5, "restart": True, "loop": False}] * 2})
 iruns["hands"] = [["make", 44100, 128, icode["Harmonic tone"]], NOTE_ON(57)] + blocks(10) \
-    + [["slider", "amp", "30"]] + blocks(10) + [["control", "planeMirror", "3"]] + blocks(10) \
+    + [["slider", "amp", "30"]] + blocks(10) + [["control", "planeType", "custom"], ["control", "planeMirror", "3"]] + blocks(10) \
     + [["control", "delayPingPong", True], ["click", "planeOS4"]] + blocks(10) \
     + [["routings", "lfo1>gen.vcf@0.55;lfo1>gen.freq@0.35"]] + blocks(20) + [["fade", FADE]] + blocks(10) \
     + [["control", "shape", "square"]] + blocks(20) + [["click", "midiPoly"], NOTE_ON(60), NOTE_ON(64)] + blocks(20) \
@@ -6708,7 +6708,7 @@ def icode_of(setup):
 # play it.
 BARE = ["control", "limiter", "0"]
 iruns["input"] = [["make", 48000, 128, icode["Harmonic tone"]], BARE, ["feed", 100, 73], NOTE_ON(57)] + blocks(6) \
-    + [["click", "srcMic"]] + blocks(10) + [["control", "planeMirror", "3"]] + blocks(10) \
+    + [["click", "srcMic"]] + blocks(10) + [["control", "planeType", "custom"], ["control", "planeMirror", "3"]] + blocks(10) \
     + [["routings", "lfo1>gen.twist@0.5"]] + blocks(20) + [["setup", ocode["Pluck"]]] + blocks(10) \
     + [["click", "srcTone"], ["control", "inputMode", "1"]] + blocks(20) \
     + [["control", "inputMode", "2"]] + blocks(20) + [["control", "inputMode", "3"]] + blocks(30) \
