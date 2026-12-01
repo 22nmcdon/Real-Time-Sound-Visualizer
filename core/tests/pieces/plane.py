@@ -331,7 +331,9 @@ def run(kit):
         x = np.array([float(v) for row in rows for v in row[2 * 128:3 * 128]])
         y = np.array([float(v) for row in rows for v in row[3 * 128:4 * 128]])
         return x, y
-    clip = [["control", "planeMirror", "1"], ["slider", "planeRadius", "25"], ["control", "planeLimit", "1"], ["click", "planeOS4"]]
+    # Mirror and Radial are Custom's since the Plane's types (1 Dec): a fresh setup is Spin.
+    clip = [["control", "planeType", "custom"], ["control", "planeMirror", "1"], ["slider", "planeRadius", "25"],
+            ["control", "planeLimit", "1"], ["click", "planeOS4"]]
     x, y = figure(clip)
     once = 0.25 * math.tanh(0.55 * math.sqrt(2) / 0.25)      # a diagonal of 0.55 clipped once at 0.25
     longest = float(np.hypot(x, y).max())
