@@ -1082,6 +1082,10 @@ inline Json faceSetupOf(const Json& setup) {
       }
       continue;
     }
+    /* Today's names in a version-17 setup mean nothing - the pass renamed
+       every one it met - so they are dropped here rather than read as the
+       face's: a name is read one way. */
+    if (key == u"fxOrder" || faceRows().get(key)) continue;
     out.set(key, value);
   }
   /* The order: today's seven with only the phaser, chorus and delay moved is

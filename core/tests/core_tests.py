@@ -3222,6 +3222,12 @@ check("and the comparison fails against the page's lines one command out of step
 # out, and the face reads none as today's).
 def face_line(line):
     if not line.startswith("read "): return line
+    # A setup that did not come up from 16 keeps no field of today's names the rack's instances took (faceSetupOf).
+    if not re.search(r'(?<=[{,])"v":16(?=[,}])', line):
+        for old in list(RACK_BINDINGS_PAGE) + ["fxOrder"]:
+            line = re.sub(r'([{,])"%s":%s(,|(?=}))' % (re.escape(old), _SCALAR),
+                          lambda m: m.group(1) if m.group(2) == "," else ("" if m.group(1) == "," else m.group(1)), line)
+        return line.replace("{,", "{").replace(",}", "}")
     def order(m):
         if m.group(2).startswith('"') and m.group(2)[1:-1] in _ORDERS17: return m.group(0)
         return m.group(1) if m.group(3) == "," else ("" if m.group(1) == "," else m.group(1))
@@ -5155,6 +5161,14 @@ def rack_of_recorded(line):
     if isinstance(a, dict) and "fxOrder" in a:
         order = FX_ORDERS_OLD[int(a.pop("fxOrder"))]
         o["rack"] = " ".join(["pl", "sp", "eq"] + [{"p": "ph", "c": "ch", "d": "dl"}[c] for c in order] + ["rv"])
+    # The routings' strings the brain holds (its `mod`, `kept` and their kin), each destination renamed.
+    def walk(x):
+        if isinstance(x, dict): return {k: walk(v) for k, v in x.items()}
+        if isinstance(x, list): return [walk(v) for v in x]
+        if isinstance(x, str) and ">" in x: return _parts(x, ";", _dest17)
+        return x
+    o = walk(o)
+    a, b = o.get("a"), o.get("b")
     if isinstance(b, dict) and "planeOwn" in b:
         b.pop("fxOrder", None)
         own = 1 << RACK_PLACE["pl"] if b.pop("planeOwn") else 0
@@ -5163,6 +5177,13 @@ def rack_of_recorded(line):
             if town & bit: own |= 1 << RACK_PLACE[code]
         b["own"] = own
     return _json.dumps(o)
+# The upper hand's own modules as the checks below were written to read them,
+# from the brain's `own` by place (the map above): the Plane's switch, and
+# TIME_OWN's bits.
+def b_plane_own(r): return bool(int(r["b"]["own"]) & (1 << RACK_PLACE["pl"]))
+def b_time_own(r):
+    own = int(r["b"]["own"])
+    return sum(bit for bit, code in TIME_OWN_PLACE.items() if own & (1 << RACK_PLACE[code]))
 def rboth(setups, name):
     path = os.path.join(BUILD, name)
     with open(path, "w", encoding="utf-8") as f: f.write("\n".join(setups) + "\n")
@@ -5512,7 +5533,7 @@ check("%d random setups, in and out of range, of every type, load to the same in
 allr = [_json.loads(l) for l in ppage + rpg]
 bown = [_json.loads(l) for l in rpg[-len(BPLANE):]]
 check("the setups reach layer B's own plane, with fields of its own and fields falling back to A's, and B's turned",
-      any(r["planeB"]["own"] and r["b"]["planeOwn"] for r in bown)
+      any(r["planeB"]["own"] and b_plane_own(r) for r in bown)
       and any(not r["planeB"]["own"] for r in bown)
       and any(r["planeB"]["own"] and r["planeB"]["snap"] != r["plane"]["snap"] for r in bown)
       and any(r["planeB"]["own"] and r["planeB"]["snap"] == r["plane"]["snap"] != 0 for r in bown)
@@ -5603,7 +5624,7 @@ check("a routing's own depth on the upper hand loads it (modB), and the section 
       hp[5]["hands"]["own"] == ["osc"] and hp[5]["keptB"] == "lfo1>gen.fm@-0.200" and hp[6]["hands"]["own"] == []
       and hp[6]["keptB"] == "", "%r %r" % (hp[5]["hands"], hp[5]["keptB"]))
 check("a rack module's B fields are the hand's own only with bPlane on, as they always were",
-      hp[7]["hands"]["own"] == ["delay"] and hp[7]["b"]["timeOwn"] == 4 and hp[7]["echoB"]["mix"] == 0.5
+      hp[7]["hands"]["own"] == ["delay"] and b_time_own(hp[7]) == 4 and hp[7]["echoB"]["mix"] == 0.5
       and hp[8]["hands"]["own"] == [] and hp[8]["echoB"]["mix"] == hp[8]["echo"]["mix"], "%r %r" % (hp[7]["hands"], hp[8]["hands"]))
 # Since the owner's call on G6 a section is the hand's own only where a B
 # value differs from A's: an upper Amount that is not a number is the lower's,
@@ -6294,7 +6315,7 @@ check("%d hands on the Plane with the layers on, its link pressed and each hand 
 pp = [_json.loads(l) for l in ppg]
 check("linked, the snap is both hands'; unlinked, B has a plane of its own that starts as the hand on the face, and shows it",
       not pp[4]["planeB"]["own"] and pp[4]["planeB"]["snap"] == 5 and not pp[5]["planeB"]["own"]
-      and pp[6]["planeB"]["own"] and pp[6]["b"]["planeOwn"] and pp[6]["planeB"]["snap"] == 5
+      and pp[6]["planeB"]["own"] and b_plane_own(pp[6]) and pp[6]["planeB"]["snap"] == 5
       and pp[6]["menus"]["planeSnap"] == "5" and pp[6]["panelLayer"] == 1 and pp[6]["hands"]["own"] == ["plane"],
       repr(pp[6]["planeB"]))
 check("a menu and the turn moved with B's shown are B's, and A's plane is untouched",
@@ -6307,7 +6328,7 @@ check("the lower shows A's plane and writes it, and B's own stays B's",
 check("the upper chosen again shows B's plane",
       pp[11]["menus"]["planeMirror"] == "1" and pp[11]["ranges"]["planeTwist"] == 0, repr(pp[11]["menus"]))
 check("linked again from the upper, B's plane is copied over A's and its turn goes; B follows A again",
-      not pp[12]["planeB"]["own"] and not pp[12]["b"]["planeOwn"] and pp[12]["plane"]["mirror"] == 1
+      not pp[12]["planeB"]["own"] and not b_plane_own(pp[12]) and pp[12]["plane"]["mirror"] == 1
       and pp[12]["plane"]["twist"] == 0 and pp[12]["planeB"]["turn"] == 0 and pp[12]["hands"]["own"] == [],
       repr(pp[12]["plane"]))
 check("a setup with B's own loads it, a field it lacks being A's, and B's shown after it",
@@ -6373,7 +6394,7 @@ check("%d hands on the time modules with the layers on, their links pressed and 
 tp = [_json.loads(l) for l in tpg]
 check("the Delay unlinked gives B an echo of its own that starts as the hand on the face, and nothing else of its own",
       tp[6]["hands"]["own"] == ["delay"] and tp[6]["echoB"]["mix"] == 0.3 and tp[6]["b"]["delayMix"] == 0.3
-      and tp[6]["b"]["timeOwn"] == 4 and not tp[6]["planeB"]["own"] and tp[6]["ranges"]["delayMix"] == 30
+      and b_time_own(tp[6]) == 4 and not tp[6]["planeB"]["own"] and tp[6]["ranges"]["delayMix"] == 30
       and tp[6]["panelLayer"] == 1, repr(tp[6]["echoB"]))
 check("the echo's time moved with B's shown is B's, and the chorus, linked, moves both",
       tp[7]["echoB"]["ms"] == 120 and tp[7]["b"]["delayMs"] == 120 and tp[7]["echo"]["ms"] == 375 and tp[7]["a"]["delayMs"] == 375
@@ -6386,12 +6407,12 @@ check("the upper chosen again shows B's echo",
       tp[11]["ranges"]["delayMs"] == 120 and tp[11]["ranges"]["delayMix"] == 30, repr(tp[11]["ranges"]["delayMs"]))
 check("linked again from the upper, B's echo is copied over A's, and B has nothing of its own",
       tp[12]["echo"]["mix"] == 0.3 and tp[12]["echo"]["ms"] == 120 and tp[12]["echoB"]["mix"] == 0.3
-      and tp[12]["b"]["timeOwn"] == 0 and tp[12]["a"]["delayMix"] == 0.3, repr(tp[12]["echo"]))
+      and b_time_own(tp[12]) == 0 and tp[12]["a"]["delayMix"] == 0.3, repr(tp[12]["echo"]))
 check("a setup with B's own delay loads it, a field it lacks being A's, the chorus linked, and B's shown after it",
       tp[13]["echoB"]["mix"] == 0.45 and tp[13]["echoB"]["sync"] == "1/8" and tp[13]["echoB"]["feedback"] == tp[13]["echo"]["feedback"]
       and tp[13]["echo"]["mix"] == 0.2 and tp[13]["hands"]["own"] == ["delay"] and tp[14]["ranges"]["delayMix"] == 45,
       repr(tp[13]["echoB"]))
-twrote = sum(1 for i in range(1, len(tp)) if tp[i]["echoB"] != tp[i - 1]["echoB"] and tp[i]["b"]["timeOwn"])
+twrote = sum(1 for i in range(1, len(tp)) if tp[i]["echoB"] != tp[i - 1]["echoB"] and b_time_own(tp[i]))
 check("the runs write B's own modules %d times" % twrote, twrote > 100)
 def tnull(what, index, change):
     lines = list(tlines[:index + 1])
@@ -6595,7 +6616,7 @@ def eq_core(lines):
     for r in map(_json.loads, rows):
         out.append({"a": [r["echo"][k] for k in EQ_KEYS], "b": [r["echoB"][k] for k in EQ_KEYS],
                     "panel": [r["ranges"][k] for k in EQ_IDS], "own": "eq" in r["hands"]["own"],
-                    "gen": [r["a"][k] for k in EQ_GEN], "genB": [r["b"][k] for k in EQ_GEN], "timeOwn": int(r["b"]["timeOwn"]) & 16})
+                    "gen": [r["a"][k] for k in EQ_GEN], "genB": [r["b"][k] for k in EQ_GEN], "timeOwn": int(b_time_own(r)) & 16})
     return out
 def eq_page(lines):
     with _sync_playwright() as pw:
