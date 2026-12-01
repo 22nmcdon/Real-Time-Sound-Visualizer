@@ -296,9 +296,10 @@ with sync_playwright() as pw:
       t.log.length = 0;
       // A preset of the new bank (P8g), since this is applyPreset's errand. It
       // was Wah, read back by its cutoff and routing; the bank's first preset
-      // with a routing and an FM depth stands in, found by those rather than
-      // by a name the bank's tuning may change.
-      const pick = PRESETS.flatMap(([, e]) => e).find(([, st]) => st.mod && st.oscFm);
+      // with a routing stands in, read back by its routing and its Scan, found
+      // by those rather than by a name the bank's tuning may change. (By an FM
+      // depth too until 30 Nov, which only the tine presets had.)
+      const pick = PRESETS.flatMap(([, e]) => e).find(([, st]) => st.mod && st.oscScan);
       applyPreset('b:' + pick[0]);
       const calls = t.log.slice();
       const sent = calls.length === 1 && calls[0][0] === 'scopeSetup' ? decodeSetup(calls[0][1]) : null;
@@ -309,7 +310,7 @@ with sync_playwright() as pw:
       t.log.length = 0;
       loadCode(encodeSetup(snapshot()));
       const pasted = t.log.length === 1 && t.log[0][0] === 'scopeSetup' ? t.log[0][2] : null;
-      return { names: calls.map((c) => c[0]), fm: sent && sent.oscFm, wantFm: glass.oscFm, mod: sent && sent.mod, wantMod: glass.mod,
+      return { names: calls.map((c) => c[0]), fm: sent && sent.oscScan, wantFm: glass.oscScan, mod: sent && sent.mod, wantMod: glass.mod,
                chosen, want: 'b:' + pick[0], pasted };
     }""")
     check("a preset loaded on the page is sent to the plugin whole, as a code that reads back as that preset",
@@ -374,11 +375,17 @@ with sync_playwright() as pw:
           view["keyDisplay"] == [["scopeClick", "dispYT"]] and len(view["keyZoom"]) == 1 and len(view["wheel"]) == 1
           and view["keyZoom"][0][:2] == ["scopeSlider", "zoom"] and view["wheel"][0][:2] == ["scopeSlider", "zoom"]
           and int(view["wheel"][0][2]) == int(view["keyZoom"][0][2]) + 1, str(view))
-    route = sent["route"][0][1].split(";")[-1] if sent["route"] and len(sent["route"][0]) > 1 else ""
+    # The routings are the message up to its first bar: after it come the silenced and the upper
+    # hand's own depths (`kept|ids`, modB), which a preset loaded earlier may have left there (30 Nov:
+    # the Bass under the felt piano's modB, the first preset here with routings since the tines went).
+    mods = lambda calls: [[c[0], c[1].split("|", 1)[0]] + c[2:] for c in calls]
+    tail = sent["route"][0][1][len(mods(sent["route"])[0][1]):] if sent["route"] and len(sent["route"][0]) > 1 else ""
+    route = mods(sent["route"])[0][1].split(";")[-1] if sent["route"] and len(sent["route"][0]) > 1 else ""
     check("an edit to the routings sends them whole, each depth to its last digit, and nothing when nothing changed",
           len(sent["route"]) == 1 and sent["route"][0][0] == "scopeRoutings" and route.startswith("lfo1>gen.freq@")
-          and sent["depth"] == [["scopeRoutings", sent["route"][0][1].rsplit("@", 1)[0] + "@0.123456789012345"]]
-          and sent["again"] == [] and len(sent["tiny"]) == 1 and sent["tiny"][0][1].endswith("@0.00000010000000000000"), str(sent))
+          and sent["depth"] == [["scopeRoutings", mods(sent["route"])[0][1].rsplit("@", 1)[0] + "@0.123456789012345" + tail]]
+          and sent["again"] == [] and len(sent["tiny"]) == 1
+          and mods(sent["tiny"])[0][1].endswith("@0.00000010000000000000"), str(sent))
     hands = [["c", "planeSnap", "5"], ["c", "quantise", True], ["k", "planeOS1"], ["c", "lfoShape1", "square"],
              ["r", "", "lfo2>gen.amp@-0.3456789"], ["s", "amp", "42"], ["k", "dispXY"], ["c", "photoReticle", "0.3,0.7"]]
     applied = p.evaluate("""async (code) => {
