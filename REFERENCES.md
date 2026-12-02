@@ -91,6 +91,10 @@ into the code (JUCE, a library, a table) are a separate, legal matter and live w
 - Mutable Instruments **Elements** (Émilie Gillet), its exciter section (bow, blow, strike) into a
   modal resonator, the strike's level and its mallet's hardness on few controls: the one-knob
   Mallet, level and hardness together.
+- **Manfred R. Schroeder**, "Synthesis of Low-Peak-Factor Signals and Binary Sequences with Low
+  Autocorrelation", *IEEE Transactions on Information Theory* 16(1) (1970). Phases for a set of
+  equal harmonics, pi k (k - 1) / N, that keep their spectrum and lower their crest: round 2's Strike
+  (`round2.html`), whose eight harmonics all in phase rang the bank as a pulse train.
 
 ## The screen as memory; scanned synthesis; wave terrain
 
