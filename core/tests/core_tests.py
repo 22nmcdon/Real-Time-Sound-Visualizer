@@ -5171,6 +5171,12 @@ def rack_of_recorded(line):
             return ";".join(p for p in _parts(x, ";", _dest17).split(";") if not p.endswith("@NaN"))
         return x
     o = walk(o)
+    # An LFO rate that was not a finite number the page recorded as NaN (null); since 2 Dec the core reads it as its
+    # default, 0.2 Hz for the first and 0.5 for the second (the owner's call: a NaN rate crashed the instrument).
+    for i, l in enumerate(o.get("lfos") or []):
+        if isinstance(l, dict):
+            for k in ("free", "rate"):
+                if k in l and l[k] is None: l[k] = (0.2, 0.5)[i] if i < 2 else l[k]
     a, b = o.get("a"), o.get("b")
     if isinstance(b, dict) and "planeOwn" in b:
         b.pop("fxOrder", None)
