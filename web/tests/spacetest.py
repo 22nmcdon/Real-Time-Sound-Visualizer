@@ -143,7 +143,8 @@ with sync_playwright() as pw:
     print("\n--- the Turn is a destination ---")
     dest = p.evaluate("""() => [document.querySelector('#spaceTurn').closest('[data-mod-dest]').dataset.modDest,
       MOD_DESTS.has('gen.spaceTurn'), (GEN_DESTS.find((d) => d.id === 'gen.spaceTurn') || {}).slot]""")
-    check("Space's Turn carries gen.spaceTurn, which the matrix knows, at the core's slot 40", dest == ["gen.spaceTurn", True, 40], str(dest))
+    # On Space's instance's place since the free rack's R1 (the core's slot::rack(kRackSpace, 0)); 40 was its slot before.
+    check("Space's Turn carries gen.spaceTurn, which the matrix knows, at the core's slot 45", dest == ["gen.spaceTurn", True, 45], str(dest))
 
     print("\n--- the Plane's older moves ---")
     p.evaluate("() => { restore({}); setBenchTab('space'); }"); p.wait_for_timeout(300)

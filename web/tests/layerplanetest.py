@@ -94,14 +94,16 @@ with sync_playwright() as pw:
 
     # Its way in is its right-click menu since G5b, where it was the shoulder's dots: B's Turn has no words, and has one all the same.
     way = p.evaluate("""() => ({ dest: el.planeTurnRow.dataset.modDest, open: menuControl(el.planeTurnRow.querySelector('input[type=range]')) !== null,
-                                 listed: MOD_DESTS.has('gen.turn') && MOD_DESTS.get('gen.turn').slot === 32 })""")
+                                 listed: MOD_DESTS.has('gen.turn') && MOD_DESTS.get('gen.turn').slot === 43 })""")
     # It was the table's last slot when it came, so that no slot before it
     # moved, and this asserted exactly that; since P6c the bend's two come
     # after it, so what is held is the same thing said directly - it sits
     # after the third axis. Since G2 the three axes' slots are unused and the
     # table no longer has an entry a slot, so the number itself is held: 32,
     # where it was added, since the core shares it and nothing is closed up.
-    check("the Turn row takes a routing like any destination, and it is slot 32, where it was added",
+    # Since the free rack's R1 (1 Dec) it is the Plane's instance's, on the
+    # Plane's place: 43, the core's slot::rack(kRackPlane, 2), and 32 unnumbered.
+    check("the Turn row takes a routing like any destination, and it is slot 43, the Plane's instance's",
           way == {"dest": "gen.turn", "open": True, "listed": True}, str(way))
 
     print("\n--- the panel: the Plane's link (G6) ---")
