@@ -281,7 +281,7 @@ with sync_playwright() as pw:
       const fresh = { knobs: [fxControl('eq', 'cutLowFreq'), fxControl('eq', 'cutLowQ'), fxControl('eq', 'cutHighFreq'), fxControl('eq', 'cutHighQ')].map((id) => el[id].value),
                       readings: [el[fxControl('eq', 'cutLowFreqValue')].textContent, el[fxControl('eq', 'cutHighFreqValue')].textContent],
                       sent: [genSettings(0).eqCutLowHz, genSettings(0).eqCutHighHz],
-                      switches: EQ_ON_KEYS.map((k) => el[k].checked) };
+                      switches: EQ_ON_KEYS.map((k) => el[eqOnControl(k)].checked) };
       // A cut switched on acts at once (23 Nov, version 15): from its start, 30 Hz and 18 kHz, not its end.
       setEqBandOn(3, true); setEqBandOn(4, true);
       const atOnce = [genSettings(0).eqCutLowHz, genSettings(0).eqCutHighHz, eqHz(3, 59), eqHz(4, 985)];
