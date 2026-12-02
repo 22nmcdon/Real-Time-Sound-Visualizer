@@ -5889,7 +5889,7 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
         how much the picture has just moved; and <i>Memory</i>, which climbs while the picture
         keeps coming back to where it has been &mdash; held still, or going round the same
         loop &mdash; and drains once it goes somewhere new. Glow folds the sound, Motion echoes it, and Memory
-        twists the figure and turns the right channel's phase &mdash; which moves the picture,
+        brings in the phaser and turns the right channel's phase &mdash; which moves the picture,
         and so lets itself go. Glow and Motion are read on fixed scales, so the same gesture
         moves them the same way whatever came before it, and a chord held alone settles rather
         than swelling by itself.
@@ -6159,9 +6159,9 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
         older setup's Custom at a Twist of 15. The EQ's switch is its own: off takes the EQ out
         and keeps its curve, on puts the curve back, and an EQ never shaped comes on flat.
         Off is the knob at nought, not the module taken out: the <i>Picture</i> amount still
-        pushes the Delay, the Phaser and the Plane's twist in from nought. A tag by every
+        pushes the Delay and the Phaser in from nought. A tag by every
         switch names what reaches the module from the Picture, <i>Picture &middot; Motion</i> on
-        the Delay and <i>Picture &middot; Memory</i> on the Phaser and the Plane, and just
+        the Delay and <i>Picture &middot; Memory</i> on the Phaser, and just
         <i>Picture &middot;</i> where nothing does; it is faint until the amount is above nought,
         and then lit, on or off, with a small bar, drawn as the Picture section's are, of how far
         that read is pushing the module now.
@@ -16609,7 +16609,7 @@ function loopVerdict() {
      boredom's rates; and it is never less than boredom, which climbs only
      while the picture is stuck. Boredom alone could not see a figure that
      turns and turns back - moving, so never stuck, and never new. On the
-     twist and the phase Memory moves the picture somewhere it has not been,
+     phase and the phaser Memory moves the picture somewhere it has not been,
      which is novelty, which drains it: what keeps a still or cycling picture
      from staying that way, since the readings measure change and a cycle has
      only the same change to give.
@@ -16617,7 +16617,7 @@ function loopVerdict() {
    The bundles were chosen for acting on the default sound - the fold, the echo,
    the twist and the right channel's phase are all at nought by default, so a
    push is heard and seen - and are the plan's to revisit once its cuts are
-   made. The phaser joined Memory in P8e: what Memory is for is unsticking a
+   made. The twist went on 2 Dec (the bundles, below). The phaser joined Memory in P8e: what Memory is for is unsticking a
    still or cycling picture, and the phaser, swept in quadrature, opens a
    still line into a loop that keeps changing shape, so a picture that has
    stopped moving is given somewhere new to go; at nought by default, like
@@ -16636,10 +16636,9 @@ const STAGE_SOURCES = [
 const STAGE_BUNDLES = [
   ["stage.glow", "gen.fold", 0.5],
   ["stage.motion", "gen.echo", 0.5],
-  /* Memory on the Plane's old Twist, on every sound with a Picture amount: since the Plane's types
-     (1 Dec) it acts before the type in all of them, so older sounds keep it to the bit (the core's
-     kStageBundles says more). Changing what Memory pushes is the owner's call; it changes every sound. */
-  ["stage.memory", "gen.twist", 0.3],
+  /* Memory pushes nothing on the Plane since 2 Dec (the owner's): its push on the old Twist ran the
+     twist stage, oversampled and 0.65 ms late, on every sound with a Picture amount. The core's
+     kStageBundles says more. */
   ["stage.memory", "gen.phase", 0.3],
   ["stage.memory", "gen.phaser", 0.3],
 ];
@@ -24098,7 +24097,7 @@ const PRESETS = [
     ["Slow pad", { shape: "ramp", freq: 220, timebase: 3, midiMode: "poly", amp: 28, vcfType: 1, vcfCut: 560,
                    vcfRes: 15, atk: 200, dec: 800, sus: 80, rel: 1500,
                    display: "xy", persistence: "0.12", oscScan: 60, scanStrike: 40, pictureAmount: 100 },
-     "A low-passed saw that swells in slowly, with the picture at full. As a held chord's figure repeats itself, Memory pushes the phaser and the twist, which open the figure out and change what Scan reads off it, so the chord keeps turning over until you let go.",
+     "A low-passed saw that swells in slowly, with the picture at full. As a held chord's figure repeats itself, Memory pushes the phaser and the phase, which open the figure out and change what Scan reads off it, so the chord keeps turning over until you let go.",
      ["A slow swell that keeps turning over under the hand", "The figure opening out as it repeats itself"]],
     ["Turning fifths", { shape: "sine", freq: 220, timebase: 3, midiMode: "poly", amp: 40, just: false,
                          atk: 30, dec: 600, sus: 80, rel: 800,
@@ -28405,6 +28404,8 @@ const fxOn = (fx) => (fx === "plane"
    rather than written beside each module. Steady, not by the size of the
    push, which changes a few times a second. The chorus, the EQ and the
    reverb are no read's, and have none. */
+/* The Plane's twist is kept here though no read reaches it since 2 Dec: the tag is read from the
+   bundles, so the Plane says "Picture \u00b7" alone until a bundle names one of its controls again. */
 const FX_CONTROLS_PICTURED = { delay: ["gen.echo"], phaser: ["gen.phaser"], plane: ["gen.twist"] };
 function fxPictureReads(fx) {
   const dests = FX_CONTROLS_PICTURED[fx] || [];
@@ -32876,7 +32877,7 @@ const CONTROL_WORDS = {
   "enlargeTrail": ["Trail", "How long the enlarged screen keeps a stroke: as heard, half as long, or short. Only the look: Scan reads the Persistence's trail."],
   "linkPicture": ["Picture’s link", "Whether Amount, Scan and Strike are the same in both hands or each hand’s own. Softness and Persistence are the screen’s, shared."],
   "pictureMore": ["Advanced", "Opens what Scan reads and the score, and the screen’s look: the beam, its inks, the panes and the loop overlay."],
-  "pictureAmount": ["Amount", "How far the picture moves the sound by itself: its glow folds it, its motion echoes it, its memory turns it. At nought, a plain synthesiser."],
+  "pictureAmount": ["Amount", "How far the picture moves the sound by itself: its glow folds it, its motion echoes it, its memory phases it. At nought, a plain synthesiser."],
   "oscScan": ["Scan", "How much of the voice’s wave is read off the screen, up to 80 per cent. A moving picture moves the tone; a still one is a still tone."],
   "scanStrike": ["Strike", "How brightly each note lights the screen where Scan reads it. Higher, and every new note flares in the tone, then settles as the light fades."],
   "scanSoft": ["Softness", "How much the light is blurred before Scan reads it. At nought thin lines read as spikes and buzz; higher is rounder. Only while Scan is on."],

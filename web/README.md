@@ -9281,3 +9281,23 @@ otherwise find again:
   arrow keys from putting Space above the Plane. The drag's own clamp (`fxDragTo`) is not
   equivalent: without it the modules would show the Reverb above the Plane mid-drag, which
   racktest sees.
+
+## The Picture's Memory leaves the Plane alone (2 Dec)
+
+The owner's decision: Memory pushes nothing on the Plane. `kStageBundles` had Memory on the
+Plane's old Twist at 0.3, so every sound with a Picture amount ran the twist stage, oversampled
+and 31 samples late, and since the Plane's types (1 Dec) in every type. The row went; Memory
+keeps the right channel's phase and the phaser. `core/tests/pieces/memoryplane.py` holds it.
+What was not obvious:
+
+- **A Breathing sound is still 31 samples late, not nought.** Glow's push on the fold switches
+  the voice's shaper in, which is oversampled too, so the stages a host is told went from 62 to
+  31, not to nought, and a check that a Breathing preset is "as early as the base" fails on a
+  core that is right. The piece compares each preset with itself at a Picture of nought with a
+  routing on the fold alone - the shaper and nothing of the Plane's - and its null is the base
+  with a routing on the twist's slot as well, 31 samples later.
+- **The twist's slot stays every type's.** A routing on it is the player's, and an older setup
+  that routes it plays as it did in any type; only the Picture's push went.
+- **The page keeps the Plane in `FX_CONTROLS_PICTURED`.** The tag by each module's switch is read
+  from the bundles, so the Plane now says "Picture ·" alone, as the chorus does, without a line
+  of the page changing to say so.

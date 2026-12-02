@@ -198,14 +198,17 @@ inline constexpr StageBundle kStageBundles[] = {
      lands on the first-made instance of the type the rack holds - the lowest
      number (free-rack decision 4) - or, with none, on nothing (Matrix::setRack). */
   { "stage.motion", "fx.@dl.mix", 0.5 },
-  /* Memory on the Plane's old Twist: pushed on every sound with a Picture
-     amount, so the twist stage runs on nearly every sound there is. Since
-     the Plane's types (1 Dec) the twist's slot - this push and any routing -
-     acts before the type in all of them, and only the Twist knob is Custom's
-     (plane.h's shapeSet), so every older sound plays to the bit. Whether
-     Memory should push something else is the owner's to decide: it would
-     change every sound. */
-  { "stage.memory", "fx.@pl.twist", 0.3 },
+  /* Memory pushes nothing on the Plane (2 Dec, the owner's). Until then it
+     pushed the Plane's old Twist at 0.3, on every sound with a Picture
+     amount, so the twist stage - oversampled, and 31 samples (about 0.65 ms
+     at 48 kHz) late - ran on nearly every sound there was, every Breathing
+     preset among them, and since the Plane's types (1 Dec) acted before the
+     type in all of them. Without it, a sound bends on the Plane only where
+     its own settings or a routing ask, and a Breathing sound is as early as
+     the base. It changed every sound with a Picture amount: Memory's figure
+     is no longer turned at its rim, only phased (the two pushes below). The
+     twist's slot is still every type's, for an older setup's routing on it
+     (plane.h's shapeSet). */
   { "stage.memory", "gen.phase", 0.3 },
   { "stage.memory", "fx.@ph.mix", 0.3 },
 };

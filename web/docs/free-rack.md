@@ -43,7 +43,7 @@ chooses. Where a section below still argues the older form, this table is the la
 | 1 | What does a new sound start with? | **Today's modules, off** (seven since Space: Plane, Space, EQ, Phaser, Chorus, Delay, Reverb), so the face and the host's knobs stay; revisit once Add exists |
 | 2 | Which order rules stay? | **Planes at the top (decision 9); everything else free.** Space after the Plane, the EQ second and the Reverb last become where *Add* puts things and what a line says (*repeats the reverb's cloud*), not rules |
 | 3 | Two of a kind: which one does the host's knob move? | **The first made of that kind** (by its number, so reordering never moves automation), plus **eight assignable Rack knobs** in a later stage if missed |
-| 4 | Two of a kind: which one does the Picture push? | **The first made**, the same one, until the planned picture matrix chooses. This includes the Picture's Memory push onto the Plane's Twist slot, which acts in every Plane type (found 1 Dec; `kStageBundles`) |
+| 4 | Two of a kind: which one does the Picture push? | **The first made**, the same one, until the planned picture matrix chooses. This included the Picture's Memory push onto the Plane's Twist slot, which acted in every Plane type (found 1 Dec; `kStageBundles`) until the owner took it out on 2 Dec |
 | 5 | Duplicate: does the copy take the original's modulation? | **Yes**, so it sounds the same until you change it |
 | 6 | The two hands | **One rack for both hands**, each module linked (*Same in both*) or the hand's own, as each module is today |
 | 7 | How big can it get? | **16 modules**, and a **CPU ceiling** of half the voice budget for the rack; Add greys a type that will not fit and says why |

@@ -150,6 +150,10 @@ or both, by the Reads menus); Crossed hands hears the other's.
 | Memory → phase | 0.4 | 75 | right channel's phase + push × π | 54° on the right channel |
 | Memory → phaser | 0.5 | 60 | phaser mix + push × 0.5, mixed as `x·(1−m/2) + wet·m/2` | +0.15 mix: 7.5 per cent wet |
 
+Since 2 December Memory → twist is gone (the owner's: Memory pushes nothing on the Plane).
+It ran the twist stage, oversampled and 31 samples late, on every sound with a Picture
+amount; the rows on it here and below are the study as it was measured.
+
 So from 62.5 up the fold and the echo cannot be pushed further, and from 75 nothing can.
 Measured: on *Harmonic tone*, *Slow pad* and the just fifth, Picture 80, 90 and 100 give the
 same sound to three decimals of every measure (the routes' held values are identical), and

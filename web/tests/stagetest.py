@@ -151,7 +151,9 @@ with sync_playwright() as pw:
     check("and at nought they are faded to a third", on[-1]["faded"] > 0.7 and abs(off[-1]["faded"] - 0.35) < 0.01,
           "%.2f with the stage, %.2f at nought" % (on[-1]["faded"], off[-1]["faded"]))
     # Each control the stage moves is lit by how far, and nothing else is.
-    STAGED = ("gen.fold", "gen.echo", "gen.twist", "gen.phase")
+    # The Plane's twist left the bundles on 2 Dec (the owner's: Memory pushes
+    # nothing on the Plane), so it is read below as one the stage never lights.
+    STAGED = ("gen.fold", "gen.echo", "gen.phase")
     # A colour as three channels out of 255, whichever way the browser wrote
     # it: color-mix comes back as color(srgb 0.42 ...), a plain one as rgb().
     def ink(text):
@@ -165,6 +167,11 @@ with sync_playwright() as pw:
         return most > 0.3 and all(s["lit"]["gen.freq"] == "" for s in run) and ink(peak["foldInk"]) != ink(peak["freqInk"])
     check("each control the picture moves is lit by how far, its label coloured; one it does not move, never",
           lights(on), "most lit %s; fold %s" % ({d: round(max(lit(on, d)), 2) for d in STAGED}, sorted(set(lit(on, "gen.fold")))[-3:]))
+    def unlit_twist(run): return all(not float(s["lit"]["gen.twist"] or 0) for s in run)
+    check("the Plane's twist is never lit, the stage at work or not: Memory pushes nothing on the Plane",
+          unlit_twist(on) and unlit_twist(off), str(sorted(set(lit(on, "gen.twist")))[-3:]))
+    check("and that check fails on a twist lit as the fold is",
+          not unlit_twist([dict(s, lit=dict(s["lit"], **{"gen.twist": s["lit"]["gen.fold"]})) for s in on]))
     check("and at nought none is lit, every label its own colour - which the check also fails on",
           all(max(lit(off, d)) == 0 for d in STAGED) and all(ink(s["foldInk"]) == ink(s["freqInk"]) for s in off) and not lights(off),
           "%s against %s" % (off[-1]["foldInk"], off[-1]["freqInk"]))
