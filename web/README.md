@@ -9252,14 +9252,19 @@ spectrum), and the Amount is divided out of the burst, so its ring is Ring 55's 
 That makes Ring how much each note rings and the Mallet how hard it is struck. The first version
 of the shift keyed it on the voice's birth count, which moved a lone note's pattern too, and some
 shifts meet the 2 ms rise worse than none: round 2's one-note dynamics went 2.4 dB over. Only
-notes struck in the same sample are shifted, the first not at all.
+notes struck in the same sample are shifted, the first not at all. Counted by the call that
+births them, though, it still did nothing: a chord from MIDI arrives a note per call, so every
+note was the first. The triad's checks passed regardless, on the Amount divided out alone, and
+only the mutation pass (a shift of nought survived it) showed the code was dead. It now counts
+the bursts struck and not yet sounded, and a check requires a chord's bursts not to be the sum
+of its notes' struck alone, which the burst's linearity makes them when unshifted.
 
 The limiter check reads the heard pair against the pre-limit pair. Below the threshold they
 differ by one gain, 0.8137: the headroom times the compressor's own makeup gain, which is not 1.
 Mind the 288 samples of look-ahead at 48 kHz. A velocity-100 sine triad is a loud fixture:
 today's Orbit already limits it at Ring 55 (1.5 dB at Colour 50) and brings it to the
 threshold elsewhere. So the onset the 2 dB rule allows moves the limiter there: Ring 55,
-Colour 50, from 1.5 to 2.3 dB. The check prints those numbers rather than holding them. It
+Colour 50, from 1.5 to 1.9 dB (2.3 with every burst in step). The check prints those numbers rather than holding them. It
 holds the same triad at velocity 70, where the limiter never acts, Mallet or not. A known
 limitation: the Mallet makes a chord that is already at the limiter's threshold limit harder.
 
@@ -9268,4 +9273,7 @@ reset leaves alone). That is the legato rule itself, so a legato note is not str
 which restrikes the envelopes, strikes it. A dyad's second note did read as a strike in the first
 check. It was the static trim's difference moving with the louder pair. So the burst is read
 against a copy that strikes nothing but trims the same (`core/tests/pieces/orbitmallet.py`). And
-a setup's `midiRetrig` is a flag: `1` was read as off.
+a setup's `midiRetrig` is a flag: `1` was read as off. Mono's strike was first a quarter turn on
+from the lower note, as a Poly voice is read; but a Poly voice's burst follows the voice's own
+phase, whatever the Phase, and struck from silence Mono's burst read against Poly's at -0.13
+with the turn and 0.78 without (a sample or so apart). It follows the note's own phase.

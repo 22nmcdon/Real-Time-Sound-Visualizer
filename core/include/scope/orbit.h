@@ -159,7 +159,9 @@ inline constexpr double kOrbitMalletRiseMs = 2, kOrbitMalletFallMs = 60, kOrbitM
    sine. The first of them, and so every note struck alone, keeps round 2's
    pattern unshifted: shifted by its birth count, as first built, a lone
    note's peak met the 2 ms rise differently and one-note phrases went 2.4
-   dB over. */
+   dB over. "Together" is counted by the bursts struck and not yet sounded
+   (age nought), not by the call: a chord from MIDI arrives a note per
+   call, and counted by the call the shift never acted. */
 inline constexpr double kOrbitMalletRing = 0.55;  // the Ring round 2 calibrated the Mallet at
 inline constexpr double kOrbitMalletTurn = 2.399963229728653;
 inline OrbitSettings orbitFrom(double ring, double colour, double mallet = 0) {

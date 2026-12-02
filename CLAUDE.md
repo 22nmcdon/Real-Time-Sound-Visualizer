@@ -497,16 +497,19 @@ Do not re-litigate these without a reason; each replaced something that failed.
   swells in is barely struck; the knob is its level, linear, 0.114 at
   full (louder only), and the trim counts it (`kOrbitMalletTrim`), so a
   phrase stays within 0.2 dB of Orbit without it. Two things round 2 did
-  not try, found on a sine triad: each Poly voice struck with others
-  starts its pattern a golden angle on from the one before
-  (`kOrbitMalletTurn`, a time shift, the same spectrum; a lone note
-  unshifted), so a chord's bursts never peak in one sample;
+  not try, found on a sine triad: each Poly voice struck in the same
+  sample as others starts its pattern a golden angle on from the one
+  before (`kOrbitMalletTurn`, a time shift, the same spectrum; a lone
+  note unshifted; counted by the bursts not yet sounded, since a chord
+  from MIDI arrives a note per call), so a chord's bursts never peak in
+  one sample;
   and the burst's ring is held to Ring 55's at every Ring
   (`malletScale`, the Amount divided out), so Ring is how much each note
-  rings and the Mallet how hard it is struck - Ring 55 is v60 to the bit,
+  rings and the Mallet how hard it is struck - a lone note at Ring 55 is v60 to the bit,
   and the onset stays within 2 dB at any Ring and Colour. Poly strikes a voice at
   its birth; Mono and Dyad at each start of the amp envelope's attack
-  (`Mseg::starts`), so a legato note is not struck unless Retrigger
+  (`Mseg::starts`), at the lower note's own phase as Poly's follows the
+  voice's, whatever the Phase, so a legato note is not struck unless Retrigger
   strikes the envelopes again. At nought it is today's Orbit to the bit.
   Stored as `orbitMallet` (`pl1.orbitMallet`, a B twin under
   `linksSettle`), additive; neither a destination, as Ring and Colour
