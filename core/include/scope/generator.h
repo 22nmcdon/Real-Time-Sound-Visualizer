@@ -1141,14 +1141,16 @@ class Generator {
       if (drawA) { l = hl; r = hr; }
       /* Orbit's Mallet in Mono and Dyad (2 Dec): a strike at each start of the
          amp envelope's attack, which the legato rule and Retrigger decide, and
-         the lower note it follows - its right a quarter turn on, as a Poly
-         voice is read, whatever the Phase. The count is followed in Poly too,
-         so changing mode never strikes an old note. */
+         the lower note it follows, at the note's own phase whatever the
+         Phase, as a Poly voice's burst follows the voice and not its turned
+         copy: so struck from silence it is Poly's burst (a quarter turn on,
+         as first built, read it against Poly's at -0.13). The count is
+         followed in Poly too, so changing mode never strikes an old note. */
       if (env_.starts() != strikesSeen_) {
         strikesSeen_ = env_.starts();
         if (!poly) { plane_.strike(Rack::A, env_.velocity()); planeH_.strike(Rack::A, env_.velocity()); }
       }
-      if (!poly) { plane_.setNoteStrike(Rack::A, phaseL_ + kPi / 2, amp); planeH_.setNoteStrike(Rack::A, phaseL_ + kPi / 2, amp); }
+      if (!poly) { plane_.setNoteStrike(Rack::A, phaseL_, amp); planeH_.setNoteStrike(Rack::A, phaseL_, amp); }
       if (planeOn) {
         plane_.step(Rack::A, l, r); l = plane_.x; r = plane_.y;
         if (twoPlanes) { planeH_.step(Rack::A, hl, hr); hl = planeH_.x; hr = planeH_.y; }

@@ -339,6 +339,73 @@ def run(kit):
     on = db(late(exe, 0)[int(1.2 * RATE):] - late(unstruck, 0)[int(1.2 * RATE):], late(unstruck, 0)[int(1.2 * RATE):])
     null("the same reading of a note struck with Orbit already in sees its strike: %.0f dB" % on, on > -60)
 
+    # --- the burst itself: counted in the trim, the same at every Ring, turned, and Mono's Poly's ---
+    def burst_of(exe_, setup, ev, end, ring=55, colour=50):
+        s = dict(setup, **orbit(ring, colour, 100))
+        return _render(exe_, s, version, ev, end) - _render(unstruck, s, version, ev, end)
+    # Struck at velocity 1 the burst is 84 dB down, so what is left is the trim's count: the note at one gain.
+    soft = [(0.2, [0x90, 69, 1]), (0.6, [0x80, 69, 0])]
+    def trim_gain(exe_):
+        x1 = _render(exe_, dict(sine, **orbit(55, 50, 100)), version, soft, 1.0)
+        x0 = _render(exe, dict(sine, **orbit(55, 50)), version, soft, 1.0)
+        g = np.sum(x1 * x0) / np.sum(x0 ** 2)
+        return 20 * np.log10(g), db(x1 - g * x0, x0)
+    tg, tr = trim_gain(exe)
+    check("the trim counts the Mallet: a note struck so softly its burst is nothing is today's Orbit at one gain, "
+          "%.3f dB (the rest %.0f dB)" % (tg, tr), tg < -0.01 and tr < -70)
+    tgo, _ = trim_gain(without)
+    null("without the count in the trim it is today's at %.3f dB" % tgo, tgo < -0.01)
+    # The burst's ring is held to Ring 55's (malletScale) and divided by the modes' decay (so a long Ring does
+    # not swell it): each Ring's burst over its first 60 ms within 2.5 dB of Ring 55's.
+    def ring_levels(exe_):
+        b55 = win(burst_of(exe_, sine, lone, 1.0, 55), 0.2)
+        return [round(db(win(burst_of(exe_, sine, lone, 1.0, r), 0.2), b55), 2) for r in (25, 85, 100)]
+    rl = ring_levels(exe)
+    check("the burst at Ring 25, 85 and 100 is Ring 55's within 2.5 dB: %s" % rl, all(abs(v) <= 2.5 for v in rl))
+    for name, rep in (("growing with the Ring, as first built", ("    s.malletScale = at55 / s.amount;", "    s.malletScale = 1;")),
+                      ("not divided by the decay", ("m.a0 = kOrbitMalletLevel * s.malletScale * v / g / s.malletSum;",
+                                                    "m.a0 = kOrbitMalletLevel * s.malletScale * v / 0.001 / s.malletSum;"))):
+        rn = ring_levels(broken(kit, "mallet-ring-" + name.split()[0], [("orbit.h",) + rep]))
+        null("null: a burst %s is not: %s" % (name, rn), not all(abs(v) <= 2.5 for v in rn))
+    # Turned as the voice turns: its left a quarter of each harmonic late, so the burst goes round rather than
+    # along a line - the mean of x[n]y[n+1] - y[n]x[n+1] over its power.
+    def turning(x):
+        x = win(x, 0.2, 0.05)
+        return np.mean(x[:-1, 0] * x[1:, 1] - x[:-1, 1] * x[1:, 0]) / np.mean(x ** 2)
+    tn = turning(poly_lone)
+    check("the burst turns, its left a quarter of each harmonic late: %.3f" % tn, abs(tn) > 0.02)
+    tf = turning(burst_of(broken(kit, "mallet-flat", [("orbit.h", "std::polar(on, ph - k * kPi / 2);", "std::polar(on, ph);")]), sine, lone, 1.0))
+    null("a burst with its channels in step goes along a line: %.3f" % tf, abs(tf) > 0.02)
+    # Mono and Dyad strike at the note's own phase, as Poly follows the voice's whatever the Phase: from
+    # silence, on a whole number of the note's cycles, the burst is Poly's (a sample or so apart, so not 1).
+    def like_poly(exe_):
+        out = []
+        for ph in (0, 45, 90):
+            base = dict(sine, phase=ph)
+            pl = win(burst_of(exe, base, lone, 1.0), 0.2)
+            for mode in ("mono", "dyad"):
+                a = win(burst_of(exe_, dict(base, midiMode=mode), lone, 1.0), 0.2)
+                out.append(round(float(np.sum(a * pl) / np.sqrt(np.sum(a ** 2) * np.sum(pl ** 2))), 3))
+        return out
+    lp = like_poly(exe)
+    check("mono and dyad strike Poly's burst, at Phase 0, 45 and 90: correlation %s" % lp, min(lp) > 0.7)
+    lq = like_poly(broken(kit, "mallet-quarter", [("generator.h",
+        "plane_.setNoteStrike(Rack::A, phaseL_, amp); planeH_.setNoteStrike(Rack::A, phaseL_, amp);",
+        "plane_.setNoteStrike(Rack::A, phaseL_ + kPi / 2, amp); planeH_.setNoteStrike(Rack::A, phaseL_ + kPi / 2, amp);")]))
+    null("a quarter turn on, as first built, is not: %s" % lq, min(lq) > 0.7)
+    # A chord struck in one sample: each voice after the first a golden angle on.
+    chord = [(0.2, [0x90, n, 70]) for n in (57, 61, 64)] + [(0.6, [0x80, n, 0]) for n in (57, 61, 64)]
+    def chord_peak(exe_, ring, colour):
+        c = np.abs(win(burst_of(exe_, sine, chord, 1.0, ring, colour), 0.2, 0.05)).max()
+        one = sum(np.abs(win(burst_of(exe_, sine, [(0.2, [0x90, n, 70]), (0.6, [0x80, n, 0])], 1.0, ring, colour), 0.2, 0.05)).max()
+                  for n in (57, 61, 64))
+        return round(20 * np.log10(c / one), 2)
+    inline = broken(kit, "mallet-inline", [("orbit.h", "inline constexpr double kOrbitMalletTurn = 2.399963229728653;",
+                                            "inline constexpr double kOrbitMalletTurn = 0;")])
+    rcs = [(r, c) for r in (55, 85, 100) for c in (0, 50, 100)]
+    print("    a chord's bursts' peak under the sum of its notes', dB, shifted and not: %s"
+          % [(rc, chord_peak(exe, *rc), chord_peak(inline, *rc)) for rc in rcs])
+
     # --- the governor: nothing new to count ---
     def units(setup):
         lines = [["make", RATE, code(dict(sine, **setup), version)], ["to", 0.05]] + [["midi", 0x90, n, 100] for n in (57, 61, 64)]

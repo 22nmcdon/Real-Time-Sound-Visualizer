@@ -319,7 +319,11 @@ inline void reconcileVoices(std::vector<Voice>& voices, const std::vector<NoteWa
     if (v.held && !v.gone && v.freq > 0 && (refFreq == 0 || v.freq < refFreq)) { refFreq = v.freq; refSpan = v.span; }
   }
   for (auto& v : voices) v.wanted = false;
-  int struckTogether = 0;  // the voices born in this call so far: what Orbit's Mallet shifts each one's pattern by
+  // Orbit's Mallet shifts each voice struck in the same sample as others: a
+  // burst not yet sounded (age nought) was struck this sample, whether in this
+  // call or an earlier one - a chord from MIDI arrives a note per call.
+  int struckTogether = 0;
+  for (const auto& v : voices) if (v.mallet.age == 0) struckTogether++;
   for (const auto& want : *list) {
     const auto gains = roleGains(want.role);
     Voice* voice = nullptr;
