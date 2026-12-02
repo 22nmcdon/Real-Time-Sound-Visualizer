@@ -14,8 +14,13 @@ layer's first new table arrives after the load, read every 1/240 s:
   whole quarter second, as it always did - the freeze kept where it has
   something to keep.
 
-Each is the other's null: the same reading on the other case must fail each
-threshold, so neither passes whatever the core does.
+- and the load that makes the instrument keeps the whole freeze, as it always
+  did (every recorded render starts there): a scanned sound made and played at
+  once reads its first table no sooner than 250 ms in.
+
+Each of the first two is the other's null: the same reading on the other case
+must fail each threshold, so neither passes whatever the core does. The third's
+is the later load over Scan off, which reads at once.
 """
 import base64, json
 
@@ -54,3 +59,11 @@ def run(kit):
     check("loaded over a scanned sound, the layer had a table at the load", some_before is not None)
     check("and it plays on untouched for the whole quarter second", kept is not None and kept >= 250, "%s ms" % kept)
     null("the same threshold fails over Scan off, which reads at once", not (fresh is not None and fresh >= 250), "%s ms" % fresh)
+
+    # The load that makes the instrument: a chord struck 10 ms after, Scan's first table no sooner than the freeze ends.
+    rows = kit.render([["make", RATE, code(TF)], ["to", 0.01]] + [["midi", 0x90, k, 85] for k in (57, 64, 69, 72)] +
+                      [["every", 1 / 240, "table"], ["to", 0.5]])
+    made = next((r["t"] * 1000 for r in rows if r["tableA"] is not None), None)
+    check("made with a scanned sound and played at once, the instrument reads its first table no sooner than 250 ms in, as it always did",
+          made is not None and made >= 250, "%s ms" % made)
+    null("the same threshold fails on a later load over Scan off", not (fresh is not None and fresh >= 250), "%s ms" % fresh)

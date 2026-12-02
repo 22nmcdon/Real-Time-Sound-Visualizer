@@ -9226,4 +9226,7 @@ began with the same blip and gulp. Since 2 Dec the freeze holds only a layer tha
 on playing. A layer with none reads at once: its first table came 4 ms after the load where it had
 come at 254 ms (`core/tests/pieces/scanfreeze.py`; each threshold is the other case's null, and a
 copy with the freeze for everyone, and one with no freeze, each fail it). It still cannot start
-before there is a figure on the screen.
+before there is a figure on the screen. The load that makes the instrument keeps the whole freeze
+(`ScanReader::hasPlayed`): lifted there too, as first built, it moved every recorded render, all of
+which start 0.1 to 0.2 s after `make` - four pieces' recordings, Scan's lone-note level across the
+modes and a click in Orbit's crossed hands - for no player's benefit.

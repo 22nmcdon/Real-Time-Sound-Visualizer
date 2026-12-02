@@ -413,16 +413,28 @@ class ScanReader {
      a layer's ring on the picture it reads. The page's scanPicturesOf. */
   std::array<int, 2> reads { { 0, 0 } };
 
+  /* Whether the instrument has played yet: false until its first picture
+     frame, which runs only as audio is rendered. A load before then is the
+     instrument being made (or a host restoring its state before playback). */
+  bool hasPlayed = false;
+  // Whether the freeze under way holds every layer (a load before the instrument played) or only those with a table.
+  bool freezeAll = true;
+
   /* scanFreeze: nothing read for a quarter of a second while a setup lands -
-     for a layer that has a table to go on playing. A layer with none (a
-     scanned setup loaded over one whose Scan was off, as the page opens on
-     the base sine) reads at once (2 Dec): held still, its notes played the
-     plain shape at full level for the quarter second and then dropped as
-     the first table landed, the blip and gulp the owner heard at the start
-     of Turning fifths (web/docs/listening/turning-fifths-start/). Its first
-     table still comes a frame or three after the screen is lit, which
-     nothing can shorten: no table can be read before there is a figure. */
-  void freeze(double nowMs) { frozenUntil = nowMs + kScanFreezeMs; }
+     once the instrument has played, only for a layer that has a table to go
+     on playing. A layer with none (a scanned setup loaded over one whose Scan
+     was off, as the page opens on the base sine) reads at once (2 Dec): held
+     still, its notes played the plain shape at full level for the quarter
+     second and then dropped as the first table landed, the blip and gulp the
+     owner heard at the start of Turning fifths
+     (web/docs/listening/turning-fifths-start/). Its first table still comes
+     a frame or three after the screen is lit: no table can be read before
+     there is a figure. The load that makes the instrument keeps the whole
+     freeze, as it always did: every recorded render starts there, and
+     lifting it moved them all (four pieces' recordings, two of their checks)
+     for no player's benefit, since nobody plays in the quarter second after
+     an instrument is made. */
+  void freeze(double nowMs) { frozenUntil = nowMs + kScanFreezeMs; freezeAll = !hasPlayed; }
 
   /* scanStep, for `count` layers (two while the keyboard is split or
      layered). Each picture some playing layer reads is followed over
@@ -437,6 +449,7 @@ class ScanReader {
      the spectrogram, which draws no figure to read. */
   template <class Gen, typename Cell>
   void frame(Gen& core, bool spect, int count, const ScanInput<Cell>& in, double elapsedMs, double soft, double nowMs) {
+    hasPlayed = true;  // a frame runs only as audio is rendered
     for (std::size_t k = 0; k < 2; k++) seen[k] = { in.depth[k], in.pictures[k].hold, in.pictures[k].grid };
     reads = { { 0, 0 } };
     if (spect) return;
@@ -452,9 +465,9 @@ class ScanReader {
     for (std::size_t l = 0; l < layers; l++)
       if (wants[l]) for (std::size_t i = 0; i < reading[l]; i++) reads[l] |= 1 << from[l][i];
     const bool frozen = nowMs < frozenUntil;
-    // Which layers the freeze holds: those with a table to go on playing (freeze, above).
+    // Which layers the freeze holds: every one before the instrument played, else those with a table (freeze, above).
     std::array<bool, 2> held_ { { false, false } };
-    for (std::size_t l = 0; l < layers; l++) held_[l] = frozen && core.scanTable(static_cast<int>(l)) != nullptr;
+    for (std::size_t l = 0; l < layers; l++) held_[l] = frozen && (freezeAll || core.scanTable(static_cast<int>(l)) != nullptr);
     std::array<bool, 2> read_ { { false, false } };
     for (std::size_t p = 0; p < 2; p++) {
       bool used = false, unheld = false;
