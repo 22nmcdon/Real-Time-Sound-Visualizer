@@ -10,7 +10,8 @@ with its null:
   chorus fed back as a flanger, a hand's own of each), rendered whole - a
   triad struck, a note let go, the rest let go - and the heard pair and the
   lanes hashed, held to the hashes the core at testing 816cb57 made of the
-  same scripts (delaymodes.json). Even is the default fade and the Chorus the
+  same scripts (delaymodes.json), the 184 in Dyad and Mono rewritten 2 Dec
+  when a note from silence began starting at nought (lonenote.py). Even is the default fade and the Chorus the
   default mode, so this is "Even and the Chorus are today's sound to the bit".
   The null: the same scripts with Phosphor, Drift and a shift laid over them,
   which must change every one with a Delay or a Chorus in it. A change meant
@@ -129,7 +130,7 @@ def run(kit):
     rec = json.load(open(os.path.join(HERE, "delaymodes.json")))
     now = hashes(kit, exe, work)
     differ = sorted(k for k in rec if now.get(k) != rec[k])
-    check("Even and the Chorus are today's sound to the bit: %d setups, the heard pair and the lanes as testing 816cb57 made them"
+    check("Even and the Chorus are today's sound to the bit: %d setups, the heard pair and the lanes as testing 816cb57 made them, and the lone note's change"
           % len(rec), not differ and len(rec) >= 290, str(differ[:8]))
     laid = hashes(kit, exe, work + "-modes", {"delayFade": "phosphor", "chorusMode": "drift", "delayShift": 70})
     moved = sorted(k for k in rec if laid.get(k) != rec[k])

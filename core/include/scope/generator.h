@@ -393,7 +393,19 @@ class Generator {
     if (slewLeft_ > 0) { slewLeft_ = 0; freqNow_ = freqAim_; }  // a Glide under way is the player's, and goes on
   }
 
+  /* A note struck from silence (2 Dec, the owner's, after "Harmonic tone
+     still sounds different when playing a single note in Dyad vs in Poly")
+     starts its phase at nought, as a Poly voice struck alone always has:
+     until then Dyad's and Mono's oscillator ran on between notes, so each
+     note from silence began wherever it had got to, and through the Picture
+     and a fold that start was most of what told the two modes apart
+     (core/tests/pieces/lonenote.py has the shares). Only from silence - the
+     amp envelope idle, nothing sounding to step: a note over another, or in
+     its release, keeps the phase running, as the slide below (24 Nov) needs.
+     No decode pass: the old start depended on how long ago the last note
+     was, which no setup could rely on. */
   void gate(bool open, double velocity) {
+    if (open && env_.stage() == Mseg::Stage::Idle) reswing();
     env_.gate(open, velocity); fenv_.gate(open, velocity); menvGate(open);
     if (open) struck_[0] = fenv_.velocity();
   }
