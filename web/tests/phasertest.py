@@ -35,6 +35,11 @@ What would go wrong, and what is checked for it:
 - the panel, setup codes in and out with B's own, and the site's compiled
   instrument opening a line on the screen, not only the page's brain.
 """
+# Since the free rack's R1 (1 Dec) a setup names each module's fields by its
+# instance (`dl1.mix`), and the page's faceSetupOf reads one back in today's
+# names, the face's. This suite's checks are of the face and were written in
+# those names, so it reads snapshots and codes through faceSetupOf; that the
+# two namings are one is core_tests.py's and schematest.py's.
 import math, os, sys
 import numpy as np
 from playwright.sync_api import sync_playwright
@@ -246,7 +251,8 @@ with sync_playwright() as pw:
       const after = { phaser: echo.phaser, rate: echo.phRate, depth: echo.phDepth, fb: echo.phFeedback,
                       reading: el.phaserMixValue.textContent, range: el.phaserDepthValue.textContent };
       const code = encodeSetup(snapshot());
-      const decoded = decodeSetup(code);
+      // Read in today's names, so unstamped: a setup stamped 17 is read in 17's names, and today's would be dropped.
+      const decoded = faceSetupOf(decodeSetup(code)); delete decoded.v;
       set('phaserMix', 0); set('phaserRate', 30);
       restore(decodeSetup(code)); await wait(100);
       const back = { phaser: echo.phaser, rate: echo.phRate, depth: echo.phDepth, fb: echo.phFeedback };
@@ -270,10 +276,10 @@ with sync_playwright() as pw:
     check("and a code asking a resonance of 0.9 gets 0.75, the knob's top", page["over"] == 0.75, str(page["over"]))
     bown = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      const code = encodeSetup(Object.assign(snapshot(), { midiMode: 'poly', layers: 'layer', bPlane: true,
+      const code = encodeSetup(Object.assign(faceSetupOf(snapshot()), { midiMode: 'poly', layers: 'layer', bPlane: true,
         phaserMix: 20, bPhaserMix: 85, bPhaserRate: 250 }));
       restore(decodeSetup(code)); await wait(100);
-      const d = decodeSetup(encodeSetup(snapshot()));
+      const d = faceSetupOf(decodeSetup(encodeSetup(snapshot())));
       return { a: echo.phaser, b: echoB.phaser, bRate: echoB.phRate, coded: [d.phaserMix, d.bPhaserMix, d.bPhaserRate] };
     }""")
     check("and B's own phaser goes in and out of a code beside A's",
