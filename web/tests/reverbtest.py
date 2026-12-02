@@ -258,13 +258,15 @@ with sync_playwright() as pw:
       not: [fxControl('reverb', 'pre'), fxControl('reverb', 'spread')].filter((id) => document.querySelector('[data-mod-control="' + id + '"]')),
       host: [fxControl('reverb', 'mix'), fxControl('reverb', 'size')].map((id) => el[id].closest('.menu-row').classList.contains('host-param')),
       last: Array.from(document.querySelectorAll('#rackGroup > .fx-module[data-fx]')).pop().dataset.fx })""")
-    check("Mix, Size and Tone take a source; Pre-delay and Spread do not; Mix alone is a host parameter; it is last in the rack",
+    check("Mix, Size and Tone take a source; Pre-delay and Spread do not; Mix alone is a host parameter; it is last in the rack to begin with",
           offered == {"dests": [True] * 3, "rows": [True] * 3, "not": [], "host": [True, False], "last": "reverb"}, str(offered))
-    # Last even when the three before it are reordered (the Plane, Space since 30 Nov and the EQ before them).
-    moved = p.evaluate("""async () => { setFxOrder('dcp'); await new Promise((r) => setTimeout(r, 100));
-      const order = Array.from(document.querySelectorAll('#rackGroup > .fx-module[data-fx]')).map((m) => m.dataset.fx);
-      setFxOrder('pcd'); return order; }""")
-    check("and stays last when the others are put in another order", moved[-1] == "reverb" and moved[3:6] == ["delay", "chorus", "phaser"],
+    # Since the free rack's R3 its handle moves it as any module's does: last by default, anywhere under the Plane.
+    moved = p.evaluate("""async () => { const shown = () => Array.from(document.querySelectorAll('#rackGroup > .fx-module[data-fx]')).map((m) => m.dataset.fx);
+      setRack(['pl1', 'sp1', 'eq1', 'dl1', 'ch1', 'ph1', 'rv1']); await new Promise((r) => setTimeout(r, 100)); const others = shown();
+      setRack(['pl1', 'rv1', 'sp1', 'eq1', 'ph1', 'ch1', 'dl1']); await new Promise((r) => setTimeout(r, 100)); const second = shown();
+      setRack(rackEntriesOf(RACK_DEFAULT)); return { others, second }; }""")
+    check("it stays last when the others are put in another order, and moved goes where it is put, under the Plane",
+          moved["others"][-1] == "reverb" and moved["others"][3:6] == ["delay", "chorus", "phaser"] and moved["second"][:2] == ["plane", "reverb"],
           str(moved))
 
     print("\n--- codes ---")
