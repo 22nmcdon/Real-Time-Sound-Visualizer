@@ -36,11 +36,18 @@ What would go wrong, and what is checked for it:
   then): its switch, its five knobs, and last;
 - the tab's line and the rack disagreeing: a plane only turned is "Plane" on
   both, where the rule before F5 called it Dry;
-- the order (F5b): the arrow keys on a handle and a drag with the mouse
-  writing the menu, the setup field, the modules and both layers' engines;
-  the sound moving on release and not under every pixel of a drag; Escape
-  putting a drag back; codes with, without and with a wrong order; and the
-  order heard, through the generator, as two sounds for two orders;
+- the order (F5b; any module anywhere since the free rack's R3): every
+  module but the Plane with a handle, the arrow keys on one and a drag with
+  the mouse writing the rack's text box, the setup's `rack` and the
+  modules; nothing above the Plane, from a hand, a code or the box; the
+  sound moving on release and not under every pixel of a drag; Escape
+  putting a drag back; nothing on the face moving but the modules' places;
+  a module after the Reverb saying so on its line; codes with and without a
+  rack, another set and a text that is no rack refused, an old project's
+  hand on the order menu; the morph leaving the order, a saved sound and
+  the instrument's state keeping it, one undo step a move; and the order
+  heard, the face's code rendered by the core itself against the same rack
+  written by hand;
 - the old name: no "Echo" on the rack, and the plugin's host knob is
   "Delay mix".
 """
@@ -492,122 +499,260 @@ with sync_playwright() as pw:
           reach["shown"] == {"tab": "space", "open": "chorus", "visible": True}, str(reach["shown"]))
     check("and on a main knob it opens nothing", reach["main"] == {"tab": "space", "open": None}, str(reach["main"]))
 
-    print("\n--- the order (F5b) ---")
-    # The arrow keys on a handle: the phaser down twice is chorus, delay,
-    # phaser - the menu, the setup's field, the modules and both layers'
-    # engines all saying so, and the focus still on the handle it moved.
+    print("\n--- the order (F5b; any module anywhere under the Plane since the free rack's R3) ---")
+    # Every module but the Plane has a handle; the Plane has its room and nothing to drag (decision 9).
+    handles = p.evaluate("""() => Array.from(document.querySelectorAll('#rackGroup > .fx-module')).map((m) => {
+      const h = m.querySelector('.fx-head > .fx-handle');
+      return m.dataset.fx + ':' + (h && h.tagName === 'BUTTON' && h.dataset.fxMove === m.dataset.fx ? 'moves' : 'still'); }).join(',')""")
+    check("every module but the Plane has a handle that moves it; the Plane's room has none",
+          handles == "plane:still,space:moves,eq:moves,phaser:moves,chorus:moves,delay:moves,reverb:moves", handles)
+    check("null: R2's rack, where only the three moved, is not that",
+          handles != "plane:still,space:still,eq:still,phaser:moves,chorus:moves,delay:moves,reverb:still")
+
+    # The arrow keys on a handle: the phaser down four times goes past the
+    # Reverb to the bottom and stays there; the box, the setup, the modules
+    # and the line all say so, and the focus stays on the handle it moved.
     keys = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       restore({}); setBenchTab('space'); await wait(100);
       const shown = () => Array.from(document.querySelectorAll('#rackGroup > .fx-module')).map((m) => m.dataset.fx).join(',');
-      const before = { order: fxOrder, shown: shown() };
+      const before = { rack: el.rack.value, shown: shown() };
       const handle = document.querySelector('.fx-handle[data-fx-move="phaser"]');
       handle.focus();
-      for (let i = 0; i < 2; i++) handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      const press = (key) => handle.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      for (let i = 0; i < 2; i++) press('ArrowDown');
       await wait(50);
-      const after = { order: fxOrder, menu: el.fxOrder.value, field: faceSetupOf(snapshot()).fxOrder, shown: shown(),
-                      engines: [genSettings(0).fxOrder, genSettings(1).fxOrder], focus: document.activeElement === handle };
-      // Past the bottom it stays at the bottom; up once is chorus, phaser, delay.
-      handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-      const held = fxOrder;
-      handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
-      return { before, after, held, up: fxOrder };
+      const two = { rack: el.rack.value, field: snapshot().rack, shown: shown(), focus: document.activeElement === handle };
+      for (let i = 0; i < 3; i++) press('ArrowDown');
+      const bottom = el.rack.value;
+      press('ArrowUp');
+      const up = el.rack.value;
+      // Space up past the top of what moves: it stops under the Plane.
+      restore({}); await wait(50);
+      const space = document.querySelector('.fx-handle[data-fx-move="space"]');
+      space.focus();
+      for (let i = 0; i < 3; i++) space.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+      await wait(50);
+      return { before, two, bottom, up, top: el.rack.value, topShown: shown() };
     }""")
     print("    %s" % keys)
-    check("at rest the order is the phaser, the chorus, the delay",
-          keys["before"] == {"order": "pcd", "shown": "plane,space,eq,phaser,chorus,delay,reverb"}, str(keys["before"]))
-    check("the phaser down twice: the menu, the setup, the modules and both layers' engines say chorus, delay, phaser",
-          keys["after"] == {"order": "cdp", "menu": "cdp", "field": "cdp", "shown": "plane,space,eq,chorus,delay,phaser,reverb",
-                            "engines": [3, 3], "focus": True}, str(keys["after"]))
-    check("null: that is not the order it started in", keys["after"]["order"] != keys["before"]["order"])
-    check("past the bottom it stays there, and up once is one place", keys["held"] == "cdp" and keys["up"] == "cpd",
-          str((keys["held"], keys["up"])))
+    check("at rest the rack is today's seven, in today's order",
+          keys["before"] == {"rack": "pl1 sp1 eq1 ph1 ch1 dl1 rv1", "shown": "plane,space,eq,phaser,chorus,delay,reverb"}, str(keys["before"]))
+    check("the phaser down twice: the box, the setup and the modules say chorus, delay, phaser, and the handle keeps the focus",
+          keys["two"] == {"rack": "pl1 sp1 eq1 ch1 dl1 ph1 rv1", "field": "pl1 sp1 eq1 ch1 dl1 ph1 rv1",
+                          "shown": "plane,space,eq,chorus,delay,phaser,reverb", "focus": True}, str(keys["two"]))
+    check("null: that is not the order it started in", keys["two"]["rack"] != keys["before"]["rack"])
+    check("down again it passes the Reverb to the bottom and stays there; up once is one place",
+          keys["bottom"] == "pl1 sp1 eq1 ch1 dl1 rv1 ph1" and keys["up"] == "pl1 sp1 eq1 ch1 dl1 ph1 rv1",
+          str((keys["bottom"], keys["up"])))
+    check("Space up past the top stops under the Plane: no module goes above it",
+          keys["top"] == "pl1 sp1 eq1 ph1 ch1 dl1 rv1" and keys["topShown"].startswith("plane,space"), str((keys["top"], keys["topShown"])))
 
-    # A drag with the mouse: the delay's handle to above the phaser. The
-    # modules follow the pointer, the sound only the release; Escape on a
-    # second drag puts the modules back where the order says.
+    # A drag with the mouse: the Reverb's handle to the top of the rack. The
+    # modules follow the pointer, the sound only the release, and it lands
+    # under the Plane, not above it. Escape on a second drag puts the
+    # modules back where the rack says.
     p.evaluate("() => { restore({}); setBenchTab('space'); openFx(null); }"); p.wait_for_timeout(150)
     def centre(sel):
         bx = p.locator(sel).bounding_box()
         return bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2
     shown = "() => Array.from(document.querySelectorAll('#rackGroup > .fx-module')).map((m) => m.dataset.fx).join(',')"
-    hx, hy = centre('.fx-handle[data-fx-move="delay"]')
-    top = p.locator('#ph1').bounding_box()["y"]
-    p.mouse.move(hx, hy); p.mouse.down(); p.mouse.move(hx, top + 4, steps=8); p.wait_for_timeout(50)
-    mid = p.evaluate("() => ({ order: fxOrder, engine: genSettings(0).fxOrder })")
+    # Every box in the rack's column before the drag, to see that nothing but the modules' places moves.
+    boxes = """() => { const r = (e) => { const b = e.getBoundingClientRect(); return [b.width, b.height].map((v) => Math.round(v * 2) / 2); };
+      const out = { group: r(document.getElementById('rackGroup')), title: r(document.querySelector('#rackGroup > .menu-title')),
+                    bench: r(el.benchBody), screen: r(document.getElementById('screenFrame') || el.trace) };
+      for (const m of document.querySelectorAll('#rackGroup > .fx-module')) out[m.dataset.fx] = r(m);
+      const t = document.querySelector('#rackGroup > .menu-title').getBoundingClientRect();
+      out.titleAt = [Math.round(t.x * 2) / 2, Math.round(t.y * 2) / 2];
+      return out; }"""
+    before = p.evaluate(boxes)
+    hx, hy = centre('.fx-handle[data-fx-move="reverb"]')
+    top = p.locator('#pl1').bounding_box()["y"]
+    p.mouse.move(hx, hy); p.mouse.down(); p.mouse.move(hx, top + 2, steps=10); p.wait_for_timeout(50)
+    mid = p.evaluate("() => el.rack.value")
     mid_shown = p.evaluate(shown)
-    p.mouse.up(); p.wait_for_timeout(80)
-    dropped = p.evaluate("() => ({ order: fxOrder, engine: genSettings(0).fxOrder })")
-    # The phaser, now in the middle, down past the chorus: a move there is to
-    # put back. (The chorus, last already, would have had nothing to undo.)
-    hx, hy = centre('.fx-handle[data-fx-move="phaser"]')
-    p.mouse.move(hx, hy); p.mouse.down(); p.mouse.move(hx, hy + 300, steps=8); p.wait_for_timeout(50)
+    p.mouse.up(); p.wait_for_timeout(120)
+    dropped = p.evaluate("() => ({ rack: el.rack.value, field: snapshot().rack })")
+    after = p.evaluate(boxes)
+    hx, hy = centre('.fx-handle[data-fx-move="delay"]')
+    p.mouse.move(hx, hy); p.mouse.down(); p.mouse.move(hx, top + 2, steps=8); p.wait_for_timeout(50)
     escaping = p.evaluate(shown)
     p.keyboard.press("Escape"); p.mouse.up(); p.wait_for_timeout(80)
-    escaped = {"order": p.evaluate("() => fxOrder"), "shown": p.evaluate(shown)}
+    escaped = {"rack": p.evaluate("() => el.rack.value"), "shown": p.evaluate(shown)}
     print("    mid-drag %s %s, dropped %s, escaping %s, escaped %s" % (mid, mid_shown, dropped, escaping, escaped))
-    check("mid-drag the modules follow the pointer and the sound has not moved",
-          mid_shown == "plane,space,eq,delay,phaser,chorus,reverb" and mid == {"order": "pcd", "engine": 0}, str((mid, mid_shown)))
-    check("let go, the order is the delay, the phaser, the chorus, in the engine too",
-          dropped == {"order": "dpc", "engine": 4}, str(dropped))
-    check("and Escape mid-drag puts the modules back and leaves the order",
-          escaping == "plane,space,eq,delay,chorus,phaser,reverb" and escaped == {"order": "dpc", "shown": "plane,space,eq,delay,phaser,chorus,reverb"},
+    check("mid-drag the modules follow the pointer, the Reverb stopping under the Plane, and the sound has not moved",
+          mid_shown == "plane,reverb,space,eq,phaser,chorus,delay" and mid == "pl1 sp1 eq1 ph1 ch1 dl1 rv1", str((mid, mid_shown)))
+    check("let go, the rack is the Reverb second, in the box and the setup",
+          dropped == {"rack": "pl1 rv1 sp1 eq1 ph1 ch1 dl1", "field": "pl1 rv1 sp1 eq1 ph1 ch1 dl1"}, str(dropped))
+    check("and Escape mid-drag puts the modules back and leaves the rack",
+          escaping == "plane,delay,reverb,space,eq,phaser,chorus"
+          and escaped == {"rack": "pl1 rv1 sp1 eq1 ph1 ch1 dl1", "shown": "plane,reverb,space,eq,phaser,chorus,delay"},
           str((escaping, escaped)))
+    # Nothing on the face moves but the modules' places: every box keeps its size, the title its place.
+    moved_boxes = [k for k in before if before[k] != after[k]]
+    check("nothing moves but the modules' places: every module, the rack, its title, the Bench and the screen keep their boxes",
+          not moved_boxes, repr([(k, before[k], after[k]) for k in moved_boxes]))
+    check("null: the Reverb itself did move, a module's height away from where it was",
+          p.evaluate("() => document.getElementById('rv1').getBoundingClientRect().top") < p.evaluate("() => document.getElementById('sp1').getBoundingClientRect().top"))
 
-    # Setups: the order goes into a code and comes back; a code that does not
-    # name one is the first order, as every code before F5b; a code naming
-    # an order there is not is the first order too. And the order is heard:
-    # what the page tells the engine, rendered through the generator in two
-    # orders, is two different sounds, and the same order twice is one.
+    # What a module after the Reverb says, and the morph, undo, a code and a saved sound.
+    words = p.evaluate("""async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const line = (fx) => document.querySelector('[data-fx-sum="' + fx + '"]').textContent;
+      restore({ v: 17, rack: "pl1 sp1 eq1 ph1 ch1 rv1 dl1", "dl1.mix": 40, "rv1.mix": 15, "ch1.mix": 30 }); await wait(50); paintRack();
+      const after = { delay: line('delay'), chorus: line('chorus') };
+      setControl(fxControl('delay', 'mix'), 0); paintRack();
+      const off = line('delay');
+      restore({ v: 17, "dl1.mix": 40, "rv1.mix": 15 }); await wait(50); paintRack();
+      return { after, off, today: line('delay'), tab: TAB_LINES.space() };
+    }""")
+    print("    %s" % words)
+    check("a module after the Reverb says so first on its line; one before it does not",
+          words["after"]["delay"].startswith("after the reverb: shapes its cloud · ")
+          and not words["after"]["chorus"].startswith("after the reverb"), str(words["after"]))
+    check("null: off, it says only Off; in today's order the Delay says nothing of the Reverb",
+          words["off"] == "Off" and "reverb" not in words["today"], str((words["off"], words["today"])))
+
     codes = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      restore({ fxOrder: 'dcp', delayMix: 40 }); await wait(50);
+      const box = (text) => { el.rack.value = text; el.rack.dispatchEvent(new Event('change', { bubbles: true })); };
+      restore({}); await wait(50);
+      box('pl1 rv1 dl1 sp1 eq1 ph1 ch1'); await wait(50);
       const code = encodeSetup(snapshot());
       restore({}); await wait(50);
-      const plain = { order: fxOrder, named: 'fxOrder' in faceSetupOf(decodeSetup(encodeSetup(snapshot()))) };
+      const plain = { rack: el.rack.value, named: 'rack' in decodeSetup(encodeSetup(snapshot())) };
       restore(decodeSetup(code)); await wait(50);
-      const back = { order: fxOrder, menu: el.fxOrder.value };
-      restore({ fxOrder: 'ppp' }); await wait(50);
-      let bad = fxOrder;
-      // And the menu written a value it has not got, as a host could: the
-      // browser reads "", which is the first order, not an order of nothing.
-      restore({ fxOrder: 'dcp' }); await wait(50);
-      el.fxOrder.value = 'zzz'; el.fxOrder.dispatchEvent(new Event('change'));
-      bad = [bad, fxOrder, genSettings(0).fxOrder];
-      // The tab's line names them in the rack's order, the null the first order.
-      const line = async (order) => { restore({ fxOrder: order, delayMix: 40, chorusMix: 30 }); await wait(600);
-                                      return document.getElementById('benchLine-space').textContent; };
-      const lines = [await line('dcp'), await line('pcd')];
-      const render = (order) => {
-        restore({ fxOrder: order, phaserMix: 80, phaserRate: 500, chorusMix: 60, chorusRate: 220, chorusFeedback: 40,
-                  delayMix: 50, delayMs: 10, delayFeedback: 60 });
-        const still = () => ({ shape: 'sine', rate: 0.2, depth: 0, phase: 0, held: 0, value: 0 });
-        const core = compiledGenerator(44100, GEN_SLOTS, [still(), still()]);
-        core.set('shape', 'sine'); core.set('amp', 0.5);
-        const t = genSettings(0);
-        for (const k of ['delayMix', 'delayMs', 'delayFeedback', 'chorusMix', 'chorusRate', 'chorusDepthMs', 'chorusMs',
-                         'chorusFeedback', 'phaserMix', 'phaserRate', 'phaserDepth', 'phaserFeedback', 'fxOrder']) core.set(k, t[k]);
-        const n = 8000, L = new Float32Array(n), R = new Float32Array(n);
-        core.block(L, R, n, new Float32Array(n), new Float32Array(n), new Float32Array(n), new Float32Array(n));
-        return L;
-      };
-      const a = render('pcd'), a2 = render('pcd'), d = render('dpc');
-      let apart = 0, same = 0;
-      for (let i = 0; i < a.length; i++) { apart = Math.max(apart, Math.abs(a[i] - d[i])); same = Math.max(same, Math.abs(a[i] - a2[i])); }
+      const back = { rack: el.rack.value, shown: rackStanding().join(',') };
+      // A hand-edited code with the Plane lower, and the box given the same: both pinned back.
+      restore({ v: 17, rack: 'dl1 pl1 sp1 eq1 ph1 ch1 rv1' }); await wait(50);
+      const coded = { rack: el.rack.value, shown: rackStanding().join(',') };
       restore({}); await wait(50);
-      return { coded: faceSetupOf(decodeSetup(code)).fxOrder, plain, back, bad, apart, same, lines };
+      box('sp1 eq1 pl1 ph1 ch1 dl1 rv1'); await wait(50);
+      const boxed = el.rack.value;
+      // Another set is refused, and a text that is not a rack at all.
+      box('pl1 rv1 sp1 eq1 ph1 ch1 dl1'); box('pl1 dl1'); const other = el.rack.value;
+      box('nonsense'); const junk = el.rack.value;
+      // An old project's hand on the order menu the box replaced still reorders the three where they stand.
+      restore({ v: 17, rack: 'pl1 rv1 sp1 eq1 ph1 ch1 dl1' }); await wait(50);
+      hostHand(['c', 'fxOrder', 'dcp']); const legacy = el.rack.value;
+      hostHand(['c', 'fxOrder', 'zzz']); const legacyBad = el.rack.value;
+      // A rack without some modules (a code left them out): the face stands each where Add will put one, at its start.
+      restore({ v: 17, rack: 'pl1 dl1' }); await wait(50);
+      const absent = { rack: el.rack.value, shown: rackStanding().join(',') };
+      restore({}); await wait(50);
+      return { coded: decodeSetup(code).rack, plain, back, pinned: { coded, boxed }, other, junk, legacy, legacyBad, absent };
     }""")
     print("    %s" % codes)
-    check("a code carries the order and gives it back", codes["coded"] == "dcp" and codes["back"] == {"order": "dcp", "menu": "dcp"},
+    check("a code carries the rack and gives it back, modules and all",
+          codes["coded"] == "pl1 rv1 dl1 sp1 eq1 ph1 ch1"
+          and codes["back"] == {"rack": "pl1 rv1 dl1 sp1 eq1 ph1 ch1", "shown": "plane,reverb,delay,space,eq,phaser,chorus"},
           str((codes["coded"], codes["back"])))
-    check("a code that names no order, as every one before F5b, is the first order, and the first is not written out",
-          codes["plain"] == {"order": "pcd", "named": False}, str(codes["plain"]))
-    check("and one naming an order there is not is the first, from a code or written to the menu",
-          codes["bad"] == ["pcd", "pcd", 0], str(codes["bad"]))
-    check("the tab's line names the effects in the rack's order, and in the first order the other way round",
-          codes["lines"] == ["Delay \u00b7 chorus", "Chorus \u00b7 delay"], str(codes["lines"]))
-    check("the order is heard: the delay first and the phaser first are two sounds, the same order twice is one",
-          codes["apart"] > 0.01 and codes["same"] == 0, "%.4f, %.4g" % (codes["apart"], codes["same"]))
+    check("a code at today's order writes no rack and gives today's back", codes["plain"] == {"rack": "pl1 sp1 eq1 ph1 ch1 dl1 rv1", "named": False},
+          str(codes["plain"]))
+    check("a Plane named lower, from a hand-edited code or written into the box, is pinned back to the top",
+          codes["pinned"] == {"coded": {"rack": "pl1 dl1 sp1 eq1 ph1 ch1 rv1", "shown": "plane,delay,space,eq,phaser,chorus,reverb"},
+                              "boxed": "pl1 sp1 eq1 ph1 ch1 dl1 rv1"}, str(codes["pinned"]))
+    check("the box refuses another set of modules and a text that is no rack: it stays as it was",
+          codes["other"] == codes["junk"] == "pl1 rv1 sp1 eq1 ph1 ch1 dl1", str((codes["other"], codes["junk"])))
+    check("a rack without some modules shows each where Add will put it: Space and the EQ under the Plane, the rest after "
+          "the Delay it has", codes["absent"] == {"rack": "pl1 dl1", "shown": "plane,space,eq,delay,phaser,chorus,reverb"},
+          str(codes["absent"]))
+    check("null: at the end, as they came, they would stand otherwise",
+          codes["absent"]["shown"] != "plane,delay,space,eq,phaser,chorus,reverb")
+    # Add's places (R4's), the page's twin of the core's rackAddAt, on the cases pieces/rackorder.py holds the core to.
+    adds = p.evaluate("""() => {
+      const T = { pl: 'plane', sp: 'space', eq: 'eq', ph: 'phaser', ch: 'chorus', dl: 'delay', rv: 'reverb' };
+      return [['pl1 sp1 eq1 ph1 ch1 dl1 rv1', ['pl', 'sp', 'eq', 'ph', 'ch', 'dl', 'rv']], ['pl1 rv1 dl1', ['ph', 'rv', 'sp', 'pl']],
+              ['', ['pl', 'dl', 'rv']], ['pl1 dl1 eq1 rv1', ['eq', 'sp']]]
+        .map(([rack, codes]) => codes.map((c) => rackAddAt(rack ? rack.split(' ') : [], T[c]))); }""")
+    check("the page's Add places are the core's: each type where today's order puts it", adds == [[1, 2, 3, 6, 6, 6, 7], [1, 3, 1, 1], [0, 0, 0], [1, 1]],
+          str(adds))
+    check("null: everything at the end is not that", adds != [[7] * 7, [3] * 4, [0] * 3, [4] * 2])
+    check("an old project's hand on the order menu reorders the phaser, chorus and delay where they stand; one it never had is the first order",
+          codes["legacy"] == "pl1 rv1 sp1 eq1 dl1 ch1 ph1" and codes["legacyBad"] == "pl1 rv1 sp1 eq1 ph1 ch1 dl1",
+          str((codes["legacy"], codes["legacyBad"])))
+
+    # The morph leaves the order, as it leaves every menu; a saved sound brings it back; the host hears it.
+    kept = p.evaluate("""async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const box = (text) => { el.rack.value = text; el.rack.dispatchEvent(new Event('change', { bubbles: true })); };
+      restore({}); await wait(50);
+      setControl(fxControl('delay', 'mix'), 10); el.morphStoreA.click();
+      box('pl1 rv1 sp1 eq1 ph1 ch1 dl1'); setControl(fxControl('delay', 'mix'), 60); el.morphStoreB.click();
+      box('pl1 dl1 sp1 eq1 ph1 ch1 rv1');
+      setControl('morphPos', 0); await wait(150);
+      const morphed = { rack: el.rack.value, mix: el[fxControl('delay', 'mix')].value };
+      setControl('morphPos', 100); await wait(150);
+      morphed.end = { rack: el.rack.value, mix: el[fxControl('delay', 'mix')].value };
+      restore({}); await wait(50);
+      // The instrument hears the box: a hand on it in its state.
+      box('pl1 sp1 rv1 eq1 ph1 ch1 dl1'); await wait(600);
+      const s = await scopeHost.call('scopeState');
+      const hands = s ? (decodeSetup(s.code).pluginHands || []).filter((h) => h[1] === 'rack') : null;
+      // Saved and loaded in this browser.
+      const was = window.localStorage.getItem(SAVED_KEY);
+      el.presetName.value = 'R3 order'; el.presetSave.click(); await wait(30);
+      restore({}); await wait(50);
+      applyPreset('s:R3 order'); await wait(50);
+      const saved = el.rack.value;
+      if (was === null) window.localStorage.removeItem(SAVED_KEY); else window.localStorage.setItem(SAVED_KEY, was);
+      restore({}); await wait(50);
+      return { morphed, saved, hands };
+    }""")
+    print("    %s" % kept)
+    check("the morph walks its sliders and leaves the order where the hand put it",
+          kept["morphed"] == {"rack": "pl1 dl1 sp1 eq1 ph1 ch1 rv1", "mix": "10",
+                              "end": {"rack": "pl1 dl1 sp1 eq1 ph1 ch1 rv1", "mix": "60"}}, str(kept["morphed"]))
+    check("null: the morph did move the Delay's Mix between its ends", kept["morphed"]["mix"] != kept["morphed"]["end"]["mix"])
+    check("a sound saved with a moved rack loads with it", kept["saved"] == "pl1 sp1 rv1 eq1 ph1 ch1 dl1", kept["saved"])
+    check("the instrument heard the box: its state keeps a hand on the rack, the rack the face shows",
+          kept["hands"] == [["c", "rack", "pl1 sp1 rv1 eq1 ph1 ch1 dl1"]], str(kept["hands"]))
+
+    # Undo: a move by a real hand is one step, and undo puts the order back.
+    p.evaluate("() => { restore({}); setBenchTab('space'); openFx(null); }"); p.wait_for_timeout(700)
+    steps0 = p.evaluate("() => undoHistory.undo.length")
+    p.locator('.fx-handle[data-fx-move="reverb"]').focus()
+    p.keyboard.press("ArrowUp"); p.wait_for_timeout(900)
+    steps1 = p.evaluate("() => ({ n: undoHistory.undo.length, rack: el.rack.value })")
+    p.locator("#undoButton").click(); p.wait_for_timeout(300)
+    undone = p.evaluate("() => el.rack.value")
+    p.locator("#redoButton").click(); p.wait_for_timeout(300)
+    redone = p.evaluate("() => el.rack.value")
+    check("a move by a hand is one undo step; undo puts the order back and redo moves it again",
+          steps1 == {"n": steps0 + 1, "rack": "pl1 sp1 eq1 ph1 ch1 rv1 dl1"} and undone == "pl1 sp1 eq1 ph1 ch1 dl1 rv1"
+          and redone == "pl1 sp1 eq1 ph1 ch1 rv1 dl1", str((steps0, steps1, undone, redone)))
+
+    # The order heard: the code the face writes after a drag, rendered by the core itself, is the same rack written
+    # by hand as a code, to the bit, on an asymmetric figure (a diagonal through every module, rack.py's); and not today's.
+    import json, base64, hashlib, subprocess, tempfile
+    tmp = tempfile.mkdtemp(prefix="racktest-")
+    exe = os.path.join(tmp, "render_cpp")
+    subprocess.run(["g++", "-std=c++17", "-O2", "-I", os.path.join(ROOT, "core", "include"),
+                    os.path.join(ROOT, "core", "tests", "tools", "render_cpp.cpp"), "-o", exe], check=True)
+    def heard(code):
+        stem = os.path.join(tmp, hashlib.md5(code.encode()).hexdigest()[:12])
+        lines = ([["make", 48000, code], ["record", "heard", stem + ".h"]] + [["midi", 0x90, n, 100] for n in (45, 57, 64)]
+                 + [["to", 0.6]] + [["midi", 0x80, n, 0] for n in (45, 57, 64)] + [["to", 1.1], ["record", "heard"]])
+        with open(stem + ".s", "w") as f: f.write("\n".join(json.dumps(l) for l in lines) + "\n")
+        subprocess.run([exe, stem + ".s"], check=True, capture_output=True)
+        return hashlib.sha1(open(stem + ".h", "rb").read()).hexdigest()
+    fig = {"shape": "ramp", "freq": 196, "phase": 0, "display": "xy", "midiMode": "poly", "pictureAmount": 0,
+           "ph1.mix": 60, "ph1.rate": 70, "ch1.mix": 50, "ch1.time": 90, "dl1.mix": 45, "dl1.ms": 120, "dl1.feedback": 55,
+           "rv1.mix": 25, "eq1.on": True, "eq1.low": 40, "eq1.mid": -60, "sp1.turn": 20, "pl1.type": "custom", "pl1.twist": 30,
+           "pl1.mirror": 1}
+    p.evaluate("(f) => restore(Object.assign({ v: 17 }, f))", fig); p.wait_for_timeout(150)
+    p.evaluate("() => { setBenchTab('space'); openFx(null); }"); p.wait_for_timeout(150)
+    hx, hy = centre('.fx-handle[data-fx-move="reverb"]')
+    top = p.locator('#pl1').bounding_box()["y"]
+    p.mouse.move(hx, hy); p.mouse.down(); p.mouse.move(hx, top + 2, steps=10); p.mouse.up(); p.wait_for_timeout(150)
+    face_code = p.evaluate("() => encodeSetup(snapshot())")
+    face_rack = p.evaluate("() => el.rack.value")
+    code = lambda setup: base64.b64encode(json.dumps(dict({"v": 17}, **setup), separators=(",", ":")).encode()).decode().rstrip("=")
+    by_face, by_hand = heard(face_code), heard(code(dict(fig, rack="pl1 rv1 sp1 eq1 ph1 ch1 dl1")))
+    check("the Reverb dragged to under the Plane: the code the face writes plays, in the core, what the same rack written "
+          "by hand plays, to the bit", face_rack == "pl1 rv1 sp1 eq1 ph1 ch1 dl1" and by_face == by_hand, face_rack)
+    check("null: today's order of the same sound plays otherwise", heard(code(fig)) != by_face)
+    p.evaluate("() => restore({})"); p.wait_for_timeout(100)
 
     print("\n--- what reaches each module from the Picture ---")
     # The owner's calls (17 Nov): a tag by every module's switch, always,

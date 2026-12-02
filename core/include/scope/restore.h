@@ -190,7 +190,7 @@ class Controls {
   /* The page's text boxes that hold what a setup carries: the drawn
      envelopes' shapes and the LFOs' (19 Nov), written as given (the engine reads what it can of
      one, mseg_shape.h). */
-  static constexpr const char* kTexts[] = { "envShape", "vcfShape", "menvShape", "lfoDrawn0", "lfoDrawn1" };
+  static constexpr const char* kTexts[] = { "envShape", "vcfShape", "menvShape", "lfoDrawn0", "lfoDrawn1", "rack" };
   // The same written as plain ASCII, nothing made: the morph's walk writes a shape this way on the audio thread.
   bool setTextAscii(const std::string& id, std::string_view written) {
     const auto it = texts_.find(id);
@@ -431,13 +431,13 @@ struct Brain {
   // Layer B's own echo and chorus (the page's `echoB`), under the plane's
   // switch: kept a copy of A's while B has none, as its plane is.
   EchoState echoB;
-  // F5b: the order the phaser, chorus and delay run in (kFxOrders), one for both layers: today's face's menu.
-  std::string fxOrder = "pcd";
   /* The rack (free-rack R1), one for both layers: its instances in the order
      they run, as the setup's `rack` reads (setup.h's rackEntries). What
-     plays; `fxOrder` is the face's view of it, and its menu reorders the
-     phaser, chorus and delay where they stand (rackReorder). A fixed array,
-     so a reorder on the audio thread allocates nothing. */
+     plays, and since R3 what the face shows and moves, through its hidden
+     `rack` text box (rackMove); an old project's hand on the order menu it
+     replaced still reorders the phaser, chorus and delay where they stand
+     (rackReorder). A fixed array, so a reorder on the audio thread
+     allocates nothing. */
   std::array<RackId, kRackPlaces> rack { { { kRackPlane, 1 }, { kRackSpace, 1 }, { kRackEq, 1 }, { kRackPhaser, 1 },
                                            { kRackChorus, 1 }, { kRackDelay, 1 }, { kRackReverb, 1 } } };
   int rackCount = kRackPlaces;
@@ -1272,30 +1272,53 @@ inline void syncPlane(Brain& b, Generator& gen) {
   gen.set("spinLowKeep", p.spinLowKeep);
   gen.set("orbitRing", p.orbitRing); gen.set("orbitColour", p.orbitColour); gen.set("orbitMallet", p.orbitMallet);
 }
-// The order's index in the face's table, as the page's fxOrderIndex; one it has not got is the first.
-inline int fxOrderIndex(const Brain& b) {
-  for (int k = 0; k < kFxOrderCount; k++) if (b.fxOrder == kFxOrders[k]) return k;
-  return 0;
-}
-/* The rack with its phaser, chorus and delay in the face's order (`fxOrder`)
-   where the three stand: the face's menu, until R3 moves any module anywhere.
-   A rack without all three keeps its order. In place: nothing allocated. */
-inline void rackReorder(Brain& b) {
+/* The rack with its phaser, chorus and delay in `order` (one of kFxOrders'
+   letters) where the three stand: the face's order menu before R3, which a
+   plugin project saved then may keep a hand on. A rack without all three, or
+   an order that is not three letters, keeps its order. In place: nothing
+   allocated. */
+inline void rackReorder(Brain& b, const std::string& order) {
   std::array<int, 3> at {};
   int n = 0;
   for (int i = 0; i < b.rackCount; i++) {
     const int p = b.rack[static_cast<std::size_t>(i)].place;
     if ((p == kRackPhaser || p == kRackChorus || p == kRackDelay) && n < 3) at[static_cast<std::size_t>(n++)] = i;
   }
-  if (n != 3 || b.fxOrder.size() != 3) return;
+  if (n != 3 || order.size() != 3) return;
   std::array<RackId, 3> three {};
   int m = 0;
-  for (const char c : b.fxOrder) {
+  for (const char c : order) {
     const int place = c == 'p' ? kRackPhaser : c == 'c' ? kRackChorus : kRackDelay;
     for (const int i : at) if (b.rack[static_cast<std::size_t>(i)].place == place && m < 3) three[static_cast<std::size_t>(m++)] = b.rack[static_cast<std::size_t>(i)];
   }
   if (m != 3) return;
   for (int k = 0; k < 3; k++) b.rack[static_cast<std::size_t>(at[static_cast<std::size_t>(k)])] = three[static_cast<std::size_t>(k)];
+}
+// The rack as the face's `rack` text box holds it: its instances in order, apart by spaces.
+inline std::u16string rackShown(const Brain& b) {
+  return rackText(std::vector<RackId>(b.rack.begin(), b.rack.begin() + b.rackCount));
+}
+/* The rack moved by a hand (R3): the face's `rack` text box, the instances
+   in their new order. Read by the ["rack"] rule, as a code's is, so a Plane
+   named below another module is pinned back to the top (decision 9) and a
+   repeat or a second of a type is dropped. Only an order of the instances
+   the rack already holds is taken: which instances there are is R4's Add
+   and Delete, which tell the matrix too, so a text naming any other set is
+   refused and the rack stays as it was. The page's rackMoveOf is this. The
+   text is parsed, as a hand's text always is; the order goes into the fixed
+   array, and the blocks after make nothing. */
+inline bool rackMove(Brain& b, const std::u16string& text) {
+  const Json given = Json::string(text);
+  const std::vector<RackId> entries = rackEntries(&given);
+  if (static_cast<int>(entries.size()) != b.rackCount) return false;
+  for (const auto& e : entries) {
+    bool held = false;
+    for (int k = 0; k < b.rackCount; k++)
+      held = held || (b.rack[static_cast<std::size_t>(k)].place == e.place && b.rack[static_cast<std::size_t>(k)].number == e.number);
+    if (!held) return false;
+  }
+  for (int k = 0; k < b.rackCount; k++) b.rack[static_cast<std::size_t>(k)] = entries[static_cast<std::size_t>(k)];
+  return true;
 }
 // The rack's order to both generators' racks (a fixed array: nothing allocated).
 inline void rackSend(const Brain& b, Generator& gen) {
@@ -2214,14 +2237,13 @@ inline void restoreSetup(const Json& partialIn, Brain& brain, Generator& gen, Ke
     }
     syncEchoB(brain, gen);
     syncEchoPanel(brain, keys);
-    // F5b: the order, after the echoes so both layers are told: the face's menu, and the rack (R1) that plays.
-    brain.fxOrder = utf16To8(fieldStr("fxOrder"));
-    panel.setSelect("fxOrder", utf8To16(brain.fxOrder));
+    // The rack (R1) that plays, after the echoes so both layers are told, and (R3) the face's text box of it.
     {
       const std::vector<RackId> entries = rackEntries(given ? partialIn.get("rack") : nullptr);
       brain.rackCount = 0;
       for (const auto& e : entries) brain.rack[static_cast<std::size_t>(brain.rackCount++)] = e;
     }
+    panel.setText("rack", rackShown(brain));
     rackSend(brain, gen);
   }
 
@@ -2662,12 +2684,23 @@ inline bool controlChange(const std::string& id, const std::u16string& written, 
   // Space's swing in bars, and its whole rotation (30 Nov).
   else if (id == "sp1-sync") { echoTarget(b, keys, kHandSpace).spSync = text; syncEchoPanel(b, keys); syncEcho(b, gen); }
   else if (id == "sp1-full") { echoTarget(b, keys, kHandSpace).spFull = checked; syncEcho(b, gen); }
-  // F5b: the rack's order, one for both layers whichever is on the panel; a menu
-  // value it has not got reads "" and is the first order, as on the page.
+  /* The rack's order (R3), one for both layers whichever is on the panel: the
+     face's text box, any module anywhere but the Planes, which stay on top.
+     A text the rack will not take leaves it as it was, and the box says so. */
+  else if (id == "rack") {
+    rackMove(b, written);
+    panel.setText("rack", rackShown(b));
+    syncEcho(b, gen);  // which hands the rack to both racks (rackSend)
+  }
+  /* The order menu the text box replaced (F5b to R2), which a plugin project
+     saved before R3 can keep a hand on: its letters reorder the phaser, chorus
+     and delay where they stand, as it always did; one it never had is the
+     first order, as the menu read it. */
   else if (id == "fxOrder") {
-    b.fxOrder = text.empty() ? kFxOrders[0] : text;
-    panel.setSelect("fxOrder", utf8To16(b.fxOrder));
-    rackReorder(b);
+    bool known = false;
+    for (int k = 0; k < kFxOrderCount; k++) known = known || text == kFxOrders[k];
+    rackReorder(b, known ? text : std::string(kFxOrders[0]));
+    panel.setText("rack", rackShown(b));
     syncEcho(b, gen);
   }
   else if (id == "dl1-pingPong") { echoTarget(b, keys, kHandDelay).pingPong = checked; syncEcho(b, gen); }

@@ -256,7 +256,7 @@ async function run() {
     // Today's names, as the face reads a setup (the snapshot is version 17's since the free rack's R1).
     const snap = w.faceSetupOf(w.snapshot());
     const pick = (keys) => keys.map((k) => k + " " + JSON.stringify(snap[k])).join(", ");
-    say("  rack: " + pick(["delayMix", "chorusMix", "phaserMix", "reverbMix", "eqOn", "eqLow", "eqMid", "eqHigh", "planeTwist", "fxOrder"]));
+    say("  rack: " + pick(["delayMix", "chorusMix", "phaserMix", "reverbMix", "eqOn", "eqLow", "eqMid", "eqHigh", "planeTwist", "rack"]));
     say("  upper hand: " + pick(["bDelayMix", "bChorusMix", "bPhaserMix", "bReverbMix", "bEqOn", "timeOwn"]));
     say("  sound: shape " + JSON.stringify(snap.shape) + ", Output " + w.document.getElementById("output").value + ", Width " + w.document.getElementById("stereoWidth").value +
         ", preset " + JSON.stringify(w.document.title));

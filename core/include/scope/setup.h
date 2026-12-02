@@ -271,6 +271,24 @@ inline std::optional<RackId> rackInstance(const std::vector<RackId>& entries, in
   return std::nullopt;
 }
 
+/* Where Add (R4) will put a new instance of `place` in a rack: the rules
+   today's order had, become defaults (decision 2; web/docs/free-rack.md,
+   sections 5 and 6), written down at R3, when the rules stopped binding a
+   move. Each type goes where today's order would put it - before the first
+   module today's order puts after it, or at the end where there is none -
+   so a Plane goes at the foot of the Planes pinned at the top, Space after
+   them, the EQ before the phaser, chorus and delay, those three before the
+   first Reverb, and a Reverb at the end. The answer is the index to insert
+   at. Nothing calls it until R4; pieces/rackorder.py holds it. */
+inline int rackRank(int place) {
+  return place == kRackPlane ? 0 : place == kRackSpace ? 1 : place == kRackEq ? 2 : place == kRackReverb ? 4 : 3;
+}
+inline int rackAddAt(const std::vector<RackId>& entries, int place) {
+  for (std::size_t k = 0; k < entries.size(); k++)
+    if (rackRank(entries[k].place) > rackRank(place)) return static_cast<int>(k);
+  return static_cast<int>(entries.size());
+}
+
 /* An instance field's key read: "<id>.<param>" or "<id>.<param>.b", with
    the param one of its type's. Anything else is none. */
 struct RackKey { RackId id; std::u16string param; bool b = false; };
@@ -455,10 +473,11 @@ inline std::optional<std::u16string> rackMorphRenamed16(const std::u16string& id
 
 // The rule a field is read by; a twin's is its A field's.
 /* Today's face's rows for the rack's fields (R1), which faceSetupOf names:
-   each A field its instance's type's row, each B field a twin of its A
+   each A field its instance's type's row, and each B field a twin of its A
    field (the Plane's bTurn the turn's own rule, as it always was: B's
-   alone), and `fxOrder` the menu of six. The face reads by these until its
-   modules are made from RACK_TYPES (R2); nothing stores them. */
+   alone). The order is the setup's own `rack` since R3, which the face
+   shows and moves; the menu of six it had, `fxOrder`, went. Nothing stores
+   these. */
 inline const Json& faceRows() {
   static const Json rows = [] {
     Json out = Json::object();
@@ -475,7 +494,6 @@ inline const Json& faceRows() {
       } else b.a.push_back(row.a[1]);
       out.set(r.b, b);
     }
-    out.set("fxOrder", *jsonParse(u"[\"pcd\",[\"menu\",[\"pcd\",\"pdc\",\"cpd\",\"cdp\",\"dpc\",\"dcp\"]]]"));
     return out;
   }();
   return rows;
@@ -1066,9 +1084,9 @@ inline std::optional<std::u16string> rackMorphField(const std::u16string& id) {
 }
 
 /* The setup as today's face reads it (R1): each instance in the rack under
-   the name of the static module its type is, the order as `fxOrder` where
-   the phaser, chorus and delay are all there, the routings under today's
-   names, and the morph's ends naming the face's sliders, the first
+   the name of the static module its type is, the rack as it is (since R3,
+   when the face took any order and its menu of six went), the routings
+   under today's names, and the morph's ends naming the face's sliders, the first
    instances' controls since R2 ("pl1-twist") - the binding of the version-17 setup
    onto a face that is still today's seven modules, written once. The core's
    restore reads its face (restore.h's Brain) through it, and until the
@@ -1099,22 +1117,6 @@ inline Json faceSetupOf(const Json& setup) {
        face's: a name is read one way. */
     if (key == u"fxOrder" || faceRows().get(key)) continue;
     out.set(key, value);
-  }
-  /* The order: today's seven with only the phaser, chorus and delay moved is
-     what the face's `fxOrder` says, so it says it in `rack`'s place, where the
-     pass took it from, and `rack` goes; any other rack stays as it is, for
-     what plays. */
-  if (setup.get("rack")) {
-    std::u16string letters, rest;
-    for (const auto& e : rack) {
-      if (e.place == kRackPhaser) letters += u'p';
-      else if (e.place == kRackChorus) letters += u'c';
-      else if (e.place == kRackDelay) letters += u'd';
-      else rest += rackIdText(e.place, e.number) + u' ';
-    }
-    if (letters.size() == 3 && rest == u"pl1 sp1 eq1 rv1 " && rack.size() == 7 && rack[3].number == 1 && rack[4].number == 1
-        && rack[5].number == 1 && rack[6].place == kRackReverb)
-      for (auto& kv : out.o) if (kv.first == u"rack") { kv.first = u"fxOrder"; kv.second = Json::string(letters); }
   }
   const auto destBack = [&](const std::u16string& dest) -> std::optional<std::u16string> {
     const RackDest d = rackDestOf(utf16To8(dest));

@@ -162,10 +162,10 @@ with sync_playwright() as pw:
       const fromRack = rackModules.flatMap((m) => [...m.root.querySelectorAll('input[type="range"][id]')].map((r) => r.id))
         .filter((id) => !MORPH_SKIP.has(id));
       const rackPart = MORPH_IDS.filter((id) => rackModules.some((m) => m.root.contains(el[id])));
-      setFxOrder('dcp'); await new Promise((r) => setTimeout(r, 100));
+      setRack(['pl1', 'rv1', 'sp1', 'eq1', 'dl1', 'ch1', 'ph1']); await new Promise((r) => setTimeout(r, 100));
       const fromPage = [...document.querySelectorAll('#rackGroup input[type="range"][id]')].map((r) => r.id).filter((id) => !MORPH_SKIP.has(id));
       const rackAfter = MORPH_IDS.filter((id) => rackModules.some((m) => m.root.contains(el[id])));
-      setFxOrder('pcd');
+      setRack(rackEntriesOf(RACK_DEFAULT));
       return { fromRack, rackPart, rackAfter, fromPage, contiguous: MORPH_IDS.indexOf(rackPart[0]) + rackPart.length - 1 === MORPH_IDS.indexOf(rackPart[rackPart.length - 1]) };
     }""")
     check("the morph walks each instance's own sliders, in the order the instances were made, together where the rack stands (%d)" % len(morph["rackPart"]),

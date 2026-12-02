@@ -126,10 +126,13 @@ struct PlaneTimeTone {
 };
 
 /* The orders the phaser (p), the chorus (c) and the delay (d) could run in
-   before the free rack, as the page's FX_ORDER_STAGES: the first is the order
-   they always had. Since R1 the engine runs the setup's `rack` instead, and a
-   code's `fxOrder` is written into it by setup.h's version-17 pass; this
-   table stays for today's face, whose menu still names the six. */
+   before the free rack: the first is the order they always had. Since R1 the
+   engine runs the setup's `rack` instead, and since R3 the face moves any
+   module anywhere through it. This table is kept only for what still names
+   the six: setup.h's version-17 pass, which writes an older code's
+   `fxOrder` into `rack`; the recorded runs' old order call (Generator's
+   setFxOrder); and a hand on the old menu in a plugin project saved before
+   R3 (restore.h's rackReorder). */
 inline constexpr const char* kFxOrders[] = { "pcd", "pdc", "cpd", "cdp", "dpc", "dcp" };
 inline constexpr int kFxOrderCount = 6;
 

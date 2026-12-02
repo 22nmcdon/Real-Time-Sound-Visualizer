@@ -4897,6 +4897,46 @@ int main() {
         check(std::string("the ") + m.name + " turned up on the plugin's face reaches the processor and changes what it plays",
               at == m.value && moved > -25, std::string(m.slider) + " " + num(at) + "; change against off " + num(moved) + " dB");
       }
+      /* The rack moved on the plugin's face (the free rack's R3, 2 Dec): Space's handle given the arrow keys
+         in WebKitGTK until it stands under the Reverb, at the bottom. The page's rack box, the hand the
+         processor's state keeps and what it plays all follow. The fixture has to be one the order can
+         change: a delay and a reverb are both linear and still, so they commute, and swapping them moved
+         a held tone's bands by -67 dB, as much as nothing (the first version of this check). Space turned
+         and widened, before a reverb whose two channels' tails differ (Spread) and after it, is -10 dB in
+         the core. The null is the reading taken twice in one order, above, and the order put back. */
+      ask("(() => { setControl(fxControl('space', 'width'), 150); setControl(fxControl('space', 'turn'), 30); "
+          "setControl(fxControl('reverb', 'mix'), 60); setControl(fxControl('reverb', 'spread'), 100); return 'up'; })()", 1000);
+      run(900);
+      const auto inOrder = partials();
+      const juce::String moved = ask(R"js((() => {
+          setBenchTab('space');
+          const h = document.querySelector('.fx-handle[data-fx-move="space"]');
+          h.focus();
+          for (let i = 0; i < 7; i++) h.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+          return JSON.stringify({ rack: el.rack.value, shown: rackStanding().join(','), focus: document.activeElement === h });
+        })())js", 1000);
+      run(900);
+      const auto reordered = partials();
+      std::string kept = "none";
+      {
+        const auto decoded = scope::decodeSetup(racked.pageState().code);
+        const scope::Json* hands = decoded.kind == scope::DecodedSetup::Kind::Read ? decoded.setup.get("pluginHands") : nullptr;
+        if (hands) for (const auto& h : hands->a)
+          if (h.a.size() == 3 && h.a[1].s == u"rack") kept = scope::utf16To8(h.a[2].s);
+      }
+      check("a module moved by its handle in WebKit: Space goes past the Reverb to the bottom, the box and the hand the state keep say so",
+            moved.contains("\"rack\":\"pl1 eq1 ph1 ch1 dl1 rv1 sp1\"") && moved.contains("\"shown\":\"plane,eq,phaser,chorus,delay,reverb,space\"")
+            && moved.contains("\"focus\":true") && kept == "pl1 eq1 ph1 ch1 dl1 rv1 sp1", moved.toStdString() + "; kept " + kept);
+      const double reorderedBy = change(reordered, inOrder);
+      check("and the processor plays the new order: Space after the reverb is another sound", reorderedBy > -30,
+            num(reorderedBy) + " dB against today's order");
+      ask("(() => { setRack(rackEntriesOf(RACK_DEFAULT)); return 'back'; })()", 1000);
+      run(900);
+      const double backBy = change(partials(), inOrder);
+      check("null: the order put back plays as it did", backBy < -40, num(backBy) + " dB");
+      ask("(() => { setControl(fxControl('space', 'width'), 100); setControl(fxControl('space', 'turn'), 0); "
+          "setControl(fxControl('reverb', 'mix'), 0); setControl(fxControl('reverb', 'spread'), 0); return 'down'; })()", 1000);
+      run(500);
       /* The face in the plugin (22 Nov): Settings shows nothing the host owns - the audio device, the MIDI ports
          and their note, the on-screen keys - and keeps the Chord window; and Browse is in the header at the
          plugin's own size, which is compact, and opens the browser. Read in WebKitGTK, where the site's checks

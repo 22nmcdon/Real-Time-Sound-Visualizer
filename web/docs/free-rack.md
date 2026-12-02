@@ -733,10 +733,33 @@ CLAUDE.md requires. Sizes are rough, in lines changed including tests.
 |---|---|---|---|
 | **R1. Instances underneath** | The `rack` field, `RACK_TYPES`, the `["rack"]` rule, `write_schema.py`; the version 16 pass (order, fields, routings, morph ends); the core's `Plane` split into stage classes and a `Rack`; per-instance accumulator slots and `fx.<inst>.<param>` destinations; `timeOwn` by instance; `linksSettle`, `handsEqual`, `tailSeconds`, the off-means-off gate and the governor's term over the list (costs as today: one lump for the time modules, so the governor asks the same); the page's snapshot and restore through a binding table onto today's static markup; `presets.h` rewritten through the pass; `pieces/rack.py`; the before-and-after `render_cpp` proof. | **None.** Goldens untouched; figures' hashes and honesty verdicts unchanged | Large: ~3,000 lines, about half in the core; two batches (core, then page) |
 | **R2. Modules from templates** | Each type's markup a `<template>`; instance ids; `MORPH_IDS` from the rack; `panel_controls.h`'s type tables; the suites' rename through `fxControl`. | **None**, measured: `patchtest.py`'s boxes identical before and after at six windows | Medium-large: ~1,500, most of it mechanical rename |
-| **R3. Any order** | The handle and arrow keys move any module anywhere in the chord's zone; `#fxOrder` becomes `#rack`; Add's defaults and the after-the-reverb words; `kFxOrders` kept only for the pass. | Only when the player reorders | Small-medium: ~500 |
+| **R3. Any order** (built 2 Dec; below) | The handle and arrow keys move any module anywhere in the chord's zone; `#fxOrder` becomes `#rack`; Add's defaults and the after-the-reverb words; `kFxOrders` kept only for the pass. | Only when the player reorders | Small-medium: ~500 |
 | **R4. Add, delete, duplicate, and the scroll** | Add's menu, the module menu, routings deleted and copied with modules; per-type costs measured (`budget.py`) and the governor's sum by type; the ceiling and its words; the cap; the warmed pool (`warmRack`) and the real-time check; the rack's list scrolling; `fitRack` removed; the CLAUDE.md rule reworded; `fittest.py`'s scroll checks; `racktest.py`'s editing checks; the cheat sheet. | Yes: the feature | Large: ~2,500 |
 | **R5. Each note** | The zones and the line; per-note instances in the voice (`sound()`), their pool per voice on the `spareShapers` pattern, their cost in `voiceCost`; the Plane's *Each note* mode as its zone, and Space as a type - both from the study on the other branch, landed here as rack types. | Yes | Medium-large: ~2,000, depending on the study |
 | **R6. The host's Rack knobs** (only if wanted) | Eight assignable parameters appended as version 9; *Give to the host* in the right-click menu; `pluginRackKnobs` in the state; a hand check in Logic, Live, Bitwig and Reaper. | Host only | Medium: ~800 |
+
+### R3, as built (2 Dec)
+
+- **The box.** `#rack` is a hidden text box holding the rack (`"pl1 sp1 eq1 ph1 ch1 dl1 rv1"`),
+  which the handles and the arrow keys write and the core's panel hears as text
+  (`restore.h`'s `rackMove`). It takes only **an order of the instances the rack already holds**:
+  which instances there are is R4's Add and Delete, which must tell the matrix too, so a text
+  naming another set is refused, page and core alike, and the rack stays. A Plane named lower is
+  read pinned back, as a hand-edited code is. The instrument keeps its hand on the box as the
+  rack it made, so a project reopens in the order that played.
+- **The face reads the rack as it is.** `faceSetupOf` (page and core) no longer turns today's
+  seven into `fxOrder`; the face's table has `rack` where `fxOrder` stood, so the setup's fields
+  are unchanged and `schema.h` with them. `kFxOrders` stays only for the version-17 pass, the
+  recorded runs' old order call, and a hand an old plugin project keeps on the order menu, which
+  still reorders the phaser, chorus and delay where they stand (`rackReorder`, `hostHand`).
+- **Add's places are written down** as `rackAddAt` (setup.h, and the page's twin): each type
+  where today's order would put it - before the first module today's order puts after it, else
+  at the end. Until R4 it only places on the face a module a code left out of the rack.
+- **After the Reverb** a module's line begins *after the reverb: shapes its cloud* while it is
+  on. Section 5's *repeats the reverb's cloud* became this one phrase for every type, since a
+  Space or an EQ after the reverb does not repeat anything.
+- **The morph leaves the order**, as it leaves every menu; nothing in this design asked
+  otherwise, and the morph still walks sliders only. Undo makes a move one step.
 
 R1 is the one that proves the migration and must ship alone, with nothing to see. R2
 could fold into R1 if R1's page batch is small enough, but separating them means a

@@ -117,11 +117,11 @@ with sync_playwright() as pw:
     p.wait_for_timeout(250)
     handle = p.locator('.fx-handle[data-fx-move="phaser"]')
     handle.focus()
-    o0, l0 = ev("() => fxOrder"), level()
+    o0, l0 = ev("() => el.rack.value"), level()
     p.keyboard.press("ArrowDown"); p.wait_for_timeout(150)
     check("the rack handle's ArrowDown moves the module, and not the trigger level",
-          ev("() => fxOrder") != o0 and level() == l0, "order %s -> %s, level %s -> %s" % (o0, ev("() => fxOrder"), l0, level()))
-    ev("(o) => setFxOrder(o)", o0)
+          ev("() => el.rack.value") != o0 and level() == l0, "order %s -> %s, level %s -> %s" % (o0, ev("() => el.rack.value"), l0, level()))
+    ev("(o) => setRack(o.split(' '))", o0)
     reset()
     # The envelope handle's Space, in Routings.
     p.locator("#routingsButton").click(); p.wait_for_timeout(300)

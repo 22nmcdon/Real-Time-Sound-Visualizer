@@ -89,15 +89,16 @@ with sync_playwright() as pw:
     p.evaluate("() => { setView('bench'); setBenchTab('space'); }"); p.wait_for_timeout(300)
 
     print("\n--- its place ---")
-    places = p.evaluate("""() => FX_ORDERS.map((order) => { setFxOrder(order);
-      return Array.from(document.querySelectorAll('#rackGroup > .fx-module')).map((m) => m.dataset.fx); })""")
-    p.evaluate("() => setFxOrder('pcd')")
-    check("third, after the Plane and Space and before the three, under each of the six orders",
-          len(places) == 6 and all(o[:3] == ["plane", "space", "eq"] and o[-1] == "reverb" and sorted(o[3:6]) == ["chorus", "delay", "phaser"]
-                                   for o in places), str(places[:2]))
-    null("the rack before it had no EQ", ["plane", "phaser", "chorus", "delay", "reverb"] not in places)
-    handle = p.evaluate("() => !!document.querySelector('#' + fxControl('eq', '') + ' [data-fx-move]')")
-    check("and it has no handle to move it by, as the Plane has none", handle is False)
+    # Third by default, after the Plane and Space; since the free rack's R3 its handle moves it anywhere under the
+    # Plane, as every module's but the Plane's does (racktest.py holds the moving).
+    places = p.evaluate("""() => { const shown = () => Array.from(document.querySelectorAll('#rackGroup > .fx-module')).map((m) => m.dataset.fx);
+      const at = shown(); setRack(['pl1', 'sp1', 'ph1', 'ch1', 'dl1', 'rv1', 'eq1']); const last = shown();
+      setRack(rackEntriesOf(RACK_DEFAULT)); return { at, last }; }""")
+    check("third by default, after the Plane and Space, and its handle's rack can put it last, after the Reverb",
+          places["at"] == ["plane", "space", "eq", "phaser", "chorus", "delay", "reverb"] and places["last"][-1] == "eq", str(places))
+    null("the rack before it had no EQ", places["at"] != ["plane", "phaser", "chorus", "delay", "reverb"])
+    handle = p.evaluate("() => !!document.querySelector('#' + fxControl('eq', '') + ' [data-fx-move=\"eq\"]')")
+    check("and it has a handle to move it by, as every module but the Plane has", handle is True)
 
     print("\n--- its switch, a field (17 Nov) ---")
     sw = p.evaluate("""async () => {

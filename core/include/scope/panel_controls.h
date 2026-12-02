@@ -174,7 +174,6 @@ inline constexpr SelectSpec kSelects[] = {
   { "shpRate", "0" "\x1f" "11025" "\x1f" "8000" "\x1f" "4000" "\x1f" "2000" "\x1f" "1000" "\x1f" "500", "0" },
   { "shpOS", "2" "\x1f" "4", "2" },
   { "vcfType", "0" "\x1f" "1" "\x1f" "2" "\x1f" "3" "\x1f" "4", "0" },
-  { "fxOrder", "pcd" "\x1f" "pdc" "\x1f" "cpd" "\x1f" "cdp" "\x1f" "dpc" "\x1f" "dcp", "pcd" },
   { "inputMode", "0" "\x1f" "1" "\x1f" "2" "\x1f" "3", "0" },
   { "scoreStep", "1/16" "\x1f" "1/8" "\x1f" "1/4", "1/16" },
   { "scoreVoices", "1" "\x1f" "2" "\x1f" "3" "\x1f" "4", "2" },
