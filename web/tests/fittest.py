@@ -114,7 +114,7 @@ SWEEP = """async ([bands]) => {
      and the Plane open with one hand, which has its Turn and Radial rows
      where two hands have the upper's, stood 44 px over at 960x600 once the
      EQ's line was in, with nothing here to see it. */
-  for (const id of ['delayMix', 'chorusMix', 'phaserMix', 'eqLow']) setControl(id, 40);
+  for (const id of [fxControl('delay', 'mix'), fxControl('chorus', 'mix'), fxControl('phaser', 'mix'), fxControl('eq', 'low')]) setControl(id, 40);
   setEqOn(true);
   for (const fx of ['plane', 'eq', 'phaser', 'chorus', 'delay']) {
     openFx(fx, true); await wait(80);
@@ -123,7 +123,7 @@ SWEEP = """async ([bands]) => {
     measure((bands ? 'bands' : 'tone') + '+keys+photo+effects+' + fx);
   }
   openFx(null);
-  for (const id of ['delayMix', 'chorusMix', 'phaserMix', 'eqLow']) setControl(id, 0);
+  for (const id of [fxControl('delay', 'mix'), fxControl('chorus', 'mix'), fxControl('phaser', 'mix'), fxControl('eq', 'low')]) setControl(id, 0);
   setEqOn(false);
   /* Two hands, the upper edited and every section its own (G6): the
      header's Editing and a link on every section's title, the Plane's Turn
@@ -138,9 +138,9 @@ SWEEP = """async ([bands]) => {
     // Each still linked when its turn comes: the Generator has two pills (18 Nov), and the second, pressed after the first, would link it again.
     document.querySelectorAll('.hand-link[aria-pressed="true"]').forEach((link) => { if (link.getAttribute('aria-pressed') === 'true') link.click(); });
     // Custom's rest, the Plane's tallest (1 Dec: Mirror, Radial, its Radius, Snap, Oversampling and Soft).
-    el.planeType.value = 'custom'; el.planeType.dispatchEvent(new Event('change'));
-    el.planeLimit.value = '1'; el.planeLimit.dispatchEvent(new Event('change')); await wait(120);
-    planeRows = [el.planeTurnRow.hidden, !el.rotateRow.hidden, el.planeRadiusRow.hidden,
+    el[fxControl('plane', 'type')].value = 'custom'; el[fxControl('plane', 'type')].dispatchEvent(new Event('change'));
+    el[fxControl('plane', 'limit')].value = '1'; el[fxControl('plane', 'limit')].dispatchEvent(new Event('change')); await wait(120);
+    planeRows = [el[fxControl('plane', 'turnRow')].hidden, !el.rotateRow.hidden, el[fxControl('plane', 'radiusRow')].hidden,
                  document.getElementById('handsPick').hidden,
                  [...document.querySelectorAll('.hand-link')].filter((link) => link.hidden || link.getAttribute('aria-pressed') !== 'false').length];
     measure('tone+keys+photo+layers+planeB');
@@ -181,7 +181,7 @@ SWEEP = """async ([bands]) => {
        on top of the layered rows above. Which module was open is read back
        from the page, so a sweep that never opened one cannot pass. */
     // The EQ (17 Nov) among them: on by its gains, and opened with its four knobs under the arrow.
-    for (const id of ['delayMix', 'chorusMix', 'phaserMix', 'eqLow']) setControl(id, 40);
+    for (const id of [fxControl('delay', 'mix'), fxControl('chorus', 'mix'), fxControl('phaser', 'mix'), fxControl('eq', 'low')]) setControl(id, 40);
     setEqOn(true);
     for (const fx of ['plane', 'eq', 'phaser', 'chorus', 'delay']) {
       openFx(fx, true); await wait(80);
@@ -197,7 +197,7 @@ SWEEP = """async ([bands]) => {
       measure('tone+keys+photo+layers+planeB+effects+' + fx);
     }
     openFx(null);
-    for (const id of ['delayMix', 'chorusMix', 'phaserMix', 'eqLow']) setControl(id, 0);
+    for (const id of [fxControl('delay', 'mix'), fxControl('chorus', 'mix'), fxControl('phaser', 'mix'), fxControl('eq', 'low')]) setControl(id, 0);
     setEqOn(false);
     document.querySelectorAll('.hand-link[aria-pressed="false"]').forEach((link) => { if (link.getAttribute('aria-pressed') === 'false') link.click(); });
     document.getElementById('editHandA').click(); setMidiMode('dyad');

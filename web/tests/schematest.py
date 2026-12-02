@@ -65,7 +65,7 @@ CONTROL = {
     # Button groups, a button a value, in the menu's order: the group must
     # have no other button, so one added without its value fails.
     "midiMode": ["midiDyad", "midiMono", "midiPoly"],
-    "planeOS": ["planeOS1", "planeOS2", "planeOS4"],
+    "planeOS": ["pl1-os1", "pl1-os2", "pl1-os4"],
     # The beam's ink, a swatch an ink.
     "beamInk": ["inkAccent", "inkCh1", "inkCh2", "inkCh3", "inkCh4", "inkCh5"],
     "trace": "traceWidth",
@@ -98,7 +98,9 @@ JUDGE = """(args) => {
     }
     if (kind !== "menu" && kind !== "within") continue;
     if (dflt === null) continue;
-    const id = control[key] || key;
+    // A module's field is shown by its instance's control (R2): dl1.mix by dl1-mix, the field's own name with a hyphen.
+    const bound = rackOwn(RACK_BINDINGS, key);
+    const id = control[key] || (bound ? bound.replace('.', '-') : key);
     if (Array.isArray(id)) {
       // A group of buttons: one a value, and the group has no others.
       const buttons = id.map((b) => document.getElementById(b));
@@ -295,7 +297,7 @@ with sync_playwright() as pw:
       // A rack the face cannot show: two modules, read and written back as it is.
       restore({ v: 17, rack: "pl1 dl1", "dl1.mix": 40, "sp1.width": 140 }); await wait(30);
       const odd = snapshot();
-      const oddShown = el.delayMix.value, spaceShown = el.spaceWidth.value;
+      const oddShown = el[fxControl('delay', 'mix')].value, spaceShown = el[fxControl('space', 'width')].value;
       // Today's names, unstamped (a preset, a saved sound from before 17): through the page's pass.
       restore({ delayMix: 30, fxOrder: "dcp" }); await wait(30);
       const today = snapshot();
@@ -309,7 +311,7 @@ with sync_playwright() as pw:
       const was = window.localStorage.getItem(SAVED_KEY);
       window.localStorage.setItem(SAVED_KEY, JSON.stringify({ "Old one": { delayMix: 55, fxOrder: "pdc" } }));
       applyPreset("s:Old one"); await wait(30);
-      const oldSaved = { shown: el.delayMix.value, rack: snapshot().rack };
+      const oldSaved = { shown: el[fxControl('delay', 'mix')].value, rack: snapshot().rack };
       el.presetName.value = "New one"; el.presetSave.click(); await wait(30);
       const stored = JSON.parse(window.localStorage.getItem(SAVED_KEY))["New one"];
       if (was === null) window.localStorage.removeItem(SAVED_KEY); else window.localStorage.setItem(SAVED_KEY, was);

@@ -337,7 +337,7 @@ with sync_playwright() as pw:
     # 0.10, inside Breathing's range - it may breathe, it may not churn as a
     # chorus does (0.4 to 0.6). Of five probes, four moved and the Drawbar
     # organ settled.
-    full = wet_pass("the Settled presets with the reverb at its fullest", {"reverbMix": 100, "reverbSpread": 100, "reverbSize": 100},
+    full = wet_pass("the Settled presets with the reverb at its fullest", {"rv1-mix": 100, "rv1-spread": 100, "rv1-size": 100},
                     ["Settled"])
     LATE_BOUND = 0.10
     within = lambda late: late < LATE_BOUND

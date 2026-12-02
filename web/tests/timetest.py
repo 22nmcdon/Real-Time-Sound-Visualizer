@@ -324,38 +324,38 @@ with sync_playwright() as pw:
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const set = (id, v, kind) => { el[id].value = String(v); el[id].dispatchEvent(new Event(kind)); };
       setView('bench'); setBenchTab('space');
-      const shown = el.timeGroup.offsetHeight > 0;
+      const shown = el[fxControl('delay', '')].offsetHeight > 0;
       /* The tempo by its slider, which the instrument hears (since 5b the face's
          delay follows the instrument's tempo; setTempo told the page alone). */
       const tempo = async (bpm) => { set('tempo', bpm, 'input'); await wait(300); };
       await tempo(120);
-      set('delaySync', '1/4', 'change');
-      const quarter = [genSettings().delayMs, el.delayMs.disabled, el.delayMsValue.textContent];
+      set(fxControl('delay', 'sync'), '1/4', 'change');
+      const quarter = [genSettings().delayMs, el[fxControl('delay', 'ms')].disabled, el[fxControl('delay', 'msValue')].textContent];
       // The slider shows the time in use, which is where a routing's lane
       // is drawn from; the free time under it is 375 and would be a lie.
-      const slid = el.delayMs.value;
-      set('delaySync', '1/8d', 'change');
+      const slid = el[fxControl('delay', 'ms')].value;
+      set(fxControl('delay', 'sync'), '1/8d', 'change');
       const dotted = genSettings().delayMs;
       await tempo(100);
-      const followed = [genSettings().delayMs, el.delayMsValue.textContent];
+      const followed = [genSettings().delayMs, el[fxControl('delay', 'msValue')].textContent];
       // The null: a tempo told to the page's clock alone (setTempo, no message); the instrument's stays 100.
       setTempo(60); await wait(300);
       const pageAlone = genSettings().delayMs;
       await tempo(100);
-      set('delaySync', '', 'change');
-      set('delayMs', 250, 'input');
-      const free = [genSettings().delayMs, el.delayMs.disabled];
-      set('delayMix', 40, 'input'); set('delayFeedback', 60, 'input');
-      el.delayPingPong.checked = true; el.delayPingPong.dispatchEvent(new Event('change'));
-      set('chorusMix', 30, 'input'); set('chorusRate', 150, 'input'); set('chorusDepth', 25, 'input');
-      set('chorusTime', 80, 'input'); set('chorusFeedback', 45, 'input');
+      set(fxControl('delay', 'sync'), '', 'change');
+      set(fxControl('delay', 'ms'), 250, 'input');
+      const free = [genSettings().delayMs, el[fxControl('delay', 'ms')].disabled];
+      set(fxControl('delay', 'mix'), 40, 'input'); set(fxControl('delay', 'feedback'), 60, 'input');
+      el[fxControl('delay', 'pingPong')].checked = true; el[fxControl('delay', 'pingPong')].dispatchEvent(new Event('change'));
+      set(fxControl('chorus', 'mix'), 30, 'input'); set(fxControl('chorus', 'rate'), 150, 'input'); set(fxControl('chorus', 'depth'), 25, 'input');
+      set(fxControl('chorus', 'time'), 80, 'input'); set(fxControl('chorus', 'feedback'), 45, 'input');
       const g = genSettings();
       const panel = [g.delayMix, g.delayFeedback, g.delayPingPong, g.chorusMix, g.chorusRate, g.chorusDepthMs,
                      g.chorusMs, g.chorusFeedback];
       const code = snapshot();
       restore({}); await wait(30);
       const g0 = genSettings();
-      const old = [g0.delayMix, g0.chorusMix, g0.delayMs, g0.delayPingPong, el.delaySync.value];
+      const old = [g0.delayMix, g0.chorusMix, g0.delayMs, g0.delayPingPong, el[fxControl('delay', 'sync')].value];
       restore(code); await wait(30);
       const g1 = genSettings();
       const back = [g1.delayMix, g1.delayMs, g1.delayFeedback, g1.delayPingPong, g1.chorusMix, g1.chorusRate,

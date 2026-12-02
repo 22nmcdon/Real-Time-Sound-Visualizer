@@ -97,11 +97,11 @@ on_face = set(by_id)
 missing = [k for k in words if k in on_face and not by_id[k].get("class")]
 check("every described control in the table has a class", not missing, ", ".join(missing))
 # The EQ's editor and switch (17 Nov) came after the audit: each in the table, by hand, with why.
-EQ_IDS = ("eqOn", "eqEditorOn", "eqThumb", "eqEditorClose", "eqLow", "eqLowFreq", "eqMid", "eqMidFreq", "eqMidWidth",
-          "eqHigh", "eqHighFreq", "linkEq")
+EQ_IDS = ("eq1-on", "eqEditorOn", "eq1-thumb", "eqEditorClose", "eq1-low", "eq1-lowFreq", "eq1-mid", "eq1-midFreq", "eq1-midWidth",
+          "eq1-high", "eq1-highFreq", "eq1-link")
 eq_missing = [k for k in EQ_IDS if not (by_id.get(k) or {}).get("class")]
 check("the EQ's controls, its switch and its editor's included, are each in the table with a class", not eq_missing, ", ".join(eq_missing))
-check("null: a table without the switch's row fails that", "eqOn" in [k for k in EQ_IDS if k not in {r["id"] for r in rows if r["id"] != "eqOn"}])
+check("null: a table without the switch's row fails that", "eq1-on" in [k for k in EQ_IDS if k not in {r["id"] for r in rows if r["id"] != "eq1-on"}])
 SUSPECTS = ("zoom", "timebase", "level", "position", "holdoff", "rotate", "midSide", "lagOn", "beamLevel", "beamXY",
             "traceWidth", "filterOn", "ch1Scale", "dispXY", "dispYT", "pictureOnly", "enlargeButton", "enlargeTrail",
             "graticuleOn", "inkAccent")

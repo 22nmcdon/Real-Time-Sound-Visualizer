@@ -332,8 +332,8 @@ def run(kit):
         y = np.array([float(v) for row in rows for v in row[3 * 128:4 * 128]])
         return x, y
     # Mirror and Radial are Custom's since the Plane's types (1 Dec): a fresh setup is Spin.
-    clip = [["control", "planeType", "custom"], ["control", "planeMirror", "1"], ["slider", "planeRadius", "25"],
-            ["control", "planeLimit", "1"], ["click", "planeOS4"]]
+    clip = [["control", "pl1-type", "custom"], ["control", "pl1-mirror", "1"], ["slider", "pl1-radius", "25"],
+            ["control", "pl1-limit", "1"], ["click", "pl1-os4"]]
     x, y = figure(clip)
     once = 0.25 * math.tanh(0.55 * math.sqrt(2) / 0.25)      # a diagonal of 0.55 clipped once at 0.25
     longest = float(np.hypot(x, y).max())
@@ -349,8 +349,8 @@ def run(kit):
     xh, yh = figure(clip, "midi.key>gen.radius@0.5")
     null("at half depth it is held at 0.5", abs(float(np.hypot(xh, yh).max()) - pushed) >= 0.01 * pushed,
          "%.4f" % float(np.hypot(xh, yh).max()))
-    xs0, ys0 = figure([["slider", "planeTwist", "0"]])
-    xs1, ys1 = figure([["slider", "planeTwist", "0"]], "midi.key>gen.twist@1")
+    xs0, ys0 = figure([["slider", "pl1-twist", "0"]])
+    xs1, ys1 = figure([["slider", "pl1-twist", "0"]], "midi.key>gen.twist@1")
     still, swirled = float(np.abs(xs0 - ys0).max()), float(np.abs(xs1 - ys1).max())
     check("a key on Twist swirls a figure whose slider is at nought", still < 1e-3 and swirled > 0.3,
           "%.4f still, %.4f swirled" % (still, swirled))

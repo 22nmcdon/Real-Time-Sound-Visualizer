@@ -73,7 +73,7 @@ int main(int argc, char** argv) {
                                             ? scope::utf16To8(scope::jsonStringify(back.setup)) : "(unread)");
     scope::Instrument ins;
     ins.prepare(48000, 512, p.setup);
-    for (const char* id : { "scanMemory", "pictureAmount", "vcfCut", "delayMix", "reverbMix", "amp", "oscScan" })
+    for (const char* id : { "scanMemory", "pictureAmount", "vcfCut", "dl1-mix", "rv1-mix", "amp", "oscScan" })
       num(("slider " + p.name + " " + id).c_str(), ins.slider(id));
     // A slider moved as the page writes it, and the routing's depth to the last digit.
     ins.apply(*scope::Instrument::slider("vcfCut", u"1234.5"));

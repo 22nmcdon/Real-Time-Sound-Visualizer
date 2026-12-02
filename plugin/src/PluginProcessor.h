@@ -242,14 +242,14 @@ class ScopeProcessor final : public juce::AudioProcessor, private juce::Timer {
        core's planeAmountTo says how): Spin's Mix, Crush's grid, and in Custom
        the old Twist on the old knob's law, so a project's automation of it
        plays an older sound as it did. */
-    { "twist", "Plane amount", "planeAmount", 3, true },
+    { "twist", "Plane amount", "pl1-amount", 3, true },
     // Shown as Delay mix since F5, the rack's name for the effect and its
     // amount; the id stays echo, so automation already written follows it.
-    { "echo", "Delay mix", "delayMix", 1, true },
+    { "echo", "Delay mix", "dl1-mix", 1, true },
     // P8e: the phaser's amount, and the morph last in a group of its own.
-    { "phaser", "Phaser mix", "phaserMix", 2, true },
+    { "phaser", "Phaser mix", "ph1-mix", 2, true },
     // P9, the reverb's amount (9 Nov), new in version 4; the morph still last.
-    { "reverb", "Reverb mix", "reverbMix", 4, true },
+    { "reverb", "Reverb mix", "rv1-mix", 4, true },
     { "morph", "Morph", "morphPos", 1, false },
     /* The amp envelope's Attack and Release (18 Nov, the owner's), new in
        version 7 and appended so every index before them - automation a host

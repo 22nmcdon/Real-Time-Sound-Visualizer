@@ -226,21 +226,21 @@ with sync_playwright() as pw:
     # 0.4. The Radial menu on first, since a radius with nothing at it is
     # hidden. Two taps on the Cutoff, unmarked, beside it as the null.
     # Radial is Custom's since the Plane's types (1 Dec): a fresh setup is Spin.
-    p.evaluate("() => { el.planeType.value = 'custom'; el.planeType.dispatchEvent(new Event('change')); el.planeLimit.value = '1'; el.planeLimit.dispatchEvent(new Event('change')); showControl('planeRadius'); }")
+    p.evaluate("() => { el[fxControl('plane', 'type')].value = 'custom'; el[fxControl('plane', 'type')].dispatchEvent(new Event('change')); el[fxControl('plane', 'limit')].value = '1'; el[fxControl('plane', 'limit')].dispatchEvent(new Event('change')); showControl(fxControl('plane', 'radius')); }")
     p.wait_for_timeout(300)
-    setv(p, "planeRadius", 70)
-    rb = p.locator("#planeRadiusRow .knob-face").bounding_box()
+    setv(p, "pl1-radius", 70)
+    rb = p.locator("#pl1-radiusRow .knob-face").bounding_box()
     rx, ry = rb["x"] + rb["width"] / 2, rb["y"] + rb["height"] / 2
     p.mouse.click(rx, ry); p.wait_for_timeout(120); p.mouse.click(rx, ry); p.wait_for_timeout(100)
-    marked = p.evaluate("""() => { const m = document.querySelector('#planeRadiusRow .knob-mark');
-      return { v: el.planeRadius.value, rest: el.planeRadius.defaultValue, radius: genSettings().planeRadius,
+    marked = p.evaluate("""() => { const m = document.querySelector('#' + fxControl('plane', 'radiusRow') + ' .knob-mark');
+      return { v: el[fxControl('plane', 'radius')].value, rest: el[fxControl('plane', 'radius')].defaultValue, radius: genSettings().planeRadius,
                t: m ? parseFloat(m.style.getPropertyValue('--t')) : null,
                others: document.querySelectorAll('.knob-mark').length }; }""")
     check("the Radius is marked at 0.2, its one mark on the face, and two taps land there, though it opens at 0.4",
           marked["v"] == "20" and marked["rest"] == "40" and abs(marked["radius"] - 0.2) < 1e-9
           and abs(marked["t"] - (20 - 2) / 98 * 270) < 1e-9 and marked["others"] == 1, str(marked))
     null("the mark is not at the default's angle", abs(marked["t"] - (40 - 2) / 98 * 270) > 10, str(marked["t"]))
-    p.evaluate("() => { el.planeLimit.value = '0'; el.planeLimit.dispatchEvent(new Event('change')); el.planeType.value = 'spin'; el.planeType.dispatchEvent(new Event('change')); }")
+    p.evaluate("() => { el[fxControl('plane', 'limit')].value = '0'; el[fxControl('plane', 'limit')].dispatchEvent(new Event('change')); el[fxControl('plane', 'type')].value = 'spin'; el[fxControl('plane', 'type')].dispatchEvent(new Event('change')); }")
 
     print("\n--- the picture lights the name, and a modulation is a ring on the face ---")
     lit = p.evaluate("""() => { const row = el.oscFm.closest('[data-mod-dest]'), label = row.querySelector(':scope > .menu-label');

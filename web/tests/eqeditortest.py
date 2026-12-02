@@ -79,8 +79,8 @@ def null(name, ok, detail=""):
 # places became a thousand over 20 Hz to 20 kHz on 22 Nov), width in tenths of an octave, as the knobs hold them
 # Each band's ink token and knob ids, by band (0 the low shelf, 1 the mid, 2 the high shelf, 3 the low cut, 4 the high cut).
 EQ_INK_NAMES = ["--ch6", "--ch2", "--ch4", "--ch3", "--ch5"]
-EQ_BAND_IDS_PY = [["eqLow", "eqLowFreq"], ["eqMid", "eqMidFreq", "eqMidWidth"], ["eqHigh", "eqHighFreq"],
-                  ["eqCutLowFreq", "eqCutLowQ"], ["eqCutHighFreq", "eqCutHighQ"]]
+EQ_BAND_IDS_PY = [["eq1-low", "eq1-lowFreq"], ["eq1-mid", "eq1-midFreq", "eq1-midWidth"], ["eq1-high", "eq1-highFreq"],
+                  ["eq1-cutLowFreq", "eq1-cutLowQ"], ["eq1-cutHighFreq", "eq1-cutHighQ"]]
 SETTINGS = [
     ("the shelves up", [30, 0, 30], [160, 1000, 4000], 10),
     ("the mockup's opening", [30, -40, 30], [160, 762, 4000], 14),
@@ -100,9 +100,9 @@ SET = """([g, hz, w, cut]) => {
   // The cuts switched on where a setting names them (23 Nov, version 15: they start off), off where it does not.
   setEqBandOn(3, !!cut); setEqBandOn(4, !!cut);
   cut = cut || [20, 71, 20000, 71];
-  const ids = [['eqLow', g[0]], ['eqMid', g[1]], ['eqHigh', g[2]], ['eqLowFreq', eqPos(0, hz[0])], ['eqMidFreq', eqPos(1, hz[1])],
-               ['eqHighFreq', eqPos(2, hz[2])], ['eqMidWidth', w], ['eqCutLowFreq', eqPos(3, cut[0])], ['eqCutLowQ', cut[1]],
-               ['eqCutHighFreq', eqPos(4, cut[2])], ['eqCutHighQ', cut[3]]];
+  const ids = [[fxControl('eq', 'low'), g[0]], [fxControl('eq', 'mid'), g[1]], [fxControl('eq', 'high'), g[2]], [fxControl('eq', 'lowFreq'), eqPos(0, hz[0])], [fxControl('eq', 'midFreq'), eqPos(1, hz[1])],
+               [fxControl('eq', 'highFreq'), eqPos(2, hz[2])], [fxControl('eq', 'midWidth'), w], [fxControl('eq', 'cutLowFreq'), eqPos(3, cut[0])], [fxControl('eq', 'cutLowQ'), cut[1]],
+               [fxControl('eq', 'cutHighFreq'), eqPos(4, cut[2])], [fxControl('eq', 'cutHighQ'), cut[3]]];
   for (const [id, v] of ids) setControl(id, v);
 }"""
 # Since 23 Nov (the band strip) the editor's points sit on their own band's
@@ -114,7 +114,7 @@ SET = """([g, hz, w, cut]) => {
 # its point at its resonance off it: it is left out of the plot's, and an
 # off band has neither a curve nor a dot on the line.
 MEASURE = """(which) => {
-  const svg = which === 'plot' ? el.eqPlot : el.eqThumbSvg;
+  const svg = which === 'plot' ? el.eqPlot : el[fxControl('eq', 'thumbSvg')];
   const parse = (path) => path.getAttribute('d').match(/[ML][^ML]+/g).map((t) => t.slice(1).trim().split(/\\s+/).map(Number));
   const yAt = (pts, x) => { for (let i = 1; i < pts.length; i++) if (pts[i][0] >= x) {
       const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; return x1 === x0 ? y1 : y0 + (y1 - y0) * (x - x0) / (x1 - x0); }
@@ -223,9 +223,9 @@ with sync_playwright() as pw:
       // The cuts (23 Nov): [low cut's place, its Q in hundredths, high cut's place, its Q], switched on where named.
       setEqBandOn(3, !!cut); setEqBandOn(4, !!cut);
       cut = cut || [59, 71, 985, 71];
-      const ids = [['eqLow', g[0]], ['eqMid', g[1]], ['eqHigh', g[2]], ['eqLowFreq', pos[0]], ['eqMidFreq', pos[1]],
-                   ['eqHighFreq', pos[2]], ['eqMidWidth', w], ['eqCutLowFreq', cut[0]], ['eqCutLowQ', cut[1]],
-                   ['eqCutHighFreq', cut[2]], ['eqCutHighQ', cut[3]]];
+      const ids = [[fxControl('eq', 'low'), g[0]], [fxControl('eq', 'mid'), g[1]], [fxControl('eq', 'high'), g[2]], [fxControl('eq', 'lowFreq'), pos[0]], [fxControl('eq', 'midFreq'), pos[1]],
+                   [fxControl('eq', 'highFreq'), pos[2]], [fxControl('eq', 'midWidth'), w], [fxControl('eq', 'cutLowFreq'), cut[0]], [fxControl('eq', 'cutLowQ'), cut[1]],
+                   [fxControl('eq', 'cutHighFreq'), cut[2]], [fxControl('eq', 'cutHighQ'), cut[3]]];
       for (const [id, v] of ids) setControl(id, v);
       paintEq();
       const svg = el.eqPlot.getBoundingClientRect(), ed = el.eqEditor.getBoundingClientRect(), geo = eqEd.geo;
@@ -291,7 +291,7 @@ with sync_playwright() as pw:
                        inside: f.left >= e.left - 0.5 && f.right <= e.right + 0.5 && f.bottom <= e.bottom + 0.5 && s.right <= e.right + 0.5,
                        scrolls: el.eqEditor.scrollHeight > el.eqEditor.clientHeight + 0.5,
                        cells: Array.from(el.eqStrip.children).filter((c) => c.scrollWidth <= c.clientWidth + 0.5).length,
-                       stored: el.eqStore.querySelectorAll('input').length,
+                       stored: el[fxControl('eq', 'store')].querySelectorAll('input').length,
                        plot: Math.round(el.eqPlot.getBoundingClientRect().height) }); }
           eqChoose(1); return out; }""")))
         for name, g, pos, wd, bands, edges, *cut in EDGE_CASES:
@@ -336,12 +336,12 @@ with sync_playwright() as pw:
     DOC_SHOTS = os.environ.get("EQ_DOC_SHOTS")
     for w, h in [(1400, 900), (960, 600)]:
         q = page(w, h)
-        q.evaluate("() => { restore({}); setEqOn(true); setControl('eqMid', 30); setControl('eqLow', -40); eqEd.sel = 4; openEqEditor(); }")
+        q.evaluate("() => { restore({}); setEqOn(true); setControl(fxControl('eq', 'mid'), 30); setControl(fxControl('eq', 'low'), -40); eqEd.sel = 4; openEqEditor(); }")
         q.wait_for_timeout(300)
         ring = lambda k: q.evaluate("""(k) => { const r = eqEd.parts.points[k].querySelector('.eq-ring').getBoundingClientRect();
                                                return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }""", k)
         plot = q.evaluate("() => { const r = el.eqPlot.getBoundingClientRect(); return { left: r.left, width: r.width }; }")
-        before = q.evaluate("() => [el.eqCutHighFreq.value, el.eqCutHighQ.value, el.eqCutLowFreq.value, el.eqCutLowQ.value, genSettings(0).eqCutHighHz, el.eqCutHighOn.checked, el.eqCutLowOn.checked]")
+        before = q.evaluate("() => [el[fxControl('eq', 'cutHighFreq')].value, el[fxControl('eq', 'cutHighQ')].value, el[fxControl('eq', 'cutLowFreq')].value, el[fxControl('eq', 'cutLowQ')].value, genSettings(0).eqCutHighHz, el[fxControl('eq', 'cutHighOn')].checked, el[fxControl('eq', 'cutLowOn')].checked]")
         hc, lc = ring(4), ring(3)
         # The high cut from 18 kHz, where it starts off (version 15), to about a third of the way back, and up for a bump;
         # the low cut in from 30 Hz, and down. A hand moving a band that is off switches it on.
@@ -349,10 +349,10 @@ with sync_playwright() as pw:
         q.mouse.move(lc["x"], lc["y"]); q.mouse.down(); q.mouse.move(lc["x"] + plot["width"] * 0.18, lc["y"] + 25, steps=12); q.mouse.up()
         q.wait_for_timeout(250)
         after = q.evaluate("""() => { const g = genSettings(0), s = document.querySelector('[data-fx-sum="eq"]').textContent;
-          return { knobs: [el.eqCutHighFreq.value, el.eqCutHighQ.value, el.eqCutLowFreq.value, el.eqCutLowQ.value],
+          return { knobs: [el[fxControl('eq', 'cutHighFreq')].value, el[fxControl('eq', 'cutHighQ')].value, el[fxControl('eq', 'cutLowFreq')].value, el[fxControl('eq', 'cutLowQ')].value],
                    hz: [g.eqCutHighHz, g.eqCutHighQ, g.eqCutLowHz, g.eqCutLowQ], sum: s,
                    undo: undoHistory.undo.length, dashed: eqEd.parts.points[4].querySelector('.eq-ring').getAttribute('stroke-dasharray'),
-                   on: [el.eqCutLowOn.checked, el.eqCutHighOn.checked] }; }""")
+                   on: [el[fxControl('eq', 'cutLowOn')].checked, el[fxControl('eq', 'cutHighOn')].checked] }; }""")
         if os.environ.get("EQ_SHOTS"): q.screenshot(path=os.path.join(os.environ["EQ_SHOTS"], "eq-%dx%d-cuts-pulled-in.png" % (w, h)))
         if DOC_SHOTS: q.screenshot(path=os.path.join(DOC_SHOTS, "editor-%dx%d.png" % (w, h)))
         print("    %dx%d before %s, after %s" % (w, h, before, after))
@@ -379,12 +379,12 @@ with sync_playwright() as pw:
         # Far past the foot and the right-hand edge, held there, and let go out there.
         q.mouse.move(a["x"], a["y"]); q.mouse.down()
         q.mouse.move(min(w - 2, plot["right"] + 200), min(h - 2, plot["bottom"] + 250), steps=14); q.mouse.up(); q.wait_for_timeout(200)
-        gone = q.evaluate("() => [el.eqMid.value, el.eqMidFreq.value]")
+        gone = q.evaluate("() => [el[fxControl('eq', 'mid')].value, el[fxControl('eq', 'midFreq')].value]")
         reach = q.evaluate(REACH, [[0, -160, 0], [301, 1000, 767], 10, [1], False])[0]
         if SHOTS: q.screenshot(path=os.path.join(SHOTS, "eq-%dx%d-foot-right.png" % (w, h)))
         b2 = ring(1)
         q.mouse.move(b2["x"], b2["y"]); q.mouse.down(); q.mouse.move(b2["x"] - 120, b2["y"] - 80, steps=10); q.mouse.up(); q.wait_for_timeout(200)
-        back = q.evaluate("() => [el.eqMid.value, el.eqMidFreq.value]")
+        back = q.evaluate("() => [el[fxControl('eq', 'mid')].value, el[fxControl('eq', 'midFreq')].value]")
         check("%dx%d: the mid's point dragged far past the foot and the right-hand edge is at -16 dB and 20 kHz" % (w, h),
               gone == ["-160", "1000"], str(gone))
         check("%dx%d: and is drawn in the plot's corner, wholly in reach" % (w, h), reach["missed"] == 0 and reach["inside"]
@@ -392,12 +392,12 @@ with sync_playwright() as pw:
         check("%dx%d: and grabbed again there by a hand it comes back up and in" % (w, h),
               int(back[0]) > -160 and int(back[1]) < 1000, str(back))
         # The high shelf, the owner's "lowpass", taken all the way to the right, and the low shelf all the way to the left.
-        q.evaluate("() => { restore({}); setEqOn(true); setControl('eqHigh', -90); setControl('eqLow', 60); paintEq(); }"); q.wait_for_timeout(100)
+        q.evaluate("() => { restore({}); setEqOn(true); setControl(fxControl('eq', 'high'), -90); setControl(fxControl('eq', 'low'), 60); paintEq(); }"); q.wait_for_timeout(100)
         hi, lo = ring(2), ring(0)
         q.mouse.move(hi["x"], hi["y"]); q.mouse.down(); q.mouse.move(min(w - 2, plot["right"] + 300), hi["y"], steps=12); q.mouse.up()
         q.mouse.move(lo["x"], lo["y"]); q.mouse.down(); q.mouse.move(max(2, plot["left"] - 300), lo["y"], steps=12); q.mouse.up()
         q.wait_for_timeout(200)
-        ends = q.evaluate("() => ({ high: el.eqHighFreq.value, low: el.eqLowFreq.value, hz: [genSettings(0).eqHighHz, genSettings(0).eqLowHz] })")
+        ends = q.evaluate("() => ({ high: el[fxControl('eq', 'highFreq')].value, low: el[fxControl('eq', 'lowFreq')].value, hz: [genSettings(0).eqHighHz, genSettings(0).eqLowHz] })")
         if SHOTS: q.screenshot(path=os.path.join(SHOTS, "eq-%dx%d-shelves-at-the-ends.png" % (w, h)))
         check("%dx%d: the high shelf's point dragged all the way to the right is at 20 kHz, the low shelf's to the left at 20 Hz, "
               "and the engine is told" % (w, h), ends["high"] == "1000" and ends["low"] == "0"
@@ -412,9 +412,9 @@ with sync_playwright() as pw:
     # - within a pixel and a half, the knobs' own steps (a tenth of a decibel, a hundredth of Q). Let go at the edge,
     # the point is still what is under its centre. The nulls: the point's place before the drag, and the sum's
     # height at the point's x, which is where today's editor drew it and which the high cut leaves.
-    SHAPED = """() => { restore({}); setEqOn(true); setControl('eqLow', 45); setControl('eqMid', -30); setControl('eqHigh', 40);
-      setEqBandOn(3, true); setEqBandOn(4, true); setControl('eqCutLowFreq', eqPos(3, 40)); setControl('eqCutHighFreq', eqPos(4, 9000));
-      setControl('eqCutHighQ', 140); eqEd.lastDown = null; paintEq(); }"""
+    SHAPED = """() => { restore({}); setEqOn(true); setControl(fxControl('eq', 'low'), 45); setControl(fxControl('eq', 'mid'), -30); setControl(fxControl('eq', 'high'), 40);
+      setEqBandOn(3, true); setEqBandOn(4, true); setControl(fxControl('eq', 'cutLowFreq'), eqPos(3, 40)); setControl(fxControl('eq', 'cutHighFreq'), eqPos(4, 9000));
+      setControl(fxControl('eq', 'cutHighQ'), 140); eqEd.lastDown = null; paintEq(); }"""
     GEO = """(k) => { const g = eqEd.geo, box = el.eqPlot.getBoundingClientRect(), s = box.width / g.w;
       const ring = eqEd.parts.points[k].querySelector('.eq-ring').getBoundingClientRect();
       const hi = eqIsCut(k) ? 20 * Math.log10(4) : k === 1 ? 12 : 6, lo = eqIsCut(k) ? 20 * Math.log10(0.5) : k === 1 ? -16 : -8;
@@ -462,7 +462,7 @@ with sync_playwright() as pw:
         q.evaluate("() => { eqEd.sel = 0; openEqEditor(); }"); q.wait_for_timeout(300)
         q.evaluate(SHAPED); q.wait_for_timeout(50)
         READ = """(k) => { const curve = el.eqPlot.querySelector('.eq-band-curve[data-band="' + k + '"]'), ring = eqEd.parts.points[k].querySelector('.eq-ring');
-          return { on: el[EQ_ON_ID[k]].checked, told: genSettings(0).eqMid, kept: el.eqMid.value, d: curve.getAttribute('d'),
+          return { on: el[EQ_ON_ID[k]].checked, told: genSettings(0).eqMid, kept: el[fxControl('eq', 'mid')].value, d: curve.getAttribute('d'),
                    dash: ring.getAttribute('stroke-dasharray'), stroke: ring.getAttribute('stroke'), sel: eqEd.sel,
                    sum: document.getElementById('eqSumPath').getAttribute('d'),
                    lamp: el.eqStrip.querySelector('[data-eq-band="' + k + '"] .eq-lamp').getAttribute('aria-pressed') }; }"""
@@ -512,15 +512,15 @@ with sync_playwright() as pw:
     box = p.evaluate("""() => { const r = eqEd.parts.points[1].querySelector('.eq-ring').getBoundingClientRect();
                                 const plot = el.eqPlot.getBoundingClientRect();
                                 return { x: r.left + r.width / 2, y: r.top + r.height / 2, left: plot.left + 60, top: plot.top + 30 }; }""")
-    before = p.evaluate("() => ({ undo: undoHistory.undo.length, knobs: [el.eqMid.value, el.eqMidFreq.value] })")
+    before = p.evaluate("() => ({ undo: undoHistory.undo.length, knobs: [el[fxControl('eq', 'mid')].value, el[fxControl('eq', 'midFreq')].value] })")
     # The null first: a drag on the plot away from any point.
     p.mouse.move(box["left"], box["top"]); p.mouse.down(); p.mouse.move(box["left"] + 40, box["top"] + 40, steps=6); p.mouse.up()
     p.wait_for_timeout(900)
-    empty = p.evaluate("() => ({ undo: undoHistory.undo.length, knobs: [el.eqMid.value, el.eqMidFreq.value] })")
+    empty = p.evaluate("() => ({ undo: undoHistory.undo.length, knobs: [el[fxControl('eq', 'mid')].value, el[fxControl('eq', 'midFreq')].value] })")
     p.mouse.move(box["x"], box["y"]); p.mouse.down(); p.mouse.move(box["x"] + 60, box["y"] - 70, steps=10)
-    held = p.evaluate("() => ({ undo: undoHistory.undo.length, knobs: [el.eqMid.value, el.eqMidFreq.value], sent: [genSettings(0).eqMid, genSettings(0).eqMidHz] })")
+    held = p.evaluate("() => ({ undo: undoHistory.undo.length, knobs: [el[fxControl('eq', 'mid')].value, el[fxControl('eq', 'midFreq')].value], sent: [genSettings(0).eqMid, genSettings(0).eqMidHz] })")
     p.mouse.up(); p.wait_for_timeout(900)
-    after = p.evaluate("() => ({ undo: undoHistory.undo.length, knobs: [el.eqMid.value, el.eqMidFreq.value], echo: [echo.eqMid, echo.eqMidPos] })")
+    after = p.evaluate("() => ({ undo: undoHistory.undo.length, knobs: [el[fxControl('eq', 'mid')].value, el[fxControl('eq', 'midFreq')].value], echo: [echo.eqMid, echo.eqMidPos] })")
     print("    before %s, the empty drag %s, held %s, after %s" % (before, empty, held, after))
     check("dragged up and right, the mid's point writes its knobs: a gain up and a place higher",
           int(after["knobs"][0]) > 0 and int(after["knobs"][1]) > 567, str(after))
@@ -530,7 +530,7 @@ with sync_playwright() as pw:
           "%d before, %d held, %d after" % (before["undo"], held["undo"], after["undo"]))
     null("a drag away from any point writes nothing and is no step", empty == before, str(empty))
     p.evaluate("() => el.undoButton.click()"); p.wait_for_timeout(300)
-    undone = p.evaluate("() => [el.eqMid.value, el.eqMidFreq.value]")
+    undone = p.evaluate("() => [el[fxControl('eq', 'mid')].value, el[fxControl('eq', 'midFreq')].value]")
     check("and undo puts the knobs back where they were", undone == before["knobs"], str(undone))
 
     print("\n--- moved while off ---")
@@ -538,15 +538,15 @@ with sync_playwright() as pw:
     box = p.evaluate("""() => { const r = eqEd.parts.points[0].querySelector('.eq-ring').getBoundingClientRect();
                                 return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }""")
     p.mouse.move(box["x"], box["y"]); p.mouse.down(); p.mouse.move(box["x"], box["y"] - 40, steps=6); p.mouse.up(); p.wait_for_timeout(100)
-    pointed = p.evaluate("() => ({ on: el.eqOn.checked, sent: genSettings(0).eqOn, low: el.eqLow.value })")
+    pointed = p.evaluate("() => ({ on: el[fxControl('eq', 'on')].checked, sent: genSettings(0).eqOn, low: el[fxControl('eq', 'low')].value })")
     check("a point dragged while the EQ is off switches it on, and the engine is told", pointed["on"] and pointed["sent"] is True
           and int(pointed["low"]) > 0, str(pointed))
     # The high shelf chosen, so its knobs are the foot's (23 Nov: only the chosen band's are).
     p.evaluate("() => { setEqOn(false); eqChoose(2); paintEq(); }"); p.wait_for_timeout(100)
-    face = p.evaluate("""() => { const f = el.eqHigh.closest('.menu-row').querySelector('.knob-face').getBoundingClientRect();
+    face = p.evaluate("""() => { const f = el[fxControl('eq', 'high')].closest('.menu-row').querySelector('.knob-face').getBoundingClientRect();
                                  return { x: f.left + f.width / 2, y: f.top + f.height / 2 }; }""")
     p.mouse.move(face["x"], face["y"]); p.mouse.down(); p.mouse.move(face["x"], face["y"] - 30, steps=5); p.mouse.up(); p.wait_for_timeout(100)
-    knobbed = p.evaluate("() => ({ on: el.eqOn.checked, high: el.eqHigh.value })")
+    knobbed = p.evaluate("() => ({ on: el[fxControl('eq', 'on')].checked, high: el[fxControl('eq', 'high')].value })")
     check("a gain's knob turned by a hand while off switches it on", knobbed["on"] and int(knobbed["high"]) > 0, str(knobbed))
 
     print("\n--- the keyboard, and a point's menu ---")
@@ -555,7 +555,7 @@ with sync_playwright() as pw:
     p.keyboard.press("Shift+Tab"); p.keyboard.press("Tab"); p.wait_for_timeout(50)
     focused = p.evaluate("() => document.activeElement.classList.contains('eq-pt') ? Number(document.activeElement.dataset.band) : null")
     p.keyboard.press("ArrowUp"); p.keyboard.press("Shift+ArrowRight"); p.keyboard.press("]"); p.wait_for_timeout(50)
-    keys = p.evaluate("() => [el.eqMid.value, el.eqMidFreq.value, el.eqMidWidth.value]")
+    keys = p.evaluate("() => [el[fxControl('eq', 'mid')].value, el[fxControl('eq', 'midFreq')].value, el[fxControl('eq', 'midWidth')].value]")
     check("opened, the mid's point has the focus, and Tab comes back to it", first == 1 and focused == 1, "%s, %s" % (first, focused))
     check("an arrow moves its gain half a decibel, Shift and an arrow its place four of the thousand steps, ] its width a tenth",
           keys == ["5", "571", "11"], str(keys))
@@ -571,26 +571,26 @@ with sync_playwright() as pw:
     check("Esc in the menu closes the menu only, the focus back on the point", esc1 == {"menu": False, "editor": True, "focus": True}, str(esc1))
     p.keyboard.press("Shift+F10"); p.wait_for_timeout(150)
     p.keyboard.press("ArrowDown"); p.keyboard.press("Enter"); p.wait_for_timeout(150)
-    reset = p.evaluate("() => [el.eqMid.value, el.eqMidFreq.value, el.eqMidWidth.value, eqEd.open]")
+    reset = p.evaluate("() => [el[fxControl('eq', 'mid')].value, el[fxControl('eq', 'midFreq')].value, el[fxControl('eq', 'midWidth')].value, eqEd.open]")
     check("its Reset puts the band back where it starts", reset == ["0", "567", "10", True], str(reset))
     p.keyboard.press("ArrowUp"); p.keyboard.press("ArrowUp"); p.wait_for_timeout(50)
     box = p.evaluate("""() => { const r = eqEd.parts.points[1].querySelector('.eq-ring').getBoundingClientRect();
                                 return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }""")
-    moved = p.evaluate("() => el.eqMid.value")
+    moved = p.evaluate("() => el[fxControl('eq', 'mid')].value")
     p.mouse.dblclick(box["x"], box["y"]); p.wait_for_timeout(100)
-    check("a double-click on a point resets it", moved == "10" and p.evaluate("() => el.eqMid.value") == "0", moved)
+    check("a double-click on a point resets it", moved == "10" and p.evaluate("() => el[fxControl('eq', 'mid')].value") == "0", moved)
     p.evaluate("() => eqFocusPoint()")
     p.keyboard.press("Escape"); p.wait_for_timeout(150)
-    esc2 = p.evaluate("() => ({ editor: eqEd.open, focus: document.activeElement === el.eqThumb, knobs: el.eqStore.querySelectorAll('input').length })")
+    esc2 = p.evaluate("() => ({ editor: eqEd.open, focus: document.activeElement === el[fxControl('eq', 'thumb')], knobs: el[fxControl('eq', 'store')].querySelectorAll('input').length })")
     check("Esc again closes the editor, the focus back on the curve, the knobs back in their store", esc2 == {"editor": False, "focus": True, "knobs": 11}, str(esc2))
 
     print("\n--- the line's small curve ---")
     thumb = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      const read = () => { const s = el.eqThumbSvg, sum = s.querySelector('.eq-thumb-sum'), flat = s.querySelectorAll('path');
+      const read = () => { const s = el[fxControl('eq', 'thumbSvg')], sum = s.querySelector('.eq-thumb-sum'), flat = s.querySelectorAll('path');
         return { sum: !!sum, other: !!s.querySelector('.eq-thumb-other'), dots: s.querySelectorAll('.eq-thumb-pt').length,
                  grey: Array.from(flat).some((p) => p.getAttribute('stroke') === 'var(--unresolved)') }; };
-      restore({}); setControl('eqLow', 60); setEqOn(false); paintEq(); await wait(50);
+      restore({}); setControl(fxControl('eq', 'low'), 60); setEqOn(false); paintEq(); await wait(50);
       const off = read();
       setEqOn(true); await wait(50);
       const on = read();
@@ -600,9 +600,9 @@ with sync_playwright() as pw:
       const linkedTwo = read();
       setLink('eq', false);
       document.getElementById('editHandB').click(); await wait(30);
-      setControl('eqHigh', -90); await wait(50);
+      setControl(fxControl('eq', 'high'), -90); await wait(50);
       const differ = read();
-      const otherInk = el.eqThumbSvg.querySelector('.eq-thumb-other') && el.eqThumbSvg.querySelector('.eq-thumb-other').getAttribute('stroke');
+      const otherInk = el[fxControl('eq', 'thumbSvg')].querySelector('.eq-thumb-other') && el[fxControl('eq', 'thumbSvg')].querySelector('.eq-thumb-other').getAttribute('stroke');
       setLink('eq', true);
       el.midiLayers.value = 'off'; el.midiLayers.dispatchEvent(new Event('change')); setScreenKeys(false); restore({});
       return { off, on, linkedTwo, differ, otherInk, lowerInk: 'var(--' + handInk(0) + ')' };

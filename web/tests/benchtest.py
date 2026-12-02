@@ -299,12 +299,12 @@ with sync_playwright() as pw:
       const wait = () => new Promise((r) => setTimeout(r, 450));
       setBenchTab('play');
       const before = { space: line('space'), ink: line('ink'), play: line('play') };
-      el.delayMix.value = '40'; echo.mix = 0.4;
+      el[fxControl('delay', 'mix')].value = '40'; echo.mix = 0.4;
       el.oscFm.value = '30';
       el.freq.value = '330';
       await wait();
       const after = { space: line('space'), ink: line('ink'), play: line('play') };
-      el.delayMix.value = '0'; echo.mix = 0;
+      el[fxControl('delay', 'mix')].value = '0'; echo.mix = 0;
       el.oscFm.value = '0';
       el.freq.value = '220';
       await wait();

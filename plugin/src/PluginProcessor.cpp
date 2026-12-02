@@ -86,7 +86,7 @@ void ScopeProcessor::readBack(Keep keep) {
   }
   panelLayer_ = instrument_.panelLayer();
   drawsPaint_ = instrument_.drawsPaint();
-  planeAmount_ = instrument_.slider("planeAmount");
+  planeAmount_ = instrument_.slider("pl1-amount");
 }
 
 bool ScopeProcessor::queue(std::optional<scope::Instrument::Command> command) {
@@ -482,7 +482,7 @@ void ScopeProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBu
   /* The Plane amount is the type's main amount (1 Dec): a type chosen, or its
      Mix or Twist moved on the face, moves it with no move of its own slider,
      so it reads back when it differs from what was last read back. */
-  else if (!(instrument_.slider("planeAmount") == planeAmount_)) readBack(Keep::sinceApplied);
+  else if (!(instrument_.slider("pl1-amount") == planeAmount_)) readBack(Keep::sinceApplied);
   // Each parameter the host has moved since the last block, to its slider.
   moved_.clear();
   for (std::size_t i = 0; i < kKnobs.size(); ++i) {

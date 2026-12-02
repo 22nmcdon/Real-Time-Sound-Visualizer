@@ -288,125 +288,125 @@ The band across the top of Play (17 Nov, `play-redesign.md`; with room since 19 
 
 | id | name | line | chars | paragraph |
 |---|---|---|---|---|
-| linkPlane | Plane’s link | Whether the Plane is the same in both hands or this hand’s own. Unlinking starts the other hand as a copy; linking copies this one over it. | 139 | - |
-| planeTypes | Type | One kind of Plane at a time. Spin shifts each note's partials; Orbit rings over them; Crush puts them on a grid. Custom is an older setup's. | 140 | yes — Custom shows only while a setup has it, and nothing new makes it; choosing a type with the Plane on starts the new type; the Picture's Memory turns the figure in every type, as it always did |
-| planeType | Type | The Plane's type: Spin, Orbit, Crush, or Custom for an older setup's bends. | 75 | - |
-| spinMix | Mix | How much of the shifted sound you hear. At nought Spin is off; between, the shift beats against the note, and a figure turns as it plays. | 137 | yes — the dry half is the same sound through the same allpass, so a rate of nought adds no phasing at any Mix |
-| spinRatio | Rate | How far each partial is shifted, as a part of each note's own pitch, so a chord stays in tune with itself. At ×0.5 a fifth above becomes a new root. | 148 | yes — at a simple ratio (a half, one, one and a half) the figure closes into a rose and stands still; just off one it turns; below nought it shifts down |
-| spinHz | Rate | How far every partial is shifted, in hertz, the same for every note: slow, a barber pole; faster, a chord turns inharmonic, bell-like. | 134 | - |
-| spinIns | Rate in | Whether Spin's rate follows each note's pitch, so a chord keeps its intervals, or is the same number of hertz for every note. | 125 | - |
-| spinIn | Rate in | What Spin's rate is in: a ratio of each note's pitch, or hertz. | 63 | - |
-| spinHand | Hand | Clean shifts every partial up, mono-safe. Raw turns the figure as drawn: what turns against it goes down, an octave under a lead at ×0.5. | 137 | yes — between them the two halves of the figure turn at different rates; Raw's octave down needs Width under 100, where the note draws an ellipse rather than a circle |
-| spinLowKeep | Low keep | Leaves everything under this frequency unshifted, so the bass stays where it is while what is above it moves. Off at nought. | 124 | - |
-| orbitRing | Ring | How much Orbit rings over each note and how long: nought is off, and every step up rings a little more and a little longer, to four seconds. | 140 | yes — a strong ring makes the start of each note quieter and the ring swells up to it, the loudness kept near the dry's; on a pure tone it can only swell under the note and carry it on after |
-| orbitColour | Colour | Where Orbit rings: low in each note's harmonics to the left, high to the right, leaning one way of turning or the other; near the top the ring moves. | 138 | yes — it never rings only one way, so something always rings, a sine included; the governor may ring only the lower four of eight on a heavy chord, and the line says so |
-| orbitNote | Orbit | What Orbit does: a ring at each note's harmonics, more the way the figure turns. On a pure tone it can only swell and carry the note on. | 135 | - |
-| planeAmount | Plane amount | The host's one knob on the Plane: Spin's Mix, Orbit's Ring, Crush's grid, or an older setup's Twist. Its dot is on that control. | 130 | - |
-| planeTwist | Twist | Custom's: turns each point by more the further it is from the middle, so loud parts swirl and the quiet centre stays still. | 129 | yes — the reading is the turn at full scale; a source swirls it half a turn at most; with Picture above nought, Memory pushes it when the figure stops moving, in every type |
+| pl1-link | Plane’s link | Whether the Plane is the same in both hands or this hand’s own. Unlinking starts the other hand as a copy; linking copies this one over it. | 139 | - |
+| pl1-types | Type | One kind of Plane at a time. Spin shifts each note's partials; Orbit rings over them; Crush puts them on a grid. Custom is an older setup's. | 140 | yes — Custom shows only while a setup has it, and nothing new makes it; choosing a type with the Plane on starts the new type; the Picture's Memory turns the figure in every type, as it always did |
+| pl1-type | Type | The Plane's type: Spin, Orbit, Crush, or Custom for an older setup's bends. | 75 | - |
+| pl1-spinMix | Mix | How much of the shifted sound you hear. At nought Spin is off; between, the shift beats against the note, and a figure turns as it plays. | 137 | yes — the dry half is the same sound through the same allpass, so a rate of nought adds no phasing at any Mix |
+| pl1-spinRatio | Rate | How far each partial is shifted, as a part of each note's own pitch, so a chord stays in tune with itself. At ×0.5 a fifth above becomes a new root. | 148 | yes — at a simple ratio (a half, one, one and a half) the figure closes into a rose and stands still; just off one it turns; below nought it shifts down |
+| pl1-spinHz | Rate | How far every partial is shifted, in hertz, the same for every note: slow, a barber pole; faster, a chord turns inharmonic, bell-like. | 134 | - |
+| pl1-spinIns | Rate in | Whether Spin's rate follows each note's pitch, so a chord keeps its intervals, or is the same number of hertz for every note. | 125 | - |
+| pl1-spinIn | Rate in | What Spin's rate is in: a ratio of each note's pitch, or hertz. | 63 | - |
+| pl1-spinHand | Hand | Clean shifts every partial up, mono-safe. Raw turns the figure as drawn: what turns against it goes down, an octave under a lead at ×0.5. | 137 | yes — between them the two halves of the figure turn at different rates; Raw's octave down needs Width under 100, where the note draws an ellipse rather than a circle |
+| pl1-spinLowKeep | Low keep | Leaves everything under this frequency unshifted, so the bass stays where it is while what is above it moves. Off at nought. | 124 | - |
+| pl1-orbitRing | Ring | How much Orbit rings over each note and how long: nought is off, and every step up rings a little more and a little longer, to four seconds. | 140 | yes — a strong ring makes the start of each note quieter and the ring swells up to it, the loudness kept near the dry's; on a pure tone it can only swell under the note and carry it on after |
+| pl1-orbitColour | Colour | Where Orbit rings: low in each note's harmonics to the left, high to the right, leaning one way of turning or the other; near the top the ring moves. | 138 | yes — it never rings only one way, so something always rings, a sine included; the governor may ring only the lower four of eight on a heavy chord, and the line says so |
+| pl1-orbitNote | Orbit | What Orbit does: a ring at each note's harmonics, more the way the figure turns. On a pure tone it can only swell and carry the note on. | 135 | - |
+| pl1-amount | Plane amount | The host's one knob on the Plane: Spin's Mix, Orbit's Ring, Crush's grid, or an older setup's Twist. Its dot is on that control. | 130 | - |
+| pl1-twist | Twist | Custom's: turns each point by more the further it is from the middle, so loud parts swirl and the quiet centre stays still. | 129 | yes — the reading is the turn at full scale; a source swirls it half a turn at most; with Picture above nought, Memory pushes it when the figure stops moving, in every type |
 | rotate | Screen turn | From an older setup: turns the figure on the screen only, and Scan reads it turned. Space's Turn turns the sound itself. | 120 | yes — shown only while a setup has it away from nought; nothing new writes it; worth most with a source on it; Numbers read decides whether the readings follow it |
-| planeTurn | B's turn | From an older setup: the upper hand's own turn, while the Plane is its own. Space's Turn, the hand's own, does it now. | 118 | - |
-| planeMirror | Mirror | Folds the figure onto one half of itself; to the ear, the octave-up pedal, every harmonic even. The folded wave sits above zero. | 128 | yes — which half each choice folds; the offset reaches the speakers unless AC coupling, under Vertical, takes it off |
-| planeLimit | Radial | What happens where the figure meets a circle of the Radius. Clip rounds loud parts off without bending the stereo image; Fold reflects them back in. | 148 | - |
-| planeRadius | Radius | Where the clip or fold acts, as a part of full scale. Smaller, and more of the figure meets the circle: quieter and more distorted. | 131 | yes — marked at 0.2, where the owner found the clip quieter and distorted in a way worth keeping; two taps land there; shown only while Radial is on |
-| planeSnap | Snap | Puts both channels on a grid: a bitcrusher to the ear and pixels on the screen. Five bits is the coarser. | 105 | - |
-| planeModes | Chord · Each note | Where Crush and Custom act. Chord bends the sum of the notes, which turns a chord to grit; Each note bends every note alone. | 129 | yes — Each note is matched to Chord's level as you play, settling over about half a second; in Dyad and Mono the notes are not summed, so the two are the same; under a full voice budget Each note steps down to 1× before a note goes, and the line says so; Spin acts on each note by design, so the switch shows Each note, faint, under it |
-| planeMode | Chord · Each note | Where the bends act: on the chord, after the notes are summed, or on each note before the sum. | 94 | - |
-| planeOS1 | Oversampling (1×) | The bending ones at the sample rate: cheapest, and what they add above half of it folds back as stray notes out of the key. | 123 | yes — the bending ones are Mirror, Radial, Twist and Snap; while any is on the picture and sound are 0.7 ms later; the clip’s worst stray tone at 4 kHz is 27, 55 and 108 dB down at 1×, 2× and 4× |
-| planeOS2 | Oversampling (2×) | The bending ones at twice the sample rate, the default, so most of the stray tones they add are filtered off rather than folded back. | 133 | yes — as 1× |
-| planeOS4 | Oversampling (4×) | Four times the sample rate: cleaner still on a hard clip or a high note, at twice the cost of 2×. Fold and Snap stay rough at any rate. | 135 | yes — as 1× |
-| planeScaleX | Scale X | From an older setup: the left's level before the bend, kept so it plays as it did. Space's Width widens after the bend. | 119 | - |
-| planeScaleY | Scale Y | From an older setup: the right's level before the bend, kept so it plays as it did. Space's Width widens after the bend. | 120 | - |
-| planeShear | Shear | From an older setup: some of the right fed into the left, before the bend, kept so it plays as it did. | 102 | - |
-| planeSoft | Soft | Rounds the corners of Mirror, Fold and Snap: less fizz, and at 100 Snap's steps are smooth. It makes Fold act sooner, below the radius too. | 139 | yes — Clip and Twist have no corner to round and ignore it; at 100 Fold is a sine folder, which lifts a figure inside the radius by up to 3.9 dB |
+| pl1-turn | B's turn | From an older setup: the upper hand's own turn, while the Plane is its own. Space's Turn, the hand's own, does it now. | 118 | - |
+| pl1-mirror | Mirror | Folds the figure onto one half of itself; to the ear, the octave-up pedal, every harmonic even. The folded wave sits above zero. | 128 | yes — which half each choice folds; the offset reaches the speakers unless AC coupling, under Vertical, takes it off |
+| pl1-limit | Radial | What happens where the figure meets a circle of the Radius. Clip rounds loud parts off without bending the stereo image; Fold reflects them back in. | 148 | - |
+| pl1-radius | Radius | Where the clip or fold acts, as a part of full scale. Smaller, and more of the figure meets the circle: quieter and more distorted. | 131 | yes — marked at 0.2, where the owner found the clip quieter and distorted in a way worth keeping; two taps land there; shown only while Radial is on |
+| pl1-snap | Snap | Puts both channels on a grid: a bitcrusher to the ear and pixels on the screen. Five bits is the coarser. | 105 | - |
+| pl1-modes | Chord · Each note | Where Crush and Custom act. Chord bends the sum of the notes, which turns a chord to grit; Each note bends every note alone. | 129 | yes — Each note is matched to Chord's level as you play, settling over about half a second; in Dyad and Mono the notes are not summed, so the two are the same; under a full voice budget Each note steps down to 1× before a note goes, and the line says so; Spin acts on each note by design, so the switch shows Each note, faint, under it |
+| pl1-mode | Chord · Each note | Where the bends act: on the chord, after the notes are summed, or on each note before the sum. | 94 | - |
+| pl1-os1 | Oversampling (1×) | The bending ones at the sample rate: cheapest, and what they add above half of it folds back as stray notes out of the key. | 123 | yes — the bending ones are Mirror, Radial, Twist and Snap; while any is on the picture and sound are 0.7 ms later; the clip’s worst stray tone at 4 kHz is 27, 55 and 108 dB down at 1×, 2× and 4× |
+| pl1-os2 | Oversampling (2×) | The bending ones at twice the sample rate, the default, so most of the stray tones they add are filtered off rather than folded back. | 133 | yes — as 1× |
+| pl1-os4 | Oversampling (4×) | Four times the sample rate: cleaner still on a hard clip or a high note, at twice the cost of 2×. Fold and Snap stay rough at any rate. | 135 | yes — as 1× |
+| pl1-scaleX | Scale X | From an older setup: the left's level before the bend, kept so it plays as it did. Space's Width widens after the bend. | 119 | - |
+| pl1-scaleY | Scale Y | From an older setup: the right's level before the bend, kept so it plays as it did. Space's Width widens after the bend. | 120 | - |
+| pl1-shear | Shear | From an older setup: some of the right fed into the left, before the bend, kept so it plays as it did. | 102 | - |
+| pl1-soft | Soft | Rounds the corners of Mirror, Fold and Snap: less fizz, and at 100 Snap's steps are smooth. It makes Fold act sooner, below the radius too. | 139 | yes — Clip and Twist have no corner to round and ignore it; at 100 Fold is a sine folder, which lifts a figure inside the radius by up to 3.9 dB |
 
 ### EQ
 
 | id | name | line | chars | paragraph |
 |---|---|---|---|---|
-| linkEq | EQ’s link | Whether the EQ is the same in both hands or this hand’s own. Unlinking starts the other hand as a copy; linking copies this one over it. | 136 | - |
-| linkSpace | Space's link | Whether Space is the same in both hands or this hand's own. Unlinking starts the other hand as a copy; linking copies this one over it. | 135 | - |
-| spaceWidth | Width | The side scaled, the middle kept: nought is mono, 100 as it was, 150 wider. The mono sum never changes. | 103 | - |
-| spaceTurn | Turn | Turns the sound and the figure up to 45 degrees either way: on a mono sound a pan that keeps its power, and mono-safe. | 118 | yes — at 45 degrees a mono line loses 3 dB in mono and no more; past it a line would cancel in mono, so the knob stops there; it can take a source |
-| spaceSwing | Swing | Swings the turn back and forth smoothly at this rate, within 45 degrees. With the Picture reading, it can keep a held note moving. | 130 | yes — under the arrow it can follow the tempo in bars, or go right round, which is not mono-safe; it adds no partial, only movement |
-| spaceSync | Swing in | Ties the Swing to the tempo, from eight bars to a beat; Free uses its own rate. | 86 | - |
-| spaceOffset | Offset | Puts the right channel up to 20 ms later: a line opens into an ellipse. In mono it is a comb, notches through the sound. | 120 | - |
-| spaceFull | Swing all the way round | Turns the sound right round rather than swinging it: through the angles where a mono sound cancels in mono. | 107 | - |
-| eqOn | EQ on | Whether the EQ is in: off, it is not there at all and keeps its curve; on, you hear the curve. Its switch, and the editor's, press it. | 134 | - |
-| eqThumb | The EQ’s curve | What the five points do together, 20 Hz to 20 kHz; flat and grey while the EQ is off. Press it to shape the curve over the tabs. | 128 | - |
+| eq1-link | EQ’s link | Whether the EQ is the same in both hands or this hand’s own. Unlinking starts the other hand as a copy; linking copies this one over it. | 136 | - |
+| sp1-link | Space's link | Whether Space is the same in both hands or this hand's own. Unlinking starts the other hand as a copy; linking copies this one over it. | 135 | - |
+| sp1-width | Width | The side scaled, the middle kept: nought is mono, 100 as it was, 150 wider. The mono sum never changes. | 103 | - |
+| sp1-turn | Turn | Turns the sound and the figure up to 45 degrees either way: on a mono sound a pan that keeps its power, and mono-safe. | 118 | yes — at 45 degrees a mono line loses 3 dB in mono and no more; past it a line would cancel in mono, so the knob stops there; it can take a source |
+| sp1-swing | Swing | Swings the turn back and forth smoothly at this rate, within 45 degrees. With the Picture reading, it can keep a held note moving. | 130 | yes — under the arrow it can follow the tempo in bars, or go right round, which is not mono-safe; it adds no partial, only movement |
+| sp1-sync | Swing in | Ties the Swing to the tempo, from eight bars to a beat; Free uses its own rate. | 86 | - |
+| sp1-offset | Offset | Puts the right channel up to 20 ms later: a line opens into an ellipse. In mono it is a comb, notches through the sound. | 120 | - |
+| sp1-full | Swing all the way round | Turns the sound right round rather than swinging it: through the angles where a mono sound cancels in mono. | 107 | - |
+| eq1-on | EQ on | Whether the EQ is in: off, it is not there at all and keeps its curve; on, you hear the curve. Its switch, and the editor's, press it. | 134 | - |
+| eq1-thumb | The EQ’s curve | What the five points do together, 20 Hz to 20 kHz; flat and grey while the EQ is off. Press it to shape the curve over the tabs. | 128 | - |
 | eqEditorOn | EQ on or off | Off, the EQ is not there at all and its curve is kept; on, you hear the bands switched on. Moving a point switches it on. | 121 | - |
 | eqEditorClose | Close | Closes the EQ’s editor and brings the tab back. The curve stays as you left it. | 79 | - |
-| eqLow | Low | Lifts or cuts everything below the low shelf’s corner, from 16 dB down to 12 up: weight under the sound, the figure longer at its lowest notes. | 143 | yes — a shelf, the Web Audio node’s, on both channels alike; where it acts is Low at, in the editor, under the curve |
-| eqMid | Mid | Lifts or cuts a band around Mid at, as wide as Width, from 16 dB down to 12 up: a boost brings that part forward, a cut hollows it out. | 135 | - |
-| eqHigh | High | Lifts or cuts everything above the high shelf’s corner, from 16 dB down to 12 up: air over the sound, or a darker one with softer corners. | 138 | - |
-| eqLowFreq | Low at | Where the low shelf turns, anywhere from 20 Hz to 20 kHz; it starts at 160 Hz. The gain is half its full amount there. | 118 | - |
-| eqMidFreq | Mid at | The middle of the mid band, anywhere from 20 Hz to 20 kHz; it starts at 1 kHz. | 78 | - |
-| eqMidWidth | Width | How wide the mid band is, from a fifth of an octave, a narrow notch or peak, to four octaves, a broad tilt of the middle. | 121 | - |
-| eqHighFreq | High at | Where the high shelf turns, anywhere from 20 Hz to 20 kHz; it starts at 4 kHz. Near the top it reaches only the last overtones. | 127 | - |
-| eqCutLowFreq | Low cut | Takes away everything below it, 12 dB an octave, anywhere from 20 Hz to 20 kHz. It starts at 30 Hz, switched off. | 113 | - |
-| eqCutLowQ | Q | The low cut's resonance: 0.71 is the flattest, with no bump; up to 4 rings a bump of 12 dB at the cut; 0.5 rounds it softer. | 124 | - |
-| eqCutHighFreq | High cut | Takes away everything above it, 12 dB an octave, anywhere from 20 Hz to 20 kHz. It starts at 18 kHz, switched off. | 114 | - |
-| eqCutHighQ | Q | The high cut's resonance: 0.71 is the flattest, with no bump; up to 4 rings a bump of 12 dB at the cut; 0.5 rounds it softer. | 125 | - |
-| eqCutLowOn | Low cut on | Whether the low cut is in. It starts off, at 30 Hz; switched on, it cuts there at once. Its lamp in the strip presses it. | 121 | - |
-| eqLowOn | Low shelf on | Whether the low shelf is in: off, it is out of the sound and keeps its gain. Its lamp in the EQ's strip presses it. | 115 | - |
-| eqMidOn | Mid on | Whether the mid band is in: off, it is out of the sound and keeps its gain and width. Its lamp in the EQ's strip presses it. | 124 | - |
-| eqHighOn | High shelf on | Whether the high shelf is in: off, it is out of the sound and keeps its gain. Its lamp in the EQ's strip presses it. | 116 | - |
-| eqCutHighOn | High cut on | Whether the high cut is in. It starts off, at 18 kHz; switched on, it cuts there at once. Its lamp in the strip presses it. | 123 | - |
+| eq1-low | Low | Lifts or cuts everything below the low shelf’s corner, from 16 dB down to 12 up: weight under the sound, the figure longer at its lowest notes. | 143 | yes — a shelf, the Web Audio node’s, on both channels alike; where it acts is Low at, in the editor, under the curve |
+| eq1-mid | Mid | Lifts or cuts a band around Mid at, as wide as Width, from 16 dB down to 12 up: a boost brings that part forward, a cut hollows it out. | 135 | - |
+| eq1-high | High | Lifts or cuts everything above the high shelf’s corner, from 16 dB down to 12 up: air over the sound, or a darker one with softer corners. | 138 | - |
+| eq1-lowFreq | Low at | Where the low shelf turns, anywhere from 20 Hz to 20 kHz; it starts at 160 Hz. The gain is half its full amount there. | 118 | - |
+| eq1-midFreq | Mid at | The middle of the mid band, anywhere from 20 Hz to 20 kHz; it starts at 1 kHz. | 78 | - |
+| eq1-midWidth | Width | How wide the mid band is, from a fifth of an octave, a narrow notch or peak, to four octaves, a broad tilt of the middle. | 121 | - |
+| eq1-highFreq | High at | Where the high shelf turns, anywhere from 20 Hz to 20 kHz; it starts at 4 kHz. Near the top it reaches only the last overtones. | 127 | - |
+| eq1-cutLowFreq | Low cut | Takes away everything below it, 12 dB an octave, anywhere from 20 Hz to 20 kHz. It starts at 30 Hz, switched off. | 113 | - |
+| eq1-cutLowQ | Q | The low cut's resonance: 0.71 is the flattest, with no bump; up to 4 rings a bump of 12 dB at the cut; 0.5 rounds it softer. | 124 | - |
+| eq1-cutHighFreq | High cut | Takes away everything above it, 12 dB an octave, anywhere from 20 Hz to 20 kHz. It starts at 18 kHz, switched off. | 114 | - |
+| eq1-cutHighQ | Q | The high cut's resonance: 0.71 is the flattest, with no bump; up to 4 rings a bump of 12 dB at the cut; 0.5 rounds it softer. | 125 | - |
+| eq1-cutLowOn | Low cut on | Whether the low cut is in. It starts off, at 30 Hz; switched on, it cuts there at once. Its lamp in the strip presses it. | 121 | - |
+| eq1-lowOn | Low shelf on | Whether the low shelf is in: off, it is out of the sound and keeps its gain. Its lamp in the EQ's strip presses it. | 115 | - |
+| eq1-midOn | Mid on | Whether the mid band is in: off, it is out of the sound and keeps its gain and width. Its lamp in the EQ's strip presses it. | 124 | - |
+| eq1-highOn | High shelf on | Whether the high shelf is in: off, it is out of the sound and keeps its gain. Its lamp in the EQ's strip presses it. | 116 | - |
+| eq1-cutHighOn | High cut on | Whether the high cut is in. It starts off, at 18 kHz; switched on, it cuts there at once. Its lamp in the strip presses it. | 123 | - |
 | eqBandReset | Reset band | Puts the chosen band back where it starts, a gain of nought or a cut at its start, and leaves its switch as it is. | 114 | - |
 
 ### Phaser
 
 | id | name | line | chars | paragraph |
 |---|---|---|---|---|
-| linkPhaser | Phaser’s link | Whether the phaser is the same in both hands or this hand’s own. Unlinking starts the other hand as a copy; linking copies this one over it. | 140 | - |
-| phaserMix | Mix | How much phaser you hear; nought is off. It opens a line into a loop that widens and closes, and twists a figure unevenly. | 122 | yes — with Picture above nought, Memory brings it in on a figure that has stopped moving; a source on it runs the phaser from nought |
-| phaserRate | Sweep | How fast the notches sweep, one channel on a sine and the other on its cosine: the pace at which the loop widens and closes. | 124 | - |
-| phaserDepth | Range | How far the sweep reaches, up to two and a half octaves either side of 700 Hz. At nought the notches stand still. | 113 | - |
-| phaserFeedback | Resonance | Feeds the phaser back on itself to sharpen its two notches. Stops at 0.75 so it never rings on, and takes no source. | 116 | - |
+| ph1-link | Phaser’s link | Whether the phaser is the same in both hands or this hand’s own. Unlinking starts the other hand as a copy; linking copies this one over it. | 140 | - |
+| ph1-mix | Mix | How much phaser you hear; nought is off. It opens a line into a loop that widens and closes, and twists a figure unevenly. | 122 | yes — with Picture above nought, Memory brings it in on a figure that has stopped moving; a source on it runs the phaser from nought |
+| ph1-rate | Sweep | How fast the notches sweep, one channel on a sine and the other on its cosine: the pace at which the loop widens and closes. | 124 | - |
+| ph1-depth | Range | How far the sweep reaches, up to two and a half octaves either side of 700 Hz. At nought the notches stand still. | 113 | - |
+| ph1-feedback | Resonance | Feeds the phaser back on itself to sharpen its two notches. Stops at 0.75 so it never rings on, and takes no source. | 116 | - |
 
 ### Chorus
 
 | id | name | line | chars | paragraph |
 |---|---|---|---|---|
-| linkChorus | Chorus’s link | Whether the chorus is the same in both hands or this hand’s own. Unlinking starts the other hand as a copy; linking copies this one over it. | 140 | - |
-| chorusMix | Mix | How much chorus you hear; nought is off. A late copy of the pair whose lateness swings, so the figure breathes and turns. | 121 | - |
-| chorusRate | Rate | How fast the copy’s lateness swings, one channel on a sine and the other on its cosine: the pace the figure breathes and turns at. | 130 | - |
-| chorusDepth | Depth | How far the copy’s lateness swings either side of Centre. More is a wider wobble in pitch and a figure that breathes further. | 125 | - |
-| chorusTime | Centre · Delay | How late the copy sits, 1 to 30 ms; short, with Feedback up, it rings. In Drift, Delay: how late the latest copy sits, from 5 ms. | 129 | - |
-| chorusFeedback | Feedback | Feeds the copy back into itself, which makes the chorus a flanger: with a short Centre it rings at a pitch of its own. | 118 | - |
-| chorusModes | Chorus · Drift | The Chorus, a late copy swinging in time, or Drift: three to six copies, each shifted by its own slow hertz, so it moves with no wobble in pitch. | 145 | yes — Drift is a frequency-shift ensemble: each copy beats against the sound at its own rate, rates that share no small ratio, so the motion never lines up; the copies are high passed at 150 Hz, so the bass stays dry and in the middle; Depth and Feedback are the Chorus's alone, Width, Copies and Wander Drift's; Mix, Rate and the Delay (the Chorus's Centre) are both's |
-| chorusMode | Mode | The Chorus's mode: the Chorus, or Drift. | 40 | - |
-| driftWidth | Width | Spreads Drift's copies to the two sides. 50% is about the Chorus's width; 100% makes the ears unrelated and loses about 3 dB in mono. | 133 | yes — measured on a held triad at a Mix of 60: the left and right alike by 0.69 at nought, 0.34 at 50%, 0.09 at 75% and -0.11 at 100%, against the Chorus's 0.64; in mono the copies are where they were at every Width, so what the Width adds to the sides is lost there, 1.0 dB more than the dry at 50%, 1.9 at 75% and 2.8 at 100%; the line says not mono-safe from 75% |
-| driftCopies | Copies | How many shifted copies Drift makes, three to six, each its own lateness and its own slow shift. More is thicker. | 113 | - |
-| driftWander | Wander | Lets each copy's shift wander on its own, so the motion never quite repeats. At nought each shift is steady. | 108 | - |
+| ch1-link | Chorus’s link | Whether the chorus is the same in both hands or this hand’s own. Unlinking starts the other hand as a copy; linking copies this one over it. | 140 | - |
+| ch1-mix | Mix | How much chorus you hear; nought is off. A late copy of the pair whose lateness swings, so the figure breathes and turns. | 121 | - |
+| ch1-rate | Rate | How fast the copy’s lateness swings, one channel on a sine and the other on its cosine: the pace the figure breathes and turns at. | 130 | - |
+| ch1-depth | Depth | How far the copy’s lateness swings either side of Centre. More is a wider wobble in pitch and a figure that breathes further. | 125 | - |
+| ch1-time | Centre · Delay | How late the copy sits, 1 to 30 ms; short, with Feedback up, it rings. In Drift, Delay: how late the latest copy sits, from 5 ms. | 129 | - |
+| ch1-feedback | Feedback | Feeds the copy back into itself, which makes the chorus a flanger: with a short Centre it rings at a pitch of its own. | 118 | - |
+| ch1-modes | Chorus · Drift | The Chorus, a late copy swinging in time, or Drift: three to six copies, each shifted by its own slow hertz, so it moves with no wobble in pitch. | 145 | yes — Drift is a frequency-shift ensemble: each copy beats against the sound at its own rate, rates that share no small ratio, so the motion never lines up; the copies are high passed at 150 Hz, so the bass stays dry and in the middle; Depth and Feedback are the Chorus's alone, Width, Copies and Wander Drift's; Mix, Rate and the Delay (the Chorus's Centre) are both's |
+| ch1-mode | Mode | The Chorus's mode: the Chorus, or Drift. | 40 | - |
+| ch1-width | Width | Spreads Drift's copies to the two sides. 50% is about the Chorus's width; 100% makes the ears unrelated and loses about 3 dB in mono. | 133 | yes — measured on a held triad at a Mix of 60: the left and right alike by 0.69 at nought, 0.34 at 50%, 0.09 at 75% and -0.11 at 100%, against the Chorus's 0.64; in mono the copies are where they were at every Width, so what the Width adds to the sides is lost there, 1.0 dB more than the dry at 50%, 1.9 at 75% and 2.8 at 100%; the line says not mono-safe from 75% |
+| ch1-copies | Copies | How many shifted copies Drift makes, three to six, each its own lateness and its own slow shift. More is thicker. | 113 | - |
+| ch1-wander | Wander | Lets each copy's shift wander on its own, so the motion never quite repeats. At nought each shift is steady. | 108 | - |
 
 ### Delay
 
 | id | name | line | chars | paragraph |
 |---|---|---|---|---|
-| linkDelay | Delay’s link | Whether the delay is the same in both hands or this hand’s own. Unlinking starts the other hand as a copy; linking copies this one over it. | 139 | - |
-| delayMix | Mix | How loud the repeats are; nought is off. In X–Y they are ghost figures trailing the live one. | 93 | yes — a source on it brings repeats in from none, and the delay keeps listening at nought; with Picture above nought, Motion pushes it; near full it keeps a held chord moving |
-| delayMs | Time | How long before each repeat, up to two seconds. Greyed while Sync follows the tempo; a source on it bends the repeats’ pitch, like tape. | 136 | - |
-| delayFeedback | Feedback | How many times each repeat comes back. Stops at 0.9, so it always dies away, and no source can be patched onto it. | 114 | - |
-| delayTone | Tone | Darkens each repeat on its way round, so each comes back duller than the last. At the top it is open and changes nothing. | 121 | - |
-| delayLowCut | Low cut | Thins each repeat on its way round, up to 1 kHz, so each comes back thinner than the last. At nought it is off. | 111 | - |
-| delayWidth | Width | How far apart the repeats are heard. At nought they collapse to a line on the diagonal; at 100% as played; at 200% twice as wide. | 129 | - |
-| delayWow | Wow | Drifts the delay time slowly, as a tape’s speed drifts, so each repeat is a little off pitch and its ghost figure turns. | 120 | - |
-| delaySync | Sync | Free, or the time as a note value of the tempo in Perform, following it when it moves. While it is synced, Time is greyed. | 122 | - |
-| delayPingPong | Ping-pong | Sends each repeat to the other side, so the ghost figures alternate between the figure and its reflection across the diagonal. | 126 | - |
-| delayShift | Shift | Turns each repeat this many hertz up or down before it is heard and fed back, so the repeats climb or fall a step a pass. Nought is off. | 136 | yes — a clean frequency shift, every partial moved by the same hertz, so a repeat is not transposed but bent out of tune and further each pass; inside the loop a low pass at the top less the shift and, shifted down, a high pass at the shift keep a pass from wrapping past the top or through nought, so it stays bounded at any Feedback |
-| delayFades | Even · Phosphor | How the repeats fade. Even: each by the Feedback. Phosphor: a loud one faster and a soft one slower, so their trails end at the same faint level. | 145 | yes — a phosphor's light fades hyperbolically, bright light fast and dim light slowly; here each pass's Feedback is divided by one plus twenty times how loud the repeat coming back is; the law is fixed, with no Kinetics knob: the Feedback already says how long a trail is |
-| delayFade | Fade | How the repeats fade: Even, by the Feedback, or Phosphor, loud ones faster than soft. | 85 | - |
+| dl1-link | Delay’s link | Whether the delay is the same in both hands or this hand’s own. Unlinking starts the other hand as a copy; linking copies this one over it. | 139 | - |
+| dl1-mix | Mix | How loud the repeats are; nought is off. In X–Y they are ghost figures trailing the live one. | 93 | yes — a source on it brings repeats in from none, and the delay keeps listening at nought; with Picture above nought, Motion pushes it; near full it keeps a held chord moving |
+| dl1-ms | Time | How long before each repeat, up to two seconds. Greyed while Sync follows the tempo; a source on it bends the repeats’ pitch, like tape. | 136 | - |
+| dl1-feedback | Feedback | How many times each repeat comes back. Stops at 0.9, so it always dies away, and no source can be patched onto it. | 114 | - |
+| dl1-tone | Tone | Darkens each repeat on its way round, so each comes back duller than the last. At the top it is open and changes nothing. | 121 | - |
+| dl1-lowCut | Low cut | Thins each repeat on its way round, up to 1 kHz, so each comes back thinner than the last. At nought it is off. | 111 | - |
+| dl1-width | Width | How far apart the repeats are heard. At nought they collapse to a line on the diagonal; at 100% as played; at 200% twice as wide. | 129 | - |
+| dl1-wow | Wow | Drifts the delay time slowly, as a tape’s speed drifts, so each repeat is a little off pitch and its ghost figure turns. | 120 | - |
+| dl1-sync | Sync | Free, or the time as a note value of the tempo in Perform, following it when it moves. While it is synced, Time is greyed. | 122 | - |
+| dl1-pingPong | Ping-pong | Sends each repeat to the other side, so the ghost figures alternate between the figure and its reflection across the diagonal. | 126 | - |
+| dl1-shift | Shift | Turns each repeat this many hertz up or down before it is heard and fed back, so the repeats climb or fall a step a pass. Nought is off. | 136 | yes — a clean frequency shift, every partial moved by the same hertz, so a repeat is not transposed but bent out of tune and further each pass; inside the loop a low pass at the top less the shift and, shifted down, a high pass at the shift keep a pass from wrapping past the top or through nought, so it stays bounded at any Feedback |
+| dl1-fades | Even · Phosphor | How the repeats fade. Even: each by the Feedback. Phosphor: a loud one faster and a soft one slower, so their trails end at the same faint level. | 145 | yes — a phosphor's light fades hyperbolically, bright light fast and dim light slowly; here each pass's Feedback is divided by one plus twenty times how loud the repeat coming back is; the law is fixed, with no Kinetics knob: the Feedback already says how long a trail is |
+| dl1-fade | Fade | How the repeats fade: Even, by the Feedback, or Phosphor, loud ones faster than soft. | 85 | - |
 
 ### Reverb
 
 | id | name | line | chars | paragraph |
 |---|---|---|---|---|
-| linkReverb | Reverb’s link | Whether the reverb is the same in both hands or this hand’s own. Unlinking starts the other hand as a copy; linking copies this one over it. | 140 | - |
-| reverbMix | Mix | How loud the tail is; nought is off. Past 0.2 it keeps a held chord moving: the screen goes on drawing the tail and Scan reading it. | 132 | yes — its switch gives 0.15, which keeps every preset under its heading; the loudest settings are bounded, not forbidden, the owner’s call over a defence that would make Scan’s knob lie |
-| reverbSize | Size | How long the tail takes to fall away, from 0.3 to 9 seconds. Longer leaves a longer trail of where the figure has been. | 119 | - |
-| reverbTone | Tone | How dark the tail is: lower takes more of the top off it, down to 500 Hz. At the top it is open. | 96 | - |
-| reverbPre | Pre-delay | How long before the tail starts, up to 100 ms, so a note’s attack is heard clear of it. | 87 | - |
-| reverbSpread | Spread | At nought both channels get the same tail and the figure survives it. Up, each gets its own, an ordinary stereo reverb, and the figure clouds over. | 147 | yes — two identical networks, one per channel, alike to the last coefficient at nought; turned up, the cloud is what Scan reads and the loop hears |
+| rv1-link | Reverb’s link | Whether the reverb is the same in both hands or this hand’s own. Unlinking starts the other hand as a copy; linking copies this one over it. | 140 | - |
+| rv1-mix | Mix | How loud the tail is; nought is off. Past 0.2 it keeps a held chord moving: the screen goes on drawing the tail and Scan reading it. | 132 | yes — its switch gives 0.15, which keeps every preset under its heading; the loudest settings are bounded, not forbidden, the owner’s call over a defence that would make Scan’s knob lie |
+| rv1-size | Size | How long the tail takes to fall away, from 0.3 to 9 seconds. Longer leaves a longer trail of where the figure has been. | 119 | - |
+| rv1-tone | Tone | How dark the tail is: lower takes more of the top off it, down to 500 Hz. At the top it is open. | 96 | - |
+| rv1-pre | Pre-delay | How long before the tail starts, up to 100 ms, so a note’s attack is heard clear of it. | 87 | - |
+| rv1-spread | Spread | At nought both channels get the same tail and the figure survives it. Up, each gets its own, an ordinary stereo reverb, and the figure clouds over. | 147 | yes — two identical networks, one per channel, alike to the last coefficient at nought; turned up, the cloud is what Scan reads and the loop hears |
 
 ## The picture and the modulation
 

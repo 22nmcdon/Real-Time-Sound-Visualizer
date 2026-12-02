@@ -263,7 +263,7 @@ int main() {
     if (routed) { p.matrix().add("lfo1", "gen.freq", 0.5); p.matrix().add("midi.key", "gen.amp", 0.6); }
     if (morphed) {
       p.moveSlider("amp", 20); p.storeMorph(false);
-      p.moveSlider("amp", 120); p.moveSlider("delayMix", 60); p.storeMorph(true);
+      p.moveSlider("amp", 120); p.moveSlider("dl1-mix", 60); p.storeMorph(true);
       p.matrix().add("lfo1", "morph.pos", -1);
     }
     Played got;
@@ -300,7 +300,7 @@ int main() {
     if (routed) { matrix.add("lfo1", "gen.freq", 0.5); matrix.add("midi.key", "gen.amp", 0.6); }
     if (morphed) {
       scope::moveSlider("amp", u"20", brain, core, keys, lfos); scope::morphStore(brain, false);
-      scope::moveSlider("amp", u"120", brain, core, keys, lfos); scope::moveSlider("delayMix", u"60", brain, core, keys, lfos);
+      scope::moveSlider("amp", u"120", brain, core, keys, lfos); scope::moveSlider("dl1-mix", u"60", brain, core, keys, lfos);
       scope::morphStore(brain, true);
       matrix.add("lfo1", "morph.pos", -1);
     }
@@ -375,7 +375,7 @@ int main() {
     ScopeProcessor p;
     p.prepareToPlay(rate, block);
     p.moveSlider("amp", 20); p.storeMorph(false);
-    p.moveSlider("amp", 120); p.moveSlider("delayMix", 60); p.storeMorph(true);
+    p.moveSlider("amp", 120); p.moveSlider("dl1-mix", 60); p.storeMorph(true);
     Played got;
     juce::AudioBuffer<float> buf(2, block);
     for (int start = 0; start < total; start += block) {
@@ -1357,7 +1357,7 @@ int main() {
           // the page's defaults (50 and 30), so one wired to the other's fails.
           && p.knob("strike")->get() == p.slider("scanStrike") && p.knob("softness")->get() == p.slider("scanSoft")
           // The twist renamed the Plane amount (1 Dec), on a slider of its own: the type's main amount.
-          && p.knob("twist")->get() == p.slider("planeAmount") && p.knob("strike")->get() != p.slider("scanSoft")
+          && p.knob("twist")->get() == p.slider("pl1-amount") && p.knob("strike")->get() != p.slider("scanSoft")
           && p.knob("echo")->get() == 45 && p.knob("level")->get() == 55 && p.knob("cutoff")->get() == 667
           && p.knob("picture")->get() == 60 && p.knob("scan")->get() == 0 && p.knob("bend")->get() == 0,
           names + "; echo " + num(p.knob("echo")->get()) + ", level " + num(p.knob("level")->get()) + ", cutoff "
@@ -1470,8 +1470,8 @@ int main() {
     const std::vector<Case> cases {
       { "picture", "pictureAmount", 0, nullptr }, { "scan", "oscScan", 100, nullptr }, { "persistence", "scanMemory", 90, scanOn },
       { "bend", "oscBend", 100, nullptr }, { "cutoff", "vcfCut", 900, nullptr }, { "level", "amp", 20, nullptr },
-      { "echo", "delayMix", 100, nullptr }, { "phaser", "phaserMix", 100, nullptr },
-      { "reverb", "reverbMix", 100, nullptr },
+      { "echo", "dl1-mix", 100, nullptr }, { "phaser", "ph1-mix", 100, nullptr },
+      { "reverb", "rv1-mix", 100, nullptr },
       { "morph", "morphPos", 100, morphEnds },
     };
     for (const auto& c : cases) {
@@ -1897,7 +1897,7 @@ int main() {
       for (int k = 0; k < 60; ++k) {
         if (k == 0 && hands) {
           p.pageControl("shape", scope::Json::string(std::string_view("square")));
-          p.pageControl("delayPingPong", scope::Json::boolean(true));
+          p.pageControl("dl1-pingPong", scope::Json::boolean(true));
           p.pageClick("tuneEqual");
           p.pageControl("spectroSpan", scope::Json::string(std::string_view("30")));
           p.pageControl("nothing", scope::Json::string(std::string_view("x")));
@@ -1928,7 +1928,7 @@ int main() {
     const auto heardB = play(b, false), heardNone = play(none, false);
     check("a menu, a switch and a button on the page are their handlers in the plugin, and what it does not know is not kept",
           shapeBefore != "square" && a.tone().shapeName == "square" && a.tone().delayPingPong && !a.tone().just
-          && kept == "[[\"c\",\"shape\",\"square\"],[\"c\",\"delayPingPong\",true],[\"k\",\"tuneEqual\"]]"
+          && kept == "[[\"c\",\"shape\",\"square\"],[\"c\",\"dl1-pingPong\",true],[\"k\",\"tuneEqual\"]]"
           && a.pageState().version == was,
           "shape " + shapeBefore + " then " + a.tone().shapeName + "; kept " + kept);
     check("and the state carries them: a fresh plugin given it plays the same, sample for sample, and one without it does not",
@@ -1978,8 +1978,8 @@ int main() {
     ScopeProcessor p;
     p.prepareToPlay(rate, block);
     // A menu moved twice: the radial menu, to the fold and then the clip (the kaleidoscope's, until it was cut).
-    p.pageControl("planeLimit", scope::Json::string(std::string_view("2")));
-    p.pageControl("planeLimit", scope::Json::string(std::string_view("1")));
+    p.pageControl("pl1-limit", scope::Json::string(std::string_view("2")));
+    p.pageControl("pl1-limit", scope::Json::string(std::string_view("1")));
     p.pageControl("lfoSync0", scope::Json::string(std::string_view("1/4")));
     p.pageSlider("lfoRate0", u"50");
     p.pageControl("lfoSync0", scope::Json::string(std::string_view("")));
@@ -2343,8 +2343,8 @@ int main() {
           loopBefore && !loopAfter, std::string(loopBefore ? "loop" : "not") + " before, " + (loopAfter ? "loop" : "not") + " after");
     // Through the plane: both halves mirrored, the input no longer comes out as it went in (the kaleidoscope, until it was cut).
     // Mirror is Custom's since the Plane's types (1 Dec), so the type first.
-    fx.pageControl("planeType", scope::Json::string(std::u16string(u"custom")));
-    fx.pageControl("planeMirror", scope::Json::string(std::u16string(u"3")));
+    fx.pageControl("pl1-type", scope::Json::string(std::u16string(u"custom")));
+    fx.pageControl("pl1-mirror", scope::Json::string(std::u16string(u"3")));
     feed(fx, at, 1, nullptr);
     const long long from = at;
     const Fed folded = feed(fx, at, 8, nullptr);
@@ -3064,17 +3064,17 @@ int main() {
     check("the tail the host is told counts the delay's repeats at a Mix of nought, where the Picture can push it in",
           echoing.tone().delayMix == 0 && std::fabs(dry - wantDry) < 0.01 && std::fabs(dry - release) > 1,
           "told " + num(dry) + " s, wanted " + num(wantDry) + "; the release alone " + num(release));
-    echoing.pageSlider("delayMix", u"50");
-    echoing.pageSlider("delayFeedback", u"60");
-    echoing.pageSlider("delayMs", u"375");
+    echoing.pageSlider("dl1-mix", u"50");
+    echoing.pageSlider("dl1-feedback", u"60");
+    echoing.pageSlider("dl1-ms", u"375");
     playBlocks(echoing, 2);
     const double wet = echoing.getTailLengthSeconds();
     const double wantWet = release + 0.375 * (repeatsAt(0.6) + 1);
     check("and with the echo on, its repeats until 60 dB down",
           std::fabs(wet - wantWet) < 0.01, "with the echo " + num(wet) + " s, wanted " + num(wantWet));
     check("null: the echo's tail is not the half second it used to be", std::fabs(wet - 0.5) > 1);
-    echoing.pageSlider("reverbMix", u"30");
-    echoing.pageSlider("reverbSize", u"80");
+    echoing.pageSlider("rv1-mix", u"30");
+    echoing.pageSlider("rv1-size", u"80");
     playBlocks(echoing, 2);
     const double verb = echoing.getTailLengthSeconds();
     const double wantVerb = wantWet + echoing.tone().reverbPreMs / 1000 + 0.3 * std::pow(30.0, 0.8);
@@ -4879,13 +4879,13 @@ int main() {
       check("null: the same reading taken twice with nothing moved hardly changes", still < -40, num(still) + " dB; " + opened.toStdString());
       struct Module { const char* name; const char* up; const char* down; const char* slider; float value; };
       const std::vector<Module> modules {
-        { "delay", "setControl('delayMix', 100)", "setControl('delayMix', 0)", "delayMix", 100 },
-        { "chorus", "setControl('chorusMix', 100)", "setControl('chorusMix', 0)", "chorusMix", 100 },
-        { "phaser", "setControl('phaserMix', 100)", "setControl('phaserMix', 0)", "phaserMix", 100 },
-        { "reverb", "setControl('reverbMix', 100)", "setControl('reverbMix', 0)", "reverbMix", 100 },
-        { "EQ", "setEqOn(true); setControl('eqLow', 120); setControl('eqMid', -120); setControl('eqHigh', 120)", "setEqOn(false)", "eqLow", 120 },
+        { "delay", "setControl(fxControl('delay', 'mix'), 100)", "setControl(fxControl('delay', 'mix'), 0)", "dl1-mix", 100 },
+        { "chorus", "setControl(fxControl('chorus', 'mix'), 100)", "setControl(fxControl('chorus', 'mix'), 0)", "ch1-mix", 100 },
+        { "phaser", "setControl(fxControl('phaser', 'mix'), 100)", "setControl(fxControl('phaser', 'mix'), 0)", "ph1-mix", 100 },
+        { "reverb", "setControl(fxControl('reverb', 'mix'), 100)", "setControl(fxControl('reverb', 'mix'), 0)", "rv1-mix", 100 },
+        { "EQ", "setEqOn(true); setControl(fxControl('eq', 'low'), 120); setControl(fxControl('eq', 'mid'), -120); setControl(fxControl('eq', 'high'), 120)", "setEqOn(false)", "eq1-low", 120 },
         // Spin's Mix since the Plane's types (1 Dec): a fresh setup's type, with no Twist of its own.
-        { "plane", "setControl('spinMix', 100)", "setControl('spinMix', 0)", "spinMix", 100 },
+        { "plane", "setControl(fxControl('plane', 'spinMix'), 100)", "setControl(fxControl('plane', 'spinMix'), 0)", "pl1-spinMix", 100 },
       };
       for (const auto& m : modules) {
         ask(juce::String("(() => { ") + m.up + "; return 'up'; })()", 1000);

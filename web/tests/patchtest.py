@@ -376,10 +376,10 @@ with sync_playwright() as pw:
       out['poly+split+keys, morph'] = fits();
       // The plane's radius row, shown only while a limit is chosen, on the
       // Shape tab with the morph's row and three other sections.
-      el.planeLimit.value = '2'; el.planeLimit.dispatchEvent(new Event('change'));
+      el[fxControl('plane', 'limit')].value = '2'; el[fxControl('plane', 'limit')].dispatchEvent(new Event('change'));
       await settle();
       out['poly+split+keys, morph, a radial limit'] = fits();
-      el.planeLimit.value = '0'; el.planeLimit.dispatchEvent(new Event('change'));
+      el[fxControl('plane', 'limit')].value = '0'; el[fxControl('plane', 'limit')].dispatchEvent(new Event('change'));
       // The voice filter's rows, shown only while it is on, on the Shape tab
       // with the morph's row and four other sections.
       el.vcfType.value = '1'; el.vcfType.dispatchEvent(new Event('change'));

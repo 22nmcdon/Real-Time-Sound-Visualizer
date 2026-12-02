@@ -174,7 +174,7 @@ def run(kit):
         out = kit.instrument(lines)
         assert not any(l == "no" for l in out), "a move refused"
         return tuple(float(v) for v in [l for l in out if l.startswith("grid ")][-1].split()[1:])
-    OWN = (["click", "editHandB"], ["click", "linkPlane"])
+    OWN = (["click", "editHandB"], ["click", "pl1-link"])
     own_still, own_turned = grid(*OWN), grid(*OWN, ["slider", "rotate", "12"])
     linked_still, linked_turned = grid(), grid(["slider", "rotate", "12"])
     check("with the Plane the upper's own, the screen's rotation leaves B's figure as it was", own_turned == own_still,
@@ -193,8 +193,8 @@ def run(kit):
     # slider gives. The null is the same echo unsynced, at its own 375 ms.
     def echo_at(tempo, sync="1/4"):
         lines = [["make", 48000, 128, code], ["click", "dispXY"], ["click", "midiPoly"], ["control", "midiLayers", "split"],
-                 ["slider", "envRelease", "1"], ["click", "editHandB"], ["click", "linkDelay"], ["slider", "delayFeedback", "0"],
-                 ["slider", "delayMix", "50"], ["control", "delaySync", sync], ["slider", "tempo", str(tempo)],
+                 ["slider", "envRelease", "1"], ["click", "editHandB"], ["click", "dl1-link"], ["slider", "dl1-feedback", "0"],
+                 ["slider", "dl1-mix", "50"], ["control", "dl1-sync", sync], ["slider", "tempo", str(tempo)],
                  ["midi", 0x90, 72, 100]] + [["block", 128]] * 20 + [["midi", 0x80, 72, 0]] + [["block", 128]] * 450
         out = kit.instrument(lines)
         assert "no" not in out, "a move refused"
