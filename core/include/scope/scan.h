@@ -141,7 +141,8 @@ inline double scanBilinear(const double* g, int n, double u, double v) {
   const double x0 = std::floor(fx), y0 = std::floor(fy);
   const double tx = fx - x0, ty = fy - y0;
   const auto cell = [&](double cx, double cy) {
-    return cx < 0 || cy < 0 || cx >= n || cy >= n ? 0.0 : g[static_cast<int>(cy) * n + static_cast<int>(cx)];
+    // Written as "inside" so a coordinate that is not a number reads as outside, nought, and never indexes (2 Dec).
+    return cx >= 0 && cy >= 0 && cx < n && cy < n ? g[static_cast<int>(cy) * n + static_cast<int>(cx)] : 0.0;
   };
   return cell(x0, y0) * (1 - tx) * (1 - ty) + cell(x0 + 1, y0) * tx * (1 - ty)
        + cell(x0, y0 + 1) * (1 - tx) * ty + cell(x0 + 1, y0 + 1) * tx * ty;

@@ -5165,7 +5165,10 @@ def rack_of_recorded(line):
     def walk(x):
         if isinstance(x, dict): return {k: walk(v) for k, v in x.items()}
         if isinstance(x, list): return [walk(v) for v in x]
-        if isinstance(x, str) and ">" in x: return _parts(x, ";", _dest17)
+        if isinstance(x, str) and ">" in x:
+            # A routing the page's restore made with a depth of NaN (an old LFO's depth that was not a number) the core
+            # drops since 2 Dec, as its codec drops one whose depth is not a number: the NaN crashed the instrument.
+            return ";".join(p for p in _parts(x, ";", _dest17).split(";") if not p.endswith("@NaN"))
         return x
     o = walk(o)
     a, b = o.get("a"), o.get("b")

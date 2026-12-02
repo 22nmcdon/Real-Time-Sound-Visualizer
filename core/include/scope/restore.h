@@ -1913,7 +1913,13 @@ inline void restoreSetup(const Json& partialIn, Brain& brain, Generator& gen, Ke
     Brain::LfoSetting& l = brain.lfo[static_cast<std::size_t>(i)];
     const Json* shape = s(key + "s");
     l.shape = shape ? *shape : Json();
-    l.free = jsToNumber(s(key + "r")) / 100;
+    /* A rate that does not read as a finite number - text, an object, an
+       infinity - reads as the field's default (2 Dec), as a shape that is
+       not one reads as a sine: no face or codec ever wrote one, and a NaN
+       rate made every LFO sample NaN, which crashed the host on the
+       frequency and pushed a clamped destination to its end. */
+    const double rate = jsToNumber(s(key + "r"));
+    l.free = (std::isfinite(rate) ? rate : setupDefaults().get(key + "r")->n) / 100;
     const std::u16string sync = str(key + "y");
     l.sync = syncBeats(utf16To8(sync)) > 0 ? utf16To8(sync) : "";
     Lfo& lfo = lfos[static_cast<std::size_t>(i)];
