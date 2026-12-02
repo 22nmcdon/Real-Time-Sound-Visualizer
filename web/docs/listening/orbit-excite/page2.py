@@ -160,6 +160,7 @@ P = ["""<!doctype html>
 <body><main>
 <h1>Orbit's mallet, round 2</h1>
 <p class="soft">A listening study, 2 December, after your verdict on <a href="index.html">round 1</a>.</p>
+<p class="soft">Rebuilt the same day: this page's first version rendered each clip 0.2 s after making the instrument, so its onsets started with Scan unread (claude/turning-fifths-start); every clip now runs the instrument 2 s first.</p>
 <nav><a href="#diag">What the jarring was</a><a href="#blind">Blind round</a><a href="#lab">Labelled</a><a href="#vel">Velocity</a><a href="#ladder">The knob, step by step</a><a href="#rec">Recommendation</a><a href="#how">How it was made</a></nav>
 
 <div class="box judgement-box"><p><span class="tag judgement">What round 1 told us</span><br>
