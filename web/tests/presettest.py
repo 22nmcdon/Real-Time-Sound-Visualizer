@@ -70,19 +70,26 @@ with sync_playwright() as pw:
         for (const [name, setup, blurb] of entries) {
           applyPreset('b:' + name);
           const snap = snapshot();
-          for (const key of Object.keys(setup)) {
+          /* A preset is today's names, and the setup version 17's (the free
+             rack's R1): each field it names is looked for under the name the
+             page's pass gives it, which is how restore reads it; the hands'
+             sections still know it by today's. */
+          const named = rackSetupOf(setup);
+          const faceName = Object.fromEntries(Object.entries(RACK_BINDINGS).map(([a, b]) => [b, a]));
+          for (const key of Object.keys(named)) {
+            const face = faceName[key] || key;
             if (legacy.has(key)) continue;
             // A lane the source has not got: "Bands, low against high" names
             // the band split's third, and the tone has two. It falls back,
             // rightly, and the band split's own test holds the real thing.
-            if ((key === 'xy0' || key === 'xy1') && setup[key] >= state.channels.length) continue;
+            if ((key === 'xy0' || key === 'xy1') && named[key] >= state.channels.length) continue;
             /* A B field equal to A's loads its section linked (G6, the owner's
                call), and a linked section writes no B fields: what it named is
                then A's value, which the setup carries. */
-            const sec = HAND_SECTION_IDS.find((s) => HAND_SECTIONS[s].fields.includes(key));
+            const sec = HAND_SECTION_IDS.find((s) => HAND_SECTIONS[s].fields.includes(face));
             if (!(key in snap) && sec && linked(sec)) continue;
             if (!(key in snap)) { wrong.push([name, key, 'not a setup field']); continue; }
-            if (snap[key] !== setup[key]) wrong.push([name, key, setup[key], snap[key]]);
+            if (snap[key] !== named[key]) wrong.push([name, key, named[key], snap[key]]);
           }
           if (!blurb || blurb.length < 20) noBlurb.push(name);
           const key = JSON.stringify(snap);

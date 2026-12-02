@@ -57,6 +57,11 @@ the plane under all six orders, nought the same to the bit as none, a line
 kept a line, each hand's own) and the face against the core is
 core_tests.py's.
 """
+# Since the free rack's R1 (1 Dec) a setup names each module's fields by its
+# instance (`dl1.mix`), and the page's faceSetupOf reads one back in today's
+# names, the face's. This suite's checks are of the face and were written in
+# those names, so it reads snapshots and codes through faceSetupOf; that the
+# two namings are one is core_tests.py's and schematest.py's.
 import os, sys
 from playwright.sync_api import sync_playwright
 
@@ -110,7 +115,7 @@ with sync_playwright() as pw:
       for (const [id, v] of [['eqLow', -45], ['eqMid', 20], ['eqHigh', 70], ['eqMidFreq', 30], ['eqMidWidth', 25]]) setControl(id, v);
       const set = { knobs: knobs(), sent: sent() };
       pill.click(); await wait(30);
-      const off = { knobs: knobs(), sent: sent(), on: fxOn('eq'), sum: sum(), pill: pill.getAttribute('aria-pressed'), code: decodeSetup(encodeSetup(snapshot())) };
+      const off = { knobs: knobs(), sent: sent(), on: fxOn('eq'), sum: sum(), pill: pill.getAttribute('aria-pressed'), code: faceSetupOf(decodeSetup(encodeSetup(snapshot()))) };
       // Moved from code while off - a setup, the morph, a host - it stays off: only a hand switches it on.
       setControl('eqLow', -40);
       const byCode = { on: el.eqOn.checked, sent: sent() };
@@ -139,7 +144,7 @@ with sync_playwright() as pw:
     print("\n--- a code from before the field ---")
     old = p.evaluate("""() => {
       const code = (o) => btoa(JSON.stringify(o)).replace(/=+$/, '');
-      const read = (o) => { const s = decodeSetup(code(o)); return { eqOn: s.eqOn, bEqOn: s.bEqOn, v: s.v }; };
+      const read = (o) => { const s = faceSetupOf(decodeSetup(code(o))); return { eqOn: s.eqOn, bEqOn: s.bEqOn, v: s.v }; };
       return {
         v11gain: read({ v: 11, eqLow: 30 }), v11mid: read({ v: 11, eqMid: -5 }), v11none: read({ v: 11, eqLowFreq: 20 }),
         v11b: read({ v: 11, bEqHigh: 20 }), v11bflat: read({ v: 11, eqLow: 30, bEqLow: 0, bEqLowFreq: 10 }),
@@ -347,7 +352,7 @@ with sync_playwright() as pw:
     rt = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       restore({}); await wait(30);
-      const plain = encodeSetup(snapshot()), plainFields = Object.keys(decodeSetup(plain)).filter((k) => /^b?[eE]q/.test(k));
+      const plain = encodeSetup(snapshot()), plainFields = Object.keys(faceSetupOf(decodeSetup(plain))).filter((k) => /^b?[eE]q/.test(k));
       const set = { eqLow: -160, eqLowFreq: 120, eqMid: 45, eqMidFreq: 700, eqMidWidth: 33, eqHigh: 95, eqHighFreq: 1000,
                     eqCutLowFreq: 250, eqCutLowQ: 300, eqCutHighFreq: 850, eqCutHighQ: 60 };
       for (const [id, v] of Object.entries(set)) setControl(id, v);
@@ -368,7 +373,7 @@ with sync_playwright() as pw:
       restore({ freq: 330 }); await wait(30);
       const old = engine();
       restore({});
-      return { plainFields, set: Object.values(set), before, cleared, back, old, coded: decodeSetup(code), swSet };
+      return { plainFields, set: Object.values(set), before, cleared, back, old, coded: faceSetupOf(decodeSetup(code)), swSet };
     }""")
     print("    %s" % {k: v for k, v in rt.items() if k != "coded"})
     check("a default EQ writes no field into a code", rt["plainFields"] == [], str(rt["plainFields"]))
@@ -401,7 +406,7 @@ with sync_playwright() as pw:
                       gen: [genSettings(0).eqLow, genSettings(1).eqLow], own: genSettings(1).timeOwn };
       click('editHandA'); await wait(30);
       const lowerKnob = el.eqLow.value;
-      const snap = snapshot(), code = encodeSetup(snap);
+      const snap = faceSetupOf(snapshot()), code = encodeSetup(snap);
       setLink('eq', true);
       const relinked = [echo.eqLow, echoB.eqLow];
       restore(decodeSetup(code)); await wait(30);

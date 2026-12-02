@@ -59,8 +59,13 @@ and layertest do.
 # hand until then; the instrument's echo, found in B's lanes, now). The
 # panel and the codes below are the face, with its hands pressed; where they
 # said the generator was told, they read the setup the face sends the
-# instrument (snapshot()) rather than genSettings, which on the default page
+# instrument (faceSetupOf(snapshot())) rather than genSettings, which on the default page
 # is the page's own mirror of it.
+# Since the free rack's R1 (1 Dec) a setup names each module's fields by its
+# instance (`dl1.mix`), and the page's faceSetupOf reads one back in today's
+# names, the face's. This suite's checks are of the face and were written in
+# those names, so it reads snapshots and codes through faceSetupOf; that the
+# two namings are one is core_tests.py's and schematest.py's.
 import math, os, sys
 from playwright.sync_api import sync_playwright
 import corpus
@@ -122,7 +127,7 @@ with sync_playwright() as pw:
       // What the face sends the instrument, the setup: until batch 2 these
       // were genSettings(0) and (1), the page's own generator on ?brain=js
       // and only the page's mirror of the setup on the default page.
-      const sent = () => { const c = snapshot();
+      const sent = () => { const c = faceSetupOf(snapshot());
         return { genA: c.planeMirror, genB: c.bPlane ? c.bMirror : c.planeMirror, genOwn: !!c.bPlane, genTurn: c.bPlane ? c.bTurn : 0 }; };
       const out = {};
       out.one = read();
@@ -186,8 +191,8 @@ with sync_playwright() as pw:
       const partial = { ...planeB };
       loadCode(encodeSetup({ planeSnap: 5 }));
       const old = { ...planeB };
-      return { saved, back, partial, old, offHas: JSON.stringify(decodeSetup(offCode)).includes('bPlane'),
-               onHas: Object.keys(decodeSetup(code)).filter((k) => /^b(Plane|Mirror|Turn|Snap)$/.test(k)).sort() };
+      return { saved, back, partial, old, offHas: JSON.stringify(faceSetupOf(decodeSetup(offCode))).includes('bPlane'),
+               onHas: Object.keys(faceSetupOf(decodeSetup(code))).filter((k) => /^b(Plane|Mirror|Turn|Snap)$/.test(k)).sort() };
     }""")
     check("B's own plane is written into a code and read back as it was",
           codes["back"] == codes["saved"] and codes["saved"]["own"] and codes["saved"]["snap"] == 6
@@ -211,7 +216,7 @@ with sync_playwright() as pw:
       // the code (bDelay...), and nothing else of B's - no chorus, no plane -
       // is what timeOwn's 4 said. (bPlane is there with any of B's rack
       // fields, the way a code says B has fields of its own at all.)
-      const sent = () => { const c = snapshot(), own = 'bDelayMix' in c;
+      const sent = () => { const c = faceSetupOf(snapshot()), own = 'bDelayMix' in c;
         return { genA: c.delayMix / 100, genB: (own ? c.bDelayMix : c.delayMix) / 100, genBMs: own ? c.bDelayMs : c.delayMs,
                  genBChorus: ('bChorusMix' in c ? c.bChorusMix : c.chorusMix) / 100,
                  timeOwn: own && !Object.keys(c).some((k) => /^b(Chorus|Phaser|Reverb|Mirror|Turn|Snap|Twist)/.test(k)) ? 4 : own ? -1 : 0 }; };
@@ -232,7 +237,7 @@ with sync_playwright() as pw:
       // found in B's lanes at 120 and 60, is core/tests/pieces/layerplane.py's
       // (batch 2). What stays is the face: B's synced, A's free.
       el.delaySync.value = '1/4'; el.delaySync.dispatchEvent(new Event('change'));
-      out.tempo = { aSync: echo.sync, bSync: echoB.sync, sent: snapshot().bDelaySync, sentA: snapshot().delaySync };
+      out.tempo = { aSync: echo.sync, bSync: echoB.sync, sent: faceSetupOf(snapshot()).bDelaySync, sentA: faceSetupOf(snapshot()).delaySync };
       const code = encodeSetup(snapshot()), saved = { ...echoB };
       link.click(); await wait(20); out.both = read();
       const offCode = encodeSetup(snapshot());
@@ -242,8 +247,8 @@ with sync_playwright() as pw:
       out.partial = { ...echoB };
       // The delay's eleven - five, F5c's tone, low cut, width and wow, and since 1 Dec its fade and shift - and none of
       // the chorus's, which stayed linked.
-      out.onHas = Object.keys(decodeSetup(code)).filter((k) => /^bDelay|^bChorus/.test(k)).length;
-      out.offHas = Object.keys(decodeSetup(offCode)).filter((k) => /^bDelay|^bChorus/.test(k)).length;
+      out.onHas = Object.keys(faceSetupOf(decodeSetup(code))).filter((k) => /^bDelay|^bChorus/.test(k)).length;
+      out.offHas = Object.keys(faceSetupOf(decodeSetup(offCode))).filter((k) => /^bDelay|^bChorus/.test(k)).length;
       loadCode(encodeSetup({}));
       return out;
     }""")

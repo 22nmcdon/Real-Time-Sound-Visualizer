@@ -2894,12 +2894,67 @@ RACK_RENAMES_CORE = _json.loads(subprocess.run([sexe, _one("renames")], check=Tr
 check("the page's RACK_BINDINGS are the core's frozen version-17 map, field for field (%d)" % len(RACK_BINDINGS_PAGE),
       RACK_BINDINGS_PAGE == RACK_RENAMES_CORE and len(RACK_BINDINGS_PAGE) == 143 and RACK_BINDINGS_PAGE["bTurn"] == "pl1.turn.b",
       repr(set(RACK_BINDINGS_PAGE.items()) ^ set(RACK_RENAMES_CORE.items()))[:300])
+RACK_DESTS_PAGE = _json.loads(subprocess.run(["node", os.path.join(HERE, "tools", "setup_page.mjs"), _one("destrenames")],
+                                             check=True, capture_output=True, text=True).stdout)
 _ORDERS17 = {o: " ".join(["pl1", "sp1", "eq1"] + [{"p": "ph1", "c": "ch1", "d": "dl1"}[c] for c in o] + ["rv1"])
              for o in ("pdc", "cpd", "cdp", "dpc", "dcp")}
 _DESTS17 = {"gen.radius": "fx.pl1.radius", "gen.twist": "fx.pl1.twist", "gen.turn": "fx.pl1.turn", "gen.spaceTurn": "fx.sp1.turn",
             "gen.phaser": "fx.ph1.mix", "gen.echo": "fx.dl1.mix", "gen.echoTime": "fx.dl1.time", "gen.delayTone": "fx.dl1.tone",
             "gen.reverb": "fx.rv1.mix", "gen.reverbSize": "fx.rv1.size", "gen.reverbTone": "fx.rv1.tone"}
 _MORPH17 = dict({k: v for k, v in RACK_BINDINGS_PAGE.items() if not v.endswith(".b")}, planeTurn="pl1.turn")
+check("and its RACK_DEST_RENAMES are the eleven routings' destinations the core's pass renames", RACK_DESTS_PAGE == _DESTS17)
+# The page's own pass and binding (the page's batch of R1): rackSetupOf,
+# faceSetupOf and rackEntriesOf on the page, held to the core's migrateRack16,
+# faceSetupOf and rackEntries, three lines a setup, character for character,
+# over the old library in today's names, each of those through the pass (17's
+# names, what the page's restore reads), and setups made to reach every turn
+# of the two: each order, odd and broken racks, every destination and morph
+# id, a routings text with no arrow, keys that are not fields.
+_rack_cases = []
+with open(os.path.join(HERE, "scenarios", "library-p8f.json"), encoding="utf-8") as f:
+    for _sec in _json.load(f):
+        for _p in _sec[1]: _rack_cases.append(_p[1])
+_dests_all = ";".join("lfo%d>%s@0.%d" % (1 + i % 2, d, i + 1) for i, d in enumerate(_DESTS17)) + ";env>gen.amp@1;broken;x>@2"
+_morph_all = "=" + ",".join("%s:%d" % (k, i) for i, k in enumerate(_MORPH17)) + ",freq:3,planeTurn"
+_rack_cases += [
+    {"fxOrder": o, "delayMix": 30, "bPhaserMix": 20, "mod": _dests_all, "modB": "lfo2>gen.echo@0.3", "morphA": _morph_all, "morphB": ""}
+    for o in ("pcd", "pdc", "cpd", "cdp", "dpc", "dcp", "xyz", 5, None)]
+_rack_cases += [dict(rack=r, **{"dl1.mix": 40, "ph1.mix.b": 10, "pl1.turn": 3, "pl1.turn.b": 4, "sp1.width": 120,
+                                 "mod": ";".join("lfo1>%s@0.5" % d for d in _DESTS17.values()) + ";lfo2>fx.dl2.mix@1;lfo1>fx.zz1.mix@1;lfo1>fx.dl1.nope@1",
+                                 "morphA": "=" + ",".join("%s:1" % v for v in _MORPH17.values()) + ",dl2.mix:4,dl1.mix.b:5"})
+                for r in ("pl1 sp1 eq1 ph1 ch1 dl1 rv1", "pl1 sp1 eq1 dl1 ch1 ph1 rv1", "rv1 dl1 pl1", "pl1 ph1 sp1 eq1 ch1 dl1 rv1",
+                          "pl1 sp1 eq1 ph2 ch1 dl1 rv1", " pl1\tdl1\n\ndl2 xx1 dl0 pl12345 ph9999 Pl1 rv1 ", "", 7, None, ["pl1"])]
+_rack_cases += [{"constructor": 1, "toString": 2, "__proto__x": 3, "dl1.constructor": 4, "dl1.mix.b.b": 5, "dl1.b": 6, "dl1..b": 7},
+                {"v": 17, "rack": "pl1 dl1", "dl1.mix": 30, "sp1.width": 140, "mod": 5, "morphA": 7}, [1, 2], "text", 5, None]
+_rack_lines = [_json.dumps(c, separators=(",", ":"), ensure_ascii=False) for c in _rack_cases]
+_rack_page = subprocess.run(["node", os.path.join(HERE, "tools", "setup_page.mjs"), _one("\n".join("rack " + l for l in _rack_lines))],
+                            check=True, capture_output=True, text=True).stdout.rstrip("\n").split("\n")
+# And the library through the pass, as 17's names, which is what the face reads.
+_passed = [_json.loads(_rack_page[3 * i]) for i in range(len(_rack_cases)) if isinstance(_rack_cases[i], dict) and i < 300]
+_rack_lines += [_json.dumps(c, separators=(",", ":"), ensure_ascii=False) for c in _passed]
+_rack_page += subprocess.run(["node", os.path.join(HERE, "tools", "setup_page.mjs"), _one("\n".join("rack " + _json.dumps(c, separators=(",", ":"), ensure_ascii=False) for c in _passed))],
+                             check=True, capture_output=True, text=True).stdout.rstrip("\n").split("\n")
+_rpexe = os.path.join(BUILD, "rack_pass_cpp")
+subprocess.run(["g++", "-std=c++17", "-O1", "-I", os.path.join(CORE, "include"), os.path.join(HERE, "tools", "rack_pass_cpp.cpp"), "-o", _rpexe], check=True)
+_rack_core = subprocess.run([_rpexe, "--each", _one("\n".join(_rack_lines))], check=True, capture_output=True, text=True).stdout.rstrip("\n").split("\n")
+_rack_bad = [i for i, (a, b) in enumerate(zip(_rack_page, _rack_core)) if a != b]
+check("the page's own pass, face and rack read are the core's on %d setups, three readings each, character for character"
+      % len(_rack_lines), len(_rack_page) == len(_rack_core) == 3 * len(_rack_lines) and not _rack_bad,
+      "" if not _rack_bad else "%s | page %s | core %s" % (_rack_lines[_rack_bad[0] // 3][:120], _rack_page[_rack_bad[0]][:200], _rack_core[_rack_bad[0]][:200]))
+_rack_moved = sum(1 for i, l in enumerate(_rack_lines) if _rack_page[3 * i + 1] != l)
+check("and they reach what they are for: every order, a rack the face cannot show kept as written, routings and morph ids "
+      "both ways, and the library renamed", '"rack":"pl1 sp1 eq1 dl1 ch1 ph1 rv1"' in "\n".join(_rack_page)
+      and '"fxOrder":"dcp"' in "\n".join(_rack_page) and '"rack":"rv1 dl1 pl1"' in "\n".join(_rack_page)
+      and "fx.rv1.size" in "\n".join(_rack_page) and "gen.reverbSize" in "\n".join(_rack_page[1::3])
+      and '"pl1 dl1 ph9999 rv1"' in _rack_page and _rack_moved > 150, "moved %d" % _rack_moved)
+# Its null: the page's pass with one destination left out of its renames is not the core's.
+_rack_null_page = os.path.join(BUILD, "scope_rack_null.html")
+with open(os.path.join(HERE, "..", "..", "web", "scope.html"), encoding="utf-8") as f: _rn = f.read()
+assert _rn.count('"gen.reverbTone": "fx.rv1.tone",\n};') == 1
+with open(_rack_null_page, "w", encoding="utf-8") as f: f.write(_rn.replace('"gen.reverbTone": "fx.rv1.tone",\n};', '\n};'))
+_rn_out = subprocess.run(["node", os.path.join(HERE, "tools", "setup_page.mjs"), _one("\n".join("rack " + l for l in _rack_lines))],
+                         env=dict(os.environ, SCOPE_PAGE=_rack_null_page), check=True, capture_output=True, text=True).stdout.rstrip("\n").split("\n")
+check("null: a page whose pass forgets the reverb's tone is not the core's", _rn_out != _rack_core and len(_rn_out) == len(_rack_core))
 _SCALAR = r'(?:"(?:[^"\\]|\\.)*"|-?[0-9][0-9.eE+-]*|true|false|null)'
 def _js_str(text):
     """A string as JSON.stringify writes it, for the ASCII the routings and morph ends hold here."""
@@ -3069,7 +3124,7 @@ def spage(path, page=None):
                           check=True, capture_output=True, text=True).stdout.split("\n")
 swa = spage(os.path.join(BUILD, "setup.txt"))
 check("the page's defaults, key for key and value for value, as recorded (through the rack's map) and as the page has them now",
-      sjs17[0] == scpp[0] and swa[0] == sjs[0] and sjs[0].count(":") > 170 and '"rack":"pl1 sp1 eq1 ph1 ch1 dl1 rv1"' in scpp[0])
+      sjs17[0] == scpp[0] and swa[0] == sjs17[0] and sjs[0].count(":") > 170 and '"rack":"pl1 sp1 eq1 ph1 ch1 dl1 rv1"' in scpp[0])
 # The table they come from (SETUP_FIELDS, schema.h since 7 Nov): every menu
 # and range restore reads a setup by, which the core held in restore.h by
 # hand until then. Written out by write_schema.py; this is what says it was.
@@ -3081,26 +3136,34 @@ fpage = spage(os.path.join(BUILD, "setup_fields.txt"))
 sys.path.insert(0, os.path.join(HERE, "tools"))
 import write_schema as _ws
 _page4 = subprocess.run(["node", os.path.join(HERE, "tools", "setup_page.mjs"),
-                         _one("fields\nracktypes\nrackdefault\nbindings")], check=True, capture_output=True, text=True).stdout.strip().split("\n")
+                         _one("fields\nracktypes\nrackdefault\nbindings\nfacefields")], check=True, capture_output=True, text=True).stdout.strip().split("\n")
 _want_table, _want_types = _ws.core_tables(_page4)
 _core_types = subprocess.run([sexe, _one("racktypes")], check=True, capture_output=True, text=True).stdout.strip()
-check("the table of fields and rules the core reads a setup by is the page's as recorded and as it is now, less the fields "
-      "the rack's instances took, character for character",
-      fjs[0] == fpage[0] and _want_table == fcpp[0] and '"planeOS":[2,["menu",[1,2,4]]]' in fcpp[0] and '"delayMix"' not in fcpp[0]
+check("the table of fields and rules the core reads a setup by is the page's as recorded, less the fields the rack's "
+      "instances took, and as the page has it now, character for character",
+      table17(fjs[0]) == fpage[0] == fcpp[0] and _want_table == fcpp[0] and '"planeOS":[2,["menu",[1,2,4]]]' in fcpp[0] and '"delayMix"' not in fcpp[0]
       and '"bSnap"' not in fcpp[0] and '"rack":["pl1 sp1 eq1 ph1 ch1 dl1 rv1",["rack"]]' in fcpp[0]
       and '"planeSnap":[0,["menu",[0,5,6]]]' in fjs[0] and '"bSnap":[null,["twin","planeSnap"]]' in fjs[0],
       "%d against %d characters" % (len(_want_table), len(fcpp[0])))
 check("and its rack's types are the page's RACK_TYPES, character for character", _want_types == _core_types
       and '"snap":[0,["menu",[0,5,6]]]' in _core_types and _core_types.count('"code"') == 7)
-# Its null: the page with Snap's menu back to every bit, read beside the
-# same core, does not compare.
+# Its null: the page with the oversampling's menu offering eight, read beside
+# the same core, does not compare.
+_os_page = os.path.join(BUILD, "scope_os_null.html")
+with open(os.path.join(HERE, "..", "..", "web", "scope.html"), encoding="utf-8") as f: _os_text = f.read()
+assert _os_text.count('planeOS: [2, ["menu", [1, 2, 4]]]') == 1
+with open(_os_page, "w", encoding="utf-8") as f: f.write(_os_text.replace('planeOS: [2, ["menu", [1, 2, 4]]]', 'planeOS: [2, ["menu", [1, 2, 4, 8]]]'))
+_os_null = spage(os.path.join(BUILD, "setup_fields.txt"), _os_page)[0]
+check("null: a page whose oversampling offers eight is not the core's table", _os_null != fcpp[0] and _os_null.startswith("{"))
+# And with Snap's menu back to every bit, a row only the face has now.
 snapped_page = os.path.join(BUILD, "scope_snap_null.html")
 with open(os.path.join(HERE, "..", "..", "web", "scope.html"), encoding="utf-8") as f: snap_text = f.read()
 assert snap_text.count('planeSnap: [0, ["menu", [0, 5, 6]]]') == 1
 with open(snapped_page, "w", encoding="utf-8") as f: f.write(snap_text.replace('planeSnap: [0, ["menu", [0, 5, 6]]]', 'planeSnap: [0, ["menu", [0, 1, 2, 3, 4, 5, 6]]]'))
 fnull = spage(os.path.join(BUILD, "setup_fields.txt"), snapped_page)[0]
-check("null: a page whose Snap offers every bit again is not the core's table", fnull != fjs[0] and fnull.startswith("{"))
-_snap_null = subprocess.run(["node", os.path.join(HERE, "tools", "setup_page.mjs"), _one("fields\nracktypes\nrackdefault\nbindings")],
+check("null: a page whose face's Snap offers every bit again gives the same setup table, the Snap being the plane's now",
+      fnull == fpage[0])
+_snap_null = subprocess.run(["node", os.path.join(HERE, "tools", "setup_page.mjs"), _one("fields\nracktypes\nrackdefault\nbindings\nfacefields")],
                             env=dict(os.environ, SCOPE_PAGE=snapped_page), check=True, capture_output=True, text=True).stdout.strip().split("\n")
 try:
     _ws.core_tables(_snap_null)
@@ -3214,29 +3277,12 @@ check("and the reading sees a code that kept the defaults", "pictureMovesA" in p
 check("and the comparison fails against the page's lines one command out of step", sjs[1:] != scpp[:-1])
 # The site's codec (spage, above) on every command: its lines are the page's
 # own JavaScript codec's as recorded, to the character, throws and
-# unreadable included.
-# Since the free rack's R1 the page's codec crosses the binding (scope_wasm.cpp):
-# a code it makes is version 17's, and a setup it reads is handed back in
-# today's names - each line the recording's, but that an old code's `fxOrder`
-# at today's order, or one restore would not take, is gone (the pass takes it
-# out, and the face reads none as today's).
-def face_line(line):
-    if not line.startswith("read "): return line
-    # A setup that did not come up from 16 keeps no field of today's names the rack's instances took (faceSetupOf).
-    if not re.search(r'(?<=[{,])"v":16(?=[,}])', line):
-        for old in list(RACK_BINDINGS_PAGE) + ["fxOrder"]:
-            line = re.sub(r'([{,])"%s":%s(,|(?=}))' % (re.escape(old), _SCALAR),
-                          lambda m: m.group(1) if m.group(2) == "," else ("" if m.group(1) == "," else m.group(1)), line)
-        return line.replace("{,", "{").replace(",}", "}")
-    def order(m):
-        if m.group(2).startswith('"') and m.group(2)[1:-1] in _ORDERS17: return m.group(0)
-        return m.group(1) if m.group(3) == "," else ("" if m.group(1) == "," else m.group(1))
-    return re.sub(r'([{,])"fxOrder":(%s)(,|(?=}))' % _SCALAR, order, line).replace("{,", "{").replace(",}", "}")
-# The page's SETUP_VERSION is 17 too, so a snapshot that is not a plain object,
-# the page's own JavaScript's to encode, is stamped as the core stamps.
-swa_want = [sjs17[i] if l.startswith("code ") else re.sub(r'(?<=[{,])"v":16(?=[,}])', '"v":17', face_line(l))
-            for i, l in enumerate(sjs)]
-check("the site's codec, compiled, on all %d commands: the page's lines to the character, through the binding" % len(scmds),
+# unreadable included - through the rack's map, since the page speaks
+# version 17 itself (the page's batch of R1): a snapshot with no version is
+# today's names, through the page's own pass on its way to the core's
+# encoder, and a code reads back in 17's names, as the core reads it.
+swa_want = sjs17
+check("the site's codec, compiled, on all %d commands: the page's lines to the character, through the rack's map" % len(scmds),
       swa == swa_want, next(("line %d: %s | %s" % (i, a[:80], b[:80]) for i, (a, b) in enumerate(zip(swa, swa_want)) if a != b), ""))
 swrong = os.path.join(BUILD, "setup_wrong.txt")
 with open(swrong, "w", encoding="utf-8") as f:

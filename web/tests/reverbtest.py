@@ -33,6 +33,11 @@ What would go wrong, and what is checked for it:
   keeping its mix; codes losing it or an old code gaining one; B's own;
   destinations offered that should not be.
 """
+# Since the free rack's R1 (1 Dec) a setup names each module's fields by its
+# instance (`dl1.mix`), and the page's faceSetupOf reads one back in today's
+# names, the face's. This suite's checks are of the face and were written in
+# those names, so it reads snapshots and codes through faceSetupOf; that the
+# two namings are one is core_tests.py's and schematest.py's.
 import math, os, sys
 import numpy as np
 from playwright.sync_api import sync_playwright
@@ -264,7 +269,7 @@ with sync_playwright() as pw:
     print("\n--- codes ---")
     codes = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      restore(Object.assign(snapshot(), { reverbMix: 40, reverbSize: 65, reverbTone: 30, reverbPre: 25, reverbSpread: 80 }));
+      restore(Object.assign(faceSetupOf(snapshot()), { reverbMix: 40, reverbSize: 65, reverbTone: 30, reverbPre: 25, reverbSpread: 80 }));
       await wait(50);
       const code = encodeSetup(snapshot());
       restore({}); await wait(50);
@@ -272,13 +277,13 @@ with sync_playwright() as pw:
       restore(decodeSetup(code)); await wait(50);
       const g = genSettings();
       const back = [g.reverbMix, g.reverbSize, g.reverbTone, g.reverbPreMs, g.reverbSpread, el.reverbMix.value];
-      const old = snapshot();
+      const old = faceSetupOf(snapshot());
       for (const k of ['reverbMix', 'reverbSize', 'reverbTone', 'reverbPre', 'reverbSpread']) delete old[k];
       restore(old); await wait(50);
       const g2 = genSettings();
       const fresh = [g2.reverbMix, g2.reverbSize, g2.reverbTone, g2.reverbPreMs, g2.reverbSpread];
       restore({ layers: 'split', bPlane: true, reverbMix: 30, bReverbMix: 90, bReverbSpread: 100 }); await wait(80);
-      const own = [genSettings(0).reverbMix, genSettings(1).reverbMix, genSettings(1).reverbSpread, snapshot().bReverbMix];
+      const own = [genSettings(0).reverbMix, genSettings(1).reverbMix, genSettings(1).reverbSpread, faceSetupOf(snapshot()).bReverbMix];
       restore({}); await wait(50);
       return { cleared, back, fresh, own };
     }""")

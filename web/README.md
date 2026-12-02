@@ -9052,16 +9052,30 @@ as a Dyad and as a split, rendered by the core at 8c1e942 and by this one, agree
 (`core/tests/proof/rack_proof.py`), and the goldens are not rewritten - their readers map the old
 names once (`golden_runs.py`'s `reader`). One of the 1,630 crashes both builds alike:
 `{"l0d": "freq", "l0a": "abc"}`, an old LFO destination with a depth that is not a number. That is
-older than the rack and is not fixed here. What a future reader would otherwise find again:
+older than the rack, and was fixed after it (`pieces/badvalues.py`). What a future reader would
+otherwise find again:
 
-- **The page still speaks today's names until its own batch.** Its codec crosses the binding in
-  `core/wasm/scope_wasm.cpp`: a snapshot is a version-16 setup brought up to 17 there, and a setup
-  read comes back in today's names (`faceSetupOf`), stamped 16. So the page's lines are the
-  recording's to the character except that an old code's `fxOrder` at today's order vanishes:
-  the pass takes it out, and the face reads none as today's. A routings text the face sends naming
-  `gen.echo` is renamed where the instrument takes it (`Instrument::route`), which also covers every
-  plugin project whose hands kept one; `gen.echo` has never meant anything else, so no name is read
-  two ways.
+- **The page speaks version 17 itself since its own batch; the face is still today's names.**
+  `snapshot()` reads the face out in today's names (`snapshotFace`) and writes it through
+  `RACK_BINDINGS`, with the rack the last setup named held in `rackHeld` (the order's menu moves its
+  phaser, chorus and delay where they stand, as the core's `rackReorder`); `restore()` reads a
+  setup into the face through `faceSetupOf`. Both of the page's own (`rackSetupOf`, `faceSetupOf`,
+  `rackEntriesOf`) are held to the core's by `core_tests.py` on 582 setups, character for
+  character. `SETUP_FIELDS` is 17's, derived from the face's `FACE_FIELDS`, and `schema.h` is it;
+  `setupField` and the rest read the face's. The codec no longer crosses anything
+  (`scope_wasm.cpp` is as it was at 8c1e942).
+- **No version means today's names.** A preset, a sound saved in this browser before 17 and every
+  test's partial setup (`restore({ delayMix: 40 })`) carry none, so `restore` and `encodeSetup` put
+  an unstamped setup through the page's pass, which leaves 17's names alone - so the page's own
+  unstamped snapshot survives it too. A sound saved now is stamped 17, so whatever the next version
+  reads an unstamped one as, it is not this. A suite that reads module fields off a snapshot or a
+  code reads them through `faceSetupOf` (nine suites do, each saying so).
+- **A rack the face cannot show is kept, not shown.** A code naming `pl1 dl1` plays two modules (the
+  instrument restores from the code) while the face still draws all seven, the five it lacks at
+  their starts, and the snapshot writes it back as read. R2 makes the face from the rack.
+- A routings text the face sends naming `gen.echo` is renamed where the instrument takes it
+  (`Instrument::route`), which also covers every plugin project whose hands kept one; `gen.echo`
+  has never meant anything else, so no name is read two ways.
 - **A test that reads `presets.h` reads version 17's names.** Five pieces took the bank out of the
   header and stamped it with a version - `planetypes.py` with 15, which ran the Plane's pass over it
   - and laid today's names over it. Read through `kit.bank_today`, which turns the header back into

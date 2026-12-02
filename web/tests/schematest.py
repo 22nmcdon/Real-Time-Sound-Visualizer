@@ -169,9 +169,23 @@ with sync_playwright() as pw:
     fields = p.evaluate("() => SETUP_FIELDS")
     ruled = [k for k, row in fields.items() if len(row) > 1]
     print("    %d fields, %d of them ruled" % (len(fields), len(ruled)))
+    # Since the free rack's R1 the setup is version 17's: SETUP_FIELDS and each
+    # instance's fields in the rack, read by its type's row (RACK_TYPES), the
+    # upper hand's a twin. The face's own table, FACE_FIELDS, is what the
+    # controls show, so the rules are judged on that one, below. The Plane's
+    # lower-hand turn is the one instance field nothing writes: the lower
+    # hand's turn has always been the screen's (planeTurn), only B's its own.
+    face = p.evaluate("() => FACE_FIELDS")
+    types = {t["code"]: t for t in p.evaluate("() => RACK_TYPES").values()}
+    written_table = dict(fields)
+    for inst in p.evaluate("() => RACK_DEFAULT").split():
+        for param, row in types[inst[:2]]["params"].items():
+            if inst + "." + param != "pl1.turn": written_table[inst + "." + param] = row
+            written_table[inst + "." + param + ".b"] = [None, ["twin", inst + "." + param]]
+    print("    and %d instance fields in the default rack" % (len(written_table) - len(fields)))
 
     print("\n--- the table and the setup, both ways ---")
-    cover = p.evaluate(COVER, fields)
+    cover = p.evaluate(COVER, written_table)
     print("    %s" % cover)
     check("every field snapshot writes is in the table, with layer B's own plane and echo on",
           not cover["notInTable"] and cover["count"] > 200, str(cover["notInTable"]))
@@ -179,20 +193,20 @@ with sync_playwright() as pw:
           not cover["neverWritten"] and sorted(cover["readOnly"]) == ["l0d", "l1d"], str(cover["neverWritten"]))
     # The nulls: a field snapshot writes, gone from the table; a field the
     # table has, never written.
-    gone = dict(fields); del gone["planeSnap"]
-    added = dict(fields); added["planeKaleido"] = [0, ["menu", [0, 3, 6]]]
+    gone = dict(written_table); del gone["pl1.snap"]
+    added = dict(written_table); added["planeKaleido"] = [0, ["menu", [0, 3, 6]]]
     cg, ca = p.evaluate(COVER, gone), p.evaluate(COVER, added)
-    check("null: a table without planeSnap is caught, and one with the kaleidoscope back",
-          cg["notInTable"] == ["planeSnap"] and ca["neverWritten"] == ["planeKaleido"], "%s %s" % (cg, ca))
+    check("null: a table without the Plane's snap is caught, and one with the kaleidoscope back",
+          cg["notInTable"] == ["pl1.snap"] and ca["neverWritten"] == ["planeKaleido"], "%s %s" % (cg, ca))
 
     print("\n--- each rule against its control and its default ---")
-    judged = p.evaluate(JUDGE, [fields, CONTROL, list(NO_CONTROL)])
+    judged = p.evaluate(JUDGE, [face, CONTROL, list(NO_CONTROL)])
     print("    %s" % judged)
     check("every default is one its own rule takes", not judged["rule"], str(judged["rule"]))
     check("every menu is its control's options", not judged["menu"], str(judged["menu"]))
     check("every range is its slider's", not judged["range"], str(judged["range"]))
     check("every ruled field has a control, or a reason it has none", not judged["missing"], str(judged["missing"]))
-    wrong = json.loads(json.dumps(fields))
+    wrong = json.loads(json.dumps(face))
     wrong["planeSnap"][1][1] = [0, 1, 2, 3, 4, 5, 6]
     wrong["planeRadius"][1][2] = 99
     wrong["delayMix"][0] = 140
@@ -263,7 +277,7 @@ with sync_playwright() as pw:
     loose = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const real = setupField;
-      setupField = (s, key) => (s[key] !== undefined ? s[key] : SETUP_FIELDS[key][0]);
+      setupField = (s, key) => (s[key] !== undefined ? s[key] : FACE_FIELDS[key][0]);
       try { restore({ planeSnap: 3, planeRadius: 400, delaySync: "1/5" }); await wait(30); }
       finally { setupField = real; }
       const a = { snap: plane.snap, radius: plane.radius, sync: echo.sync };
@@ -272,6 +286,59 @@ with sync_playwright() as pw:
     }""")
     null("with the table's reader made to take anything, restore keeps the cut snap and the unknown sync, and the check above fails",
          loose != {"snap": 0, "radius": 1, "sync": ""} and loose["snap"] == 3, str(loose))
+
+    print("\n--- version 17 on the page (the free rack's R1) ---")
+    v17 = p.evaluate("""async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      restore({}); await wait(30);
+      const base = snapshot();
+      // A rack the face cannot show: two modules, read and written back as it is.
+      restore({ v: 17, rack: "pl1 dl1", "dl1.mix": 40, "sp1.width": 140 }); await wait(30);
+      const odd = snapshot();
+      const oddShown = el.delayMix.value, spaceShown = el.spaceWidth.value;
+      // Today's names, unstamped (a preset, a saved sound from before 17): through the page's pass.
+      restore({ delayMix: 30, fxOrder: "dcp" }); await wait(30);
+      const today = snapshot();
+      // The order menu moves the rack's phaser, chorus and delay where they stand.
+      setFxOrder("cdp"); await wait(30);
+      const moved = snapshot().rack;
+      restore({ v: 17, rack: "rv1 dl1 pl1 ph1", "ph1.mix": 20 }); await wait(30);
+      setFxOrder("pdc"); await wait(30);
+      const partial = snapshot().rack;
+      // A sound saved in this browser before 17, in today's names, loads; one saved now is stamped.
+      const was = window.localStorage.getItem(SAVED_KEY);
+      window.localStorage.setItem(SAVED_KEY, JSON.stringify({ "Old one": { delayMix: 55, fxOrder: "pdc" } }));
+      applyPreset("s:Old one"); await wait(30);
+      const oldSaved = { shown: el.delayMix.value, rack: snapshot().rack };
+      el.presetName.value = "New one"; el.presetSave.click(); await wait(30);
+      const stored = JSON.parse(window.localStorage.getItem(SAVED_KEY))["New one"];
+      if (was === null) window.localStorage.removeItem(SAVED_KEY); else window.localStorage.setItem(SAVED_KEY, was);
+      restore({}); await wait(30);
+      return {
+        base: { rack: base.rack, dl: "dl1.mix" in base, old: "delayMix" in base, order: "fxOrder" in base, b: "pl1.mirror.b" in base },
+        odd: { rack: odd.rack, mix: odd["dl1.mix"], space: Object.keys(odd).filter((k) => k.startsWith("sp1.")), oddShown, spaceShown },
+        today: { rack: today.rack, mix: today["dl1.mix"], old: "delayMix" in today },
+        moved, partial, oldSaved, stored: { v: stored.v, mix: stored["dl1.mix"], rack: stored.rack, old: "delayMix" in stored },
+        face: faceSetupOf(base).delayMix,
+      };
+    }""")
+    print("    %s" % v17)
+    check("the snapshot is version 17's: the rack where fxOrder stood, each module's fields its instance's, none of today's names",
+          v17["base"] == {"rack": "pl1 sp1 eq1 ph1 ch1 dl1 rv1", "dl": True, "old": False, "order": False, "b": False}, str(v17["base"]))
+    check("null: read through faceSetupOf, the same snapshot is today's names again", v17["face"] == 0, str(v17["face"]))
+    check("a rack the face cannot show is held and written back as read, its modules' fields only, the delay's mix on the face "
+          "and Space at its start", v17["odd"] == {"rack": "pl1 dl1", "mix": 40, "space": [], "oddShown": "40", "spaceShown": "100"},
+          str(v17["odd"]))
+    check("a setup in today's names with no version goes through the page's pass: the delay's mix its instance's, the order the rack",
+          v17["today"] == {"rack": "pl1 sp1 eq1 dl1 ch1 ph1 rv1", "mix": 30, "old": False}, str(v17["today"]))
+    check("null: and the order it named is not the default's, nor the one the menu moves it to next",
+          v17["today"]["rack"] != v17["base"]["rack"] and v17["moved"] != v17["today"]["rack"])
+    check("the order's menu moves the rack's phaser, chorus and delay where they stand; a rack without all three keeps its order",
+          v17["moved"] == "pl1 sp1 eq1 ch1 dl1 ph1 rv1" and v17["partial"] == "pl1 rv1 dl1 ph1", "%s %s" % (v17["moved"], v17["partial"]))
+    check("a sound saved before 17, in today's names, loads as it was; one saved now is stamped 17 and in 17's names",
+          v17["oldSaved"] == {"shown": "55", "rack": "pl1 sp1 eq1 ph1 dl1 ch1 rv1"}
+          and v17["stored"] == {"v": 17, "mix": 55, "rack": "pl1 sp1 eq1 ph1 dl1 ch1 rv1", "old": False},
+          "%s %s" % (v17["oldSaved"], v17["stored"]))
 
     check("no page errors", not bad, "; ".join(bad[:3]))
     b.close()

@@ -34,6 +34,11 @@ What would go wrong, and what is checked for it:
 # plane.py (the pins and the cost measured again there, on the core). What is
 # left here is the face, on the site's default page: the panel, its units,
 # codes and search.
+# Since the free rack's R1 (1 Dec) a setup names each module's fields by its
+# instance (`dl1.mix`), and the page's faceSetupOf reads one back in today's
+# names, the face's. This suite's checks are of the face and were written in
+# those names, so it reads snapshots and codes through faceSetupOf; that the
+# two namings are one is core_tests.py's and schematest.py's.
 import math, os, sys
 from playwright.sync_api import sync_playwright
 
@@ -79,13 +84,13 @@ with sync_playwright() as pw:
       setView('bench'); setBenchTab('space');
       const shown = el.planeGroup.offsetHeight > 0;
       el.planeMirror.value = '1'; el.planeMirror.dispatchEvent(new Event('change'));
-      const mirror = snapshot().planeMirror;
+      const mirror = faceSetupOf(snapshot()).planeMirror;
       el.planeRadius.value = '25'; el.planeRadius.dispatchEvent(new Event('input'));
-      const radiusOff = { code: snapshot().planeLimit, row: el.planeRadiusRow.hidden };
+      const radiusOff = { code: faceSetupOf(snapshot()).planeLimit, row: el.planeRadiusRow.hidden };
       el.planeLimit.value = '1'; el.planeLimit.dispatchEvent(new Event('change'));
-      const radiusOn = { code: snapshot().planeLimit, radius: snapshot().planeRadius, row: el.planeRadiusRow.hidden };
+      const radiusOn = { code: faceSetupOf(snapshot()).planeLimit, radius: faceSetupOf(snapshot()).planeRadius, row: el.planeRadiusRow.hidden };
       el.planeOS4.click();
-      const os = { code: snapshot().planeOS, aria: el.planeOS4.getAttribute('aria-checked') };
+      const os = { code: faceSetupOf(snapshot()).planeOS, aria: el.planeOS4.getAttribute('aria-checked') };
       el.planeMirror.value = '0'; el.planeMirror.dispatchEvent(new Event('change'));
       el.planeLimit.value = '0'; el.planeLimit.dispatchEvent(new Event('change'));
       el.planeOS2.click();
@@ -103,7 +108,7 @@ with sync_playwright() as pw:
       setView('bench'); setBenchTab('space');
       set('planeTwist', 25, 'input'); set('planeSnap', 5, 'change');
       set('planeScaleX', 150, 'input'); set('planeScaleY', 50, 'input'); set('planeShear', -40, 'input');
-      const c = snapshot();
+      const c = faceSetupOf(snapshot());
       const got = [c.planeTwist, c.planeSnap, c.planeScaleX, c.planeScaleY, c.planeShear, el.planeTwistValue.textContent];
       set('planeTwist', 0, 'input'); set('planeSnap', 0, 'change');
       set('planeScaleX', 100, 'input'); set('planeScaleY', 100, 'input'); set('planeShear', 0, 'input');
@@ -128,25 +133,25 @@ with sync_playwright() as pw:
     # the generator the same is parity's restore section's.
     codes = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      const read = () => { const c = snapshot(); return { mirror: c.planeMirror, limit: c.planeLimit,
+      const read = () => { const c = faceSetupOf(snapshot()); return { mirror: c.planeMirror, limit: c.planeLimit,
                             radius: c.planeRadius, os: c.planeOS, menu: el.planeLimit.value }; };
       restore({ planeMirror: 2, planeLimit: 2, planeRadius: 60, planeOS: 4 }); await wait(30);
       const one = read();
-      const code = snapshot();
+      const code = faceSetupOf(snapshot());
       restore({}); await wait(30);
       const old = read();
       // A code from before version 4 said the clip was on with a box.
       // Read as a code of that version is, by the core's decode passes.
       restore(decodeSetup(encodeSetupHere({ v: 3, planeClip: true, planeRadius: 30 }))); await wait(30);
       const boxed = read();
-      const unboxed = decodeSetup(encodeSetupHere({ v: 3, planeClip: false }));
+      const unboxed = faceSetupOf(decodeSetup(encodeSetupHere({ v: 3, planeClip: false })));
       restore({ planeTwist: -30, planeSnap: 5, planeScaleX: 150, planeScaleY: 60, planeShear: 25 });
       await wait(30);
-      const c2 = snapshot();
+      const c2 = faceSetupOf(snapshot());
       const rest = [c2.planeTwist, c2.planeSnap, c2.planeScaleX, c2.planeScaleY, c2.planeShear,
                     el.planeTwist.value, el.planeSnap.value, el.planeScaleX.value, el.planeScaleY.value, el.planeShear.value];
       restore({}); await wait(30);
-      const c0 = snapshot();
+      const c0 = faceSetupOf(snapshot());
       const restOld = [c0.planeTwist, c0.planeSnap, c0.planeScaleX, c0.planeScaleY, c0.planeShear];
       return { rest, restOld, one, old, boxed, unboxed: [unboxed.planeLimit, 'planeClip' in unboxed],
                code: [code.planeMirror, code.planeLimit, code.planeRadius, code.planeOS, 'planeClip' in code] };

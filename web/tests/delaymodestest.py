@@ -28,6 +28,11 @@ What would go wrong, and what is checked for it, each with its null:
   bChorusMode and bDelayFade, the lower's left; linked again they are one.
 - The morph: it walks the new knobs and leaves the two menus.
 """
+# Since the free rack's R1 (1 Dec) a setup names each module's fields by its
+# instance (`dl1.mix`), and the page's faceSetupOf reads one back in today's
+# names, the face's. This suite's checks are of the face and were written in
+# those names, so it reads snapshots and codes through faceSetupOf; that the
+# two namings are one is core_tests.py's and schematest.py's.
 import base64, json, os, sys
 from playwright.sync_api import sync_playwright
 
@@ -72,7 +77,7 @@ with sync_playwright() as pw:
     p.wait_for_function("() => undoHistory.undo.length >= 1", timeout=10000)
 
     print("\n--- the switches drive their menus, the setup and the instrument ---")
-    read = """() => [el.chorusMode.value, snapshot().chorusMode, el.delayFade.value, snapshot().delayFade,
+    read = """() => [el.chorusMode.value, faceSetupOf(snapshot()).chorusMode, el.delayFade.value, faceSetupOf(snapshot()).delayFade,
       Array.from(el.chorusModes.querySelectorAll('button')).map((b) => b.getAttribute('aria-checked')),
       Array.from(el.delayFades.querySelectorAll('button')).map((b) => b.getAttribute('aria-checked')),
       window.__calls.filter((c) => c[0] === 'scopeControl' && (c[1] === 'chorusMode' || c[1] === 'delayFade')).map((c) => [c[1], c[2]])]"""
@@ -150,12 +155,12 @@ with sync_playwright() as pw:
     p.locator("#editHandB").click(); p.wait_for_timeout(200)
     p.evaluate("() => { setControl('chorusMode', 'drift'); setControl('delayFade', 'phosphor'); setControl('driftWidth', 90); }")
     p.wait_for_timeout(200)
-    own = p.evaluate("""() => { const s = snapshot(); return [s.chorusMode, s.bChorusMode, s.delayFade, s.bDelayFade, s.bDriftWidth,
+    own = p.evaluate("""() => { const s = faceSetupOf(snapshot()); return [s.chorusMode, s.bChorusMode, s.delayFade, s.bDelayFade, s.bDriftWidth,
       echo.drift, echoB.drift]; }""")
     check("unlinked, the upper hand's Drift and Phosphor are its own, stored as bChorusMode and bDelayFade, the lower's left",
           own == ["chorus", "drift", "even", "phosphor", 90, False, True], str(own))
     for link in ("#linkChorus", "#linkDelay"): p.locator(link).click(); p.wait_for_timeout(300)
-    one = p.evaluate("() => { const s = snapshot(); return [s.bChorusMode, s.bDelayFade, echo.drift === echoB.drift, echo.phosphor === echoB.phosphor]; }")
+    one = p.evaluate("() => { const s = faceSetupOf(snapshot()); return [s.bChorusMode, s.bDelayFade, echo.drift === echoB.drift, echo.phosphor === echoB.phosphor]; }")
     check("linked again they are one", one == [None, None, True, True], str(one))
     null("unlinked they differed", own[5] != own[6])
     p.evaluate("() => showControl('shape')"); p.wait_for_timeout(200)

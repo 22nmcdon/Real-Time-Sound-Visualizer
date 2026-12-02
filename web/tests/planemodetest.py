@@ -27,6 +27,11 @@ What would go wrong, and what is checked for it, each with its null:
 - The morph: Soft walks between two ends; the mode, a menu, stays where it is
   set, as every menu does (the morph's note says so).
 """
+# Since the free rack's R1 (1 Dec) a setup names each module's fields by its
+# instance (`dl1.mix`), and the page's faceSetupOf reads one back in today's
+# names, the face's. This suite's checks are of the face and were written in
+# those names, so it reads snapshots and codes through faceSetupOf; that the
+# two namings are one is core_tests.py's and schematest.py's.
 import os, sys
 from playwright.sync_api import sync_playwright
 
@@ -63,7 +68,7 @@ with sync_playwright() as pw:
     p.wait_for_function("() => undoHistory.undo.length >= 1", timeout=10000)
 
     print("\n--- the switch drives the menu, the setup and the instrument ---")
-    read = """() => [el.planeMode.value, snapshot().planeMode, Array.from(el.planeModes.querySelectorAll('button')).map((b) => b.getAttribute('aria-checked')),
+    read = """() => [el.planeMode.value, faceSetupOf(snapshot()).planeMode, Array.from(el.planeModes.querySelectorAll('button')).map((b) => b.getAttribute('aria-checked')),
       window.__calls.filter((c) => c[0] === 'scopeControl' && c[1] === 'planeMode').map((c) => c[2])]"""
     before = p.evaluate(read)
     p.evaluate("() => { window.__calls = []; }")
@@ -112,12 +117,12 @@ with sync_playwright() as pw:
     p.evaluate("() => { el.planeSoft.value = '0'; el.planeSoft.dispatchEvent(new Event('input')); }"); p.wait_for_timeout(200)
     was = p.evaluate("() => [el.planeMode.value, el.planeSoft.value]")
     p.evaluate("(c) => loadCode(c)", code); p.wait_for_timeout(600)
-    back = p.evaluate("() => [el.planeMode.value, el.planeSoft.value, el.planeSoftValue.textContent, snapshot().planeMode, snapshot().planeSoft, "
+    back = p.evaluate("() => [el.planeMode.value, el.planeSoft.value, el.planeSoftValue.textContent, faceSetupOf(snapshot()).planeMode, faceSetupOf(snapshot()).planeSoft, "
                       "el.planeModes.querySelector('[data-mode=\"each\"]').getAttribute('aria-checked')]")
     check("a code made in Each note at Soft 30 loads back as Each note at 30, the switch with it",
           back == ["each", "30", "30%", "each", 30, "true"], str(back))
     null("from a page left on Chord at nought", was == ["chord", "0"], str(was))
-    old = p.evaluate("""() => { loadCode(encodeSetup(Object.fromEntries(Object.entries(snapshot()).filter(([k]) => k !== 'planeMode' && k !== 'planeSoft'))));
+    old = p.evaluate("""() => { loadCode(encodeSetup(Object.fromEntries(Object.entries(faceSetupOf(snapshot())).filter(([k]) => k !== 'planeMode' && k !== 'planeSoft'))));
       return [el.planeMode.value, el.planeSoft.value]; }""")
     check("a code without the fields is Chord at nought, the Plane as it was", old == ["chord", "0"], str(old))
 
@@ -132,10 +137,10 @@ with sync_playwright() as pw:
     p.locator("#linkPlane").click(); p.wait_for_timeout(200)
     p.locator("#editHandB").click(); p.wait_for_timeout(200)
     p.locator('#planeModes button[data-mode="each"]').click(); p.wait_for_timeout(300)
-    own = p.evaluate("() => { const s = snapshot(); return [s.planeMode, s.bPlaneMode, plane.mode, planeB.mode]; }")
+    own = p.evaluate("() => { const s = faceSetupOf(snapshot()); return [s.planeMode, s.bPlaneMode, plane.mode, planeB.mode]; }")
     check("unlinked, the upper hand in Each note and the lower in Chord, stored apart", own == ["chord", "each", "chord", "each"], str(own))
     p.locator("#linkPlane").click(); p.wait_for_timeout(300)
-    one = p.evaluate("() => { const s = snapshot(); return [s.planeMode, s.bPlaneMode, plane.mode, planeB.mode]; }")
+    one = p.evaluate("() => { const s = faceSetupOf(snapshot()); return [s.planeMode, s.bPlaneMode, plane.mode, planeB.mode]; }")
     check("linked again they are one: the hand on the face copied over the other", one[2] == one[3] and one[1] is None, str(one))
     null("unlinked they differed", own[2] != own[3])
     # One hand again, from Play's band, where the switch is.

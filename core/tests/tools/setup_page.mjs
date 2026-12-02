@@ -7,7 +7,11 @@
      defaults              the defaults, as JSON
      fields                the table they come from, SETUP_FIELDS, as JSON
      racktypes             RACK_TYPES, as JSON; rackdefault RACK_DEFAULT; bindings RACK_BINDINGS
-     encode JSON           the code for that snapshot, or `throws`
+     destrenames           RACK_DEST_RENAMES; facefields the face's table, FACE_FIELDS
+     rack JSON             three lines: the page's pass on it (rackSetupOf), its face (faceSetupOf),
+                           and its rack read (rackEntriesOf), as rack_pass_cpp --each writes them
+     encode JSON           the code for that snapshot (the page's encodeSetup: one with no
+                           version is today's names, through the page's pass), or `throws`
      decode CODE           the setup it reads as, `unreadable`, or `throws`
 
    Every character past ASCII in a result is written as {u+xxxx}, so a lone
@@ -31,7 +35,7 @@ function definition(name) {
   if (start < 0) throw new Error("no definition of " + name + " in scope.html");
   const line = page.slice(start + 1, page.indexOf("\n", start + 1));
   if (/;\s*(\/\/.*)?$/.test(line)) return line + "\n";
-  const close = line.endsWith("[") ? "\n];\n" : line.endsWith("{") ? "\n};\n" : ";\n";
+  const close = line.endsWith("(() => {") ? "\n})();\n" : line.endsWith("[") ? "\n];\n" : line.endsWith("{") ? "\n};\n" : ";\n";
   return page.slice(start + 1, page.indexOf(close, start) + close.length);
 }
 
@@ -42,15 +46,20 @@ function definition(name) {
    and what it answered is in core/tests/golden/setup.json.gz. The defaults
    and the table of fields are read off the page as the page evaluates them,
    which is the face's own data, and what write_schema.py writes out. */
-const LIFTED = ["RACK_TYPES", "RACK_DEFAULT", "RACK_BINDINGS", "RISING", "LAG_MIX_DEFAULT", "TIMEBASE_DEFAULT", "DRAWBAR_DEFAULT", "FULL_SCALE_DB", "STAGE_DEFAULT", "SETUP_FIELDS", "DEFAULTS",
-                "SETUP_VERSION", "encodeSetupHere", "SETUP_AHEAD_OF_CORE", "makeWasmSetupCodec"];
+const LIFTED = ["RACK_TYPES", "RACK_DEFAULT", "RACK_BINDINGS", "RACK_DEST_RENAMES", "rackOwn", "RACK_CODES", "RACK_ORDER_CODES",
+                "rackIdOk", "rackEntriesOf", "rackKeyOf", "rackRenameDests", "rackRenameMorph", "RACK_MORPH_RENAMES", "rackSetupOf",
+                "rackRenameTexts", "rackReordered", "RACK_FACE_NAMES", "RACK_DEST_FACE", "faceSetupOf",
+                "RISING", "LAG_MIX_DEFAULT", "TIMEBASE_DEFAULT", "DRAWBAR_DEFAULT", "FULL_SCALE_DB", "STAGE_DEFAULT", "FACE_FIELDS",
+                "SETUP_FIELDS", "FX_ORDERS", "tableDefaults", "DEFAULTS", "FACE_DEFAULTS",
+                "SETUP_VERSION", "encodeSetupHere", "SETUP_AHEAD_OF_CORE", "makeWasmSetupCodec", "encodeSetup"];
 const WASM_BYTES = process.env.WASM_FILE ? new Uint8Array(fs.readFileSync(process.env.WASM_FILE)) : (() => {
   const at = page.indexOf("/* WASM_CORE_BEGIN */\"");
   return Uint8Array.from(Buffer.from(page.slice(at + 22, page.indexOf("\"/* WASM_CORE_END */", at)), "base64"));
 })();
 const s = new Function("WASM_BYTES", '"use strict";\n' + LIFTED.map(definition).join("\n")
-                       + "\nconst c = makeWasmSetupCodec(new WebAssembly.Module(WASM_BYTES));"
-                       + " return { SETUP_FIELDS, DEFAULTS, RACK_TYPES, RACK_DEFAULT, RACK_BINDINGS, encodeSetup: c.encode, decodeSetup: c.decode };")(WASM_BYTES);
+                       + "\nconst setupCodec = makeWasmSetupCodec(new WebAssembly.Module(WASM_BYTES));"
+                       + " return { SETUP_FIELDS, DEFAULTS, FACE_FIELDS, RACK_TYPES, RACK_DEFAULT, RACK_BINDINGS, RACK_DEST_RENAMES,"
+                       + " rackSetupOf, faceSetupOf, rackEntriesOf, rackReordered, encodeSetup, decodeSetup: setupCodec.decode };")(WASM_BYTES);
 const ascii = (text) => text.replace(/[^\x00-\x7f]/g, (c) => "{u+" + c.charCodeAt(0).toString(16).padStart(4, "0") + "}");
 
 const out = [];
@@ -64,6 +73,17 @@ for (const line of fs.readFileSync(process.argv[2], "utf8").split("\n")) {
   else if (cmd === "racktypes") out.push(ascii(JSON.stringify(s.RACK_TYPES)));
   else if (cmd === "rackdefault") out.push(ascii(JSON.stringify(s.RACK_DEFAULT)));
   else if (cmd === "bindings") out.push(ascii(JSON.stringify(s.RACK_BINDINGS)));
+  else if (cmd === "destrenames") out.push(ascii(JSON.stringify(s.RACK_DEST_RENAMES)));
+  else if (cmd === "facefields") out.push(ascii(JSON.stringify(s.FACE_FIELDS)));
+  /* The page's own pass and binding (the page's batch of R1), for core_tests.py
+     to hold to the core's migrateRack16, faceSetupOf and rackEntries: a setup's
+     JSON in, three lines out, as rack_pass_cpp --each writes them. */
+  else if (cmd === "rack") {
+    const setup = JSON.parse(rest);
+    out.push(ascii(JSON.stringify(s.rackSetupOf(setup))));
+    out.push(ascii(JSON.stringify(s.faceSetupOf(setup))));
+    out.push(ascii(JSON.stringify(setup !== null && typeof setup === "object" && !Array.isArray(setup) ? s.rackEntriesOf(setup.rack).join(" ") : "")));
+  }
   else if (cmd === "encode") {
     try { out.push("code " + s.encodeSetup(JSON.parse(rest))); } catch (error) { out.push("throws"); }
   } else if (cmd === "decode") {

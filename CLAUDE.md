@@ -571,8 +571,10 @@ Do not re-litigate these without a reason; each replaced something that failed.
   few times a second (`paintRack`). It replaced the Display, Plane and
   "Delay, chorus and phaser" sections; the Numbers read switch went to
   Scope & measure's Measure. Since F5b the order of the phaser, chorus and
-  delay is the setup's `fxOrder` (one of six, by letters; the engines get an
-  index into one table, `FX_ORDER_STAGES` and `kFxOrders`, never stored),
+  delay is the face's `fxOrder` menu (one of six, by letters; the engines get an
+  index into one table, `FX_ORDER_STAGES` and `kFxOrders`, never stored;
+  since the free rack's R1 the setup stores the order as `rack`, a list of
+  instances, `web/docs/free-rack.md`, the face still today's seven),
   one order for both layers, the Plane always first, the EQ always after
   it and the Reverb always last: a tail smeared over seconds is the end of the chain, and a delay or
   chorus after it would repeat the cloud rather than the figure. The Reverb

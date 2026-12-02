@@ -28,6 +28,11 @@ What would go wrong, and what is checked for it, each with its null:
   owner's own code, which scales, with its Scale X and Y as the code has them
   (the null is the base, where they are hidden).
 """
+# Since the free rack's R1 (1 Dec) a setup names each module's fields by its
+# instance (`dl1.mix`), and the page's faceSetupOf reads one back in today's
+# names, the face's. This suite's checks are of the face and were written in
+# those names, so it reads snapshots and codes through faceSetupOf; that the
+# two namings are one is core_tests.py's and schematest.py's.
 import base64, json, os, sys
 from playwright.sync_api import sync_playwright
 
@@ -119,7 +124,7 @@ with sync_playwright() as pw:
     p.evaluate("() => restore({})"); p.wait_for_timeout(300)
     was = p.evaluate("() => [" + FOUR + ", el.spaceSync.value, el.spaceFull.checked]")
     p.evaluate("(c) => loadCode(c)", code); p.wait_for_timeout(500)
-    got = p.evaluate("() => [" + FOUR + ", el.spaceSync.value, el.spaceFull.checked, snapshot().spaceTurn]")
+    got = p.evaluate("() => [" + FOUR + ", el.spaceSync.value, el.spaceFull.checked, faceSetupOf(snapshot()).spaceTurn]")
     check("a code with every control away from rest loads back so", got == ["140", "-30", "30", "50", "4", True, -30], str(got))
     null("from a page left at rest", was == ["100", "0", "0", "0", "", False], str(was))
 
@@ -131,10 +136,10 @@ with sync_playwright() as pw:
     p.locator("#linkSpace").click(); p.wait_for_timeout(200)
     p.locator("#editHandB").click(); p.wait_for_timeout(200)
     p.evaluate("() => { el.spaceTurn.value = '25'; el.spaceTurn.dispatchEvent(new Event('input')); }"); p.wait_for_timeout(200)
-    own = p.evaluate("() => { const s = snapshot(); return [s.spaceTurn, s.bSpaceTurn, echo.spTurn, echoB.spTurn]; }")
+    own = p.evaluate("() => { const s = faceSetupOf(snapshot()); return [s.spaceTurn, s.bSpaceTurn, echo.spTurn, echoB.spTurn]; }")
     check("unlinked, the upper hand's Turn is its own and stored as bSpaceTurn, the lower's left", own == [0, 25, 0, 25], str(own))
     p.locator("#linkSpace").click(); p.wait_for_timeout(300)
-    one = p.evaluate("() => { const s = snapshot(); return [s.bSpaceTurn, echo.spTurn, echoB.spTurn]; }")
+    one = p.evaluate("() => { const s = faceSetupOf(snapshot()); return [s.bSpaceTurn, echo.spTurn, echoB.spTurn]; }")
     check("linked again they are one", one[0] is None and one[1] == one[2], str(one))
     null("unlinked they differed", own[2] != own[3])
     p.evaluate("() => showControl('shape')"); p.wait_for_timeout(200)

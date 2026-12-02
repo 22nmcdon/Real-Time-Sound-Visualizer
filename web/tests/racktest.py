@@ -44,6 +44,11 @@ What would go wrong, and what is checked for it:
 - the old name: no "Echo" on the rack, and the plugin's host knob is
   "Delay mix".
 """
+# Since the free rack's R1 (1 Dec) a setup names each module's fields by its
+# instance (`dl1.mix`), and the page's faceSetupOf reads one back in today's
+# names, the face's. This suite's checks are of the face and were written in
+# those names, so it reads snapshots and codes through faceSetupOf; that the
+# two namings are one is core_tests.py's and schematest.py's.
 import os, re, sys
 from playwright.sync_api import sync_playwright
 
@@ -488,7 +493,7 @@ with sync_playwright() as pw:
       handle.focus();
       for (let i = 0; i < 2; i++) handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
       await wait(50);
-      const after = { order: fxOrder, menu: el.fxOrder.value, field: snapshot().fxOrder, shown: shown(),
+      const after = { order: fxOrder, menu: el.fxOrder.value, field: faceSetupOf(snapshot()).fxOrder, shown: shown(),
                       engines: [genSettings(0).fxOrder, genSettings(1).fxOrder], focus: document.activeElement === handle };
       // Past the bottom it stays at the bottom; up once is chorus, phaser, delay.
       handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
@@ -547,7 +552,7 @@ with sync_playwright() as pw:
       restore({ fxOrder: 'dcp', delayMix: 40 }); await wait(50);
       const code = encodeSetup(snapshot());
       restore({}); await wait(50);
-      const plain = { order: fxOrder, named: 'fxOrder' in decodeSetup(encodeSetup(snapshot())) };
+      const plain = { order: fxOrder, named: 'fxOrder' in faceSetupOf(decodeSetup(encodeSetup(snapshot()))) };
       restore(decodeSetup(code)); await wait(50);
       const back = { order: fxOrder, menu: el.fxOrder.value };
       restore({ fxOrder: 'ppp' }); await wait(50);
@@ -578,7 +583,7 @@ with sync_playwright() as pw:
       let apart = 0, same = 0;
       for (let i = 0; i < a.length; i++) { apart = Math.max(apart, Math.abs(a[i] - d[i])); same = Math.max(same, Math.abs(a[i] - a2[i])); }
       restore({}); await wait(50);
-      return { coded: decodeSetup(code).fxOrder, plain, back, bad, apart, same, lines };
+      return { coded: faceSetupOf(decodeSetup(code)).fxOrder, plain, back, bad, apart, same, lines };
     }""")
     print("    %s" % codes)
     check("a code carries the order and gives it back", codes["coded"] == "dcp" and codes["back"] == {"order": "dcp", "menu": "dcp"},

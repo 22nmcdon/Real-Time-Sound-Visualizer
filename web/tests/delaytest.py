@@ -31,6 +31,11 @@ What would go wrong, and what is checked for it:
   silence, where it must be silent. The null is the same run with the module
   left on through the silence, which still sounds there.
 """
+# Since the free rack's R1 (1 Dec) a setup names each module's fields by its
+# instance (`dl1.mix`), and the page's faceSetupOf reads one back in today's
+# names, the face's. This suite's checks are of the face and were written in
+# those names, so it reads snapshots and codes through faceSetupOf; that the
+# two namings are one is core_tests.py's and schematest.py's.
 import math, os, sys
 import numpy as np
 from playwright.sync_api import sync_playwright
@@ -281,7 +286,7 @@ with sync_playwright() as pw:
         setControl(id, v);
         out[id] = { before, after: field(k), reading: el[id + 'Value'].textContent };
       }
-      const code = snapshot();
+      const code = faceSetupOf(snapshot());
       for (const [id, v] of [['delayTone', 100], ['delayLowCut', 0], ['delayWidth', 100], ['delayWow', 0]]) setControl(id, v);
       out.rest = { tone: field('delayTone'), cut: field('delayLowCut'), width: field('delayWidth'), wow: field('delayWow'),
                    readings: ['delayTone', 'delayLowCut', 'delayWidth', 'delayWow'].map((id) => el[id + 'Value'].textContent) };
@@ -329,19 +334,19 @@ with sync_playwright() as pw:
     print("\n--- codes ---")
     codes = p.evaluate("""() => {
       const read = () => ({ a: [echo.tone, echo.lowCut, echo.width, echo.wow], gen: ['delayTone', 'delayLowCut', 'delayWidth', 'delayWow'].map((k) => genSettings()[k]) });
-      restore(Object.assign(snapshot(), { delayTone: 20, delayLowCut: 70, delayWidth: 150, delayWow: 40 }));
+      restore(Object.assign(faceSetupOf(snapshot()), { delayTone: 20, delayLowCut: 70, delayWidth: 150, delayWow: 40 }));
       const set = read();
-      restore(Object.assign(snapshot(), { delayWidth: 500, delayTone: -4 }));
+      restore(Object.assign(faceSetupOf(snapshot()), { delayWidth: 500, delayTone: -4 }));
       const held = read();
-      const old = snapshot(); for (const k of ['delayTone', 'delayLowCut', 'delayWidth', 'delayWow']) delete old[k];
+      const old = faceSetupOf(snapshot()); for (const k of ['delayTone', 'delayLowCut', 'delayWidth', 'delayWow']) delete old[k];
       restore(old);
       const was = read();
       // B's own, with its plane.
-      restore(Object.assign(snapshot(), { layers: 'split', bPlane: true, delayTone: 80, bDelayTone: 10, bDelayWidth: 0, bDelayWow: 90 }));
+      restore(Object.assign(faceSetupOf(snapshot()), { layers: 'split', bPlane: true, delayTone: 80, bDelayTone: 10, bDelayWidth: 0, bDelayWow: 90 }));
       const own = { b: [echoB.tone, echoB.lowCut, echoB.width, echoB.wow], a: echo.tone,
                     genB: ['delayTone', 'delayWidth', 'delayWow'].map((k) => genSettings(1) && genSettings(1)[k]) };
-      const code = snapshot();
-      restore(Object.assign(snapshot(), { layers: 'off', bPlane: false }));
+      const code = faceSetupOf(snapshot());
+      restore(Object.assign(faceSetupOf(snapshot()), { layers: 'off', bPlane: false }));
       return { set, held, was, own, codeB: [code.bDelayTone, code.bDelayLowCut, code.bDelayWidth, code.bDelayWow] };
     }""")
     check("a code's tone, cut, width and wow come back, into the generator", codes["set"]["a"] == [0.2, 0.7, 1.5, 0.4]
