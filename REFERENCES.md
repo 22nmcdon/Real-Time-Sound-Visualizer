@@ -91,6 +91,12 @@ into the code (JUCE, a library, a table) are a separate, legal matter and live w
   arXiv:2103.05979: **Afterglow**'s kinetics, and since 1 Dec the Delay's **Phosphor** fade, each
   pass's feedback divided by one plus twenty times the returning repeat's level, its rate constant
   fixed at one (the prototypes' round 3, which measured loud and soft trails level there).
+- **J. T. Randall and M. H. F. Wilkins**, "Phosphorescence and electron traps", *Proc. R. Soc. A* 184
+  (1945), and **G. F. J. Garlick and A. F. Gibson**, "The electron trap mechanism of luminescence in
+  sulphide and silicate phosphors", *Proc. Phys. Soc.* 60 (1948): first- and second-order trapping
+  kinetics. The second order's hyperbola, 1 / (1 + t / tau), is the loop study's **Kinetics** on the
+  screen's own fade (`web/docs/listening/loop-study/`), bright light falling fast and dim light
+  lingering.
 
 ## Oscillators, shapes and granular
 
