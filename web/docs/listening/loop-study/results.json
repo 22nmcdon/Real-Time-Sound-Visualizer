@@ -6656,5 +6656,6 @@
 "touch_at":{
 "beam":0.2,
 "gravity":0.5
-}
+},
+"pieces":"plane, planemodes, planetypes, scan, scanread, strike, loop, photo, picturepresets, layerpicture, layerplane, orbitknobs, space and budget: <code>core/tests/pieces/run.py</code> says <i>the pieces hold</i>"
 }
