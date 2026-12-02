@@ -1054,10 +1054,21 @@ inline void migrateRack16(Json& setup) {
   }
 }
 
+/* A morph end's rack slider written as the field it is (R2): the face names
+   one by its control, "dl1-mix", and a setup by its instance's field,
+   "dl1.mix", which faceSetupOf turns back. None for any other id. The page's
+   rackMorphField. */
+inline std::optional<std::u16string> rackMorphField(const std::u16string& id) {
+  const std::size_t dash = id.find(u'-');
+  if (dash == std::u16string::npos || rackIdOf(std::u16string_view(id).substr(0, dash)).place < 0) return std::nullopt;
+  return id.substr(0, dash) + u"." + id.substr(dash + 1);
+}
+
 /* The setup as today's face reads it (R1): each instance in the rack under
    the name of the static module its type is, the order as `fxOrder` where
-   the phaser, chorus and delay are all there, and the routings and the
-   morph's ends under today's names - the binding of the version-17 setup
+   the phaser, chorus and delay are all there, the routings under today's
+   names, and the morph's ends naming the face's sliders, the first
+   instances' controls since R2 ("pl1-twist") - the binding of the version-17 setup
    onto a face that is still today's seven modules, written once. The core's
    restore reads its face (restore.h's Brain) through it, and until the
    page's own batch so does the page, through its codec (scope_wasm.cpp).
@@ -1111,13 +1122,18 @@ inline Json faceSetupOf(const Json& setup) {
     for (const auto& r : kRackDestRenames16) if (one == toU16(r[1])) return toU16(r[0]);
     return std::nullopt;
   };
+  /* A morph end names sliders, and since R2 the face's rack sliders are its
+     instances' controls: a field of an instance in the rack comes back as the
+     face's control for it, the first of its type's ("dl1-mix"), where the face
+     has one - the page's morphBack, to the character. */
   const auto morphBack = [&](const std::u16string& id) -> std::optional<std::u16string> {
     const auto k = rackKeyOf(id);
     if (!k || k->b || !inRack(k->id)) return std::nullopt;
-    if (k->id.place == kRackPlane && k->param == u"turn") return std::u16string(u"planeTurn");
+    bool face = k->id.place == kRackPlane && k->param == u"turn";
     for (const auto& r : kRackRenames16)
-      if (toU16(r.code) == toU16(kRackCodes[k->id.place]) && k->param == toU16(r.param) && *r.a) return toU16(r.a);
-    return std::nullopt;
+      if (toU16(r.code) == toU16(kRackCodes[k->id.place]) && k->param == toU16(r.param) && *r.a) face = true;
+    if (!face) return std::nullopt;
+    return rackIdText(k->id.place, 1) + u"-" + k->param;
   };
   for (const char* key : { "mod", "modB" }) {
     const Json* text = out.get(key);

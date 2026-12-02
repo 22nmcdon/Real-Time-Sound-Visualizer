@@ -139,12 +139,13 @@ int main(int argc, char** argv) {
   // The panel's table as the core has it, in restore_page.py --controls's shape.
   if (argc == 2 && std::string(argv[1]) == "--controls") {
     Json ranges = Json::object(), selects = Json::object();
-    for (const auto& r : scope::kRanges) {
+    // Every one the panel has, the rack's instances' by their ids (R2).
+    scope::forEachRange([&](const std::string& id, const scope::RangeSpec& r) {
       Json o = Json::object();
       o.set("min", num(r.min)); o.set("max", num(r.max)); o.set("step", num(r.step)); o.set("value", num(r.value));
-      ranges.set(std::string_view(r.id), o);
-    }
-    for (const auto& sel : scope::kSelects) {
+      ranges.set(std::string_view(id), o);
+    });
+    scope::forEachSelect([&](const std::string& id, const scope::SelectSpec& sel) {
       Json o = Json::object(), options = Json::array();
       std::string_view all = sel.options ? sel.options : "";
       for (; sel.options;) {
@@ -154,8 +155,8 @@ int main(int argc, char** argv) {
         all.remove_prefix(sep + 1);
       }
       o.set("options", options); o.set("value", Json::string(std::string_view(sel.value)));
-      selects.set(std::string_view(sel.id), o);
-    }
+      selects.set(std::string_view(id), o);
+    });
     Json out = Json::object();
     Json morph = Json::array();
     for (const char* id : scope::kMorphIds) morph.a.push_back(Json::string(std::string_view(id)));
@@ -227,9 +228,13 @@ int main(int argc, char** argv) {
     scope::morphStep(brain, gen, keys, lfos);
     if (op) {
       const std::string what = scope::utf16To8(op->s);
+      /* The scenarios name the rack's controls as the page did when they were recorded, before R2 made
+         them the instances' (2 Dec); read as the first instance's, as a plugin state saved then is
+         (rackControlRenamed), so the recordings' inputs, and the runs they key, stay as they are. */
+      const std::string id = setup->get("id") ? std::string(scope::rackControlRenamed(scope::utf16To8(setup->get("id")->s))) : std::string();
       const Json* value = setup->get("value");
       const std::u16string written = value ? scope::jsToString(*value) : u"undefined";
-      if (what == "slider") scope::moveSlider(scope::utf16To8(setup->get("id")->s), written, brain, gen, keys, lfos);
+      if (what == "slider") scope::moveSlider(id, written, brain, gen, keys, lfos);
       else if (what == "store") scope::morphStore(brain, setup->get("end")->s == u"b");
       else if (what == "pos") {
         brain.panel.setRange("morphPos", written);
@@ -240,8 +245,8 @@ int main(int argc, char** argv) {
       else if (what == "step") scope::morphStep(brain, gen, keys, lfos);
       else if (what == "change") {
         const bool checked = value && value->type == Json::Type::Bool && value->b;
-        scope::controlChange(scope::utf16To8(setup->get("id")->s), written, checked, brain, gen, keys, lfos);
-      } else if (what == "click") scope::controlClick(scope::utf16To8(setup->get("id")->s), brain, gen, keys, &matrix);
+        scope::controlChange(id, written, checked, brain, gen, keys, lfos);
+      } else if (what == "click") scope::controlClick(id, brain, gen, keys, &matrix);
       else if (what == "fade") scope::fadeFromPage(matrix, value ? *value : Json::null());
       // The screen's keys open or shut, which moved whether the layers were on
       // until 10 Nov; the page's frame still runs, and nothing else here moves.
@@ -364,7 +369,7 @@ int main(int argc, char** argv) {
     out.set("panelLayer", num(brain.panelLayer));
     Json menus = Json::object();
     for (const char* id : { "shape", "oscRatio", "oscSubOct", "oscSubShape", "oscUnison", "shpBits", "shpRate", "vcfType",
-                            "planeMirror", "planeLimit", "planeSnap" })
+                            "pl1-mirror", "pl1-limit", "pl1-snap" })
       menus.set(std::string_view(id), str(brain.panel.select(id)));
     out.set("menus", menus);
     Json morph = Json::object();
@@ -424,11 +429,11 @@ int main(int argc, char** argv) {
       out.set("view", view);
     }
     Json ranges = Json::object();
-    for (const auto& r : scope::kRanges) {
-      if (std::string_view(r.id) == "lfoRate0") continue;
-      if (!gEq && std::string_view(r.id).substr(0, 2) == "eq") continue;
-      ranges.set(std::string_view(r.id), num(brain.panel.range(r.id)));
-    }
+    scope::forEachRange([&](const std::string& id, const scope::RangeSpec&) {
+      if (id == "lfoRate0") return;
+      if (!gEq && id.substr(0, 2) == "eq") return;
+      ranges.set(std::string_view(id), num(brain.panel.range(id)));
+    });
     out.set("ranges", ranges);
     {
       const auto sums = [](const std::vector<double>& v) {

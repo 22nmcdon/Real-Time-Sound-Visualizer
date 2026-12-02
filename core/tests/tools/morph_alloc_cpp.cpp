@@ -81,7 +81,7 @@ int main() {
   // G7 the Output before the level, the Width after it on 12 Nov, the amp envelope's Attack and Release on 18 Nov,
   // and LFO 1's Rate on 19 Nov; the twist the Plane amount, on a slider of its own, 1 Dec).
   for (const char* id : { "pictureAmount", "oscScan", "scanStrike", "scanSoft", "scanMemory", "output", "stereoWidth", "amp", "vcfCut", "oscBend",
-                          "planeAmount", "delayMix", "phaserMix", "reverbMix", "morphPos", "envAttack", "envRelease", "lfoRate0" }) {
+                          "pl1-amount", "dl1-mix", "ph1-mix", "rv1-mix", "morphPos", "envAttack", "envRelease", "lfoRate0" }) {
     const scope::RangeSpec* r = scope::rangeSpec(id);
     const double from = brain.panel.range(id);
     /* Up from the bottom, or down from the top for one that starts at its
@@ -101,8 +101,7 @@ int main() {
   // The claim the rest stands on: a number sets a slider as the text of it would.
   scope::Controls byText, byNumber;
   int agree = 0, tried = 0;
-  for (const auto& r : scope::kRanges) {
-    const std::string id = r.id;
+  scope::forEachRange([&](const std::string& id, const scope::RangeSpec& r) {
     for (const double v : std::initializer_list<double> { r.min - 50.0, r.max + 50.0, static_cast<double>(NAN), HUGE_VAL, -HUGE_VAL, -0.0, r.min + (r.max - r.min) * 0.37,
                             r.min + r.step * 0.5, r.max - r.step * 0.49, 1e21, -1e-7, r.max + r.step * 0.5 }) {
       byText.setRange(id, scope::toU16(scope::jsNumberToString(v)));
@@ -111,7 +110,7 @@ int main() {
       const double a = byText.range(id), b = byNumber.range(id);
       if (a == b && std::signbit(a) == std::signbit(b)) agree++;
     }
-  }
+  });
   std::printf("agree %d %d\n", agree, tried);
   return 0;
 }

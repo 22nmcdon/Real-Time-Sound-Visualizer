@@ -389,12 +389,12 @@ with sync_playwright() as pw:
       out.mic = [state.monitorLive, Math.round(state.source.gain * 100) / 100];
       // Through the plane: X folded onto its right half, so the left lane never goes below nought.
       // Mirror is Custom's since the Plane's types (1 Dec): a fresh setup is Spin.
-      el.planeType.value = 'custom'; el.planeType.dispatchEvent(new Event('change', { bubbles: true }));
-      el.planeMirror.value = '1'; el.planeMirror.dispatchEvent(new Event('change', { bubbles: true }));
+      el[fxControl('plane', 'type')].value = 'custom'; el[fxControl('plane', 'type')].dispatchEvent(new Event('change', { bubbles: true }));
+      el[fxControl('plane', 'mirror')].value = '1'; el[fxControl('plane', 'mirror')].dispatchEvent(new Event('change', { bubbles: true }));
       await new Promise((r) => setTimeout(r, 500));
       const [l] = state.source.getLatestWindow(4096);
       out.lowest = Math.min(...l);
-      el.planeMirror.value = '0'; el.planeMirror.dispatchEvent(new Event('change', { bubbles: true }));
+      el[fxControl('plane', 'mirror')].value = '0'; el[fxControl('plane', 'mirror')].dispatchEvent(new Event('change', { bubbles: true }));
       await new Promise((r) => setTimeout(r, 500));
       out.lowestOff = Math.min(...state.source.getLatestWindow(4096)[0]);
       // Another device chosen: the stream let go and opened again from it.
@@ -821,8 +821,8 @@ with sync_playwright() as pw:
       }, 40);
       try {
         await wait(1500);
-        set('delayMs', 400); set('delayFeedback', 0); set('delayMix', 100);
-        set('delaySync', sync, 'change');
+        set(fxControl('delay', 'ms'), 400); set(fxControl('delay', 'feedback'), 0); set(fxControl('delay', 'mix'), 100);
+        set(fxControl('delay', 'sync'), sync, 'change');
         setScreenKeys(true); await wait(600);
         const src = state.source, rate = src.sampleRate, real = src.absorb, chunks = [];
         let got = 0, heard = -1;
@@ -886,7 +886,7 @@ with sync_playwright() as pw:
         }
         return { ms: rises.length < 2 ? null : (rises[1] - rises[0]) * 2, from: transport.from, start };
       } finally {
-        clearInterval(ticker); scopeHost.midi = send; setScreenKeys(false); set('delaySync', '', 'change');
+        clearInterval(ticker); scopeHost.midi = send; setScreenKeys(false); set(fxControl('delay', 'sync'), '', 'change');
       }
     }"""
     still = p.evaluate(CLOCKED, ["1/16", True, 120, 2000])

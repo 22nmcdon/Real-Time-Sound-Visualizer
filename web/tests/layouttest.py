@@ -171,8 +171,8 @@ with sync_playwright() as pw:
       setBenchTab('play');
       setEnlarged(true);
       // Spin's Hand, in the Plane's rest (1 Dec): Mirror is Custom's, shown only while the type is Custom.
-      showControl('spinHand');
-      const bench = { view: view(), tab: benchTab, seen: el.spinHand.closest('.menu-row').offsetWidth > 0 };
+      showControl(fxControl('plane', 'spinHand'));
+      const bench = { view: view(), tab: benchTab, seen: el[fxControl('plane', 'spinHand')].closest('.menu-row').offsetWidth > 0 };
       setEnlarged(true);
       showControl('filterCutoff');
       const measure = { view: view(), open: !el.measurePanel.hidden,
@@ -267,8 +267,8 @@ with sync_playwright() as pw:
       el.benchSearch.value = 'swing in'; el.benchSearch.dispatchEvent(new Event('input'));
       el.benchSearch.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       await wait(200);
-      const module = el.spaceSync.closest('.fx-module');
-      const attack = { tab: benchTab, open: module.dataset.open !== undefined && !el.spaceSync.closest('.fx-rest').hidden,
+      const module = el[fxControl('space', 'sync')].closest('.fx-module');
+      const attack = { tab: benchTab, open: module.dataset.open !== undefined && !el[fxControl('space', 'sync')].closest('.fx-rest').hidden,
                        focus: document.activeElement.id, hit: !!document.querySelector('.search-hit') };
       openFx(null);
       el.benchSearch.focus();
@@ -292,7 +292,7 @@ with sync_playwright() as pw:
     }""")
     print("    %s" % jump)
     check("a row under a module's arrow: its tab, its module open, the control focused",
-          jump["attack"] == {"tab": "space", "open": True, "focus": "spaceSync", "hit": True}, str(jump["attack"]))
+          jump["attack"] == {"tab": "space", "open": True, "focus": "sp1-sync", "hit": True}, str(jump["attack"]))
     check("a setting: Settings open, the row marked", jump["device"] == {"open": True, "row": True}, str(jump["device"]))
     check("arrow down then Enter chooses the second result: LFO 2, its card's editor open",
           jump["lfo"] == {"editor": True, "selected": "lfo2"}, str(jump["lfo"]))

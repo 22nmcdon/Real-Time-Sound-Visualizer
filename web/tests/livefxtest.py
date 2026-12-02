@@ -111,11 +111,11 @@ with sync_playwright() as pw:
       let w = __win();
       const out = { kind: state.source.kind, low0: [Math.min(...w[0]), Math.min(...w[1])], where: el.planeWhere.textContent };
       // Mirror is Custom's since the Plane's types (1 Dec): a fresh setup is Spin.
-      el.planeType.value = 'custom'; el.planeType.dispatchEvent(new Event('change', { bubbles: true }));
-      __set('planeMirror', 3, 'change'); await __wait(1500);
+      el[fxControl('plane', 'type')].value = 'custom'; el[fxControl('plane', 'type')].dispatchEvent(new Event('change', { bubbles: true }));
+      __set(fxControl('plane', 'mirror'), 3, 'change'); await __wait(1500);
       w = __win();
       out.low3 = [Math.min(...w[0]), Math.min(...w[1])];
-      __set('planeMirror', 0, 'change'); await __wait(300);
+      __set(fxControl('plane', 'mirror'), 0, 'change'); await __wait(300);
       return out;
     }""")
     print("    %s" % site)
@@ -129,10 +129,10 @@ with sync_playwright() as pw:
 
     print("\n--- where it does not go ---")
     split = p.evaluate("""async () => {
-      __set('delayMix', 60, 'input'); await __wait(300);
+      __set(fxControl('delay', 'mix'), 60, 'input'); await __wait(300);
       el.micBands.click(); await __wait(600);
       const out = { lanes: state.source.channels, where: el.planeWhere.textContent };
-      __set('delayMix', 0, 'input');
+      __set(fxControl('delay', 'mix'), 0, 'input');
       el.micWhole.click(); await __wait(300);
       el.srcTone.click(); await __wait(400);
       out.tone = el.planeWhere.textContent;

@@ -98,7 +98,7 @@ with sync_playwright() as pw:
     # B's fade - are core/tests/pieces/layerplane.py's (batch 2).
 
     # Its way in is its right-click menu since G5b, where it was the shoulder's dots: B's Turn has no words, and has one all the same.
-    way = p.evaluate("""() => ({ dest: el.planeTurnRow.dataset.modDest, open: menuControl(el.planeTurnRow.querySelector('input[type=range]')) !== null,
+    way = p.evaluate("""() => ({ dest: el[fxControl('plane', 'turnRow')].dataset.modDest, open: menuControl(el[fxControl('plane', 'turnRow')].querySelector('input[type=range]')) !== null,
                                  listed: MOD_DESTS.has('gen.turn') && MOD_DESTS.get('gen.turn').slot === 43 })""")
     # It was the table's last slot when it came, so that no slot before it
     # moved, and this asserted exactly that; since P6c the bend's two come
@@ -118,12 +118,12 @@ with sync_playwright() as pw:
     # chooses the hand, and the upper's own Turn takes the Turn's place.
     panel = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      const link = document.getElementById('linkPlane');
+      const link = document.getElementById(fxControl('plane', 'link'));
       const read = () => ({ link: link.hidden, said: link.textContent, pressed: link.getAttribute('aria-pressed'),
-        title: el.planeTitle.textContent, turnRow: el.planeTurnRow.hidden, rotateRow: el.rotateRow.hidden,
+        title: el[fxControl('plane', 'title')].textContent, turnRow: el[fxControl('plane', 'turnRow')].hidden, rotateRow: el.rotateRow.hidden,
         own: planeB.own, edit: midi.layers.edit, bMirror: planeB.mirror, aMirror: plane.mirror, bSnap: planeB.snap,
-        aTwist: plane.twist, bTwist: planeB.twist, turn: planeB.turn, shownMirror: el.planeMirror.value,
-        shownTwist: el.planeTwist.value, ...sent() });
+        aTwist: plane.twist, bTwist: planeB.twist, turn: planeB.turn, shownMirror: el[fxControl('plane', 'mirror')].value,
+        shownTwist: el[fxControl('plane', 'twist')].value, ...sent() });
       // What the face sends the instrument, the setup: until batch 2 these
       // were genSettings(0) and (1), the page's own generator on ?brain=js
       // and only the page's mirror of the setup on the default page.
@@ -135,14 +135,14 @@ with sync_playwright() as pw:
       setScreenKeys(true); el.midiPoly.click();
       el.midiLayers.value = 'split'; el.midiLayers.dispatchEvent(new Event('change'));
       await wait(80);
-      el.planeSnap.value = '5'; el.planeSnap.dispatchEvent(new Event('change'));
+      el[fxControl('plane', 'snap')].value = '5'; el[fxControl('plane', 'snap')].dispatchEvent(new Event('change'));
       out.layered = read();
       document.getElementById('editHandB').click(); link.click(); await wait(30); out.b = read();
-      el.planeMirror.value = '1'; el.planeMirror.dispatchEvent(new Event('change'));
-      el.planeTurn.value = '25'; el.planeTurn.dispatchEvent(new Event('input'));
+      el[fxControl('plane', 'mirror')].value = '1'; el[fxControl('plane', 'mirror')].dispatchEvent(new Event('change'));
+      el[fxControl('plane', 'turn')].value = '25'; el[fxControl('plane', 'turn')].dispatchEvent(new Event('input'));
       out.bMoved = read();
       document.getElementById('editHandA').click(); await wait(30);
-      el.planeTwist.value = '40'; el.planeTwist.dispatchEvent(new Event('input'));
+      el[fxControl('plane', 'twist')].value = '40'; el[fxControl('plane', 'twist')].dispatchEvent(new Event('input'));
       out.a = read();
       document.getElementById('editHandB').click(); await wait(30); out.playB = read();
       link.click(); await wait(30); out.both = read();
@@ -178,10 +178,10 @@ with sync_playwright() as pw:
     print("\n--- setup codes ---")
     codes = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      const link = document.getElementById('linkPlane');
+      const link = document.getElementById(fxControl('plane', 'link'));
       document.getElementById('editHandB').click(); if (linked('plane')) link.click(); await wait(20);
-      el.planeSnap.value = '6'; el.planeSnap.dispatchEvent(new Event('change'));
-      el.planeTurn.value = '-12'; el.planeTurn.dispatchEvent(new Event('input'));
+      el[fxControl('plane', 'snap')].value = '6'; el[fxControl('plane', 'snap')].dispatchEvent(new Event('change'));
+      el[fxControl('plane', 'turn')].value = '-12'; el[fxControl('plane', 'turn')].dispatchEvent(new Event('input'));
       const saved = { ...planeB }, code = encodeSetup(snapshot());
       link.click(); await wait(20);
       const offCode = encodeSetup(snapshot());
@@ -207,10 +207,10 @@ with sync_playwright() as pw:
     print("\n--- the Delay module's link ---")
     tp = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      const link = document.getElementById('linkDelay');
+      const link = document.getElementById(fxControl('delay', 'link'));
       const read = () => ({ said: link.textContent, own: !linked('delay'), planeOwn: planeB.own,
         edit: midi.layers.edit, aMix: echo.mix, bMix: echoB.mix, aMs: echo.ms, bMs: echoB.ms, aChorus: echo.chorus, bChorus: echoB.chorus,
-        shownMix: el.delayMix.value, shownMs: el.delayMs.value, ...sent() });
+        shownMix: el[fxControl('delay', 'mix')].value, shownMs: el[fxControl('delay', 'ms')].value, ...sent() });
       // What the face sends the instrument, the setup, where until batch 2
       // this read genSettings(0) and (1): B's delay its own is its fields in
       // the code (bDelay...), and nothing else of B's - no chorus, no plane -
@@ -226,17 +226,17 @@ with sync_playwright() as pw:
       setScreenKeys(true); el.midiPoly.click();
       el.midiLayers.value = 'split'; el.midiLayers.dispatchEvent(new Event('change')); await wait(50);
       document.getElementById('editHandA').click(); await wait(20);
-      slide('delayMix', 30); out.together = read();
+      slide(fxControl('delay', 'mix'), 30); out.together = read();
       document.getElementById('editHandB').click(); link.click(); await wait(20); out.b = read();
-      slide('delayMs', 120); slide('chorusMix', 60); out.bMoved = read();
-      document.getElementById('editHandA').click(); await wait(20); slide('delayMix', 70); out.a = read();
+      slide(fxControl('delay', 'ms'), 120); slide(fxControl('chorus', 'mix'), 60); out.bMoved = read();
+      document.getElementById('editHandA').click(); await wait(20); slide(fxControl('delay', 'mix'), 70); out.a = read();
       document.getElementById('editHandB').click(); await wait(20); out.playB = read();
       // B's synced to a crotchet. That its time then follows the tempo was
       // read here off genSettings(1).delayMs after setTempo and the page's
       // clockStep called by hand, on ?brain=js; the instrument's echo,
       // found in B's lanes at 120 and 60, is core/tests/pieces/layerplane.py's
       // (batch 2). What stays is the face: B's synced, A's free.
-      el.delaySync.value = '1/4'; el.delaySync.dispatchEvent(new Event('change'));
+      el[fxControl('delay', 'sync')].value = '1/4'; el[fxControl('delay', 'sync')].dispatchEvent(new Event('change'));
       out.tempo = { aSync: echo.sync, bSync: echoB.sync, sent: faceSetupOf(snapshot()).bDelaySync, sentA: faceSetupOf(snapshot()).delaySync };
       const code = encodeSetup(snapshot()), saved = { ...echoB };
       link.click(); await wait(20); out.both = read();
@@ -322,15 +322,15 @@ with sync_playwright() as pw:
       // The links pressed as a hand presses them, so the instrument is told (G6).
       const hand = (h) => document.getElementById(h ? 'editHandB' : 'editHandA').click();
       const press = (id) => document.getElementById(id).click();
-      hand(1); press('linkPlane'); await wait(50);
+      hand(1); press(fxControl('plane', 'link')); await wait(50);
       // B's own type Custom first (1 Dec): Mirror is Custom's, and a fresh setup is Spin.
-      el.planeType.value = 'custom'; el.planeType.dispatchEvent(new Event('change'));
-      el.planeMirror.value = '1'; el.planeMirror.dispatchEvent(new Event('change'));
-      await heard('own', [['c', 'planeType', 'custom'], ['c', 'planeMirror', '1']]);
+      el[fxControl('plane', 'type')].value = 'custom'; el[fxControl('plane', 'type')].dispatchEvent(new Event('change'));
+      el[fxControl('plane', 'mirror')].value = '1'; el[fxControl('plane', 'mirror')].dispatchEvent(new Event('change'));
+      await heard('own', [['c', fxControl('plane', 'type'), 'custom'], ['c', fxControl('plane', 'mirror'), '1']]);
       const own = await lows();
       // Linked again from the lower hand, whose plane is bare, so B's goes.
-      hand(0); press('linkPlane');
-      await heard('together', [['k', 'editHandA'], ['k', 'linkPlane']]);
+      hand(0); press(fxControl('plane', 'link'));
+      await heard('together', [['k', 'editHandA'], ['k', fxControl('plane', 'link')]]);
       const together = await lows();
       // B's own echo, 21 ms late at half level: B's 523 Hz note is ten
       // periods and a fiftieth late, so it adds near enough in step - B's
@@ -345,14 +345,14 @@ with sync_playwright() as pw:
       const slide = (id, v) => { el[id].value = String(v); el[id].dispatchEvent(new Event('input')); };
       await waitHeard(500);
       const eDry = await big();
-      hand(1); press('linkDelay'); await wait(50);
-      slide('delayFeedback', 0); slide('delayMs', 21); slide('delayMix', 50);
-      await heard('eOwn', [['k', 'linkDelay'], ['s', 'delayFeedback', '0'], ['s', 'delayMs', '21'], ['s', 'delayMix', '50']]);
+      hand(1); press(fxControl('delay', 'link')); await wait(50);
+      slide(fxControl('delay', 'feedback'), 0); slide(fxControl('delay', 'ms'), 21); slide(fxControl('delay', 'mix'), 50);
+      await heard('eOwn', [['k', fxControl('delay', 'link')], ['s', fxControl('delay', 'feedback'), '0'], ['s', fxControl('delay', 'ms'), '21'], ['s', fxControl('delay', 'mix'), '50']]);
       const eOwn = await big();
-      hand(0); press('linkDelay');
+      hand(0); press(fxControl('delay', 'link'));
       // The null, the wait cut to nothing: the window is all from before the link, B's echo in it.
       const eCut = await big();
-      await heard('eBack', [['k', 'editHandA'], ['k', 'linkDelay']]);
+      await heard('eBack', [['k', 'editHandA'], ['k', fxControl('delay', 'link')]]);
       const eBack = await big();
       // And the wait's own null: a hand never sent is never said to be taken, and the wait gives up.
       await heard('never', [['k', 'noSuchHand']], 500, 400);

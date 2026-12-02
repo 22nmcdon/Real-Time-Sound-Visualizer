@@ -251,12 +251,12 @@ def run(kit):
         i = int(at * RATE)
         # The note's own steps before the change and well after it: a sine turned is louder in one channel.
         return float(d[i - 50:i + 3000].max()), max(float(d[int(0.6 * RATE):i - 500].max()), float(d[i + 6000:int(1.9 * RATE)].max()))
-    near, steady = jumps(["spaceTurn", "45"])
+    near, steady = jumps(["sp1-turn", "45"])
     check("Turn from nought to 45 at once mid-note steps no further than the note does on its own", near <= 1.2 * steady,
           "%.4f against %.4f" % (near, steady))
-    near_r, steady_r = jumps(["spaceOffset", "200"])
+    near_r, steady_r = jumps(["sp1-offset", "200"])
     check("and so does the Offset from nought to 20 ms", near_r <= 1.2 * steady_r, "%.4f against %.4f" % (near_r, steady_r))
-    jn, js = heard(dict(sine, planeLimit=2, planeRadius=20), extra=[["to", 1.0], ["slider", "planeRadius", "60"]]), None
+    jn, js = heard(dict(sine, planeLimit=2, planeRadius=20), extra=[["to", 1.0], ["slider", "pl1-radius", "60"]]), None
     d = np.abs(np.diff(jn, axis=0)).max(axis=1)
     null("a fold's radius moved at once reads as a step past the note's own", d[int(1.0 * RATE) - 50:int(1.0 * RATE) + 3000].max()
          > 1.2 * d[int(0.6 * RATE):int(1.0 * RATE) - 500].max())

@@ -253,7 +253,8 @@ async function run() {
   say("");
   say("0. what the page opened on (restored from this browser)");
   try {
-    const snap = w.snapshot();
+    // Today's names, as the face reads a setup (the snapshot is version 17's since the free rack's R1).
+    const snap = w.faceSetupOf(w.snapshot());
     const pick = (keys) => keys.map((k) => k + " " + JSON.stringify(snap[k])).join(", ");
     say("  rack: " + pick(["delayMix", "chorusMix", "phaserMix", "reverbMix", "eqOn", "eqLow", "eqMid", "eqHigh", "planeTwist", "fxOrder"]));
     say("  upper hand: " + pick(["bDelayMix", "bChorusMix", "bPhaserMix", "bReverbMix", "bEqOn", "timeOwn"]));

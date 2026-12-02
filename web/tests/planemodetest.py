@@ -45,7 +45,7 @@ def check(name, ok, detail=""):
     if not ok: fails.append(name)
 def null(name, ok, detail=""): check("null: " + name, ok, detail)
 
-BOXES = """() => Array.from(document.querySelectorAll('#planeGroup .fx-head *')).filter((n) => n.offsetParent !== null)
+BOXES = """() => Array.from(document.querySelectorAll('#' + fxControl('plane', '') + ' .fx-head *')).filter((n) => n.offsetParent !== null)
   .map((n) => { const r = n.getBoundingClientRect(); return [n.id || n.className, Math.round(r.x * 2) / 2, Math.round(r.y * 2) / 2,
     Math.round(r.width * 2) / 2, Math.round(r.height * 2) / 2]; })"""
 
@@ -61,20 +61,20 @@ with sync_playwright() as pw:
       scopeHost.call = (name, ...args) => { window.__calls.push([name, ...args]); return call(name, ...args); }; }""")
     p.evaluate("() => { setView('bench'); setBenchTab('space'); }"); p.wait_for_timeout(300)
     # Custom's bends, where the switch acts (1 Dec: a fresh setup is Spin, which acts on each note by design).
-    p.evaluate("() => { el.planeType.value = 'custom'; el.planeType.dispatchEvent(new Event('change')); }"); p.wait_for_timeout(200)
+    p.evaluate("() => { el[fxControl('plane', 'type')].value = 'custom'; el[fxControl('plane', 'type')].dispatchEvent(new Event('change')); }"); p.wait_for_timeout(200)
     p.locator('[data-fx-on="plane"]').click()
     # Switching the Plane on is a step of its own: waited for, so the press
     # below is a step alone and undo of it is undo of the press, not of both.
     p.wait_for_function("() => undoHistory.undo.length >= 1", timeout=10000)
 
     print("\n--- the switch drives the menu, the setup and the instrument ---")
-    read = """() => [el.planeMode.value, faceSetupOf(snapshot()).planeMode, Array.from(el.planeModes.querySelectorAll('button')).map((b) => b.getAttribute('aria-checked')),
-      window.__calls.filter((c) => c[0] === 'scopeControl' && c[1] === 'planeMode').map((c) => c[2])]"""
+    read = """() => [el[fxControl('plane', 'mode')].value, faceSetupOf(snapshot()).planeMode, Array.from(el[fxControl('plane', 'modes')].querySelectorAll('button')).map((b) => b.getAttribute('aria-checked')),
+      window.__calls.filter((c) => c[0] === 'scopeControl' && c[1] === fxControl('plane', 'mode')).map((c) => c[2])]"""
     before = p.evaluate(read)
     p.evaluate("() => { window.__calls = []; }")
     boxes0 = p.evaluate(BOXES)
     steps0 = p.evaluate("() => undoHistory.undo.length")
-    p.locator('#planeModes button[data-mode="each"]').click(); p.wait_for_timeout(500)
+    p.locator('#pl1-modes button[data-mode="each"]').click(); p.wait_for_timeout(500)
     after = p.evaluate(read)
     boxes1 = p.evaluate(BOXES)
     check("pressing Each note writes the menu and the setup, shows it pressed, and tells the instrument",
@@ -101,29 +101,29 @@ with sync_playwright() as pw:
     # switched it off unasked - the switch and the press, 300 ms apart, were
     # one step - so the null was red only by that accident. Switched off here.
     p.locator('[data-fx-on="plane"]').click()
-    p.wait_for_function("() => document.querySelector('#planeGroup').dataset.on === '0'", timeout=10000)
+    p.wait_for_function("() => document.querySelector('#' + fxControl('plane', '') + '').dataset.on === '0'", timeout=10000)
     # Waited for by what it does, not by a fixed time: under the pool's load 400 ms was too soon.
     p.locator('[data-fx-open="plane"]').click()
-    p.wait_for_function("() => !document.querySelector('#planeGroup .fx-rest').hidden && document.querySelector('#planeGroup').dataset.open !== undefined")
+    p.wait_for_function("() => !document.querySelector('#' + fxControl('plane', '') + ' .fx-rest').hidden && document.querySelector('#' + fxControl('plane', '') + '').dataset.open !== undefined")
     p.wait_for_timeout(300)
     opened = p.evaluate(BOXES)
     null("opening the module does move the line's boxes, so the measure can see a move", opened != boxes1)
 
     print("\n--- stored in a code, Soft with it ---")
-    p.locator('#planeModes button[data-mode="each"]').click(); p.wait_for_timeout(200)
-    p.evaluate("() => { el.planeSoft.value = '30'; el.planeSoft.dispatchEvent(new Event('input')); }"); p.wait_for_timeout(200)
+    p.locator('#pl1-modes button[data-mode="each"]').click(); p.wait_for_timeout(200)
+    p.evaluate("() => { el[fxControl('plane', 'soft')].value = '30'; el[fxControl('plane', 'soft')].dispatchEvent(new Event('input')); }"); p.wait_for_timeout(200)
     code = p.evaluate("() => encodeSetup(snapshot())")
-    p.locator('#planeModes button[data-mode="chord"]').click()
-    p.evaluate("() => { el.planeSoft.value = '0'; el.planeSoft.dispatchEvent(new Event('input')); }"); p.wait_for_timeout(200)
-    was = p.evaluate("() => [el.planeMode.value, el.planeSoft.value]")
+    p.locator('#pl1-modes button[data-mode="chord"]').click()
+    p.evaluate("() => { el[fxControl('plane', 'soft')].value = '0'; el[fxControl('plane', 'soft')].dispatchEvent(new Event('input')); }"); p.wait_for_timeout(200)
+    was = p.evaluate("() => [el[fxControl('plane', 'mode')].value, el[fxControl('plane', 'soft')].value]")
     p.evaluate("(c) => loadCode(c)", code); p.wait_for_timeout(600)
-    back = p.evaluate("() => [el.planeMode.value, el.planeSoft.value, el.planeSoftValue.textContent, faceSetupOf(snapshot()).planeMode, faceSetupOf(snapshot()).planeSoft, "
-                      "el.planeModes.querySelector('[data-mode=\"each\"]').getAttribute('aria-checked')]")
+    back = p.evaluate("() => [el[fxControl('plane', 'mode')].value, el[fxControl('plane', 'soft')].value, el[fxControl('plane', 'softValue')].textContent, faceSetupOf(snapshot()).planeMode, faceSetupOf(snapshot()).planeSoft, "
+                      "el[fxControl('plane', 'modes')].querySelector('[data-mode=\"each\"]').getAttribute('aria-checked')]")
     check("a code made in Each note at Soft 30 loads back as Each note at 30, the switch with it",
           back == ["each", "30", "30%", "each", 30, "true"], str(back))
     null("from a page left on Chord at nought", was == ["chord", "0"], str(was))
     old = p.evaluate("""() => { loadCode(encodeSetup(Object.fromEntries(Object.entries(faceSetupOf(snapshot())).filter(([k]) => k !== 'planeMode' && k !== 'planeSoft'))));
-      return [el.planeMode.value, el.planeSoft.value]; }""")
+      return [el[fxControl('plane', 'mode')].value, el[fxControl('plane', 'soft')].value]; }""")
     check("a code without the fields is Chord at nought, the Plane as it was", old == ["chord", "0"], str(old))
 
     print("\n--- each hand its own ---")
@@ -131,15 +131,15 @@ with sync_playwright() as pw:
     p.locator("#midiPoly").click(); p.locator("#midiTwoHands").click(); p.wait_for_timeout(200)
     p.locator("#midiKindKey").click(); p.wait_for_timeout(300)
     p.evaluate("() => { setView('bench'); setBenchTab('space'); }"); p.wait_for_timeout(300)
-    if p.evaluate("() => el.planeMirror.value") == "0":
-        p.evaluate("() => { el.planeMirror.value = '3'; el.planeMirror.dispatchEvent(new Event('change')); }")
-    p.evaluate("() => { el.planeMode.value = 'chord'; el.planeMode.dispatchEvent(new Event('change')); }")
-    p.locator("#linkPlane").click(); p.wait_for_timeout(200)
+    if p.evaluate("() => el[fxControl('plane', 'mirror')].value") == "0":
+        p.evaluate("() => { el[fxControl('plane', 'mirror')].value = '3'; el[fxControl('plane', 'mirror')].dispatchEvent(new Event('change')); }")
+    p.evaluate("() => { el[fxControl('plane', 'mode')].value = 'chord'; el[fxControl('plane', 'mode')].dispatchEvent(new Event('change')); }")
+    p.locator("#pl1-link").click(); p.wait_for_timeout(200)
     p.locator("#editHandB").click(); p.wait_for_timeout(200)
-    p.locator('#planeModes button[data-mode="each"]').click(); p.wait_for_timeout(300)
+    p.locator('#pl1-modes button[data-mode="each"]').click(); p.wait_for_timeout(300)
     own = p.evaluate("() => { const s = faceSetupOf(snapshot()); return [s.planeMode, s.bPlaneMode, plane.mode, planeB.mode]; }")
     check("unlinked, the upper hand in Each note and the lower in Chord, stored apart", own == ["chord", "each", "chord", "each"], str(own))
-    p.locator("#linkPlane").click(); p.wait_for_timeout(300)
+    p.locator("#pl1-link").click(); p.wait_for_timeout(300)
     one = p.evaluate("() => { const s = faceSetupOf(snapshot()); return [s.planeMode, s.bPlaneMode, plane.mode, planeB.mode]; }")
     check("linked again they are one: the hand on the face copied over the other", one[2] == one[3] and one[1] is None, str(one))
     null("unlinked they differed", own[2] != own[3])
@@ -150,12 +150,12 @@ with sync_playwright() as pw:
 
     print("\n--- Dyad and Mono ---")
     p.evaluate("() => el.midiDyad.click()"); p.wait_for_timeout(700)
-    dyad = p.evaluate("() => [el.planeModeRow.dataset.moot || '', document.querySelector('[data-fx-sum=plane]').textContent]")
+    dyad = p.evaluate("() => [el[fxControl('plane', 'modeRow')].dataset.moot || '', document.querySelector('[data-fx-sum=plane]').textContent]")
     p.evaluate("() => el.midiPoly.click()"); p.wait_for_timeout(700)
-    poly = p.evaluate("() => [el.planeModeRow.dataset.moot || '', document.querySelector('[data-fx-sum=plane]').textContent]")
-    p.evaluate("() => { el.planeMode.value = 'each'; el.planeMode.dispatchEvent(new Event('change')); }")
+    poly = p.evaluate("() => [el[fxControl('plane', 'modeRow')].dataset.moot || '', document.querySelector('[data-fx-sum=plane]').textContent]")
+    p.evaluate("() => { el[fxControl('plane', 'mode')].value = 'each'; el[fxControl('plane', 'mode')].dispatchEvent(new Event('change')); }")
     p.evaluate("() => el.midiDyad.click()"); p.wait_for_timeout(700)
-    dyadEach = p.evaluate("() => [el.planeModeRow.dataset.moot || '', document.querySelector('[data-fx-sum=plane]').textContent]")
+    dyadEach = p.evaluate("() => [el[fxControl('plane', 'modeRow')].dataset.moot || '', document.querySelector('[data-fx-sum=plane]').textContent]")
     check("in Dyad the switch is faint, and in Each note the line says each note is the chord there",
           dyad[0] == "1" and dyadEach[0] == "1" and "each note is the chord in Dyad" in dyadEach[1], "%s, %s" % (dyad, dyadEach))
     null("in Poly it is not faint", poly[0] == "", str(poly))
@@ -163,8 +163,8 @@ with sync_playwright() as pw:
 
     print("\n--- the governor's step down, said ---")
     def chord_line(mode):
-        p.evaluate("""(m) => { el.planeMode.value = m; el.planeMode.dispatchEvent(new Event('change'));
-          el.planeMirror.value = '3'; el.planeMirror.dispatchEvent(new Event('change'));
+        p.evaluate("""(m) => { el[fxControl('plane', 'mode')].value = m; el[fxControl('plane', 'mode')].dispatchEvent(new Event('change'));
+          el[fxControl('plane', 'mirror')].value = '3'; el[fxControl('plane', 'mirror')].dispatchEvent(new Event('change'));
           el.shape.value = 'ramp'; el.shape.dispatchEvent(new Event('change'));
           el.oscUnison.value = '7'; el.oscUnison.dispatchEvent(new Event('change')); }""", mode)
         p.wait_for_timeout(300)
@@ -182,20 +182,20 @@ with sync_playwright() as pw:
     null("the same chord in Chord says nothing of it", not chord[0] and "1×" not in chord[1], str(chord))
 
     print("\n--- the morph: Soft walks, the mode stays ---")
-    p.evaluate("""() => { el.planeMode.value = 'chord'; el.planeMode.dispatchEvent(new Event('change'));
-      el.planeSoft.value = '0'; el.planeSoft.dispatchEvent(new Event('input')); morphStore('a');
-      el.planeMode.value = 'each'; el.planeMode.dispatchEvent(new Event('change'));
-      el.planeSoft.value = '80'; el.planeSoft.dispatchEvent(new Event('input')); morphStore('b');
-      el.planeMode.value = 'chord'; el.planeMode.dispatchEvent(new Event('change')); }""")
+    p.evaluate("""() => { el[fxControl('plane', 'mode')].value = 'chord'; el[fxControl('plane', 'mode')].dispatchEvent(new Event('change'));
+      el[fxControl('plane', 'soft')].value = '0'; el[fxControl('plane', 'soft')].dispatchEvent(new Event('input')); morphStore('a');
+      el[fxControl('plane', 'mode')].value = 'each'; el[fxControl('plane', 'mode')].dispatchEvent(new Event('change'));
+      el[fxControl('plane', 'soft')].value = '80'; el[fxControl('plane', 'soft')].dispatchEvent(new Event('input')); morphStore('b');
+      el[fxControl('plane', 'mode')].value = 'chord'; el[fxControl('plane', 'mode')].dispatchEvent(new Event('change')); }""")
     walked = []
     for t in (0, 0.25, 0.75, 1):
         p.evaluate("(t) => { state.morphPos = t; morph.applied = null; morphStep(); }", t)
-        walked.append(p.evaluate("() => [Number(el.planeSoft.value), el.planeMode.value]"))
+        walked.append(p.evaluate("() => [Number(el[fxControl('plane', 'soft')].value), el[fxControl('plane', 'mode')].value]"))
     check("Soft walks between the ends, nought to 80", [w[0] for w in walked] == [0, 20, 60, 80], str(walked))
     check("and the mode stays where it was set, as every menu does", all(w[1] == "chord" for w in walked), str(walked))
 
     print("\n--- words ---")
-    words = p.evaluate("() => [CONTROL_WORDS.planeModes && CONTROL_WORDS.planeModes[1], CONTROL_WORDS.planeSoft && CONTROL_WORDS.planeSoft[1]]")
+    words = p.evaluate("() => [CONTROL_WORDS[fxControl('plane', 'modes')] && CONTROL_WORDS[fxControl('plane', 'modes')][1], CONTROL_WORDS[fxControl('plane', 'soft')] && CONTROL_WORDS[fxControl('plane', 'soft')][1]]")
     check("the switch and Soft have their info line's words", all(w and len(w) <= 150 for w in words) and "Fold act sooner" in words[1],
           str(words))
 

@@ -231,7 +231,7 @@ with sync_playwright() as pw:
          the Plane's and the Delay's Layers rows until then). */
       const links = [...document.querySelectorAll('.fx-head .hand-link')];
       const layered = links.length === 7 && links.every((link) => !link.hidden && link.getAttribute('aria-pressed') === 'false');
-      for (const id of ['delayMix', 'chorusMix', 'phaserMix']) setControl(id, 40);
+      for (const id of [fxControl('delay', 'mix'), fxControl('chorus', 'mix'), fxControl('phaser', 'mix')]) setControl(id, 40);
       await wait(600);
       openFx('plane', true); await wait(200);
       const rack = document.getElementById('rackGroup');
@@ -252,10 +252,10 @@ with sync_playwright() as pw:
       /* A module switched on by a value, no press on the rack: the Plane open
          with the others off (folded to their lines by being off), then their
          mixes written as a host knob would. */
-      for (const id of ['delayMix', 'chorusMix', 'phaserMix']) setControl(id, 0);
+      for (const id of [fxControl('delay', 'mix'), fxControl('chorus', 'mix'), fxControl('phaser', 'mix')]) setControl(id, 0);
       await wait(600); openFx('plane', true); await wait(200);
       const offOpen = read();
-      for (const id of ['delayMix', 'chorusMix', 'phaserMix']) setControl(id, 40);
+      for (const id of [fxControl('delay', 'mix'), fxControl('chorus', 'mix'), fxControl('phaser', 'mix')]) setControl(id, 40);
       await wait(700);
       const valued = read();
       const valuedOn = ['phaser', 'chorus', 'delay'].map((fx) => document.querySelector('.fx-module[data-fx="' + fx + '"]').dataset.on);

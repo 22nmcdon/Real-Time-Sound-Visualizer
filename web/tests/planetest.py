@@ -82,18 +82,18 @@ with sync_playwright() as pw:
     # through the instrument whole with these same controls moved by id.
     panel = p.evaluate("""async () => {
       setView('bench'); setBenchTab('space');
-      const shown = el.planeGroup.offsetHeight > 0;
-      el.planeMirror.value = '1'; el.planeMirror.dispatchEvent(new Event('change'));
+      const shown = el[fxControl('plane', '')].offsetHeight > 0;
+      el[fxControl('plane', 'mirror')].value = '1'; el[fxControl('plane', 'mirror')].dispatchEvent(new Event('change'));
       const mirror = faceSetupOf(snapshot()).planeMirror;
-      el.planeRadius.value = '25'; el.planeRadius.dispatchEvent(new Event('input'));
-      const radiusOff = { code: faceSetupOf(snapshot()).planeLimit, row: el.planeRadiusRow.hidden };
-      el.planeLimit.value = '1'; el.planeLimit.dispatchEvent(new Event('change'));
-      const radiusOn = { code: faceSetupOf(snapshot()).planeLimit, radius: faceSetupOf(snapshot()).planeRadius, row: el.planeRadiusRow.hidden };
-      el.planeOS4.click();
-      const os = { code: faceSetupOf(snapshot()).planeOS, aria: el.planeOS4.getAttribute('aria-checked') };
-      el.planeMirror.value = '0'; el.planeMirror.dispatchEvent(new Event('change'));
-      el.planeLimit.value = '0'; el.planeLimit.dispatchEvent(new Event('change'));
-      el.planeOS2.click();
+      el[fxControl('plane', 'radius')].value = '25'; el[fxControl('plane', 'radius')].dispatchEvent(new Event('input'));
+      const radiusOff = { code: faceSetupOf(snapshot()).planeLimit, row: el[fxControl('plane', 'radiusRow')].hidden };
+      el[fxControl('plane', 'limit')].value = '1'; el[fxControl('plane', 'limit')].dispatchEvent(new Event('change'));
+      const radiusOn = { code: faceSetupOf(snapshot()).planeLimit, radius: faceSetupOf(snapshot()).planeRadius, row: el[fxControl('plane', 'radiusRow')].hidden };
+      el[fxControl('plane', 'os4')].click();
+      const os = { code: faceSetupOf(snapshot()).planeOS, aria: el[fxControl('plane', 'os4')].getAttribute('aria-checked') };
+      el[fxControl('plane', 'mirror')].value = '0'; el[fxControl('plane', 'mirror')].dispatchEvent(new Event('change'));
+      el[fxControl('plane', 'limit')].value = '0'; el[fxControl('plane', 'limit')].dispatchEvent(new Event('change'));
+      el[fxControl('plane', 'os2')].click();
       return { shown, mirror, radiusOff, radiusOn, os };
     }""")
     print("    %s" % panel)
@@ -106,12 +106,12 @@ with sync_playwright() as pw:
     rest = p.evaluate("""async () => {
       const set = (id, v, kind) => { el[id].value = String(v); el[id].dispatchEvent(new Event(kind)); };
       setView('bench'); setBenchTab('space');
-      set('planeTwist', 25, 'input'); set('planeSnap', 5, 'change');
-      set('planeScaleX', 150, 'input'); set('planeScaleY', 50, 'input'); set('planeShear', -40, 'input');
+      set(fxControl('plane', 'twist'), 25, 'input'); set(fxControl('plane', 'snap'), 5, 'change');
+      set(fxControl('plane', 'scaleX'), 150, 'input'); set(fxControl('plane', 'scaleY'), 50, 'input'); set(fxControl('plane', 'shear'), -40, 'input');
       const c = faceSetupOf(snapshot());
-      const got = [c.planeTwist, c.planeSnap, c.planeScaleX, c.planeScaleY, c.planeShear, el.planeTwistValue.textContent];
-      set('planeTwist', 0, 'input'); set('planeSnap', 0, 'change');
-      set('planeScaleX', 100, 'input'); set('planeScaleY', 100, 'input'); set('planeShear', 0, 'input');
+      const got = [c.planeTwist, c.planeSnap, c.planeScaleX, c.planeScaleY, c.planeShear, el[fxControl('plane', 'twistValue')].textContent];
+      set(fxControl('plane', 'twist'), 0, 'input'); set(fxControl('plane', 'snap'), 0, 'change');
+      set(fxControl('plane', 'scaleX'), 100, 'input'); set(fxControl('plane', 'scaleY'), 100, 'input'); set(fxControl('plane', 'shear'), 0, 'input');
       return { got };
     }""")
     print("    %s" % rest)
@@ -134,7 +134,7 @@ with sync_playwright() as pw:
     codes = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const read = () => { const c = faceSetupOf(snapshot()); return { mirror: c.planeMirror, limit: c.planeLimit,
-                            radius: c.planeRadius, os: c.planeOS, menu: el.planeLimit.value }; };
+                            radius: c.planeRadius, os: c.planeOS, menu: el[fxControl('plane', 'limit')].value }; };
       restore({ planeMirror: 2, planeLimit: 2, planeRadius: 60, planeOS: 4 }); await wait(30);
       const one = read();
       const code = faceSetupOf(snapshot());
@@ -149,7 +149,7 @@ with sync_playwright() as pw:
       await wait(30);
       const c2 = faceSetupOf(snapshot());
       const rest = [c2.planeTwist, c2.planeSnap, c2.planeScaleX, c2.planeScaleY, c2.planeShear,
-                    el.planeTwist.value, el.planeSnap.value, el.planeScaleX.value, el.planeScaleY.value, el.planeShear.value];
+                    el[fxControl('plane', 'twist')].value, el[fxControl('plane', 'snap')].value, el[fxControl('plane', 'scaleX')].value, el[fxControl('plane', 'scaleY')].value, el[fxControl('plane', 'shear')].value];
       restore({}); await wait(30);
       const c0 = faceSetupOf(snapshot());
       const restOld = [c0.planeTwist, c0.planeSnap, c0.planeScaleX, c0.planeScaleY, c0.planeShear];

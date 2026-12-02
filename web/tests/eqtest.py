@@ -96,7 +96,7 @@ with sync_playwright() as pw:
           len(places) == 6 and all(o[:3] == ["plane", "space", "eq"] and o[-1] == "reverb" and sorted(o[3:6]) == ["chorus", "delay", "phaser"]
                                    for o in places), str(places[:2]))
     null("the rack before it had no EQ", ["plane", "phaser", "chorus", "delay", "reverb"] not in places)
-    handle = p.evaluate("() => !!document.querySelector('#eqModule [data-fx-move]')")
+    handle = p.evaluate("() => !!document.querySelector('#' + fxControl('eq', '') + ' [data-fx-move]')")
     check("and it has no handle to move it by, as the Plane has none", handle is False)
 
     print("\n--- its switch, a field (17 Nov) ---")
@@ -104,7 +104,7 @@ with sync_playwright() as pw:
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const pill = document.querySelector('.fx-on[data-fx-on="eq"]');
       const sum = () => document.querySelector('[data-fx-sum="eq"]').textContent;
-      const knobs = () => ['eqLow', 'eqMid', 'eqHigh', 'eqLowFreq', 'eqMidFreq', 'eqMidWidth', 'eqHighFreq'].map((id) => el[id].value);
+      const knobs = () => [fxControl('eq', 'low'), fxControl('eq', 'mid'), fxControl('eq', 'high'), fxControl('eq', 'lowFreq'), fxControl('eq', 'midFreq'), fxControl('eq', 'midWidth'), fxControl('eq', 'highFreq')].map((id) => el[id].value);
       const sent = () => { const g = genSettings(0); return [g.eqOn, g.eqLow, g.eqMid, g.eqHigh]; };
       restore({}); await wait(30); paintRack();
       const fresh = { on: fxOn('eq'), pill: pill.getAttribute('aria-pressed'), sum: sum(), sent: sent() };
@@ -112,14 +112,14 @@ with sync_playwright() as pw:
       const start = { knobs: knobs(), echo: [echo.eqOn, echo.eqLow, echo.eqMid, echo.eqHigh], sent: sent(), on: fxOn('eq'), sum: sum(),
                       pill: pill.getAttribute('aria-pressed'), editor: eqEd.open };
       closeEqEditor();
-      for (const [id, v] of [['eqLow', -45], ['eqMid', 20], ['eqHigh', 70], ['eqMidFreq', 30], ['eqMidWidth', 25]]) setControl(id, v);
+      for (const [id, v] of [[fxControl('eq', 'low'), -45], [fxControl('eq', 'mid'), 20], [fxControl('eq', 'high'), 70], [fxControl('eq', 'midFreq'), 30], [fxControl('eq', 'midWidth'), 25]]) setControl(id, v);
       const set = { knobs: knobs(), sent: sent() };
       pill.click(); await wait(30);
       const off = { knobs: knobs(), sent: sent(), on: fxOn('eq'), sum: sum(), pill: pill.getAttribute('aria-pressed'), code: faceSetupOf(decodeSetup(encodeSetup(snapshot()))) };
       // Moved from code while off - a setup, the morph, a host - it stays off: only a hand switches it on.
-      setControl('eqLow', -40);
-      const byCode = { on: el.eqOn.checked, sent: sent() };
-      setControl('eqLow', -45);
+      setControl(fxControl('eq', 'low'), -40);
+      const byCode = { on: el[fxControl('eq', 'on')].checked, sent: sent() };
+      setControl(fxControl('eq', 'low'), -45);
       pill.click(); await wait(30);
       const back = { knobs: knobs(), sent: sent(), on: fxOn('eq'), editor: eqEd.open };
       closeEqEditor(); restore({});
@@ -170,8 +170,8 @@ with sync_playwright() as pw:
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       restore({}); await wait(30);
       const out = [];
-      for (const [id, v] of [['eqLowFreq', 0], ['eqLowFreq', 301], ['eqLowFreq', 1000], ['eqMidFreq', 567], ['eqMidFreq', 0],
-                             ['eqHighFreq', 767], ['eqHighFreq', 1000], ['eqMidWidth', 2], ['eqMidWidth', 40]]) {
+      for (const [id, v] of [[fxControl('eq', 'lowFreq'), 0], [fxControl('eq', 'lowFreq'), 301], [fxControl('eq', 'lowFreq'), 1000], [fxControl('eq', 'midFreq'), 567], [fxControl('eq', 'midFreq'), 0],
+                             [fxControl('eq', 'highFreq'), 767], [fxControl('eq', 'highFreq'), 1000], [fxControl('eq', 'midWidth'), 2], [fxControl('eq', 'midWidth'), 40]]) {
         setControl(id, v);
         const g = genSettings(0);
         out.push([id, v, el[id + 'Value'].textContent, g.eqLowHz, g.eqMidHz, g.eqHighHz, g.eqMidWidth]);
@@ -233,16 +233,16 @@ with sync_playwright() as pw:
       const frames = [], settle = async () => { await wait(1200); const f = eqEd.specFrames, t = performance.now();
         while (eqEd.specFrames - f < 48 && performance.now() - t < 60000) await wait(20); frames.push(eqEd.specFrames - f); };
       restore({}); setRunning(true); openEqEditor();
-      setControl('eqLow', -160);
-      const knob = { value: el.eqLow.value, reading: el.eqLowValue.textContent, sent: genSettings(0).eqLow };
-      setControl('eqLow', -200);
-      const past = { value: el.eqLow.value, sent: genSettings(0).eqLow };
+      setControl(fxControl('eq', 'low'), -160);
+      const knob = { value: el[fxControl('eq', 'low')].value, reading: el[fxControl('eq', 'lowValue')].textContent, sent: genSettings(0).eqLow };
+      setControl(fxControl('eq', 'low'), -200);
+      const past = { value: el[fxControl('eq', 'low')].value, sent: genSettings(0).eqLow };
       midiNoteOn(57, 100); await wait(800);
       const peak = () => { let m = -200; for (let i = 2; i < eqEd.spec.length; i++) m = Math.max(m, eqEd.spec[i]); return m; };
       const out = {};
       // The low shelf taken to 20 kHz, so a held note is wholly under it.
       for (const [name, on, g] of [['dry', false, 0], ['cut16', true, -160], ['cut12', true, -120]]) {
-        setEqOn(on); setControl('eqLowFreq', 1000); setControl('eqLow', g); await settle();
+        setEqOn(on); setControl(fxControl('eq', 'lowFreq'), 1000); setControl(fxControl('eq', 'low'), g); await settle();
         out[name] = peak();
       }
       midiNoteOff(57); closeEqEditor(); restore({});
@@ -278,15 +278,15 @@ with sync_playwright() as pw:
         while (eqEd.specFrames - f < 48 && performance.now() - t < 60000) await wait(20); frames.push(eqEd.specFrames - f); };
       // The Picture at nought: at its default the loop reshapes a held note, and its level drifts by a fifth of a decibel.
       restore({ pictureAmount: 0 }); setRunning(true); openEqEditor();
-      const fresh = { knobs: ['eqCutLowFreq', 'eqCutLowQ', 'eqCutHighFreq', 'eqCutHighQ'].map((id) => el[id].value),
-                      readings: [el.eqCutLowFreqValue.textContent, el.eqCutHighFreqValue.textContent],
+      const fresh = { knobs: [fxControl('eq', 'cutLowFreq'), fxControl('eq', 'cutLowQ'), fxControl('eq', 'cutHighFreq'), fxControl('eq', 'cutHighQ')].map((id) => el[id].value),
+                      readings: [el[fxControl('eq', 'cutLowFreqValue')].textContent, el[fxControl('eq', 'cutHighFreqValue')].textContent],
                       sent: [genSettings(0).eqCutLowHz, genSettings(0).eqCutHighHz],
                       switches: EQ_ON_KEYS.map((k) => el[k].checked) };
       // A cut switched on acts at once (23 Nov, version 15): from its start, 30 Hz and 18 kHz, not its end.
       setEqBandOn(3, true); setEqBandOn(4, true);
       const atOnce = [genSettings(0).eqCutLowHz, genSettings(0).eqCutHighHz, eqHz(3, 59), eqHz(4, 985)];
       // The null: switched on where the cuts started before 15, at their ends, they are told their ends - out.
-      setControl('eqCutLowFreq', 0); setControl('eqCutHighFreq', 1000);
+      setControl(fxControl('eq', 'cutLowFreq'), 0); setControl(fxControl('eq', 'cutHighFreq'), 1000);
       const atEnds = [genSettings(0).eqCutLowHz, genSettings(0).eqCutHighHz];
       midiNoteOn(57, 100); await wait(800);
       // The note's own bin and its neighbours, not the loudest anywhere: cut away, the note is not the spectrum's top.
@@ -296,18 +296,18 @@ with sync_playwright() as pw:
       // Each with both cuts switched on (23 Nov) but the last: the low cut at 1 kHz switched off, which is out of the chain.
       for (const [name, on, low, high, lowOn] of [['off', false, 0, 1000, true], ['ends', true, 0, 1000, true], ['low1k', true, 566, 1000, true],
                                                   ['high1k', true, 0, 566, true], ['low1kOff', true, 566, 1000, false]]) {
-        setEqOn(on); setControl('eqLow', 30); setControl('eqCutLowFreq', low); setControl('eqCutHighFreq', high);
+        setEqOn(on); setControl(fxControl('eq', 'low'), 30); setControl(fxControl('eq', 'cutLowFreq'), low); setControl(fxControl('eq', 'cutHighFreq'), high);
         setEqBandOn(3, lowOn); setEqBandOn(4, true); await settle();
-        out[name] = peak(); out.switch[name] = el.eqOn.checked;
+        out[name] = peak(); out.switch[name] = el[fxControl('eq', 'on')].checked;
       }
       setEqBandOn(3, true);
       // With the EQ's shelf at nought too, so "ends" is the dry note: a check that the cuts at rest do nothing.
-      setControl('eqLow', 0); setControl('eqCutLowFreq', 0); setControl('eqCutHighFreq', 1000); await settle();
+      setControl(fxControl('eq', 'low'), 0); setControl(fxControl('eq', 'cutLowFreq'), 0); setControl(fxControl('eq', 'cutHighFreq'), 1000); await settle();
       out.endsFlat = peak();
-      out.switch.endsFlat = el.eqOn.checked;
-      setEqOn(false); await settle(); out.dry = peak(); out.switch.dry = el.eqOn.checked;
+      out.switch.endsFlat = el[fxControl('eq', 'on')].checked;
+      setEqOn(false); await settle(); out.dry = peak(); out.switch.dry = el[fxControl('eq', 'on')].checked;
       midiNoteOff(57); closeEqEditor();
-      const line = (() => { restore({}); setEqOn(true); setControl('eqCutLowFreq', 400); setControl('eqCutHighFreq', 800);
+      const line = (() => { restore({}); setEqOn(true); setControl(fxControl('eq', 'cutLowFreq'), 400); setControl(fxControl('eq', 'cutHighFreq'), 800);
                             setEqBandOn(3, true); setEqBandOn(4, true); paintRack();
                             return document.querySelector('[data-fx-sum="eq"]').textContent; })();
       // The null: the same places with the cuts' switches off, which the line does not name.
@@ -353,13 +353,14 @@ with sync_playwright() as pw:
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       restore({}); await wait(30);
       const plain = encodeSetup(snapshot()), plainFields = Object.keys(faceSetupOf(decodeSetup(plain))).filter((k) => /^b?[eE]q/.test(k));
-      const set = { eqLow: -160, eqLowFreq: 120, eqMid: 45, eqMidFreq: 700, eqMidWidth: 33, eqHigh: 95, eqHighFreq: 1000,
-                    eqCutLowFreq: 250, eqCutLowQ: 300, eqCutHighFreq: 850, eqCutHighQ: 60 };
+      const set = Object.fromEntries([['low', -160], ['lowFreq', 120], ['mid', 45], ['midFreq', 700], ['midWidth', 33], ['high', 95],
+                                      ['highFreq', 1000], ['cutLowFreq', 250], ['cutLowQ', 300], ['cutHighFreq', 850], ['cutHighQ', 60]]
+                                     .map(([name, v]) => [fxControl('eq', name), v]));
       for (const [id, v] of Object.entries(set)) setControl(id, v);
       setEqOn(true);
       // The bands' switches (23 Nov): both cuts on and the mid off, each away from where it starts.
       setEqBandOn(3, true); setEqBandOn(4, true); setEqBandOn(1, false);
-      const switches = () => EQ_ON_KEYS.map((k) => el[k].checked);
+      const switches = () => EQ_ON_KEYS.map((k) => el[eqOnControl(k)].checked);
       const swSet = switches();
       const code = encodeSetup(snapshot());
       const engine = () => { const g = genSettings(0); return [g.eqLow, g.eqLowHz, g.eqMid, g.eqMidHz, g.eqMidWidth, g.eqHigh, g.eqHighHz, g.eqOn,
@@ -397,15 +398,15 @@ with sync_playwright() as pw:
       restore(BASE_SETUP); setScreenKeys(true); setMidiMode('poly');
       el.midiLayers.value = 'split'; el.midiLayers.dispatchEvent(new Event('change'));
       click('editHandA'); await wait(30);
-      setControl('eqLow', 20);
+      setControl(fxControl('eq', 'low'), 20);
       const linkedBoth = [echo.eqLow, echoB.eqLow, genSettings(0).eqLow, genSettings(1).eqLow];
       setLink('eq', false);
       click('editHandB'); await wait(30);
-      setControl('eqLow', -80); setControl('eqHighFreq', 900);
-      const upper = { a: [echo.eqLow, echo.eqHighPos], b: [echoB.eqLow, echoB.eqHighPos], knob: el.eqLow.value,
+      setControl(fxControl('eq', 'low'), -80); setControl(fxControl('eq', 'highFreq'), 900);
+      const upper = { a: [echo.eqLow, echo.eqHighPos], b: [echoB.eqLow, echoB.eqHighPos], knob: el[fxControl('eq', 'low')].value,
                       gen: [genSettings(0).eqLow, genSettings(1).eqLow], own: genSettings(1).timeOwn };
       click('editHandA'); await wait(30);
-      const lowerKnob = el.eqLow.value;
+      const lowerKnob = el[fxControl('eq', 'low')].value;
       const snap = faceSetupOf(snapshot()), code = encodeSetup(snap);
       setLink('eq', true);
       const relinked = [echo.eqLow, echoB.eqLow];
@@ -432,7 +433,7 @@ with sync_playwright() as pw:
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       restore({}); await wait(30);
       const dry = TAB_LINES.space();
-      setEqOn(true); setControl('eqMid', -30); setControl('delayMix', 20);
+      setEqOn(true); setControl(fxControl('eq', 'mid'), -30); setControl(fxControl('delay', 'mix'), 20);
       const on = TAB_LINES.space();
       restore({});
       return { dry, on };

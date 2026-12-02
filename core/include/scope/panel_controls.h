@@ -7,6 +7,12 @@
 
 #pragma once
 
+#include <cstddef>
+#include <iterator>
+#include <optional>
+#include <string>
+#include <string_view>
+
 namespace scope {
 
 struct RangeSpec { const char* id; double min, max, step; double value; };
@@ -85,29 +91,6 @@ inline constexpr RangeSpec kRanges[] = {
   { "vcfDelay", 0, 5000, 1, 0 },
   { "vcfHold", 0, 5000, 1, 0 },
   { "vcfVel", 0, 100, 1, 100 },
-  { "planeTurn", -50, 50, 1, 0 },
-  { "planeTwist", -100, 100, 1, 0 },
-  { "planeRadius", 2, 100, 1, 40 },
-  { "planeScaleX", 0, 200, 1, 100 },
-  { "planeScaleY", 0, 200, 1, 100 },
-  { "planeShear", -100, 100, 1, 0 },
-  // The bend's Soft (30 Nov), after the Plane's matrix in its rest.
-  { "planeSoft", 0, 100, 1, 0 },
-  /* The Plane's type's (1 Dec): Spin's Mix, its rate as hundredths of the
-     note or of a hertz, its hand and Low keep in hertz; and the host's Plane
-     amount, in halves, never seen. */
-  { "spinMix", 0, 100, 1, 0 },
-  { "spinRatio", -200, 400, 1, 50 },
-  { "spinHz", -5000, 5000, 1, 0 },
-  { "spinHand", 0, 100, 1, 100 },
-  { "spinLowKeep", 0, 400, 1, 0 },
-  { "planeAmount", 0, 100, 0.5, 0 },
-  // Orbit's two knobs (1 Dec): Ring and Colour, in hundredths.
-  { "orbitRing", 0, 100, 1, 0 },
-  { "orbitColour", 0, 100, 1, 50 },
-  { "delayMix", 0, 100, 1, 0 },
-  { "delayMs", 10, 2000, 1, 375 },
-  { "delayFeedback", 0, 90, 1, 35 },
   // The Envelope's own (8 Nov).
   { "menvAtk", 0, 20000, 1, 10 },
   { "menvDec", 1, 20000, 1, 300 },
@@ -115,35 +98,6 @@ inline constexpr RangeSpec kRanges[] = {
   { "menvRel", 1, 20000, 1, 400 },
   { "menvDelay", 0, 5000, 1, 0 },
   { "menvHold", 0, 5000, 1, 0 },
-  // F5c: the repeats' tone, low cut, width and wow.
-  { "delayTone", 0, 100, 1, 100 },
-  { "delayLowCut", 0, 100, 1, 0 },
-  { "delayWidth", 0, 200, 1, 100 },
-  { "delayWow", 0, 100, 1, 0 },
-  // The Delay's shift each repeat (1 Dec), in tenths of a hertz either way.
-  { "delayShift", -300, 300, 1, 0 },
-  { "chorusMix", 0, 100, 1, 0 },
-  { "chorusRate", 5, 500, 1, 60 },
-  { "chorusDepth", 0, 100, 1, 30 },
-  { "chorusTime", 10, 300, 1, 120 },
-  { "chorusFeedback", 0, 90, 1, 0 },
-  // Drift's (1 Dec): its Width in per cent, its copies and its Wander.
-  { "driftWidth", 0, 100, 1, 50 }, { "driftCopies", 3, 6, 1, 4 }, { "driftWander", 0, 100, 1, 0 },
-  { "phaserMix", 0, 100, 1, 0 },
-  { "phaserRate", 5, 500, 1, 30 },
-  { "phaserDepth", 0, 100, 1, 70 },
-  { "phaserFeedback", 0, 75, 1, 30 },
-  { "reverbMix", 0, 100, 1, 0 }, { "reverbSize", 0, 100, 1, 40 }, { "reverbTone", 0, 100, 1, 60 },
-  { "reverbPre", 0, 100, 1, 10 }, { "reverbSpread", 0, 100, 1, 0 },
-  // The EQ (17 Nov): gains in tenths of a dB, each frequency its knob's place, the mid's width in tenths of an octave.
-  { "eqLow", -160, 120, 1, 0 }, { "eqMid", -160, 120, 1, 0 }, { "eqHigh", -160, 120, 1, 0 },
-  { "eqLowFreq", 0, 1000, 1, 301 }, { "eqMidFreq", 0, 1000, 1, 567 }, { "eqMidWidth", 2, 40, 1, 10 },
-  { "eqHighFreq", 0, 1000, 1, 767 },
-  // Its two cuts (23 Nov): each a place on the same law, at 30 Hz and 18 kHz to start since version 15, and its Q in hundredths.
-  { "eqCutLowFreq", 0, 1000, 1, 59 }, { "eqCutLowQ", 50, 400, 1, 71 }, { "eqCutHighFreq", 0, 1000, 1, 985 },
-  { "eqCutHighQ", 50, 400, 1, 71 },
-  // Space (30 Nov): the width in per cent, the turn in degrees, the swing in hundredths of a hertz, the offset in tenths of a ms.
-  { "spaceWidth", 0, 150, 1, 100 }, { "spaceTurn", -45, 45, 1, 0 }, { "spaceSwing", 0, 200, 1, 0 }, { "spaceOffset", 0, 200, 1, 0 },
   { "inputDepth", 0, 100, 1, 50 },
   { "oscScan", 0, 100, 1, 0 },
   { "scanStrike", 0, 100, 1, 50 },
@@ -220,20 +174,6 @@ inline constexpr SelectSpec kSelects[] = {
   { "shpRate", "0" "\x1f" "11025" "\x1f" "8000" "\x1f" "4000" "\x1f" "2000" "\x1f" "1000" "\x1f" "500", "0" },
   { "shpOS", "2" "\x1f" "4", "2" },
   { "vcfType", "0" "\x1f" "1" "\x1f" "2" "\x1f" "3" "\x1f" "4", "0" },
-  { "planeMirror", "0" "\x1f" "1" "\x1f" "2" "\x1f" "3", "0" },
-  { "planeLimit", "0" "\x1f" "1" "\x1f" "2", "0" },
-  { "planeSnap", "0" "\x1f" "6" "\x1f" "5", "0" },
-  // Space's swing in bars of the tempo (30 Nov), or free at its rate.
-  { "spaceSync", "" "\x1f" "8" "\x1f" "4" "\x1f" "2" "\x1f" "1" "\x1f" "1/2" "\x1f" "1/4", "" },
-  // Where the bend acts (30 Nov): on the chord after the sum, or on each note before it.
-  { "planeMode", "chord" "\x1f" "each", "chord" },
-  // The Plane's type (1 Dec), and what Spin's rate is in.
-  { "planeType", "spin" "\x1f" "orbit" "\x1f" "crush" "\x1f" "custom", "spin" },
-  { "spinIn", "note" "\x1f" "hz", "note" },
-  { "delaySync", "" "\x1f" "1/2" "\x1f" "1/4" "\x1f" "1/8d" "\x1f" "1/8" "\x1f" "1/4t" "\x1f" "1/8t" "\x1f" "1/16", "" },
-  // The Delay's fade and the Chorus's mode (1 Dec).
-  { "delayFade", "even" "\x1f" "phosphor", "even" },
-  { "chorusMode", "chorus" "\x1f" "drift", "chorus" },
   { "fxOrder", "pcd" "\x1f" "pdc" "\x1f" "cpd" "\x1f" "cdp" "\x1f" "dpc" "\x1f" "dcp", "pcd" },
   { "inputMode", "0" "\x1f" "1" "\x1f" "2" "\x1f" "3", "0" },
   { "scoreStep", "1/16" "\x1f" "1/8" "\x1f" "1/4", "1/16" },
@@ -244,6 +184,169 @@ inline constexpr SelectSpec kSelects[] = {
   // Enlarge's Trail (G4): only the look, never in a setup, kept here because every menu is.
   { "enlargeTrail", "heard" "\x1f" "half" "\x1f" "short", "heard" },
 };
+
+/* The rack's modules' own (the free rack's R2, 2 Dec): each type's sliders
+   and menus once, by the name its template gives them, and an instance's
+   control its id, a hyphen and that name - "dl1-mix" - as the page makes
+   each module from its type's <template>. The panel has the instances of
+   kPanelRack, today's seven; rangeSpec and selectSpec find an instance's
+   control in its type's table. Held to the page's own controls, instance by
+   instance, by core_tests.py, as the rest are. */
+inline constexpr RangeSpec kPlaneRanges[] = {
+  { "turn", -50, 50, 1, 0 }, { "twist", -100, 100, 1, 0 }, { "radius", 2, 100, 1, 40 },
+  { "scaleX", 0, 200, 1, 100 }, { "scaleY", 0, 200, 1, 100 }, { "shear", -100, 100, 1, 0 },
+  // The bend's Soft (30 Nov), after the Plane's matrix in its rest.
+  { "soft", 0, 100, 1, 0 },
+  /* The Plane's type's (1 Dec): Spin's Mix, its rate as hundredths of the
+     note or of a hertz, its hand and Low keep in hertz; and the host's Plane
+     amount, in halves, never seen. */
+  { "spinMix", 0, 100, 1, 0 }, { "spinRatio", -200, 400, 1, 50 }, { "spinHz", -5000, 5000, 1, 0 },
+  { "spinHand", 0, 100, 1, 100 }, { "spinLowKeep", 0, 400, 1, 0 }, { "amount", 0, 100, 0.5, 0 },
+  // Orbit's two knobs (1 Dec): Ring and Colour, in hundredths.
+  { "orbitRing", 0, 100, 1, 0 }, { "orbitColour", 0, 100, 1, 50 },
+};
+inline constexpr SelectSpec kPlaneSelects[] = {
+  { "mirror", "0" "\x1f" "1" "\x1f" "2" "\x1f" "3", "0" },
+  { "limit", "0" "\x1f" "1" "\x1f" "2", "0" },
+  { "snap", "0" "\x1f" "6" "\x1f" "5", "0" },
+  // Where the bend acts (30 Nov): on the chord after the sum, or on each note before it.
+  { "mode", "chord" "\x1f" "each", "chord" },
+  // The Plane's type (1 Dec), and what Spin's rate is in.
+  { "type", "spin" "\x1f" "orbit" "\x1f" "crush" "\x1f" "custom", "spin" },
+  { "spinIn", "note" "\x1f" "hz", "note" },
+};
+// Space (30 Nov): the width in per cent, the turn in degrees, the swing in hundredths of a hertz, the offset in tenths of a ms.
+inline constexpr RangeSpec kSpaceRanges[] = {
+  { "width", 0, 150, 1, 100 }, { "turn", -45, 45, 1, 0 }, { "swing", 0, 200, 1, 0 }, { "offset", 0, 200, 1, 0 },
+};
+// Its swing in bars of the tempo, or free at its rate.
+inline constexpr SelectSpec kSpaceSelects[] = {
+  { "sync", "" "\x1f" "8" "\x1f" "4" "\x1f" "2" "\x1f" "1" "\x1f" "1/2" "\x1f" "1/4", "" },
+};
+inline constexpr RangeSpec kEqRanges[] = {
+  // The EQ (17 Nov): gains in tenths of a dB, each frequency its knob's place, the mid's width in tenths of an octave.
+  { "low", -160, 120, 1, 0 }, { "mid", -160, 120, 1, 0 }, { "high", -160, 120, 1, 0 },
+  { "lowFreq", 0, 1000, 1, 301 }, { "midFreq", 0, 1000, 1, 567 }, { "midWidth", 2, 40, 1, 10 },
+  { "highFreq", 0, 1000, 1, 767 },
+  // Its two cuts (23 Nov): each a place on the same law, at 30 Hz and 18 kHz to start since version 15, and its Q in hundredths.
+  { "cutLowFreq", 0, 1000, 1, 59 }, { "cutLowQ", 50, 400, 1, 71 }, { "cutHighFreq", 0, 1000, 1, 985 },
+  { "cutHighQ", 50, 400, 1, 71 },
+};
+inline constexpr RangeSpec kPhaserRanges[] = {
+  { "mix", 0, 100, 1, 0 }, { "rate", 5, 500, 1, 30 }, { "depth", 0, 100, 1, 70 }, { "feedback", 0, 75, 1, 30 },
+};
+inline constexpr RangeSpec kChorusRanges[] = {
+  { "mix", 0, 100, 1, 0 }, { "rate", 5, 500, 1, 60 }, { "depth", 0, 100, 1, 30 }, { "time", 10, 300, 1, 120 },
+  { "feedback", 0, 90, 1, 0 },
+  // Drift's (1 Dec): its Width in per cent, its copies and its Wander.
+  { "width", 0, 100, 1, 50 }, { "copies", 3, 6, 1, 4 }, { "wander", 0, 100, 1, 0 },
+};
+// The Chorus's mode (1 Dec).
+inline constexpr SelectSpec kChorusSelects[] = { { "mode", "chorus" "\x1f" "drift", "chorus" } };
+inline constexpr RangeSpec kDelayRanges[] = {
+  { "mix", 0, 100, 1, 0 }, { "ms", 10, 2000, 1, 375 }, { "feedback", 0, 90, 1, 35 },
+  // F5c: the repeats' tone, low cut, width and wow.
+  { "tone", 0, 100, 1, 100 }, { "lowCut", 0, 100, 1, 0 }, { "width", 0, 200, 1, 100 }, { "wow", 0, 100, 1, 0 },
+  // The Delay's shift each repeat (1 Dec), in tenths of a hertz either way.
+  { "shift", -300, 300, 1, 0 },
+};
+inline constexpr SelectSpec kDelaySelects[] = {
+  { "sync", "" "\x1f" "1/2" "\x1f" "1/4" "\x1f" "1/8d" "\x1f" "1/8" "\x1f" "1/4t" "\x1f" "1/8t" "\x1f" "1/16", "" },
+  // The Delay's fade (1 Dec).
+  { "fade", "even" "\x1f" "phosphor", "even" },
+};
+inline constexpr RangeSpec kReverbRanges[] = {
+  { "mix", 0, 100, 1, 0 }, { "size", 0, 100, 1, 40 }, { "tone", 0, 100, 1, 60 }, { "pre", 0, 100, 1, 10 },
+  { "spread", 0, 100, 1, 0 },
+};
+struct RackTypeControls {
+  const char* code;
+  const RangeSpec* ranges; std::size_t rangeCount;
+  const SelectSpec* selects; std::size_t selectCount;
+};
+inline constexpr RackTypeControls kRackControls[] = {
+  { "pl", kPlaneRanges, std::size(kPlaneRanges), kPlaneSelects, std::size(kPlaneSelects) },
+  { "sp", kSpaceRanges, std::size(kSpaceRanges), kSpaceSelects, std::size(kSpaceSelects) },
+  { "eq", kEqRanges, std::size(kEqRanges), nullptr, 0 },
+  { "ph", kPhaserRanges, std::size(kPhaserRanges), nullptr, 0 },
+  { "ch", kChorusRanges, std::size(kChorusRanges), kChorusSelects, std::size(kChorusSelects) },
+  { "dl", kDelayRanges, std::size(kDelayRanges), kDelaySelects, std::size(kDelaySelects) },
+  { "rv", kReverbRanges, std::size(kReverbRanges), nullptr, 0 },
+};
+// The instances whose controls the panel has: today's seven, one of each type (R2 changes nothing heard or seen).
+inline constexpr const char* kPanelRack[] = { "pl1", "sp1", "eq1", "ph1", "ch1", "dl1", "rv1" };
+
+/* An instance's control id taken apart: the type's controls and the name, for
+   an instance the panel has; none for any other id. Nothing is made. */
+struct RackControlOf { const RackTypeControls* type; std::string_view name; };
+inline std::optional<RackControlOf> rackControlOf(std::string_view id) {
+  const std::size_t dash = id.find('-');
+  if (dash == std::string_view::npos) return std::nullopt;
+  const std::string_view inst = id.substr(0, dash);
+  bool held = false;
+  for (const char* p : kPanelRack) if (inst == p) held = true;
+  if (!held) return std::nullopt;
+  for (const auto& t : kRackControls)
+    if (inst.substr(0, 2) == t.code) return RackControlOf { &t, id.substr(dash + 1) };
+  return std::nullopt;
+}
+/* Every slider and menu the panel has, each with its id: the page's own, then
+   each instance's. For whatever builds the panel or reads it whole, never on
+   the audio thread (it makes the instances' ids). */
+template <class F> void forEachRange(F&& f) {
+  for (const auto& r : kRanges) f(std::string(r.id), r);
+  for (const char* inst : kPanelRack)
+    for (const auto& t : kRackControls)
+      if (std::string_view(inst).substr(0, 2) == t.code)
+        for (std::size_t i = 0; i < t.rangeCount; i++) f(std::string(inst) + "-" + t.ranges[i].id, t.ranges[i]);
+}
+template <class F> void forEachSelect(F&& f) {
+  for (const auto& s : kSelects) f(std::string(s.id), s);
+  for (const char* inst : kPanelRack)
+    for (const auto& t : kRackControls)
+      if (std::string_view(inst).substr(0, 2) == t.code)
+        for (std::size_t i = 0; i < t.selectCount; i++) f(std::string(inst) + "-" + t.selects[i].id, t.selects[i]);
+}
+
+/* The rack's controls as they were named before they were an instance's
+   (R2, 2 Dec): a plugin state saved before keeps its hands on them by these
+   names (`pluginHands`, and `pluginSliders` before that), and they are read
+   as the first instance's. Frozen: the names were the static modules', and
+   no control has been given one since. */
+struct RackControlRename { const char* was; const char* is; };
+inline constexpr RackControlRename kRackControlRenames[] = {
+  { "planeType", "pl1-type" }, { "planeMode", "pl1-mode" }, { "planeAmount", "pl1-amount" },
+  { "linkPlane", "pl1-link" }, { "spinIn", "pl1-spinIn" }, { "planeMirror", "pl1-mirror" },
+  { "planeLimit", "pl1-limit" }, { "planeSnap", "pl1-snap" }, { "planeOS1", "pl1-os1" }, { "planeOS2", "pl1-os2" },
+  { "planeOS4", "pl1-os4" }, { "spinMix", "pl1-spinMix" }, { "spinRatio", "pl1-spinRatio" },
+  { "spinHz", "pl1-spinHz" }, { "orbitRing", "pl1-orbitRing" }, { "orbitColour", "pl1-orbitColour" },
+  { "planeTwist", "pl1-twist" }, { "spinHand", "pl1-spinHand" }, { "spinLowKeep", "pl1-spinLowKeep" },
+  { "planeRadius", "pl1-radius" }, { "planeSoft", "pl1-soft" }, { "planeScaleX", "pl1-scaleX" },
+  { "planeScaleY", "pl1-scaleY" }, { "planeShear", "pl1-shear" }, { "planeTurn", "pl1-turn" },
+  { "spaceSwing", "sp1-swing" }, { "linkSpace", "sp1-link" }, { "spaceSync", "sp1-sync" },
+  { "spaceFull", "sp1-full" }, { "spaceWidth", "sp1-width" }, { "spaceTurn", "sp1-turn" },
+  { "spaceOffset", "sp1-offset" }, { "eqOn", "eq1-on" }, { "eqCutLowOn", "eq1-cutLowOn" },
+  { "eqLowOn", "eq1-lowOn" }, { "eqMidOn", "eq1-midOn" }, { "eqHighOn", "eq1-highOn" },
+  { "eqCutHighOn", "eq1-cutHighOn" }, { "eqThumb", "eq1-thumb" }, { "linkEq", "eq1-link" }, { "eqLow", "eq1-low" },
+  { "eqMid", "eq1-mid" }, { "eqHigh", "eq1-high" }, { "eqLowFreq", "eq1-lowFreq" }, { "eqMidFreq", "eq1-midFreq" },
+  { "eqMidWidth", "eq1-midWidth" }, { "eqHighFreq", "eq1-highFreq" }, { "eqCutLowFreq", "eq1-cutLowFreq" },
+  { "eqCutLowQ", "eq1-cutLowQ" }, { "eqCutHighFreq", "eq1-cutHighFreq" }, { "eqCutHighQ", "eq1-cutHighQ" },
+  { "linkPhaser", "ph1-link" }, { "phaserMix", "ph1-mix" }, { "phaserRate", "ph1-rate" },
+  { "phaserDepth", "ph1-depth" }, { "phaserFeedback", "ph1-feedback" }, { "linkChorus", "ch1-link" },
+  { "chorusMode", "ch1-mode" }, { "chorusMix", "ch1-mix" }, { "chorusRate", "ch1-rate" },
+  { "chorusDepth", "ch1-depth" }, { "driftWidth", "ch1-width" }, { "chorusTime", "ch1-time" },
+  { "chorusFeedback", "ch1-feedback" }, { "driftCopies", "ch1-copies" }, { "driftWander", "ch1-wander" },
+  { "linkDelay", "dl1-link" }, { "delayFade", "dl1-fade" }, { "delaySync", "dl1-sync" },
+  { "delayPingPong", "dl1-pingPong" }, { "delayMix", "dl1-mix" }, { "delayMs", "dl1-ms" },
+  { "delayFeedback", "dl1-feedback" }, { "delayTone", "dl1-tone" }, { "delayLowCut", "dl1-lowCut" },
+  { "delayWidth", "dl1-width" }, { "delayWow", "dl1-wow" }, { "delayShift", "dl1-shift" },
+  { "linkReverb", "rv1-link" }, { "reverbMix", "rv1-mix" }, { "reverbSize", "rv1-size" },
+  { "reverbTone", "rv1-tone" }, { "reverbPre", "rv1-pre" }, { "reverbSpread", "rv1-spread" },
+};
+inline std::string_view rackControlRenamed(std::string_view id) {
+  for (const auto& r : kRackControlRenames) if (id == r.was) return r.is;
+  return id;
+}
 
 // The sliders the morph walks (MORPH_IDS), in the order the page found them
 // when its script ran - which is not the DOM's order once the Bench has moved
@@ -259,13 +362,13 @@ inline constexpr const char* kMorphIds[] = {
   "morph", "width", "table", "glide", "amp", "envAttack", "envDecay", "envSustain", "envRelease", "envDelay", "envHold", "quantiseGlide", "tempo",
   // Since 30 Nov the older moves sit in the Plane's rest after Soft; Space follows. Since 1 Dec the line
   // has Spin's Mix and two rates before Custom's Twist, and Spin's rest its Hand and Low keep.
-  "lag", "lagMix", "acCorner", "spinMix", "spinRatio", "spinHz", "orbitRing", "orbitColour", "planeTwist", "spinHand", "spinLowKeep",
-  "planeRadius", "planeSoft", "planeScaleX", "planeScaleY", "planeShear",
-  "rotate", "planeTurn", "spaceWidth", "spaceTurn", "spaceSwing", "spaceOffset", "eqLow", "eqMid", "eqHigh", "eqLowFreq", "eqMidFreq", "eqMidWidth", "eqHighFreq", "eqCutLowFreq", "eqCutLowQ", "eqCutHighFreq", "eqCutHighQ", "phaserMix", "phaserRate", "phaserDepth", "phaserFeedback", "chorusMix", "chorusRate", "chorusDepth",
+  "lag", "lagMix", "acCorner", "pl1-spinMix", "pl1-spinRatio", "pl1-spinHz", "pl1-orbitRing", "pl1-orbitColour", "pl1-twist", "pl1-spinHand", "pl1-spinLowKeep",
+  "pl1-radius", "pl1-soft", "pl1-scaleX", "pl1-scaleY", "pl1-shear",
+  "rotate", "pl1-turn", "sp1-width", "sp1-turn", "sp1-swing", "sp1-offset", "eq1-low", "eq1-mid", "eq1-high", "eq1-lowFreq", "eq1-midFreq", "eq1-midWidth", "eq1-highFreq", "eq1-cutLowFreq", "eq1-cutLowQ", "eq1-cutHighFreq", "eq1-cutHighQ", "ph1-mix", "ph1-rate", "ph1-depth", "ph1-feedback", "ch1-mix", "ch1-rate", "ch1-depth",
   // Drift's Width where the Chorus's Depth is on the line, and its Copies and Wander after the rest (1 Dec);
   // the Delay's Shift after Wow.
-  "driftWidth", "chorusTime", "chorusFeedback", "driftCopies", "driftWander", "delayMix", "delayMs", "delayFeedback",
-  "delayTone", "delayLowCut", "delayWidth", "delayWow", "delayShift", "reverbMix", "reverbSize", "reverbTone", "reverbPre", "reverbSpread", "bar0", "bar1", "bar2", "bar3",
+  "ch1-width", "ch1-time", "ch1-feedback", "ch1-copies", "ch1-wander", "dl1-mix", "dl1-ms", "dl1-feedback",
+  "dl1-tone", "dl1-lowCut", "dl1-width", "dl1-wow", "dl1-shift", "rv1-mix", "rv1-size", "rv1-tone", "rv1-pre", "rv1-spread", "bar0", "bar1", "bar2", "bar3",
   "bar4", "bar5", "bar6", "bar7", "bar8", "freq", "phase", "oscFm", "oscBend", "oscBendAt", "oscRing", "oscSync",
   "oscSub", "oscSpread", "shpDrive", "shpFold", "vcfCut", "vcfRes", "vcfTrack", "vcfEnvAmt", "vcfAtk", "vcfDec",
   "vcfSus", "vcfRel", "vcfDelay", "vcfHold", "vcfVel", "inputDepth", "filterCutoff", "filterRes",

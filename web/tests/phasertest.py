@@ -244,16 +244,16 @@ with sync_playwright() as pw:
       const set = (id, v) => { el[id].value = String(v); el[id].dispatchEvent(new Event('input')); };
       setView('bench'); setBenchTab('space');
       // In the rack's Phaser module since F5, where it shared the delay's section.
-      const module = el.phaserMix.closest('.fx-module');
+      const module = el[fxControl('phaser', 'mix')].closest('.fx-module');
       const shown = !!module && module.dataset.fx === 'phaser' && module.closest('.menu-group') === document.getElementById('rackGroup')
         && module.offsetHeight > 0;
-      set('phaserMix', 70); set('phaserRate', 120); set('phaserDepth', 40); set('phaserFeedback', 90);
+      set(fxControl('phaser', 'mix'), 70); set(fxControl('phaser', 'rate'), 120); set(fxControl('phaser', 'depth'), 40); set(fxControl('phaser', 'feedback'), 90);
       const after = { phaser: echo.phaser, rate: echo.phRate, depth: echo.phDepth, fb: echo.phFeedback,
-                      reading: el.phaserMixValue.textContent, range: el.phaserDepthValue.textContent };
+                      reading: el[fxControl('phaser', 'mixValue')].textContent, range: el[fxControl('phaser', 'depthValue')].textContent };
       const code = encodeSetup(snapshot());
       // Read in today's names, so unstamped: a setup stamped 17 is read in 17's names, and today's would be dropped.
       const decoded = faceSetupOf(decodeSetup(code)); delete decoded.v;
-      set('phaserMix', 0); set('phaserRate', 30);
+      set(fxControl('phaser', 'mix'), 0); set(fxControl('phaser', 'rate'), 30);
       restore(decodeSetup(code)); await wait(100);
       const back = { phaser: echo.phaser, rate: echo.phRate, depth: echo.phDepth, fb: echo.phFeedback };
       // A code asking past the knob's top is held at it, as the knob is.
@@ -305,7 +305,7 @@ with sync_playwright() as pw:
       set('interval', 0); set('phase', 0); set('pictureAmount', 0); }""")
     q.wait_for_timeout(800)
     before = q.evaluate(corr)
-    q.evaluate("() => { el.phaserMix.value = '100'; el.phaserMix.dispatchEvent(new Event('input')); }")
+    q.evaluate("() => { el[fxControl('phaser', 'mix')].value = '100'; el[fxControl('phaser', 'mix')].dispatchEvent(new Event('input')); }")
     q.wait_for_timeout(1500)
     lows = []
     for _ in range(6):

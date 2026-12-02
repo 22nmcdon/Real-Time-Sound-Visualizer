@@ -207,11 +207,11 @@ with sync_playwright() as pw:
     offered = p.evaluate("""() => ({ dest: !!MOD_DESTS.get('gen.delayTone'), slot: MOD_DESTS.get('gen.delayTone').slot === DELAY_TONE_SLOT,
       lfo: routingAllowed(MOD_SOURCES.get('lfo1'), MOD_DESTS.get('gen.delayTone')),
       env: routingAllowed(MOD_SOURCES.get('env.note'), MOD_DESTS.get('gen.delayTone')),
-      row: !!document.querySelector('[data-mod-dest="gen.delayTone"] #delayTone'),
+      row: !!document.querySelector('[data-mod-dest="gen.delayTone"] #' + fxControl('delay', 'tone')),
       reach: [MOD_DESTS.get('gen.delayTone').reach(100, -1), MOD_DESTS.get('gen.delayTone').reach(30, 0.5)] })""")
     check("the Tone knob takes the LFOs and the Envelope, its lane drawn by its law", offered == {
         "dest": True, "slot": True, "lfo": True, "env": True, "row": True, "reach": [50, 55]}, str(offered))
-    none = p.evaluate("() => ['delayWidth', 'delayWow', 'delayLowCut', 'menvAtk'].filter((id) => document.querySelector('[data-mod-control=\"' + id + '\"]'))")
+    none = p.evaluate("() => [fxControl('delay', 'width'), fxControl('delay', 'wow'), fxControl('delay', 'lowCut'), 'menvAtk'].filter((id) => document.querySelector('[data-mod-control=\"' + id + '\"]'))")
     check("and Width, Wow, Low cut and the Envelope's own times are left off the matrix", none == [], str(none))
 
     print("\n--- Low cut, in the loop ---")
@@ -280,16 +280,16 @@ with sync_playwright() as pw:
       setView('bench'); setBenchTab('space'); openFx('delay', true);
       const field = (k) => genSettings()[k];
       const out = {};
-      for (const [id, v, k] of [['delayTone', 30, 'delayTone'], ['delayLowCut', 60, 'delayLowCut'],
-                                ['delayWidth', 40, 'delayWidth'], ['delayWow', 25, 'delayWow']]) {
-        const before = field(k);
+      for (const [name, v, k] of [['tone', 30, 'delayTone'], ['lowCut', 60, 'delayLowCut'],
+                                  ['width', 40, 'delayWidth'], ['wow', 25, 'delayWow']]) {
+        const id = fxControl('delay', name), before = field(k);
         setControl(id, v);
-        out[id] = { before, after: field(k), reading: el[id + 'Value'].textContent };
+        out[k] = { before, after: field(k), reading: el[id + 'Value'].textContent };
       }
       const code = faceSetupOf(snapshot());
-      for (const [id, v] of [['delayTone', 100], ['delayLowCut', 0], ['delayWidth', 100], ['delayWow', 0]]) setControl(id, v);
+      for (const [id, v] of [[fxControl('delay', 'tone'), 100], [fxControl('delay', 'lowCut'), 0], [fxControl('delay', 'width'), 100], [fxControl('delay', 'wow'), 0]]) setControl(id, v);
       out.rest = { tone: field('delayTone'), cut: field('delayLowCut'), width: field('delayWidth'), wow: field('delayWow'),
-                   readings: ['delayTone', 'delayLowCut', 'delayWidth', 'delayWow'].map((id) => el[id + 'Value'].textContent) };
+                   readings: [fxControl('delay', 'tone'), fxControl('delay', 'lowCut'), fxControl('delay', 'width'), fxControl('delay', 'wow')].map((id) => el[id + 'Value'].textContent) };
       out.code = [code.delayTone, code.delayLowCut, code.delayWidth, code.delayWow];
       return out;
     }""")

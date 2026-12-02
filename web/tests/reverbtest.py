@@ -206,7 +206,7 @@ with sync_playwright() as pw:
       const off = read();
       pill.click(); await wait(200);
       const on = read();
-      setControl('reverbMix', 70); await wait(100);
+      setControl(fxControl('reverb', 'mix'), 70); await wait(100);
       pill.click(); await wait(200);
       const again = read();
       pill.click(); await wait(200);
@@ -214,17 +214,18 @@ with sync_playwright() as pw:
       // Where the line starts to warn: at a fifth it does not, just past it
       // it does, whatever the Spread says.
       const warn = {};
-      for (const v of [20, 21, 100]) { setControl('reverbMix', v); await wait(400); warn[v] = m.querySelector('.fx-sum').textContent; }
-      setControl('reverbMix', 70); await wait(100);
+      for (const v of [20, 21, 100]) { setControl(fxControl('reverb', 'mix'), v); await wait(400); warn[v] = m.querySelector('.fx-sum').textContent; }
+      setControl(fxControl('reverb', 'mix'), 70); await wait(100);
       const knobs = {};
-      for (const [id, v] of [['reverbSize', 70], ['reverbTone', 20], ['reverbPre', 35], ['reverbSpread', 50]]) {
+      for (const [name, key, v, field] of [['size', 'reverbSize', 70, 'reverbSize'], ['tone', 'reverbTone', 20, 'reverbTone'],
+                                           ['pre', 'reverbPre', 35, 'reverbPreMs'], ['spread', 'reverbSpread', 50, 'reverbSpread']]) {
+        const id = fxControl('reverb', name);
         setControl(id, v); await wait(50);
-        const field = { reverbSize: 'reverbSize', reverbTone: 'reverbTone', reverbPre: 'reverbPreMs', reverbSpread: 'reverbSpread' }[id];
-        knobs[id] = [genSettings()[field], el[id + 'Value'].textContent];
+        knobs[key] = [genSettings()[field], el[id + 'Value'].textContent];
       }
-      setControl('reverbSpread', 0); await wait(50); const kept = el.reverbSpreadValue.textContent;
-      setControl('reverbSpread', 100); await wait(50); const stereo = el.reverbSpreadValue.textContent;
-      setControl('reverbTone', 100); await wait(50); const open = el.reverbToneValue.textContent;
+      setControl(fxControl('reverb', 'spread'), 0); await wait(50); const kept = el[fxControl('reverb', 'spreadValue')].textContent;
+      setControl(fxControl('reverb', 'spread'), 100); await wait(50); const stereo = el[fxControl('reverb', 'spreadValue')].textContent;
+      setControl(fxControl('reverb', 'tone'), 100); await wait(50); const open = el[fxControl('reverb', 'toneValue')].textContent;
       return { off, on, again, back, warn, knobs, kept, stereo, open, line: m.querySelector('.fx-sum').textContent };
     }""")
     print("    %s" % ui)
@@ -253,9 +254,9 @@ with sync_playwright() as pw:
     offered = p.evaluate("""() => ({
       dests: ['gen.reverb', 'gen.reverbSize', 'gen.reverbTone'].map((d) => !!MOD_DESTS.get(d)
         && routingAllowed(MOD_SOURCES.get('lfo1'), MOD_DESTS.get(d))),
-      rows: ['reverbMix', 'reverbSize', 'reverbTone'].map((id) => !!document.querySelector('[data-mod-control="' + id + '"] #' + id)),
-      not: ['reverbPre', 'reverbSpread'].filter((id) => document.querySelector('[data-mod-control="' + id + '"]')),
-      host: ['reverbMix', 'reverbSize'].map((id) => el[id].closest('.menu-row').classList.contains('host-param')),
+      rows: [fxControl('reverb', 'mix'), fxControl('reverb', 'size'), fxControl('reverb', 'tone')].map((id) => !!document.querySelector('[data-mod-control="' + id + '"] #' + id)),
+      not: [fxControl('reverb', 'pre'), fxControl('reverb', 'spread')].filter((id) => document.querySelector('[data-mod-control="' + id + '"]')),
+      host: [fxControl('reverb', 'mix'), fxControl('reverb', 'size')].map((id) => el[id].closest('.menu-row').classList.contains('host-param')),
       last: Array.from(document.querySelectorAll('#rackGroup > .fx-module[data-fx]')).pop().dataset.fx })""")
     check("Mix, Size and Tone take a source; Pre-delay and Spread do not; Mix alone is a host parameter; it is last in the rack",
           offered == {"dests": [True] * 3, "rows": [True] * 3, "not": [], "host": [True, False], "last": "reverb"}, str(offered))
@@ -276,7 +277,7 @@ with sync_playwright() as pw:
       const cleared = genSettings().reverbMix;
       restore(decodeSetup(code)); await wait(50);
       const g = genSettings();
-      const back = [g.reverbMix, g.reverbSize, g.reverbTone, g.reverbPreMs, g.reverbSpread, el.reverbMix.value];
+      const back = [g.reverbMix, g.reverbSize, g.reverbTone, g.reverbPreMs, g.reverbSpread, el[fxControl('reverb', 'mix')].value];
       const old = faceSetupOf(snapshot());
       for (const k of ['reverbMix', 'reverbSize', 'reverbTone', 'reverbPre', 'reverbSpread']) delete old[k];
       restore(old); await wait(50);

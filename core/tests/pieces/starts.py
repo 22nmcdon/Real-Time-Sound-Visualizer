@@ -35,7 +35,7 @@ def starts():
 def run(kit):
     check, null = kit.check, kit.null
     given = starts()
-    check("the page's start reads: the Plane's Twist of 15", given["PLANE_START"] == {"planeTwist": 15}, str(given))
+    check("the page's start reads: the Plane's Twist of 15", given["PLANE_START"] == {"pl1-twist": 15}, str(given))
     check("and the EQ has none: its switch is a field and switches on flat (17 Nov)", given["EQ_START"] is None, str(given))
     null("a start other than the page's is refused: the Plane at Twist 25 is not what the page gives",
-         given["PLANE_START"] != {"planeTwist": 25}, str(given["PLANE_START"]))
+         given["PLANE_START"] != {"pl1-twist": 25}, str(given["PLANE_START"]))

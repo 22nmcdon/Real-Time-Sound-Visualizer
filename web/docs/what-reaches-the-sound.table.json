@@ -881,7 +881,7 @@
 }
 },
 {
-"id": "chorusMix",
+"id": "ch1-mix",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -901,7 +901,7 @@
 }
 },
 {
-"id": "delayFeedback",
+"id": "dl1-feedback",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -921,7 +921,7 @@
 }
 },
 {
-"id": "delayLowCut",
+"id": "dl1-lowCut",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -941,7 +941,7 @@
 }
 },
 {
-"id": "delayMix",
+"id": "dl1-mix",
 "class": "sound by design",
 "host": true,
 "figures": [
@@ -961,7 +961,7 @@
 }
 },
 {
-"id": "delayMs",
+"id": "dl1-ms",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -981,7 +981,7 @@
 }
 },
 {
-"id": "delayPingPong",
+"id": "dl1-pingPong",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1001,7 +1001,7 @@
 }
 },
 {
-"id": "delaySync",
+"id": "dl1-sync",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1021,7 +1021,7 @@
 }
 },
 {
-"id": "delayTone",
+"id": "dl1-tone",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1041,7 +1041,7 @@
 }
 },
 {
-"id": "delayWidth",
+"id": "dl1-width",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1061,7 +1061,7 @@
 }
 },
 {
-"id": "delayWow",
+"id": "dl1-wow",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1141,7 +1141,7 @@
 }
 },
 {
-"id": "eqHigh",
+"id": "eq1-high",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1161,7 +1161,7 @@
 }
 },
 {
-"id": "eqLow",
+"id": "eq1-low",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1181,7 +1181,7 @@
 }
 },
 {
-"id": "eqMid",
+"id": "eq1-mid",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1237,7 +1237,7 @@
 }
 },
 {
-"id": "linkDelay",
+"id": "dl1-link",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1269,7 +1269,7 @@
 }
 },
 {
-"id": "linkPhaser",
+"id": "ph1-link",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1285,7 +1285,7 @@
 }
 },
 {
-"id": "linkPlane",
+"id": "pl1-link",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1719,7 +1719,7 @@
 }
 },
 {
-"id": "phaserDepth",
+"id": "ph1-depth",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1739,7 +1739,7 @@
 }
 },
 {
-"id": "phaserFeedback",
+"id": "ph1-feedback",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1759,7 +1759,7 @@
 }
 },
 {
-"id": "phaserMix",
+"id": "ph1-mix",
 "class": "sound by design",
 "host": true,
 "figures": [
@@ -1779,7 +1779,7 @@
 }
 },
 {
-"id": "phaserRate",
+"id": "ph1-rate",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1799,7 +1799,7 @@
 }
 },
 {
-"id": "planeLimit",
+"id": "pl1-limit",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1819,7 +1819,7 @@
 }
 },
 {
-"id": "planeMirror",
+"id": "pl1-mirror",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1839,7 +1839,7 @@
 }
 },
 {
-"id": "planeOS1",
+"id": "pl1-os1",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1859,7 +1859,7 @@
 }
 },
 {
-"id": "planeOS2",
+"id": "pl1-os2",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1879,7 +1879,7 @@
 }
 },
 {
-"id": "planeOS4",
+"id": "pl1-os4",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1899,7 +1899,7 @@
 }
 },
 {
-"id": "planeScaleX",
+"id": "pl1-scaleX",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1919,7 +1919,7 @@
 }
 },
 {
-"id": "planeScaleY",
+"id": "pl1-scaleY",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1939,7 +1939,7 @@
 }
 },
 {
-"id": "planeShear",
+"id": "pl1-shear",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1959,7 +1959,7 @@
 }
 },
 {
-"id": "planeSnap",
+"id": "pl1-snap",
 "class": "sound by design",
 "host": false,
 "figures": [
@@ -1979,7 +1979,7 @@
 }
 },
 {
-"id": "planeTwist",
+"id": "pl1-twist",
 "class": "sound by design",
 "host": true,
 "figures": [
@@ -1999,7 +1999,7 @@
 }
 },
 {
-"id": "reverbMix",
+"id": "rv1-mix",
 "class": "sound by design",
 "host": true,
 "figures": [
@@ -2826,28 +2826,28 @@
 "most": null
 },
 {
-"id": "chorusDepth",
+"id": "ch1-depth",
 "class": "idle here",
 "host": false,
 "figures": [],
 "most": null
 },
 {
-"id": "chorusFeedback",
+"id": "ch1-feedback",
 "class": "idle here",
 "host": false,
 "figures": [],
 "most": null
 },
 {
-"id": "chorusRate",
+"id": "ch1-rate",
 "class": "idle here",
 "host": false,
 "figures": [],
 "most": null
 },
 {
-"id": "chorusTime",
+"id": "ch1-time",
 "class": "idle here",
 "host": false,
 "figures": [],
@@ -2861,28 +2861,28 @@
 "most": null
 },
 {
-"id": "eqHighFreq",
+"id": "eq1-highFreq",
 "class": "idle here",
 "host": false,
 "figures": [],
 "most": null
 },
 {
-"id": "eqLowFreq",
+"id": "eq1-lowFreq",
 "class": "idle here",
 "host": false,
 "figures": [],
 "most": null
 },
 {
-"id": "eqMidFreq",
+"id": "eq1-midFreq",
 "class": "idle here",
 "host": false,
 "figures": [],
 "most": null
 },
 {
-"id": "eqMidWidth",
+"id": "eq1-midWidth",
 "class": "idle here",
 "host": false,
 "figures": [],
@@ -2910,14 +2910,14 @@
 "most": null
 },
 {
-"id": "linkChorus",
+"id": "ch1-link",
 "class": "idle here",
 "host": false,
 "figures": [],
 "most": null
 },
 {
-"id": "linkEq",
+"id": "eq1-link",
 "class": "idle here",
 "host": false,
 "figures": [],
@@ -2931,7 +2931,7 @@
 "most": null
 },
 {
-"id": "linkReverb",
+"id": "rv1-link",
 "class": "idle here",
 "host": false,
 "figures": [],
@@ -3036,42 +3036,42 @@
 "most": null
 },
 {
-"id": "planeRadius",
+"id": "pl1-radius",
 "class": "idle here",
 "host": false,
 "figures": [],
 "most": null
 },
 {
-"id": "planeTurn",
+"id": "pl1-turn",
 "class": "idle here",
 "host": false,
 "figures": [],
 "most": null
 },
 {
-"id": "reverbPre",
+"id": "rv1-pre",
 "class": "idle here",
 "host": false,
 "figures": [],
 "most": null
 },
 {
-"id": "reverbSize",
+"id": "rv1-size",
 "class": "idle here",
 "host": false,
 "figures": [],
 "most": null
 },
 {
-"id": "reverbSpread",
+"id": "rv1-spread",
 "class": "idle here",
 "host": false,
 "figures": [],
 "most": null
 },
 {
-"id": "reverbTone",
+"id": "rv1-tone",
 "class": "idle here",
 "host": false,
 "figures": [],
@@ -4219,7 +4219,7 @@
 "most": null
 },
 {
-"id": "eqOn",
+"id": "eq1-on",
 "class": "sound by design",
 "host": false,
 "figures": [],
@@ -4235,7 +4235,7 @@
 "note": "presses eqOn; not measured by the audit, which ran before it"
 },
 {
-"id": "eqCutLowOn",
+"id": "eq1-cutLowOn",
 "class": "sound by design",
 "host": false,
 "figures": [],
@@ -4243,7 +4243,7 @@
 "note": "the low cut's own switch, a field since 23 Nov (version 15), pressed by its lamp in the EQ's strip; off is the band out of the chain to the bit, told as a gain of nought or a cut at its end (web/tests/eqtest.py)"
 },
 {
-"id": "eqLowOn",
+"id": "eq1-lowOn",
 "class": "sound by design",
 "host": false,
 "figures": [],
@@ -4251,7 +4251,7 @@
 "note": "the low shelf's own switch, a field since 23 Nov (version 15), pressed by its lamp in the EQ's strip; off is the band out of the chain to the bit, told as a gain of nought or a cut at its end (web/tests/eqtest.py)"
 },
 {
-"id": "eqMidOn",
+"id": "eq1-midOn",
 "class": "sound by design",
 "host": false,
 "figures": [],
@@ -4259,7 +4259,7 @@
 "note": "the mid's own switch, a field since 23 Nov (version 15), pressed by its lamp in the EQ's strip; off is the band out of the chain to the bit, told as a gain of nought or a cut at its end (web/tests/eqtest.py)"
 },
 {
-"id": "eqHighOn",
+"id": "eq1-highOn",
 "class": "sound by design",
 "host": false,
 "figures": [],
@@ -4267,7 +4267,7 @@
 "note": "the high shelf's own switch, a field since 23 Nov (version 15), pressed by its lamp in the EQ's strip; off is the band out of the chain to the bit, told as a gain of nought or a cut at its end (web/tests/eqtest.py)"
 },
 {
-"id": "eqCutHighOn",
+"id": "eq1-cutHighOn",
 "class": "sound by design",
 "host": false,
 "figures": [],
@@ -4283,7 +4283,7 @@
 "note": "puts the chosen band's knobs back where they start, as each point's Reset does; not measured by the audit, which ran before it"
 },
 {
-"id": "eqThumb",
+"id": "eq1-thumb",
 "class": "face only",
 "host": false,
 "figures": [],

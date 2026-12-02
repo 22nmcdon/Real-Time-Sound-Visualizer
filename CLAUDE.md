@@ -591,9 +591,18 @@ Do not re-litigate these without a reason; each replaced something that failed.
   no more than 0.10 late). A handle drags a module
   or the arrow keys move it, through the hidden `#fxOrder` menu, so the
   plugin's core hears it as any menu; the modules themselves move, which the
-  morph survives only because `MORPH_IDS` is read once from the markup, so
-  the markup stays in the default order. `racktest.py` and `fittest.py`
-  hold it, and the core's tests the six orders.
+  morph survives because `MORPH_IDS` takes the rack's sliders from its
+  instances in the order they were made, never from where a module stands.
+  Since R2 (2 Dec, `web/docs/free-rack.md`) each type's markup is a
+  `<template>` and each instance's module is made from it as the script
+  starts (`makeRackModule`), its ids the instance's - `dl1` the module,
+  `dl1-mix` its Mix, `dl1-mixValue` its reading - so a control is reached as
+  `fxControl("delay", "mix")`, the first-made of its type, and no old name
+  answers beside it; the core's panel names them so (`panel_controls.h`'s
+  per-type tables), and a plugin project's hands kept by the old names are
+  read through a frozen map (`kRackControlRenames`). `racktest.py`,
+  `rackmadetest.py` and `fittest.py` hold it, and the core's tests the six
+  orders and `pieces/rackids.py` the old hands.
 - **Every section has one home.** `data-home` is `settings` (set once and left:
   MIDI, Audio, the inputs, the modulation fade, This window; two columns by
   `data-place` since F7b, notes behind each section's dots, the panel under

@@ -115,18 +115,18 @@ with sync_playwright() as pw:
     sw = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const pill = (fx) => document.querySelector('.fx-on[data-fx-on="' + fx + '"]');
-      setControl('chorusMix', 45); paintRack();
+      setControl(fxControl('chorus', 'mix'), 45); paintRack();
       const before = { on: pill('chorus').getAttribute('aria-pressed'), engine: echo.chorus };
       pill('chorus').click(); await wait(50);
-      const off = { mix: el.chorusMix.value, engine: echo.chorus, on: pill('chorus').getAttribute('aria-pressed'),
+      const off = { mix: el[fxControl('chorus', 'mix')].value, engine: echo.chorus, on: pill('chorus').getAttribute('aria-pressed'),
                     sum: document.querySelector('[data-fx-sum="chorus"]').textContent };
       pill('chorus').click(); await wait(50);
-      const back = { mix: el.chorusMix.value, engine: echo.chorus, on: pill('chorus').getAttribute('aria-pressed') };
+      const back = { mix: el[fxControl('chorus', 'mix')].value, engine: echo.chorus, on: pill('chorus').getAttribute('aria-pressed') };
       // Switched on from a fresh page: the module's default Mix, not nought.
-      setControl('phaserMix', 0); delete fxKept[0].phaser; paintRack();
+      setControl(fxControl('phaser', 'mix'), 0); delete fxKept[0].phaser; paintRack();
       pill('phaser').click(); await wait(50);
-      const fresh = { mix: el.phaserMix.value, engine: echo.phaser };
-      setControl('phaserMix', 0);
+      const fresh = { mix: el[fxControl('phaser', 'mix')].value, engine: echo.phaser };
+      setControl(fxControl('phaser', 'mix'), 0);
       return { before, off, back, fresh };
     }""")
     print("    %s" % sw)
@@ -144,18 +144,19 @@ with sync_playwright() as pw:
       const pill = document.querySelector('.fx-on[data-fx-on="plane"]');
       /* Custom's switch, as the Plane's was until its types (1 Dec): an older setup's bends, put away
          and back. Spin's, the fresh setup's, is checked after. */
-      setControl('planeType', 'custom');
+      setControl(fxControl('plane', 'type'), 'custom');
       const read = () => Object.fromEntries(planeShaping().map(([id]) => [id, el[id].value]));
       const engine = () => [plane.mirror, plane.limit, plane.twist, plane.snap, plane.scaleX, plane.scaleY,
                             plane.shear, state.rotate];
-      const away = { planeMirror: '1', planeLimit: '1', planeTwist: '20', planeSnap: '6',
-                     planeScaleX: '80', planeScaleY: '120', planeShear: '30', rotate: '10', planeTurn: '0' };
+      const away = Object.fromEntries([['mirror', '1'], ['limit', '1'], ['twist', '20'], ['snap', '6'], ['scaleX', '80'],
+                                       ['scaleY', '120'], ['shear', '30'], ['turn', '0']].map(([name, v]) => [fxControl('plane', name), v]));
+      away.rotate = '10';
       // Nothing kept yet: on is the Plane's start, Twist 15 (17 Nov), with the module left shut.
       delete fxKept[0].plane; openFx(null);
       const rest0 = read(); pill.click(); await wait(50);
       const moved = Object.keys(rest0).filter((id) => read()[id] !== rest0[id]);
       const opened = { open: document.getElementById('rackGroup').dataset.open || null, moved,
-                       twist: el.planeTwist.value, engine: plane.twist, on: fxOn('plane') };
+                       twist: el[fxControl('plane', 'twist')].value, engine: plane.twist, on: fxOn('plane') };
       pill.click(); await wait(50);
       const startOff = { values: read(), on: fxOn('plane') };
       openFx(null);
@@ -167,33 +168,33 @@ with sync_playwright() as pw:
       const back = { values: read(), engine: engine(), on: fxOn('plane') };
       pill.click(); await wait(50);
       // B's own turn: nothing while B shares A's plane, the Plane on once B has its own.
-      setControl('planeTurn', '12'); paintRack();
+      setControl(fxControl('plane', 'turn'), '12'); paintRack();
       const shared = fxOn('plane');
       planeB.own = true;
       const own = fxOn('plane');
-      planeB.own = false; setControl('planeTurn', '0'); paintRack();
+      planeB.own = false; setControl(fxControl('plane', 'turn'), '0'); paintRack();
       const rest = Object.fromEntries(planeShaping());
       // Spin (1 Dec): with nothing kept on is its start, a Mix of 50; off takes the Mix to nought and back.
-      for (const [id, v] of Object.entries(away)) setControl(id, id === 'planeTurn' ? '0' : rest[id]);
-      setControl('planeType', 'spin'); delete fxKept[0].plane; paintRack();
-      const spin0 = { mix: el.spinMix.value, on: fxOn('plane') };
+      for (const [id, v] of Object.entries(away)) setControl(id, id === fxControl('plane', 'turn') ? '0' : rest[id]);
+      setControl(fxControl('plane', 'type'), 'spin'); delete fxKept[0].plane; paintRack();
+      const spin0 = { mix: el[fxControl('plane', 'spinMix')].value, on: fxOn('plane') };
       pill.click(); await wait(50);
-      const spinOn = { mix: el.spinMix.value, engine: plane.spinMix, on: fxOn('plane') };
-      setControl('spinMix', '70');
+      const spinOn = { mix: el[fxControl('plane', 'spinMix')].value, engine: plane.spinMix, on: fxOn('plane') };
+      setControl(fxControl('plane', 'spinMix'), '70');
       pill.click(); await wait(50);
-      const spinOff = { mix: el.spinMix.value, on: fxOn('plane') };
+      const spinOff = { mix: el[fxControl('plane', 'spinMix')].value, on: fxOn('plane') };
       pill.click(); await wait(50);
-      const spinBack = { mix: el.spinMix.value, on: fxOn('plane') };
+      const spinBack = { mix: el[fxControl('plane', 'spinMix')].value, on: fxOn('plane') };
       // A type chosen with the module on starts the new type: Crush at 6 bits.
-      el.planeTypes.querySelector('[data-type="crush"]').click(); await wait(50);
-      const crush = { type: plane.type, snap: el.planeSnap.value, on: fxOn('plane') };
-      setControl('planeSnap', '0'); setControl('planeType', 'spin'); setControl('spinMix', '0'); paintRack();
+      el[fxControl('plane', 'types')].querySelector('[data-type="crush"]').click(); await wait(50);
+      const crush = { type: plane.type, snap: el[fxControl('plane', 'snap')].value, on: fxOn('plane') };
+      setControl(fxControl('plane', 'snap'), '0'); setControl(fxControl('plane', 'type'), 'spin'); setControl(fxControl('plane', 'spinMix'), '0'); paintRack();
       return { opened, startOff, away, set, off, back, rest, shared, own, spin0, spinOn, spinOff, spinBack, crush };
     }""")
     print("    %s" % plane)
     # Until 17 Nov this was "opens its rest and moves nothing", which is how
     # the owner pressed the switch and heard nothing.
-    want_start = {"open": None, "moved": ["planeTwist"], "twist": "15", "engine": 0.15, "on": True}
+    want_start = {"open": None, "moved": ["pl1-twist"], "twist": "15", "engine": 0.15, "on": True}
     check("the Plane with nothing to put back starts at Twist 15, in the control and the engine, and stays shut",
           plane["opened"] == want_start, str(plane["opened"]))
     check("null: the old behaviour, opened with nothing moved, is not what happened",
@@ -228,14 +229,15 @@ with sync_playwright() as pw:
         wide["%dx%d" % (w, h)] = p.evaluate("""async () => {
           const wait = (ms) => new Promise((r) => setTimeout(r, ms));
           setView('bench'); setBenchTab('space'); openFx(null);
-          const head = document.querySelector('#planeGroup .fx-head'), out = {};
-          for (const [t, id, v] of [['spin', 'spinMix', '50'], ['orbit', 'orbitRing', '60'], ['crush', 'planeSnap', '6'], ['custom', 'planeTwist', '15']]) {
-            setControl('planeType', t); setControl(id, v); paintRack(); await wait(80);
+          const head = document.querySelector('#' + fxControl('plane', '') + ' .fx-head'), out = {};
+          for (const [t, name, v] of [['spin', 'spinMix', '50'], ['orbit', 'orbitRing', '60'], ['crush', 'snap', '6'], ['custom', 'twist', '15']]) {
+            const id = fxControl('plane', name);
+            setControl(fxControl('plane', 'type'), t); setControl(id, v); paintRack(); await wait(80);
             const arrow = head.querySelector('.fx-open').getBoundingClientRect(), box = head.getBoundingClientRect();
             out[t] = { over: head.scrollWidth - head.clientWidth, arrowIn: arrow.right <= box.right + 0.5 };
             setControl(id, '0');
           }
-          setControl('planeType', 'spin'); paintRack();
+          setControl(fxControl('plane', 'type'), 'spin'); paintRack();
           return out;
         }""")
     p.set_viewport_size({"width": 1400, "height": 900}); p.wait_for_timeout(400)
@@ -243,11 +245,11 @@ with sync_playwright() as pw:
     check("the Plane's line runs over nowhere, its arrow inside, in Spin, Orbit, Crush and Custom at five windows",
           all(v["over"] <= 0 and v["arrowIn"] for t in wide.values() for v in t.values()), str(wide))
     pushed = p.evaluate("""async () => {
-      setControl('planeType', 'spin'); setControl('spinMix', '50'); paintRack();
-      const head = document.querySelector('#planeGroup .fx-head'), extra = document.createElement('span');
+      setControl(fxControl('plane', 'type'), 'spin'); setControl(fxControl('plane', 'spinMix'), '50'); paintRack();
+      const head = document.querySelector('#' + fxControl('plane', '') + ' .fx-head'), extra = document.createElement('span');
       extra.style.cssText = 'flex: 0 0 900px; display: block'; head.querySelector('.fx-main').appendChild(extra);
       await new Promise((r) => setTimeout(r, 80));
-      const over = head.scrollWidth - head.clientWidth; extra.remove(); setControl('spinMix', '0'); paintRack();
+      const over = head.scrollWidth - head.clientWidth; extra.remove(); setControl(fxControl('plane', 'spinMix'), '0'); paintRack();
       return over;
     }""")
     check("null: a line made 900 px wider does read as over", pushed > 0, str(pushed))
@@ -258,27 +260,27 @@ with sync_playwright() as pw:
     fig = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       openFx('plane', true); await wait(100);
-      const svg = el.planeFigure, out = {};
+      const svg = el[fxControl('plane', 'figure')], out = {};
       for (const t of ['spin', 'orbit', 'crush', 'custom']) {
-        setControl('planeType', t); await wait(50);
+        setControl(fxControl('plane', 'type'), t); await wait(50);
         out[t] = { shown: svg.getBoundingClientRect().width > 0, html: svg.innerHTML };
       }
-      setControl('planeType', 'spin'); setControl('spinMix', '100'); setControl('spinRatio', '50'); await wait(50);
+      setControl(fxControl('plane', 'type'), 'spin'); setControl(fxControl('plane', 'spinMix'), '100'); setControl(fxControl('plane', 'spinRatio'), '50'); await wait(50);
       const a = svg.innerHTML; await wait(1200); const still = svg.innerHTML === a;
-      setControl('spinRatio', '51'); await wait(50); const moved = svg.innerHTML !== a;
-      setControl('spinRatio', '50'); setControl('spinMix', '0');
+      setControl(fxControl('plane', 'spinRatio'), '51'); await wait(50); const moved = svg.innerHTML !== a;
+      setControl(fxControl('plane', 'spinRatio'), '50'); setControl(fxControl('plane', 'spinMix'), '0');
       /* Orbit's spiral follows both knobs (1 Dec): drawn at every 5 per cent of Ring and of Colour, each a
          drawing of its own, as each step changes the sound; and the same value twice draws the same. */
-      setControl('planeType', 'orbit');
+      setControl(fxControl('plane', 'type'), 'orbit');
       const spirals = {};
-      for (const [knob, other, value] of [['orbitRing', 'orbitColour', '50'], ['orbitColour', 'orbitRing', '60']]) {
+      for (const [knob, other, value] of [['orbitRing', 'orbitColour', '50'], ['orbitColour', 'orbitRing', '60']].map(([k, o, v]) => [fxControl('plane', k), fxControl('plane', o), v])) {
         setControl(other, value); const seen = [];
         for (let v = 0; v <= 100; v += 5) { setControl(knob, String(v)); await wait(20); seen.push(svg.innerHTML); }
         spirals[knob] = new Set(seen).size;
       }
-      setControl('orbitColour', '30'); await wait(20); const again1 = svg.innerHTML;
-      setControl('orbitColour', '30'); await wait(20); const again2 = svg.innerHTML;
-      setControl('orbitRing', '0'); setControl('orbitColour', '50'); setControl('planeType', 'spin'); openFx(null);
+      setControl(fxControl('plane', 'orbitColour'), '30'); await wait(20); const again1 = svg.innerHTML;
+      setControl(fxControl('plane', 'orbitColour'), '30'); await wait(20); const again2 = svg.innerHTML;
+      setControl(fxControl('plane', 'orbitRing'), '0'); setControl(fxControl('plane', 'orbitColour'), '50'); setControl(fxControl('plane', 'type'), 'spin'); openFx(null);
       return { out, still, moved, spirals, again: again1 === again2 };
     }""")
     shown = {t: v["shown"] for t, v in fig["out"].items()}
@@ -288,38 +290,38 @@ with sync_playwright() as pw:
     check("still: a second with nothing moved draws nothing new", fig["still"])
     check("null: a Rate moved by a hundredth draws it again", fig["moved"])
     check("Orbit's spiral is drawn anew at every 5 per cent of Ring and of Colour: %s different drawings of 21 each" % fig["spirals"],
-          fig["spirals"] == {"orbitRing": 21, "orbitColour": 21}, str(fig["spirals"]))
+          fig["spirals"] == {"pl1-orbitRing": 21, "pl1-orbitColour": 21}, str(fig["spirals"]))
     check("null: the same Colour twice draws the same spiral, so the count above reads the knob", fig["again"])
 
     print("\n--- Orbit's face: two knobs, every step a change (1 Dec, the owner's) ---")
     face = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      setView('bench'); setBenchTab('space'); openFx('plane', true); setControl('planeType', 'orbit'); await wait(80);
+      setView('bench'); setBenchTab('space'); openFx('plane', true); setControl(fxControl('plane', 'type'), 'orbit'); await wait(80);
       const seen = (q) => [...document.querySelectorAll(q)].filter((e) => e.getBoundingClientRect().width > 0);
-      const line = seen('#planeGroup .fx-head [data-plane-for~="orbit"] input[type=range]').map((e) => e.id);
-      const rest = seen('#planeGroup .fx-rest [data-plane-for~="orbit"] input, #planeGroup .fx-rest [data-plane-for~="orbit"] select').map((e) => e.id);
+      const line = seen('#pl1 .fx-head [data-plane-for~="orbit"] input[type=range]').map((e) => e.id);
+      const rest = seen('#pl1 .fx-rest [data-plane-for~="orbit"] input, #pl1 .fx-rest [data-plane-for~="orbit"] select').map((e) => e.id);
       const gone = ['orbitAmount', 'orbitPitch', 'orbitDecay', 'orbitHand', 'orbitSplit', 'orbitModes'].filter((id) => document.getElementById(id));
-      const note = el.orbitNote.getBoundingClientRect().width > 0 ? el.orbitNote.textContent.replace(/\\s+/g, ' ').trim() : '';
+      const note = el[fxControl('plane', 'orbitNote')].getBoundingClientRect().width > 0 ? el[fxControl('plane', 'orbitNote')].textContent.replace(/\\s+/g, ' ').trim() : '';
       // The host's knob is the Ring; and the morph walks both knobs.
-      setControl('planeAmount', '40'); await wait(20); const ring40 = el.orbitRing.value;
-      const morph = MORPH_IDS.filter((id) => id.startsWith('orbit'));
+      setControl(fxControl('plane', 'amount'), '40'); await wait(20); const ring40 = el[fxControl('plane', 'orbitRing')].value;
+      const morph = MORPH_IDS.filter((id) => id.startsWith(fxControl('plane', '') + '-orbit'));
       // The line says what it does once it rings, and nothing of Orbit at nought.
-      setControl('orbitRing', '0'); paintRack(); await wait(80);
-      const off = document.querySelector('#planeGroup .fx-head').textContent.replace(/\\s+/g, ' ');
-      setControl('orbitRing', '100'); setControl('orbitColour', '95'); paintRack(); await wait(80);
-      const on = document.querySelector('#planeGroup .fx-head').textContent.replace(/\\s+/g, ' ');
-      setControl('orbitRing', '0'); setControl('orbitColour', '50'); setControl('planeType', 'spin'); openFx(null);
+      setControl(fxControl('plane', 'orbitRing'), '0'); paintRack(); await wait(80);
+      const off = document.querySelector('#' + fxControl('plane', '') + ' .fx-head').textContent.replace(/\\s+/g, ' ');
+      setControl(fxControl('plane', 'orbitRing'), '100'); setControl(fxControl('plane', 'orbitColour'), '95'); paintRack(); await wait(80);
+      const on = document.querySelector('#' + fxControl('plane', '') + ' .fx-head').textContent.replace(/\\s+/g, ' ');
+      setControl(fxControl('plane', 'orbitRing'), '0'); setControl(fxControl('plane', 'orbitColour'), '50'); setControl(fxControl('plane', 'type'), 'spin'); openFx(null);
       return { line, rest, gone, note, ring40, morph, off, on };
     }""")
     print("    %s" % {k: face[k] for k in ("line", "rest", "gone", "ring40", "morph")})
-    check("Orbit's line has its two knobs and nothing else of its own: Ring and Colour", face["line"] == ["orbitRing", "orbitColour"],
+    check("Orbit's line has its two knobs and nothing else of its own: Ring and Colour", face["line"] == ["pl1-orbitRing", "pl1-orbitColour"],
           str(face["line"]))
     check("and its rest no control at all, the six it had gone from the page", face["rest"] == [] and face["gone"] == [],
           "%s %s" % (face["rest"], face["gone"]))
     check("its rest says what it does, and what it can on a pure tone: %r" % face["note"][:60],
           "pure tone" in face["note"] and "swell" in face["note"])
     check("the host's Plane amount is the Ring: 40 writes a Ring of 40", face["ring40"] == "40", face["ring40"])
-    check("the morph walks both knobs", sorted(face["morph"]) == ["orbitColour", "orbitRing"], str(face["morph"]))
+    check("the morph walks both knobs", sorted(face["morph"]) == ["pl1-orbitColour", "pl1-orbitRing"], str(face["morph"]))
     check("the line says how long it rings, where and that it moves, at Ring 100 and Colour 95: %r" % face["on"][-80:],
           "rings 4.0 s" in face["on"] and "shimmer" in face["on"] and "moving" in face["on"])
     check("null: at Ring nought the line says none of it", "rings" not in face["off"] and "shimmer" not in face["off"])
@@ -332,20 +334,20 @@ with sync_playwright() as pw:
       // Kept, nothing loaded between: the null, which puts the 55 back.
       restore({ delayMix: 55 }); paintRack();
       pill('delay').click(); await wait(30); pill('delay').click(); await wait(30);
-      const same = el.delayMix.value;
+      const same = el[fxControl('delay', 'mix')].value;
       // Kept, then another sound loaded with its delay off.
       pill('delay').click(); await wait(30);
       restore({ delayMix: 0, chorusMix: 10 }); paintRack();
       pill('delay').click(); await wait(30);
-      const loaded = { mix: el.delayMix.value, engine: echo.mix };
+      const loaded = { mix: el[fxControl('delay', 'mix')].value, engine: echo.mix };
       // The Plane, shaped and switched off, then a load: on is its start again, not the shaping kept.
       // Custom's (1 Dec): an older setup's type, named in the setup as a code from before it would be.
       restore({ planeType: 'custom' }); openFx(null);
-      setControl('planeMirror', '1'); setControl('planeTwist', '20'); paintRack();
+      setControl(fxControl('plane', 'mirror'), '1'); setControl(fxControl('plane', 'twist'), '20'); paintRack();
       pill('plane').click(); await wait(30);
       restore({ planeType: 'custom' }); openFx(null);
       pill('plane').click(); await wait(30);
-      const plane = { mirror: el.planeMirror.value, twist: el.planeTwist.value };
+      const plane = { mirror: el[fxControl('plane', 'mirror')].value, twist: el[fxControl('plane', 'twist')].value };
       pill('plane').click(); await wait(30);
       openFx(null);
       // An undo step put back: its switches' kept values with it.
@@ -355,10 +357,10 @@ with sync_playwright() as pw:
       restore({}); paintRack();
       putBack(step); paintRack();
       pill('delay').click(); await wait(30);
-      const undone = el.delayMix.value;
+      const undone = el[fxControl('delay', 'mix')].value;
       putBack(Object.assign({}, step, { kept: undefined })); paintRack();
       pill('delay').click(); await wait(30);
-      const undoneBare = el.delayMix.value;
+      const undoneBare = el[fxControl('delay', 'mix')].value;
       restore({});
       return { same, loaded, plane, undone, undoneBare };
     }""")
@@ -382,17 +384,17 @@ with sync_playwright() as pw:
       setLink('delay', false);
       // The upper hand's own delay at 60, switched off: kept as the upper hand's.
       click('editHandB'); await wait(30);
-      setControl('delayMix', 60); paintRack();
+      setControl(fxControl('delay', 'mix'), 60); paintRack();
       pill('delay').click(); await wait(30);
       const upperOff = { mix: echoB.mix, lower: echo.mix };
       // The lower hand's, off from the start, switched on: its default, not the upper's 60.
       click('editHandA'); await wait(30);
       pill('delay').click(); await wait(30);
-      const lower = { mix: el.delayMix.value, a: echo.mix, b: echoB.mix };
+      const lower = { mix: el[fxControl('delay', 'mix')].value, a: echo.mix, b: echoB.mix };
       // And the upper's on again: its own 60.
       click('editHandB'); await wait(30);
       pill('delay').click(); await wait(30);
-      const upper = { mix: el.delayMix.value, a: echo.mix, b: echoB.mix };
+      const upper = { mix: el[fxControl('delay', 'mix')].value, a: echo.mix, b: echoB.mix };
       click('editHandA');
       el.midiLayers.value = 'off'; el.midiLayers.dispatchEvent(new Event('change'));
       setScreenKeys(false); restore({});
@@ -440,7 +442,7 @@ with sync_playwright() as pw:
         .filter((m) => m.querySelector('.fx-rest') && !m.querySelector('.fx-rest').hidden).map((m) => m.dataset.fx);
       const shown = (fx) => getComputedStyle(document.querySelector('.fx-module[data-fx="' + fx + '"] .fx-main')).display !== 'none';
       openFx(null);
-      setControl('delayMix', 40); setControl('chorusMix', 0); paintRack(); await wait(50);
+      setControl(fxControl('delay', 'mix'), 40); setControl(fxControl('chorus', 'mix'), 0); paintRack(); await wait(50);
       const rest = { open: open(), delayMain: shown('delay'), chorusMain: shown('chorus'),
                      chorusArrow: getComputedStyle(arrow('chorus')).display !== 'none' };
       arrow('delay').click(); await wait(50);
@@ -449,7 +451,7 @@ with sync_playwright() as pw:
       const two = { open: open(), chorusMain: shown('chorus'), delayExpanded: arrow('delay').getAttribute('aria-expanded') };
       arrow('chorus').click(); await wait(50);
       const none = { open: open() };
-      setControl('delayMix', 0); paintRack();
+      setControl(fxControl('delay', 'mix'), 0); paintRack();
       return { rest, one, two, none };
     }""")
     print("    %s" % opens)
@@ -466,12 +468,12 @@ with sync_playwright() as pw:
     reach = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       openFx(null); setBenchTab('play'); await wait(100);
-      showControl('chorusFeedback'); await wait(200);
-      const fb = el.chorusFeedback.getBoundingClientRect();
+      showControl(fxControl('chorus', 'feedback')); await wait(200);
+      const fb = el[fxControl('chorus', 'feedback')].getBoundingClientRect();
       const shown = { tab: benchTab, open: document.getElementById('rackGroup').dataset.open || null,
                       visible: fb.width > 0 && fb.height > 0 };
       openFx(null); setBenchTab('play'); await wait(100);
-      showControl('delayMix'); await wait(200);
+      showControl(fxControl('delay', 'mix')); await wait(200);
       const main = { tab: benchTab, open: document.getElementById('rackGroup').dataset.open || null };
       return { shown, main };
     }""")
@@ -520,7 +522,7 @@ with sync_playwright() as pw:
         return bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2
     shown = "() => Array.from(document.querySelectorAll('#rackGroup > .fx-module')).map((m) => m.dataset.fx).join(',')"
     hx, hy = centre('.fx-handle[data-fx-move="delay"]')
-    top = p.locator('#phaserModule').bounding_box()["y"]
+    top = p.locator('#ph1').bounding_box()["y"]
     p.mouse.move(hx, hy); p.mouse.down(); p.mouse.move(hx, top + 4, steps=8); p.wait_for_timeout(50)
     mid = p.evaluate("() => ({ order: fxOrder, engine: genSettings(0).fxOrder })")
     mid_shown = p.evaluate(shown)
@@ -740,7 +742,7 @@ with sync_playwright() as pw:
     check("and each arrow stands where it stood across its line with the module switched on", not moved, str([(fx, off[fx]["box"], on[fx]["box"]) for fx in moved]))
     # Showing the arrows moves nothing: every module's box, off, as it is with testing's rule that hid them.
     p.evaluate("""() => { const st = document.createElement('style'); st.id = 'hideArrows';
-      st.textContent = '.fx-module[data-on="0"]:not([data-open]):not(#eqModule) .fx-open { display: none; }'; document.head.appendChild(st); }""")
+      st.textContent = '.fx-module[data-on="0"]:not([data-open]):not([data-fx="eq"]) .fx-open { display: none; }'; document.head.appendChild(st); }""")
     p.wait_for_timeout(150)
     hidden = p.evaluate(ARROWS)
     p.evaluate("() => document.getElementById('hideArrows').remove()"); p.wait_for_timeout(150)

@@ -214,7 +214,8 @@ def run(kit):
         vals = list(range(0, 101, 10)) + list(range(100, -1, -10))
         out, script = (os.path.join(BUILD, "orbitknobs-turn-%d-%s.%s" % (os.getpid(), knob, x)) for x in ("f32", "txt"))
         lines = [["make", RATE, code(setup, version)], ["record", "heard", out], ["to", 0.1]] + [["midi", 0x90, n, 100] for n in CHORD]
-        for i, v in enumerate(vals): lines += [["to", 0.8 + 0.05 * i], ["slider", knob, str(v)]]
+        # The knob by its control, the first Plane's since the free rack's R2 ("pl1-orbitColour"); `knob` is the setup's field.
+        for i, v in enumerate(vals): lines += [["to", 0.8 + 0.05 * i], ["slider", "pl1-" + knob, str(v)]]
         lines += [["to", 0.8 + 0.05 * len(vals) + 0.5], ["record", "heard"]]
         with open(script, "w") as f: f.write("\n".join(json.dumps(l) for l in lines) + "\n")
         subprocess.run([exe_, script], check=True, capture_output=True)

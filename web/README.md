@@ -9154,3 +9154,50 @@ since the key lands up to the chord window after it is sent. Its null splices ha
 out at a crest; a quarter, tried first, landed where the two sides met. One trap in the harness:
 the piece's own null took the reset out by its exact text, so on every mutant it threw before a
 check ran, and a pass counting FAIL lines read five survivors. Count a crash as a crash.
+
+## The free rack's R2: the modules made from their types (2 Dec)
+
+Each rack type's markup is a `<template data-fx-type>` before the script, and each instance's
+module is made from it as the script starts (`makeRackModule`, the script's first block), its ids
+the instance's: `dl1` the module, `dl1-mix` its Mix, `dl1-mixValue` its reading, `dl1-link` its
+link. Still today's seven, one of each type, in today's order, so nothing seen or heard moved:
+every box, reading and value on Play, Ink and Space & Memory - each module open in turn, and every
+effect switched on - at patchtest's six windows, 222,423 of them, recorded at d5c9d19 and after,
+are the same to half a pixel and the character, and the goldens are not rewritten. What a future
+reader would otherwise find again:
+
+- **A control is reached as `fxControl(type, name)`**, the first-made instance's id
+  (`fxControl("delay", "mix")` is `"dl1-mix"`); it throws for a name the type has not got. The page's
+  own script names the first instances' ids literally (`el["dl1-mix"]`), which R3 and R4 turn into
+  per-instance code anyway; the suites go through `fxControl` in their JavaScript and name ids
+  literally only on the Python side. No old id is kept beside the new (the design turned that down),
+  so `#delayMix` is nothing now, and `rackmadetest.py` says so.
+- **A setup's field and its control differ by one character**: `dl1.mix` is shown by `dl1-mix`. The
+  face still reads a setup in today's names (`faceSetupOf`, `FACE_FIELDS`), one to one with the
+  first instances while there is one of each; they go when a rack of two of a kind is shown.
+- **The morph's ends name sliders, so they changed with them.** On the face an end is keyed by the
+  control (`pl1-twist`); a setup writes the field (`pl1.twist`, `rackMorphFields` in the snapshot,
+  `rackMorphField` in the core's `keepMorph`), and `faceSetupOf` turns it back - page and core alike,
+  still held to each other character for character. `MORPH_IDS` takes the rack's sliders from the
+  instances in the order made, never from where the order menu has moved a module; at R2 that is the
+  list the markup gave, so a mutant reading the markup instead is equivalent until R3.
+- **What a module holds that is not its own is carried, not templated.** The screen's turn from an
+  older setup (`rotateRow`) sits in the Plane's rest but is the screen's: it waits in `#rackCarry`
+  and is moved into the first Plane made, where its `<slot data-carry>` stands.
+- **Arrays that were ids and keys at once split.** `EQ_ON_ID` was the controls' ids and a hand's
+  state keys both (`eqBandOn` read `h[EQ_ON_ID[k]]`); the keys are `EQ_ON_KEY` now. Look for that
+  shape before renaming anything else the rack names.
+- **The core's panel is per type.** `panel_controls.h` holds each type's sliders and menus once
+  (`kRackControls`), the panel the instances of `kPanelRack`, and `rangeSpec`/`selectSpec` find an
+  instance's control in its type's table, making nothing. A plugin project saved before R2 keeps its
+  hands by the old names; `kRackControlRenames`, frozen, reads them as the first instance's
+  (`pieces/rackids.py`, heard to the bit, with an unknown name's hand dropped as the null).
+- **The recorded runs keep their inputs.** A golden run is keyed by its input's hash, so the restore
+  section's scenarios still name `delayMix`; `restore_cpp` reads them through the same frozen map,
+  the section's reader maps the recordings' `ranges`, `menus` and morph ends, and the random runs
+  draw from the page's controls under their old names (`_OLD_OF`) and look a range up by the new.
+  The EQ's and the instrument's runs, which no recording keys, name the new ids.
+- **Data the tests read was keyed by id**: `what-each-control-says.md` (write_words.py), and
+  `what-reaches-the-sound.md` and its `.table.json` and `.rights.json`; renamed by id, nothing else.
+- `web/diag.html` read the rack from `snapshot()`, version 17's since R1, and printed `undefined`
+  for every module; it reads `faceSetupOf(snapshot())` now.

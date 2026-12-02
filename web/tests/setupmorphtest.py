@@ -119,7 +119,7 @@ with sync_playwright() as pw:
                    note: el.morphNote.textContent, moving: morphMoving() };
       out.kept = MORPH_IDS.filter((id) => ['morphPos', 'keysVelocity', 'pictureAmount', 'timebase', 'zoom',
                                            'level', 'position', 'holdoff'].includes(id));
-      out.has = ['freq', 'vcfCut', 'delayMix', 'planeRadius', 'tempo', 'filterCutoff', 'lag'].every((id) => MORPH_IDS.includes(id));
+      out.has = ['freq', 'vcfCut', fxControl('delay', 'mix'), fxControl('plane', 'radius'), 'tempo', 'filterCutoff', 'lag'].every((id) => MORPH_IDS.includes(id));
       __set('morphPos', 50); await __wait(120);
       out.half = { freq: Number(el.freq.value), amp: Number(el.amp.value), genFreq: genSettings().freq,
                    genAmp: genSettings().amp, shape: el.shape.value };

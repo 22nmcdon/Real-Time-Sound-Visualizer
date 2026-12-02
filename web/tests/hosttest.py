@@ -322,10 +322,10 @@ with sync_playwright() as pw:
     sent = p.evaluate("""() => {
       const t = window.__hostTest, out = {};
       const send = (name, act) => { t.log.length = 0; act(); out[name] = t.log.slice(); };
-      send('menu', () => { el.planeSnap.value = '6'; el.planeSnap.dispatchEvent(new Event('change', { bubbles: true })); });
+      send('menu', () => { el[fxControl('plane', 'snap')].value = '6'; el[fxControl('plane', 'snap')].dispatchEvent(new Event('change', { bubbles: true })); });
       send('switch', () => { el.quantise.checked = true; el.quantise.dispatchEvent(new Event('change', { bubbles: true })); });
       send('view', () => { el.persistence.value = '0.3'; el.persistence.dispatchEvent(new Event('change', { bubbles: true })); });
-      send('button', () => el.planeOS4.click());
+      send('button', () => el[fxControl('plane', 'os4')].click());
       // A reference trace, the view's own: Swing again was this button until G2.
       send('other', () => el.saveReference.click());
       send('route', () => addRouting('lfo1', 'gen.freq'));
@@ -335,9 +335,9 @@ with sync_playwright() as pw:
       return out;
     }""")
     check("a menu turned on the page is sent to the plugin by id and value, a switch as true or false, once each",
-          sent["menu"] == [["scopeControl", "planeSnap", "6"]] and sent["switch"] == [["scopeControl", "quantise", True]], str(sent))
+          sent["menu"] == [["scopeControl", "pl1-snap", "6"]] and sent["switch"] == [["scopeControl", "quantise", True]], str(sent))
     check("a button that reaches the sound is sent by its id, and so is the view's persistence; a button the plugin has no handler for is not",
-          sent["button"] == [["scopeClick", "planeOS4"]] and sent["view"] == [["scopeControl", "persistence", "0.3"]]
+          sent["button"] == [["scopeClick", "pl1-os4"]] and sent["view"] == [["scopeControl", "persistence", "0.3"]]
           and sent["other"] == [], str(sent))
     # The view, which the plugin draws into its own grid for the photocell and
     # the picture's sources: its buttons by id, its lanes' switches, the
@@ -386,7 +386,7 @@ with sync_playwright() as pw:
           and sent["depth"] == [["scopeRoutings", mods(sent["route"])[0][1].rsplit("@", 1)[0] + "@0.123456789012345" + tail]]
           and sent["again"] == [] and len(sent["tiny"]) == 1
           and mods(sent["tiny"])[0][1].endswith("@0.00000010000000000000"), str(sent))
-    hands = [["c", "planeSnap", "5"], ["c", "quantise", True], ["k", "planeOS1"], ["c", "lfoShape1", "square"],
+    hands = [["c", "pl1-snap", "5"], ["c", "quantise", True], ["k", "pl1-os1"], ["c", "lfoShape1", "square"],
              ["r", "", "lfo2>gen.amp@-0.3456789"], ["s", "amp", "42"], ["k", "dispXY"], ["c", "photoReticle", "0.3,0.7"]]
     applied = p.evaluate("""async (code) => {
       const t = window.__hostTest;
@@ -398,7 +398,7 @@ with sync_playwright() as pw:
       // The routings it put back are the plugin's already: touched again
       // unchanged, they are not sent back.
       touchRoutings();
-      return { snap: plane.snap, menu: el.planeSnap.value, quantise: state.quantise, os: plane.os, lfo: lfos[1].shape,
+      return { snap: plane.snap, menu: el[fxControl('plane', 'snap')].value, quantise: state.quantise, os: plane.os, lfo: lfos[1].shape,
                mod: state.modRoutings.map((r) => r.sourceId + '>' + r.destId + '@' + r.amount).join(';'), amp: el.amp.value,
                display: state.display, reticle: [photo.u, photo.v], shown: selectedSource === shown, log: t.log.slice() };
     }""", code({"vcfCut": 222, "pluginHands": hands}))
@@ -412,7 +412,7 @@ with sync_playwright() as pw:
       // The header's Editing and a section's link (G6; the Keyboard's Edit A / B until then).
       send('layerB', () => document.getElementById('editHandB').click());
       send('layerA', () => document.getElementById('editHandA').click());
-      send('link', () => document.getElementById('linkDelay').click());
+      send('link', () => document.getElementById(fxControl('delay', 'link')).click());
       send('fade', () => { el.fadeMode.value = 'both'; el.fadeMode.dispatchEvent(new Event('change', { bubbles: true })); });
       send('fadeAgain', () => saveFade());
       send('restart', () => { el.fadeRestart.checked = true; el.fadeRestart.dispatchEvent(new Event('change', { bubbles: true })); });
@@ -426,7 +426,7 @@ with sync_playwright() as pw:
     fade = json.loads(more["fade"][0][1]) if more["fade"] and len(more["fade"][0]) > 1 else {}
     check("the hands' buttons and a link are sent; the fade is sent whole when it is saved, and not again unchanged",
           more["layerB"] == [["scopeClick", "editHandB"]] and more["layerA"] == [["scopeClick", "editHandA"]]
-          and ["scopeClick", "linkDelay"] in more["link"]
+          and ["scopeClick", "dl1-link"] in more["link"]
           and len(more["fade"]) == 1 and more["fade"][0][0] == "scopeFade" and fade.get("mode") == "both" and len(fade.get("envs", [])) == 2
           and more["fadeAgain"] == [] and len(more["restart"]) == 1 and json.loads(more["restart"][0][1])["envs"][0]["restart"] is True,
           str(more))

@@ -4735,12 +4735,12 @@ still = [r[0] for r in walked if float(r[2]) == 0]
 # sliders), read from the panel's table rather than written here, so a slider
 # added to the walk is walked here as well rather than failing a count.
 _ids = open(os.path.join(CORE, "include", "scope", "panel_controls.h")).read()
-morph_count = len(re.findall(r'"([A-Za-z0-9]+)"', _ids[_ids.index("kMorphIds[]"):]))
+morph_count = len(re.findall(r'"([A-Za-z0-9-]+)"', _ids[_ids.index("kMorphIds[]"):]))
 # The host's are the plugin's own list, read from kKnobs, so a parameter
 # added there (the phaser's, in P8) is one this has to walk too.
 _knobs = open(os.path.join(os.path.dirname(CORE), "plugin", "src", "PluginProcessor.h")).read()
 _knobs = _knobs[_knobs.index("kKnobs {"):]
-host_sliders = re.findall(r'\{ "[a-z0-9]+", "[A-Za-z0-9 ]+", "([A-Za-z0-9]+)", \d, (?:true|false) \}', _knobs[:_knobs.index("} };")])
+host_sliders = re.findall(r'\{ "[a-z0-9]+", "[A-Za-z0-9 ]+", "([A-Za-z0-9-]+)", \d, (?:true|false) \}', _knobs[:_knobs.index("} };")])
 host_walked = [r[0][len("host:"):] for r in walked if r[0].startswith("host:")]
 check("the morph's walk over each of its %d sliders, all of them together, and the host's %d parameters allocate nothing"
       % (len(walked) - len(host_walked) - 1, len(host_walked)),
@@ -5199,6 +5199,10 @@ def rdiff(a, b, path=""):
 # from the first to the second, written once and reviewed; the recording is
 # still the judge, and nothing in it is re-recorded.
 FX_ORDERS_OLD = ["pcd", "pdc", "cpd", "cdp", "dpc", "dcp"]
+# The rack's controls' names before R2 and the instances' they became, read from the core's own frozen map.
+_pc = open(os.path.join(CORE, "include", "scope", "panel_controls.h")).read()
+RACK_CONTROLS17 = dict(re.findall(r'\{ "([A-Za-z0-9]+)", "([a-z]{2}1(?:-[A-Za-z0-9]+)?)" \}', _pc[_pc.index("kRackControlRenames[]"):_pc.index("rackControlRenamed(")]))
+assert len(RACK_CONTROLS17) == 84 and RACK_CONTROLS17["delayMix"] == "dl1-mix", len(RACK_CONTROLS17)
 RACK_PLACE = {"pl": 0, "sp": 1, "eq": 2, "ph": 3, "ch": 4, "dl": 5, "rv": 6}
 TIME_OWN_PLACE = {1: "ph", 2: "ch", 4: "dl", 8: "rv", 16: "eq", 32: "sp"}
 def rack_of_recorded(line):
@@ -5223,6 +5227,17 @@ def rack_of_recorded(line):
         if isinstance(l, dict):
             for k in ("free", "rate"):
                 if k in l and l[k] is None: l[k] = (0.2, 0.5)[i] if i < 2 else l[k]
+    # The free rack's R2 (2 Dec): the panel's rack controls are the instances' since, "dl1-mix" for "delayMix",
+    # by the core's frozen map (panel_controls.h's kRackControlRenames), in the panel's ranges and menus and the
+    # morph's ends, which name sliders.
+    for k in ("ranges", "menus"):
+        if isinstance(o.get(k), dict): o[k] = {RACK_CONTROLS17.get(c, c): v for c, v in o[k].items()}
+    m = o.get("morph")
+    if isinstance(m, dict):
+        for e in ("a", "b"):
+            if isinstance(m.get(e), str) and m[e].startswith("="):
+                m[e] = "=" + ",".join((lambda c: RACK_CONTROLS17.get(p[:c], p[:c]) + p[c:])(p.find(":") if ":" in p else len(p))
+                                      for p in m[e][1:].split(","))
     a, b = o.get("a"), o.get("b")
     if isinstance(b, dict) and "planeOwn" in b:
         b.pop("fxOrder", None)
@@ -5865,9 +5880,15 @@ def _face_23nov(ids):
 # would be new to the recordings. Its own reach is core/tests/pieces/vcfvel.py's, and the panel's
 # table holds its range to the page's above.
 _ADDED_23NOV = ["vcfVel"]
-ctl_ids = [k for k in _face_23nov(_face_19nov(_face_17nov(list(pctl["ranges"])))) if not k.startswith("eq") and k not in _ADDED_23NOV]
+# And the rack's controls under the names they had when the runs were recorded (R2, 2 Dec): the scenarios
+# write them so, which keeps each run's key, and the core's harness reads them as the instances' (restore_cpp's
+# rackControlRenamed), as a plugin state saved then is read; a range is looked up by the instance's (_now).
+_OLD_OF = {v: k for k, v in RACK_CONTROLS17.items()}
+def _now(id): return RACK_CONTROLS17.get(id, id)
+ctl_ids = [_OLD_OF.get(k, k) for k in _face_23nov(_face_19nov(_face_17nov(list(pctl["ranges"]))))
+           if not k.startswith("eq") and k not in _ADDED_23NOV]
 def mvalue(id):
-    r = pctl["ranges"][id]; lo, hi = float(r["min"]), float(r["max"])
+    r = pctl["ranges"][_now(id)]; lo, hi = float(r["min"]), float(r["max"])
     c = rrng.random()
     if c < 0.75: return round(rrng.uniform(lo, hi), rrng.choice([0, 1, 2]))
     if c < 0.85: return rrng.choice([lo - 10, hi + 10, lo, hi])
@@ -6046,8 +6067,8 @@ check("an end is written in the order the page found its sliders, not the order 
 check("LFO 1's rate moved while it is synced is its free rate, and it runs on at the beat's",
       mp[20]["lfos"][0]["free"] == 0.5 and mp[20]["lfos"][0]["rate"] == 2, repr(mp[20]["lfos"][0]))
 check("the delay's time moved while it is synced is kept, and its slider goes on showing the beat's 500 ms",
-      mp[22]["echo"]["ms"] == 300 and mp[22]["ranges"]["delayMs"] == 500,
-      "%r %r" % (mp[22]["echo"]["ms"], mp[22]["ranges"]["delayMs"]))
+      mp[22]["echo"]["ms"] == 300 and mp[22]["ranges"]["dl1-ms"] == 500,
+      "%r %r" % (mp[22]["echo"]["ms"], mp[22]["ranges"]["dl1-ms"]))
 check("storing A with the fader half way puts the fader at A",
       mp[27]["morph"]["pos"] == 0.5 and mp[28]["morph"]["pos"] == 0 and mp[28]["ranges"]["morphPos"] == 0)
 check("B stored under the matrix's push moves nothing until the push changes",
@@ -6101,13 +6122,13 @@ def cop():
     op = cop_drawn()
     if pmrng.random() < 0.06:
         id = pmrng.choice(list(PM_MENUS))
-        return {"op": "change", "id": id, "value": pmrng.choice(pctl["selects"][id]["options"])}
+        return {"op": "change", "id": id, "value": pmrng.choice(pctl["selects"][_now(id)]["options"])}
     return op
 def cop_drawn():
     c = rrng.random()
     if c < 0.5:
         id = rrng.choice(CMENUS)
-        opts = pctl["selects"][id]["options"]
+        opts = pctl["selects"][_now(id)]["options"]
         # A value the menu has not got reads "", which the page's keyboard
         # keeps as it is and the core's, holding one of a few, cannot. No menu
         # sends one - the page sends the menu's value - so not for those.
@@ -6232,7 +6253,7 @@ LLINKS = ["linkGen", "linkAmpEnv", "linkVcf", "linkOsc", "linkShp", "linkPicture
 def lop():
     c = rrng.random()
     if c < 0.45: return mslider(LSLIDERS)
-    if c < 0.62: id = rrng.choice(LMENUS); return {"op": "change", "id": id, "value": rrng.choice(pctl["selects"][id]["options"])}
+    if c < 0.62: id = rrng.choice(LMENUS); return {"op": "change", "id": id, "value": rrng.choice(pctl["selects"][_now(id)]["options"])}
     if c < 0.74: return {"op": "click", "id": rrng.choice(["editHandA", "editHandB", "editHandB"])}
     if c < 0.82: return {"op": "click", "id": rrng.choice(LLINKS)}
     if c < 0.86: return {"op": "change", "id": "midiLayers", "value": rrng.choice(["off", "split", "layer", "layer"])}
@@ -6328,12 +6349,12 @@ prng = random.Random(77)
 PSLIDERS = ["planeTwist", "planeRadius", "planeScaleX", "planeScaleY", "planeShear", "planeTurn"]
 PMENUS = ["planeMirror", "planeLimit", "planeSnap"]
 def pvalue(id):
-    r = pctl["ranges"][id]; lo, hi = float(r["min"]), float(r["max"])
+    r = pctl["ranges"][_now(id)]; lo, hi = float(r["min"]), float(r["max"])
     return prng.choice([round(prng.uniform(lo, hi)), round(prng.uniform(lo, hi), 1), lo - 5, hi + 5, "abc", "7.5"])
 def pop():
     c = prng.random()
     if c < 0.35: id = prng.choice(PSLIDERS); return {"op": "slider", "id": id, "value": pvalue(id)}
-    if c < 0.55: id = prng.choice(PMENUS); return {"op": "change", "id": id, "value": prng.choice(pctl["selects"][id]["options"])}
+    if c < 0.55: id = prng.choice(PMENUS); return {"op": "change", "id": id, "value": prng.choice(pctl["selects"][_now(id)]["options"])}
     if c < 0.68: return {"op": "click", "id": "linkPlane"}
     if c < 0.8: return {"op": "click", "id": prng.choice(["editHandA", "editHandB"])}
     if c < 0.84: return {"op": "change", "id": "midiLayers", "value": prng.choice(["off", "split", "layer", "layer"])}
@@ -6371,17 +6392,17 @@ pp = [_json.loads(l) for l in ppg]
 check("linked, the snap is both hands'; unlinked, B has a plane of its own that starts as the hand on the face, and shows it",
       not pp[4]["planeB"]["own"] and pp[4]["planeB"]["snap"] == 5 and not pp[5]["planeB"]["own"]
       and pp[6]["planeB"]["own"] and b_plane_own(pp[6]) and pp[6]["planeB"]["snap"] == 5
-      and pp[6]["menus"]["planeSnap"] == "5" and pp[6]["panelLayer"] == 1 and pp[6]["hands"]["own"] == ["plane"],
+      and pp[6]["menus"]["pl1-snap"] == "5" and pp[6]["panelLayer"] == 1 and pp[6]["hands"]["own"] == ["plane"],
       repr(pp[6]["planeB"]))
 check("a menu and the turn moved with B's shown are B's, and A's plane is untouched",
       pp[7]["planeB"]["mirror"] == 1 and pp[7]["plane"]["mirror"] == 0 and pp[7]["b"]["planeMirror"] == 1
       and pp[7]["a"]["planeMirror"] == 0 and pp[8]["planeB"]["turn"] == 0.25
       and abs(pp[8]["b"]["planeTurn"] - 0.25 * TWO_PI) < 1e-12, repr(pp[8]["planeB"]))
 check("the lower shows A's plane and writes it, and B's own stays B's",
-      pp[9]["menus"]["planeMirror"] == "0" and pp[9]["panelLayer"] == 0 and pp[10]["plane"]["twist"] == 0.4
+      pp[9]["menus"]["pl1-mirror"] == "0" and pp[9]["panelLayer"] == 0 and pp[10]["plane"]["twist"] == 0.4
       and pp[10]["planeB"]["twist"] == 0 and pp[10]["planeB"]["mirror"] == 1, repr(pp[10]["planeB"]))
 check("the upper chosen again shows B's plane",
-      pp[11]["menus"]["planeMirror"] == "1" and pp[11]["ranges"]["planeTwist"] == 0, repr(pp[11]["menus"]))
+      pp[11]["menus"]["pl1-mirror"] == "1" and pp[11]["ranges"]["pl1-twist"] == 0, repr(pp[11]["menus"]))
 check("linked again from the upper, B's plane is copied over A's and its turn goes; B follows A again",
       not pp[12]["planeB"]["own"] and not b_plane_own(pp[12]) and pp[12]["plane"]["mirror"] == 1
       and pp[12]["plane"]["twist"] == 0 and pp[12]["planeB"]["turn"] == 0 and pp[12]["hands"]["own"] == [],
@@ -6389,7 +6410,7 @@ check("linked again from the upper, B's plane is copied over A's and its turn go
 check("a setup with B's own loads it, a field it lacks being A's, and B's shown after it",
       pp[13]["planeB"] == {"own": True, "mirror": 2, "limit": 0, "radius": 0.4, "twist": 0, "snap": 0,
                            "scaleX": 1, "scaleY": 1, "shear": 0, "turn": -0.1}
-      and pp[14]["menus"]["planeMirror"] == "2", repr(pp[13]["planeB"]))
+      and pp[14]["menus"]["pl1-mirror"] == "2", repr(pp[13]["planeB"]))
 pwrote = sum(1 for i in range(1, len(pp)) if pp[i]["planeB"] != pp[i - 1]["planeB"] and pp[i]["planeB"]["own"])
 check("the runs write B's own plane %d times" % pwrote, pwrote > 100)
 def pnull(what, index, change):
@@ -6409,12 +6430,12 @@ TSLIDERS = ["delayMix", "delayMs", "delayFeedback", "chorusMix", "chorusRate", "
             "phaserMix", "phaserRate", "phaserDepth", "phaserFeedback", "reverbMix", "reverbSize", "reverbSpread"]
 TLINKS = ["linkDelay", "linkChorus", "linkPhaser", "linkReverb", "linkPlane"]
 def tvalue(id):
-    r = pctl["ranges"][id]; lo, hi = float(r["min"]), float(r["max"])
+    r = pctl["ranges"][_now(id)]; lo, hi = float(r["min"]), float(r["max"])
     return trng2.choice([round(trng2.uniform(lo, hi)), round(trng2.uniform(lo, hi), 1), lo - 5, hi + 5, "abc", "7.5"])
 def top():
     c = trng2.random()
     if c < 0.4: id = trng2.choice(TSLIDERS); return {"op": "slider", "id": id, "value": tvalue(id)}
-    if c < 0.5: return {"op": "change", "id": "delaySync", "value": trng2.choice(pctl["selects"]["delaySync"]["options"])}
+    if c < 0.5: return {"op": "change", "id": "delaySync", "value": trng2.choice(pctl["selects"]["dl1-sync"]["options"])}
     if c < 0.56: return {"op": "change", "id": "delayPingPong", "value": trng2.random() < 0.5}
     if c < 0.75: return {"op": "click", "id": trng2.choice(TLINKS)}
     if c < 0.83: return {"op": "click", "id": trng2.choice(["editHandA", "editHandB"])}
@@ -6449,23 +6470,23 @@ check("%d hands on the time modules with the layers on, their links pressed and 
 tp = [_json.loads(l) for l in tpg]
 check("the Delay unlinked gives B an echo of its own that starts as the hand on the face, and nothing else of its own",
       tp[6]["hands"]["own"] == ["delay"] and tp[6]["echoB"]["mix"] == 0.3 and tp[6]["b"]["delayMix"] == 0.3
-      and b_time_own(tp[6]) == 4 and not tp[6]["planeB"]["own"] and tp[6]["ranges"]["delayMix"] == 30
+      and b_time_own(tp[6]) == 4 and not tp[6]["planeB"]["own"] and tp[6]["ranges"]["dl1-mix"] == 30
       and tp[6]["panelLayer"] == 1, repr(tp[6]["echoB"]))
 check("the echo's time moved with B's shown is B's, and the chorus, linked, moves both",
       tp[7]["echoB"]["ms"] == 120 and tp[7]["b"]["delayMs"] == 120 and tp[7]["echo"]["ms"] == 375 and tp[7]["a"]["delayMs"] == 375
       and tp[8]["echo"]["chorus"] == tp[8]["echoB"]["chorus"] == 0.6 and tp[8]["a"]["chorusMix"] == tp[8]["b"]["chorusMix"] == 0.6,
       repr(tp[8]["echo"]))
 check("the lower shows A's echo and writes it, and B's own stays B's",
-      tp[9]["ranges"]["delayMs"] == 375 and tp[10]["echo"]["mix"] == 0.7 and tp[10]["echoB"]["mix"] == 0.3
+      tp[9]["ranges"]["dl1-ms"] == 375 and tp[10]["echo"]["mix"] == 0.7 and tp[10]["echoB"]["mix"] == 0.3
       and tp[10]["b"]["delayMix"] == 0.3, repr(tp[10]["echoB"]))
 check("the upper chosen again shows B's echo",
-      tp[11]["ranges"]["delayMs"] == 120 and tp[11]["ranges"]["delayMix"] == 30, repr(tp[11]["ranges"]["delayMs"]))
+      tp[11]["ranges"]["dl1-ms"] == 120 and tp[11]["ranges"]["dl1-mix"] == 30, repr(tp[11]["ranges"]["dl1-ms"]))
 check("linked again from the upper, B's echo is copied over A's, and B has nothing of its own",
       tp[12]["echo"]["mix"] == 0.3 and tp[12]["echo"]["ms"] == 120 and tp[12]["echoB"]["mix"] == 0.3
       and b_time_own(tp[12]) == 0 and tp[12]["a"]["delayMix"] == 0.3, repr(tp[12]["echo"]))
 check("a setup with B's own delay loads it, a field it lacks being A's, the chorus linked, and B's shown after it",
       tp[13]["echoB"]["mix"] == 0.45 and tp[13]["echoB"]["sync"] == "1/8" and tp[13]["echoB"]["feedback"] == tp[13]["echo"]["feedback"]
-      and tp[13]["echo"]["mix"] == 0.2 and tp[13]["hands"]["own"] == ["delay"] and tp[14]["ranges"]["delayMix"] == 45,
+      and tp[13]["echo"]["mix"] == 0.2 and tp[13]["hands"]["own"] == ["delay"] and tp[14]["ranges"]["dl1-mix"] == 45,
       repr(tp[13]["echoB"]))
 twrote = sum(1 for i in range(1, len(tp)) if tp[i]["echoB"] != tp[i - 1]["echoB"] and b_time_own(tp[i]))
 check("the runs write B's own modules %d times" % twrote, twrote > 100)
@@ -6637,8 +6658,9 @@ golden.section("the EQ, the face against the core (17 Nov)")
 # of the generator is told (in hertz, so the octave laws are held too).
 from playwright.sync_api import sync_playwright as _sync_playwright
 # Its two cuts (23 Nov) after the rest, so the indices the checks below read keep their places.
-EQ_IDS = ["eqLow", "eqLowFreq", "eqMid", "eqMidFreq", "eqMidWidth", "eqHigh", "eqHighFreq",
-          "eqCutLowFreq", "eqCutLowQ", "eqCutHighFreq", "eqCutHighQ"]
+# The first EQ's controls by its instance's ids since the free rack's R2 (2 Dec).
+EQ_IDS = ["eq1-low", "eq1-lowFreq", "eq1-mid", "eq1-midFreq", "eq1-midWidth", "eq1-high", "eq1-highFreq",
+          "eq1-cutLowFreq", "eq1-cutLowQ", "eq1-cutHighFreq", "eq1-cutHighQ"]
 # And its switch, a field since 17 Nov (eqOn): the last of the seven, so the indices above it keep their places.
 # And each band's switch (23 Nov), after them all, 12 to 16 in the range's order.
 EQ_ON = ["eqCutLowOn", "eqLowOn", "eqMidOn", "eqHighOn", "eqCutHighOn"]
@@ -6686,24 +6708,24 @@ def eq_page(lines):
 erng = random.Random(1117)
 def evalue(id):
     # The knobs' ranges since 22 Nov: gains to -16 dB, places a thousand over 20 Hz to 20 kHz.
-    lo, hi = ((-160, 120) if id in ("eqLow", "eqMid", "eqHigh") else (2, 40) if id == "eqMidWidth"
-              else (50, 400) if id in ("eqCutLowQ", "eqCutHighQ") else (0, 1000))
+    lo, hi = ((-160, 120) if id in ("eq1-low", "eq1-mid", "eq1-high") else (2, 40) if id == "eq1-midWidth"
+              else (50, 400) if id in ("eq1-cutLowQ", "eq1-cutHighQ") else (0, 1000))
     return erng.choice([erng.randint(lo, hi), round(erng.uniform(lo, hi), 1), lo - 7, hi + 7, "abc", "7.5"])
 def eop():
     c = erng.random()
     if c < 0.5: id = erng.choice(EQ_IDS); return {"op": "slider", "id": id, "value": evalue(id)}
-    if c < 0.68: return {"op": "click", "id": erng.choice(["linkEq", "linkEq", "linkDelay"])}
+    if c < 0.68: return {"op": "click", "id": erng.choice(["eq1-link", "eq1-link", "dl1-link"])}
     if c < 0.8: return {"op": "click", "id": erng.choice(["editHandA", "editHandB"])}
     if c < 0.85: return {"op": "change", "id": "midiLayers", "value": erng.choice(["off", "split", "layer", "layer"])}
     # The EQ's switch, a field (17 Nov): pressed as the page's button presses its box.
-    if c < 0.87: return {"op": "change", "id": "eqOn", "value": erng.choice([True, False])}
+    if c < 0.87: return {"op": "change", "id": "eq1-on", "value": erng.choice([True, False])}
     # Each band's switch (23 Nov), as the strip's lamp presses its box.
-    if c < 0.91: return {"op": "change", "id": erng.choice(EQ_ON), "value": erng.choice([True, False])}
+    if c < 0.91: return {"op": "change", "id": RACK_CONTROLS17[erng.choice(EQ_ON)], "value": erng.choice([True, False])}
     if c < 0.94:
         st = {k: evalue(i) for k, i in zip(["eqLow", "eqMidFreq", "bEqLow", "bEqHighFreq", "bEqMidWidth", "eqCutHighFreq",
                                               "bEqCutLowFreq", "bEqCutLowQ"],
-                                             ["eqLow", "eqMidFreq", "eqLow", "eqHighFreq", "eqMidWidth", "eqCutHighFreq",
-                                              "eqCutLowFreq", "eqCutLowQ"]) if erng.random() < 0.6}
+                                             ["eq1-low", "eq1-midFreq", "eq1-low", "eq1-highFreq", "eq1-midWidth", "eq1-cutHighFreq",
+                                              "eq1-cutLowFreq", "eq1-cutLowQ"]) if erng.random() < 0.6}
         for k in ["eqOn", "bEqOn"] + EQ_ON + ["b" + k[0].upper() + k[1:] for k in EQ_ON]:
             if erng.random() < 0.4: st[k] = erng.choice([True, False, "yes", 1])
         st.update(bPlane=erng.choice([True, True, False]), layers=erng.choice(["split", "layer"]), midiMode="poly")
@@ -6714,33 +6736,33 @@ def eop():
 # lower's high; the upper again and linked from it; a setup of the upper's
 # own; out of range and not a number; a setup clamped; the layers off.
 EMADE = [{}, {"op": "click", "id": "midiPoly"}, {"op": "change", "id": "midiLayers", "value": "layer"},          # 0-2
-         {"op": "slider", "id": "eqLow", "value": 40}, {"op": "slider", "id": "eqMidFreq", "value": 70},         # 3, 4
-         {"op": "click", "id": "editHandB"}, {"op": "click", "id": "linkEq"},                                     # 5, 6
-         {"op": "slider", "id": "eqLow", "value": -90}, {"op": "slider", "id": "eqHighFreq", "value": 85},       # 7, 8
-         {"op": "slider", "id": "eqMidWidth", "value": 33}, {"op": "click", "id": "editHandA"},                  # 9, 10
-         {"op": "slider", "id": "eqHigh", "value": 55}, {"op": "click", "id": "editHandB"},                      # 11, 12
-         {"op": "click", "id": "linkEq"},                                                                         # 13
+         {"op": "slider", "id": "eq1-low", "value": 40}, {"op": "slider", "id": "eq1-midFreq", "value": 70},         # 3, 4
+         {"op": "click", "id": "editHandB"}, {"op": "click", "id": "eq1-link"},                                     # 5, 6
+         {"op": "slider", "id": "eq1-low", "value": -90}, {"op": "slider", "id": "eq1-highFreq", "value": 85},       # 7, 8
+         {"op": "slider", "id": "eq1-midWidth", "value": 33}, {"op": "click", "id": "editHandA"},                  # 9, 10
+         {"op": "slider", "id": "eq1-high", "value": 55}, {"op": "click", "id": "editHandB"},                      # 11, 12
+         {"op": "click", "id": "eq1-link"},                                                                         # 13
          {"bPlane": True, "bEqLow": -30, "bEqMidFreq": 20, "eqLow": 25, "layers": "layer", "midiMode": "poly"},  # 14
-         {"op": "click", "id": "editHandB"}, {"op": "slider", "id": "eqLow", "value": 150},                      # 15, 16
-         {"op": "slider", "id": "eqMid", "value": "abc"},                                                         # 17
+         {"op": "click", "id": "editHandB"}, {"op": "slider", "id": "eq1-low", "value": 150},                      # 15, 16
+         {"op": "slider", "id": "eq1-mid", "value": "abc"},                                                         # 17
          {"eqLow": 999, "eqMidWidth": 1, "eqHighFreq": -4, "eqMid": "12"},                                        # 18
          {"op": "change", "id": "midiLayers", "value": "off"},                                                    # 19
-         {"op": "change", "id": "eqOn", "value": True}, {"eqLow": 30, "eqOn": True},                              # 20, 21
+         {"op": "change", "id": "eq1-on", "value": True}, {"eqLow": 30, "eqOn": True},                              # 20, 21
          {"bPlane": True, "eqLow": 30, "eqOn": True, "bEqLow": -20, "bEqOn": False, "layers": "layer", "midiMode": "poly"},  # 22
          # The cuts (23 Nov): a code with none at their ends, one pulled in by its knob, and the upper hand's own.
-         {"eqOn": True}, {"op": "slider", "id": "eqCutHighFreq", "value": 500},                                    # 23, 24
-         {"op": "slider", "id": "eqCutLowQ", "value": 350},                                                        # 25
+         {"eqOn": True}, {"op": "slider", "id": "eq1-cutHighFreq", "value": 500},                                    # 23, 24
+         {"op": "slider", "id": "eq1-cutLowQ", "value": 350},                                                        # 25
          {"bPlane": True, "eqOn": True, "eqCutLowFreq": 300, "eqCutLowOn": True, "bEqCutLowFreq": 600, "bEqCutHighQ": 120,
           "layers": "layer", "midiMode": "poly"},                                                                   # 26
          # The bands' switches (23 Nov): the high cut's on, pulled in by 24's knob; the mid off with a gain; the
          # upper hand's own low shelf off while the lower's is on.
-         {"op": "change", "id": "midiLayers", "value": "off"}, {"op": "change", "id": "eqCutHighOn", "value": True},  # 27, 28
-         {"op": "slider", "id": "eqMid", "value": -60}, {"op": "change", "id": "eqMidOn", "value": False},          # 29, 30
+         {"op": "change", "id": "midiLayers", "value": "off"}, {"op": "change", "id": "eq1-cutHighOn", "value": True},  # 27, 28
+         {"op": "slider", "id": "eq1-mid", "value": -60}, {"op": "change", "id": "eq1-midOn", "value": False},          # 29, 30
          {"bPlane": True, "eqOn": True, "eqLow": 40, "bEqLowOn": False, "layers": "layer", "midiMode": "poly"}]      # 31
 def erun():
     start = [_json.loads(erng.choice(presets)) if erng.random() < 0.5 else {}, {"op": "click", "id": "midiPoly"},
              {"op": "change", "id": "midiLayers", "value": erng.choice(["split", "layer"])},
-             {"op": "click", "id": erng.choice(["editHandA", "editHandB"])}, {"op": "click", "id": "linkEq"}]
+             {"op": "click", "id": erng.choice(["editHandA", "editHandB"])}, {"op": "click", "id": "eq1-link"}]
     return start + [eop() for _ in range(erng.randint(6, 16))]
 elines = [_json.dumps(o) for o in EMADE] + [_json.dumps(o) for _ in range(40) for o in erun()]
 epage, eerr = eq_page(elines)
@@ -6971,8 +6993,8 @@ iruns["notes"] = [["make", 48000, 128, icode["Harmonic tone"]]] + blocks(3) + [N
 FADE = _json.dumps({"mode": "both", "envs": [{"delay": 0, "attack": 0.3, "attackMid": 0.5, "decay": 0.5, "decayMid": 0.5,
                     "sustain": 1, "release": 0.4, "releaseMid": 0.5, "restart": True, "loop": False}] * 2})
 iruns["hands"] = [["make", 44100, 128, icode["Harmonic tone"]], NOTE_ON(57)] + blocks(10) \
-    + [["slider", "amp", "30"]] + blocks(10) + [["control", "planeType", "custom"], ["control", "planeMirror", "3"]] + blocks(10) \
-    + [["control", "delayPingPong", True], ["click", "planeOS4"]] + blocks(10) \
+    + [["slider", "amp", "30"]] + blocks(10) + [["control", "pl1-type", "custom"], ["control", "pl1-mirror", "3"]] + blocks(10) \
+    + [["control", "dl1-pingPong", True], ["click", "pl1-os4"]] + blocks(10) \
     + [["routings", "lfo1>gen.vcf@0.55;lfo1>gen.freq@0.35"]] + blocks(20) + [["fade", FADE]] + blocks(10) \
     + [["control", "shape", "square"]] + blocks(20) + [["click", "midiPoly"], NOTE_ON(60), NOTE_ON(64)] + blocks(20) \
     + [["slider", "lfoRate1", "300"], ["click", "dispXY"], ["control", "persistence", "0.3"], ["click", "photoButton"]] \
@@ -7018,7 +7040,7 @@ def icode_of(setup):
 # play it.
 BARE = ["control", "limiter", "0"]
 iruns["input"] = [["make", 48000, 128, icode["Harmonic tone"]], BARE, ["feed", 100, 73], NOTE_ON(57)] + blocks(6) \
-    + [["click", "srcMic"]] + blocks(10) + [["control", "planeType", "custom"], ["control", "planeMirror", "3"]] + blocks(10) \
+    + [["click", "srcMic"]] + blocks(10) + [["control", "pl1-type", "custom"], ["control", "pl1-mirror", "3"]] + blocks(10) \
     + [["routings", "lfo1>gen.twist@0.5"]] + blocks(20) + [["setup", ocode["Pluck"]]] + blocks(10) \
     + [["click", "srcTone"], ["control", "inputMode", "1"]] + blocks(20) \
     + [["control", "inputMode", "2"]] + blocks(20) + [["control", "inputMode", "3"]] + blocks(30) \
@@ -7556,8 +7578,8 @@ check("and the routing is heard: the brightness moves the twist, against the sam
       "%d of the routed blocks differ" % sum(a != b for a, b in zip(ih_blocks[40:80], ih_plain[40:80])))
 g_quiet = igrid(note=False)
 # The Plane the upper hand's own (G6; B's own plane chosen with A / B until then).
-g_b, g_own_turned = igrid(), igrid(["click", "editHandB"], ["click", "linkPlane"], ["slider", "rotate", "12"])
-g_own_still, g_together_turned = igrid(["click", "editHandB"], ["click", "linkPlane"]), igrid(["slider", "rotate", "12"])
+g_b, g_own_turned = igrid(), igrid(["click", "editHandB"], ["click", "pl1-link"], ["slider", "rotate", "12"])
+g_own_still, g_together_turned = igrid(["click", "editHandB"], ["click", "pl1-link"]), igrid(["slider", "rotate", "12"])
 check("the instrument's own grid draws layer B's figure when B alone is playing",
       g_b != g_quiet and g_b[1] > 2 * g_quiet[1], "%r against %r" % (g_b, g_quiet))
 check("and with B's own plane the screen's rotation leaves B's figure alone, where Together turns it",

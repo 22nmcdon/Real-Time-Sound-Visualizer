@@ -494,8 +494,8 @@ class Render {
 #if __has_include("scope/analytic.h")  // a core from before the types records without it (planetypes.py)
     } else if (name == "planetype") {
       // The Plane's type (1 Dec): each hand's as the generator has it, then the panel's Spin Mix, Twist, Snap and Plane amount.
-      std::printf("planetype %d %d %.9g %.9g %s %.9g\n", inst_.tone().planeType, inst_.generator().toneB().planeType, inst_.slider("spinMix"),
-                  inst_.slider("planeTwist"), inst_.menu("planeSnap").c_str(), inst_.slider("planeAmount"));
+      std::printf("planetype %d %d %.9g %.9g %s %.9g\n", inst_.tone().planeType, inst_.generator().toneB().planeType, inst_.slider("pl1-spinMix"),
+                  inst_.slider("pl1-twist"), inst_.menu("pl1-snap").c_str(), inst_.slider("pl1-amount"));
     } else if (name == "orbitthin") {
       std::printf("orbitthin %d\n", inst_.generator().budget().orbitThin ? 1 : 0);
     } else if (name == "orbittails") {

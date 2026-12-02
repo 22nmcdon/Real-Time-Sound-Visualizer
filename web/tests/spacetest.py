@@ -46,13 +46,13 @@ def check(name, ok, detail=""):
     if not ok: fails.append(name)
 def null(name, ok, detail=""): check("null: " + name, ok, detail)
 
-BOXES = """() => Array.from(document.querySelectorAll('#spaceModule .fx-head *')).filter((n) => n.offsetParent !== null)
+BOXES = """() => Array.from(document.querySelectorAll('#' + fxControl('space', '') + ' .fx-head *')).filter((n) => n.offsetParent !== null)
   .map((n) => { const r = n.getBoundingClientRect(); return [n.id || n.className, Math.round(r.x * 2) / 2, Math.round(r.y * 2) / 2,
     Math.round(r.width * 2) / 2, Math.round(r.height * 2) / 2]; })"""
 OWNER = base64.b64encode(json.dumps({"v": 15, "oscScan": 100, "midiMode": "poly", "pictureAmount": 96, "planeOS": 4,
                                      "planeTwist": 15, "planeSnap": 6, "planeScaleX": 77, "planeScaleY": 63}).encode()).decode().rstrip("=")
-VALUES = "() => ['spaceWidth', 'spaceTurn', 'spaceSwing', 'spaceOffset'].map((id) => el[id].value)"
-FOUR = "...['spaceWidth', 'spaceTurn', 'spaceSwing', 'spaceOffset'].map((id) => el[id].value)"
+VALUES = "() => [fxControl('space', 'width'), fxControl('space', 'turn'), fxControl('space', 'swing'), fxControl('space', 'offset')].map((id) => el[id].value)"
+FOUR = "...[fxControl('space', 'width'), fxControl('space', 'turn'), fxControl('space', 'swing'), fxControl('space', 'offset')].map((id) => el[id].value)"
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=CHROME, args=["--autoplay-policy=no-user-gesture-required"])
@@ -76,29 +76,29 @@ with sync_playwright() as pw:
     start = p.evaluate(VALUES)
     check("with nothing kept, on gives its start: Width 130 and the rest at rest", start == ["130", "0", "0", "0"], str(start))
     null("at rest before it was pressed", rest == ["100", "0", "0", "0"], str(rest))
-    p.evaluate("""() => { for (const [id, v] of [['spaceWidth', 140], ['spaceTurn', 20], ['spaceSwing', 30], ['spaceOffset', 50]]) {
+    p.evaluate("""() => { for (const [id, v] of [[fxControl('space', 'width'), 140], [fxControl('space', 'turn'), 20], [fxControl('space', 'swing'), 30], [fxControl('space', 'offset'), 50]]) {
       el[id].value = String(v); el[id].dispatchEvent(new Event('input')); } }""")
     p.wait_for_timeout(200)
     p.locator('[data-fx-on="space"]').click(); p.wait_for_timeout(300)
-    off = p.evaluate("() => [" + FOUR + ", document.querySelector('#spaceModule').dataset.on]")
+    off = p.evaluate("() => [" + FOUR + ", document.querySelector('#' + fxControl('space', '') + '').dataset.on]")
     p.locator('[data-fx-on="space"]').click(); p.wait_for_timeout(300)
     back = p.evaluate(VALUES)
     check("off takes all four to rest", off[:4] == ["100", "0", "0", "0"] and off[4] == "0", str(off))
     check("and on puts back what they were, not the start", back == ["140", "20", "30", "50"], str(back))
 
     print("\n--- its line, its drawing ---")
-    p.evaluate("() => { el.spaceFull.checked = true; el.spaceFull.dispatchEvent(new Event('change')); paintRack(); }")
+    p.evaluate("() => { el[fxControl('space', 'full')].checked = true; el[fxControl('space', 'full')].dispatchEvent(new Event('change')); paintRack(); }")
     p.wait_for_timeout(300)
     line = p.evaluate("() => { const s = document.querySelector('[data-fx-sum=space]'); return [s.textContent, s.title]; }")
     check("the line says the comb, and that the whole rotation is not mono-safe, and the whole of it is its title",
           "a comb in mono" in line[0] and "not mono-safe" in line[0] and line[1] == line[0], str(line))
-    p.evaluate("() => { el.spaceFull.checked = false; el.spaceFull.dispatchEvent(new Event('change')); }")
+    p.evaluate("() => { el[fxControl('space', 'full')].checked = false; el[fxControl('space', 'full')].dispatchEvent(new Event('change')); }")
     p.locator('[data-fx-open="space"]').click(); p.wait_for_timeout(300)
-    fig = lambda: p.evaluate("() => el.spaceFigure.querySelector('.sp-fig').getAttribute('d')")
+    fig = lambda: p.evaluate("() => el[fxControl('space', 'figure')].querySelector('.sp-fig').getAttribute('d')")
     f0 = fig()
-    p.evaluate("() => { el.spaceSync.value = '2'; el.spaceSync.dispatchEvent(new Event('change')); }"); p.wait_for_timeout(200)
+    p.evaluate("() => { el[fxControl('space', 'sync')].value = '2'; el[fxControl('space', 'sync')].dispatchEvent(new Event('change')); }"); p.wait_for_timeout(200)
     f1 = fig()
-    p.evaluate("() => { el.spaceTurn.value = '-30'; el.spaceTurn.dispatchEvent(new Event('input')); }"); p.wait_for_timeout(200)
+    p.evaluate("() => { el[fxControl('space', 'turn')].value = '-30'; el[fxControl('space', 'turn')].dispatchEvent(new Event('input')); }"); p.wait_for_timeout(200)
     f2 = fig()
     check("the drawing turns with the Turn", f2 != f1, "")
     null("Swing in, which moves the Swing and not the figure, leaves the figure's path as it was", f1 == f0)
@@ -106,11 +106,11 @@ with sync_playwright() as pw:
     print("\n--- the menu and the switch reach the instrument, and nothing moves ---")
     p.evaluate("() => { window.__calls = []; }")
     boxes0 = p.evaluate(BOXES)
-    p.locator("#spaceSync").select_option("4"); p.wait_for_timeout(200)
-    p.locator("#spaceFull").check(); p.wait_for_timeout(300)
+    p.locator("#sp1-sync").select_option("4"); p.wait_for_timeout(200)
+    p.locator("#sp1-full").check(); p.wait_for_timeout(300)
     boxes1 = p.evaluate(BOXES)
-    sent = p.evaluate("() => window.__calls.filter((c) => c[0] === 'scopeControl' && (c[1] === 'spaceSync' || c[1] === 'spaceFull')).map((c) => [c[1], c[2]])")
-    check("Swing in and the whole rotation are sent to the instrument as controls", ["spaceSync", "4"] in sent and ["spaceFull", True] in sent,
+    sent = p.evaluate("() => window.__calls.filter((c) => c[0] === 'scopeControl' && (c[1] === fxControl('space', 'sync') || c[1] === fxControl('space', 'full'))).map((c) => [c[1], c[2]])")
+    check("Swing in and the whole rotation are sent to the instrument as controls", ["sp1-sync", "4"] in sent and ["sp1-full", True] in sent,
           str(sent))
     check("and nothing on Space's line moved when they were chosen, to half a pixel", boxes0 == boxes1,
           str([(x, y) for x, y in zip(boxes0, boxes1) if x != y][:3]))
@@ -122,9 +122,9 @@ with sync_playwright() as pw:
     print("\n--- stored ---")
     code = p.evaluate("() => encodeSetup(snapshot())")
     p.evaluate("() => restore({})"); p.wait_for_timeout(300)
-    was = p.evaluate("() => [" + FOUR + ", el.spaceSync.value, el.spaceFull.checked]")
+    was = p.evaluate("() => [" + FOUR + ", el[fxControl('space', 'sync')].value, el[fxControl('space', 'full')].checked]")
     p.evaluate("(c) => loadCode(c)", code); p.wait_for_timeout(500)
-    got = p.evaluate("() => [" + FOUR + ", el.spaceSync.value, el.spaceFull.checked, faceSetupOf(snapshot()).spaceTurn]")
+    got = p.evaluate("() => [" + FOUR + ", el[fxControl('space', 'sync')].value, el[fxControl('space', 'full')].checked, faceSetupOf(snapshot()).spaceTurn]")
     check("a code with every control away from rest loads back so", got == ["140", "-30", "30", "50", "4", True, -30], str(got))
     null("from a page left at rest", was == ["100", "0", "0", "0", "", False], str(was))
 
@@ -133,12 +133,12 @@ with sync_playwright() as pw:
     p.locator("#midiPoly").click(); p.locator("#midiTwoHands").click(); p.wait_for_timeout(200)
     p.locator("#midiKindKey").click(); p.wait_for_timeout(300)
     p.evaluate("() => { setView('bench'); setBenchTab('space'); }"); p.wait_for_timeout(300)
-    p.locator("#linkSpace").click(); p.wait_for_timeout(200)
+    p.locator("#sp1-link").click(); p.wait_for_timeout(200)
     p.locator("#editHandB").click(); p.wait_for_timeout(200)
-    p.evaluate("() => { el.spaceTurn.value = '25'; el.spaceTurn.dispatchEvent(new Event('input')); }"); p.wait_for_timeout(200)
+    p.evaluate("() => { el[fxControl('space', 'turn')].value = '25'; el[fxControl('space', 'turn')].dispatchEvent(new Event('input')); }"); p.wait_for_timeout(200)
     own = p.evaluate("() => { const s = faceSetupOf(snapshot()); return [s.spaceTurn, s.bSpaceTurn, echo.spTurn, echoB.spTurn]; }")
     check("unlinked, the upper hand's Turn is its own and stored as bSpaceTurn, the lower's left", own == [0, 25, 0, 25], str(own))
-    p.locator("#linkSpace").click(); p.wait_for_timeout(300)
+    p.locator("#sp1-link").click(); p.wait_for_timeout(300)
     one = p.evaluate("() => { const s = faceSetupOf(snapshot()); return [s.bSpaceTurn, echo.spTurn, echoB.spTurn]; }")
     check("linked again they are one", one[0] is None and one[1] == one[2], str(one))
     null("unlinked they differed", own[2] != own[3])
@@ -146,16 +146,16 @@ with sync_playwright() as pw:
     p.locator("#midiTwoHands").click(); p.wait_for_timeout(300)
 
     print("\n--- the Turn is a destination ---")
-    dest = p.evaluate("""() => [document.querySelector('#spaceTurn').closest('[data-mod-dest]').dataset.modDest,
+    dest = p.evaluate("""() => [document.querySelector('#' + fxControl('space', 'turn') + '').closest('[data-mod-dest]').dataset.modDest,
       MOD_DESTS.has('gen.spaceTurn'), (GEN_DESTS.find((d) => d.id === 'gen.spaceTurn') || {}).slot]""")
     # On Space's instance's place since the free rack's R1 (the core's slot::rack(kRackSpace, 0)); 40 was its slot before.
     check("Space's Turn carries gen.spaceTurn, which the matrix knows, at the core's slot 45", dest == ["gen.spaceTurn", True, 45], str(dest))
 
     print("\n--- the Plane's older moves ---")
     p.evaluate("() => { restore({}); setBenchTab('space'); }"); p.wait_for_timeout(300)
-    base = p.evaluate("() => el.planeOld.hidden")
+    base = p.evaluate("() => el[fxControl('plane', 'old')].hidden")
     p.evaluate("(c) => loadCode(c)", OWNER); p.wait_for_timeout(500)
-    owner = p.evaluate("() => [el.planeOld.hidden, el.planeScaleX.value, el.planeScaleY.value]")
+    owner = p.evaluate("() => [el[fxControl('plane', 'old')].hidden, el[fxControl('plane', 'scaleX')].value, el[fxControl('plane', 'scaleY')].value]")
     check("the owner's code shows the Plane's older moves, its Scale X and Y as the code has them", owner == [False, "77", "63"], str(owner))
     null("the base hides them", base is True, str(base))
 

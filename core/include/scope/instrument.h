@@ -317,8 +317,8 @@ class Instrument {
           const std::size_t end = std::min(text.find(';', at), text.size());
           const std::string pair = text.substr(at, end - at);
           const std::size_t eq = pair.find('=');
-          if (eq != std::string::npos && rangeSpec(pair.substr(0, eq)))
-            moveTo(pair.substr(0, eq), toU16(pair.substr(eq + 1)), false);
+          const std::string slider(rackControlRenamed(eq != std::string::npos ? pair.substr(0, eq) : std::string()));
+          if (eq != std::string::npos && rangeSpec(slider)) moveTo(slider, toU16(pair.substr(eq + 1)), false);
           at = end + 1;
         }
       }
@@ -1141,11 +1141,13 @@ class Instrument {
       if (b.morphA) for (const auto& [mid, v] : *b.morphA) if (mid == id) return v;
       return morphHome(id);
     };
-    // And each end's envelope shapes, after its sliders (18 Nov), as the page's encodeMorphEnd writes them.
-    setup_.set("morphA", Json::string(std::string_view(encodeMorphShapes(encodeMorphEnd(b.morphA, morphHome), b.morphShapesA,
-                                                                         Brain::MorphShapes {}))));
-    setup_.set("morphB", Json::string(std::string_view(encodeMorphShapes(encodeMorphEnd(b.morphB, refB), b.morphShapesB,
-                                                                         b.morphShapesA))));
+    /* And each end's envelope shapes, after its sliders (18 Nov), as the page's encodeMorphEnd writes them;
+       the rack's sliders as their instances' fields (R2), as the page's snapshot writes them. */
+    const auto fields = [](const std::string& text) { return renameMorphIds(toU16(text), rackMorphField); };
+    setup_.set("morphA", Json::string(fields(encodeMorphShapes(encodeMorphEnd(b.morphA, morphHome), b.morphShapesA,
+                                                               Brain::MorphShapes {}))));
+    setup_.set("morphB", Json::string(fields(encodeMorphShapes(encodeMorphEnd(b.morphB, refB), b.morphShapesB,
+                                                               b.morphShapesA))));
     setup_.set("morphPos", Json::number(endB ? 100 : 0));
     keepSlider("morphPos", false);
   }
@@ -1174,14 +1176,14 @@ class Instrument {
       hand.a.push_back(Json::string(std::string_view("c"))); hand.a.push_back(Json::string(std::string_view("paintPersistence")));
       hand.a.push_back(Json::string(std::string_view(jsNumberToString(brain_->paintPersistence))));
       remember("c:paintPersistence", std::move(hand));
-    } else if (id == "planeAmount") {
+    } else if (id == "pl1-amount") {
       /* The Plane amount (1 Dec) is kept as the control it moved, the type's
          own on the face - Spin's Mix, Custom's Twist, Crush's grid - so a
          state reopened has the value where the face has it, and a type chosen
          later is not handed an amount meant for another. */
       const Brain::PlaneShape& p = planeTarget(*brain_, *keyboard_);
       const std::string control = planeAmountControl(p);
-      if (control == "planeSnap") {
+      if (control == "pl1-snap") {
         hand.a.push_back(Json::string(std::string_view("c"))); hand.a.push_back(Json::string(std::string_view(control)));
         hand.a.push_back(Json::string(std::string_view(brain_->panel.select(control))));
         remember("c:" + control, std::move(hand));
@@ -1523,7 +1525,8 @@ class Instrument {
     if (hand.type != Json::Type::Array || hand.a.size() < 2 || hand.a[0].type != Json::Type::String
         || hand.a[1].type != Json::Type::String) return;
     const std::u16string kind = hand.a[0].s;
-    const std::string id = utf16To8(hand.a[1].s);
+    // A state saved before R2 named the rack's controls as the static modules' (rackControlRenamed).
+    const std::string id(rackControlRenamed(utf16To8(hand.a[1].s)));
     const Json* value = hand.a.size() > 2 ? &hand.a[2] : nullptr;
     const std::u16string text = value && value->type == Json::Type::String ? value->s : u"";
     if (kind == u"s" && rangeSpec(id)) moveTo(id, text, false);

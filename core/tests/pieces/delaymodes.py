@@ -162,8 +162,8 @@ def run(kit):
     # Drift, then the Chorus at 0.6 s, then Drift again at 1.0 s, against the Chorus until 1.0 s and Drift after: once
     # Drift comes back its lines start empty, so the two are the same from there, whatever Drift held before.
     def modes(first):
-        extra = ([["control", "chorusMode", "drift"], ["to", 0.6]] if first else [["to", 0.6]]) + \
-                [["control", "chorusMode", "chorus"], ["to", 1.0], ["control", "chorusMode", "drift"]]
+        extra = ([["control", "ch1-mode", "drift"], ["to", 0.6]] if first else [["to", 0.6]]) + \
+                [["control", "ch1-mode", "chorus"], ["to", 1.0], ["control", "ch1-mode", "drift"]]
         return render(kit, dict(CH, chorusMode="chorus"), [(0.1, [0x90, n, 100]) for n in (57, 60, 64)], 1.6, extra=extra)
     went, stayed = modes(True), modes(False)
     i = int(1.0 * RATE) + 256
@@ -321,7 +321,7 @@ def run(kit):
     def step(switch_ms):
         x = render(kit, dict(SINE, delayMix=100, delayMs=500, delayFeedback=80, atk=5, rel=5),
                    [(0.1, [0x90, 81, 110]), (0.9, [0x80, 81, 0])], 2.0,
-                   extra=[["control", "switchMs", str(switch_ms)], ["to", 1.0], ["slider", "delayShift", "300"]])
+                   extra=[["control", "switchMs", str(switch_ms)], ["to", 1.0], ["slider", "dl1-shift", "300"]])
         d = np.abs(np.diff(x, axis=0)).max(axis=1)
         i = int(1.0 * RATE)
         around = d[i - 64:i + 2400].max()

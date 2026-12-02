@@ -103,8 +103,8 @@ with sync_playwright() as pw:
         const group = b.closest('.menu-group, .fx-module, .picture-name');
         return group ? (group.dataset.fx || group.id || group.className) : null;
       };
-      const ids = ['linkGen', 'linkAmpEnv', 'linkVcf', 'linkOsc', 'linkShp', 'linkPicture', 'linkPlane', 'linkPhaser',
-                   'linkChorus', 'linkDelay', 'linkReverb'];
+      const ids = ['linkGen', 'linkAmpEnv', 'linkVcf', 'linkOsc', 'linkShp', 'linkPicture', 'pl1-link', 'ph1-link',
+                   'ch1-link', 'dl1-link', 'rv1-link'];
       __fresh('off'); await wait(50);
       const offShown = ids.filter((id) => !document.getElementById(id).hidden);
       __layers('split'); await wait(50);
@@ -116,8 +116,8 @@ with sync_playwright() as pw:
     check("a link on the Generator, the Amp envelope and the Voice filter on Play, the Oscillator and Shaping on Ink, "
           "each rack module, and the Picture section",
           links["where"] == {"linkGen": "toneRows", "linkAmpEnv": "ampEnvGroup", "linkVcf": "vcfGroup", "linkOsc": "oscGroup",
-                             "linkShp": "shpGroup", "linkPicture": "picture-name", "linkPlane": "plane", "linkPhaser": "phaser",
-                             "linkChorus": "chorus", "linkDelay": "delay", "linkReverb": "reverb"}, str(links["where"]))
+                             "linkShp": "shpGroup", "linkPicture": "picture-name", "pl1-link": "plane", "ph1-link": "phaser",
+                             "ch1-link": "chorus", "dl1-link": "delay", "rv1-link": "reverb"}, str(links["where"]))
     check("and none on the Keyboard, which is both hands by nature", not links["keyboard"])
     check("each shown with two hands and saying the same in both", len(links["onShown"]) == 11
           and links["words"] == ["Same in both"] * 5 + ["Both"] * 6, str(links["words"]))

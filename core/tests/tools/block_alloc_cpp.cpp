@@ -136,12 +136,12 @@ int main(int argc, char** argv) {
   if (path == "input") ins.apply(Instrument::click("srcMic"));
   if (path == "bands") { ins.apply(Instrument::click("srcMic")); ins.apply(Instrument::control("srcBands", str("1"))); }
   if (path == "rack" || path == "rackorder" || path == "morph" || path == "host") {
-    slide("delayMix", u"40"); slide("phaserMix", u"40"); slide("chorusMix", u"40"); slide("reverbMix", u"30"); slide("planeTwist", u"50");
+    slide("dl1-mix", u"40"); slide("ph1-mix", u"40"); slide("ch1-mix", u"40"); slide("rv1-mix", u"30"); slide("pl1-twist", u"50");
   }
   if (path == "morph" || path == "host") {
     // Two ends apart in the cutoff, the delay's time and Scan, and the first LFO walking the fader between them.
     ins.storeMorph(false);
-    slide("vcfCut", u"300"); slide("delayMs", u"200"); slide("oscScan", u"60");
+    slide("vcfCut", u"300"); slide("dl1-ms", u"200"); slide("oscScan", u"60");
     ins.storeMorph(true);
     ins.apply(Instrument::routings("lfo1>morph.pos@1.000"));
   }
@@ -153,27 +153,27 @@ int main(int argc, char** argv) {
   // The Plane's bend on, to flip between Chord and Each note as the blocks go (30 Nov).
   // Custom's bends (1 Dec: a fresh setup is Spin, which has none).
   if (path == "planemode") {
-    ins.apply(Instrument::control("planeType", str("custom")));
-    slide("planeTwist", u"40"); ins.apply(Instrument::control("planeMirror", str("3")));
+    ins.apply(Instrument::control("pl1-type", str("custom")));
+    slide("pl1-twist", u"40"); ins.apply(Instrument::control("pl1-mirror", str("3")));
   }
   /* The Plane's types (1 Dec): Spin at a Mix on each note, Crush's grid and Custom's bends all set, to go between
      the three as the blocks go - Spin's states made with the voices, nothing made as a type comes in. */
   if (path == "planetype") {
-    ins.apply(Instrument::control("planeType", str("custom")));
-    slide("planeTwist", u"40"); ins.apply(Instrument::control("planeMirror", str("3")));
-    ins.apply(Instrument::control("planeType", str("crush"))); ins.apply(Instrument::control("planeSnap", str("6")));
-    ins.apply(Instrument::control("planeType", str("spin"))); slide("spinMix", u"60");
+    ins.apply(Instrument::control("pl1-type", str("custom")));
+    slide("pl1-twist", u"40"); ins.apply(Instrument::control("pl1-mirror", str("3")));
+    ins.apply(Instrument::control("pl1-type", str("crush"))); ins.apply(Instrument::control("pl1-snap", str("6")));
+    ins.apply(Instrument::control("pl1-type", str("spin"))); slide("pl1-spinMix", u"60");
   }
   /* Orbit at its strongest (1 Dec), notes struck and let go as on `notes`, so
      each voice's ring is handed to the tails and rung out from a fixed array
      (orbit.h's OrbitTails), never made. */
   if (path == "orbit") {
-    ins.apply(Instrument::control("planeType", str("orbit"))); slide("orbitRing", u"100"); slide("orbitColour", u"70");
+    ins.apply(Instrument::control("pl1-type", str("orbit"))); slide("pl1-orbitRing", u"100"); slide("pl1-orbitColour", u"70");
   }
   // Space swinging with an offset (30 Nov), switched off and on again as the blocks go.
-  if (path == "space") { slide("spaceSwing", u"50"); slide("spaceOffset", u"80"); }
+  if (path == "space") { slide("sp1-swing", u"50"); slide("sp1-offset", u"80"); }
   // The Chorus and the Delay on (1 Dec), to go between their modes as the blocks go.
-  if (path == "delaymodes") { slide("chorusMix", u"50"); slide("delayMix", u"40"); slide("delayFeedback", u"80"); }
+  if (path == "delaymodes") { slide("ch1-mix", u"50"); slide("dl1-mix", u"40"); slide("dl1-feedback", u"80"); }
   if (path == "arp") ins.apply(Instrument::control("arpMode", str("up")));
   if (path == "score") ins.apply(Instrument::control("scoreOn", scope::Json::boolean(true)));
   // The wheel given to the Picture amount (11 Nov), as Expression's Wheel menu gives it.
@@ -231,11 +231,11 @@ int main(int argc, char** argv) {
          emptied in place - which must make nothing. The command itself is
          not counted: the instrument remembers a hand on the face by making
          its record, by design, as `host` shows for a host's knob. */
-      if (path == "planemode" && tick % 8 == 0) ins.apply(Instrument::control("planeMode", str(tick % 16 == 0 ? "each" : "chord")));
+      if (path == "planemode" && tick % 8 == 0) ins.apply(Instrument::control("pl1-mode", str(tick % 16 == 0 ? "each" : "chord")));
       if (path == "planetype" && tick % 8 == 0)
-        ins.apply(Instrument::control("planeType", str(tick % 24 == 0 ? "spin" : tick % 24 == 8 ? "crush" : "custom")));
+        ins.apply(Instrument::control("pl1-type", str(tick % 24 == 0 ? "spin" : tick % 24 == 8 ? "crush" : "custom")));
       // On `space` its Width away from rest and back every eighth block: a module coming in and going out, its line emptied in place.
-      if (path == "space" && tick % 8 == 0) slide("spaceWidth", tick % 16 == 0 ? u"140" : u"100");
+      if (path == "space" && tick % 8 == 0) slide("sp1-width", tick % 16 == 0 ? u"140" : u"100");
       /* The free rack's R1: the face's order menu moved every eight blocks
          through all six orders, which reorders the rack's instances where they
          stand and hands the new order to both racks - in place, nothing made. */
@@ -253,9 +253,9 @@ int main(int argc, char** argv) {
          and the repeats' shift on and off: each mode coming in starts from lines emptied in place. */
       if (path == "delaymodes" && tick % 8 == 0) {
         const bool on = tick % 16 == 0;
-        ins.apply(Instrument::control("chorusMode", str(on ? "drift" : "chorus")));
-        ins.apply(Instrument::control("delayFade", str(on ? "phosphor" : "even")));
-        slide("delayShift", on ? u"70" : u"0");
+        ins.apply(Instrument::control("ch1-mode", str(on ? "drift" : "chorus")));
+        ins.apply(Instrument::control("dl1-fade", str(on ? "phosphor" : "even")));
+        slide("dl1-shift", on ? u"70" : u"0");
       }
       counting = counted;
       ins.block(left.data(), right.data(), block, events.data(), events.size(), nullptr, host ? &moved : nullptr, host ? 1 : 0,

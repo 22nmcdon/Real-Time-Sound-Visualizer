@@ -356,8 +356,8 @@ def run(kit):
     null("left as it was, the ring gives a fifth of the peak or more wrong", bare > 0.2 * peak, "%.4f" % bare)
 
     # --- a switch of mode mid-chord ---
-    def jumps(setup, at=1.0, control=("planeMode", "each")):
-        extra = [["to", at], ["control", *control]] if control[0] != "planeRadius" else [["to", at], ["slider", *control]]
+    def jumps(setup, at=1.0, control=("pl1-mode", "each")):
+        extra = [["to", at], ["control", *control]] if control[0] != "pl1-radius" else [["to", at], ["slider", *control]]
         lines = script(setup, TRIAD, "prelimit", where, off=1.6, end=1.8, extra=extra)
         x = np.frombuffer(raw(lines), dtype=np.float32).reshape(-1, 2).astype(float)
         d = np.abs(np.diff(x, axis=0)).max(axis=1)
@@ -369,6 +369,6 @@ def run(kit):
     check("switching to Each note mid-chord steps no further than the chord does on its own", near <= 1.2 * steady,
           "%.4f against %.4f" % (near, steady))
     # The null: the measure sees a step where there is one - the fold's radius moved at once, which nothing glides.
-    jump_near, jump_steady = jumps(s, control=["planeRadius", "60"])
+    jump_near, jump_steady = jumps(s, control=["pl1-radius", "60"])
     null("a radius moved at once mid-chord reads as a step past the chord's own", jump_near > 1.2 * jump_steady,
          "%.4f against %.4f" % (jump_near, jump_steady))

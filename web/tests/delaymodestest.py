@@ -50,14 +50,14 @@ def null(name, ok, detail=""): check("null: " + name, ok, detail)
 # A cap is turned by its value, which changes its bounding box, so it is left out; a label's text is a different
 # word, so a label or a reading is held by its centre and height and not its width (a reading's width changes with any
 # value, Depth's 3.0 ms or Drift's 50%).
-BOXES = """() => Array.from(document.querySelectorAll('#chorusModule .fx-head *')).filter((n) => n.offsetParent !== null
+BOXES = """() => Array.from(document.querySelectorAll('#' + fxControl('chorus', '') + ' .fx-head *')).filter((n) => n.offsetParent !== null
     && !n.matches('.knob-cap, .knob-cap *, .knob-mark'))
   .map((n) => { const r = n.getBoundingClientRect(); const text = n.matches('.menu-label, .reading');
     return [Math.round((text ? r.x + r.width / 2 : r.x) * 2) / 2, Math.round(r.y * 2) / 2, text ? 0 : Math.round(r.width * 2) / 2,
             Math.round(r.height * 2) / 2]; })"""
-SHOWN = """() => ['chorusDepth', 'driftWidth', 'chorusFeedback', 'driftCopies', 'driftWander']
+SHOWN = """() => [fxControl('chorus', 'depth'), fxControl('chorus', 'width'), fxControl('chorus', 'feedback'), fxControl('chorus', 'copies'), fxControl('chorus', 'wander')]
   .map((id) => el[id].closest('.menu-row').offsetParent !== null)"""
-NEW = "() => [el.chorusMode.value, el.delayFade.value, el.delayShift.value, el.driftWidth.value, el.driftCopies.value, el.driftWander.value]"
+NEW = "() => [el[fxControl('chorus', 'mode')].value, el[fxControl('delay', 'fade')].value, el[fxControl('delay', 'shift')].value, el[fxControl('chorus', 'width')].value, el[fxControl('chorus', 'copies')].value, el[fxControl('chorus', 'wander')].value]"
 OLD = base64.b64encode(json.dumps({"v": 16, "chorusMix": 40, "delayMix": 30}).encode()).decode().rstrip("=")
 
 with sync_playwright() as pw:
@@ -77,28 +77,28 @@ with sync_playwright() as pw:
     p.wait_for_function("() => undoHistory.undo.length >= 1", timeout=10000)
 
     print("\n--- the switches drive their menus, the setup and the instrument ---")
-    read = """() => [el.chorusMode.value, faceSetupOf(snapshot()).chorusMode, el.delayFade.value, faceSetupOf(snapshot()).delayFade,
-      Array.from(el.chorusModes.querySelectorAll('button')).map((b) => b.getAttribute('aria-checked')),
-      Array.from(el.delayFades.querySelectorAll('button')).map((b) => b.getAttribute('aria-checked')),
-      window.__calls.filter((c) => c[0] === 'scopeControl' && (c[1] === 'chorusMode' || c[1] === 'delayFade')).map((c) => [c[1], c[2]])]"""
+    read = """() => [el[fxControl('chorus', 'mode')].value, faceSetupOf(snapshot()).chorusMode, el[fxControl('delay', 'fade')].value, faceSetupOf(snapshot()).delayFade,
+      Array.from(el[fxControl('chorus', 'modes')].querySelectorAll('button')).map((b) => b.getAttribute('aria-checked')),
+      Array.from(el[fxControl('delay', 'fades')].querySelectorAll('button')).map((b) => b.getAttribute('aria-checked')),
+      window.__calls.filter((c) => c[0] === 'scopeControl' && (c[1] === fxControl('chorus', 'mode') || c[1] === fxControl('delay', 'fade'))).map((c) => [c[1], c[2]])]"""
     p.locator('[data-fx-open="chorus"]').click(); p.wait_for_timeout(300)
     p.evaluate("() => { window.__calls = []; }")
     before = p.evaluate(read)
     shown_chorus = p.evaluate(SHOWN)
     boxes0 = p.evaluate(BOXES)
     steps0 = p.evaluate("() => undoHistory.undo.length")
-    p.locator('#chorusModes button[data-mode="drift"]').click()
+    p.locator('#ch1-modes button[data-mode="drift"]').click()
     try: p.wait_for_function("(n) => undoHistory.undo.length > n", arg=steps0, timeout=10000)
     except Exception: pass  # read as nought steps below, and the check says so
     steps = p.evaluate("() => undoHistory.undo.length") - steps0
     boxes1 = p.evaluate(BOXES)
     shown_drift = p.evaluate(SHOWN)
     p.locator('[data-fx-open="delay"]').click(); p.wait_for_timeout(300)
-    p.locator('#delayFades button[data-fade="phosphor"]').click(); p.wait_for_timeout(300)
+    p.locator('#dl1-fades button[data-fade="phosphor"]').click(); p.wait_for_timeout(300)
     after = p.evaluate(read)
     check("pressing Drift and Phosphor writes each menu and the setup, shows each pressed, and tells the instrument",
           after == ["drift", "drift", "phosphor", "phosphor", ["false", "true"], ["false", "true"],
-                    [["chorusMode", "drift"], ["delayFade", "phosphor"]]], str(after))
+                    [["ch1-mode", "drift"], ["dl1-fade", "phosphor"]]], str(after))
     null("before the presses the Chorus and Even, and nothing sent",
          before == ["chorus", "chorus", "even", "even", ["true", "false"], ["true", "false"], []], str(before))
     check("the Chorus shows Depth and Feedback and not Drift's three", shown_chorus == [True, False, True, False, False], str(shown_chorus))
@@ -110,19 +110,19 @@ with sync_playwright() as pw:
     null("the Phaser opened above it moves the line's boxes, so the measure can see a move", p.evaluate(BOXES) != boxes1)
     p.locator('[data-fx-open="phaser"]').click(); p.wait_for_timeout(300)
     p.evaluate("() => undoStep(true)"); p.wait_for_timeout(400)
-    undone = p.evaluate("() => [el.delayFade.value, el.chorusMode.value]")
+    undone = p.evaluate("() => [el[fxControl('delay', 'fade')].value, el[fxControl('chorus', 'mode')].value]")
     p.evaluate("() => undoStep(true)"); p.wait_for_timeout(400)
-    undone2 = p.evaluate("() => [el.delayFade.value, el.chorusMode.value]")
+    undone2 = p.evaluate("() => [el[fxControl('delay', 'fade')].value, el[fxControl('chorus', 'mode')].value]")
     check("pressing Drift was a step of undo (%d), and undo puts the Chorus back after Phosphor" % steps,
           steps == 1 and undone == ["even", "drift"] and undone2 == ["even", "chorus"], "%s then %s" % (undone, undone2))
 
     print("\n--- the lines ---")
-    p.evaluate("""() => { for (const [id, v] of [['chorusMode', 'drift'], ['delayFade', 'phosphor']]) setControl(id, v);
-      setControl('delayShift', 70); setControl('driftWidth', 50); paintRack(); }""")
+    p.evaluate("""() => { for (const [id, v] of [[fxControl('chorus', 'mode'), 'drift'], [fxControl('delay', 'fade'), 'phosphor']]) setControl(id, v);
+      setControl(fxControl('delay', 'shift'), 70); setControl(fxControl('chorus', 'width'), 50); paintRack(); }""")
     p.wait_for_timeout(300)
     sums = lambda: p.evaluate("() => ['chorus', 'delay'].map((fx) => document.querySelector('[data-fx-sum=' + fx + ']').textContent)")
     half = sums()
-    p.evaluate("() => { setControl('driftWidth', 80); paintRack(); }"); p.wait_for_timeout(300)
+    p.evaluate("() => { setControl(fxControl('chorus', 'width'), 80); paintRack(); }"); p.wait_for_timeout(300)
     wide = sums()
     check("the Delay's line says Phosphor and the shift a repeat", "phosphor" in wide[1] and "+7.0 Hz a repeat" in wide[1], wide[1])
     check("the Chorus's says drift and its copies, and not mono-safe at Drift's Width 80",
@@ -130,7 +130,7 @@ with sync_playwright() as pw:
     null("and not at 50", "drift" in half[0] and "not mono-safe" not in half[0], half[0])
 
     print("\n--- stored ---")
-    p.evaluate("() => { setControl('driftCopies', 6); setControl('driftWander', 40); setControl('delayShift', -125); }")
+    p.evaluate("() => { setControl(fxControl('chorus', 'copies'), 6); setControl(fxControl('chorus', 'wander'), 40); setControl(fxControl('delay', 'shift'), -125); }")
     p.wait_for_timeout(200)
     code = p.evaluate("() => encodeSetup(snapshot())")
     p.evaluate("() => restore({})"); p.wait_for_timeout(300)
@@ -141,9 +141,9 @@ with sync_playwright() as pw:
           got == ["drift", "phosphor", "-125", "80", "6", "40"], str(got))
     null("from a page left at the defaults", was == ["chorus", "even", "0", "50", "4", "0"], str(was))
     p.evaluate("(c) => loadCode(c)", OLD); p.wait_for_timeout(500)
-    old = p.evaluate(NEW + ".concat([el.chorusMix.value])")
+    old = p.evaluate(NEW + ".concat([el[fxControl('chorus', 'mix')].value])")
     check("a code from before them is Even, unshifted and the Chorus", old == ["chorus", "even", "0", "50", "4", "0", "40"], str(old))
-    reading = p.evaluate("() => { setControl('delayShift', -125); return el.delayShiftValue.textContent; }")
+    reading = p.evaluate("() => { setControl(fxControl('delay', 'shift'), -125); return el[fxControl('delay', 'shiftValue')].textContent; }")
     check("the shift reads signed hertz", reading == "−12.5 Hz", reading)
 
     print("\n--- each hand's own ---")
@@ -151,15 +151,15 @@ with sync_playwright() as pw:
     p.locator("#midiPoly").click(); p.locator("#midiTwoHands").click(); p.wait_for_timeout(200)
     p.locator("#midiKindKey").click(); p.wait_for_timeout(300)
     p.evaluate("() => { setView('bench'); setBenchTab('space'); }"); p.wait_for_timeout(300)
-    for link in ("#linkChorus", "#linkDelay"): p.locator(link).click(); p.wait_for_timeout(200)
+    for link in ("#ch1-link", "#dl1-link"): p.locator(link).click(); p.wait_for_timeout(200)
     p.locator("#editHandB").click(); p.wait_for_timeout(200)
-    p.evaluate("() => { setControl('chorusMode', 'drift'); setControl('delayFade', 'phosphor'); setControl('driftWidth', 90); }")
+    p.evaluate("() => { setControl(fxControl('chorus', 'mode'), 'drift'); setControl(fxControl('delay', 'fade'), 'phosphor'); setControl(fxControl('chorus', 'width'), 90); }")
     p.wait_for_timeout(200)
     own = p.evaluate("""() => { const s = faceSetupOf(snapshot()); return [s.chorusMode, s.bChorusMode, s.delayFade, s.bDelayFade, s.bDriftWidth,
       echo.drift, echoB.drift]; }""")
     check("unlinked, the upper hand's Drift and Phosphor are its own, stored as bChorusMode and bDelayFade, the lower's left",
           own == ["chorus", "drift", "even", "phosphor", 90, False, True], str(own))
-    for link in ("#linkChorus", "#linkDelay"): p.locator(link).click(); p.wait_for_timeout(300)
+    for link in ("#ch1-link", "#dl1-link"): p.locator(link).click(); p.wait_for_timeout(300)
     one = p.evaluate("() => { const s = faceSetupOf(snapshot()); return [s.bChorusMode, s.bDelayFade, echo.drift === echoB.drift, echo.phosphor === echoB.phosphor]; }")
     check("linked again they are one", one == [None, None, True, True], str(one))
     null("unlinked they differed", own[5] != own[6])
@@ -167,7 +167,7 @@ with sync_playwright() as pw:
     p.locator("#midiTwoHands").click(); p.wait_for_timeout(300)
 
     print("\n--- the morph ---")
-    walk = p.evaluate("() => ['driftWidth', 'driftCopies', 'driftWander', 'delayShift', 'chorusMode', 'delayFade'].map((id) => MORPH_IDS.includes(id))")
+    walk = p.evaluate("() => [fxControl('chorus', 'width'), fxControl('chorus', 'copies'), fxControl('chorus', 'wander'), fxControl('delay', 'shift'), fxControl('chorus', 'mode'), fxControl('delay', 'fade')].map((id) => MORPH_IDS.includes(id))")
     check("the morph walks Drift's three knobs and the shift, and leaves the two menus", walk == [True, True, True, True, False, False], str(walk))
 
     print("\n--- said at the smallest window ---")
@@ -179,7 +179,7 @@ with sync_playwright() as pw:
     q.wait_for_function("state.source && state.source.kind === 'host'", timeout=20000)
     q.evaluate("() => { setView('bench'); setBenchTab('space'); }"); q.wait_for_timeout(300)
     q.locator('[data-fx-on="chorus"]').click(); q.wait_for_timeout(200)
-    q.evaluate("() => { setControl('chorusMode', 'drift'); setControl('driftWidth', 80); paintRack(); }"); q.wait_for_timeout(400)
+    q.evaluate("() => { setControl(fxControl('chorus', 'mode'), 'drift'); setControl(fxControl('chorus', 'width'), 80); paintRack(); }"); q.wait_for_timeout(400)
     ends = """(word) => { const s = document.querySelector('[data-fx-sum=chorus]'), t = s.firstChild, i = t.textContent.indexOf(word);
       const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + word.length);
       return [r.getBoundingClientRect().right, s.getBoundingClientRect().right]; }"""

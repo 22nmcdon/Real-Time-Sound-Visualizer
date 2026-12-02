@@ -245,7 +245,7 @@ def run(kit):
 
     # --- the Plane amount ---
     def amount(setup, value):
-        lines = [["make", RATE, code(dict(BASE, **setup), 16)], ["to", 0.05], ["slider", "planeAmount", str(value)],
+        lines = [["make", RATE, code(dict(BASE, **setup), 16)], ["to", 0.05], ["slider", "pl1-amount", str(value)],
                  ["to", 0.06], ["read", "planetype"]]
         return kit.render(lines)[-1]["planetype"]
     sp, cu, cr = amount({}, 40), amount({"planeType": "custom"}, 57.5), amount({"planeType": "crush"}, 60)
@@ -316,7 +316,7 @@ def run(kit):
 
     # --- Spin switched in mid-chord ---
     def step(switch_ms, more=None):
-        extra = [["control", "switchMs", str(switch_ms)], ["to", 1.0], ["slider", "spinMix", "100"]]
+        extra = [["control", "switchMs", str(switch_ms)], ["to", 1.0], ["slider", "pl1-spinMix", "100"]]
         x = held(kit, dict(BASE, spinHand=0, **(more or {})), TRIAD, extra=extra, t=1.5)
         d = np.abs(np.diff(x, axis=0)).max(axis=1)
         around = d[int(1.0 * RATE) - 64:int(1.0 * RATE) + 4800].max()

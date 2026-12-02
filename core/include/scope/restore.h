@@ -80,10 +80,15 @@ inline const RangeSpec* rangeSpec(std::string_view id) {
   if (id == "lfoRate1") id = "lfoRate0";
   if (id == "lfoPhase1") id = "lfoPhase0";
   for (const auto& r : kRanges) if (id == r.id) return &r;
+  // A rack instance's (R2): its type's, by the name after the instance.
+  if (const auto c = rackControlOf(id))
+    for (std::size_t i = 0; i < c->type->rangeCount; i++) if (c->name == c->type->ranges[i].id) return &c->type->ranges[i];
   return nullptr;
 }
 inline const SelectSpec* selectSpec(std::string_view id) {
   for (const auto& s : kSelects) if (id == s.id) return &s;
+  if (const auto c = rackControlOf(id))
+    for (std::size_t i = 0; i < c->type->selectCount; i++) if (c->name == c->type->selects[i].id) return &c->type->selects[i];
   return nullptr;
 }
 inline bool selectHas(const SelectSpec& s, std::string_view value) {
@@ -172,13 +177,13 @@ class Controls {
      on the audio thread (P8a) - makes nothing: the writes below assign into
      that room rather than handing a new string over. */
   Controls() {
-    for (const auto& r : kRanges) ranges_[r.id] = r.value;
-    for (const auto& s : kSelects) {
-      std::string& value = selects_[s.id];
+    forEachRange([&](const std::string& id, const RangeSpec& r) { ranges_[id] = r.value; });
+    forEachSelect([&](const std::string& id, const SelectSpec& s) {
+      std::string& value = selects_[id];
       value.reserve(kJsNumberRoom);
       value.assign(s.value);
-      custom_[s.id].reserve(kJsNumberRoom);
-    }
+      custom_[id].reserve(kJsNumberRoom);
+    });
     // The drawn envelopes' shapes (18 Nov): text boxes, room made for the longest a shape is.
     for (const char* id : kTexts) texts_[id].reserve(640);
   }
@@ -696,35 +701,35 @@ inline const std::array<HandSectionSpec, kHandSections>& handSections() {
                                   "pictureFall" },
       { "bPictureAmount", "bScan", "bScanStrike", "bPictureResponds", "bPictureSwell", "bPictureFeel", "bPictureRise", "bPictureFall" },
       {}, 0 },
-    { "plane", "linkPlane", { "planeMirror", "planeLimit", "planeRadius", "planeTwist", "planeSnap", "planeScaleX", "planeScaleY",
-                              "planeShear", "planeTurn", "planeMode", "planeSoft", "planeType", "spinMix", "spinIn", "spinRatio",
-                              "spinHz", "spinHand", "spinLowKeep", "planeAmount", "orbitRing", "orbitColour" },
+    { "plane", "pl1-link", { "pl1-mirror", "pl1-limit", "pl1-radius", "pl1-twist", "pl1-snap", "pl1-scaleX", "pl1-scaleY",
+                              "pl1-shear", "pl1-turn", "pl1-mode", "pl1-soft", "pl1-type", "pl1-spinMix", "pl1-spinIn", "pl1-spinRatio",
+                              "pl1-spinHz", "pl1-spinHand", "pl1-spinLowKeep", "pl1-amount", "pl1-orbitRing", "pl1-orbitColour" },
       { "bMirror", "bLimit", "bRadius", "bTwist", "bSnap", "bScaleX", "bScaleY", "bShear", "bTurn", "bPlaneMode", "bPlaneSoft",
         "bPlaneType", "bSpinMix", "bSpinIn", "bSpinRatio", "bSpinHz", "bSpinHand", "bSpinLowKeep", "bOrbitRing", "bOrbitColour" },
       {}, 0 },
-    { "phaser", "linkPhaser", { "phaserMix", "phaserRate", "phaserDepth", "phaserFeedback" },
+    { "phaser", "ph1-link", { "ph1-mix", "ph1-rate", "ph1-depth", "ph1-feedback" },
       { "bPhaserMix", "bPhaserRate", "bPhaserDepth", "bPhaserFeedback" }, {}, 1 },
-    { "chorus", "linkChorus", { "chorusMix", "chorusRate", "chorusDepth", "chorusTime", "chorusFeedback", "chorusMode",
-                                "driftCopies", "driftWander", "driftWidth" },
+    { "chorus", "ch1-link", { "ch1-mix", "ch1-rate", "ch1-depth", "ch1-time", "ch1-feedback", "ch1-mode",
+                                "ch1-copies", "ch1-wander", "ch1-width" },
       { "bChorusMix", "bChorusRate", "bChorusDepth", "bChorusTime", "bChorusFeedback", "bChorusMode", "bDriftCopies",
         "bDriftWander", "bDriftWidth" }, {}, 2 },
-    { "delay", "linkDelay", { "delayMix", "delayMs", "delaySync", "delayFeedback", "delayPingPong", "delayTone", "delayLowCut",
-                              "delayWidth", "delayWow", "delayFade", "delayShift" },
+    { "delay", "dl1-link", { "dl1-mix", "dl1-ms", "dl1-sync", "dl1-feedback", "dl1-pingPong", "dl1-tone", "dl1-lowCut",
+                              "dl1-width", "dl1-wow", "dl1-fade", "dl1-shift" },
       { "bDelayMix", "bDelayMs", "bDelaySync", "bDelayFeedback", "bDelayPingPong", "bDelayTone", "bDelayLowCut", "bDelayWidth",
         "bDelayWow", "bDelayFade", "bDelayShift" },
       {}, 4 },
-    { "reverb", "linkReverb", { "reverbMix", "reverbSize", "reverbTone", "reverbPre", "reverbSpread" },
+    { "reverb", "rv1-link", { "rv1-mix", "rv1-size", "rv1-tone", "rv1-pre", "rv1-spread" },
       { "bReverbMix", "bReverbSize", "bReverbTone", "bReverbPre", "bReverbSpread" },
       {}, 8 },
     // The EQ (17 Nov), last so every section before it keeps its place.
-    { "eq", "linkEq", { "eqLow", "eqLowFreq", "eqMid", "eqMidFreq", "eqMidWidth", "eqHigh", "eqHighFreq", "eqOn",
-                        "eqCutLowFreq", "eqCutLowQ", "eqCutHighFreq", "eqCutHighQ",
-                        "eqCutLowOn", "eqLowOn", "eqMidOn", "eqHighOn", "eqCutHighOn" },
+    { "eq", "eq1-link", { "eq1-low", "eq1-lowFreq", "eq1-mid", "eq1-midFreq", "eq1-midWidth", "eq1-high", "eq1-highFreq", "eq1-on",
+                        "eq1-cutLowFreq", "eq1-cutLowQ", "eq1-cutHighFreq", "eq1-cutHighQ",
+                        "eq1-cutLowOn", "eq1-lowOn", "eq1-midOn", "eq1-highOn", "eq1-cutHighOn" },
       { "bEqLow", "bEqLowFreq", "bEqMid", "bEqMidFreq", "bEqMidWidth", "bEqHigh", "bEqHighFreq", "bEqOn",
         "bEqCutLowFreq", "bEqCutLowQ", "bEqCutHighFreq", "bEqCutHighQ",
         "bEqCutLowOn", "bEqLowOn", "bEqMidOn", "bEqHighOn", "bEqCutHighOn" }, {}, 16 },
     // Space (30 Nov), after the EQ, so every section before it keeps its place.
-    { "space", "linkSpace", { "spaceWidth", "spaceTurn", "spaceSwing", "spaceSync", "spaceOffset", "spaceFull" },
+    { "space", "sp1-link", { "sp1-width", "sp1-turn", "sp1-swing", "sp1-sync", "sp1-offset", "sp1-full" },
       { "bSpaceWidth", "bSpaceTurn", "bSpaceSwing", "bSpaceSync", "bSpaceOffset", "bSpaceFull" }, {}, 32 },
   } };
   return specs;
@@ -1081,34 +1086,34 @@ inline void planeAmountTo(Brain::PlaneShape& p, double a) {
 }
 // The panel's control the Plane amount is, for the type the panel shows: what a hand on it is kept as.
 inline const char* planeAmountControl(const Brain::PlaneShape& p) {
-  return p.type == kPlaneCustom ? "planeTwist" : p.type == kPlaneCrush ? "planeSnap" : p.type == kPlaneOrbit ? "orbitRing" : "spinMix";
+  return p.type == kPlaneCustom ? "pl1-twist" : p.type == kPlaneCrush ? "pl1-snap" : p.type == kPlaneOrbit ? "pl1-orbitRing" : "pl1-spinMix";
 }
 inline void syncPlanePanel(Brain& b, const Keyboard& keys) {
   const auto pct = [](double v) { return jsMathRound(v * 100); };
   const auto n = [](double v) { return toU16(jsNumberToString(v)); };
   b.planeShown = planeSide(b, keys);
   const Brain::PlaneShape& p = planeTarget(b, keys);
-  b.panel.setRangeNumber("planeTurn", pct(b.planeB.turn));
-  b.panel.setSelect("planeMirror", n(p.mirror));
-  b.panel.setSelect("planeLimit", n(p.limit));
-  b.panel.setRangeNumber("planeRadius", pct(p.radius));
-  b.panel.setRangeNumber("planeTwist", pct(p.twist));
-  b.panel.setSelect("planeSnap", n(p.snap));
-  b.panel.setRangeNumber("planeScaleX", pct(p.scaleX));
-  b.panel.setRangeNumber("planeScaleY", pct(p.scaleY));
-  b.panel.setRangeNumber("planeShear", pct(p.shear));
-  b.panel.setSelect("planeMode", p.each != 0 ? u"each" : u"chord");
-  b.panel.setRangeNumber("planeSoft", pct(p.soft));
-  b.panel.setSelect("planeType", std::u16string(planeTypeName(p.type)));
-  b.panel.setRangeNumber("spinMix", pct(p.spinMix));
-  b.panel.setSelect("spinIn", p.spinByNote != 0 ? u"note" : u"hz");
-  b.panel.setRangeNumber("spinRatio", pct(p.spinRatio));
-  b.panel.setRangeNumber("spinHz", pct(p.spinHz));
-  b.panel.setRangeNumber("spinHand", pct(p.spinHand));
-  b.panel.setRangeNumber("spinLowKeep", jsMathRound(p.spinLowKeep));
-  b.panel.setRangeNumber("orbitRing", pct(p.orbitRing));
-  b.panel.setRangeNumber("orbitColour", pct(p.orbitColour));
-  b.panel.setRangeNumber("planeAmount", planeAmountOf(p));
+  b.panel.setRangeNumber("pl1-turn", pct(b.planeB.turn));
+  b.panel.setSelect("pl1-mirror", n(p.mirror));
+  b.panel.setSelect("pl1-limit", n(p.limit));
+  b.panel.setRangeNumber("pl1-radius", pct(p.radius));
+  b.panel.setRangeNumber("pl1-twist", pct(p.twist));
+  b.panel.setSelect("pl1-snap", n(p.snap));
+  b.panel.setRangeNumber("pl1-scaleX", pct(p.scaleX));
+  b.panel.setRangeNumber("pl1-scaleY", pct(p.scaleY));
+  b.panel.setRangeNumber("pl1-shear", pct(p.shear));
+  b.panel.setSelect("pl1-mode", p.each != 0 ? u"each" : u"chord");
+  b.panel.setRangeNumber("pl1-soft", pct(p.soft));
+  b.panel.setSelect("pl1-type", std::u16string(planeTypeName(p.type)));
+  b.panel.setRangeNumber("pl1-spinMix", pct(p.spinMix));
+  b.panel.setSelect("pl1-spinIn", p.spinByNote != 0 ? u"note" : u"hz");
+  b.panel.setRangeNumber("pl1-spinRatio", pct(p.spinRatio));
+  b.panel.setRangeNumber("pl1-spinHz", pct(p.spinHz));
+  b.panel.setRangeNumber("pl1-spinHand", pct(p.spinHand));
+  b.panel.setRangeNumber("pl1-spinLowKeep", jsMathRound(p.spinLowKeep));
+  b.panel.setRangeNumber("pl1-orbitRing", pct(p.orbitRing));
+  b.panel.setRangeNumber("pl1-orbitColour", pct(p.orbitColour));
+  b.panel.setRangeNumber("pl1-amount", planeAmountOf(p));
 }
 // A's echo's time in force, or B's own.
 inline double delayTimeMs(const Brain& b, const Brain::EchoState& e) {
@@ -1149,51 +1154,51 @@ inline void syncEchoPanel(Brain& b, const Keyboard& keys) {
   const Brain::EchoState& ec = echoTarget(b, keys, kHandChorus);
   const Brain::EchoState& ep = echoTarget(b, keys, kHandPhaser);
   const Brain::EchoState& er = echoTarget(b, keys, kHandReverb);
-  b.panel.setRangeNumber("delayMix", jsMathRound(e.mix * 100));
-  b.panel.setRangeNumber("delayMs", !e.sync.empty() ? jsMathRound(delayTimeMs(b, e)) : e.ms);
-  b.panel.setRangeNumber("delayFeedback", jsMathRound(e.feedback * 100));
-  b.panel.setRangeNumber("delayTone", jsMathRound(e.tone * 100));
-  b.panel.setRangeNumber("delayLowCut", jsMathRound(e.lowCut * 100));
-  b.panel.setRangeNumber("delayWidth", jsMathRound(e.width * 100));
-  b.panel.setRangeNumber("delayWow", jsMathRound(e.wow * 100));
-  b.panel.setRangeNumber("delayShift", jsMathRound(e.shiftHz * 10));
-  b.panel.setSelect("delayFade", e.phosphor ? u"phosphor" : u"even");
-  b.panel.setRangeNumber("chorusMix", jsMathRound(ec.chorus * 100));
-  b.panel.setRangeNumber("chorusRate", jsMathRound(ec.rate * 100));
-  b.panel.setRangeNumber("chorusDepth", jsMathRound(ec.depthMs * 10));
-  b.panel.setRangeNumber("chorusTime", jsMathRound(ec.centreMs * 10));
-  b.panel.setRangeNumber("chorusFeedback", jsMathRound(ec.chorusFeedback * 100));
-  b.panel.setSelect("chorusMode", ec.drift ? u"drift" : u"chorus");
-  b.panel.setRangeNumber("driftCopies", jsMathRound(ec.driftCopies));
-  b.panel.setRangeNumber("driftWander", jsMathRound(ec.driftWander * 100));
-  b.panel.setRangeNumber("driftWidth", jsMathRound(ec.driftWidth * 100));
-  b.panel.setRangeNumber("phaserMix", jsMathRound(ep.phaser * 100));
-  b.panel.setRangeNumber("phaserRate", jsMathRound(ep.phRate * 100));
-  b.panel.setRangeNumber("phaserDepth", jsMathRound(ep.phDepth * 100));
-  b.panel.setRangeNumber("phaserFeedback", jsMathRound(ep.phFeedback * 100));
-  b.panel.setRangeNumber("reverbMix", jsMathRound(er.rvMix * 100));
-  b.panel.setRangeNumber("reverbSize", jsMathRound(er.rvSize * 100));
-  b.panel.setRangeNumber("reverbTone", jsMathRound(er.rvTone * 100));
-  b.panel.setRangeNumber("reverbPre", jsMathRound(er.rvPre));
-  b.panel.setRangeNumber("reverbSpread", jsMathRound(er.rvSpread * 100));
+  b.panel.setRangeNumber("dl1-mix", jsMathRound(e.mix * 100));
+  b.panel.setRangeNumber("dl1-ms", !e.sync.empty() ? jsMathRound(delayTimeMs(b, e)) : e.ms);
+  b.panel.setRangeNumber("dl1-feedback", jsMathRound(e.feedback * 100));
+  b.panel.setRangeNumber("dl1-tone", jsMathRound(e.tone * 100));
+  b.panel.setRangeNumber("dl1-lowCut", jsMathRound(e.lowCut * 100));
+  b.panel.setRangeNumber("dl1-width", jsMathRound(e.width * 100));
+  b.panel.setRangeNumber("dl1-wow", jsMathRound(e.wow * 100));
+  b.panel.setRangeNumber("dl1-shift", jsMathRound(e.shiftHz * 10));
+  b.panel.setSelect("dl1-fade", e.phosphor ? u"phosphor" : u"even");
+  b.panel.setRangeNumber("ch1-mix", jsMathRound(ec.chorus * 100));
+  b.panel.setRangeNumber("ch1-rate", jsMathRound(ec.rate * 100));
+  b.panel.setRangeNumber("ch1-depth", jsMathRound(ec.depthMs * 10));
+  b.panel.setRangeNumber("ch1-time", jsMathRound(ec.centreMs * 10));
+  b.panel.setRangeNumber("ch1-feedback", jsMathRound(ec.chorusFeedback * 100));
+  b.panel.setSelect("ch1-mode", ec.drift ? u"drift" : u"chorus");
+  b.panel.setRangeNumber("ch1-copies", jsMathRound(ec.driftCopies));
+  b.panel.setRangeNumber("ch1-wander", jsMathRound(ec.driftWander * 100));
+  b.panel.setRangeNumber("ch1-width", jsMathRound(ec.driftWidth * 100));
+  b.panel.setRangeNumber("ph1-mix", jsMathRound(ep.phaser * 100));
+  b.panel.setRangeNumber("ph1-rate", jsMathRound(ep.phRate * 100));
+  b.panel.setRangeNumber("ph1-depth", jsMathRound(ep.phDepth * 100));
+  b.panel.setRangeNumber("ph1-feedback", jsMathRound(ep.phFeedback * 100));
+  b.panel.setRangeNumber("rv1-mix", jsMathRound(er.rvMix * 100));
+  b.panel.setRangeNumber("rv1-size", jsMathRound(er.rvSize * 100));
+  b.panel.setRangeNumber("rv1-tone", jsMathRound(er.rvTone * 100));
+  b.panel.setRangeNumber("rv1-pre", jsMathRound(er.rvPre));
+  b.panel.setRangeNumber("rv1-spread", jsMathRound(er.rvSpread * 100));
   const Brain::EchoState& eq = echoTarget(b, keys, kHandEq);
-  b.panel.setRangeNumber("eqLow", jsMathRound(eq.eqLow * 10));
-  b.panel.setRangeNumber("eqLowFreq", eq.eqLowPos);
-  b.panel.setRangeNumber("eqMid", jsMathRound(eq.eqMid * 10));
-  b.panel.setRangeNumber("eqMidFreq", eq.eqMidPos);
-  b.panel.setRangeNumber("eqMidWidth", jsMathRound(eq.eqWidth * 10));
-  b.panel.setRangeNumber("eqHigh", jsMathRound(eq.eqHigh * 10));
-  b.panel.setRangeNumber("eqHighFreq", eq.eqHighPos);
-  b.panel.setRangeNumber("eqCutLowFreq", eq.eqCutLowPos);
-  b.panel.setRangeNumber("eqCutLowQ", jsMathRound(eq.eqCutLowQ * 100));
-  b.panel.setRangeNumber("eqCutHighFreq", eq.eqCutHighPos);
-  b.panel.setRangeNumber("eqCutHighQ", jsMathRound(eq.eqCutHighQ * 100));
+  b.panel.setRangeNumber("eq1-low", jsMathRound(eq.eqLow * 10));
+  b.panel.setRangeNumber("eq1-lowFreq", eq.eqLowPos);
+  b.panel.setRangeNumber("eq1-mid", jsMathRound(eq.eqMid * 10));
+  b.panel.setRangeNumber("eq1-midFreq", eq.eqMidPos);
+  b.panel.setRangeNumber("eq1-midWidth", jsMathRound(eq.eqWidth * 10));
+  b.panel.setRangeNumber("eq1-high", jsMathRound(eq.eqHigh * 10));
+  b.panel.setRangeNumber("eq1-highFreq", eq.eqHighPos);
+  b.panel.setRangeNumber("eq1-cutLowFreq", eq.eqCutLowPos);
+  b.panel.setRangeNumber("eq1-cutLowQ", jsMathRound(eq.eqCutLowQ * 100));
+  b.panel.setRangeNumber("eq1-cutHighFreq", eq.eqCutHighPos);
+  b.panel.setRangeNumber("eq1-cutHighQ", jsMathRound(eq.eqCutHighQ * 100));
   const Brain::EchoState& sp = echoTarget(b, keys, kHandSpace);
-  b.panel.setRangeNumber("spaceWidth", jsMathRound(sp.spWidth * 100));
-  b.panel.setRangeNumber("spaceTurn", jsMathRound(sp.spTurn));
-  b.panel.setRangeNumber("spaceSwing", jsMathRound(sp.spSwing * 100));
-  b.panel.setRangeNumber("spaceOffset", jsMathRound(sp.spOffset * 10));
-  b.panel.setSelect("spaceSync", utf8To16(sp.spSync));
+  b.panel.setRangeNumber("sp1-width", jsMathRound(sp.spWidth * 100));
+  b.panel.setRangeNumber("sp1-turn", jsMathRound(sp.spTurn));
+  b.panel.setRangeNumber("sp1-swing", jsMathRound(sp.spSwing * 100));
+  b.panel.setRangeNumber("sp1-offset", jsMathRound(sp.spOffset * 10));
+  b.panel.setSelect("sp1-sync", utf8To16(sp.spSync));
 }
 /* The EQ's frequencies from their knobs' places (17 Nov), the page's EQ_BANDS:
    four octaves from 40 Hz for the low shelf, six from 125 Hz for the mid, four
@@ -2462,89 +2467,89 @@ inline void sliderInput(const std::string& id, Brain& b, Generator& gen, Keyboar
     if (!handLinked(b, kHandGen)) gen.setBars(bars.data(), bars.size(), layer);
     else { gen.setBars(bars.data(), bars.size(), 0); gen.setBars(bars.data(), bars.size(), 1); keptAFollows(b, "bars"); }
   }
-  else if (id == "planeRadius" || id == "planeTwist" || id == "planeScaleX" || id == "planeScaleY" || id == "planeShear"
-           || id == "planeSoft") {
+  else if (id == "pl1-radius" || id == "pl1-twist" || id == "pl1-scaleX" || id == "pl1-scaleY" || id == "pl1-shear"
+           || id == "pl1-soft") {
     Brain::PlaneShape& p = planeTarget(b, keys);
-    double& field = id == "planeRadius" ? p.radius : id == "planeTwist" ? p.twist
-                  : id == "planeScaleX" ? p.scaleX : id == "planeScaleY" ? p.scaleY : id == "planeSoft" ? p.soft : p.shear;
+    double& field = id == "pl1-radius" ? p.radius : id == "pl1-twist" ? p.twist
+                  : id == "pl1-scaleX" ? p.scaleX : id == "pl1-scaleY" ? p.scaleY : id == "pl1-soft" ? p.soft : p.shear;
     field = v / 100;
     syncPlanePanel(b, keys);
     syncPlane(b, gen);
   }
   // Spin's (1 Dec), each in its own units: the ratio and the hertz in hundredths, Low keep in hertz.
   // Orbit's (1 Dec): Ring and Colour, in hundredths.
-  else if (id == "orbitRing" || id == "orbitColour") {
+  else if (id == "pl1-orbitRing" || id == "pl1-orbitColour") {
     Brain::PlaneShape& p = planeTarget(b, keys);
-    (id == "orbitRing" ? p.orbitRing : p.orbitColour) = v / 100;
+    (id == "pl1-orbitRing" ? p.orbitRing : p.orbitColour) = v / 100;
     syncPlanePanel(b, keys);
     syncPlane(b, gen);
   }
-  else if (id == "spinMix" || id == "spinRatio" || id == "spinHz" || id == "spinHand" || id == "spinLowKeep") {
+  else if (id == "pl1-spinMix" || id == "pl1-spinRatio" || id == "pl1-spinHz" || id == "pl1-spinHand" || id == "pl1-spinLowKeep") {
     Brain::PlaneShape& p = planeTarget(b, keys);
-    if (id == "spinLowKeep") p.spinLowKeep = v;
-    else (id == "spinMix" ? p.spinMix : id == "spinRatio" ? p.spinRatio : id == "spinHz" ? p.spinHz : p.spinHand) = v / 100;
+    if (id == "pl1-spinLowKeep") p.spinLowKeep = v;
+    else (id == "pl1-spinMix" ? p.spinMix : id == "pl1-spinRatio" ? p.spinRatio : id == "pl1-spinHz" ? p.spinHz : p.spinHand) = v / 100;
     syncPlanePanel(b, keys);
     syncPlane(b, gen);
   }
   // The Plane amount (1 Dec): the host's knob, the type's main amount (planeAmountTo says how).
-  else if (id == "planeAmount") {
+  else if (id == "pl1-amount") {
     planeAmountTo(planeTarget(b, keys), v);
     syncPlanePanel(b, keys);
     syncPlane(b, gen);
   }
   // B's alone, whichever layer is on the panel.
-  else if (id == "planeTurn") { b.planeB.turn = v / 100; syncPlanePanel(b, keys); syncPlane(b, gen); }
-  else if (id == "delayMix" || id == "delayMs" || id == "delayFeedback" || id == "delayTone" || id == "delayLowCut"
-           || id == "delayWidth" || id == "delayWow" || id == "delayShift" || id == "driftCopies" || id == "driftWander"
-           || id == "driftWidth" || id == "chorusMix" || id == "chorusRate"
-           || id == "chorusDepth" || id == "chorusTime" || id == "chorusFeedback" || id == "phaserMix"
-           || id == "phaserRate" || id == "phaserDepth" || id == "phaserFeedback" || id == "reverbMix"
-           || id == "reverbSize" || id == "reverbTone" || id == "reverbPre" || id == "reverbSpread"
-           || id == "eqLow" || id == "eqLowFreq" || id == "eqMid" || id == "eqMidFreq" || id == "eqMidWidth"
-           || id == "eqHigh" || id == "eqHighFreq" || id == "eqCutLowFreq" || id == "eqCutLowQ" || id == "eqCutHighFreq"
-           || id == "eqCutHighQ" || id == "spaceWidth" || id == "spaceTurn" || id == "spaceSwing" || id == "spaceOffset") {
+  else if (id == "pl1-turn") { b.planeB.turn = v / 100; syncPlanePanel(b, keys); syncPlane(b, gen); }
+  else if (id == "dl1-mix" || id == "dl1-ms" || id == "dl1-feedback" || id == "dl1-tone" || id == "dl1-lowCut"
+           || id == "dl1-width" || id == "dl1-wow" || id == "dl1-shift" || id == "ch1-copies" || id == "ch1-wander"
+           || id == "ch1-width" || id == "ch1-mix" || id == "ch1-rate"
+           || id == "ch1-depth" || id == "ch1-time" || id == "ch1-feedback" || id == "ph1-mix"
+           || id == "ph1-rate" || id == "ph1-depth" || id == "ph1-feedback" || id == "rv1-mix"
+           || id == "rv1-size" || id == "rv1-tone" || id == "rv1-pre" || id == "rv1-spread"
+           || id == "eq1-low" || id == "eq1-lowFreq" || id == "eq1-mid" || id == "eq1-midFreq" || id == "eq1-midWidth"
+           || id == "eq1-high" || id == "eq1-highFreq" || id == "eq1-cutLowFreq" || id == "eq1-cutLowQ" || id == "eq1-cutHighFreq"
+           || id == "eq1-cutHighQ" || id == "sp1-width" || id == "sp1-turn" || id == "sp1-swing" || id == "sp1-offset") {
     // Each module's own target (G6).
     const int sec = handSectionOfControl(id);
     Brain::EchoState& e = echoTarget(b, keys, sec);
-    if (id == "delayMix") e.mix = v / 100;
-    else if (id == "delayMs") e.ms = v;
-    else if (id == "delayFeedback") e.feedback = v / 100;
-    else if (id == "delayTone") e.tone = v / 100;
-    else if (id == "delayLowCut") e.lowCut = v / 100;
-    else if (id == "delayWidth") e.width = v / 100;
-    else if (id == "delayWow") e.wow = v / 100;
-    else if (id == "delayShift") e.shiftHz = v / 10;
-    else if (id == "driftCopies") e.driftCopies = v;
-    else if (id == "driftWander") e.driftWander = v / 100;
-    else if (id == "driftWidth") e.driftWidth = v / 100;
-    else if (id == "chorusMix") e.chorus = v / 100;
-    else if (id == "chorusRate") e.rate = v / 100;
-    else if (id == "chorusDepth") e.depthMs = v / 10;
-    else if (id == "chorusTime") e.centreMs = v / 10;
-    else if (id == "chorusFeedback") e.chorusFeedback = v / 100;
-    else if (id == "phaserMix") e.phaser = v / 100;
-    else if (id == "phaserRate") e.phRate = v / 100;
-    else if (id == "phaserDepth") e.phDepth = v / 100;
-    else if (id == "phaserFeedback") e.phFeedback = v / 100;
-    else if (id == "reverbMix") e.rvMix = v / 100;
-    else if (id == "reverbSize") e.rvSize = v / 100;
-    else if (id == "reverbTone") e.rvTone = v / 100;
-    else if (id == "reverbPre") e.rvPre = v;
-    else if (id == "reverbSpread") e.rvSpread = v / 100;
-    else if (id == "eqLow") e.eqLow = v / 10;
-    else if (id == "eqLowFreq") e.eqLowPos = v;
-    else if (id == "eqMid") e.eqMid = v / 10;
-    else if (id == "eqMidFreq") e.eqMidPos = v;
-    else if (id == "eqMidWidth") e.eqWidth = v / 10;
-    else if (id == "eqHigh") e.eqHigh = v / 10;
-    else if (id == "eqHighFreq") e.eqHighPos = v;
-    else if (id == "eqCutLowFreq") e.eqCutLowPos = v;
-    else if (id == "eqCutLowQ") e.eqCutLowQ = v / 100;
-    else if (id == "eqCutHighFreq") e.eqCutHighPos = v;
-    else if (id == "spaceWidth") e.spWidth = v / 100;
-    else if (id == "spaceTurn") e.spTurn = v;
-    else if (id == "spaceSwing") e.spSwing = v / 100;
-    else if (id == "spaceOffset") e.spOffset = v / 10;
+    if (id == "dl1-mix") e.mix = v / 100;
+    else if (id == "dl1-ms") e.ms = v;
+    else if (id == "dl1-feedback") e.feedback = v / 100;
+    else if (id == "dl1-tone") e.tone = v / 100;
+    else if (id == "dl1-lowCut") e.lowCut = v / 100;
+    else if (id == "dl1-width") e.width = v / 100;
+    else if (id == "dl1-wow") e.wow = v / 100;
+    else if (id == "dl1-shift") e.shiftHz = v / 10;
+    else if (id == "ch1-copies") e.driftCopies = v;
+    else if (id == "ch1-wander") e.driftWander = v / 100;
+    else if (id == "ch1-width") e.driftWidth = v / 100;
+    else if (id == "ch1-mix") e.chorus = v / 100;
+    else if (id == "ch1-rate") e.rate = v / 100;
+    else if (id == "ch1-depth") e.depthMs = v / 10;
+    else if (id == "ch1-time") e.centreMs = v / 10;
+    else if (id == "ch1-feedback") e.chorusFeedback = v / 100;
+    else if (id == "ph1-mix") e.phaser = v / 100;
+    else if (id == "ph1-rate") e.phRate = v / 100;
+    else if (id == "ph1-depth") e.phDepth = v / 100;
+    else if (id == "ph1-feedback") e.phFeedback = v / 100;
+    else if (id == "rv1-mix") e.rvMix = v / 100;
+    else if (id == "rv1-size") e.rvSize = v / 100;
+    else if (id == "rv1-tone") e.rvTone = v / 100;
+    else if (id == "rv1-pre") e.rvPre = v;
+    else if (id == "rv1-spread") e.rvSpread = v / 100;
+    else if (id == "eq1-low") e.eqLow = v / 10;
+    else if (id == "eq1-lowFreq") e.eqLowPos = v;
+    else if (id == "eq1-mid") e.eqMid = v / 10;
+    else if (id == "eq1-midFreq") e.eqMidPos = v;
+    else if (id == "eq1-midWidth") e.eqWidth = v / 10;
+    else if (id == "eq1-high") e.eqHigh = v / 10;
+    else if (id == "eq1-highFreq") e.eqHighPos = v;
+    else if (id == "eq1-cutLowFreq") e.eqCutLowPos = v;
+    else if (id == "eq1-cutLowQ") e.eqCutLowQ = v / 100;
+    else if (id == "eq1-cutHighFreq") e.eqCutHighPos = v;
+    else if (id == "sp1-width") e.spWidth = v / 100;
+    else if (id == "sp1-turn") e.spTurn = v;
+    else if (id == "sp1-swing") e.spSwing = v / 100;
+    else if (id == "sp1-offset") e.spOffset = v / 10;
     else e.eqCutHighQ = v / 100;
     syncEchoPanel(b, keys);
     syncEcho(b, gen);
@@ -2630,29 +2635,29 @@ inline bool controlChange(const std::string& id, const std::u16string& written, 
     }
   }
   // The plane and the echo.
-  else if (id == "planeMirror" || id == "planeLimit" || id == "planeSnap") {
+  else if (id == "pl1-mirror" || id == "pl1-limit" || id == "pl1-snap") {
     Brain::PlaneShape& p = planeTarget(b, keys);
-    (id == "planeMirror" ? p.mirror : id == "planeLimit" ? p.limit : p.snap) = number;
+    (id == "pl1-mirror" ? p.mirror : id == "pl1-limit" ? p.limit : p.snap) = number;
     syncPlanePanel(b, keys); syncPlane(b, gen);
   }
   // Chord or Each note (30 Nov): a word, so not `number`.
-  else if (id == "planeMode") {
+  else if (id == "pl1-mode") {
     planeTarget(b, keys).each = text == "each" ? 1 : 0;
     syncPlanePanel(b, keys); syncPlane(b, gen);
   }
   // The type and Spin's rate's unit (1 Dec): words too.
-  else if (id == "planeType") {
+  else if (id == "pl1-type") {
     planeTarget(b, keys).type = planeTypeOf(utf8To16(text));
     syncPlanePanel(b, keys); syncPlane(b, gen);
   }
-  else if (id == "spinIn") {
+  else if (id == "pl1-spinIn") {
     planeTarget(b, keys).spinByNote = text == "hz" ? 0 : 1;
     syncPlanePanel(b, keys); syncPlane(b, gen);
   }
-  else if (id == "delaySync") { echoTarget(b, keys, kHandDelay).sync = text; syncEchoPanel(b, keys); syncEcho(b, gen); }
+  else if (id == "dl1-sync") { echoTarget(b, keys, kHandDelay).sync = text; syncEchoPanel(b, keys); syncEcho(b, gen); }
   // Space's swing in bars, and its whole rotation (30 Nov).
-  else if (id == "spaceSync") { echoTarget(b, keys, kHandSpace).spSync = text; syncEchoPanel(b, keys); syncEcho(b, gen); }
-  else if (id == "spaceFull") { echoTarget(b, keys, kHandSpace).spFull = checked; syncEcho(b, gen); }
+  else if (id == "sp1-sync") { echoTarget(b, keys, kHandSpace).spSync = text; syncEchoPanel(b, keys); syncEcho(b, gen); }
+  else if (id == "sp1-full") { echoTarget(b, keys, kHandSpace).spFull = checked; syncEcho(b, gen); }
   // F5b: the rack's order, one for both layers whichever is on the panel; a menu
   // value it has not got reads "" and is the first order, as on the page.
   else if (id == "fxOrder") {
@@ -2661,17 +2666,17 @@ inline bool controlChange(const std::string& id, const std::u16string& written, 
     rackReorder(b);
     syncEcho(b, gen);
   }
-  else if (id == "delayPingPong") { echoTarget(b, keys, kHandDelay).pingPong = checked; syncEcho(b, gen); }
+  else if (id == "dl1-pingPong") { echoTarget(b, keys, kHandDelay).pingPong = checked; syncEcho(b, gen); }
   // The Delay's fade and the Chorus's mode (1 Dec), each module's own target; a value the menu has not got is the first.
-  else if (id == "delayFade") { echoTarget(b, keys, kHandDelay).phosphor = text == "phosphor"; syncEchoPanel(b, keys); syncEcho(b, gen); }
-  else if (id == "chorusMode") { echoTarget(b, keys, kHandChorus).drift = text == "drift"; syncEchoPanel(b, keys); syncEcho(b, gen); }
+  else if (id == "dl1-fade") { echoTarget(b, keys, kHandDelay).phosphor = text == "phosphor"; syncEchoPanel(b, keys); syncEcho(b, gen); }
+  else if (id == "ch1-mode") { echoTarget(b, keys, kHandChorus).drift = text == "drift"; syncEchoPanel(b, keys); syncEcho(b, gen); }
   // The EQ's switch, a field (17 Nov), as the ping-pong is: the module's own target.
-  else if (id == "eqOn") { echoTarget(b, keys, kHandEq).eqOn = checked; syncEcho(b, gen); }
+  else if (id == "eq1-on") { echoTarget(b, keys, kHandEq).eqOn = checked; syncEcho(b, gen); }
   // Each band's own switch (23 Nov), the same way.
-  else if (id == "eqLowOn" || id == "eqMidOn" || id == "eqHighOn" || id == "eqCutLowOn" || id == "eqCutHighOn") {
+  else if (id == "eq1-lowOn" || id == "eq1-midOn" || id == "eq1-highOn" || id == "eq1-cutLowOn" || id == "eq1-cutHighOn") {
     Brain::EchoState& e = echoTarget(b, keys, kHandEq);
-    (id == "eqLowOn" ? e.eqLowOn : id == "eqMidOn" ? e.eqMidOn : id == "eqHighOn" ? e.eqHighOn
-     : id == "eqCutLowOn" ? e.eqCutLowOn : e.eqCutHighOn) = checked;
+    (id == "eq1-lowOn" ? e.eqLowOn : id == "eq1-midOn" ? e.eqMidOn : id == "eq1-highOn" ? e.eqHighOn
+     : id == "eq1-cutLowOn" ? e.eqCutLowOn : e.eqCutHighOn) = checked;
     syncEcho(b, gen);
   }
   // The key and the quantiser.
@@ -2972,7 +2977,7 @@ inline bool controlClick(const std::string& id, Brain& b, Generator& gen, Keyboa
   }
 
   else if (id == "menvPhrase" || id == "menvEvery") gen.set("menvEvery", id == "menvEvery" ? 1 : 0);
-  else if (id == "planeOS1" || id == "planeOS2" || id == "planeOS4") {
+  else if (id == "pl1-os1" || id == "pl1-os2" || id == "pl1-os4") {
     b.plane.os = id.back() - '0';
     syncPlanePanel(b, keys); syncPlane(b, gen);
   }
