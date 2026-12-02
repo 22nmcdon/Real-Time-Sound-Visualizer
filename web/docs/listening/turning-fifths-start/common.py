@@ -28,9 +28,21 @@ def bank():
 
 PRESET, BASE = bank()
 
+# The lead-in the rigs now take (README): off here by default, since clips.py renders the study's own
+# start on purpose; blind.py turns it on. LEAD_S seconds of the instrument before a script's first moment.
+LEAD_S = 2.0
+LEAD_ON = False
+
+def lead_in(lines):
+    if not LEAD_ON: return lines
+    out = [list(lines[0]), ["to", LEAD_S]]
+    for l in lines[1:]:
+        out.append(["to", LEAD_S + l[1]] if l[0] == "to" else list(l))
+    return out
+
 def _run(lines, renderer, env, width, tag, stdout=False):
     script, audio = (os.path.join(BUILD, "%s-%s-%d.%s" % (p, tag, os.getpid(), x)) for p, x in (("s", "txt"), ("a", "f32")))
-    out = [[l[0], l[1], audio] if l[0] == "record" and len(l) == 3 else l for l in lines]
+    out = [[l[0], l[1], audio] if l[0] == "record" and len(l) == 3 else l for l in lead_in(lines)]
     with open(script, "w") as f: f.write("\n".join(json.dumps(l) for l in out) + "\n")
     full = {k: v for k, v in os.environ.items() if not k.startswith("PROTO_")}
     full.update({k: str(v) for k, v in (env or {}).items()})
@@ -42,7 +54,7 @@ def _run(lines, renderer, env, width, tag, stdout=False):
 
 def render(lines, renderer="proto", env=None):
     """One render, the recorded pair as float64 (n, 2), cached by the binary, the script and the environment."""
-    key = json.dumps([renderer, os.path.getmtime(RENDER[renderer]), lines, sorted((env or {}).items())], default=str)
+    key = json.dumps([renderer, os.path.getmtime(RENDER[renderer]), lines, sorted((env or {}).items()), LEAD_ON], default=str)
     tag = hashlib.sha1(key.encode()).hexdigest()[:20]
     cached = os.path.join(CACHE_DIR, tag + ".npy")
     if os.path.exists(cached): return np.load(cached)

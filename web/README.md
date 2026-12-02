@@ -9154,3 +9154,29 @@ since the key lands up to the chord window after it is sent. Its null splices ha
 out at a crest; a quarter, tried first, landed where the two sides met. One trap in the harness:
 the piece's own null took the reset out by its exact text, so on every mutant it threw before a
 check ran, and a pass counting FAIL lines read five survivors. Count a crash as a crash.
+
+## A study's render hears Scan unread unless the instrument runs first (2 Dec)
+
+The owner heard the start of Turning fifths as wrong in the loop study's blind sets 1 and 4
+("the start of the other three really threw it off"). It was the renders, not the sound
+(`web/docs/listening/turning-fifths-start/`). Every listening rig made a fresh instrument for
+each clip and struck the first note 0.2 s later, before Scan had read the screen. A layer with
+no table plays the plain shape (`osc.h`'s `scanMix`), so each scanned note began at full level
+for 54 ms. Then the first table landed, read off the first frame of a half-drawn figure: the level
+fell 9 dB inside 0.2 s and wobbled while the read circle followed the real figure over its one
+second (`kScanFollow`). A player never hears that state, because the screen has been running.
+So any study render must run the instrument before its first note. The loop study's, the Orbit
+study's and the Plane prototypes' rigs now run it 2 s first (`lead_in` in each `common.py`). Each
+checks that Scan has a table at Turning fifths' first note, and its null, a render made 0.2 s
+before the note, finds none. The study's own matching was not to blame: set 1's four gains agreed
+to 0.1 dB and its peak cap never acted. The tell that it was the renders: set 1's A, the one
+clip the owner liked, was the same to the bit as C for its first four seconds.
+
+The instrument had one way into the same state. A load holds Scan still for a quarter of a second
+(`ScanReader::freeze`). Loading a scanned sound over one whose Scan was off, which is how the page
+opens on the base sine, left the layer with no table for that time, so a chord struck within it
+began with the same blip and gulp. Since 2 Dec the freeze holds only a layer that has a table to go
+on playing. A layer with none reads at once: its first table came 4 ms after the load where it had
+come at 254 ms (`core/tests/pieces/scanfreeze.py`; each threshold is the other case's null, and a
+copy with the freeze for everyone, and one with no freeze, each fail it). It still cannot start
+before there is a figure on the screen.

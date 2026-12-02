@@ -13,6 +13,14 @@ def level_svg(levels, w=230, h=70, lo=-30, hi=-5):
     return ('<svg viewBox="0 0 %d %d" role="img" aria-label="level every 20 ms">%s'
             '<polyline points="%s" fill="none" stroke="var(--ink)" stroke-width="1.2"/></svg>' % (w, h, grid, pts))
 
+B = json.load(open(os.path.join(HERE, "blind.json")))
+blind = []
+for st in B["sets"]:
+    cells = "".join('<div class="clip"><div><b>%s</b></div><audio controls preload="none" src="%s"></audio></div>' % (c["letter"], esc(c["audio"])) for c in st["clips"])
+    reveal = "; ".join("%s is %s" % (c["letter"], esc(c["label"])) for c in st["clips"])
+    blind.append('<h3>%s</h3><p class="soft">One gain for the set (%+.1f dB). The first note now opens at %.1f dB in its first 54 ms, from a read screen.</p>'
+                 '<div class="clips">%s</div><details><summary>Which is which</summary><p>%s.</p></details>' % (esc(st["title"]), st["gain_db"], st["first54"], cells, reveal))
+
 rows = []
 for r in R["rows"]:
     cells = "".join('<div class="clip"><div><b>%s</b></div><div class="soft">%s</div>%s'
@@ -43,9 +51,15 @@ So the page's matching and encoding did not make the start. The renders did, bec
 <p>A player meets that same state in the instrument too, for any chord struck within about 0.3 s of loading a scanned preset
 over one whose Scan is off. The page opens on the base sine, whose Scan is off, and a load holds Scan still for a quarter of a second (the last row).</p>
 </div>
+<h2>A fresh blind pair</h2>
+<p>Sets 1 and 4 rendered again as every listening rig now renders: the instrument runs %.0f s before the first note, so Scan has
+read the screen (the loop study's, the Orbit study's and the Plane prototypes' rigs carry the lead-in, with a check that Scan has a table at the
+first note and its null). New letters, and one gain for each set, so no clip is matched alone. Listen before opening the answers.</p>
+%s
+<h2>Isolating it</h2>
 %s
 <p class="soft">Each trace is the clip's level every 20 ms, from -5 dB at the top to -30 dB at the bottom, before the row's gain.
 Made by clips.py with the core as it is. The "snapping" clips come from patch.py's copy, which with no PATCH_ variable set is the core to the bit (%s).</p>
-</main></body></html>""" % (STYLE, "\n".join(rows), "checked" if R["idle_is_core"] else "NOT the core")
+</main></body></html>""" % (STYLE, B["lead_s"], "\n".join(blind), "\n".join(rows), "checked" if R["idle_is_core"] else "NOT the core")
 open(os.path.join(HERE, "index.html"), "w").write(page)
 print(len(page))

@@ -303,7 +303,8 @@ class Instrument {
       hand.a.push_back(Json::string(std::string_view("k"))); hand.a.push_back(Json::string(std::string_view("editHandB")));
       remember("k:hand#" + std::to_string(++presses_), std::move(hand));
     }
-    // Nothing read for a quarter of a second while it lands, as the page's restoreInto opens with scanFreeze.
+    // Nothing read for a quarter of a second while it lands, as the page's restoreInto opens with scanFreeze -
+    // for a layer with a table to go on playing; one with none reads at once (ScanReader::freeze says why).
     scan_->freeze(nowMs_);
     /* The sliders moved since this setup was first loaded, as a state saved
        before the menus reached the plugin wrote them: "id=value;...", put back

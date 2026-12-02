@@ -413,7 +413,15 @@ class ScanReader {
      a layer's ring on the picture it reads. The page's scanPicturesOf. */
   std::array<int, 2> reads { { 0, 0 } };
 
-  // scanFreeze: nothing read for a quarter of a second while a setup lands.
+  /* scanFreeze: nothing read for a quarter of a second while a setup lands -
+     for a layer that has a table to go on playing. A layer with none (a
+     scanned setup loaded over one whose Scan was off, as the page opens on
+     the base sine) reads at once (2 Dec): held still, its notes played the
+     plain shape at full level for the quarter second and then dropped as
+     the first table landed, the blip and gulp the owner heard at the start
+     of Turning fifths (web/docs/listening/turning-fifths-start/). Its first
+     table still comes a frame or three after the screen is lit, which
+     nothing can shorten: no table can be read before there is a figure. */
   void freeze(double nowMs) { frozenUntil = nowMs + kScanFreezeMs; }
 
   /* scanStep, for `count` layers (two while the keyboard is split or
@@ -444,15 +452,19 @@ class ScanReader {
     for (std::size_t l = 0; l < layers; l++)
       if (wants[l]) for (std::size_t i = 0; i < reading[l]; i++) reads[l] |= 1 << from[l][i];
     const bool frozen = nowMs < frozenUntil;
+    // Which layers the freeze holds: those with a table to go on playing (freeze, above).
+    std::array<bool, 2> held_ { { false, false } };
+    for (std::size_t l = 0; l < layers; l++) held_[l] = frozen && core.scanTable(static_cast<int>(l)) != nullptr;
     std::array<bool, 2> read_ { { false, false } };
     for (std::size_t p = 0; p < 2; p++) {
-      bool used = false;
+      bool used = false, unheld = false;
       for (std::size_t l = 0; l < 2; l++)
-        for (std::size_t i = 0; i < reading[l]; i++) used = used || (wants[l] && from[l][i] == p);
+        for (std::size_t i = 0; i < reading[l]; i++)
+          if (wants[l] && from[l][i] == p) { used = true; unheld = unheld || !held_[l]; }
       if (!used) { paths[p].reset(); continue; }
       const ScanPicture<Cell>& pic = in.pictures[p];
       paths[p] = scanFollow(paths[p], pic.grid, pic.length, elapsedMs / 1000);
-      if (paths[p] && !frozen) read_[p] = read(pic.grid, pic.length, *paths[p], soft, readings_[p]);
+      if (paths[p] && unheld) read_[p] = read(pic.grid, pic.length, *paths[p], soft, readings_[p]);
     }
     const bool crossed = in.live && in.reads[0] != "A" && in.reads[1] != "B";
     for (std::size_t l = 0; l < layers; l++) {
@@ -464,7 +476,7 @@ class ScanReader {
         held[l] = hold;
         core.set("scanHold", hold, layer);
       }
-      bool all = true;
+      bool all = !held_[l];
       for (std::size_t i = 0; i < reading[l]; i++) all = all && read_[from[l][i]];
       if (!all) continue;
       const std::array<double, kScanPoints>* points = &readings_[from[l][0]];
