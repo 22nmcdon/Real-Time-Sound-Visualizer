@@ -1,0 +1,170 @@
+[
+ {
+  "name": "Drawbar organ",
+  "spread": [
+   0.5,
+   0.5
+  ],
+  "dip": [
+   -0.6,
+   -0.8
+  ],
+  "late_loud": 0.0,
+  "late_colour": -27.0,
+  "early_colour": -19.9
+ },
+ {
+  "name": "Felt piano",
+  "spread": [
+   1.1,
+   1.2
+  ],
+  "dip": [
+   5.8,
+   5.6
+  ],
+  "late_loud": -0.0,
+  "late_colour": -28.6,
+  "early_colour": -19.9
+ },
+ {
+  "name": "Plucked wire",
+  "spread": [
+   4.3,
+   4.4
+  ],
+  "dip": [
+   6.9,
+   6.9
+  ],
+  "late_loud": 0.3,
+  "late_colour": -20.1,
+  "early_colour": -11.3
+ },
+ {
+  "name": "Round bass",
+  "spread": [
+   2.3,
+   2.2
+  ],
+  "dip": [
+   -0.1,
+   -0.1
+  ],
+  "late_loud": -0.1,
+  "late_colour": -20.4,
+  "early_colour": -13.0
+ },
+ {
+  "name": "Velocity brass",
+  "spread": [
+   1.2,
+   1.0
+  ],
+  "dip": [
+   -1.0,
+   0.1
+  ],
+  "late_loud": 0.0,
+  "late_colour": -27.1,
+  "early_colour": -19.3
+ },
+ {
+  "name": "Bass under the felt piano",
+  "spread": [
+   1.1,
+   1.2
+  ],
+  "dip": [
+   5.2,
+   5.3
+  ],
+  "late_loud": -0.1,
+  "late_colour": -27.9,
+  "early_colour": -18.1
+ },
+ {
+  "name": "Harmonic tone",
+  "spread": [
+   0.4,
+   0.4
+  ],
+  "dip": [
+   0.1,
+   0.1
+  ],
+  "late_loud": 0.0,
+  "late_colour": -120.0,
+  "early_colour": -120.0
+ },
+ {
+  "name": "Slow pad",
+  "spread": [
+   2.4,
+   2.2
+  ],
+  "dip": [
+   -6.2,
+   -7.3
+  ],
+  "late_loud": 0.5,
+  "late_colour": -11.9,
+  "early_colour": -13.3
+ },
+ {
+  "name": "Turning fifths",
+  "spread": [
+   1.4,
+   0.7
+  ],
+  "dip": [
+   -8.2,
+   -6.0
+  ],
+  "late_loud": 0.2,
+  "late_colour": -21.5,
+  "early_colour": -19.5
+ },
+ {
+  "name": "Tidal glass",
+  "spread": [
+   4.6,
+   4.4
+  ],
+  "dip": [
+   -20.4,
+   -19.5
+  ],
+  "late_loud": -0.4,
+  "late_colour": -10.7,
+  "early_colour": -14.0
+ },
+ {
+  "name": "Bass under the pad",
+  "spread": [
+   2.3,
+   2.0
+  ],
+  "dip": [
+   -6.3,
+   -5.8
+  ],
+  "late_loud": -0.6,
+  "late_colour": -13.6,
+  "early_colour": -10.0
+ },
+ {
+  "name": "Crossed hands",
+  "spread": [
+   1.5,
+   1.0
+  ],
+  "dip": [
+   -3.5,
+   -2.7
+  ],
+  "late_loud": 0.5,
+  "late_colour": -6.2,
+  "early_colour": -6.4
+ }
+]
