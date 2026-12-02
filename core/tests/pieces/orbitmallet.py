@@ -41,7 +41,9 @@ What would go wrong, and what is checked for it, each with its null seen red:
   dB (nulls: growing with the Ring, and not divided by the modes' decay).
   Turning, its left a quarter of each harmonic late (null: in step, a
   line). Mono's and Dyad's from silence Poly's, correlation over 0.7 at
-  Phase 0, 45 and 90 (null: a quarter turn on, as first built). A chord
+  Phase 0, 45 and 90 (null: a quarter turn on, as first built). Its crest
+  low, Schroeder's phases' 8.9 dB on the mean of twelve against 10.5 (null:
+  the harmonics in phase, 13.2). A chord
   struck in one sample not the sum of its notes struck alone (null: no
   shift, which is that sum).
 - A note held while Orbit is out is not struck when it comes in.
@@ -403,6 +405,23 @@ def run(kit):
         "plane_.setNoteStrike(Rack::A, phaseL_, amp); planeH_.setNoteStrike(Rack::A, phaseL_, amp);",
         "plane_.setNoteStrike(Rack::A, phaseL_ + kPi / 2, amp); planeH_.setNoteStrike(Rack::A, phaseL_ + kPi / 2, amp);")]))
     null("a quarter turn on, as first built, is not: %s" % lq, min(lq) <= 0.7)
+    # Schroeder's phases keep the burst's crest low: its first 20 ms, peak over RMS, on a sine and the felt
+    # piano at Ring 25, 55 and 85 (Colour 0, 50, 100) and two notes. One case at a time the two phasings come
+    # within a decibel of each other, so the mean is what is held.
+    def crest(exe_):
+        out = []
+        for setup in (sine, felt):
+            for r, c in ((25, 0), (55, 50), (85, 100)):
+                for note in (45, 69):
+                    ev = [(0.2, [0x90, note, 100]), (0.6, [0x80, note, 0])]
+                    b = win(burst_of(exe_, setup, ev, 1.0, r, c), 0.2, 0.02)
+                    out.append(20 * np.log10(np.abs(b).max() / np.sqrt(np.mean(b ** 2))))
+        return float(np.mean(out))
+    cs = crest(exe)
+    check("Schroeder's phases keep the burst's crest low: %.1f dB on the mean of twelve" % cs, cs < 10.5)
+    ca = crest(broken(kit, "mallet-aligned", [("orbit.h", "const double ph = kPi * k * (k - 1) / kOrbitModes + k * m.shift,",
+                                                "const double ph = 0 * kPi * k * (k - 1) / kOrbitModes + k * m.shift,")]))
+    null("the harmonics in phase peak higher: %.1f dB" % ca, ca >= 10.5)
     # A chord struck in one sample: each voice after the first a golden angle on, so its bursts are not the
     # sum of each note's struck alone (the burst is linear: unshifted, they are that sum to the rounding).
     # What it buys is printed with the limiter above: at velocity 100 it moves 1.92 dB at Ring 55 Colour 50,
