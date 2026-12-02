@@ -136,9 +136,14 @@ def run(kit):
     null("the same two modules in a code are heard, and differently", hash_of(exe, code(v17(FIG, other), 17)) != moved_first)
     # As many instances, one of them another (a second delay's number for the first's): refused too.
     swapped = "pl1 sp1 eq1 rv1 ph1 ch1 dl2"
-    check("a text naming as many instances, one of them not the rack's (dl2 for dl1), is refused as well",
-          hash_of(exe, base, [["control", "rack", pinned], ["control", "rack", swapped]]) == moved_first)
-    null("the same rack in a code, its dl2 at its start, is heard otherwise", hash_of(exe, code(v17(FIG, swapped), 17)) != moved_first)
+    # Heard, a second delay's number plays the first's settings, the one delay the brain has (R4 makes them two), so
+    # the refusal is read off the box and the hand kept: a mutation pass found the sound alone could not tell.
+    swap = read_rack(kit, [["make", RATE, base], ["control", "rack", pinned], ["control", "rack", swapped]])
+    check("a text naming as many instances, one of them not the rack's (dl2 for dl1), is refused as well: the box and the "
+          "hand kept still name dl1", swap == "%s|%s|%s" % (pinned, "pl,sp,eq,rv,ph,ch,dl", pinned), swap)
+    null("a text the rack does take moves that reading",
+         read_rack(kit, [["make", RATE, base], ["control", "rack", pinned], ["control", "rack", orders[0]]])
+         != "%s|%s|%s" % (pinned, "pl,sp,eq,rv,ph,ch,dl", pinned))
     # A project reopened: its hands replayed over its setup, as the plugin loads one.
     hands = {"pluginHands": [["c", "rack", pinned]]}
     check("a project kept with that hand reopens in the order it was left in",
