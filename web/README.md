@@ -9086,3 +9086,45 @@ older than the rack and is not fixed here. What a future reader would otherwise 
   today's, and the paste guard let it in.
 - **`shape: "saw"` is not a shape.** An unknown name plays the harmonic tone, silently; the proof's
   own setups were written with it for an hour. The ramp is `"ramp"`.
+
+## A lone note in Dyad and in Poly: where it starts (2 Dec)
+
+The owner: "Harmonic tone still sounds different when playing a single note in Dyad vs in Poly,
+why is that?" The first suspect was the Width: Poly's voices are heard a Width's fraction of a
+quarter turn apart, an eighth at the default 50, and a lone Dyad note was thought to be a quarter.
+It is not. Since ears.py (16 Nov) the dyad's heard right is turned by the Width times the Phase
+knob, so at the default Phase both modes are heard an eighth apart (23 samples at C4) and drawn a
+quarter apart (46), and a held note of Harmonic tone was already within half a per cent. What
+differed, measured through the core over ten single notes from silence, as the RMS of the
+difference on the ear neither mode turns (`core/tests/pieces/lonenote.py`):
+
+- **The start, 92 per cent of it (1.276 to 0.108).** Dyad's and Mono's oscillator ran on between
+  notes, so a note struck from silence began wherever it had got to; a Poly voice struck alone
+  begins at nought. Through the Picture, and a fold multiplying the slope by eight, the start
+  was what the ear caught. Now a note struck while the amp envelope is idle reswings the pair
+  (`Generator::gate`), as a fresh voice starts; a saw at Picture nought is then the same to the
+  bit in all three modes. A note struck over another or in its release keeps the phase running:
+  Dyad and Mono have one voice, which the next note takes over, and the 24 Nov slide needs the
+  phase to run on through it. **This changes the sound** of Harmonic tone, Round bass and the
+  base, on notes from silence only: per note, the held level by -0.18 to +0.13 dB, the first
+  eight harmonics by up to 2.4 per cent, the first 20 ms by -0.57 to +0.26 dB. No decode pass:
+  the old start depended on how long ago the last note was, which no setup could rely on.
+- **A tenth of a per cent:** a Poly voice glides its quarter turn in from a line over 4 ms at
+  its birth, in the drawn pair. Left: changing it moves every Poly sound's onset drawing.
+- **High notes only:** Poly's left is read from the quarter turn's ring by a straight line,
+  which dulls its top - a C6 saw's 32nd harmonic 6.6 dB down in the left ear, a held C6 of
+  Harmonic tone 4 per cent off Dyad's (1.1 with a four-point read). Left, the owner's call: a
+  finer read brightens every Poly sound's left.
+- **The rest, the loop parting.** Poly's left begins a quarter period after its right, Dyad's
+  two together; through the Picture the difference at each onset grows over a phrase (0.6 per
+  cent on the first note, 16 to 20 by the ninth), and with Scan reading an X-Y figure the two
+  part within a third of a second (Slow pad's Scan tables 2 per cent apart at 0.3 s, unrelated
+  by 0.5). No tolerance on samples can hold a Breathing sound across any change at all, so the
+  piece holds those by level (within 1 dB) and harmonics (within a quarter) only.
+
+Two traps in writing it. A note struck 0.2 s after the instrument is made lands on the idle
+220 Hz oscillator's 44th whole cycle, so its start is nought by luck and the null with the reset
+taken out reads nothing; the piece's onsets are off whole cycles (0.23 s, 0.2337 s), and 0.3 s
+is 66 cycles, which caught the held note's null once. And the Width is the player's slider
+(`["slider", "stereoWidth", ...]`), no setup's, so a `soundWidth` in the patch changed nothing
+and its null read the real value.
