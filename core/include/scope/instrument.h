@@ -1096,6 +1096,8 @@ class Instrument {
   double slider(const char* id) const { return brain_->panel.range(id); }
   // A menu's value on the panel, as a slider's: a harness's way to what the face shows.
   const std::string& menu(const char* id) const { return brain_->panel.select(id); }
+  // And a text box's (the rack's, R3).
+  const std::string& text(const char* id) const { return brain_->panel.text(id); }
   /* Which layer the panel's voice controls write: the plugin's host
      parameters on those controls read back when it changes, since the same
      slider then shows the other layer's value. */
@@ -1277,7 +1279,11 @@ class Instrument {
     if (!controlChange(id, text, checked, *brain_, *core_, *keyboard_, lfos_)) return;
     Json hand = Json::array();
     hand.a.push_back(Json::string(std::string_view("c"))); hand.a.push_back(Json::string(std::string_view(id)));
-    hand.a.push_back(value.type == Json::Type::Bool ? value : Json::string(text));
+    /* The rack's text box (R3) is kept as the rack it made, not as it was
+       sent: a text the rack refused, or one naming a Plane lower, plays the
+       order the box now says, and a project reopened has to replay that. */
+    if (id == "rack") hand.a.push_back(Json::string(std::string_view(brain_->panel.text("rack"))));
+    else hand.a.push_back(value.type == Json::Type::Bool ? value : Json::string(text));
     remember("c:" + id, std::move(hand));
     changed_ = true;
   }

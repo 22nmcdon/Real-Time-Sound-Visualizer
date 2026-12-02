@@ -301,11 +301,14 @@ with sync_playwright() as pw:
       // Today's names, unstamped (a preset, a saved sound from before 17): through the page's pass.
       restore({ delayMix: 30, fxOrder: "dcp" }); await wait(30);
       const today = snapshot();
-      // The order menu moves the rack's phaser, chorus and delay where they stand.
-      setFxOrder("cdp"); await wait(30);
+      // The rack's text box (R3) moves any module but the Plane anywhere, the Reverb too.
+      const box = (text) => { el.rack.value = text; el.rack.dispatchEvent(new Event("change", { bubbles: true })); };
+      box("pl1 rv1 sp1 eq1 dl1 ch1 ph1"); await wait(30);
       const moved = snapshot().rack;
+      // A rack the face cannot show takes an order of its own instances, and refuses another set.
       restore({ v: 17, rack: "rv1 dl1 pl1 ph1", "ph1.mix": 20 }); await wait(30);
-      setFxOrder("pdc"); await wait(30);
+      box("pl1 ph1 dl1 rv1"); await wait(30);
+      box("pl1 dl1"); await wait(30);
       const partial = snapshot().rack;
       // A sound saved in this browser before 17, in today's names, loads; one saved now is stamped.
       const was = window.localStorage.getItem(SAVED_KEY);
@@ -335,8 +338,9 @@ with sync_playwright() as pw:
           v17["today"] == {"rack": "pl1 sp1 eq1 dl1 ch1 ph1 rv1", "mix": 30, "old": False}, str(v17["today"]))
     check("null: and the order it named is not the default's, nor the one the menu moves it to next",
           v17["today"]["rack"] != v17["base"]["rack"] and v17["moved"] != v17["today"]["rack"])
-    check("the order's menu moves the rack's phaser, chorus and delay where they stand; a rack without all three keeps its order",
-          v17["moved"] == "pl1 sp1 eq1 ch1 dl1 ph1 rv1" and v17["partial"] == "pl1 rv1 dl1 ph1", "%s %s" % (v17["moved"], v17["partial"]))
+    check("the rack's text box puts any module anywhere under the Plane, the Reverb too; a rack the face cannot show takes an "
+          "order of its own modules and refuses another set", v17["moved"] == "pl1 rv1 sp1 eq1 dl1 ch1 ph1"
+          and v17["partial"] == "pl1 ph1 dl1 rv1", "%s %s" % (v17["moved"], v17["partial"]))
     check("a sound saved before 17, in today's names, loads as it was; one saved now is stamped 17 and in 17's names",
           v17["oldSaved"] == {"shown": "55", "rack": "pl1 sp1 eq1 ph1 dl1 ch1 rv1"}
           and v17["stored"] == {"v": 17, "mix": 55, "rack": "pl1 sp1 eq1 ph1 dl1 ch1 rv1", "old": False},

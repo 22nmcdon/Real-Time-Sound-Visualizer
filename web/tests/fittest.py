@@ -122,6 +122,18 @@ SWEEP = """async ([bands]) => {
     if (fx === 'eq') { eqFit.push(eqFitNow((bands ? 'bands' : 'tone') + '+keys+photo+effects')); closeEqEditor(); await wait(40); continue; }
     measure((bands ? 'bands' : 'tone') + '+keys+photo+effects+' + fx);
   }
+  /* A module after the Reverb (the free rack's R3): every effect on, the
+     Reverb too, the Delay moved below it, its line saying so first, and the
+     Delay open with its rest - the rack in another order than today's, which
+     must fit wherever today's does. */
+  setControl(fxControl('reverb', 'mix'), 15);
+  setRack(rackHeld.filter((id) => !id.startsWith('dl')).concat(rackHeld.filter((id) => id.startsWith('dl'))));
+  openFx('delay', true); await wait(80);
+  const afterReverb = { rack: el.rack.value, said: document.querySelector('[data-fx-sum="delay"]').textContent,
+                        open: !document.querySelector('.fx-module[data-fx="delay"] .fx-rest').hidden, case: cases.length };
+  measure((bands ? 'bands' : 'tone') + '+keys+photo+effects+afterReverb+delay');
+  afterReverb.measured = cases.length - afterReverb.case;
+  setRack(rackEntriesOf(RACK_DEFAULT)); setControl(fxControl('reverb', 'mix'), 0);
   openFx(null);
   for (const id of [fxControl('delay', 'mix'), fxControl('chorus', 'mix'), fxControl('phaser', 'mix'), fxControl('eq', 'low')]) setControl(id, 0);
   setEqOn(false);
@@ -239,7 +251,7 @@ SWEEP = """async ([bands]) => {
   el.eqPlotWrap.style.flex = '0 0 ' + (window.innerHeight) + 'px'; await wait(60);
   const eqNull = eqFitNow('null');
   el.eqPlotWrap.style.flex = ''; closeEqEditor(); setEqOn(false); await wait(40);
-  return { over, cases: cases.length, mismeasured, editor, planeRows, lanes, rackOpened, row, splitRow, eqFit, eqNull };
+  return { over, cases: cases.length, mismeasured, editor, planeRows, lanes, rackOpened, row, splitRow, eqFit, eqNull, afterReverb };
 }"""
 
 # The Picture's Advanced (11 Nov): with a split, so what Scan reads and the
@@ -388,6 +400,11 @@ with sync_playwright() as pw:
                  r["row"].get("cardsHeight", 0) >= 70 and r["row"].get("ampCards", 999) < r["row"].get("ampChips", 0) - 40, str(r["row"]))
         check("and every section is dealt at the height it was measured at (%dx%d)" % (w, h),
               r["mismeasured"] == [], str(r["mismeasured"][:4]))
+        ar = r["afterReverb"]
+        check("the rack with the Delay after the Reverb, every effect on and the Delay open, its line saying so, was among them "
+              "(%dx%d)" % (w, h), ar["rack"] == "pl1 sp1 eq1 ph1 ch1 rv1 dl1" and ar["open"] and ar["measured"] >= 1
+              and ar["said"].startswith("after the reverb: shapes its cloud"), str(ar))
+        null("that rack is not today's order (%dx%d)" % (w, h), ar["rack"] != "pl1 sp1 eq1 ph1 ch1 dl1 rv1")
         check("an oscillator on a dozen controls is a dozen rows in its editor, and the editor does not scroll (%dx%d)" % (w, h),
               r["editor"]["rows"] == 12 and r["editor"]["over"] <= 0 and r["editor"]["list"] <= 0, str(r["editor"]))
         if name == "tone":

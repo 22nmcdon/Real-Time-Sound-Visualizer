@@ -423,9 +423,10 @@ Do not re-litigate these without a reason; each replaced something that failed.
   until 18 Nov it was the old four-corner ADSR. `msegtest.py` holds it (it replaced
   `dragenvtest.py`), the core's `pieces/mseg.py` the law.
 - **Space & Memory is a rack of effect modules** (F5, 7 Nov), one wide
-  column top to bottom in the order the engine runs them - Plane, Space (30
-  Nov: where the sound sits, its place fixed), the EQ (17 Nov: three bands,
-  the same on both channels, its place fixed), Phaser, Chorus, Delay, then the
+  column top to bottom in the order the engine runs them - to begin with (any
+  order under the Plane since R3, below) Plane, Space (30
+  Nov: where the sound sits), the EQ (17 Nov: three bands, the same on both
+  channels), Phaser, Chorus, Delay, then the
   Reverb (9 Nov; a dashed slot until then) - each a line of icon, name, switch, what it is doing and its
   main knobs, Mix first. Its arrow, shown whether the module is on or off
   (19 Nov: off, only the EQ's showed), opens the rest under it, one module at a
@@ -570,14 +571,21 @@ Do not re-litigate these without a reason; each replaced something that failed.
   `pieces/delaymodes.py` hold it. Lines and switches are read off the values a
   few times a second (`paintRack`). It replaced the Display, Plane and
   "Delay, chorus and phaser" sections; the Numbers read switch went to
-  Scope & measure's Measure. Since F5b the order of the phaser, chorus and
-  delay is the face's `fxOrder` menu (one of six, by letters; the engines get an
-  index into one table, `FX_ORDER_STAGES` and `kFxOrders`, never stored;
-  since the free rack's R1 the setup stores the order as `rack`, a list of
-  instances, `web/docs/free-rack.md`, the face still today's seven),
-  one order for both layers, the Plane always first, the EQ always after
-  it and the Reverb always last: a tail smeared over seconds is the end of the chain, and a delay or
-  chorus after it would repeat the cloud rather than the figure. The Reverb
+  Scope & measure's Measure. **The order is the setup's `rack`** (the free
+  rack's R1, a list of instances, `web/docs/free-rack.md`), one order for
+  both hands, and since R3 (2 Dec) any module goes anywhere but above a
+  Plane: **Planes are pinned at the top** (decision 9), have no handle, and
+  a code or a hand naming one lower is read with it pinned back (the
+  `["rack"]` rule, `rackEntries` and `rackEntriesOf`). Everything else is
+  free, the Reverb included: today's order - Space, the EQ, the phaser,
+  chorus and delay, the Reverb last - is where a module starts and where
+  R4's Add will put one (`rackAddAt`, page and core), not a rule. A module
+  after the Reverb works on its cloud, and its line begins *after the
+  reverb: shapes its cloud* (`fxAfterReverb`), information, as the reverb's
+  *keeps a held chord moving* is. From F5b to R2 the order was a menu of six
+  of the phaser, chorus and delay (`fxOrder`); `kFxOrders` stays only for
+  the version-17 pass, the recorded runs and an old project's hand on that
+  menu, which still reorders the three where they stand. The Reverb
   is two identical networks, one per channel with nothing crossing, so at
   Spread nought the channels are the same to the bit and the figure survives
   its own tail; Spread reads the second channel from other taps of the same
@@ -589,8 +597,10 @@ Do not re-litigate these without a reason; each replaced something that failed.
   line says *keeps a held chord moving* past a fifth, which is information,
   not a rule; and the full setting is bounded, not forbidden (`honestytest.py`,
   no more than 0.10 late). A handle drags a module
-  or the arrow keys move it, through the hidden `#fxOrder` menu, so the
-  plugin's core hears it as any menu; the modules themselves move, which the
+  or the arrow keys move it, through the hidden `#rack` text box (R3), so the
+  plugin's core hears it as any text box (`rackMove`), takes only an order
+  of the instances it holds (which there are is R4's), and keeps its hand as
+  the rack it made; the modules themselves move, which the
   morph survives because `MORPH_IDS` takes the rack's sliders from its
   instances in the order they were made, never from where a module stands.
   Since R2 (2 Dec, `web/docs/free-rack.md`) each type's markup is a
@@ -602,7 +612,8 @@ Do not re-litigate these without a reason; each replaced something that failed.
   per-type tables), and a plugin project's hands kept by the old names are
   read through a frozen map (`kRackControlRenames`). `racktest.py`,
   `rackmadetest.py` and `fittest.py` hold it, and the core's tests the six
-  orders and `pieces/rackids.py` the old hands.
+  orders, `pieces/rackids.py` the old hands and `pieces/rackorder.py` every
+  order the decisions allow (720, each the stages chained) and the pin.
 - **Every section has one home.** `data-home` is `settings` (set once and left:
   MIDI, Audio, the inputs, the modulation fade, This window; two columns by
   `data-place` since F7b, notes behind each section's dots, the panel under

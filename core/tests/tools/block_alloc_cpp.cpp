@@ -135,7 +135,7 @@ int main(int argc, char** argv) {
   const auto slide = [&](const char* id, const char16_t* v) { ins.apply(*Instrument::slider(id, v)); };
   if (path == "input") ins.apply(Instrument::click("srcMic"));
   if (path == "bands") { ins.apply(Instrument::click("srcMic")); ins.apply(Instrument::control("srcBands", str("1"))); }
-  if (path == "rack" || path == "rackorder" || path == "morph" || path == "host") {
+  if (path == "rack" || path == "rackorder" || path == "rackmove" || path == "morph" || path == "host") {
     slide("dl1-mix", u"40"); slide("ph1-mix", u"40"); slide("ch1-mix", u"40"); slide("rv1-mix", u"30"); slide("pl1-twist", u"50");
   }
   if (path == "morph" || path == "host") {
@@ -243,7 +243,16 @@ int main(int argc, char** argv) {
         static const char* const kOrders[] = { "pdc", "cpd", "cdp", "dpc", "dcp", "pcd" };
         ins.apply(Instrument::control("fxOrder", str(kOrders[(tick / 8) % 6])));
       }
-      if (path == "rackorder") {
+      /* R3: the face's text box moved every eight blocks, a different module
+         each time to a different place, the Reverb among them - the order read
+         from the text and put into the brain's fixed array and both racks'. */
+      if (path == "rackmove" && tick % 8 == 0) {
+        static const char* const kRacks[] = { "pl1 rv1 sp1 eq1 ph1 ch1 dl1", "pl1 sp1 dl1 eq1 ph1 ch1 rv1",
+                                              "pl1 ch1 ph1 rv1 dl1 eq1 sp1", "pl1 sp1 eq1 ph1 ch1 rv1 dl1",
+                                              "pl1 eq1 sp1 dl1 ch1 ph1 rv1", "pl1 sp1 eq1 ph1 ch1 dl1 rv1" };
+        ins.apply(Instrument::control("rack", str(kRacks[(tick / 8) % 6])));
+      }
+      if (path == "rackorder" || path == "rackmove") {
         const auto& r = ins.generator().rack();
         std::string now;
         for (int k = 0; k < r.count(); k++) now += static_cast<char>('0' + r.at(k));
@@ -316,7 +325,7 @@ int main(int argc, char** argv) {
   if (path == "planemode") did = static_cast<double>(modeFlips);
   // space: how many times Space's Width went away from rest and back in the counted blocks.
   if (path == "space") did = static_cast<double>(modeFlips);
-  if (path == "rackorder") did = static_cast<double>(modeFlips);  // orders taken: the face moved it, and the rack heard
+  if (path == "rackorder" || path == "rackmove") did = static_cast<double>(modeFlips);  // orders taken: the face moved it, and the rack heard
   // delaymodes: how many times the three went to Drift, Phosphor and a shift and back in the counted blocks.
   if (path == "delaymodes") did = static_cast<double>(modeFlips);
   // planetype (1 Dec): how many times the generator's type changed in the counted blocks.

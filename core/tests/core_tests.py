@@ -2942,9 +2942,12 @@ check("the page's own pass, face and rack read are the core's on %d setups, thre
       % len(_rack_lines), len(_rack_page) == len(_rack_core) == 3 * len(_rack_lines) and not _rack_bad,
       "" if not _rack_bad else "%s | page %s | core %s" % (_rack_lines[_rack_bad[0] // 3][:120], _rack_page[_rack_bad[0]][:200], _rack_core[_rack_bad[0]][:200]))
 _rack_moved = sum(1 for i, l in enumerate(_rack_lines) if _rack_page[3 * i + 1] != l)
+# Since R3 the face reads the rack as it is, any order, where until then it read today's seven with only the
+# phaser, chorus and delay moved as the menu's `fxOrder`, and no face reading names that menu.
 check("and they reach what they are for: every order, a rack the face cannot show kept as written, routings and morph ids "
       "both ways, and the library renamed", '"rack":"pl1 sp1 eq1 dl1 ch1 ph1 rv1"' in "\n".join(_rack_page)
-      and '"fxOrder":"dcp"' in "\n".join(_rack_page) and '"rack":"rv1 dl1 pl1"' in "\n".join(_rack_page)
+      and '"rack":"pl1 sp1 eq1 dl1 ch1 ph1 rv1"' in "\n".join(_rack_page[1::3])
+      and not any('"fxOrder"' in l for l in _rack_page[1::3]) and '"rack":"rv1 dl1 pl1"' in "\n".join(_rack_page)
       and "fx.rv1.size" in "\n".join(_rack_page) and "gen.reverbSize" in "\n".join(_rack_page[1::3])
       and '"pl1 dl1 ph9999 rv1"' in _rack_page and _rack_moved > 150, "moved %d" % _rack_moved)
 # Its null: the page's pass with one destination left out of its renames is not the core's.

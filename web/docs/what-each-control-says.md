@@ -104,12 +104,12 @@ them; G3b gives each a `data-say` with the key in the first column:
 |---|---|---|---|
 | fx-switch | A rack module's switch | Takes the Mix to nought and keeps it; on puts it back, or its start. The EQ's keeps its curve: on, it is heard. Its tag names what the Picture moves. | 149 |
 | fx-arrow | A rack module's arrow | Opens the rest of this module under it, one module at a time. | 61 |
-| fx-handle | A rack module's handle | Drag to move the module up or down the rack, or give it the keyboard and use the arrows. The Plane stays first, the Reverb last. | 128 |
+| fx-handle | A rack module's handle | Drag to move the module anywhere below the Plane, the Reverb too, or give it the keyboard and use the arrows. The Plane stays on top. | 133 |
 | mod-card | A modulation card | Drag it onto a knob to move that knob with this source; press it to open its editor and show its ring on every knob it is on. | 125 |
 | route-switch | A source’s switch in Routings | Off silences every routing from this source and keeps them; on puts them back as they were. A silence is kept with the sound. | 125 |
 | tab-play | The Play tab | What you play: the keyboard and its expression, the generator and its envelope, the voice filter. | 97 |
 | tab-ink | The Ink tab | What gives the figure its character, drawn: the oscillator's pattern and the shaper's curve, each with its controls under it. | 125 |
-| tab-space | The Space & Memory tab | What happens to the drawing after it is made: the Plane, Space, the EQ, the phaser, chorus and delay, and the reverb, in that order. | 132 |
+| tab-space | The Space & Memory tab | What happens to the drawing after it is made: the Plane on top, then Space, the EQ, the phaser, chorus, delay and reverb, in the order you put them. | 148 |
 | mod-depth | A source’s depth | How far this source moves the control, filling out from the middle: right is more, left a minus. Alt-drag the knob, or its ring, for the same. | 142 |
 | mod-depth-typed | A depth, typed | The depth as a number: type one, with or without its sign and per cent, and press Enter. As far as the source can reach and no further. | 135 |
 | mod-remove | Take it off | Takes this source off this control. The source goes on moving everything else it is on. | 87 |
@@ -282,7 +282,7 @@ The band across the top of Play (17 Nov, `play-redesign.md`; with room since 19 
 
 | id | name | line | chars | paragraph |
 |---|---|---|---|---|
-| fxOrder | Rack order | Which of the phaser, chorus and delay comes first. Drag a module by its handle, or the arrow keys; the Plane and EQ stay first, the Reverb last. | 144 | yes — what the order changes (phaser before the delay keeps each repeat’s sweep; after, the repeats are swept with what you play now); one order for both hands; the sound changes on letting go |
+| rack | Rack order | The modules from top to bottom, the order the sound goes through them. Drag one by its handle, or the arrow keys; the Plane stays on top. | 137 | yes — what the order changes (phaser before the delay keeps each repeat’s sweep; after, the repeats are swept with what you play now; a module after the reverb shapes its cloud, and its line says so); one order for both hands; the sound changes on letting go |
 
 ### Plane
 

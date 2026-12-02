@@ -80,6 +80,8 @@
 //             then the panel's Spin Mix, Twist, Snap and Plane amount
 //   orbitthin whether the governor has Orbit's bank stepped down to four (1 Dec), 1 or 0
 //   orbittails how many of Orbit's rings let go each hand is ringing out (1 Dec), A then B
+//   rack      the rack (R3): the face's text box of it, the order the generator runs by
+//             its instances' codes, and the hand the state keeps on the box (`-` for none)
 //   grid lgrid hearing scan reads tone routed meter layers    instrument_reads.h's
 #include <cmath>
 #include <complex>
@@ -484,6 +486,15 @@ class Render {
       std::printf("eye %.9g %.9g %s\n", m.seen(), m.seenRate(), m.verdict().c_str());
     } else if (name == "limiter") {
       std::printf("limiter %.9g %.9g %d\n", static_cast<double>(inst_.limiterReduction()), inst_.limiting(), inst_.latency());
+    } else if (name == "rack") {
+      std::string order, hand = "-";
+      for (int k = 0; k < inst_.generator().rack().count(); k++)
+        order += std::string(order.empty() ? "" : ",") + scope::kRackCodes[inst_.generator().rack().at(k)];
+      const scope::Json state = inst_.stateSetup();
+      if (const scope::Json* hands = state.get("pluginHands"))
+        for (const auto& h : hands->a)
+          if (h.a.size() == 3 && h.a[1].s == u"rack") hand = scope::utf16To8(h.a[2].s);
+      std::printf("rack %s|%s|%s\n", inst_.text("rack").c_str(), order.c_str(), hand.c_str());
     } else if (name == "tail") {
       std::printf("tail %.17g\n", inst_.tailSeconds());  // the tail a host is told, in seconds (the free rack's R1 reads it)
     } else if (name == "stagedelay") {
