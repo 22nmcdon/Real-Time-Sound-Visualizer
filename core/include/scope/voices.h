@@ -342,7 +342,7 @@ inline void reconcileVoices(std::vector<Voice>& voices, const std::vector<NoteWa
       voice->gains = gains; voice->targets = gains;
       voice->born = ++c.births;
       voice->bendMode = 0;
-      voice->mallet.strike(want.velocity);
+      voice->mallet.strike(want.velocity, kOrbitMalletTurn * voice->born);
       voice->hz = from > 0 ? from : want.freq;
       voice->env.reset(0);
       voice->env.gate(true, want.velocity);

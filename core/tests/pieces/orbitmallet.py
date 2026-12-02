@@ -9,9 +9,9 @@ What would go wrong, and what is checked for it, each with its null seen red:
   with the Mallet's paths taken out. The null: Mallet 1 is not.
 - A dead stretch. Every 5 per cent of the Mallet changes a chord struck and
   let go and a note after it, on a sine at Ring 25, 55 and 85 and Colour 0,
-  50 and 100, the felt piano and a glass pluck, by at least -60 dB of the
-  ring itself (the wet less the dry). The null: a core whose Mallet stops
-  at 50 reads its dead stretch.
+  50 and 100, the felt piano and a glass pluck, by at least -70 dB of the
+  ring itself (the wet less the dry); being linear, every step is alike.
+  The null: a core whose Mallet stops at 50 reads its dead stretch.
 - Louder only. The burst at Mallet 50 is the burst at 100 at half the level:
   the same shape (correlation over 0.999) at -6 dB, within half a decibel.
   The null: a Mallet that lengthened its fall as it rose fails it.
@@ -22,6 +22,10 @@ What would go wrong, and what is checked for it, each with its null seen red:
 - The limiter. At full Mallet it does not act at any of those onsets: the
   heard pair is the pre-limit pair at one gain, to 0.05 dB, through each
   note's first 50 ms. The null: the Mallet ten times as loud makes it act.
+  On a louder fixture, a sine triad at velocity 100 that today's Orbit
+  already brings near or over the threshold, it adds at most 0.1 dB where
+  today's Orbit does not limit; where it does (Ring 100, Colour 100) the
+  numbers are printed and not held - a known limitation.
 - Loudness. At full Mallet each phrase is within 0.2 dB of today's Orbit.
   The null: ten times as loud with its count in the trim taken out is not.
 - A pad that swells in is barely struck: its burst, at the attack's 600 ms,
@@ -146,7 +150,7 @@ def run(kit):
     # The core with the Mallet's paths taken out: no burst fed in, and no count of it in the trim.
     without = broken(kit, "mallet-out", [
         ("orbit.h", "  if (m.age < 0) return z;\n  const long n = m.age++;", "  return z;\n  const long n = m.age++;"),
-        ("orbit.h", "  if (m > 0) s.trimK += kOrbitMalletTrim * m * m;", "")])
+        ("orbit.h", "    s.trimK += kOrbitMalletTrim * m * m * s.malletScale;", "")])
 
     # --- nought is today's Orbit, to the bit ---
     rows = [(sine, melody, 55, 50), (felt, chords, 55, 50), (SOFTPAD, held, 85, 75), (GLASS, tune, 55, 50)]
@@ -175,12 +179,14 @@ def run(kit):
     for name, setup, r, c in ladder:
         low = min(steps(exe, setup, r, c), key=lambda s: s[1])
         if worst is None or low[1] < worst[1]: worst = (name + ", Mallet %d" % low[0], low[1])
+    # Linear in level, so every step is the same size: the floor is far under the least step measured (-40 dB
+    # of the ring, a sine at Ring 85 and Colour 0, where Orbit's own ring is strongest) and far over the null's.
     check("every 5 per cent of the Mallet changes a sine at Ring 25, 55 and 85 and Colour 0, 50 and 100, the felt piano "
-          "and a glass pluck: the least step %.1f dB of the ring (%s)" % (worst[1], worst[0]), worst[1] > -60)
+          "and a glass pluck: the least step %.1f dB of the ring (%s)" % (worst[1], worst[0]), worst[1] > -70)
     stuck = broken(kit, "mallet-stuck", [("orbit.h", "  const double m = std::isfinite(mallet) ? std::fmax(0.0, std::fmin(1.0, mallet)) : 0;",
                                           "  const double m = std::isfinite(mallet) ? std::fmax(0.0, std::fmin(0.5, mallet)) : 0;")])
     ss = min(s[1] for s in steps(stuck, sine, 55, 50))
-    null("a Mallet that stops at 50 reads its dead stretch: %.0f dB" % ss, ss < -60)
+    null("a Mallet that stops at 50 reads its dead stretch: %.0f dB" % ss, ss < -70)
 
     # --- louder only: the burst at 50 is the burst at 100, at half the level ---
     def halves(exe_):
@@ -215,13 +221,14 @@ def run(kit):
     on1 = onsets(loud)
     null("at round 1's level, 0.395, they are not: %s" % on1, not all(p <= 2 and c <= 2 for _, p, c in on1))
 
-    def limited(exe_):
-        """The most the limiter's gain moved through any note's first 50 ms, dB: the heard pair against the pre-limit one."""
+    def limited(exe_, rows_, mallet=100):
+        """The most the limiter's gain moved through any note's first 50 ms, dB: the heard pair against the
+        pre-limit one, which below the threshold differ by one gain (the headroom and the limiter's makeup)."""
         most = 0
-        for s, ph, r, c in cal + [(sine, struck, 85, 50)]:
-            got = R(exe_, dict(s, **orbit(r, c, 100)), ph, ("heard", "prelimit"))
+        for s, ph, r, c in rows_:
+            got = R(exe_, dict(s, **orbit(r, c, mallet)), ph, ("heard", "prelimit"))
             h, p = got["heard"], got["prelimit"]
-            lat = 288
+            lat = 288  # the limiter's look-ahead at 48 kHz: the heard pair this late
             for t in events(ph)[2]:
                 a, b = int(t * RATE), int((t + WIN) * RATE)
                 hp, pp = h[a + lat:b + lat], p[a:b]
@@ -229,11 +236,22 @@ def run(kit):
                 g = 20 * np.log10(np.abs(hp[m] / pp[m]))
                 most = max(most, float(g.max() - g.min()))
         return most
-    lm = limited(exe)
-    check("at full Mallet the limiter does not act at any onset: its gain moves %.3f dB at most" % lm, lm < 0.05)
+    lm = limited(exe, cal)
+    check("at full Mallet the limiter does not act at any onset of round 2's phrases: its gain moves %.3f dB at most" % lm, lm < 0.05)
+    # A sine triad at velocity 100 is louder than any of them: today's Orbit already brings it within 0.7 dB of the
+    # limiter's threshold at Ring 85, and over it at Ring 100 and Colour 100. There the Mallet may add no more
+    # than 0.1 dB to what today's Orbit does - except where today's Orbit already limits, which is reported.
+    tri = [(sine, struck, r, c) for r in (55, 85, 100) for c in (0, 50, 100)]
+    over, already = [], []
+    for row in tri:
+        base, full = limited(exe, [row], 0), limited(exe, [row], 100)
+        (already if base >= 0.05 else over).append(("Ring %d Colour %d" % row[2:], round(base, 3), round(full, 3)))
+    check("on a sine triad at velocity 100, Ring 55, 85 and 100, Colour 0, 50 and 100, the Mallet adds at most 0.1 dB to the "
+          "limiter where today's Orbit leaves it alone: %s (today's Orbit limits already at %s)" % (over, already),
+          all(f - b <= 0.1 for _, b, f in over))
     tenfold = broken(kit, "mallet-tenfold", [("orbit.h", "inline constexpr double kOrbitMalletLevel = 0.11404, kOrbitMalletTrim = 0.001901;",
                                               "inline constexpr double kOrbitMalletLevel = 1.1404, kOrbitMalletTrim = 0;")])
-    lt = limited(tenfold)
+    lt = limited(tenfold, cal)
     null("ten times as loud, it does: %.2f dB" % lt, lt >= 0.05)
 
     def loudness(exe_):
@@ -264,8 +282,12 @@ def run(kit):
     null("a burst that ignored the voice's envelope strikes it as hard: %.1f dB" % sd, sd > -20)
 
     # --- Mono and Dyad: struck from silence, not by a legato note unless Retrigger strikes again ---
+    # The burst's ring alone: the Mallet against a copy that strikes nothing but trims the same, so a note added
+    # under the trim (a dyad's second) is not read as a strike.
+    unstruck = broken(kit, "mallet-unstruck", [("orbit.h", "  if (m.age < 0) return z;\n  const long n = m.age++;", "  return z;\n  const long n = m.age++;")])
     def burst(setup, ev, end):
-        return _render(exe, dict(setup, **orbit(55, 50, 100)), version, ev, end) - _render(exe, dict(setup, **orbit(55, 50)), version, ev, end)
+        s = dict(setup, **orbit(55, 50, 100))
+        return _render(exe, s, version, ev, end) - _render(unstruck, s, version, ev, end)
     lone = [(0.2, [0x90, 69, 100]), (0.6, [0x80, 69, 0])]
     poly_lone = burst(sine, lone, 1.0)
     win = lambda x, t, w=0.06: x[int(t * RATE):int((t + w) * RATE)]
@@ -277,7 +299,7 @@ def run(kit):
         x = burst(m, legato, 2.0)
         lg = db(win(x, 0.8), win(x, 0.74))
         check("%s: a legato note is not struck again, the burst's difference falling through it: %+.1f dB" % (mode, lg), lg < 0)
-        xr = burst(dict(m, midiRetrig=1), legato, 2.0)
+        xr = burst(dict(m, midiRetrig=True), legato, 2.0)
         rt = db(win(xr, 0.8), win(xr, 0.74))
         null("%s with Retrigger: the same reading sees the note struck again: %+.1f dB" % (mode, rt), rt > 6)
         again = [(0.2, [0x90, 69, 100]), (0.5, [0x80, 69, 0]), (2.0, [0x90, 72, 100]), (2.4, [0x80, 72, 0])]

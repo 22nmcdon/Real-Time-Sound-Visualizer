@@ -91,6 +91,7 @@ struct OrbitSettings {
      (orbitMalletShape), so a mode is struck to the same amplitude at any
      rate. */
   double mallet = 0;
+  double malletScale = 1;  // the burst's strength against Ring 55's, so its ring is Ring 55's at any Ring (orbitFrom)
   double malletRiseN = 0, malletFallN = 0, malletSum = 1;
 };
 
@@ -148,6 +149,15 @@ inline constexpr double kOrbitTrim = 0.7;
    60 ms, the falls having sounded alike; and the velocity's power. */
 inline constexpr double kOrbitMalletLevel = 0.11404, kOrbitMalletTrim = 0.001901;
 inline constexpr double kOrbitMalletRiseMs = 2, kOrbitMalletFallMs = 60, kOrbitMalletVel = 2;
+/* Each Poly voice's strike starts its pattern a golden angle of its period on
+   from the last voice born's (`OrbitMallet::shift`): a linear phase, so the
+   same spectrum and the same crest, the pattern only moved in time. Voices
+   struck together from silence all start at phase nought, so without it a
+   chord's bursts peaked in the same sample - a sine triad's onset 2.6 dB over
+   today's Orbit at Ring 85 and 3.3 at Ring 100, driving the limiter, where
+   a lone note stayed within 1.7. Round 2 tried no chord on a sine. */
+inline constexpr double kOrbitMalletRing = 0.55;  // the Ring round 2 calibrated the Mallet at
+inline constexpr double kOrbitMalletTurn = 2.399963229728653;
 inline OrbitSettings orbitFrom(double ring, double colour, double mallet = 0) {
   OrbitSettings s;
   const double r = std::isfinite(ring) ? std::fmax(0.0, std::fmin(1.0, ring)) : 0;
@@ -175,7 +185,19 @@ inline OrbitSettings orbitFrom(double ring, double colour, double mallet = 0) {
      folded into the one trim. At nought it adds nought, today's to the bit. */
   const double m = std::isfinite(mallet) ? std::fmax(0.0, std::fmin(1.0, mallet)) : 0;
   s.mallet = m;
-  if (m > 0) s.trimK += kOrbitMalletTrim * m * m;
+  /* The Mallet's ring held to Ring 55's at every Ring, where round 2 fixed its
+     level: a ring is the modes at four times the Amount, so a burst struck at
+     one strength rang 2.5 times as loud at Ring 100 as at 55 over a dry onset
+     that does not grow, and a sine triad's onset went 2 dB past today's Orbit
+     and drove the limiter. Divided by the Amount, the burst's share of the
+     onset is the same at any Ring: Ring is how much each note rings, the
+     Mallet how hard it is struck. The trim's count follows it, so its 4 A
+     trimB is Ring 55's too. Ring 55 is round 2's v60 to the bit. */
+  if (m > 0 && s.amount > 0) {
+    const double at55 = kOrbitTopAmount * kOrbitMalletRing * std::sqrt(kOrbitMalletRing);
+    s.malletScale = at55 / s.amount;
+    s.trimK += kOrbitMalletTrim * m * m * s.malletScale;
+  }
   return s;
 }
 
@@ -231,8 +253,9 @@ struct OrbitMallet {
   double vel = 1;      // the velocity it was struck at, nought to one
   double a0 = 0;       // its strength before the voice's amp and the knob, set at its first sample
   double level = 0;    // the knob, glided as Orbit's settings are
+  double shift = 0;    // where in its period this strike's pattern starts, radians of the fundamental
   std::array<Cplx, kOrbitModes> rotX {}, rotY {};
-  void strike(double velocity) { *this = OrbitMallet(); age = 0; vel = velocity; }
+  void strike(double velocity, double at = 0) { *this = OrbitMallet(); age = 0; vel = velocity; shift = at; }
 };
 
 /* `z`, what the modes hear, with the burst added: `z` itself, to the bit,
@@ -247,12 +270,12 @@ inline Cplx orbitStrike(const OrbitSettings& s, OrbitMallet& m, double rate, dou
   if (n == 0) {
     const double r = std::exp(-6.907755 / (std::fmax(1.0, s.decayMs) * 0.001 * rate)), g = 1 - r;
     const double v = std::pow(std::fmax(0.0, std::fmin(1.0, m.vel)), kOrbitMalletVel);
-    m.a0 = kOrbitMalletLevel * v / g / s.malletSum;
+    m.a0 = kOrbitMalletLevel * s.malletScale * v / g / s.malletSum;
     m.level = s.mallet;
     const double nyq = 0.49 * rate;
     for (int k = 1; k <= kOrbitModes; k++) {
       // Schroeder's phases for eight harmonics, pi k (k - 1) / 8; the left's a quarter of each one's period later.
-      const double ph = kPi * k * (k - 1) / kOrbitModes, on = k * hz < nyq ? 1.0 : 0.0;
+      const double ph = kPi * k * (k - 1) / kOrbitModes + k * m.shift, on = k * hz < nyq ? 1.0 : 0.0;
       m.rotX[static_cast<std::size_t>(k - 1)] = std::polar(on, ph - k * kPi / 2);
       m.rotY[static_cast<std::size_t>(k - 1)] = std::polar(on, ph);
     }
