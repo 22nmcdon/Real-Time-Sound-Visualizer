@@ -649,6 +649,15 @@ with sync_playwright() as pw:
           str(codes["absent"]))
     check("null: at the end, as they came, they would stand otherwise",
           codes["absent"]["shown"] != "plane,delay,space,eq,phaser,chorus,reverb")
+    # Add's places (R4's), the page's twin of the core's rackAddAt, on the cases pieces/rackorder.py holds the core to.
+    adds = p.evaluate("""() => {
+      const T = { pl: 'plane', sp: 'space', eq: 'eq', ph: 'phaser', ch: 'chorus', dl: 'delay', rv: 'reverb' };
+      return [['pl1 sp1 eq1 ph1 ch1 dl1 rv1', ['pl', 'sp', 'eq', 'ph', 'ch', 'dl', 'rv']], ['pl1 rv1 dl1', ['ph', 'rv', 'sp', 'pl']],
+              ['', ['pl', 'dl', 'rv']], ['pl1 dl1 eq1 rv1', ['eq', 'sp']]]
+        .map(([rack, codes]) => codes.map((c) => rackAddAt(rack ? rack.split(' ') : [], T[c]))); }""")
+    check("the page's Add places are the core's: each type where today's order puts it", adds == [[1, 2, 3, 6, 6, 6, 7], [1, 3, 1, 1], [0, 0, 0], [1, 1]],
+          str(adds))
+    check("null: everything at the end is not that", adds != [[7] * 7, [3] * 4, [0] * 3, [4] * 2])
     check("an old project's hand on the order menu reorders the phaser, chorus and delay where they stand; one it never had is the first order",
           codes["legacy"] == "pl1 rv1 sp1 eq1 dl1 ch1 ph1" and codes["legacyBad"] == "pl1 rv1 sp1 eq1 ph1 ch1 dl1",
           str((codes["legacy"], codes["legacyBad"])))

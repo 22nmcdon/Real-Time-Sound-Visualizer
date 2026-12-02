@@ -9201,3 +9201,46 @@ reader would otherwise find again:
   `what-reaches-the-sound.md` and its `.table.json` and `.rights.json`; renamed by id, nothing else.
 - `web/diag.html` read the rack from `snapshot()`, version 17's since R1, and printed `undefined`
   for every module; it reads `faceSetupOf(snapshot())` now.
+
+## The free rack's R3: any module anywhere under the Plane (2 Dec)
+
+Every module's handle but the Plane's drags it, or its arrow keys move it, anywhere under the
+Planes, which are pinned at the top (decision 9 of `web/docs/free-rack.md`); the Reverb moves
+too, and a module after it says *after the reverb: shapes its cloud* on its line. The order is
+the setup's `rack`, written through a hidden text box, `#rack`, which replaced the menu of six
+(`#fxOrder`). Nothing saved plays differently and no recording moved. What a future reader would
+otherwise find again:
+
+- **The document hears a change before the control does.** `hostControl` listens for `change` on
+  the document in the capture phase, so it sends the box's text to the instrument before the
+  box's own listener has read it by the `["rack"]` rule. The page cannot normalise what the
+  instrument is sent; the instrument reads the text by the same rule itself (`rackMove`), and
+  keeps its hand on the box as the rack it made, not the text it was sent. The first smoke run
+  kept a refused text as the hand, and a project saved then would have reopened in today's order
+  while it played another (`pieces/rackorder.py` holds the hand, with the text as sent as its null).
+- **The box takes only an order of what the rack holds.** Which instances there are is R4's Add
+  and Delete, which have to tell the matrix as well (`matrix.setRack`, made only when a setup is
+  restored), so a text naming another set is refused, on the page (`rackMoveOf`) and in the core,
+  and the rack stays as it was. A Plane named lower is read pinned back, as a code's is.
+- **The stages chained are the order's own reference.** `tools/rack_order_cpp.cpp` runs a pair
+  through the rack and through seven racks of one module each, chained in the same order, sample
+  by sample: since each stage keeps its own state and reads only its input, the two are equal to
+  the bit for every one of the 720 orders, which no table of expected hashes could have said. The
+  null is a rack that runs its places in a fixed order whatever its list says: it parts from the
+  chain by 0.115 and hears one order where there are 720.
+- **A null has to be able to move the answer it is a null for.** The first null for Add's places
+  ranked the Reverb with the phaser, chorus and delay and asked where a second Reverb goes - at
+  the end either way, so it read the same as the real rule. A delay added to today's rack is what
+  that mutant moves (after the Reverb, where the rule puts it before).
+- **A drag aimed at a module that is moving lands somewhere else.** The modules make room under
+  the pointer as it goes, so aiming at Space's top while dragging the Reverb up put it after the
+  EQ. Aim at the Plane: the drag is held under it, and that is the place wanted.
+- **A load clears the instrument's hands.** Reading the state for the rack's hand after a saved
+  sound was loaded found none; read it straight after the move.
+- **`kit.render` splits a reading on white space**, so a reading that holds a rack's text (`rack`,
+  added to `render_cpp`) is read raw (`rackorder.py`'s `read_rack`).
+- **One mutant is equivalent, and says why the clamp is there twice.** `rackMoved` holds a module
+  under the Planes, and so does the box's read (`rackEntriesOf` pins them); either alone keeps the
+  arrow keys from putting Space above the Plane. The drag's own clamp (`fxDragTo`) is not
+  equivalent: without it the modules would show the Reverb above the Plane mid-drag, which
+  racktest sees.
