@@ -404,7 +404,12 @@ class Golden:
             # and in digits below the tolerance - so six checks that read the
             # recorded side as text failed and refused their sections on an
             # unchanged core, and five files were rewritten for nothing.
-            if entry is not None and against(entry, out, self.tol, inp) is None:
+            # And it is judged through the section's map, as the plain run
+            # judges it (_pair): without it the free rack's renaming (R1, 1
+            # Dec) read as a change on every setup, restore and matrix run, and
+            # the setup section, handed the core's version-17 text where its
+            # checks expect the recording, refused itself on an unchanged tree.
+            if entry is not None and against(self._mapped(s, base, entry), out, self.tol, inp) is None:
                 self.runs[s][key] = dict(entry, kept=True)
                 return subprocess.CompletedProcess(cmd, 0, entry.get("output", out), "")
             self.runs[s][key] = dict(tool=name, input=base, hash=h, output=out)
@@ -467,8 +472,13 @@ class Golden:
         never rewritten by it."""
         self.readers[slug] = fn
 
+    def _mapped(self, s, name, entry):
+        """The recorded run as the core answers it now, through the section's map."""
+        if s in self.readers and "output" in entry: return dict(entry, output=self.readers[s](name, entry["output"]))
+        return entry
+
     def _pair(self, s, entry, exe, out, name, inp):
-        if s in self.readers and "output" in entry: entry = dict(entry, output=self.readers[s](name, entry["output"]))
+        entry = self._mapped(s, name, entry)
         self.pairs[s] += 1
         said = against(entry, out, self.tol, inp)
         if said: self.cwrong[s].append("%s on %s: %s" % (exe, name, said))
