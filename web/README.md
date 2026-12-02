@@ -9046,9 +9046,13 @@ modules in order (`pl1 sp1 eq1 ph1 ch1 dl1 rv1` when it writes nothing), each in
 are fields scoped by its id (`dl1.mix`, `dl1.mix.b`), and the core's version-17 pass
 (`scope/setup.h`'s `migrateRack16`) renames every older code's by a frozen map, which the page's
 `RACK_BINDINGS` is held to. The core's `Plane` is a `Rack` of stages run in that order. Nothing
-heard changed: 325 setups rendered by the core at 8c1e942 and by this one agree to the bit
-(`core/tests/proof/rack_proof.py`), and the goldens are not rewritten. What a future reader would
-otherwise find again:
+heard changed: 1,630 setups (the corpus, the bank, the base, the owner's codes, every setup the
+core's tests restore, and 42 made to reach each order, module, hand and destination), each played
+as a Dyad and as a split, rendered by the core at 8c1e942 and by this one, agree to the bit
+(`core/tests/proof/rack_proof.py`), and the goldens are not rewritten - their readers map the old
+names once (`golden_runs.py`'s `reader`). One of the 1,630 crashes both builds alike:
+`{"l0d": "freq", "l0a": "abc"}`, an old LFO destination with a depth that is not a number. That is
+older than the rack and is not fixed here. What a future reader would otherwise find again:
 
 - **The page still speaks today's names until its own batch.** Its codec crosses the binding in
   `core/wasm/scope_wasm.cpp`: a snapshot is a version-16 setup brought up to 17 there, and a setup
@@ -9074,5 +9078,11 @@ otherwise find again:
   see paired. The mutant now keeps what it makes. And `block_alloc_cpp` never counts the command a
   hand on the face sends (the instrument records it, by design), only the blocks after, so the
   null has to be in the per-block path - a rack that makes something each block it is set up.
+- **The page's own slot numbers are the core's.** `RADIUS_SLOT`, `ECHO_SLOT` and the rest drive the
+  compiled generator in the phaser, delay and time suites, and they still named the old slots,
+  which the core no longer reads: every routing there went silent. They name the instances' places
+  now (`rackSlot`), as `slot::rack` does, and `GEN_SLOTS` is the core's `Used`. And `SETUP_VERSION`
+  is 17 with the core's, since the page's codes are: at 16, a code made as "a version ahead" was
+  today's, and the paste guard let it in.
 - **`shape: "saw"` is not a shape.** An unknown name plays the harmonic tone, silently; the proof's
   own setups were written with it for an hour. The ramp is `"ramp"`.
