@@ -487,7 +487,24 @@ Do not re-litigate these without a reason; each replaced something that failed.
   (`OrbitTails`, a fixed array), which the governor counts and lets go
   first. Its start a Ring of 60; the host's Plane amount is the Ring; the
   governor's step down the bank's upper four, faded out before a copy or a
-  voice. The rest draws the type (`paintPlaneFigure`): Spin's rose,
+  voice. **Mallet**, a third knob after Colour since 2 Dec (the owner's,
+  after two blind rounds, `web/docs/listening/orbit-excite/` on
+  `claude/orbit-excite-study`: noise in every form out, round 2's v60
+  in): a burst of the note's own first eight harmonics, Schroeder's
+  phases, turned as the voice turns, fed into the modes and never the
+  dry (`orbitStrike`), a 2 ms rise and a fixed 60 ms fall, by velocity
+  squared, following the voice's level and amp envelope so a pad that
+  swells in is barely struck; the knob is its level, linear, 0.114 at
+  full (louder only), and the trim counts it (`kOrbitMalletTrim`), so a
+  phrase stays within 0.2 dB of Orbit without it. Poly strikes a voice at
+  its birth; Mono and Dyad at each start of the amp envelope's attack
+  (`Mseg::starts`), so a legato note is not struck unless Retrigger
+  strikes the envelopes again. At nought it is today's Orbit to the bit.
+  Stored as `orbitMallet` (`pl1.orbitMallet`, a B twin under
+  `linksSettle`), additive; neither a destination, as Ring and Colour
+  are not, nor a host parameter, as Colour is not (the host's Plane
+  amount stays the Ring); the morph walks it. `orbitmallet.py` (the
+  core's pieces) holds it. The rest draws the type (`paintPlaneFigure`): Spin's rose,
   Orbit's spiral, Crush's grid magnified. `orbitknobs.py` and
   `planetypes.py` (the core's pieces) and `racktest.py` hold it.
   The Plane's line has **Chord · Each note** first (30 Nov, the owner's, after

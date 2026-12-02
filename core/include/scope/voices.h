@@ -155,6 +155,7 @@ struct Voice {
   OrbitState orbit;
   int orbitMode = 0;
   double orbitHz = 0;  // the pitch its ring last rang at, which its tail keeps (OrbitTails)
+  OrbitMallet mallet;  // its strike into the ring (2 Dec), from its birth; never handed to a tail
   std::array<double, 2> gains {}, targets {};
   std::vector<double> ring;  // the quarter turn's, made the first time it turns
   int at = 0;
@@ -341,6 +342,7 @@ inline void reconcileVoices(std::vector<Voice>& voices, const std::vector<NoteWa
       voice->gains = gains; voice->targets = gains;
       voice->born = ++c.births;
       voice->bendMode = 0;
+      voice->mallet.strike(want.velocity);
       voice->hz = from > 0 ? from : want.freq;
       voice->env.reset(0);
       voice->env.gate(true, want.velocity);
@@ -524,7 +526,11 @@ inline void sound(std::vector<Voice>& voices, const LayerTone& tone, const WaveT
     }
     if (vx.crushing) w = crushStep(voice.cr, w, tone, vx, c.rate);
     if (vx.filtering) w = svfStep(voice.vcf, w, vcfCoef(voice.vcf, tone, f, voice.fenv.step(), vx.vcfPush, vx.cut, c.rate), vx.vcfK, tone.vcfType);
-    double a = vx.level * duck * voice.env.step() * w;
+    // The voice's level and amp envelope by name, which the Mallet's burst follows: the same product, to the bit.
+    const double amp = vx.level * duck * voice.env.step();
+    double a = amp * w;
+    // A voice born or sounding while Orbit is out is never struck late, when Orbit comes in.
+    if (!orbiting) voice.mallet.age = -1;
     bool cut = false;
     if (voice.fade > 0) {
       a *= 0.5 - 0.5 * std::cos(kPi * voice.fade / c.cutSamples);
@@ -585,7 +591,9 @@ inline void sound(std::vector<Voice>& voices, const LayerTone& tone, const WaveT
           if (voice.orbitMode == 0) { voice.orbit.clear(); voice.orbitMode = 1; }
           if (c.orbitHighOut) voice.orbit.clearHigh();
           voice.orbitHz = std::fabs(f);
-          const Cplx ring = orbitRing(*c.orbit, voice.orbit, voice.orbitHz, c.rate, Cplx(lateBy(heardQuarter), a));
+          // The Mallet's burst into what the modes hear, never into the dry (orbit.h).
+          const Cplx z = orbitStrike(*c.orbit, voice.mallet, c.rate, voice.phase, voice.orbitHz, amp, Cplx(lateBy(heardQuarter), a));
+          const Cplx ring = orbitRing(*c.orbit, voice.orbit, voice.orbitHz, c.rate, z);
           const double dry = 1 - c.orbitW * (1 - voice.orbit.trim);
           hx = dry * hx + c.orbitW * ring.real(); hy = dry * hy + c.orbitW * ring.imag();
         }

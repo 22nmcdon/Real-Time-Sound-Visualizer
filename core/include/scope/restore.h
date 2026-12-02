@@ -380,8 +380,8 @@ struct Brain {
        Spin's: the rate by note (1) or in hertz (0), the ratio, the hertz, the
        hand (nought Raw, one Clean), the mix nought to one, and Low keep in hertz. */
     double type = kPlaneSpin, spinByNote = 1, spinRatio = 0.5, spinHz = 0, spinHand = 1, spinMix = 0, spinLowKeep = 0;
-    /* And Orbit's (1 Dec): its two knobs, Ring and Colour, nought to one (orbit.h). */
-    double orbitRing = 0, orbitColour = 0.5;
+    /* And Orbit's (1 Dec): its knobs, Ring and Colour, and since 2 Dec its Mallet, nought to one (orbit.h). */
+    double orbitRing = 0, orbitColour = 0.5, orbitMallet = 0;
   };
   struct PlaneState : PlaneShape { double os = 2; } plane;
   // Layer B's own (the page's `planeB`): kept a copy of A's while it has none,
@@ -703,9 +703,10 @@ inline const std::array<HandSectionSpec, kHandSections>& handSections() {
       {}, 0 },
     { "plane", "pl1-link", { "pl1-mirror", "pl1-limit", "pl1-radius", "pl1-twist", "pl1-snap", "pl1-scaleX", "pl1-scaleY",
                               "pl1-shear", "pl1-turn", "pl1-mode", "pl1-soft", "pl1-type", "pl1-spinMix", "pl1-spinIn", "pl1-spinRatio",
-                              "pl1-spinHz", "pl1-spinHand", "pl1-spinLowKeep", "pl1-amount", "pl1-orbitRing", "pl1-orbitColour" },
+                              "pl1-spinHz", "pl1-spinHand", "pl1-spinLowKeep", "pl1-amount", "pl1-orbitRing", "pl1-orbitColour",
+                              "pl1-orbitMallet" },
       { "bMirror", "bLimit", "bRadius", "bTwist", "bSnap", "bScaleX", "bScaleY", "bShear", "bTurn", "bPlaneMode", "bPlaneSoft",
-        "bPlaneType", "bSpinMix", "bSpinIn", "bSpinRatio", "bSpinHz", "bSpinHand", "bSpinLowKeep", "bOrbitRing", "bOrbitColour" },
+        "bPlaneType", "bSpinMix", "bSpinIn", "bSpinRatio", "bSpinHz", "bSpinHand", "bSpinLowKeep", "bOrbitRing", "bOrbitColour", "bOrbitMallet" },
       {}, 0 },
     { "phaser", "ph1-link", { "ph1-mix", "ph1-rate", "ph1-depth", "ph1-feedback" },
       { "bPhaserMix", "bPhaserRate", "bPhaserDepth", "bPhaserFeedback" }, {}, 1 },
@@ -1113,6 +1114,7 @@ inline void syncPlanePanel(Brain& b, const Keyboard& keys) {
   b.panel.setRangeNumber("pl1-spinLowKeep", jsMathRound(p.spinLowKeep));
   b.panel.setRangeNumber("pl1-orbitRing", pct(p.orbitRing));
   b.panel.setRangeNumber("pl1-orbitColour", pct(p.orbitColour));
+  b.panel.setRangeNumber("pl1-orbitMallet", pct(p.orbitMallet));
   b.panel.setRangeNumber("pl1-amount", planeAmountOf(p));
 }
 // A's echo's time in force, or B's own.
@@ -1255,7 +1257,7 @@ inline void syncPlaneB(Brain& b, Generator& gen) {
   gen.set("planeType", p.type, 1); gen.set("spinByNote", p.spinByNote, 1); gen.set("spinRatio", p.spinRatio, 1);
   gen.set("spinHz", p.spinHz, 1); gen.set("spinHand", p.spinHand, 1); gen.set("spinMix", p.spinMix, 1);
   gen.set("spinLowKeep", p.spinLowKeep, 1);
-  gen.set("orbitRing", p.orbitRing, 1); gen.set("orbitColour", p.orbitColour, 1);
+  gen.set("orbitRing", p.orbitRing, 1); gen.set("orbitColour", p.orbitColour, 1); gen.set("orbitMallet", p.orbitMallet, 1);
 }
 inline void syncPlane(Brain& b, Generator& gen) {
   syncPlaneB(b, gen);
@@ -1268,7 +1270,7 @@ inline void syncPlane(Brain& b, Generator& gen) {
   gen.set("planeType", p.type); gen.set("spinByNote", p.spinByNote); gen.set("spinRatio", p.spinRatio);
   gen.set("spinHz", p.spinHz); gen.set("spinHand", p.spinHand); gen.set("spinMix", p.spinMix);
   gen.set("spinLowKeep", p.spinLowKeep);
-  gen.set("orbitRing", p.orbitRing); gen.set("orbitColour", p.orbitColour);
+  gen.set("orbitRing", p.orbitRing); gen.set("orbitColour", p.orbitColour); gen.set("orbitMallet", p.orbitMallet);
 }
 // The order's index in the face's table, as the page's fxOrderIndex; one it has not got is the first.
 inline int fxOrderIndex(const Brain& b) {
@@ -2031,6 +2033,7 @@ inline void restoreSetup(const Json& partialIn, Brain& brain, Generator& gen, Ke
        as unknown fields, and Orbit at a Ring of nought, off (web/README.md). */
     p.orbitRing = fieldNum("orbitRing") / 100;
     p.orbitColour = fieldNum("orbitColour") / 100;
+    p.orbitMallet = fieldNum("orbitMallet") / 100;  // additive (2 Dec): a code without it is at nought, today's Orbit
     /* Layer B's own plane: not in the defaults, so a field the setup lacks
        is A's; with it off, B follows A. */
     Brain::PlaneBState& q = brain.planeB;
@@ -2061,6 +2064,7 @@ inline void restoreSetup(const Json& partialIn, Brain& brain, Generator& gen, Ke
       q.spinLowKeep = menu("bSpinLowKeep", p.spinLowKeep);
       q.orbitRing = slide("bOrbitRing", p.orbitRing);
       q.orbitColour = slide("bOrbitColour", p.orbitColour);
+      q.orbitMallet = slide("bOrbitMallet", p.orbitMallet);
     }
     setA("planeMirror", p.mirror); setA("planeLimit", p.limit); setA("planeRadius", p.radius); setA("planeOS", p.os);
     setA("planeTwist", p.twist * kTwoPi); setA("planeSnap", p.snap);
@@ -2068,7 +2072,7 @@ inline void restoreSetup(const Json& partialIn, Brain& brain, Generator& gen, Ke
     setA("planeEach", p.each); setA("planeSoft", p.soft);
     setA("planeType", p.type); setA("spinByNote", p.spinByNote); setA("spinRatio", p.spinRatio); setA("spinHz", p.spinHz);
     setA("spinHand", p.spinHand); setA("spinMix", p.spinMix); setA("spinLowKeep", p.spinLowKeep);
-    setA("orbitRing", p.orbitRing); setA("orbitColour", p.orbitColour);
+    setA("orbitRing", p.orbitRing); setA("orbitColour", p.orbitColour); setA("orbitMallet", p.orbitMallet);
     syncPlaneB(brain, gen);
     syncPlanePanel(brain, keys);
   }
@@ -2477,10 +2481,10 @@ inline void sliderInput(const std::string& id, Brain& b, Generator& gen, Keyboar
     syncPlane(b, gen);
   }
   // Spin's (1 Dec), each in its own units: the ratio and the hertz in hundredths, Low keep in hertz.
-  // Orbit's (1 Dec): Ring and Colour, in hundredths.
-  else if (id == "pl1-orbitRing" || id == "pl1-orbitColour") {
+  // Orbit's (1 Dec): Ring and Colour, and since 2 Dec the Mallet, in hundredths.
+  else if (id == "pl1-orbitRing" || id == "pl1-orbitColour" || id == "pl1-orbitMallet") {
     Brain::PlaneShape& p = planeTarget(b, keys);
-    (id == "pl1-orbitRing" ? p.orbitRing : p.orbitColour) = v / 100;
+    (id == "pl1-orbitRing" ? p.orbitRing : id == "pl1-orbitColour" ? p.orbitColour : p.orbitMallet) = v / 100;
     syncPlanePanel(b, keys);
     syncPlane(b, gen);
   }
@@ -2865,7 +2869,8 @@ inline bool handsEqual(const Brain& b, const Generator& gen, int sec) {
         && q.scaleX == p.scaleX && q.scaleY == p.scaleY && q.shear == p.shear && b.planeB.turn == 0
         && q.each == p.each && q.soft == p.soft && q.type == p.type && q.spinByNote == p.spinByNote
         && q.spinRatio == p.spinRatio && q.spinHz == p.spinHz && q.spinHand == p.spinHand && q.spinMix == p.spinMix
-        && q.spinLowKeep == p.spinLowKeep && q.orbitRing == p.orbitRing && q.orbitColour == p.orbitColour;
+        && q.spinLowKeep == p.spinLowKeep && q.orbitRing == p.orbitRing && q.orbitColour == p.orbitColour
+        && q.orbitMallet == p.orbitMallet;
   }
   const Brain::EchoState &e = b.echo, &f = b.echoB;
   if (sec == kHandDelay)

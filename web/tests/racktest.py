@@ -293,7 +293,7 @@ with sync_playwright() as pw:
           fig["spirals"] == {"pl1-orbitRing": 21, "pl1-orbitColour": 21}, str(fig["spirals"]))
     check("null: the same Colour twice draws the same spiral, so the count above reads the knob", fig["again"])
 
-    print("\n--- Orbit's face: two knobs, every step a change (1 Dec, the owner's) ---")
+    print("\n--- Orbit's face: three knobs, every step a change (1 Dec, the owner's; the Mallet 2 Dec) ---")
     face = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       setView('bench'); setBenchTab('space'); openFx('plane', true); setControl(fxControl('plane', 'type'), 'orbit'); await wait(80);
@@ -310,21 +310,31 @@ with sync_playwright() as pw:
       const off = document.querySelector('#' + fxControl('plane', '') + ' .fx-head').textContent.replace(/\\s+/g, ' ');
       setControl(fxControl('plane', 'orbitRing'), '100'); setControl(fxControl('plane', 'orbitColour'), '95'); paintRack(); await wait(80);
       const on = document.querySelector('#' + fxControl('plane', '') + ' .fx-head').textContent.replace(/\\s+/g, ' ');
+      // The Mallet (2 Dec): the line says the notes are struck while it is up, and its reading is its level.
+      setControl(fxControl('plane', 'orbitMallet'), '40'); paintRack(); await wait(80);
+      const struck = document.querySelector('#' + fxControl('plane', '') + ' .fx-head').textContent.replace(/\\s+/g, ' ');
+      const mallet40 = el[fxControl('plane', 'orbitMallet') + 'Value'].textContent;
+      setControl(fxControl('plane', 'orbitMallet'), '0'); paintRack(); await wait(80);
+      const mallet0 = el[fxControl('plane', 'orbitMallet') + 'Value'].textContent;
       setControl(fxControl('plane', 'orbitRing'), '0'); setControl(fxControl('plane', 'orbitColour'), '50'); setControl(fxControl('plane', 'type'), 'spin'); openFx(null);
-      return { line, rest, gone, note, ring40, morph, off, on };
+      return { line, rest, gone, note, ring40, morph, off, on, struck, mallet40, mallet0 };
     }""")
     print("    %s" % {k: face[k] for k in ("line", "rest", "gone", "ring40", "morph")})
-    check("Orbit's line has its two knobs and nothing else of its own: Ring and Colour", face["line"] == ["pl1-orbitRing", "pl1-orbitColour"],
-          str(face["line"]))
+    check("Orbit's line has its three knobs and nothing else of its own: Ring, Colour and Mallet",
+          face["line"] == ["pl1-orbitRing", "pl1-orbitColour", "pl1-orbitMallet"], str(face["line"]))
     check("and its rest no control at all, the six it had gone from the page", face["rest"] == [] and face["gone"] == [],
           "%s %s" % (face["rest"], face["gone"]))
     check("its rest says what it does, and what it can on a pure tone: %r" % face["note"][:60],
           "pure tone" in face["note"] and "swell" in face["note"])
     check("the host's Plane amount is the Ring: 40 writes a Ring of 40", face["ring40"] == "40", face["ring40"])
-    check("the morph walks both knobs", sorted(face["morph"]) == ["pl1-orbitColour", "pl1-orbitRing"], str(face["morph"]))
+    check("the morph walks all three knobs", sorted(face["morph"]) == ["pl1-orbitColour", "pl1-orbitMallet", "pl1-orbitRing"], str(face["morph"]))
     check("the line says how long it rings, where and that it moves, at Ring 100 and Colour 95: %r" % face["on"][-80:],
           "rings 4.0 s" in face["on"] and "shimmer" in face["on"] and "moving" in face["on"])
     check("null: at Ring nought the line says none of it", "rings" not in face["off"] and "shimmer" not in face["off"])
+    check("with the Mallet up the line says each note is struck, and its reading is its level: %r, %r" % (face["struck"][-60:], face["mallet40"]),
+          "each note, struck" in face["struck"] and face["mallet40"] == "40%")
+    check("null: at Ring 100 with the Mallet at nought it says no strike, and the reading says none",
+          "struck" not in face["on"] and face["mallet0"] == "none", "%r %r" % (face["on"][-60:], face["mallet0"]))
 
     print("\n--- what a switch kept belongs to the sound it was kept from ---")
     kept = p.evaluate("""async () => {

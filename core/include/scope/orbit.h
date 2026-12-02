@@ -85,6 +85,13 @@ struct OrbitSettings {
   double glide = 1;      // how far the settings glide a sample (orbitGlide)
   double hzGlide = 1;    // how far the pitch it rings at glides a sample (orbitHzGlide)
   double highW = 1;      // the bank's upper four, faded out by the governor's step down
+  /* The Mallet (2 Dec), nought to one, nought none: how hard each note's
+     start strikes the modes (orbitStrike). Its burst's rise and fall in
+     samples, and the sum of its shape over them, are the rate's
+     (orbitMalletShape), so a mode is struck to the same amplitude at any
+     rate. */
+  double mallet = 0;
+  double malletRiseN = 0, malletFallN = 0, malletSum = 1;
 };
 
 inline double orbitGlide(double rate) { return 1 - std::exp(-1 / std::fmax(1.0, 0.020 * rate)); }
@@ -131,7 +138,17 @@ inline double orbitHzGlide(double rate) { return 1 - std::exp(-1 / std::fmax(1.0
 inline constexpr double kOrbitTopAmount = 1.5, kOrbitDecayLow = 120, kOrbitDecayTop = 4000;
 inline constexpr double kOrbitFloor = 0.2, kOrbitWidth = 0.8, kOrbitLean = 0.5, kOrbitSplitTop = 2, kOrbitSplitFrom = 0.8;
 inline constexpr double kOrbitTrim = 0.7;
-inline OrbitSettings orbitFrom(double ring, double colour) {
+/* The Mallet's numbers (2 Dec), round 2's v60 as the owner chose it
+   (web/docs/listening/orbit-excite/round2.html on claude/orbit-excite-study,
+   study2.py): its level at full, the largest that kept every note's first
+   50 ms within 2 dB of today's Orbit in peak and in crest on the calibration
+   phrases; the trim's count of it at full, fitted so those phrases are as
+   loud as today's Orbit, and growing as the level squared since the burst's
+   power does; a rise of 2 ms, so nothing starts in one sample; a fall of
+   60 ms, the falls having sounded alike; and the velocity's power. */
+inline constexpr double kOrbitMalletLevel = 0.11404, kOrbitMalletTrim = 0.001901;
+inline constexpr double kOrbitMalletRiseMs = 2, kOrbitMalletFallMs = 60, kOrbitMalletVel = 2;
+inline OrbitSettings orbitFrom(double ring, double colour, double mallet = 0) {
   OrbitSettings s;
   const double r = std::isfinite(ring) ? std::fmax(0.0, std::fmin(1.0, ring)) : 0;
   const double c = std::isfinite(colour) ? std::fmax(0.0, std::fmin(1.0, colour)) : 0.5;
@@ -153,7 +170,107 @@ inline OrbitSettings orbitFrom(double ring, double colour) {
   const double split = c <= kOrbitSplitFrom ? 0 : (c - kOrbitSplitFrom) / (1 - kOrbitSplitFrom);
   s.splitHz = kOrbitSplitTop * split * split;
   s.trimK = kOrbitTrim * sum / of;
+  /* The Mallet's count in the trim: k + trimB m^2 is exactly round 2's
+     trimBy, (1 + 4 A k) / (1 + 4 A (k + trimB)) on the whole trimmed voice,
+     folded into the one trim. At nought it adds nought, today's to the bit. */
+  const double m = std::isfinite(mallet) ? std::fmax(0.0, std::fmin(1.0, mallet)) : 0;
+  s.mallet = m;
+  if (m > 0) s.trimK += kOrbitMalletTrim * m * m;
   return s;
+}
+
+/* The burst's shape at sample n (2 Dec): a raised-cosine rise over `riseN`,
+   then an exponential fall to 60 dB down over `fallN`, and nothing after. */
+inline double orbitMalletAt(double n, double riseN, double fallN) {
+  if (n < 0) return 0;
+  if (n < riseN) return 0.5 - 0.5 * std::cos(kPi * (n + 0.5) / riseN);
+  const double m = n - riseN;
+  return m >= fallN ? 0 : std::exp(-6.907755 * m / fallN);
+}
+// The Mallet's lengths and its shape's sum at a rate, into the settings: summed once a setting, a few thousand terms.
+inline void orbitMalletShape(OrbitSettings& s, double rate) {
+  s.malletRiseN = kOrbitMalletRiseMs * 0.001 * rate;
+  s.malletFallN = kOrbitMalletFallMs * 0.001 * rate;
+  double sum = 0;
+  for (long n = 0; n < s.malletRiseN + s.malletFallN; n++) sum += orbitMalletAt(static_cast<double>(n), s.malletRiseN, s.malletFallN);
+  s.malletSum = sum > 0 ? sum : 1;
+}
+
+/* The Mallet (2 Dec, the owner's, after two blind rounds on
+   claude/orbit-excite-study): a burst at each note's start, fed into the
+   modes and never into the dry, so it is heard only as what it sets
+   ringing. Noise in every form was out (even softened it "feels broken"); the
+   Strike was kept: the note's own first eight harmonics, with Schroeder's
+   phases (the same spectrum at a low crest; all in phase, round 1's, rang the
+   bank as a pulse train, 12 dB of crest at the onset), turned as the voice
+   turns - the left a quarter of each harmonic's period behind, as the modes
+   read the voice - so on a sine, which rings only its fundamental's
+   clockwise mode, it sets every harmonic ringing. On the felt piano, whose
+   own partials already ring them, it could not be told from none, which is
+   fine.
+
+   Its level follows the voice as it stands, sample by sample: the level and
+   the amp envelope (`amp`), so a pad that swells in over 600 ms is barely
+   struck (intended: its first 60 ms are near silence), and the velocity
+   squared, fixed at the strike. Every mode a burst reaches is struck to
+   about the Mallet's level times what a held partial of the voice sustains
+   it at, whatever the Decay (the mode's input gain is 1 - r, divided out).
+   The Mallet scales the level and nothing else, so turning it up makes it
+   louder only, linear in level. Round 2 tried three falls (25, 60, 150 ms)
+   with and without velocity and they sounded alike; 60 ms by velocity was
+   the recommendation.
+
+   When it strikes: a Poly voice at its birth; in Mono and Dyad, where Orbit
+   runs once at the Plane's place, whenever the amp envelope starts its
+   attack (Mseg::starts) - a note from silence, or over one in its release,
+   and a key over a held one only under Retrigger, which strikes the
+   envelopes again. A legato note is not struck: the envelope's legato rule
+   says the note goes on, and so does the ring. */
+struct OrbitMallet {
+  long age = -1;       // samples since the strike; below nought, none sounding
+  double vel = 1;      // the velocity it was struck at, nought to one
+  double a0 = 0;       // its strength before the voice's amp and the knob, set at its first sample
+  double level = 0;    // the knob, glided as Orbit's settings are
+  std::array<Cplx, kOrbitModes> rotX {}, rotY {};
+  void strike(double velocity) { *this = OrbitMallet(); age = 0; vel = velocity; }
+};
+
+/* `z`, what the modes hear, with the burst added: `z` itself, to the bit,
+   while none is sounding or the Mallet is at nought. `phase` is the voice's
+   (its fundamental's, the right's), `hz` its pitch, `amp` its level and amp
+   envelope now. A burst's age runs whether or not the Mallet is up, so a
+   knob turned up after a note never strikes it late. */
+inline Cplx orbitStrike(const OrbitSettings& s, OrbitMallet& m, double rate, double phase, double hz, double amp, Cplx z) {
+  if (m.age < 0) return z;
+  const long n = m.age++;
+  if (n >= s.malletRiseN + s.malletFallN) { m.age = -1; return z; }
+  if (n == 0) {
+    const double r = std::exp(-6.907755 / (std::fmax(1.0, s.decayMs) * 0.001 * rate)), g = 1 - r;
+    const double v = std::pow(std::fmax(0.0, std::fmin(1.0, m.vel)), kOrbitMalletVel);
+    m.a0 = kOrbitMalletLevel * v / g / s.malletSum;
+    m.level = s.mallet;
+    const double nyq = 0.49 * rate;
+    for (int k = 1; k <= kOrbitModes; k++) {
+      // Schroeder's phases for eight harmonics, pi k (k - 1) / 8; the left's a quarter of each one's period later.
+      const double ph = kPi * k * (k - 1) / kOrbitModes, on = k * hz < nyq ? 1.0 : 0.0;
+      m.rotX[static_cast<std::size_t>(k - 1)] = std::polar(on, ph - k * kPi / 2);
+      m.rotY[static_cast<std::size_t>(k - 1)] = std::polar(on, ph);
+    }
+  } else {
+    m.level += (s.mallet - m.level) * s.glide;
+  }
+  if (m.level <= 0) return z;
+  const double e = orbitMalletAt(static_cast<double>(n), s.malletRiseN, s.malletFallN) * m.a0 * m.level * amp;
+  // Harmonic k is the real part of e^{ik phase} turned by its constant: one sincos and a few products a sample.
+  const Cplx w1 = std::polar(1.0, phase);
+  Cplx wk = 1;
+  double x = 0, y = 0;
+  for (std::size_t k = 0; k < static_cast<std::size_t>(kOrbitModes); k++) {
+    wk *= w1;
+    x += (wk * m.rotX[k]).real();
+    y += (wk * m.rotY[k]).real();
+  }
+  return z + Cplx(x, y) * e;
 }
 
 struct OrbitState {
@@ -173,14 +290,12 @@ struct OrbitState {
    heard pair, already at the Amount and trimmed. The dry is the caller's to
    trim, by `st.trim`.
 
-   Where an exciter would feed in (the owner's "excite" idea, 1 Dec, a
-   listening study to come; nothing here does it yet): `z` is all the modes
-   hear, so a per-voice burst at note-on - a mallet's click, perhaps the
-   Picture's Strike - would be added to `z` by the caller (voices.h, where
-   the voice's pair is read) before this call, beside the voice's own pair
-   and never into the dry. Each mode's input gain is g = 1 - r, so a burst
-   is heard at the same level at any Decay. A sine, which feeds only its
-   fundamental's clockwise mode, would then set every harmonic ringing. */
+   Where the Mallet feeds in (2 Dec): `z` is all the modes hear, so its
+   burst (orbitStrike) is added to `z` by the caller - voices.h, where the
+   voice's pair is read, and plane.h's pair in Mono and Dyad - before this
+   call, beside the voice's own pair and never into the dry. Each mode's
+   input gain is g = 1 - r, which the burst divides out, so it is heard at
+   the same level at any Decay. */
 inline Cplx orbitRing(const OrbitSettings& s, OrbitState& st, double noteHz, double rate, Cplx z) {
   const double r = std::exp(-6.907755 / (std::fmax(1.0, s.decayMs) * 0.001 * rate)), g = 1 - r;
   const double nyq = 0.49 * rate;

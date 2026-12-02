@@ -312,6 +312,7 @@ inline constexpr RackRename kRackRenames16[] = {
   { "pl", "spinLowKeep", "spinLowKeep", "bSpinLowKeep" },
   { "pl", "orbitRing", "orbitRing", "bOrbitRing" },
   { "pl", "orbitColour", "orbitColour", "bOrbitColour" },
+  { "pl", "orbitMallet", "orbitMallet", "bOrbitMallet" },
   { "pl", "turn", "", "bTurn" },
   { "sp", "width", "spaceWidth", "bSpaceWidth" },
   { "sp", "turn", "spaceTurn", "bSpaceTurn" },

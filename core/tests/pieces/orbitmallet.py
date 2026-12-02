@@ -1,0 +1,297 @@
+"""Orbit's Mallet (2 Dec, the owner's, after two blind rounds on
+claude/orbit-excite-study): a burst of each note's own first eight harmonics
+into Orbit's modes at its start, never into the dry (orbit.h's orbitStrike).
+What would go wrong, and what is checked for it, each with its null seen red:
+
+- Nought not today's Orbit. At a Mallet of nought every bank sound, as
+  shipped and with Orbit at Ring 60 in its own mode, and round 2's four
+  phrases, are the same to the bit, heard and drawn, as a copy of the core
+  with the Mallet's paths taken out. The null: Mallet 1 is not.
+- A dead stretch. Every 5 per cent of the Mallet changes a chord struck and
+  let go and a note after it, on a sine at Ring 25, 55 and 85 and Colour 0,
+  50 and 100, the felt piano and a glass pluck, by at least -60 dB of the
+  ring itself (the wet less the dry). The null: a core whose Mallet stops
+  at 50 reads its dead stretch.
+- Louder only. The burst at Mallet 50 is the burst at 100 at half the level:
+  the same shape (correlation over 0.999) at -6 dB, within half a decibel.
+  The null: a Mallet that lengthened its fall as it rose fails it.
+- The onset. At full Mallet every note's first 50 ms stays within 2 dB of
+  today's Orbit in peak and in crest (peak over RMS) on round 2's
+  calibration phrases, the level they fixed. The null: round 1's level,
+  0.395, does not.
+- The limiter. At full Mallet it does not act at any of those onsets: the
+  heard pair is the pre-limit pair at one gain, to 0.05 dB, through each
+  note's first 50 ms. The null: the Mallet ten times as loud makes it act.
+- Loudness. At full Mallet each phrase is within 0.2 dB of today's Orbit.
+  The null: ten times as loud with its count in the trim taken out is not.
+- A pad that swells in is barely struck: its burst, at the attack's 600 ms,
+  is at least 20 dB under the same pad's with a 1 ms attack. The null: a
+  burst that ignored the voice's envelope strikes it as hard.
+- Mono and Dyad. A lone note from silence is struck, about as hard as in
+  Poly (within 6 dB); a legato note is not, its ring's difference falling
+  through the new note; with Retrigger it is struck again, which is the
+  same reading going the other way, and so its null.
+- The governor: nothing new to count. The units of a chord held and let go
+  are the same at Mallet 100 as at nought; Orbit off differs.
+"""
+import hashlib, json, os, subprocess
+from concurrent.futures import ThreadPoolExecutor
+
+import numpy as np
+
+from pieces.clicks import broken
+from pieces.headroom import bank, code
+from pieces.kit import BUILD
+
+RATE = 48000
+WIN = 0.050
+
+# Round 2's sounds of its own (study.py on claude/orbit-excite-study): a soft pad, slow in, and a glass pluck.
+SOFTPAD = {"shape": "triangle", "freq": 220, "timebase": 3, "midiMode": "poly", "amp": 40, "vcfType": 1, "vcfCut": 560,
+           "atk": 600, "dec": 900, "sus": 85, "rel": 1500, "display": "xy", "persistence": "0.12", "pictureAmount": 0}
+GLASS = {"shape": "sine", "freq": 220, "timebase": 3, "midiMode": "poly", "amp": 50, "atk": 1, "dec": 1400, "sus": 0,
+         "rel": 900, "display": "xy", "persistence": "0.3", "pictureAmount": 0}
+TAIL = 2.5
+# Every phrase starts after the instrument has run two seconds, as round 2's renders did: a note
+# struck sooner meets Scan unread (web/README.md, 2 Dec), which the felt piano would hear.
+LEAD = 2.0
+
+
+# Round 2's phrases, each (on, off, note, velocity) and its end.
+def melody():
+    ev, t = [], 0.2
+    for n, beats, v in [(69, 1, 90), (72, 1, 70), (76, 1, 100), (74, 0.5, 60), (72, 0.5, 75), (71, 1, 85), (69, 2, 70)]:
+        ev.append((t, t + beats * 0.5 * 0.92, n, v)); t += beats * 0.5
+    return ev, t
+
+
+def chords():
+    am_f_c_g = [[57, 60, 64], [53, 57, 60], [55, 60, 64], [55, 59, 62]]
+    return [(0.2 + i * 2.2, 0.2 + (i + 1) * 2.2 - 0.12, n, 80) for i, ch in enumerate(am_f_c_g) for n in ch], 0.2 + 4 * 2.2
+
+
+def held():
+    return [(0.2, 6.2, n, 80) for n in (57, 60, 64)], 6.2
+
+
+def tune():
+    notes = [(76, 72), (79, 96), (74, 60), (72, 84), (81, 110), (76, 66), (72, 90)]
+    return [(0.2 + i * 1.5, 0.6 + i * 1.5, n, v) for i, (n, v) in enumerate(notes)], 0.2 + len(notes) * 1.5
+
+
+def dynamics():
+    ev, t = [], 0.2
+    for v in (30, 50, 70, 90, 110, 127):
+        ev.append((t, t + 0.6, 64, v)); t += 0.8
+    return ev, t
+
+
+def struck():
+    return [(0.1, 1.6, n, 100) for n in (57, 61, 64)] + [(2.2, 2.7, 52, 100)], 2.7
+
+
+def events(phrase):
+    ev, end = phrase()
+    msgs = sorted([(a, [0x90, n, v]) for a, b, n, v in ev] + [(b, [0x80, n, 0]) for a, b, n, v in ev],
+                  key=lambda e: (e[0], e[1][0] == 0x90))
+    return [(round(LEAD + t, 4), m) for t, m in msgs], LEAD + end + TAIL, sorted({round(LEAD + a, 4) for a, b, n, v in ev})
+
+
+def _render(exe, setup, version, ev, end, whats=("prelimit",)):
+    tag = hashlib.sha1(json.dumps([exe, setup, ev, end, whats], sort_keys=True).encode()).hexdigest()[:16]
+    outs = {w: os.path.join(BUILD, "orbitmallet-%s-%d-%s.f32" % (tag, os.getpid(), w)) for w in whats}
+    script = os.path.join(BUILD, "orbitmallet-%s-%d.txt" % (tag, os.getpid()))
+    lines = [["make", RATE, code(setup, version)]] + [["record", w, outs[w]] for w in whats]
+    for t, m in ev: lines += [["to", t], ["midi", *m]]
+    lines += [["to", end]] + [["record", w] for w in whats]
+    with open(script, "w") as f: f.write("\n".join(json.dumps(l) for l in lines) + "\n")
+    subprocess.run([exe, script], check=True, capture_output=True)
+    got = {}
+    for w, p in outs.items():
+        got[w] = np.fromfile(p, dtype=np.float32).astype(float)
+        if w != "lanes": got[w] = got[w].reshape(-1, 2)
+        os.remove(p)
+    os.remove(script)
+    return got if len(whats) > 1 else got[whats[0]]
+
+
+def db(a, b):
+    return 10 * np.log10(max(np.mean(a ** 2), 1e-30) / max(np.mean(b ** 2), 1e-30))
+
+
+def onset(x, ts):
+    """Over every note-on's first 50 ms: the largest peak and the largest crest, dB (round 2's study2.py)."""
+    pk, cr = 0, -99
+    for t in ts:
+        seg = x[int(t * RATE):int((t + WIN) * RATE)]
+        p = np.abs(seg).max(); r = np.sqrt(np.mean(seg ** 2))
+        pk = max(pk, p); cr = max(cr, 20 * np.log10(p / max(r, 1e-12)))
+    return 20 * np.log10(max(pk, 1e-12)), cr
+
+
+def orbit(ring, colour, mallet=0):
+    return {"planeType": "orbit", "orbitRing": ring, "orbitColour": colour, "orbitMallet": mallet}
+
+
+def run(kit):
+    check, null = kit.check, kit.null
+    exe = kit.build("render_cpp")
+    sounds, version = bank()
+    S = dict(sounds)
+    sine = dict(S["the base (Plain sine)"], midiMode="poly")
+    felt = dict(S["Felt piano"])
+    pool = ThreadPoolExecutor(max(1, min(8, os.cpu_count() or 1)))
+    R = lambda exe_, setup, phrase, whats=("prelimit",): _render(exe_, setup, version, *events(phrase)[:2], whats)
+
+    # The core with the Mallet's paths taken out: no burst fed in, and no count of it in the trim.
+    without = broken(kit, "mallet-out", [
+        ("orbit.h", "  if (m.age < 0) return z;\n  const long n = m.age++;", "  return z;\n  const long n = m.age++;"),
+        ("orbit.h", "  if (m > 0) s.trimK += kOrbitMalletTrim * m * m;", "")])
+
+    # --- nought is today's Orbit, to the bit ---
+    rows = [(sine, melody, 55, 50), (felt, chords, 55, 50), (SOFTPAD, held, 85, 75), (GLASS, tune, 55, 50)]
+    cases = [(name, dict(s), struck) for name, s in sounds] + \
+            [(name + " with Orbit", dict(s, **orbit(60, 50)), struck) for name, s in sounds] + \
+            [("round 2's %s" % ph.__name__, dict(s, **orbit(r, c)), ph) for s, ph, r, c in rows]
+
+    def whole(exe_, setup, phrase):
+        got = R(exe_, setup, phrase, ("heard", "lanes"))
+        return hashlib.sha1(got["heard"].tobytes() + got["lanes"].tobytes()).hexdigest()
+    same = list(pool.map(lambda c: whole(exe, c[1], c[2]) == whole(without, c[1], c[2]), cases))
+    check("at a Mallet of nought, %d sounds - the bank as shipped and with Orbit at Ring 60, and round 2's four phrases - "
+          "are today's Orbit to the bit, heard and drawn" % len(cases), all(same),
+          str([c[0] for c, s in zip(cases, same) if not s]))
+    struck1 = [whole(exe, dict(s, **orbit(r, c, 1)), ph) != whole(without, dict(s, **orbit(r, c, 1)), ph) for s, ph, r, c in rows]
+    null("at a Mallet of 1 each of round 2's phrases is not", all(struck1), str(struck1))
+
+    # --- no dead stretch: every 5 per cent changes the sound ---
+    def steps(exe_, setup, ring, colour):
+        dry = R(exe_, setup, struck)
+        xs = list(pool.map(lambda m: R(exe_, dict(setup, **orbit(ring, colour, m)), struck), range(0, 101, 5)))
+        return [(5 * i, db(xs[i] - xs[i - 1], xs[0] - dry)) for i in range(1, len(xs))]
+    ladder = [("a sine, Ring %d, Colour %d" % (r, c), sine, r, c) for r in (25, 55, 85) for c in (0, 50, 100)]
+    ladder += [("the felt piano", felt, 55, 50), ("a glass pluck", GLASS, 55, 50)]
+    worst = None
+    for name, setup, r, c in ladder:
+        low = min(steps(exe, setup, r, c), key=lambda s: s[1])
+        if worst is None or low[1] < worst[1]: worst = (name + ", Mallet %d" % low[0], low[1])
+    check("every 5 per cent of the Mallet changes a sine at Ring 25, 55 and 85 and Colour 0, 50 and 100, the felt piano "
+          "and a glass pluck: the least step %.1f dB of the ring (%s)" % (worst[1], worst[0]), worst[1] > -60)
+    stuck = broken(kit, "mallet-stuck", [("orbit.h", "  const double m = std::isfinite(mallet) ? std::fmax(0.0, std::fmin(1.0, mallet)) : 0;",
+                                          "  const double m = std::isfinite(mallet) ? std::fmax(0.0, std::fmin(0.5, mallet)) : 0;")])
+    ss = min(s[1] for s in steps(stuck, sine, 55, 50))
+    null("a Mallet that stops at 50 reads its dead stretch: %.0f dB" % ss, ss < -60)
+
+    # --- louder only: the burst at 50 is the burst at 100, at half the level ---
+    def halves(exe_):
+        x0, x50, x100 = (R(exe_, dict(sine, **orbit(55, 50, m)), struck) for m in (0, 50, 100))
+        a, b = (x50 - x0).ravel(), (x100 - x0).ravel()
+        return float(np.dot(a, b) / np.sqrt(np.dot(a, a) * np.dot(b, b))), db(a, b)
+    corr, level = halves(exe)
+    check("the burst at Mallet 50 is the burst at 100 at half the level: correlation %.5f, %.2f dB" % (corr, level),
+          corr > 0.999 and abs(level + 6.02) < 0.5)
+    longer = broken(kit, "mallet-longer", [("orbit.h", "  const double e = orbitMalletAt(static_cast<double>(n), s.malletRiseN, s.malletFallN)",
+                                            "  const double e = orbitMalletAt(static_cast<double>(n), s.malletRiseN, s.malletFallN * (0.2 + m.level))")])
+    lc, ll = halves(longer)
+    null("a Mallet whose fall lengthened as it rose is not louder only: correlation %.4f, %.2f dB" % (lc, ll),
+         not (lc > 0.999 and abs(ll + 6.02) < 0.5))
+
+    # --- the onset, the limiter and the loudness, on round 2's calibration phrases at full Mallet ---
+    cal = rows + [(sine, dynamics, 55, 50)]
+
+    def onsets(exe_):
+        out = []
+        for s, ph, r, c in cal:
+            ts = events(ph)[2]
+            p0, c0 = onset(R(exe_, dict(s, **orbit(r, c)), ph), ts)
+            p1, c1 = onset(R(exe_, dict(s, **orbit(r, c, 100)), ph), ts)
+            out.append((ph.__name__, round(p1 - p0, 2), round(c1 - c0, 2)))
+        return out
+    on = onsets(exe)
+    check("at full Mallet every note's first 50 ms is within 2 dB of today's Orbit in peak and crest on round 2's phrases: %s" % on,
+          all(p <= 2 and c <= 2 for _, p, c in on))
+    loud = broken(kit, "mallet-round1", [("orbit.h", "inline constexpr double kOrbitMalletLevel = 0.11404,",
+                                          "inline constexpr double kOrbitMalletLevel = 0.395418,")])
+    on1 = onsets(loud)
+    null("at round 1's level, 0.395, they are not: %s" % on1, not all(p <= 2 and c <= 2 for _, p, c in on1))
+
+    def limited(exe_):
+        """The most the limiter's gain moved through any note's first 50 ms, dB: the heard pair against the pre-limit one."""
+        most = 0
+        for s, ph, r, c in cal + [(sine, struck, 85, 50)]:
+            got = R(exe_, dict(s, **orbit(r, c, 100)), ph, ("heard", "prelimit"))
+            h, p = got["heard"], got["prelimit"]
+            lat = 288
+            for t in events(ph)[2]:
+                a, b = int(t * RATE), int((t + WIN) * RATE)
+                hp, pp = h[a + lat:b + lat], p[a:b]
+                m = np.abs(pp) > 1e-3 * np.abs(pp).max()
+                g = 20 * np.log10(np.abs(hp[m] / pp[m]))
+                most = max(most, float(g.max() - g.min()))
+        return most
+    lm = limited(exe)
+    check("at full Mallet the limiter does not act at any onset: its gain moves %.3f dB at most" % lm, lm < 0.05)
+    tenfold = broken(kit, "mallet-tenfold", [("orbit.h", "inline constexpr double kOrbitMalletLevel = 0.11404, kOrbitMalletTrim = 0.001901;",
+                                              "inline constexpr double kOrbitMalletLevel = 1.1404, kOrbitMalletTrim = 0;")])
+    lt = limited(tenfold)
+    null("ten times as loud, it does: %.2f dB" % lt, lt >= 0.05)
+
+    def loudness(exe_):
+        out = []
+        for s, ph, r, c in cal:
+            end = events(ph)[1]
+            x0, x1 = R(exe_, dict(s, **orbit(r, c)), ph), R(exe_, dict(s, **orbit(r, c, 100)), ph)
+            a = int((LEAD + 0.2) * RATE)
+            out.append((ph.__name__, round(db(x1[a:], x0[a:]), 3)))
+        return out
+    lv = loudness(exe)
+    check("at full Mallet each phrase is within 0.2 dB of today's Orbit's loudness: %s" % lv, all(abs(v) <= 0.2 for _, v in lv))
+    lt = loudness(tenfold)
+    null("ten times as loud, uncounted in the trim, it is not: %s" % lt, not all(abs(v) <= 0.2 for _, v in lt))
+
+    # --- a pad that swells in is barely struck ---
+    def pad_burst(exe_, atk):
+        pad = dict(SOFTPAD, atk=atk)
+        return R(exe_, dict(pad, **orbit(85, 75, 100)), held) - R(exe_, dict(pad, **orbit(85, 75)), held)
+    def swell(exe_):
+        a, b = int((LEAD + 0.2) * RATE), int((LEAD + 0.4) * RATE)
+        return db(pad_burst(exe_, 600)[a:b], pad_burst(exe_, 1)[a:b])
+    sw = swell(exe)
+    check("a pad that swells in over 600 ms is barely struck: its burst %.1f dB under the same pad's with a 1 ms attack" % sw, sw < -20)
+    deaf = broken(kit, "mallet-deaf", [("voices.h", "c.rate, voice.phase, voice.orbitHz, amp, Cplx(lateBy(heardQuarter), a));",
+                                        "c.rate, voice.phase, voice.orbitHz, vx.level * duck, Cplx(lateBy(heardQuarter), a));")])
+    sd = swell(deaf)
+    null("a burst that ignored the voice's envelope strikes it as hard: %.1f dB" % sd, sd > -20)
+
+    # --- Mono and Dyad: struck from silence, not by a legato note unless Retrigger strikes again ---
+    def burst(setup, ev, end):
+        return _render(exe, dict(setup, **orbit(55, 50, 100)), version, ev, end) - _render(exe, dict(setup, **orbit(55, 50)), version, ev, end)
+    lone = [(0.2, [0x90, 69, 100]), (0.6, [0x80, 69, 0])]
+    poly_lone = burst(sine, lone, 1.0)
+    win = lambda x, t, w=0.06: x[int(t * RATE):int((t + w) * RATE)]
+    legato = [(0.2, [0x90, 69, 100]), (0.8, [0x90, 72, 100]), (1.4, [0x80, 69, 0]), (1.4, [0x80, 72, 0])]
+    for mode in ("mono", "dyad"):
+        m = dict(sine, midiMode=mode)
+        lone_db = db(win(burst(m, lone, 1.0), 0.2), win(poly_lone, 0.2))
+        check("%s: a lone note from silence is struck, about as hard as in Poly: %+.1f dB" % (mode, lone_db), abs(lone_db) < 6)
+        x = burst(m, legato, 2.0)
+        lg = db(win(x, 0.8), win(x, 0.74))
+        check("%s: a legato note is not struck again, the burst's difference falling through it: %+.1f dB" % (mode, lg), lg < 0)
+        xr = burst(dict(m, midiRetrig=1), legato, 2.0)
+        rt = db(win(xr, 0.8), win(xr, 0.74))
+        null("%s with Retrigger: the same reading sees the note struck again: %+.1f dB" % (mode, rt), rt > 6)
+        again = [(0.2, [0x90, 69, 100]), (0.5, [0x80, 69, 0]), (2.0, [0x90, 72, 100]), (2.4, [0x80, 72, 0])]
+        y = burst(m, again, 3.0)
+        ag = db(win(y, 2.0), win(y, 1.94))
+        check("%s: a note after the last was let go is struck: %+.1f dB" % (mode, ag), ag > 6)
+
+    # --- the governor: nothing new to count ---
+    def units(setup):
+        lines = [["make", RATE, code(dict(sine, **setup), version)], ["to", 0.05]] + [["midi", 0x90, n, 100] for n in (57, 61, 64)]
+        lines += [["to", 0.07], ["read", "budget"], ["to", 0.5]] + [["midi", 0x80, n, 0] for n in (57, 61, 64)] + [["to", 1.2], ["read", "budget"]]
+        return [float(r["budget"][0]) for r in kit.render(lines)]
+    with_mallet, without_mallet, off = units(orbit(100, 50, 100)), units(orbit(100, 50)), units({})
+    check("the governor counts nothing new for the Mallet, struck and let go: %s against %s" % (with_mallet, without_mallet),
+          with_mallet == without_mallet)
+    null("Orbit off it counts otherwise: %s" % off, off != without_mallet)
+    pool.shutdown()

@@ -1139,6 +1139,16 @@ class Generator {
       // What's drawn too: the screen draws the heard mix, and the plane's one pass is the heard pair's.
       // Or the hand bends each note (30 Nov), which draws what is heard of it.
       if (drawA) { l = hl; r = hr; }
+      /* Orbit's Mallet in Mono and Dyad (2 Dec): a strike at each start of the
+         amp envelope's attack, which the legato rule and Retrigger decide, and
+         the lower note it follows - its right a quarter turn on, as a Poly
+         voice is read, whatever the Phase. The count is followed in Poly too,
+         so changing mode never strikes an old note. */
+      if (env_.starts() != strikesSeen_) {
+        strikesSeen_ = env_.starts();
+        if (!poly) { plane_.strike(Rack::A, env_.velocity()); planeH_.strike(Rack::A, env_.velocity()); }
+      }
+      if (!poly) { plane_.setNoteStrike(Rack::A, phaseL_ + kPi / 2, amp); planeH_.setNoteStrike(Rack::A, phaseL_ + kPi / 2, amp); }
       if (planeOn) {
         plane_.step(Rack::A, l, r); l = plane_.x; r = plane_.y;
         if (twoPlanes) { planeH_.step(Rack::A, hl, hr); hl = planeH_.x; hr = planeH_.y; }
@@ -1399,6 +1409,7 @@ class Generator {
     // Orbit's (1 Dec): its Ring and its Colour, each nought to one.
     else if (field == "orbitRing") p.orbitRing = v;
     else if (field == "orbitColour") p.orbitColour = v;
+    else if (field == "orbitMallet") p.orbitMallet = v;
     else return false;
     return true;
   }
@@ -2012,6 +2023,7 @@ class Generator {
   VoiceContext ctx_;
   Quantiser qA_;
   double lastHz_ = 0;
+  unsigned strikesSeen_ = 0;  // the amp envelope's starts Orbit's Mallet has struck at (Mseg::starts)
   double scoreAttack_;
   std::array<ScoreVoice, 4> score_;
   double scoreFade_ = 0;

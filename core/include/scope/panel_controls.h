@@ -202,8 +202,8 @@ inline constexpr RangeSpec kPlaneRanges[] = {
      amount, in halves, never seen. */
   { "spinMix", 0, 100, 1, 0 }, { "spinRatio", -200, 400, 1, 50 }, { "spinHz", -5000, 5000, 1, 0 },
   { "spinHand", 0, 100, 1, 100 }, { "spinLowKeep", 0, 400, 1, 0 }, { "amount", 0, 100, 0.5, 0 },
-  // Orbit's two knobs (1 Dec): Ring and Colour, in hundredths.
-  { "orbitRing", 0, 100, 1, 0 }, { "orbitColour", 0, 100, 1, 50 },
+  // Orbit's knobs (1 Dec): Ring and Colour, and since 2 Dec the Mallet, in hundredths.
+  { "orbitRing", 0, 100, 1, 0 }, { "orbitColour", 0, 100, 1, 50 }, { "orbitMallet", 0, 100, 1, 0 },
 };
 inline constexpr SelectSpec kPlaneSelects[] = {
   { "mirror", "0" "\x1f" "1" "\x1f" "2" "\x1f" "3", "0" },
@@ -319,7 +319,7 @@ inline constexpr RackControlRename kRackControlRenames[] = {
   { "linkPlane", "pl1-link" }, { "spinIn", "pl1-spinIn" }, { "planeMirror", "pl1-mirror" },
   { "planeLimit", "pl1-limit" }, { "planeSnap", "pl1-snap" }, { "planeOS1", "pl1-os1" }, { "planeOS2", "pl1-os2" },
   { "planeOS4", "pl1-os4" }, { "spinMix", "pl1-spinMix" }, { "spinRatio", "pl1-spinRatio" },
-  { "spinHz", "pl1-spinHz" }, { "orbitRing", "pl1-orbitRing" }, { "orbitColour", "pl1-orbitColour" },
+  { "spinHz", "pl1-spinHz" }, { "orbitRing", "pl1-orbitRing" }, { "orbitColour", "pl1-orbitColour" }, { "orbitMallet", "pl1-orbitMallet" },
   { "planeTwist", "pl1-twist" }, { "spinHand", "pl1-spinHand" }, { "spinLowKeep", "pl1-spinLowKeep" },
   { "planeRadius", "pl1-radius" }, { "planeSoft", "pl1-soft" }, { "planeScaleX", "pl1-scaleX" },
   { "planeScaleY", "pl1-scaleY" }, { "planeShear", "pl1-shear" }, { "planeTurn", "pl1-turn" },
@@ -362,7 +362,7 @@ inline constexpr const char* kMorphIds[] = {
   "morph", "width", "table", "glide", "amp", "envAttack", "envDecay", "envSustain", "envRelease", "envDelay", "envHold", "quantiseGlide", "tempo",
   // Since 30 Nov the older moves sit in the Plane's rest after Soft; Space follows. Since 1 Dec the line
   // has Spin's Mix and two rates before Custom's Twist, and Spin's rest its Hand and Low keep.
-  "lag", "lagMix", "acCorner", "pl1-spinMix", "pl1-spinRatio", "pl1-spinHz", "pl1-orbitRing", "pl1-orbitColour", "pl1-twist", "pl1-spinHand", "pl1-spinLowKeep",
+  "lag", "lagMix", "acCorner", "pl1-spinMix", "pl1-spinRatio", "pl1-spinHz", "pl1-orbitRing", "pl1-orbitColour", "pl1-orbitMallet", "pl1-twist", "pl1-spinHand", "pl1-spinLowKeep",
   "pl1-radius", "pl1-soft", "pl1-scaleX", "pl1-scaleY", "pl1-shear",
   "rotate", "pl1-turn", "sp1-width", "sp1-turn", "sp1-swing", "sp1-offset", "eq1-low", "eq1-mid", "eq1-high", "eq1-lowFreq", "eq1-midFreq", "eq1-midWidth", "eq1-highFreq", "eq1-cutLowFreq", "eq1-cutLowQ", "eq1-cutHighFreq", "eq1-cutHighQ", "ph1-mix", "ph1-rate", "ph1-depth", "ph1-feedback", "ch1-mix", "ch1-rate", "ch1-depth",
   // Drift's Width where the Chorus's Depth is on the line, and its Copies and Wander after the rest (1 Dec);

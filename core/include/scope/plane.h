@@ -71,8 +71,9 @@ struct PlaneShapeTone {
   bool spinByNote = true;
   double spinRatio = 0.5, spinHz = 0, spinHand = 1, spinMix = 0, spinLowKeep = 0;
   /* Orbit (1 Dec, orbit.h): its two knobs, Ring (nought off) and Colour,
-     each nought to one; orbitFrom makes the rest of them. */
-  double orbitRing = 0, orbitColour = 0.5;
+     each nought to one; orbitFrom makes the rest of them. And its Mallet
+     (2 Dec), nought to one, nought none. */
+  double orbitRing = 0, orbitColour = 0.5, orbitMallet = 0;
 };
 
 // And its echo and chorus, which layer B has its own of too.
@@ -436,6 +437,12 @@ class Rack {
   bool orbitOn() const { return orbitOn_; }
   // The note a pair's Spin follows by ratio where it runs here (Mono and Dyad: the lower note), in hertz.
   void setNoteHz(Pair pair, double hz) { noteHz_[pair] = hz; }
+  /* Where Orbit runs on a pair here (Mono and Dyad), what its Mallet strikes
+     with (2 Dec): the note's phase, its right's at a quarter turn, and its
+     level and amp envelope now, each sample; and a strike, at each start of
+     the amp envelope's attack (orbit.h says when). */
+  void setNoteStrike(Pair pair, double phase, double amp) { notePhase_[pair] = phase; noteAmp_[pair] = amp; }
+  void strike(Pair pair, double velocity) { mallet_[pair].strike(velocity); }
   // The reverb's decay to 60 dB down at a size, in seconds, as timeTick sets its gains: the tail a host is told.
   static double reverbT60(double size) { return kReverbT60Low * std::pow(kReverbT60Span, size); }
 
@@ -667,7 +674,8 @@ class Rack {
     s.orbits = s.type == kPlaneOrbit && std::isfinite(t.orbitRing) && t.orbitRing > 0;
     s.orbitEach = s.orbits && poly;
     s.orbitSum = s.orbits && !poly;
-    s.orbit = orbitFrom(t.orbitRing, t.orbitColour);
+    s.orbit = orbitFrom(t.orbitRing, t.orbitColour, t.orbitMallet);
+    orbitMalletShape(s.orbit, rate_);
     s.orbit.glide = orbitGlide(rate_);
     s.orbit.hzGlide = orbitHzGlide(rate_);
     s.snap = (custom || crush) && t.planeSnap > 0 ? 2 / std::pow(2.0, t.planeSnap) : 0;
@@ -879,11 +887,14 @@ class Rack {
     {
       double& oin = obIn_[static_cast<std::size_t>(pair)];
       auto& ob = orbit_[static_cast<std::size_t>(pair)];
+      if (!s.orbitSum && oin == 0) mallet_[static_cast<std::size_t>(pair)].age = -1;  // never struck late, as a voice is not
       if (s.orbitSum || oin > 0) {
         if (s.orbitSum && oin == 0) ob.clear();
         oin = s.orbitSum ? std::fmin(1.0, oin + switchStep_) : std::fmax(0.0, oin - switchStep_);
         if (oin > 0) {
-          const Cplx ring = orbitRing(s.orbit, ob, noteHz_[static_cast<std::size_t>(pair)], rate_, Cplx(x, y));
+          const auto p = static_cast<std::size_t>(pair);
+          const Cplx z = orbitStrike(s.orbit, mallet_[p], rate_, notePhase_[p], noteHz_[p], noteAmp_[p], Cplx(x, y));
+          const Cplx ring = orbitRing(s.orbit, ob, noteHz_[p], rate_, z);
           const double dry = 1 - oin * (1 - ob.trim);
           x = dry * x + oin * ring.real(); y = dry * y + oin * ring.imag();
         }
@@ -1050,6 +1061,9 @@ class Rack {
   bool orbitOn_ = false;
   std::array<OrbitState, 2> orbit_ {};
   std::array<double, 2> obIn_ {};
+  // And its Mallet's strike on each pair, with the note's phase and level it follows (setNoteStrike).
+  std::array<OrbitMallet, 2> mallet_ {};
+  std::array<double, 2> notePhase_ {}, noteAmp_ {};
   bool shapeOwnB_ = false;  // B's own Plane in force
   int timeOwnB_ = 0;        // B's own time modules in force, by place
   double turnB_ = 0;
