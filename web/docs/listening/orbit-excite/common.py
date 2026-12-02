@@ -1,0 +1,60 @@
+"""What the Orbit exciter study shares: the renders, the bank's sounds, and the measures.
+
+The render and its cache are the Plane prototypes' (claude/plane-prototypes,
+web/docs/listening/plane-prototypes/common.py), cut to what this study uses.
+"""
+import base64, hashlib, json, os, re, subprocess, sys
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import build as B
+
+ROOT, CORE, BUILD = B.ROOT, B.CORE, B.BUILD
+RENDER = B.build()
+FS = 48000
+VERSION = 17
+CACHE_DIR = os.path.join(BUILD, "cache")
+os.makedirs(CACHE_DIR, exist_ok=True)
+
+def code_of(fields):
+    return base64.b64encode(json.dumps(dict(fields, v=VERSION), separators=(",", ":")).encode()).decode().rstrip("=")
+
+def bank():
+    s = open(os.path.join(CORE, "include", "scope", "presets.h")).read()
+    lib = json.loads("".join(re.findall(r'R"preset\((.*?)\)preset"', s, re.S)))
+    base = json.loads(re.search(r'R"base\((.*?)\)base"', s, re.S).group(1))
+    return {e[0]: e[1] for sec in lib for e in sec[1]}, base
+
+PRESET, BASE = bank()
+
+def _run(lines, renderer, env, width, tag):
+    script, audio = (os.path.join(BUILD, "%s-%s-%d.%s" % (p, tag, os.getpid(), x)) for p, x in (("s", "txt"), ("a", "f32")))
+    out = [[l[0], l[1], audio] if l[0] == "record" and len(l) == 3 else l for l in lines]
+    with open(script, "w") as f: f.write("\n".join(json.dumps(l) for l in out) + "\n")
+    full = {k: v for k, v in os.environ.items() if not k.startswith("PROTO_")}
+    full.update({k: str(v) for k, v in (env or {}).items()})
+    subprocess.run([RENDER[renderer], script], check=True, capture_output=True, env=full)
+    b = open(audio, "rb").read()
+    os.remove(script); os.remove(audio)
+    return b
+
+def render(lines, renderer="proto", env=None):
+    """One render, the recorded pair as float64 (n, 2), cached by the binary, the script and the environment."""
+    key = json.dumps([renderer, os.path.getmtime(RENDER[renderer]), lines, sorted((env or {}).items())], default=str)
+    tag = hashlib.sha1(key.encode()).hexdigest()[:20]
+    cached = os.path.join(CACHE_DIR, tag + ".npy")
+    if os.path.exists(cached): return np.load(cached)
+    x = np.frombuffer(_run(lines, renderer, env, 2, tag), dtype=np.float32).reshape(-1, 2).astype(np.float64)
+    np.save(cached + ".%d.npy" % os.getpid(), x); os.replace(cached + ".%d.npy" % os.getpid(), cached)
+    return x
+
+def raw_bytes(lines, renderer, env=None):
+    """The recorded file's bytes, uncached: the to-the-bit comparisons read these."""
+    return _run(lines, renderer, env, 2, hashlib.sha1((renderer + json.dumps(lines)).encode()).hexdigest()[:12] + "b")
+
+def db(x, floor=1e-12): return float(10 * np.log10(max(x, floor)))
+
+def loud(x, t0, t1):
+    seg = x[int(t0 * FS):int(t1 * FS)]
+    return db(np.mean(seg ** 2))

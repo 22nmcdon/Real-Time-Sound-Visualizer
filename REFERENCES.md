@@ -74,6 +74,24 @@ into the code (JUCE, a library, a table) are a separate, legal matter and live w
   speed limit does to chords (**Beam**).
 - **Martin Holters**, "Antiderivative Antialiasing for Stateful Systems", DAFx-19.
 
+### Exciting a resonator: Orbit's exciter study (2 Dec, `web/docs/listening/orbit-excite/`)
+
+- **Kevin Karplus and Alex Strong**, "Digital Synthesis of Plucked-String and Drum Timbres",
+  *Computer Music Journal* 7(2) (1983). A burst of noise into a tuned loop that does the rest: the
+  plainest case of a short excitation giving a resonator every harmonic, the noise candidate.
+- **Jean-Marie Adrien**, "The missing link: modal synthesis", in De Poli, Piccialli and Roads (eds.),
+  *Representations of Musical Signals*, MIT Press (1991). A sound as modes plus what strikes them,
+  kept apart: the exciter feeds the bank and never the dry.
+- **Perry R. Cook**, "Physically Informed Sonic Modeling (PhISM): Synthesis of Percussive Sounds",
+  *Computer Music Journal* 21(3) (1997). Short noise bursts into a small resonator bank as a mallet,
+  a shaker or a drop: that a few milliseconds of noise is enough, and the droplet image.
+- **Antoine Chaigne and Anders Askenfelt**, "Numerical simulations of piano strings", *JASA* 95(2)
+  (1994): the felt hammer's contact grows shorter the harder it is struck, so a harder note is a
+  brighter one - why the velocity-scaled burst also grows shorter as it grows louder.
+- Mutable Instruments **Elements** (Émilie Gillet), its exciter section (bow, blow, strike) into a
+  modal resonator, the strike's level and its mallet's hardness on few controls: the one-knob
+  Mallet, level and hardness together.
+
 ## The screen as memory; scanned synthesis; wave terrain
 
 - **Bill Verplank, Max Mathews and Robert Shaw**, "Scanned Synthesis", ICMC 2000, and **Verplank and
