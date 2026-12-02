@@ -9232,6 +9232,14 @@ otherwise find again:
   ranked the Reverb with the phaser, chorus and delay and asked where a second Reverb goes - at
   the end either way, so it read the same as the real rule. A delay added to today's rack is what
   that mutant moves (after the Reverb, where the rule puts it before).
+- **Two linear, still modules commute, so swapping them is no fixture.** The shell test's first
+  version moved the Reverb above a delay and listened for the change: the box, the state and the
+  hand all said the new order, and a held tone's bands moved -67 dB, as much as reading it twice.
+  A delay and a reverb are both linear and time-invariant, so either order is the same sound. Ask
+  what the swap leaves alone before choosing what to swap: Space turned and widened before and
+  after a reverb whose two tails differ (Spread) is -10 dB (measured through the core first); a
+  Phosphor delay, which is not linear, against a reverb only -51. Order checks that compare to the
+  bit (rackorder.py, racktest.py) have a fold and a twist in the chain and see any order anyway.
 - **A drag aimed at a module that is moving lands somewhere else.** The modules make room under
   the pointer as it goes, so aiming at Space's top while dragging the Reverb up put it after the
   EQ. Aim at the Plane: the drag is held under it, and that is the place wanted.
