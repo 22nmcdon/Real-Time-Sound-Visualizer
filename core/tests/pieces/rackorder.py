@@ -22,7 +22,7 @@ rackMove). What would go wrong, and what is checked for it, each with its null:
   order with the Plane first. The null: a core with the pin taken out plays
   it differently.
 - A text the rack will not take. One naming any other set of instances than
-  the rack holds - which there are is R4's Add and Delete, which tell the
+  the rack holds - fewer, or as many with one of another number - which there are is R4's Add and Delete, which tell the
   matrix - is refused, the rack as it was. The null: the same rack in a code
   plays two modules, and differently.
 - A project reopened in another order than it was left in. The hand the state
@@ -134,6 +134,11 @@ def run(kit):
     check("and the box and the hand kept say the rack that plays, not the text refused",
           read == "%s|%s|%s" % (pinned, "pl,sp,eq,rv,ph,ch,dl", pinned), read)
     null("the same two modules in a code are heard, and differently", hash_of(exe, code(v17(FIG, other), 17)) != moved_first)
+    # As many instances, one of them another (a second delay's number for the first's): refused too.
+    swapped = "pl1 sp1 eq1 rv1 ph1 ch1 dl2"
+    check("a text naming as many instances, one of them not the rack's (dl2 for dl1), is refused as well",
+          hash_of(exe, base, [["control", "rack", pinned], ["control", "rack", swapped]]) == moved_first)
+    null("the same rack in a code, its dl2 at its start, is heard otherwise", hash_of(exe, code(v17(FIG, swapped), 17)) != moved_first)
     # A project reopened: its hands replayed over its setup, as the plugin loads one.
     hands = {"pluginHands": [["c", "rack", pinned]]}
     check("a project kept with that hand reopens in the order it was left in",

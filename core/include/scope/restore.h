@@ -2686,8 +2686,7 @@ inline bool controlChange(const std::string& id, const std::u16string& written, 
   else if (id == "rack") {
     rackMove(b, written);
     panel.setText("rack", rackShown(b));
-    rackSend(b, gen);
-    syncEcho(b, gen);
+    syncEcho(b, gen);  // which hands the rack to both racks (rackSend)
   }
   /* The order menu the text box replaced (F5b to R2), which a plugin project
      saved before R3 can keep a hand on: its letters reorder the phaser, chorus
@@ -2698,7 +2697,6 @@ inline bool controlChange(const std::string& id, const std::u16string& written, 
     for (int k = 0; k < kFxOrderCount; k++) known = known || text == kFxOrders[k];
     rackReorder(b, known ? text : std::string(kFxOrders[0]));
     panel.setText("rack", rackShown(b));
-    rackSend(b, gen);
     syncEcho(b, gen);
   }
   else if (id == "dl1-pingPong") { echoTarget(b, keys, kHandDelay).pingPong = checked; syncEcho(b, gen); }
