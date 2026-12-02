@@ -1,0 +1,63 @@
+{
+"lead_s":2.0,
+"sets":[
+{
+"key":"set1",
+"title":"Set 1 again: an A minor chord held eleven seconds",
+"gain_db":-5.74,
+"first54":-17.7,
+"clips":[
+{
+"letter":"A",
+"label":"The type's own amount",
+"audio":"audio/blind-set1-a.mp3",
+"loud":-14.2
+},
+{
+"letter":"B",
+"label":"Nothing",
+"audio":"audio/blind-set1-b.mp3",
+"loud":-14.2
+},
+{
+"letter":"C",
+"label":"Space's Swing",
+"audio":"audio/blind-set1-c.mp3",
+"loud":-14.2
+},
+{
+"letter":"D",
+"label":"Twist (today)",
+"audio":"audio/blind-set1-d.mp3",
+"loud":-14.3
+}
+]
+},
+{
+"key":"set4",
+"title":"Set 4 again: Am, F, C, G twice, a chord every 1.4 s",
+"gain_db":-4.17,
+"first54":-19.6,
+"clips":[
+{
+"letter":"A",
+"label":"Today's fade",
+"audio":"audio/blind-set4-a.mp3",
+"loud":-15.8
+},
+{
+"letter":"B",
+"label":"Kinetics 100",
+"audio":"audio/blind-set4-b.mp3",
+"loud":-15.6
+},
+{
+"letter":"C",
+"label":"Kinetics 50",
+"audio":"audio/blind-set4-c.mp3",
+"loud":-15.9
+}
+]
+}
+]
+}
