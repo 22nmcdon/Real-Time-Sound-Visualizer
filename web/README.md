@@ -9128,3 +9128,15 @@ taken out reads nothing; the piece's onsets are off whole cycles (0.23 s, 0.2337
 is 66 cycles, which caught the held note's null once. And the Width is the player's slider
 (`["slider", "stereoWidth", ...]`), no setup's, so a `soundWidth` in the patch changed nothing
 and its null read the real value.
+
+The mutation pass (five copies of the core, the reset broken five ways) found the piece
+blind twice. A reset of the two phases alone, not the oscillator's copies, passed: no fixture
+had a copy to start afresh, so a saw with a sub and three unison copies is now held to the bit
+too. And a reset on every note, legato included, passed: the check that a note in the release
+"runs on" compared Dyad with Poly, whose old note rings on under the new one, so the two
+differed either way. It now reads what running on is for, a sine struck in the release with no
+step past its own slope (a reset there steps 2.56 times it), read over the 20 ms after the key,
+since the key lands up to the chord window after it is sent. Its null splices half a period
+out at a crest; a quarter, tried first, landed where the two sides met. One trap in the harness:
+the piece's own null took the reset out by its exact text, so on every mutant it threw before a
+check ran, and a pass counting FAIL lines read five survivors. Count a crash as a crash.

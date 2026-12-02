@@ -48,6 +48,9 @@ from pieces.pulse import setup_code
 
 RATE = 48000
 SAW = {"shape": "ramp", "pictureAmount": 0}
+# And through the oscillator, a sub and three unison copies: a fresh voice's copies start
+# afresh, so the reset has to start Dyad's too, not only its two phases.
+SAW_OSC = dict(SAW, oscSub=50, oscUnison=3)
 # Onsets off the idle oscillator's whole cycles (220 Hz until the first note,
 # so 0.2 s would be 44 of them and the start nought by luck: the null below
 # would read nothing).
@@ -62,9 +65,15 @@ def unreset():
     shutil.copytree(INCLUDE, os.path.join(root, "include"))
     path = os.path.join(root, "include", "scope", "generator.h")
     text = open(path, encoding="utf-8").read()
-    old = "    if (open && env_.stage() == Mseg::Stage::Idle) reswing();\n"
-    assert text.count(old) == 1, "the reset the null takes out is not where it expects"
-    open(path, "w", encoding="utf-8").write(text.replace(old, ""))
+    # The line that opens Generator::gate, whatever it says, so a mutation
+    # pass that rewrites the reset still has its null (it read the line's
+    # exact text until a pass found every mutant crashing here unseen).
+    head = "  void gate(bool open, double velocity) {\n"
+    assert text.count(head) == 1, "Generator::gate is not where the null expects"
+    at = text.index(head) + len(head)
+    line = text[at:text.index("\n", at) + 1]
+    assert line.startswith("    if ("), "the reset the null takes out is not gate's first line: %r" % line
+    open(path, "w", encoding="utf-8").write(text[:at] + text[at + len(line):])
     exe = os.path.join(root, "render")
     subprocess.run(["g++", "-std=c++17", "-O2", "-I", os.path.join(root, "include"),
                     os.path.join(HERE, "tools", "render_cpp.cpp"), "-o", exe], check=True)
@@ -110,6 +119,11 @@ def run(kit):
     worst = max(float(np.max(np.abs(dyad[:, 0] - poly[:, 1]))), float(np.max(np.abs(mono[:, 0] - poly[:, 1]))))
     check("a saw's notes, each from silence, the same to the bit in Dyad and Mono as in Poly (the ear neither turns)",
           worst == 0 and np.max(np.abs(poly)) > 0.1, "largest difference %.3g" % worst)
+    oc = setup_code(SAW_OSC)
+    po, do = render(oc, "poly", notes, end), render(oc, "dyad", notes, end)
+    wo = float(np.max(np.abs(do[:, 0] - po[:, 1])))
+    check("and with a sub and three unison copies, the same to the bit", wo == 0 and np.max(np.abs(po)) > 0.1,
+          "largest difference %.3g" % wo)
     old = render(code, "dyad", notes, end, tool=broken)
     null("with the reset taken out, Dyad's notes start wherever the oscillator had got to",
          rel(old[:, 0], poly[:, 1]) > 0.5, "relative difference %.3f" % rel(old[:, 0], poly[:, 1]))
@@ -120,6 +134,28 @@ def run(kit):
     s = slice(int(0.75 * RATE), int(1.05 * RATE))
     check("but a note struck in the last one's release runs on in Dyad, not from nought",
           rel(a[s, 0], b[s, 1]) > 0.3, "relative difference %.3f" % rel(a[s, 0], b[s, 1]))
+    # And what running on is for: a sine struck in the last one's release does
+    # not step. A reset there would jump the wave by up to its level in one
+    # sample; running on, no step is larger than the sine's own slope at the
+    # level around it. Read on the ear neither mode turns over the 20 ms after
+    # the key, which lands up to the chord window (10 ms) after it is sent.
+    sine = setup_code({"shape": "sine", "pictureAmount": 0})
+    x = render(sine, "dyad", close, 1.2)[:, 0]
+    at, per = int(0.70 * RATE), int(RATE / (440 * 2 ** ((60 - 69) / 12))) + 1
+    w = 2 * np.pi * 440 * 2 ** ((64 - 69) / 12) / RATE   # the higher note's, the steeper
+    def steepest(y):
+        """The largest one-sample step over the sine's slope at the level within a period of it."""
+        return max(abs(y[n + 1] - y[n]) / (w * max(np.max(np.abs(y[n - per:n + per])), 1e-9))
+                   for n in range(at, at + int(0.02 * RATE)))
+    st = steepest(x)
+    check("a sine struck in the last one's release does not step in Dyad: no step past its slope",
+          st <= 1.05 and np.max(np.abs(x[at:at + 960])) > 0.05, "steepest %.3f of the slope" % st)
+    # The null: half a period cut out at a crest after the key, the jump a reset
+    # can make (a quarter, tried first, landed where the two sides met).
+    crest = at + 300 + int(np.argmax(np.abs(x[at + 300:at + 300 + per])))
+    half = int(round(4 * eighth(64)))
+    sj = steepest(np.concatenate([x[:crest], x[crest + half:]]))
+    null("with half a period cut out at a crest after the key, it steps", sj > 1.05, "steepest %.3f of the slope" % sj)
 
     # 2. Harmonic tone and the base, a held C4: the whole pair within one per
     # cent, Dyad's delayed by the eighth Poly's is late.
