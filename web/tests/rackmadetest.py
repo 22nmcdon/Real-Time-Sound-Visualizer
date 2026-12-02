@@ -145,7 +145,8 @@ with sync_playwright() as pw:
     print("\n--- fxControl, the first made of a type ---")
     fx = p.evaluate("""() => {
       const named = Object.keys(rackFirst).map((t) => [t, fxControl(t, ''), fxControl(t, 'link')]);
-      const throws = (t, n) => { try { fxControl(t, n); return false; } catch (e) { return true; } };
+      // Refused in its own words, naming what it has not got - not by a TypeError on the way to a name it never had.
+      const throws = (t, n) => { try { fxControl(t, n); return false; } catch (e) { return /^(no |the )/.test(e.message) && e.message.includes(n && t !== 'flanger' ? n : t); } };
       return { named, mix: fxControl('delay', 'mix'), inFirst: rackFirst.delay.root.contains(el[fxControl('delay', 'mix')]),
                wrongName: throws('delay', 'mixx'), wrongType: throws('flanger', 'mix'), rightName: throws('delay', 'mix') };
     }""")
