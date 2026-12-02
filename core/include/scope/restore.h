@@ -2233,8 +2233,14 @@ inline void restoreSetup(const Json& partialIn, Brain& brain, Generator& gen, Ke
           { u"phase", "gen.phase" }, { u"ratio", "gen.ratio" }, { u"detail", "gen.detail" }, { u"tumble", "gen.tumble" },
           { u"depth", "gen.depth" }, { u"freq", "gen.freq" }, { u"amp", "gen.amp" },
         };
+        /* A depth that does not read as a number makes no routing, as
+           Matrix::decode drops a routing whose depth does not (2 Dec): until
+           then it was pushed as NaN, which reached the output limiter on any
+           live destination and crashed the host there. On the three that
+           reach nothing since G2 it played the plain sound, and still does. */
+        const double depth = jsToNumber(s("l" + std::to_string(i) + "a")) / 100;
         for (const auto& [word, dest] : legacy) {
-          if (name == word) list.push_back({ "lfo" + std::to_string(i + 1), dest, jsToNumber(s("l" + std::to_string(i) + "a")) / 100, 0, std::nullopt });
+          if (name == word && std::isfinite(depth)) list.push_back({ "lfo" + std::to_string(i + 1), dest, depth, 0, std::nullopt });
         }
       }
     }

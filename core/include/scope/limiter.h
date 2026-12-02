@@ -205,6 +205,11 @@ inline std::array<float, kClampPoints> clampCurve(double knee = kClampKnee, doub
    table's index, clipped to its ends, and the two points either side
    interpolated. */
 inline float shapeBy(const std::array<float, kClampPoints>& curve, float x) {
+  /* A sample that is not a number shapes to silence (2 Dec). Its index was
+     NaN, which std::max and std::min pass through, and an int made of it read
+     anywhere in memory: a NaN from anywhere upstream crashed the host here. A
+     finite sample is shaped exactly as before. */
+  if (x != x) return 0.0f;
   constexpr float scale = static_cast<float>(0.5 * (kClampPoints - 1));
   float v = (x + 1.0f) * scale;
   v = std::min(std::max(v, 0.0f), static_cast<float>(kClampPoints - 1));
