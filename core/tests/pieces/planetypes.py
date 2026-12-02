@@ -7,7 +7,9 @@ wrong, and what is checked for it, each with its null:
   the bank, the base and the owner's code, as codes from before the type, each
   rendered whole - a triad struck, a note let go, the rest let go - and the
   heard pair and the drawn lanes hashed, held to the hashes the core at
-  testing dc54959 made of the same scripts (planetypes.json). The null: the
+  testing dc54959 made of the same scripts (planetypes.json), the 184 in Dyad
+  and Mono rewritten 2 Dec when a note from silence began starting at nought
+  (lonenote.py). The null: the
   same scripts with the type laid over as Spin, which must change the ones
   that bend. A change meant to move one of these sounds rewrites them with
   `PLANETYPES_RECORD=1 PIECES_INCLUDE=<that core's include> python3
@@ -148,7 +150,7 @@ def run(kit):
     rec = json.load(open(os.path.join(HERE, "planetypes.json")))
     now = hashes(exe, work)
     differ = sorted(k for k in rec if now.get(k) != rec[k])
-    check("every older sound plays to the bit: %d setups, the heard pair and the lanes as testing dc54959 made them" % len(rec),
+    check("every older sound plays to the bit: %d setups, the heard pair and the lanes as testing dc54959 made them, and the lone note's change" % len(rec),
           not differ and len(rec) >= 280, str(differ[:8]))
     spun = hashes(exe, work + "-spin", {"planeType": "spin"})
     moved = sorted(k for k in rec if spun.get(k) != rec[k])
