@@ -9230,3 +9230,42 @@ before there is a figure on the screen. The load that makes the instrument keeps
 (`ScanReader::hasPlayed`): lifted there too, as first built, it moved every recorded render, all of
 which start 0.1 to 0.2 s after `make` - four pieces' recordings, Scan's lone-note level across the
 modes and a click in Orbit's crossed hands - for no player's benefit.
+
+## Orbit's Mallet, and two things round 2 never played (2 Dec)
+
+The Mallet is round 2's v60 (`claude/orbit-excite-study`, `round2.html`) made a knob on Orbit's line:
+a burst of each note's own first eight harmonics into the modes, never the dry (`orbit.h`'s
+`orbitStrike`). Built beside the prototype and played the same phrase, the core is the prototype
+to the bit while each voice sounds. The rings let go differ by about 0.02 dB, because the trim
+now counts the burst on the tails too, where the prototype trimmed only the voices. The trim's
+count is folded into Orbit's own (`k + trimB m^2` is exactly the prototype's `trimBy`), so nothing
+multiplies the voice a second time.
+
+Round 2 calibrated its level on single notes and on chords that hide a burst (the felt piano).
+A sine triad struck at velocity 100 found two faults it could not have heard. Voices struck
+together from silence all start at phase nought, so a chord's three bursts peaked in one sample.
+And the burst's ring is the modes at four times Orbit's Amount, which grows 2.5 times from Ring 55
+to Ring 100 while the dry onset does not. Together they took that triad's onset 2.6 dB past
+today's Orbit at Ring 85 (3.3 at Ring 100) and drove the limiter 1.4 dB. Now each voice struck
+with others starts its pattern a golden angle on from the one before (a time shift: the same
+spectrum), and the Amount is divided out of the burst, so its ring is Ring 55's at every Ring.
+That makes Ring how much each note rings and the Mallet how hard it is struck. The first version
+of the shift keyed it on the voice's birth count, which moved a lone note's pattern too, and some
+shifts meet the 2 ms rise worse than none: round 2's one-note dynamics went 2.4 dB over. Only
+notes struck in the same sample are shifted, the first not at all.
+
+The limiter check reads the heard pair against the pre-limit pair. Below the threshold they
+differ by one gain, 0.8137: the headroom times the compressor's own makeup gain, which is not 1.
+Mind the 288 samples of look-ahead at 48 kHz. A velocity-100 sine triad is a loud fixture:
+today's Orbit already limits it at Ring 55 (1.5 dB at Colour 50) and brings it to the
+threshold elsewhere. So the onset the 2 dB rule allows moves the limiter there: Ring 55,
+Colour 50, from 1.5 to 2.3 dB. The check prints those numbers rather than holding them. It
+holds the same triad at velocity 70, where the limiter never acts, Mallet or not. A known
+limitation: the Mallet makes a chord that is already at the limiter's threshold limit harder.
+
+Mono and Dyad strike at each start of the amp envelope's attack (`Mseg::starts`, a counter that a
+reset leaves alone). That is the legato rule itself, so a legato note is not struck and Retrigger,
+which restrikes the envelopes, strikes it. A dyad's second note did read as a strike in the first
+check. It was the static trim's difference moving with the louder pair. So the burst is read
+against a copy that strikes nothing but trims the same (`core/tests/pieces/orbitmallet.py`). And
+a setup's `midiRetrig` is a flag: `1` was read as off.

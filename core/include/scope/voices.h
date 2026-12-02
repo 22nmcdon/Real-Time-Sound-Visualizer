@@ -319,6 +319,7 @@ inline void reconcileVoices(std::vector<Voice>& voices, const std::vector<NoteWa
     if (v.held && !v.gone && v.freq > 0 && (refFreq == 0 || v.freq < refFreq)) { refFreq = v.freq; refSpan = v.span; }
   }
   for (auto& v : voices) v.wanted = false;
+  int struckTogether = 0;  // the voices born in this call so far: what Orbit's Mallet shifts each one's pattern by
   for (const auto& want : *list) {
     const auto gains = roleGains(want.role);
     Voice* voice = nullptr;
@@ -342,7 +343,7 @@ inline void reconcileVoices(std::vector<Voice>& voices, const std::vector<NoteWa
       voice->gains = gains; voice->targets = gains;
       voice->born = ++c.births;
       voice->bendMode = 0;
-      voice->mallet.strike(want.velocity, kOrbitMalletTurn * voice->born);
+      voice->mallet.strike(want.velocity, kOrbitMalletTurn * struckTogether++);
       voice->hz = from > 0 ? from : want.freq;
       voice->env.reset(0);
       voice->env.gate(true, want.velocity);

@@ -149,13 +149,17 @@ inline constexpr double kOrbitTrim = 0.7;
    60 ms, the falls having sounded alike; and the velocity's power. */
 inline constexpr double kOrbitMalletLevel = 0.11404, kOrbitMalletTrim = 0.001901;
 inline constexpr double kOrbitMalletRiseMs = 2, kOrbitMalletFallMs = 60, kOrbitMalletVel = 2;
-/* Each Poly voice's strike starts its pattern a golden angle of its period on
-   from the last voice born's (`OrbitMallet::shift`): a linear phase, so the
-   same spectrum and the same crest, the pattern only moved in time. Voices
-   struck together from silence all start at phase nought, so without it a
-   chord's bursts peaked in the same sample - a sine triad's onset 2.6 dB over
-   today's Orbit at Ring 85 and 3.3 at Ring 100, driving the limiter, where
-   a lone note stayed within 1.7. Round 2 tried no chord on a sine. */
+/* Each Poly voice struck in the same sample as others starts its pattern a
+   golden angle of its period on from the one before (`OrbitMallet::shift`):
+   a linear phase, so the same spectrum, the pattern only moved in time.
+   Voices struck together from silence all start at phase nought, so without
+   it a chord's bursts peaked in the same sample - a sine triad's onset 2.6
+   dB over today's Orbit at Ring 85 and 3.3 at Ring 100, driving the
+   limiter, where a lone note stayed within 1.7. Round 2 tried no chord on a
+   sine. The first of them, and so every note struck alone, keeps round 2's
+   pattern unshifted: shifted by its birth count, as first built, a lone
+   note's peak met the 2 ms rise differently and one-note phrases went 2.4
+   dB over. */
 inline constexpr double kOrbitMalletRing = 0.55;  // the Ring round 2 calibrated the Mallet at
 inline constexpr double kOrbitMalletTurn = 2.399963229728653;
 inline OrbitSettings orbitFrom(double ring, double colour, double mallet = 0) {

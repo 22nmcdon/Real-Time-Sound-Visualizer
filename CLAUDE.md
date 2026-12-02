@@ -497,9 +497,10 @@ Do not re-litigate these without a reason; each replaced something that failed.
   swells in is barely struck; the knob is its level, linear, 0.114 at
   full (louder only), and the trim counts it (`kOrbitMalletTrim`), so a
   phrase stays within 0.2 dB of Orbit without it. Two things round 2 did
-  not try, found on a sine triad: each Poly voice's pattern starts a
-  golden angle on from the last's (`kOrbitMalletTurn`, a time shift, the
-  same spectrum and crest), so a chord's bursts never peak in one sample;
+  not try, found on a sine triad: each Poly voice struck with others
+  starts its pattern a golden angle on from the one before
+  (`kOrbitMalletTurn`, a time shift, the same spectrum; a lone note
+  unshifted), so a chord's bursts never peak in one sample;
   and the burst's ring is held to Ring 55's at every Ring
   (`malletScale`, the Amount divided out), so Ring is how much each note
   rings and the Mallet how hard it is struck - Ring 55 is v60 to the bit,
