@@ -949,7 +949,8 @@ with sync_playwright() as pw:
     startMix = p.evaluate("() => withInstance('dl2', () => Number(el[fxControl('delay', 'mix')].value))")
     check("Add Delay puts a second delay after the first, on, both named by number, the face as the rack",
           added["rack"] == "pl1 sp1 eq1 ph1 ch1 dl1 dl2 rv1" and added["shown"] == added["rack"]
-          and added["names"][5:7] == ["Delay 1", "Delay 2"] and on2, str(added) + " on %s" % on2)
+          and added["names"] == ["Plane", "Space", "EQ", "Phaser", "Chorus", "Delay 1", "Delay 2", "Reverb"] and on2,
+          str(added) + " on %s" % on2)
     check("null: the rack before was not that", before["rack"] != added["rack"], before["rack"])
     check("and it is one step of undo", added["undo"] == before["undo"] + 1, "%d -> %d" % (before["undo"], added["undo"]))
     p.click("#undoButton"); settle()

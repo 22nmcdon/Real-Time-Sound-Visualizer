@@ -20,6 +20,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <atomic>
 #include <cmath>
@@ -1625,6 +1626,15 @@ class Instrument {
     const std::string id(rackControlRenamed(utf16To8(hand.a[1].s)));
     const Json* value = hand.a.size() > 2 ? &hand.a[2] : nullptr;
     const std::u16string text = value && value->type == Json::Type::String ? value->s : u"";
+    /* A hand on a further module the rack does not hold reaches nothing and
+       is dropped (R4): "dl2-mix" from a project whose second delay was
+       deleted. "dl1-..." is the first-made's, whatever its number. */
+    if (rackControlOf(id) && id.compare(2, 2, "1-") != 0) {
+      int place = -1;
+      for (int k = 0; k < kRackPlaces; k++) if (id.compare(0, 2, kRackCodes[k]) == 0) place = k;
+      const int number = std::atoi(id.c_str() + 2);
+      if (place < 0 || rackIndex(*brain_, place, number) < 0) return;
+    }
     if (kind == u"s" && rangeSpec(id)) moveTo(id, text, false);
     else if (kind == u"c" && value) change(id, *value);
     else if (kind == u"k") press(id);

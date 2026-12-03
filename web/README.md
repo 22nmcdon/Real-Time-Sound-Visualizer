@@ -9372,3 +9372,17 @@ What it is, and the decisions taken where the design left a choice, are in
 - **`fxControl` throws for a type the rack holds none of.** Since R4 a rack without Space has
   no Space module on the face, where until R3 the face kept every type's markup; a check that
   read Space's knob off a rack without one now fails loudly, as it should.
+- **A list that scrolls inside a wrapping row does not, unless the row is one line.** The bench
+  body is a wrapping flex row whose lines pack at its top, so a line is as tall as its content and
+  the rack's column grew past the tab, carrying the list with it (sixteen modules: the body 159 to
+  309 px over and the list never scrolling). On the Space & Memory tab the body is one line
+  (`is-rack`: `flex-wrap: nowrap`, the column `max-height: 100%`) and the list has the scroll.
+- **The compact face's rule gives every section a bottom margin, the rack's too**, and it outranks
+  a rule of three classes written earlier; the rack, alone in its column, gives it to the list.
+- **fitRack allowed a pixel the rule does not.** It folded only past `clientHeight + 1`, which was
+  harmless while it measured the body; on the list a third of a pixel over at 960x600 (90 per
+  cent) shows a scroll, so it folds at any overflow now.
+- **A null that moves an element by a transform moves the scroll with it.** A module set two
+  pixels lower by `translateY` grew the list's scrollable area by the same, and scrolled to the end
+  it was whole in view, so the null could not see an unreachable module. The null reads the same line with the
+  list at its top instead.

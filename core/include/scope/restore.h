@@ -1377,6 +1377,7 @@ inline void syncPlane(Brain& b, Generator& gen) {
    plugin project saved then may keep a hand on. A rack without all three, or
    an order that is not three letters, keeps its order. In place: nothing
    allocated. */
+inline void rackLay(Brain& b, const std::vector<RackId>& entries);
 inline void rackReorder(Brain& b, const std::string& order) {
   std::array<int, 3> at {};
   int n = 0;
@@ -1392,7 +1393,10 @@ inline void rackReorder(Brain& b, const std::string& order) {
     for (const int i : at) if (b.rack[static_cast<std::size_t>(i)].place == place && m < 3) three[static_cast<std::size_t>(m++)] = b.rack[static_cast<std::size_t>(i)];
   }
   if (m != 3) return;
-  for (int k = 0; k < 3; k++) b.rack[static_cast<std::size_t>(at[static_cast<std::size_t>(k)])] = three[static_cast<std::size_t>(k)];
+  std::vector<RackId> list(b.rack.begin(), b.rack.begin() + b.rackCount);
+  for (int k = 0; k < 3; k++) list[static_cast<std::size_t>(at[static_cast<std::size_t>(k)])] = three[static_cast<std::size_t>(k)];
+  // Laid out again (R4), so each instance keeps its slot as it moves, as a hand on the box does.
+  rackLay(b, list);
 }
 // The rack as the face's `rack` text box holds it: its instances in order, apart by spaces.
 inline std::u16string rackShown(const Brain& b) {

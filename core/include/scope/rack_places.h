@@ -35,7 +35,7 @@ inline constexpr int kRackSlots = kRackPlaces + kRackCap - 1;
    each asks it what it always did and every older sound plays to the bit;
    each further module adds its type's cost while it runs. The measure says
    the lump costs one of each far cheaper than it is (all six on are about
-   46 a pass natively, not 5.3) - refitting it changes what every sound
+   90 a pass natively, not 5.3) - refitting it changes what every sound
    gives up under load, which is the owner's to hear, so R4 leaves it. The
    ceiling (setup.h's rackOver) is worked out from the same numbers. */
 inline constexpr double kRackCost[kRackPlaces] = { 0, 14, 12, 20, 13, 14, 21 };

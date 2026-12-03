@@ -45,7 +45,7 @@ reworded rule), each with its null:
   nudged a pixel is seen to move;
 - every module is reachable: each module's line comes whole into the list's
   box when it is scrolled to, and one opened is whole in view. Null: the
-  last module set two pixels lower than the list can scroll to is not;
+  last module's line, the list scrolled to its top, is read as not;
 - a rack nobody grew does not scroll: the list's scrollHeight is its
   clientHeight in every case of the sweep above that shows the rack (today's
   seven, every effect on, each open), and for every preset in the bank. Null:
@@ -94,9 +94,11 @@ SCROLL = """async () => {
     reach.push(r.top >= L.top - 0.5 && r.bottom <= L.bottom + 0.5);
   }
   const last = list.lastElementChild;
-  last.style.transform = 'translateY(2px)'; list.scrollTop = list.scrollHeight; await wait(30);
-  const reachNull = last.getBoundingClientRect().bottom <= list.getBoundingClientRect().bottom + 0.5;
-  last.style.transform = '';
+  // The null: the same reading of the last module's line with the list scrolled back to its top. (A module
+  // moved two pixels lower first, by a transform, grew the list's scroll with it and still came whole into view.)
+  list.scrollTop = 0; await wait(30);
+  const L0 = list.getBoundingClientRect(), r0 = last.querySelector('.fx-head').getBoundingClientRect();
+  const reachNull = r0.top >= L0.top - 0.5 && r0.bottom <= L0.bottom + 0.5;
   list.scrollTop = 0; await wait(30);
   openFx('dl3', true); await wait(120);
   const L = list.getBoundingClientRect(), o = rackMade.dl3.root.getBoundingClientRect();
@@ -520,7 +522,7 @@ with sync_playwright() as pw:
         null("the strip nudged a pixel is seen to move (%dx%d)" % (w, h), s["nudged"] != s["before"], str(s["nudged"]))
         check("every module's line comes whole into the list's box when it is scrolled to, and one opened is whole in view (%dx%d)" % (w, h),
               len(s["reach"]) == 16 and all(s["reach"]) and s["openInView"], str((s["reach"], s["openInView"])))
-        null("the last module set two pixels lower than the list can scroll to is not whole in view (%dx%d)" % (w, h), not s["reachNull"])
+        null("the last module's line, the list at its top, is read as not whole in view (%dx%d)" % (w, h), not s["reachNull"])
         check("every preset in the bank, as shipped, shows its rack unscrolled (%dx%d)" % (w, h),
               s["presets"]["n"] >= 8 and s["presets"]["over"] == [], str(s["presets"]))
         if (w, h) == (960, 600):

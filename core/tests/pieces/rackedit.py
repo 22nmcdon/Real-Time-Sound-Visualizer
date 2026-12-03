@@ -173,8 +173,9 @@ def run(kit):
     u1 = units("pl1 dl1 rv1", on)
     sums = {"dl2": units("pl1 dl1 dl2 rv1", on) - u1, "dl2 dl3": units("pl1 dl1 dl2 dl3 rv1", on) - u1,
             "rv2": units("pl1 dl1 rv1 rv2", on) - u1, "sp2": units("pl1 sp1 sp2 dl1 rv1", on) - units("pl1 sp1 dl1 rv1", on)}
-    want = {"dl2": cost["dl"], "dl2 dl3": 2 * cost["dl"], "rv2": cost["rv"], "sp2": cost["sp"]}
-    check("the governor asks each further module its type's cost while it runs, on top of what one of each asked",
+    # A pass's cost, as every fixed cost the governor asks, times the passes it runs: two here, the drawn and the heard.
+    want = {"dl2": 2 * cost["dl"], "dl2 dl3": 4 * cost["dl"], "rv2": 2 * cost["rv"], "sp2": 2 * cost["sp"]}
+    check("the governor asks each further module its type's cost a pass while it runs, on top of what one of each asked",
           all(abs(sums[k] - want[k]) < 1e-9 for k in want), str({k: (round(sums[k], 6), want[k]) for k in want}))
     off = units("pl1 dl1 dl2 rv1", dict(on, **{"dl2.mix": 0})) - u1
     check("and a further module switched off asks nothing", abs(off) < 1e-9, str(off))

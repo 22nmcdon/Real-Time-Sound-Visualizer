@@ -798,7 +798,7 @@ CLAUDE.md requires. Sizes are rough, in lines changed including tests.
   chorus 12, delay 13, reverb 20, and `kRackCost` is the dear end, {14, 12, 20, 13, 14, 21},
   held to the side every other term is held to. **The first-made of each type is still the
   governor's lump of 5.3**, so every older sound gives up what it gave up before; the same
-  measure says one of each costs about 46 a pass, which is a refit for the owner to hear, not a
+  measure says one of each costs about 90 a pass (the sum of the medians; 93 on 3 Dec), which is a refit for the owner to hear, not a
   stage's to make. Each further module on adds its type's cost (`rackExtraCost`). The ceiling
   counts the further modules only - one of each type is every rack's by right - at four passes
   (two hands and the heard pair) against half the voice budget, 175: two more reverbs fit, a
