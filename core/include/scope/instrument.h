@@ -1054,6 +1054,24 @@ class Instrument {
       const double pre = (bOwnReverb ? std::fmax(a.reverbPreMs, b.reverbPreMs) : a.reverbPreMs) / 1000;
       tail += pre + Rack::reverbT60(size);
     }
+    /* The further delays and reverbs (R4) ring after the first-made's, each
+       by the same reckoning on its own tone, added since they are chained;
+       the upper hand's tone counted where that module is the hand's own. */
+    for (int k = 0; k < rack.count(); k++) {
+      const int slot = rack.at(k), kind = rack.kindOf(slot);
+      if (slot < kRackPlaces || (kind != kRackDelay && kind != kRackReverb)) continue;
+      const PlaneTimeTone& ea = core_->extraTone(slot, 0);
+      const bool own = (b.own & (1 << slot)) != 0;
+      const PlaneTimeTone& eb = own ? core_->extraTone(slot, 1) : ea;
+      if (kind == kRackDelay) {
+        const double ms = timeRouted ? std::fmax(2000.0, std::fmax(ea.delayMs, eb.delayMs)) : std::fmax(ea.delayMs, eb.delayMs);
+        tail += ms / 1000 * (repeats(std::fmax(ea.delayFeedback, eb.delayFeedback)) + 1);
+      } else if (ea.reverbMix > 0 || eb.reverbMix > 0 || reverbRouted) {
+        double size = std::fmax(ea.reverbSize, eb.reverbSize) + (sizeRouted ? 0.5 : 0);
+        size = std::fmax(0.0, std::fmin(1.0, size));
+        tail += std::fmax(ea.reverbPreMs, eb.reverbPreMs) / 1000 + Rack::reverbT60(size);
+      }
+    }
     return std::fmin(60.0, tail);
   }
 

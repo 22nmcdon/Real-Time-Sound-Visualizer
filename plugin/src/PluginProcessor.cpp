@@ -15,6 +15,10 @@ ScopeProcessor::ScopeProcessor()
        its generator can take the input for its live-input modes. */
     : AudioProcessor(BusesProperties().withInput("Input", juce::AudioChannelSet::stereo(), false)
                                       .withOutput("Output", juce::AudioChannelSet::stereo(), true)) {
+  /* The rack's banks are warmed here, on the message thread, before anything
+     that needs them is queued (the free rack's R4, scope::warmRack): the audio
+     thread that applies a setup or a rack edit takes them and makes nothing. */
+  instrument_.warmsItself = false;
   /* Two groups, so a host that shows them - most do, as folders or
      sections - puts the morph apart from the bank it plays with. */
   auto main = std::make_unique<juce::AudioProcessorParameterGroup>("loop", "Instrument", "|");
@@ -149,6 +153,8 @@ void ScopeProcessor::endGestures() {
 void ScopeProcessor::pageControl(const std::string& id, scope::Json value) {
   if (id == "drawn" && value.type == scope::Json::Type::String)
     if (const auto part = scope::jsonParse(value.s)) scope::warmCycles(*part);
+  // A rack's modules changed (R4): the banks of any it adds warmed here, as a drawing's tables are.
+  if (id == "rackEdit" && value.type == scope::Json::Type::String) scope::warmRack(rate_.load(), scope::rackEditRead(value.s).entries);
   queue(scope::Instrument::control(id, std::move(value)));
 }
 void ScopeProcessor::pageClick(const std::string& id) {
@@ -164,7 +170,7 @@ void ScopeProcessor::pageRoutings(std::string_view text) { queue(scope::Instrume
 // A preset from the page: its drawn cycles built here first, as a drawing's are.
 bool ScopeProcessor::pageSetup(std::string_view code, std::string_view chosen) {
   const auto decoded = scope::decodeSetup(code);
-  if (decoded.kind == scope::DecodedSetup::Kind::Read) scope::warmCycles(decoded.setup);
+  if (decoded.kind == scope::DecodedSetup::Kind::Read) { scope::warmCycles(decoded.setup); scope::warmRack(rate_.load(), decoded.setup); }
   if (!queue(scope::Instrument::setup(code))) return false;
   /* A bank sound, or the plain sine, chosen on the page is that program for
      the host too, told at once so its list follows. Set before the host is
@@ -311,6 +317,7 @@ void ScopeProcessor::setCurrentProgram(int index) {
   program_.store(index);
   const scope::Json& setup = index == 0 ? scope::baseSetup() : scope::presets()[static_cast<std::size_t>(index - 1)].setup;
   scope::warmCycles(setup);
+  scope::warmRack(rate_.load(), setup);
   const juce::SpinLock::ScopedLockType lock(stateLock_);
   pending_ = setup;
   handOver();
@@ -354,6 +361,7 @@ void ScopeProcessor::setStateInformation(const void* data, int size) {
     setup.erase("pluginProgram");
   }
   scope::warmCycles(setup);  // here rather than as the audio thread loads it
+  scope::warmRack(rate_.load(), setup);  // and the rack's banks (R4)
   const juce::SpinLock::ScopedLockType lock(stateLock_);
   pending_ = std::move(setup);
   handOver();
@@ -421,8 +429,9 @@ void ScopeProcessor::prepareToPlay(double sampleRate, int samplesPerBlock) {
        program left waiting won over them. */
     if (pending_) handedTaken_ = handedOver_;
     keep_ = pending_ ? Keep::sinceHandOver : Keep::sinceApplied;
-    instrument_.prepare(sampleRate, samplesPerBlock, pending_ ? *pending_ : current ? *current : written ? *written
-                        : preset ? preset->setup : scope::baseSetup());
+    const scope::Json& setup = pending_ ? *pending_ : current ? *current : written ? *written : preset ? preset->setup : scope::baseSetup();
+    scope::warmRack(sampleRate, setup);  // the banks at the new rate, before the instrument is made at it (R4)
+    instrument_.prepare(sampleRate, samplesPerBlock, setup);
     keep_ = Keep::none;
     pending_.reset();
   }

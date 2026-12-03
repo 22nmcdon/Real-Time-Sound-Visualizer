@@ -287,6 +287,9 @@ class Matrix {
     gateSeen_.clear();
     dirty_ = true;
   }
+  /* The routes compiled now if anything changed, rather than at the next
+     block's top (R4: a rack edit's, so what compiling makes is the edit's). */
+  void compileNow() { if (dirty_) compile(); }
   // Where a Picture push lands now: its bundle's destination, resolved (setRack).
   const std::string& stageDest(std::size_t i) const { return stageDest_[i]; }
 

@@ -761,6 +761,72 @@ CLAUDE.md requires. Sizes are rough, in lines changed including tests.
 - **The morph leaves the order**, as it leaves every menu; nothing in this design asked
   otherwise, and the morph still walks sliders only. Undo makes a move one step.
 
+### R4, as built (3 Dec)
+
+- **Add and the dots.** *+ Add* at the head of the rack, outside its list, opens a menu of
+  the seven types, each a line of what it is; a module's dots (`.fx-menu`, every module, the
+  Plane included) open Duplicate, Delete, Move up and Move down. A greyed item says why in its
+  title and under its name. A module added arrives **on, at its start** (`switchFx` with
+  nothing kept), where `rackAddAt` puts it, opened (the EQ's editor excepted) and scrolled to.
+  A **duplicate stands straight after its original** (the design left where; next to it is
+  where you look), with its settings, both hands, its link and its routings, each routing
+  copied onto the copy's own destination.
+- **One Plane in R4.** A second Plane is the per-note zone (R5's pool and study), so Add and
+  Duplicate grey the Plane while the rack has one, saying so, and a code naming two keeps the
+  first. The rack's cap of sixteen counts the Plane.
+- **The first-made answers to today's names.** Each type's first-made instance - the lowest
+  number the rack holds of it - is the one `delayMix`, `gen.echo`, `dl1-mix` on the face, the
+  host's knobs and the Picture's pushes reach (decisions 3 and 4), and it stands in its type's
+  own engine slot (`rack_places.h`: seven places then fifteen further slots), so a rack of one
+  of each is R3's to the bit. Every further instance keeps its instance's names everywhere
+  (`dl2.mix`, `fx.dl2.mix`, `dl2-mix`) and a further slot. Delete the first-made and the next
+  lowest takes its place: its state moves into the type's own, its bank and time move with it
+  by identity in the engine, its routings take today's names, and the push follows
+  (`pieces/rackedit.py`, with a mutant whose push stays on dl1 as its null). Inside the core's
+  brain and the page, `dl1-...` means the first-made whatever its number (`rackCanonical`,
+  `rackRealId`; the page's `el` aliases), so no caller had to learn which is first.
+- **Names carry the number while two of a kind stand** ("Delay 2"); a new module takes one
+  more than the highest number the rack or any routing names, so a routing left naming a
+  deleted instance never lands on a new one.
+- **The set changes through `rackEdit`**, a control whose text is the new rack and the copies
+  (`"pl1 ... dl1 dl2 rv1|dl2=dl1"`), never the `#rack` box, which still refuses another set.
+  The page changes the routings itself and sends them as it always does; the instrument folds
+  the edit into its setup (the copies' fields written, a deleted instance's fields and hands
+  erased, the box's hand dropped), so a project saved after an edit reopens it.
+- **Costs and the ceiling.** `budget.py` times each type's module in its plain mode against the
+  Plane's own pass at 2x (30 units), eleven rounds natively: medians space 13, EQ 11, phaser 19,
+  chorus 12, delay 13, reverb 20, and `kRackCost` is the dear end, {14, 12, 20, 13, 14, 21},
+  held to the side every other term is held to. **The first-made of each type is still the
+  governor's lump of 5.3**, so every older sound gives up what it gave up before; the same
+  measure says one of each costs about 46 a pass, which is a refit for the owner to hear, not a
+  stage's to make. Each further module on adds its type's cost (`rackExtraCost`). The ceiling
+  counts the further modules only - one of each type is every rack's by right - at four passes
+  (two hands and the heard pair) against half the voice budget, 175: two more reverbs fit, a
+  third does not; three more delays fit (3 x 14 x 4 = 168), a fourth does not. Past it Add greys a
+  type and says how many of each still fit, and a code over it plays nothing of the further
+  modules from the chain's end (`rackOver`, page and core).
+- **The pool.** Each type's banks come from a store keyed by rate, warmed off the audio thread
+  (`warmRack`): the plugin on its message thread before handing over a setup, an edit, a
+  program or a state (`warmsItself` false), the site's core in `load` and the edit itself. The
+  audio thread only try-locks the store; a missing bank plays the module through and says it
+  is wanting. `block_alloc_cpp rackedit` edits the rack every eighth block with nothing
+  allocated in a block, and its null `rackeditcold` reads the banks made when nothing was
+  warmed. The matrix is compiled in the edit, not at the next block, which allocates as a
+  setup load does.
+- **The scroll, and the fold kept for a rack nobody grew.** The rack's list (`#rackList`)
+  scrolls inside itself, its head and Add fixed and nothing else on the face moving
+  (`fittest.py`: sixteen modules, every one reachable, the default unscrolled, each with its
+  null). **`fitRack` did not go whole**, against section 6: in a rack of at most one of a type
+  it still folds the closed modules when the tab would otherwise need to scroll, because with
+  every effect on that fold is what fits today's seven unscrolled at 1200x680 and under, which
+  decision 11 requires. A grown rack never folds; its list scrolls. The cost is two behaviours,
+  by whether the rack was grown.
+- **Undo takes an add, a delete or a duplicate as one step each**, routings and all, since the
+  rack and the routings are both in the setup it records.
+- **Known limits.** The morph walks the first-made's sliders only (`MORPH_IDS` is fixed); a
+  further module's knobs stay put across it. A further EQ shows its seven knobs on its line;
+  the drawn editor is the first EQ's. The governor still costs the first-made by the lump.
+
 R1 is the one that proves the migration and must ship alone, with nothing to see. R2
 could fold into R1 if R1's page batch is small enough, but separating them means a
 failure in R1 is a sound or a code and a failure in R2 is a box or an id, never both.

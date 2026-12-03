@@ -48,9 +48,15 @@
 namespace {
 std::atomic<long> allocations { 0 }, bytes { 0 };
 thread_local bool counting = false;
+/* The free rack's R4: allocations of a module's size - 64 KB and more, a
+   delay's or a reverb's lines, a chorus's, Space's - made while a rack edit
+   is applied, which is where the audio thread would make a module. */
+std::atomic<long> large { 0 };
+thread_local bool countingLarge = false;
 }
 
 void* operator new(std::size_t size) {
+  if (countingLarge && size >= 65536) large++;
   if (counting) { allocations++; bytes += static_cast<long>(size); }
   if (void* p = std::malloc(size ? size : 1)) return p;
   throw std::bad_alloc();
@@ -130,6 +136,24 @@ int main(int argc, char** argv) {
   ins.prepare(rate, prepared, preset->setup);
   counting = false;
   if (made) { std::printf("made %ld %ld 1\n", allocations.load(), bytes.load()); return 0; }
+  /* The free rack's R4: `rackedit` edits the rack's modules every eighth block -
+     a delay added, duplicated, the copy deleted and a reverb added, the first
+     delay deleted so the next takes its place, and back to today's seven,
+     each under the ceiling, so every module plays - as the plugin does it:
+     the instrument warming nothing itself, the banks warmed beforehand on this
+     thread, as the plugin's message thread warms them (scope::warmRack), for
+     the most the cycle holds. Its null, `rackeditcold`, warms nothing first and
+     lets the instrument warm as it applies, as the worklet does between its
+     blocks: the banks are made inside the apply, and the count of a module's
+     size there reads them. */
+  static const char* const kRackEdits[] = {
+    "pl1 sp1 eq1 ph1 ch1 dl1 dl2 rv1", "pl1 sp1 eq1 ph1 ch1 dl1 dl2 dl3 rv1|dl3=dl2", "pl1 sp1 eq1 ph1 ch1 dl1 dl2 rv1 rv2",
+    "pl1 sp1 eq1 ph1 ch1 dl2 rv1 rv2", "pl1 sp1 eq1 ph1 ch1 dl1 rv1" };
+  if (path == "rackedit") {
+    ins.warmsItself = false;
+    scope::warmRack(rate, scope::rackEditRead(u"pl1 dl1 dl2 dl3 rv1 rv2").entries);
+  }
+  long rackEdits = 0;
 
   const auto str = [](const char* s) { return scope::Json::string(std::string_view(s)); };
   const auto slide = [&](const char* id, const char16_t* v) { ins.apply(*Instrument::slider(id, v)); };
@@ -252,6 +276,18 @@ int main(int argc, char** argv) {
                                               "pl1 eq1 sp1 dl1 ch1 ph1 rv1", "pl1 sp1 eq1 ph1 ch1 dl1 rv1" };
         ins.apply(Instrument::control("rack", str(kRacks[(tick / 8) % 6])));
       }
+      if ((path == "rackedit" || path == "rackeditcold") && tick % 8 == 0) {
+        const char* text = kRackEdits[(tick / 8) % 5];
+        countingLarge = true;
+        ins.apply(Instrument::control("rackEdit", str(text)));
+        countingLarge = false;
+        // Taken whole by the engine: as many modules as the text names, each with a bank (none waiting).
+        int named = 1;
+        for (const char* c = text; *c && *c != '|'; c++) named += *c == ' ';
+        bool waiting = false;
+        for (int k = 0; k < scope::kRackPlaces; k++) waiting = waiting || ins.generator().rackWanting(k) > 0;
+        if (ins.generator().rack().count() == named && !waiting) rackEdits++;
+      }
       if (path == "rackorder" || path == "rackmove") {
         const auto& r = ins.generator().rack();
         std::string now;
@@ -332,6 +368,11 @@ int main(int argc, char** argv) {
   if (path == "planetype") did = static_cast<double>(modeFlips);
   // orbit (1 Dec): the most of Orbit's rings let go heard at once in the counted blocks.
   if (path == "orbit") did = tailsMost;
+  // rackedit (R4): the edits the engine took whole, every module its bank; and after it, the module-sized allocations in the edits.
+  if (path == "rackedit" || path == "rackeditcold") {
+    std::printf("%s %ld %ld %ld %ld\n", path.c_str(), spent, size, rackEdits, large.load());
+    return 0;
+  }
   std::printf("%s %ld %ld %.9g\n", path.c_str(), spent, size, did);
   return 0;
 }

@@ -1846,7 +1846,12 @@ inline bool rackEdit(Brain& b, Generator& gen, const Keyboard& keys, Matrix& mat
     }
   }
   b.planeB.own = !handLinked(b, kHandPlane);
+  /* The matrix's destinations for the new rack, and its routes compiled now,
+     with the edit, rather than at the next block's top: what they make -
+     small strings, as a setup's load makes - is the edit's, and the blocks
+     after make nothing (block_alloc_cpp's rackedit). */
   matrix.setRack(rackPlaced(b));
+  matrix.compileNow();
   syncPlane(b, gen);
   syncEcho(b, gen);  // which hands the rack to both racks (rackSend)
   extrasSync(b, gen);

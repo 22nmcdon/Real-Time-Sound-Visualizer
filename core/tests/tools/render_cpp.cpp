@@ -82,6 +82,7 @@
 //   orbittails how many of Orbit's rings let go each hand is ringing out (1 Dec), A then B
 //   rack      the rack (R3): the face's text box of it, the order the generator runs by
 //             its instances' codes, and the hand the state keeps on the box (`-` for none)
+//   statecode CODE   the state a host would save, as a setup code (Instrument::stateCode)
 //   grid lgrid hearing scan reads tone routed meter layers    instrument_reads.h's
 #include <cmath>
 #include <complex>
@@ -495,6 +496,8 @@ class Render {
         for (const auto& h : hands->a)
           if (h.a.size() == 3 && h.a[1].s == u"rack") hand = scope::utf16To8(h.a[2].s);
       std::printf("rack %s|%s|%s\n", inst_.text("rack").c_str(), order.c_str(), hand.c_str());
+    } else if (name == "statecode") {
+      std::printf("statecode %s\n", inst_.stateCode().c_str());  // the state a host saves, as a code (the free rack's R4 reads it back)
     } else if (name == "tail") {
       std::printf("tail %.17g\n", inst_.tailSeconds());  // the tail a host is told, in seconds (the free rack's R1 reads it)
     } else if (name == "stagedelay") {

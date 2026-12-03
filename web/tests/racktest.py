@@ -648,7 +648,7 @@ with sync_playwright() as pw:
       restore({ v: 17, rack: 'pl1 rv1 sp1 eq1 ph1 ch1 dl1' }); await wait(50);
       hostHand(['c', 'fxOrder', 'dcp']); const legacy = el.rack.value;
       hostHand(['c', 'fxOrder', 'zzz']); const legacyBad = el.rack.value;
-      // A rack without some modules (a code left them out): the face stands each where Add will put one, at its start.
+      // A rack without some modules (a code left them out): since R4 the face shows the rack's own, and Add brings the rest.
       restore({ v: 17, rack: 'pl1 dl1' }); await wait(50);
       const absent = { rack: el.rack.value, shown: rackStanding().join(',') };
       restore({}); await wait(50);
@@ -657,20 +657,20 @@ with sync_playwright() as pw:
     print("    %s" % codes)
     check("a code carries the rack and gives it back, modules and all",
           codes["coded"] == "pl1 rv1 dl1 sp1 eq1 ph1 ch1"
-          and codes["back"] == {"rack": "pl1 rv1 dl1 sp1 eq1 ph1 ch1", "shown": "plane,reverb,delay,space,eq,phaser,chorus"},
+          and codes["back"] == {"rack": "pl1 rv1 dl1 sp1 eq1 ph1 ch1", "shown": "pl1,rv1,dl1,sp1,eq1,ph1,ch1"},
           str((codes["coded"], codes["back"])))
     check("a code at today's order writes no rack and gives today's back", codes["plain"] == {"rack": "pl1 sp1 eq1 ph1 ch1 dl1 rv1", "named": False},
           str(codes["plain"]))
     check("a Plane named lower, from a hand-edited code or written into the box, is pinned back to the top",
-          codes["pinned"] == {"coded": {"rack": "pl1 dl1 sp1 eq1 ph1 ch1 rv1", "shown": "plane,delay,space,eq,phaser,chorus,reverb"},
+          codes["pinned"] == {"coded": {"rack": "pl1 dl1 sp1 eq1 ph1 ch1 rv1", "shown": "pl1,dl1,sp1,eq1,ph1,ch1,rv1"},
                               "boxed": "pl1 sp1 eq1 ph1 ch1 dl1 rv1"}, str(codes["pinned"]))
     check("the box refuses another set of modules and a text that is no rack: it stays as it was",
           codes["other"] == codes["junk"] == "pl1 rv1 sp1 eq1 ph1 ch1 dl1", str((codes["other"], codes["junk"])))
-    check("a rack without some modules shows each where Add will put it: Space and the EQ under the Plane, the rest after "
-          "the Delay it has", codes["absent"] == {"rack": "pl1 dl1", "shown": "plane,space,eq,delay,phaser,chorus,reverb"},
-          str(codes["absent"]))
-    check("null: at the end, as they came, they would stand otherwise",
-          codes["absent"]["shown"] != "plane,delay,space,eq,phaser,chorus,reverb")
+    # Until R4 a module the rack had not got stood where Add would put it, at its start; now there is Add, and it is not shown.
+    check("a rack without some modules shows the rack's own and no others: Add brings the rest (R4)",
+          codes["absent"] == {"rack": "pl1 dl1", "shown": "pl1,dl1"}, str(codes["absent"]))
+    check("null: the face R3 had, each absent module where Add would put it, would stand otherwise",
+          codes["absent"]["shown"] != "pl1,sp1,eq1,dl1,ph1,ch1,rv1")
     # Add's places (R4's), the page's twin of the core's rackAddAt, on the cases pieces/rackorder.py holds the core to.
     adds = p.evaluate("""() => {
       const T = { pl: 'plane', sp: 'space', eq: 'eq', ph: 'phaser', ch: 'chorus', dl: 'delay', rv: 'reverb' };
@@ -921,6 +921,92 @@ with sync_playwright() as pw:
     p.evaluate("() => document.querySelector('.fx-open[data-fx-open=\"delay\"]').style.display = ''")
     check("null: the Delay's arrow hidden, as testing hid it while off, is seen not to be there",
           not (hid["delay"]["seen"] and hid["delay"]["top"]), str(hid["delay"]))
+
+    print("\n--- Add, Duplicate and Delete (the free rack's R4) ---")
+    # Each with the real mouse, since an undo step is taken only after a trusted event,
+    # and a press on a button the page's own code dispatched would rightly make none.
+    p.set_viewport_size({"width": 1400, "height": 900}); p.wait_for_timeout(200)
+    p.evaluate("() => { restore(BASE_SETUP); undoHistory.undo = []; undoHistory.redo = []; undoRebase(); paintUndo(); setBenchTab('space'); }")
+    p.wait_for_timeout(500)
+    READ = """() => ({ rack: rackHeld.join(' '), names: rackHeld.map((id) => { const m = rackMade[id];
+        return m && m.controls.title ? m.controls.title.textContent : '?'; }),
+      shown: Array.from(document.querySelectorAll('#rackList > .fx-module')).map((m) => m.dataset.inst).join(' '),
+      undo: undoHistory.undo.length, dests: state.modRoutings.map((r) => r.destId).sort().join(' ') })"""
+    settle = lambda: p.wait_for_timeout(700)
+    before = p.evaluate(READ)
+    p.click("#rackAdd"); p.wait_for_timeout(150)
+    menu = p.evaluate("""() => Array.from(document.querySelectorAll('.rack-menu [data-item]')).map((b) =>
+      ({ item: b.dataset.item, off: b.disabled, why: b.title }))""")
+    plane = next((m for m in menu if m["item"] == "plane"), {})
+    check("Add's menu offers the seven types, the Plane greyed while the rack has one, saying why",
+          [m["item"] for m in menu] == ["plane", "space", "eq", "phaser", "chorus", "delay", "reverb"]
+          and plane.get("off") and plane.get("why", "").startswith("One Plane")
+          and not any(m["off"] for m in menu if m["item"] != "plane"), str(menu))
+    check("null: and a Plane offered would read as offered", not (plane.get("off") is False))
+    p.click(".rack-menu [data-item=delay]"); settle()
+    added = p.evaluate(READ)
+    on2 = p.evaluate("() => withInstance('dl2', () => fxOn('delay'))")
+    startMix = p.evaluate("() => withInstance('dl2', () => Number(el[fxControl('delay', 'mix')].value))")
+    check("Add Delay puts a second delay after the first, on, both named by number, the face as the rack",
+          added["rack"] == "pl1 sp1 eq1 ph1 ch1 dl1 dl2 rv1" and added["shown"] == added["rack"]
+          and added["names"][5:7] == ["Delay 1", "Delay 2"] and on2, str(added) + " on %s" % on2)
+    check("null: the rack before was not that", before["rack"] != added["rack"], before["rack"])
+    check("and it is one step of undo", added["undo"] == before["undo"] + 1, "%d -> %d" % (before["undo"], added["undo"]))
+    p.click("#undoButton"); settle()
+    undone = p.evaluate(READ)
+    check("Undo once takes it away again, module and all", undone["rack"] == before["rack"] and undone["shown"] == before["rack"], str(undone))
+    check("null: and the reading sees a rack that differs", undone["rack"] != added["rack"])
+
+    # Duplicate: the first delay's settings and routings, its copy after it, from its dots.
+    p.evaluate("""() => { setControl(fxControl('delay', 'mix'), 37); setControl(fxControl('delay', 'feedback'), 61);
+      state.modRoutings.push({ sourceId: 'lfo1', destId: 'gen.echo', amount: 0.4 }); touchRoutings(); paintRack(); }""")
+    settle()
+    p.click("[data-inst=dl1] .fx-menu"); p.wait_for_timeout(150)
+    p.click(".rack-menu [data-item=duplicate]"); settle()
+    dup = p.evaluate(READ)
+    copied = p.evaluate("""() => { const id = rackHeld[rackHeld.indexOf('dl1') + 1];
+      return { id, mix: withInstance(id, () => Number(el[fxControl('delay', 'mix')].value)),
+               fb: withInstance(id, () => Number(el[fxControl('delay', 'feedback')].value)),
+               routed: state.modRoutings.some((r) => r.destId === 'fx.' + id + '.mix' && r.amount === 0.4) }; }""")
+    check("Duplicate puts the copy straight after its original, with its settings and its routing on the copy's own Mix",
+          copied["id"] == "dl2" and copied["mix"] == 37 and copied["fb"] == 61 and copied["routed"]
+          and "gen.echo" in dup["dests"].split(), str(copied) + " " + dup["dests"])
+    check("null: a delay added at its start reads otherwise", startMix != 37, str(startMix))
+    # Delete the copy: its routing goes with it, the original's stays.
+    p.click("[data-inst=dl2] .fx-menu"); p.wait_for_timeout(150)
+    p.click(".rack-menu [data-item=delete]"); settle()
+    gone = p.evaluate(READ)
+    check("Delete takes the module and its routings, and leaves the original's",
+          "dl2" not in gone["rack"].split() and "fx.dl2.mix" not in gone["dests"].split() and "gen.echo" in gone["dests"].split()
+          and gone["undo"] == dup["undo"] + 1, str(gone))
+    check("null: before it the copy's routing was there", "fx.dl2.mix" in dup["dests"].split(), dup["dests"])
+    # Deleting the first-made: the copy takes its place, and the routing on it is today's name again.
+    p.click("[data-inst=dl1] .fx-menu"); p.wait_for_timeout(150); p.click(".rack-menu [data-item=duplicate]"); settle()
+    p.evaluate("() => { setControl(fxControl('delay', 'mix'), 22); paintRack(); }"); settle()
+    p.click("[data-inst=dl1] .fx-menu"); p.wait_for_timeout(150); p.click(".rack-menu [data-item=delete]"); settle()
+    promoted = p.evaluate("""() => ({ rack: rackHeld.join(' '), mix: Number(el[fxControl('delay', 'mix')].value),
+      first: rackFirst.delay.inst, name: rackMade.dl2 ? rackMade.dl2.controls.title.textContent : '?',
+      dests: state.modRoutings.map((r) => r.destId).sort().join(' ') })""")
+    check("deleting the first delay leaves its copy as the delay: today's controls and today's routing name are the copy's",
+          promoted["first"] == "dl2" and promoted["mix"] == 37 and promoted["name"] == "Delay"
+          and "gen.echo" in promoted["dests"].split() and "fx.dl2.mix" not in promoted["dests"].split(), str(promoted))
+    check("null: the deleted first's Mix was not the copy's", promoted["mix"] != 22)
+
+    # The ceiling: reverbs added until the menu greys them, saying how much room is left.
+    p.evaluate("() => { restore(BASE_SETUP); paintRack(); }"); settle()
+    seen = []
+    for k in range(4):
+        p.click("#rackAdd"); p.wait_for_timeout(120)
+        rv = p.evaluate("() => { const b = document.querySelector('.rack-menu [data-item=reverb]'); return { off: b.disabled, why: b.title }; }")
+        seen.append(rv)
+        if rv["off"]: p.keyboard.press("Escape"); break
+        p.click(".rack-menu [data-item=reverb]"); p.wait_for_timeout(250)
+    held = p.evaluate("() => rackHeld.filter((id) => id.startsWith('rv')).length")
+    # Two more reverbs cost 2 x 21 x 4 = 168 of the 175; a third would be 252.
+    check("Add greys the Reverb once two more would pass the ceiling, saying it is the CPU budget, and the rack holds three",
+          held == 3 and [s["off"] for s in seen] == [False, False, True] and seen[-1]["why"].startswith("Over the rack's CPU budget"), str((held, seen)))
+    check("null: the first two offers were not greyed", not seen[0]["off"] and not seen[1]["off"])
+    p.evaluate("() => { restore(BASE_SETUP); paintRack(); }"); settle()
 
     p.evaluate("() => { setBenchTab('space'); openFx('plane', true); }"); p.wait_for_timeout(200)
     os.makedirs(os.path.join(HERE, "shots"), exist_ok=True)

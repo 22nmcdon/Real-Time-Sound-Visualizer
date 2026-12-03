@@ -298,7 +298,7 @@ with sync_playwright() as pw:
       // A rack the face cannot show: two modules, read and written back as it is.
       restore({ v: 17, rack: "pl1 dl1", "dl1.mix": 40, "sp1.width": 140 }); await wait(30);
       const odd = snapshot();
-      const oddShown = el[fxControl('delay', 'mix')].value, spaceShown = el[fxControl('space', 'width')].value;
+      const oddShown = el[fxControl('delay', 'mix')].value, spaceShown = rackMade.sp1 ? 'shown' : 'none';
       // Today's names, unstamped (a preset, a saved sound from before 17): through the page's pass.
       restore({ delayMix: 30, fxOrder: "dcp" }); await wait(30);
       const today = snapshot();
@@ -333,8 +333,10 @@ with sync_playwright() as pw:
           v17["base"] == {"rack": "pl1 sp1 eq1 ph1 ch1 dl1 rv1", "dl": True, "old": False, "order": False, "b": False}, str(v17["base"]))
     check("null: read through faceSetupOf, the same snapshot is today's names again", v17["face"] == 0, str(v17["face"]))
     check("a rack the face cannot show is held and written back as read, its modules' fields only, the delay's mix on the face "
-          "and Space at its start", v17["odd"] == {"rack": "pl1 dl1", "mix": 40, "space": [], "oddShown": "40", "spaceShown": "100"},
+          "and no Space module on the face (R4: the face shows the rack's modules and no others)",
+          v17["odd"] == {"rack": "pl1 dl1", "mix": 40, "space": [], "oddShown": "40", "spaceShown": "none"},
           str(v17["odd"]))
+    check("null: and the default rack's Space is on the face", p.evaluate("() => rackMade.sp1 ? 'shown' : 'none'") == "shown")
     check("a setup in today's names with no version goes through the page's pass: the delay's mix its instance's, the order the rack",
           v17["today"] == {"rack": "pl1 sp1 eq1 dl1 ch1 ph1 rv1", "mix": 30, "old": False}, str(v17["today"]))
     check("null: and the order it named is not the default's, nor the one the menu moves it to next",

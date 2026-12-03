@@ -9344,3 +9344,31 @@ otherwise find again:
   arrow keys from putting Space above the Plane. The drag's own clamp (`fxDragTo`) is not
   equivalent: without it the modules would show the Reverb above the Plane mid-drag, which
   racktest sees.
+
+## The free rack's R4: Add, Duplicate, Delete and the scroll (3 Dec)
+
+What it is, and the decisions taken where the design left a choice, are in
+`docs/free-rack.md`, "R4, as built". What was learned on the way:
+
+- **Make the first-made of a type answer to today's names, and nothing else had to learn.**
+  Giving every instance its own state would have meant teaching each of the page's and the
+  core's callers of `echo`, `delayMix` and `gen.echo` which instance it meant. Keying "the type's" state to its first-made
+  (the lowest number) and moving state across when it is deleted kept every older code path,
+  and a rack of one of each the same to the bit, since that is what R1 to R3 already were.
+- **An extra's controls are reached through one context switch** (`withInstance`), which swaps
+  its state into the type's own, its `el` aliases and its links, runs the type's own code and
+  swaps back. A listener wired by id reached only the first module; every listener on a rack
+  control goes through `rackListen`, which wires each module of the type as it is made.
+- **The matrix compiles at the next block unless told.** `block_alloc_cpp rackedit` first read
+  750 bytes a block after an edit: the routings re-resolved for the new slots inside the audio
+  thread. The edit now compiles them where it is handed over (`Matrix::compileNow`).
+- **A ceiling test that fits by accident proves nothing.** The first fixture for "past the
+  ceiling plays nothing" used four delays, which fit (three further at 168 of 175): it compared
+  a rack with itself. Work the fixture out from the costs first; five delays are past it.
+- **A suite's fixed selectors met a list that is not the group.** The rack's modules moved into
+  `#rackList` (so the list scrolls and its head does not), and four suites that read
+  `#rackGroup > .fx-module` found none and passed or failed for the wrong reason; they read
+  `#rackList > .fx-module` now.
+- **`fxControl` throws for a type the rack holds none of.** Since R4 a rack without Space has
+  no Space module on the face, where until R3 the face kept every type's markup; a check that
+  read Space's knob off a rack without one now fails loudly, as it should.

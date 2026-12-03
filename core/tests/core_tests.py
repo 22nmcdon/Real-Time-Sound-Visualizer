@@ -2944,12 +2944,14 @@ check("the page's own pass, face and rack read are the core's on %d setups, thre
 _rack_moved = sum(1 for i, l in enumerate(_rack_lines) if _rack_page[3 * i + 1] != l)
 # Since R3 the face reads the rack as it is, any order, where until then it read today's seven with only the
 # phaser, chorus and delay moved as the menu's `fxOrder`, and no face reading names that menu.
+# Since R4 a second delay is kept beside the first (decision 7), where R1 to R3 dropped it; a second Plane
+# (pl12345) is still dropped, since a Plane after the first is R5's per-note pool.
 check("and they reach what they are for: every order, a rack the face cannot show kept as written, routings and morph ids "
       "both ways, and the library renamed", '"rack":"pl1 sp1 eq1 dl1 ch1 ph1 rv1"' in "\n".join(_rack_page)
       and '"rack":"pl1 sp1 eq1 dl1 ch1 ph1 rv1"' in "\n".join(_rack_page[1::3])
       and not any('"fxOrder"' in l for l in _rack_page[1::3]) and '"rack":"rv1 dl1 pl1"' in "\n".join(_rack_page)
       and "fx.rv1.size" in "\n".join(_rack_page) and "gen.reverbSize" in "\n".join(_rack_page[1::3])
-      and '"pl1 dl1 ph9999 rv1"' in _rack_page and _rack_moved > 150, "moved %d" % _rack_moved)
+      and '"pl1 dl1 dl2 ph9999 rv1"' in _rack_page and _rack_moved > 150, "moved %d" % _rack_moved)
 # Its null: the page's pass with one destination left out of its renames is not the core's.
 _rack_null_page = os.path.join(BUILD, "scope_rack_null.html")
 with open(os.path.join(HERE, "..", "..", "web", "scope.html"), encoding="utf-8") as f: _rn = f.read()
