@@ -21,3 +21,9 @@ LAWS["tk16"] = lambda s: {"SS_LAW": "modal", "SS_S": s, "SS_TK": 16, "SS_DARK": 
 # from the 64th harmonic (the table's last, nothing) to the 4th, on the same log scale.
 LAWS["prop"] = lambda s: {"SS_LAW": "modal", "SS_S": s, "SS_F0": 60, "SS_TK": 64, "SS_DARK": "hold"}
 LAWS["f60"] = lambda s: {"SS_LAW": "modal", "SS_S": s, "SS_F0": 60, "SS_TK": 16, "SS_DARK": "hold"}
+
+# The even law (tools/arc.py): the same path, from a 60 Hz pull to the prototype's full string, with the
+# knob placed so every twentieth moves each sound's tables (open loop, on its own recorded readings) by
+# the same distance, averaged over the four sounds. The placement arc.py found is u = S^0.3 to within
+# 0.02 at every twentieth.
+LAWS["even"] = lambda s: {"SS_LAW": "modal", "SS_S": s, "SS_F0": 60, "SS_TK": 64, "SS_UP": 0.3, "SS_DARK": "hold"}

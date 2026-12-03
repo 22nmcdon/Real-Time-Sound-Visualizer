@@ -21,7 +21,7 @@ AUDIO = os.path.join(HERE, "audio")
 FS = C.FS
 POINTS = [0, 0.2, 0.4, 0.6, 0.8, 1.0]
 LISTEN = ["crossed", "pad", "fifths", "saw"]
-LAW = "prop"
+LAW = "even"
 
 def fifths():
     """Turning fifths' own line: play fifths. A fifth held three seconds, a fourth higher, then lower."""
@@ -71,11 +71,24 @@ def job(c):
             "level": round(lv, 1), "vs_today": round(lv - loud(dry, 0.2, end), 1), "gain_db": round(20 * np.log10(g), 1),
             "colour": None if x == 0 else M.colour_dist(y, dry, 0.2, end), **st}
 
+def at_rest():
+    """The patched copy at nought is the core to the bit, on every sound; and its null, a ten-thousandth, is not."""
+    out = []
+    for s in LISTEN + ["sine"]:
+        L, _ = script(s)
+        stock = C.raw_bytes(L, "stock")
+        out.append({"sound": C.SOUND[s][0], "at_nought": C.raw_bytes(L, "proto", laws.LAWS[LAW](0)) == stock,
+                    "null_differs": C.raw_bytes(L, "proto", laws.LAWS[LAW](1e-4)) != stock})
+    assert all(r["at_nought"] and r["null_differs"] for r in out), out
+    return out
+
 def main():
     if os.path.isdir(AUDIO): shutil.rmtree(AUDIO)
     os.makedirs(AUDIO)
     with Pool(4) as p: clips = p.map(job, CLIPS)
-    res = {"clips": clips, "points": POINTS, "law": LAW, "sounds": {k: [C.SOUND[k][0], C.SOUND[k][2]] for k in LISTEN}}
+    rest = at_rest()
+    print("at rest", rest)
+    res = {"at_rest": rest, "clips": clips, "points": POINTS, "law": LAW, "sounds": {k: [C.SOUND[k][0], C.SOUND[k][2]] for k in LISTEN}}
     json.dump(res, open(os.path.join(HERE, "results.json"), "w"), indent=1)
     for c in clips: print(c["id"], c["level"], c["vs_today"], c["colour"])
 

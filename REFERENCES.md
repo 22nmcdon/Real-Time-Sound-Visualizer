@@ -100,7 +100,11 @@ into the code (JUCE, a library, a table) are a separate, legal matter and live w
 
 - **Bill Verplank, Max Mathews and Robert Shaw**, "Scanned Synthesis", ICMC 2000, and **Verplank and
   Mathews**, "The Plank", NIME 2002. A slow dynamic shape read out at audio rate: Scan's ancestor,
-  and **Scan String**. Csound's `scanu` and `scans`.
+  and **Scan String** (`web/docs/scan-string.md`): a ring of masses on springs, pulled by a slow input
+  and joined to its neighbours, whose shape is the wave, its upper modes moving faster than its lowest.
+  Csound's `scanu` and `scans`. Scan String solves its ring as independent spatial harmonics, the
+  textbook diagonalisation of a circulant (shift-invariant) system, each a damped oscillator stepped by
+  its exact solution.
 - Wave terrain synthesis: **Gold** (1978), **Mitsuhashi**, *JAES* 30(10) (1982), **Borgonovo and Haus**
   (1986); **Stuart James**, "Possibilities for Dynamical Wave Terrain Synthesis", ACMC 2003, and his
   2005 thesis (video feedback as a terrain); **Aaron Anderson**, Terrain (recursive trajectory

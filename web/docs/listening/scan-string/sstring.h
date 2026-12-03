@@ -22,6 +22,7 @@
 //                    prototype's constant T1 = 1/16.
 //   SS_TK            instead of TP: the cutoff harmonic 1/sqrt(T) moves on a log
 //                    scale from SS_TK at nought to 1/sqrt(T1) at full
+//   SS_UP            the knob bent before the law reads it: u = S^UP (1 leaves it)
 //   SS_DARK          "step" (the prototype: the ring steps on a dark reading too,
 //                    relaxing towards flat) or "hold" (it steps only on a reading
 //                    scanTables would take, so it holds with the table)
@@ -43,7 +44,7 @@ constexpr std::size_t N = 256, K = 64;
 struct Config {
   std::string law = "modal";
   double S = 0;
-  double f0 = 10, f1 = 1, z0 = 0.7, z1 = 0.084, t1 = 1.0 / 16, tp = 0, tk = 0;
+  double f0 = 10, f1 = 1, z0 = 0.7, z1 = 0.084, t1 = 1.0 / 16, tp = 0, tk = 0, up = 1;
   bool darkHold = false, seedRest = false;
 };
 
@@ -53,7 +54,7 @@ inline const Config& config() {
     const auto num = [](const char* name, double& into) { if (const char* s = std::getenv(name)) into = std::atof(s); };
     if (const char* s = std::getenv("SS_LAW")) k.law = s;
     num("SS_S", k.S); num("SS_F0", k.f0); num("SS_F1", k.f1); num("SS_Z0", k.z0); num("SS_Z1", k.z1);
-    num("SS_T1", k.t1); num("SS_TP", k.tp); num("SS_TK", k.tk);
+    num("SS_T1", k.t1); num("SS_UP", k.up); num("SS_TP", k.tp); num("SS_TK", k.tk);
     if (const char* s = std::getenv("SS_DARK")) k.darkHold = std::strcmp(s, "hold") == 0;
     if (const char* s = std::getenv("SS_SEED")) k.seedRest = std::strcmp(s, "rest") == 0;
     return k;
@@ -121,8 +122,9 @@ inline double knobT(const Config& k, double S) {
   return k.tp > 0 ? k.t1 * std::pow(S, k.tp) : k.t1;
 }
 
-inline const std::array<double, N>& modal(std::size_t layer, const std::array<double, N>& points, double elapsedMs, double S) {
+inline const std::array<double, N>& modal(std::size_t layer, const std::array<double, N>& points, double elapsedMs, double knob) {
   const Config& k = config();
+  const double S = std::pow(knob, k.up);
   ModalState& st = modals()[layer < 2 ? layer : 0];
   double mean = 0;
   for (double p : points) mean += p;
