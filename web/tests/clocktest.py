@@ -142,11 +142,17 @@ with sync_playwright() as pw:
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const fire = (id, v, kind) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event(kind)); };
       showControl('tempo'); fire('tempo', '90', 'input'); await wait(200);
-      // 30 ticks at 120 BPM, a crotchet being 24 of them, 20.833 ms apart, as a port hands them over in time.
+      /* 30 ticks at 120 BPM, a crotchet being 24 of them, 20.833 ms apart, as a port hands them over: each
+         stamped with when it came (the port's event.timeStamp), whenever the page gets round to it. Until 3 Dec
+         each was stamped with performance.now() as this loop's timer woke, which is not what a port does: a
+         timer 45 ms late stamped the window's first tick late and the ticks behind it bunched on the same late
+         moment, so the clock read the 25 ticks' end-to-end span 45 ms short - 132 to 140 BPM, the same as the
+         stamps it was handed to a tenth (web/README.md, 3 Dec). The lateness is kept, as the late handling a
+         port's messages meet on a busy page: what the instrument hears is a byte late with an honest time. */
       const gap = 60000 / 120 / 24, t0 = performance.now();
       for (let i = 0; i < 30; i++) {
         while (performance.now() < t0 + i * gap) await wait(1);
-        midiBytes(Uint8Array.from([0xf8]), performance.now());
+        midiBytes(Uint8Array.from([0xf8]), t0 + i * gap);
       }
       await wait(150);
       const row = () => ({ disabled: el.tempo.disabled, reading: el.tempoValue.textContent, clock: el.clockFrom.textContent });
@@ -166,8 +172,10 @@ with sync_playwright() as pw:
     # and Continue, a clock byte inside a note (the page's midiBytes): all
     # core/tests/pieces/clock.py's. What stays is what the tempo row says.
     check("while a MIDI clock runs the tempo slider stands aside and the row says the instrument's clock's tempo",
-          # About 120: a page's timers land ticks on a 4 ms grid, so the clock's
-          # own reading of 120 is core/tests/pieces/clock.py's, to the tick.
+          # About 120: the ticks' times are exact, but each reaches the
+          # instrument through the audio context's clock (getOutputTimestamp's
+          # pair, read per message), which moves a reading by about a BPM; the
+          # clock's own reading of 120 is core/tests/pieces/clock.py's, to the tick.
           r["disabled"] and r["from"] == "midi" and abs(r["inst"] - 120) < 12
           and r["reading"] == "%d BPM" % round(r["inst"]) and r["clock"] == "MIDI clock", str(r))
     s_ = midiclock["stopped"]
