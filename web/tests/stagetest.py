@@ -203,7 +203,7 @@ with sync_playwright() as pw:
     }""")
     b.close()
     check("a preset sets the amount it names, over the hand's; a setup naming it sets it; a saved code carries it",
-          kept == {"afterPreset": "named", "afterSettled": "0", "named": "80", "saved": "30", "routes": 5}, str(kept))  # four bundles and Memory's on the phaser (P8e)
+          kept == {"afterPreset": "named", "afterSettled": "0", "named": "80", "saved": "30", "routes": 4}, str(kept))  # three bundles and Memory's on the phaser (P8e); its on the twist went 2 Dec
     # A preset at the default amount after one at nought, on the site: the
     # setup reaches the instrument as a code, and a code used to leave out a
     # value equal to its default, so the 60 never arrived and the instrument
@@ -251,7 +251,7 @@ with sync_playwright() as pw:
         b.close()
     # The null is the first check: the same presets, opened without it, set their own.
     check("and ?picture=N opens it there and holds it through a preset that names another, up or down",
-          held == {"0": {"value": "0", "routes": 0}, "40": {"value": "40", "routes": 5}}, str(held))
+          held == {"0": {"value": "0", "routes": 0}, "40": {"value": "40", "routes": 4}}, str(held))
 
     print("\n--- under the foot ---")
     # The expression pedal (CC 11, the Nord's swell) is the Picture amount,
@@ -266,7 +266,7 @@ with sync_playwright() as pw:
     }""")
     b.close()
     check("the expression pedal sets the Picture amount, on its step, and is not learned; another controller does not",
-          foot == {"swell": "25", "heel": "0", "toe": "100", "volume": "100", "learned": False, "routes": [0.5, 0.5, 0.3, 0.3, 0.3]},  # each at its reach since 11 Nov
+          foot == {"swell": "25", "heel": "0", "toe": "100", "volume": "100", "learned": False, "routes": [0.5, 0.5, 0.3, 0.3]},  # each at its reach since 11 Nov; Memory's on the twist went 2 Dec
           str(foot))
 
 print()
