@@ -13,6 +13,10 @@
 //   rack_order_cpp            one line: orders, the worst difference, how many distinct outputs
 //   rack_order_cpp <places>   one order's output's hash and the worst difference, places as digits ("0123456")
 //   rack_order_cpp add RACK CODE...   where Add (R4) puts each type CODE ("dl") in RACK (setup.h's rackAddAt), a line each
+//   rack_order_cpp twice MS [REF]     R4: two delays in one rack - the first-made in its type's slot, the
+//                                      second after them at MS - against two racks of one delay each, chained,
+//                                      the second's at REF (MS when left out): the worst difference, and the
+//                                      most either output reaches, so a run that played nothing is seen
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -100,9 +104,51 @@ std::pair<std::vector<double>, double> both(const std::vector<int>& order) {
   return { whole, worst(whole, chained) };
 }
 
+/* Two delays, the second a further module in its own slot with its own tone
+   and its own bank from the store, through one rack; and the same two as two
+   racks of one delay each, chained, each the first-made in its type's slot. */
+std::pair<double, double> twice(double ms, double ref) {
+  scope::PlaneTone t = tone();
+  t.delayMs = 6;
+  scope::PlaneTone second = t;
+  second.delayMs = ref;
+  std::array<scope::PlaneLayerTone, scope::kRackSlots> extraA {}, extraB {};
+  extraA[7] = t; extraA[7].delayMs = ms;
+  scope::Rack::warm(kRate, scope::kRackDelay, 2);
+  scope::Rack one(kRate), first(kRate), next(kRate);
+  one.setExtraTones(extraA.data(), extraB.data());
+  const scope::Rack::Entry two[2] = { { scope::kRackDelay, scope::kRackDelay, 1 }, { 7, scope::kRackDelay, 2 } };
+  one.setOrder(two, 2);
+  const int delay[1] = { scope::kRackDelay };
+  first.setOrder(delay, 1); next.setOrder(delay, 1);
+  const scope::RackRouted routed;
+  const scope::PlanePushes pushes;
+  double w = 0, most = 0;
+  for (long i = 0; i < kSamples; i++) {
+    if (i % 128 == 0) { one.setup(t, routed); first.setup(t, routed); next.setup(second, routed); }
+    const double di = static_cast<double>(i), ph = std::fmod(di * 196 / kRate, 1.0);
+    const double v = i < 6000 ? 0.6 * (2 * ph - 1) + 0.2 * std::sin(2 * scope::kTwoPi * 196 * di / kRate + 0.3) : 0;
+    one.tick(t, pushes, 1 / kRate);
+    one.step(scope::Rack::A, v, v);
+    first.tick(t, pushes, 1 / kRate);
+    first.step(scope::Rack::A, v, v);
+    next.tick(second, pushes, 1 / kRate);
+    next.step(scope::Rack::A, first.x, first.y);
+    w = std::max({ w, std::fabs(one.x - next.x), std::fabs(one.y - next.y) });
+    most = std::max(most, std::fabs(one.x));
+  }
+  return { w, most };
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
+  if (argc > 2 && std::string(argv[1]) == "twice") {
+    const double ms = std::atof(argv[2]), ref = argc > 3 ? std::atof(argv[3]) : ms;
+    const auto [w, most] = twice(ms, ref);
+    std::printf("twice %.17g %.17g\n", w, most);
+    return 0;
+  }
   if (argc > 2 && std::string(argv[1]) == "add") {
     const scope::Json rack = scope::Json::string(std::string_view(argv[2]));
     const std::vector<scope::RackId> entries = scope::rackEntries(&rack);

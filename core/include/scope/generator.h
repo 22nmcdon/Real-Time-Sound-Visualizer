@@ -74,9 +74,11 @@ constexpr int SpaceTurn = ReverbTone + 1;  // Space's Turn (30 Nov), both hands'
    were a module's - the radius, twist and B's turn, the echo, its time and
    tone, the phaser, the reverb's three and Space's turn - are left where
    they were, unnumbered rather than renumbered, as the drawings' were in G2:
-   nothing writes or reads them now. */
+   nothing writes or reads them now. Since R4 a place of the table is a
+   slot (rack_places.h): the types' own seven first, so their slots are R1's,
+   then one for every further module a rack may hold. */
 constexpr int RackFirst = SpaceTurn + 1;
-constexpr int Used = RackFirst + 4 * kRackPlaces;  // the slots the loop reads
+constexpr int Used = RackFirst + 4 * kRackSlots;  // the slots the loop reads
 constexpr int rack(int place, int param) { return RackFirst + 4 * place + param; }
 // Held where they were before G2 emptied the drawings' slots between them.
 static_assert(Drawbar == 7 && EchoTime == 25 && Width == 27 && Table == 28 && Turn == 32 && SpaceTurn == 40 && RackFirst == 41,
@@ -218,6 +220,15 @@ class Generator {
      was set every 16 samples rather than every one (drift.h says why). */
   static constexpr double kDriftCost = 20, kShiftCost = 9, kPhosphorCost = 2;
   static constexpr double kOrbitBankCost = 40, kOrbitBankThinCost = 20;
+  /* The further modules' term (R4), a pass's worth: each running its type's
+     cost (rack_places.h's kRackCost says how it was measured, and why the
+     types' own stay the lump above), and its Drift, shift or Phosphor as the
+     first-made's are. */
+  double rackExtraCost() const {
+    double c = 0;
+    for (int k = 0; k < kRackPlaces; k++) c += plane_.extraUnits(k) * kRackCost[k];
+    return c + plane_.extraDrift() * kDriftCost + plane_.extraShift() * kShiftCost + plane_.extraPhosphor() * kPhosphorCost;
+  }
   // Every key a pedal can hold, and the tails let ring past them: more is made room for as it comes.
   static constexpr std::size_t kVoicesKept = 128 + 2 * kPolyTails;  // and as many again fading out (reconcileVoices)
 
@@ -238,6 +249,8 @@ class Generator {
     fenv_.reset(0);
     menv_.reset(0);
     barsA_.at.fill(-1); barsB_.at.fill(-1);
+    plane_.setExtraTones(extraA_.data(), extraB_.data());
+    planeH_.setExtraTones(extraA_.data(), extraB_.data());
   }
   Generator(const Generator&) = delete;
   Generator& operator=(const Generator&) = delete;
@@ -256,7 +269,7 @@ class Generator {
       if (setPlaneShape(b_, field, value) || setPlaneTime(b_, field, value)) return;
       if (field == "planeTurn") b_.planeTurn = value;
       // B's own modules by place (R1): a mask, and anything that is not a number is none.
-      else if (field == "own") b_.own = std::isfinite(value) ? static_cast<int>(value) & ((1 << kRackPlaces) - 1) : 0;
+      else if (field == "own") b_.own = std::isfinite(value) ? static_cast<int>(value) & ((1 << kRackSlots) - 1) : 0;
       /* The page's own names for them before R1, which the recorded runs
          (core/tests/golden) still call: the Plane's own as a switch, the time
          modules' as TIME_OWN's bits (1 the phaser, 2 the chorus, 4 the delay,
@@ -564,8 +577,46 @@ class Generator {
   /* The rack's order (free-rack R1), by place: restore.h hands it over from
      the setup's `rack`, between blocks; both racks, the picture's and the
      heard pair's, run it. */
-  void setRack(const int* places, int n) { plane_.setOrder(places, n); planeH_.setOrder(places, n); }
+  void setRack(const int* places, int n) {
+    plane_.setOrder(places, n); planeH_.setOrder(places, n);
+    planesFollow();
+    ctx_.inRack = plane_.planeCount() > 1;
+  }
+  /* And by slot (R4): each module's slot, type and number, the types' own
+     slots holding the first-made of each. A module new to the rack takes a
+     bank warmed beforehand (warmRack) and waits without one. */
+  void setRack(const Rack::Entry* entries, int n) {
+    plane_.setOrder(entries, n); planeH_.setOrder(entries, n);
+    // The further Planes' states where their Planes now stand (R5), with the order, never at a block's start.
+    planesFollow();
+    // A further Plane in the rack: a voice born from now takes its sets and is struck for them.
+    ctx_.inRack = plane_.planeCount() > 1;
+  }
   const Rack& rack() const { return plane_; }
+  /* Banks for `count` modules of a type beyond what the racks hold, warmed
+     on the calling thread (never the audio thread): two a module, one for
+     each of the generator's racks. */
+  void warmRack(int kind, int count) const { Rack::warm(rate_, kind, 2 * count); }
+  // How many of a type wait for a bank, in either rack.
+  int rackWanting(int kind) const { return std::max(plane_.wanting(kind), planeH_.wanting(kind)); }
+  /* A further module's setting (R4): the field as `set` names it for a
+     type's own, into the tone of the slot the module stands in, each hand's.
+     A slot of the types' own is the hands' tones themselves, set by `set`. */
+  void setExtra(int slot, std::string_view field, double value, int layer = 0) {
+    if (slot < kRackPlaces || slot >= kRackSlots) return;
+    auto& t = (layer == 1 ? extraB_ : extraA_)[static_cast<std::size_t>(slot)];
+    // A further Plane's shape (R5) by the fields the first's are set by.
+    if (!setPlaneTime(t, field, value)) setPlaneShape(t, field, value);
+  }
+  // A further module's tone back to its defaults, for one new to its slot.
+  void clearExtra(int slot) {
+    if (slot < kRackPlaces || slot >= kRackSlots) return;
+    extraA_[static_cast<std::size_t>(slot)] = PlaneLayerTone {};
+    extraB_[static_cast<std::size_t>(slot)] = PlaneLayerTone {};
+  }
+  const PlaneLayerTone& extraTone(int slot, int layer = 0) const {
+    return (layer == 1 ? extraB_ : extraA_)[static_cast<std::size_t>(std::clamp(slot, 0, kRackSlots - 1))];
+  }
   // The old `timeOwn` mask (TIME_OWN's bits) as places' bits.
   static int ownOfTimeOwn(int timeOwn) {
     static constexpr int kPlaceOfBit[6] = { kRackPhaser, kRackChorus, kRackDelay, kRackReverb, kRackEq, kRackSpace };
@@ -574,26 +625,42 @@ class Generator {
     return own;
   }
   // The rack's phaser, chorus and delay in kFxOrders' order k (one it has not got is the first), where they stand.
+  // (The types' own slots only: the recorded runs that call it have one of each.)
   void setFxOrder(int k) {
     const char* order = kFxOrders[k >= 0 && k < kFxOrderCount ? k : 0];
-    std::array<int, kRackPlaces> places {};
+    std::array<Rack::Entry, kRackCap> entries {};
     int n = plane_.count(), three = 0;
-    for (int i = 0; i < n; i++) places[static_cast<std::size_t>(i)] = plane_.at(i);
     for (int i = 0; i < n; i++) {
-      const int p = places[static_cast<std::size_t>(i)];
-      if (p != kRackPhaser && p != kRackChorus && p != kRackDelay) continue;
-      if (three < 3) {
-        const char c = order[three++];
-        places[static_cast<std::size_t>(i)] = c == 'p' ? kRackPhaser : c == 'c' ? kRackChorus : kRackDelay;
-      }
+      const int s = plane_.at(i);
+      entries[static_cast<std::size_t>(i)] = { s, plane_.kindOf(s), plane_.numberOf(s) };
     }
-    if (three == 3) setRack(places.data(), n);
+    std::array<Rack::Entry, 3> found {};
+    for (int i = 0; i < n; i++) {
+      const auto& e = entries[static_cast<std::size_t>(i)];
+      if (e.slot >= kRackPlaces || (e.kind != kRackPhaser && e.kind != kRackChorus && e.kind != kRackDelay)) continue;
+      if (three < 3) found[static_cast<std::size_t>(three++)] = e;
+    }
+    if (three != 3) return;
+    int m = 0;
+    for (int i = 0; i < n && m < 3; i++) {
+      auto& e = entries[static_cast<std::size_t>(i)];
+      if (e.slot >= kRackPlaces || (e.kind != kRackPhaser && e.kind != kRackChorus && e.kind != kRackDelay)) continue;
+      const char c = order[m++];
+      const int want = c == 'p' ? kRackPhaser : c == 'c' ? kRackChorus : kRackDelay;
+      for (const auto& f : found) if (f.kind == want) e = f;
+    }
+    setRack(entries.data(), n);
   }
 
   // Which of the rack's settings a routing runs at rest, from the routes (each its instance's slot).
   RackRouted rackRouted() const {
     RackRouted out;
     for (const auto& r : routes_) {
+      // A further module's first param (R4), in its slot.
+      for (int s = kRackPlaces; s < kRackSlots; s++) {
+        if (r.slot == slot::rack(s, 0)) out.slot0[static_cast<std::size_t>(s)] = true;
+        if (r.slot == slot::rack(s, 1)) out.slotTwist[static_cast<std::size_t>(s)] = true;
+      }
       if (r.slot == slot::rack(kRackSpace, 0)) out.space = true;
       if (r.slot == slot::rack(kRackReverb, 0)) out.reverb = true;
       if (r.slot == slot::rack(kRackPlane, 1)) out.twist = true;
@@ -671,6 +738,9 @@ class Generator {
     // And Orbit on each note (1 Dec), alike.
     const bool orbitA = poly && shapeA.orbitEach, orbitB = layered && shapeB.orbitEach;
     const bool orbitLiveA = orbitA || orbitW_[0] > 0, orbitLiveB = orbitB || orbitW_[1] > 0;
+    // The further Planes on each note (R5): what each asks this block.
+    planesWanted(poly, layered);
+    const bool moreLiveA = moreLive(0), moreLiveB = moreLive(1);
     /* What is heard goes through a plane of its own, set and ticked as the
        picture's (16 Nov): the effects and the shaping act on every note in
        both ears as they act on the figure, and the picture's plane never sees
@@ -687,8 +757,10 @@ class Generator {
        The heard pair still has a plane of its own where it is asked, which
        leaves the bend out as the drawn one's does, so the time modules' lines
        go on through a change of mode as they were. */
-    const bool drawA = drawnToo || eachLiveA || spinLiveA || orbitLiveA, drawB = drawnToo || eachLiveB || spinLiveB || orbitLiveB;
-    const bool mixing = heard || drawnToo || eachLiveA || eachLiveB || spinLiveA || spinLiveB || orbitLiveA || orbitLiveB;
+    const bool drawA = drawnToo || eachLiveA || spinLiveA || orbitLiveA || moreLiveA;
+    const bool drawB = drawnToo || eachLiveB || spinLiveB || orbitLiveB || moreLiveB;
+    const bool mixing = heard || drawnToo || eachLiveA || eachLiveB || spinLiveA || spinLiveB || orbitLiveA || orbitLiveB
+                        || moreLiveA || moreLiveB;
     const bool twoPlanes = heard && !drawnToo;
     planeH_.setSwitchStep(switchStep, switchPrime);
     planeH_.setup(a_, routed, layered && b_.own != 0 ? &b_ : nullptr, b_.planeTurn, b_.own, poly, layered);
@@ -720,6 +792,15 @@ class Generator {
       spinWait_ = { 0, 0 };
       orbitW_ = { orbitA ? 1.0 : 0.0, orbitB ? 1.0 : 0.0 };
       orbitHighW_ = { orbitThin_ ? 0.0 : 1.0, orbitThin_ ? 0.0 : 1.0 };
+      for (int k = 0; k < moreWants_; k++) {
+        const MoreWant& w = moreWant_[static_cast<std::size_t>(k)];
+        for (std::size_t l = 0; l < 2; l++) {
+          MoreHand& h = more_[static_cast<std::size_t>(w.u)][l];
+          h.eachW = w.each[l] ? 1 : 0; h.eachWait = 0;
+          h.spinW = w.spin[l] ? 1 : 0; h.spinWait = 0;
+          h.orbitW = w.orbit[l] ? 1 : 0; h.orbitHighW = orbitThin_ ? 0 : 1;
+        }
+      }
     }
     // The bend's offset blocker, and the oscillator held on a second after a bend (the page says why).
     vxA_.dcK = vxB_.dcK = poleFor(1000 / (kTwoPi * kBendDcHz), rate_);
@@ -842,18 +923,20 @@ class Generator {
       /* The plane's sample - its radius and twist under their routings - before
          the voices since 30 Nov, which bend each note by it in Each note.
          Nothing between here and the plane's step reads or moves it. */
-      if (planeOn || eachLiveA || eachLiveB) planeTick(dt, twoPlanes);
+      if (planeOn || eachLiveA || eachLiveB || moreLiveA || moreLiveB) planeTick(dt, twoPlanes);
 
       if (poly) {
         eachWalk(0, eachA, eachLiveA, switchStep, switchPrime);
         spinWalk(0, spinA, spinLiveA, switchStep, switchPrime);
         orbitWalk(0, orbitA, orbitLiveA, switchStep);
+        moreWalk(0, switchStep, switchPrime);
         // The quarter turn always (polyRound went 16 Nov): a lone note and an inner voice draw a ring.
         sound(voices_, a_, bars, amount, std::pow(2.0, mod(slot::Freq) + pitchOct), 1 - mod(slot::Amp), dt, roleGlide, vxA_, ctx_,
               true, glide, mixing ? width : -1, &tailsA_);
         l = ctx_.mix[0]; r = ctx_.mix[1];
         hl = ctx_.heard[0]; hr = ctx_.heard[1];
         if (ctx_.each) eachMatch(0, hl, hr);
+        if (ctx_.moreCount > 0) moreMatch(0, hl, hr);
       } else {
         const double hz = (clockHz > 0 ? clockHz
                            : ctx_.qMask ? quantise(qA_, freq, ctx_.qMask, ctx_.qHold, ctx_.qGlide) : freq) * fmIn;
@@ -1171,11 +1254,13 @@ class Generator {
         eachWalk(1, eachB, eachLiveB, switchStep, switchPrime);
         spinWalk(1, spinB, spinLiveB, switchStep, switchPrime);
         orbitWalk(1, orbitB, orbitLiveB, switchStep);
+        moreWalk(1, switchStep, switchPrime);
         sound(voicesB_, b_, barsOfB, amountOfB, std::pow(2.0, modB(slot::Freq) + pitchOct), 1 - modB(slot::Amp), dt, roleGlide,
               vxB_, ctx_, true, glide, mixing ? width : -1, &tailsB_);
         bx = ctx_.mix[0]; by = ctx_.mix[1];
         hbx = ctx_.heard[0]; hby = ctx_.heard[1];
         if (ctx_.each) eachMatch(1, hbx, hby);
+        if (ctx_.moreCount > 0) moreMatch(1, hbx, hby);
         if (muteNow_[1] != 1) { const double g = muteNow_[1]; bx *= g; by *= g; hbx *= g; hby *= g; }
         if (drawB) { bx = hbx; by = hby; }
         if (planeOn) {
@@ -1229,6 +1314,14 @@ class Generator {
           const std::size_t l = pool == &voices_ ? 0 : 1;
           if (orbitW_[l] > 0 && voice.orbitMode != 0 && orbitLoudest(voice.orbit) >= 1e-5)
             orbitTails_[l].keep(voice.orbit, voice.orbitHz, voice.born, ctx_.cutSamples);
+          // And each further Plane's (R5) into its own tails.
+          if (voice.more) {
+            for (int u = 1; u < kRackPlanes; u++) {
+              MoreHand& h = more_[static_cast<std::size_t>(u)][l];
+              const NoteState& ns = (*voice.more)[static_cast<std::size_t>(u - 1)];
+              if (h.orbitW > 0 && ns.orbitMode != 0 && orbitLoudest(ns.orbit) >= 1e-5) h.tails.keep(ns.orbit, ns.orbitHz, voice.born, ctx_.cutSamples);
+            }
+          }
           retireVoice((*pool)[v], ctx_);
           pool->erase(pool->begin() + static_cast<long>(v));
         }
@@ -1605,8 +1698,253 @@ class Generator {
                           modBOr0(rack(kRackDelay, 1)), modBOr0(rack(kRackPlane, 2)), modBOr0(rack(kRackPhaser, 0)),
                           modBOr0(rack(kRackDelay, 2)), modBOr0(rack(kRackReverb, 0)), modBOr0(rack(kRackReverb, 1)),
                           modBOr0(rack(kRackReverb, 2)), modBOr0(rack(kRackSpace, 0)) };
-    plane_.tick(a_, a, dt, &b_, b);
-    if (heard) planeH_.tick(a_, a, dt, &b_, b);
+    // And each further module's (R4), from its slot's four by its type, as the types' own are read above.
+    for (int k = 0; k < plane_.count(); k++) {
+      const int s = plane_.at(k);
+      if (s < kRackPlaces) continue;
+      const auto at = static_cast<std::size_t>(s);
+      const int kind = plane_.kindOf(s);
+      const auto pushes = [&](PlanePushes& p, auto read) {
+        p = PlanePushes {};
+        if (kind == kRackSpace) p.spaceTurn = read(rack(s, 0));
+        else if (kind == kRackPhaser) p.phaser = read(rack(s, 0));
+        else if (kind == kRackDelay) { p.echo = read(rack(s, 0)); p.echoTime = read(rack(s, 1)); p.delayTone = read(rack(s, 2)); }
+        else if (kind == kRackReverb) { p.reverb = read(rack(s, 0)); p.reverbSize = read(rack(s, 1)); p.reverbTone = read(rack(s, 2)); }
+        // A further Plane (R5): its radius and twist; the turn was the first's by history.
+        else if (kind == kRackPlane) { p.radius = read(rack(s, 0)); p.twist = read(rack(s, 1)); }
+      };
+      pushes(pushA_[at], [this](int i) { return modOr0(i); });
+      pushes(pushB_[at], [this](int i) { return modBOr0(i); });
+    }
+    plane_.tick(a_, a, dt, &b_, b, pushA_.data(), pushB_.data());
+    if (heard) planeH_.tick(a_, a, dt, &b_, b, pushA_.data(), pushB_.data());
+  }
+
+  struct MoreHand {
+    BendSettings bend;
+    double eachW = 0, pr = 0, pe = 0, pr1 = 0, pe1 = 0;
+    int eachWait = 0;
+    SpinSettings spin;
+    double spinW = 0;
+    int spinWait = 0;
+    OrbitSettings orbit;
+    double orbitW = 0, orbitHighW = 1;
+    OrbitTails tails;
+  };
+  // This block's further Planes on each note: each unit and what it is asked on each hand (planesWanted).
+  struct MoreWant { int u = 1; std::array<bool, 2> each {}, spin {}, orbit {}, live {}; };
+  std::array<MoreWant, kRackPlanes - 1> moreWant_ {};
+  int moreWants_ = 0;
+  /* The further Planes' states follow their Planes (R5): a Plane that stands
+     in another unit than it did - the first-made deleted, the next taking the
+     first's place - takes its fades, tails, level match and every voice's set
+     with it, as a module's bank goes with it (R4); a Plane new to a unit starts
+     from silence. Asked as the order is set (setRack), between blocks and
+     never at a block's start - where it once was, and emptied the Mallet of a
+     voice struck between the load and the block - and nothing done unless a
+     Plane moved;
+     what it copies is plain values in place, so nothing is allocated. Unit 0's
+     state is the first-made's own fields, here and in each voice. */
+  MoreHand handOfFirst(int l) const {
+    const auto k = static_cast<std::size_t>(l);
+    MoreHand h;
+    h.bend = eachBend_[k]; h.eachW = eachW_[k]; h.pr = eachPr_[k]; h.pe = eachPe_[k]; h.pr1 = eachPr1_[k]; h.pe1 = eachPe1_[k];
+    h.eachWait = eachWait_[k]; h.spin = spinOf_[k]; h.spinW = spinW_[k]; h.spinWait = spinWait_[k];
+    h.orbit = orbitOf_[k]; h.orbitW = orbitW_[k]; h.orbitHighW = orbitHighW_[k]; h.tails = orbitTails_[k];
+    return h;
+  }
+  void handToFirst(int l, const MoreHand& h) {
+    const auto k = static_cast<std::size_t>(l);
+    eachBend_[k] = h.bend; eachW_[k] = h.eachW; eachPr_[k] = h.pr; eachPe_[k] = h.pe; eachPr1_[k] = h.pr1; eachPe1_[k] = h.pe1;
+    eachWait_[k] = h.eachWait; spinOf_[k] = h.spin; spinW_[k] = h.spinW; spinWait_[k] = h.spinWait;
+    orbitOf_[k] = h.orbit; orbitW_[k] = h.orbitW; orbitHighW_[k] = h.orbitHighW; orbitTails_[k] = h.tails;
+  }
+  static NoteState noteOfFirst(const Voice& v) {
+    NoteState n;
+    n.bendOs = v.bendOs; n.bendMode = v.bendMode; n.spin = v.spin; n.spinMode = v.spinMode;
+    n.orbit = v.orbit; n.orbitMode = v.orbitMode; n.orbitHz = v.orbitHz; n.mallet = v.mallet;
+    return n;
+  }
+  static void noteToFirst(Voice& v, const NoteState& n) {
+    v.bendOs = n.bendOs; v.bendMode = n.bendMode; v.spin = n.spin; v.spinMode = n.spinMode;
+    v.orbit = n.orbit; v.orbitMode = n.orbitMode; v.orbitHz = n.orbitHz; v.mallet = n.mallet;
+  }
+  void planesFollow() {
+    std::array<int, kRackPlanes> from {};
+    bool moved = false;
+    for (int u = 0; u < kRackPlanes; u++) {
+      const int n = plane_.unitNumber(u);
+      from[static_cast<std::size_t>(u)] = u;
+      if (n <= 0 || moreNumber_[static_cast<std::size_t>(u)] == n) continue;
+      moved = true;
+      from[static_cast<std::size_t>(u)] = -1;
+      for (int g = 0; g < kRackPlanes; g++) if (moreNumber_[static_cast<std::size_t>(g)] == n) from[static_cast<std::size_t>(u)] = g;
+    }
+    if (!moved) return;
+    std::array<std::array<MoreHand, 2>, kRackPlanes> was = more_;
+    for (int l = 0; l < 2; l++) was[0][static_cast<std::size_t>(l)] = handOfFirst(l);
+    for (int u = 0; u < kRackPlanes; u++) {
+      const int g = from[static_cast<std::size_t>(u)];
+      if (g == u) continue;
+      for (int l = 0; l < 2; l++) {
+        const MoreHand h = g >= 0 ? was[static_cast<std::size_t>(g)][static_cast<std::size_t>(l)] : MoreHand {};
+        if (u == 0) handToFirst(l, h); else more_[static_cast<std::size_t>(u)][static_cast<std::size_t>(l)] = h;
+      }
+      moreNumber_[static_cast<std::size_t>(u)] = plane_.unitNumber(u);
+    }
+    for (auto* pool : { &voices_, &voicesB_ }) {
+      for (auto& v : *pool) {
+        std::array<NoteState, kRackPlanes> old;
+        old[0] = noteOfFirst(v);
+        for (int u = 1; u < kRackPlanes; u++) {
+          if (v.more) old[static_cast<std::size_t>(u)] = (*v.more)[static_cast<std::size_t>(u - 1)];
+          else old[static_cast<std::size_t>(u)].fresh();
+        }
+        for (int u = 0; u < kRackPlanes; u++) {
+          const int g = from[static_cast<std::size_t>(u)];
+          if (g == u) continue;
+          NoteState n;
+          if (g >= 0) n = old[static_cast<std::size_t>(g)]; else n.fresh();
+          if (u == 0) { noteToFirst(v, n); continue; }
+          if (!v.more && !ctx_.spareNotes.empty()) {
+            v.more = std::move(ctx_.spareNotes.back());
+            ctx_.spareNotes.pop_back();
+            for (auto& m : *v.more) m.fresh();
+          }
+          if (v.more) (*v.more)[static_cast<std::size_t>(u - 1)] = n;
+        }
+      }
+    }
+  }
+  /* What each further Plane asks on each note this block (R5), as the
+     first's eachA, spinA and orbitA are worked out: Poly hands only, each
+     from its own shape for the hand; live while asked or still fading out. */
+  void planesWanted(bool poly, bool layered) {
+    moreWants_ = 0;
+    for (int k = 1; k < plane_.planeCount() && moreWants_ < kRackPlanes - 1; k++) {
+      const int u = plane_.planeUnit(k);
+      if (u < 1) continue;
+      MoreWant& w = moreWant_[static_cast<std::size_t>(moreWants_++)];
+      w.u = u;
+      for (int l = 0; l < 2; l++) {
+        const bool on = l == 0 ? poly : layered;
+        const Rack::Shape& s = plane_.unitShape(u, l == 1);
+        const MoreHand& h = more_[static_cast<std::size_t>(u)][static_cast<std::size_t>(l)];
+        const auto L = static_cast<std::size_t>(l);
+        w.each[L] = on && s.each && s.bends;
+        w.spin[L] = on && s.spinEach;
+        w.orbit[L] = on && s.orbitEach;
+        w.live[L] = w.each[L] || w.spin[L] || w.orbit[L] || h.eachW > 0 || h.spinW > 0 || h.orbitW > 0;
+      }
+    }
+  }
+  bool moreLive(int l) const {
+    for (int k = 0; k < moreWants_; k++) if (moreWant_[static_cast<std::size_t>(k)].live[static_cast<std::size_t>(l)]) return true;
+    return false;
+  }
+  int moreAsked(int l, int what) const {
+    int n = 0;
+    for (int k = 0; k < moreWants_; k++) {
+      const MoreWant& w = moreWant_[static_cast<std::size_t>(k)];
+      const auto L = static_cast<std::size_t>(l);
+      n += what == 0 ? w.each[L] : what == 1 ? w.spin[L] : w.orbit[L];
+    }
+    return n;
+  }
+  /* A sample's step of each further Plane's fades on a hand (R5), the three
+     walks below for each, and the voices' context told which run: the
+     first's walks, unit by unit, each over its own state. */
+  void moreWalk(int l, double step, int prime) {
+    ctx_.moreCount = 0;
+    const auto L = static_cast<std::size_t>(l);
+    auto& pool = l == 1 ? voicesB_ : voices_;
+    for (int k = 0; k < moreWants_; k++) {
+      const MoreWant& want = moreWant_[static_cast<std::size_t>(k)];
+      if (!want.live[L]) continue;
+      const int u = want.u;
+      MoreHand& h = more_[static_cast<std::size_t>(u)][L];
+      const Rack::Shape& s = plane_.unitShape(u, l == 1);
+      VoiceContext::NoteUnit nu;
+      nu.unit = u;
+      const auto setMode = [&](auto field) {
+        for (auto& v : pool) if (v.more) field((*v.more)[static_cast<std::size_t>(u - 1)]);
+      };
+      // The bend, as eachWalk.
+      {
+        const bool w = want.each[L];
+        bool priming = false;
+        if (!w) h.eachWait = 0;
+        if (w && h.eachW == 0) {
+          if (h.eachWait == 0) {
+            h.eachWait = prime + 1;
+            setMode([](NoteState& n) { n.bendMode = 0; });
+            h.pr = h.pe = h.pr1 = h.pe1 = 0;
+          }
+          priming = --h.eachWait > 0;
+        }
+        if (w || h.eachW > 0) {
+          if (!priming) h.eachW = w ? std::fmin(1.0, h.eachW + step) : std::fmax(0.0, h.eachW - step);
+          if (priming || h.eachW > 0) {
+            h.bend = s.bend();
+            nu.each = &h.bend; nu.eachW = h.eachW; nu.eachFactor = plane_.factor(); nu.eachLate = eachLate_;
+          }
+        }
+      }
+      // Spin, as spinWalk.
+      {
+        const bool w = want.spin[L];
+        bool priming = false;
+        if (!w) h.spinWait = 0;
+        if (w && h.spinW == 0) {
+          if (h.spinWait == 0) { h.spinWait = prime + 1; setMode([](NoteState& n) { n.spinMode = 0; }); }
+          priming = --h.spinWait > 0;
+        }
+        if (w || h.spinW > 0) {
+          if (!priming) h.spinW = w ? std::fmin(1.0, h.spinW + step) : std::fmax(0.0, h.spinW - step);
+          if (priming || h.spinW > 0) { h.spin = s.spin; nu.spin = &h.spin; nu.spinW = h.spinW; }
+        }
+      }
+      // Orbit, as orbitWalk.
+      {
+        const bool w = want.orbit[L];
+        if (w || h.orbitW > 0) {
+          if (w && h.orbitW == 0) setMode([](NoteState& n) { n.orbitMode = 0; });
+          h.orbitW = w ? std::fmin(1.0, h.orbitW + step) : std::fmax(0.0, h.orbitW - step);
+          h.orbitHighW = orbitThin_ ? std::fmax(0.0, h.orbitHighW - step) : std::fmin(1.0, h.orbitHighW + step);
+          if (h.orbitW == 0) h.tails.clear();
+          else {
+            h.orbit = s.orbit; h.orbit.highW = h.orbitHighW;
+            nu.orbit = &h.orbit; nu.orbitW = h.orbitW; nu.orbitHighOut = h.orbitHighW == 0; nu.orbitTails = &h.tails;
+          }
+        } else {
+          h.tails.clear();
+        }
+      }
+      if (nu.each || nu.spin || nu.orbit) ctx_.more[static_cast<std::size_t>(ctx_.moreCount++)] = nu;
+    }
+  }
+  /* Each further Plane's bend matched to Chord's level (R5), as eachMatch
+     matches the first's, from its own sums: what went into its bend and what
+     came out, followed and the gain applied to the hand's heard pair after
+     the first's. A later Plane's Spin or Orbit is linear, so the gain passes
+     through it; a later bend is not, and is matched apart, which a level
+     match does not mind. */
+  void moreMatch(int l, double& x, double& y) {
+    const auto L = static_cast<std::size_t>(l);
+    for (int k = 0; k < ctx_.moreCount; k++) {
+      const VoiceContext::NoteUnit& nu = ctx_.more[static_cast<std::size_t>(k)];
+      if (!nu.each) continue;
+      MoreHand& h = more_[static_cast<std::size_t>(nu.unit)][L];
+      double rx = nu.dry[0], ry = nu.dry[1];
+      bendPoint(h.bend, rx, ry);
+      h.pr1 += (rx * rx + ry * ry - h.pr1) * eachFollow_;
+      h.pe1 += (nu.wet[0] * nu.wet[0] + nu.wet[1] * nu.wet[1] - h.pe1) * eachFollow_;
+      h.pr += (h.pr1 - h.pr) * eachFollow_;
+      h.pe += (h.pe1 - h.pe) * eachFollow_;
+      const double g = std::fmax(0.25, std::fmin(2.0, std::sqrt((h.pr + 1e-12) / (h.pe + 1e-12))));
+      const double gw = 1 + (g - 1) * nu.eachW;
+      x *= gw; y *= gw;
+    }
   }
 
   /* Each note's fade for a hand (30 Nov), a sample's step, as the plane's own
@@ -1817,17 +2155,39 @@ class Generator {
     /* Orbit's rings let go (orbit.h): each as dear as a voice's Orbit, which
        is the same arithmetic less the input, and the first to give way. */
     int tailsA = orbitA != 0 ? orbitTails_[0].ringing() : 0, tailsB = orbitB != 0 ? orbitTails_[1].ringing() : 0;
-    const auto tailCost = [&](bool thin) { return tailsA * orbitCost(orbitA, thin) + tailsB * orbitCost(orbitB, thin); };
+    /* The further Planes on each note (R5): each a term of a voice's cost as
+       the first's are - its bend, Spin and bank - its rings let go as dear as
+       a voice's, and a level match a hand for each bend; stepped down with the
+       first's, the bends to the base rate and the banks to four, before a copy
+       or a voice goes. On the pairs, each runs a pass as the first's does. */
+    const int moreEachA = moreAsked(0, 0), moreEachB = layered ? moreAsked(1, 0) : 0;
+    const int moreSpinA = moreAsked(0, 1), moreSpinB = layered ? moreAsked(1, 1) : 0;
+    const int moreOrbitA = moreAsked(0, 2), moreOrbitB = layered ? moreAsked(1, 2) : 0;
+    int moreTails = 0;
+    for (int u = 1; u < kRackPlanes; u++)
+      for (int l = 0; l < 2; l++) {
+        const MoreHand& h = more_[static_cast<std::size_t>(u)][static_cast<std::size_t>(l)];
+        if (h.orbitW > 0) moreTails += h.tails.ringing();
+      }
+    const bool moreEach = moreEachA + moreEachB > 0, moreOrbit = moreOrbitA + moreOrbitB > 0;
+    const auto moreVoice = [&](int each, int spin, int orbit, bool late, bool thin) {
+      return each * eachCost(late) + spin * kSpinCost + orbit * orbitCost(2, thin);
+    };
+    const auto tailCost = [&](bool thin) {
+      return tailsA * orbitCost(orbitA, thin) + tailsB * orbitCost(orbitB, thin) + moreTails * orbitCost(2, thin);
+    };
     const double fixed = (!planeOn ? 0 : passes * ((plane_.nonlinearOn() ? planeCost : 0) + (plane_.timeOn() ? 5.3 : 0)
                                                    + (plane_.spinOn() ? kSpinCost : 0)
                                                    + (plane_.driftOn() ? kDriftCost : 0) + (plane_.shiftOn() ? kShiftCost : 0)
                                                    + (plane_.phosphorOn() ? kPhosphorCost : 0)
-                                                   + (plane_.orbitOn() ? kOrbitBankCost : 0)))
-                         + ((eachA ? 1 : 0) + (eachB ? 1 : 0)) * kEachMatchCost;
+                                                   + plane_.extraPlaneBends() * planeCost + plane_.extraPlaneSpins() * kSpinCost
+                                                   + plane_.extraPlaneOrbits() * kOrbitBankCost
+                                                   + (plane_.orbitOn() ? kOrbitBankCost : 0) + rackExtraCost()))
+                         + ((eachA ? 1 : 0) + (eachB ? 1 : 0) + moreEachA + moreEachB) * kEachMatchCost;
     const double costA = voiceCost(a_, askedA, askedF, fmRouted, syncRouted, shapeRouted) + (eachA ? eachCost(false) : 0)
-                         + (spinA ? kSpinCost : 0) + orbitCost(orbitA, false);
+                         + (spinA ? kSpinCost : 0) + orbitCost(orbitA, false) + moreVoice(moreEachA, moreSpinA, moreOrbitA, false, false);
     const double costB = voiceCost(b_, askedB, askedF, fmRouted, syncRouted, shapeRouted) + (eachB ? eachCost(false) : 0)
-                         + (spinB ? kSpinCost : 0) + orbitCost(orbitB, false);
+                         + (spinB ? kSpinCost : 0) + orbitCost(orbitB, false) + moreVoice(moreEachB, moreSpinB, moreOrbitB, false, false);
     const double tailsAsked = tailCost(false);
     const bool free = ctx_.chordMoved || costA != askedCostA_ || costB != askedCostB_ || fixed != askedFixed_
                       || tailsAsked != askedTails_;
@@ -1840,9 +2200,9 @@ class Generator {
     }
     const auto total = [&] {
       return fixed + tailCost(thin) + countA * (voiceCost(a_, nA, factor, fmRouted, syncRouted, shapeRouted) + (eachA ? eachCost(late) : 0)
-                               + (spinA ? kSpinCost : 0) + orbitCost(orbitA, thin))
+                               + (spinA ? kSpinCost : 0) + orbitCost(orbitA, thin) + moreVoice(moreEachA, moreSpinA, moreOrbitA, late, thin))
              + countB * (voiceCost(b_, nB, factor, fmRouted, syncRouted, shapeRouted) + (eachB ? eachCost(late) : 0)
-                         + (spinB ? kSpinCost : 0) + orbitCost(orbitB, thin));
+                         + (spinB ? kSpinCost : 0) + orbitCost(orbitB, thin) + moreVoice(moreEachB, moreSpinB, moreOrbitB, late, thin));
     };
     // A ring let go gives way first, the oldest of the hand with more, faded over the cut.
     while (total() > kVoiceBudget && tailsA + tailsB > 0) {
@@ -1850,13 +2210,19 @@ class Generator {
       orbitTails_[static_cast<std::size_t>(l)].fadeOldest(ctx_.cutSamples);
       (l == 0 ? tailsA : tailsB)--;
     }
+    // Then the further Planes' rings, the first unit's and hand's with any first.
+    for (int u = 1; u < kRackPlanes && moreTails > 0 && total() > kVoiceBudget; u++)
+      for (int l = 0; l < 2 && moreTails > 0 && total() > kVoiceBudget; l++) {
+        OrbitTails& t = more_[static_cast<std::size_t>(u)][static_cast<std::size_t>(l)].tails;
+        while (t.ringing() > 0 && moreTails > 0 && total() > kVoiceBudget) { t.fadeOldest(ctx_.cutSamples); moreTails--; }
+      }
     if (factor == 4 && total() > kVoiceBudget) factor = 2;
     /* Then Each note down to the base rate, before a copy or a voice goes
        (the owner's, 30 Nov): about a tenth of the cost, and more aliasing on
        a bright sound, which is less to give up than a note. */
-    if ((eachA || eachB) && pf > 1 && !late && total() > kVoiceBudget) late = true;
+    if ((eachA || eachB || moreEach) && pf > 1 && !late && total() > kVoiceBudget) late = true;
     // And Orbit's bank down to its first four harmonics, likewise before a copy or a voice.
-    if ((orbitA == 2 || orbitB == 2) && !thin && total() > kVoiceBudget) thin = true;
+    if ((orbitA == 2 || orbitB == 2 || moreOrbit) && !thin && total() > kVoiceBudget) thin = true;
     while (total() > kVoiceBudget) {
       const bool canA = countA > 0 && nA > 1, canB = countB > 0 && nB > 1;
       if (!canA && !canB) break;
@@ -1869,8 +2235,8 @@ class Generator {
       const bool inA = voice >= voices_.data() && voice < voices_.data() + voices_.size();
       if (inA) countA--; else countB--;
     }
-    vxA_.cap = nA; vxB_.cap = nB; govFactor_ = factor; eachLate_ = late && (eachA || eachB) && pf > 1;
-    orbitThin_ = thin && (orbitA == 2 || orbitB == 2);
+    vxA_.cap = nA; vxB_.cap = nB; govFactor_ = factor; eachLate_ = late && (eachA || eachB || moreEach) && pf > 1;
+    orbitThin_ = thin && (orbitA == 2 || orbitB == 2 || moreOrbit);
     int silenced = 0;
     for (auto* pool : pools) for (const auto& v : *pool) if (v.held && cutting(v)) silenced++;
     /* What plays, a hand at a time: the cap, while the hand has voices to play
@@ -1881,7 +2247,7 @@ class Generator {
     budget_.units = total(); budget_.asked = { askedA, askedB };
     budget_.unison = { countA > 0 ? nA : askedA, countB > 0 ? nB : askedB };
     budget_.askedFactor = askedF; budget_.factor = factor; budget_.silenced = silenced;
-    budget_.eachAsked = eachA || eachB; budget_.eachLate = eachLate_;
+    budget_.eachAsked = eachA || eachB || moreEach; budget_.eachLate = eachLate_;
     budget_.orbitThin = orbitThin_;
   }
 
@@ -2022,6 +2388,9 @@ class Generator {
   RingTails tailsA_, tailsB_;  // each layer's rings let go, heard out on the left (16 Nov)
   Rack plane_;
   Rack planeH_;  // what is heard, set and ticked as plane_ is (16 Nov)
+  // The further modules' tones (R4), by slot, each hand's, which both racks read; and their pushes this sample.
+  std::array<PlaneLayerTone, kRackSlots> extraA_ {}, extraB_ {};
+  std::array<PlanePushes, kRackSlots> pushA_ {}, pushB_ {};
   VoiceContext ctx_;
   Quantiser qA_;
   double lastHz_ = 0;
@@ -2051,6 +2420,13 @@ class Generator {
   std::array<double, 2> orbitW_ {}, orbitHighW_ { 1, 1 };
   std::array<OrbitTails, 2> orbitTails_ {};
   bool orbitThin_ = false;
+  /* The further Planes on each note (R5): each unit's state for each hand -
+     what the fields above are for the first-made's - by the rack's unit (1
+     to 3; 0 is the first's, above), and which Plane, by number, each unit's
+     state here belongs to, so a Plane that moves unit (the first-made
+     deleted) takes its fades, tails and voices' sets with it (planesFollow). */
+  std::array<std::array<MoreHand, 2>, kRackPlanes> more_ {};
+  std::array<int, kRackPlanes> moreNumber_ { { 1, 0, 0, 0 } };
   bool painting_ = false;
   Shaper shapeL_, shapeR_;
   Crush crushL_, crushR_;

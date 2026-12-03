@@ -20,6 +20,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <atomic>
 #include <cmath>
@@ -45,6 +46,21 @@
 #include "scope/sources.h"
 
 namespace scope {
+
+/* The rack's banks warmed for a rack (R4, plane.h's store): for every module
+   of a type beyond the first, whose banks each rack makes for itself, a bank
+   for each of the generator's two racks. On the calling thread, which must
+   not be an audio thread: the plugin's message thread before it queues a
+   setup or a rack edit, the worklet between its blocks (warmsItself). */
+inline void warmRack(double rate, const std::vector<RackId>& entries) {
+  std::array<int, kRackPlaces> count {};
+  for (const auto& e : entries) if (e.place >= 0 && e.place < kRackPlaces) count[static_cast<std::size_t>(e.place)]++;
+  for (int k = 0; k < kRackPlaces; k++)
+    if (count[static_cast<std::size_t>(k)] > 1) Rack::warm(rate, k, 2 * (count[static_cast<std::size_t>(k)] - 1));
+}
+inline void warmRack(double rate, const Json& setup) {
+  warmRack(rate, rackEntries(setup.type == Json::Type::Object ? setup.get("rack") : nullptr));
+}
 
 class Instrument {
  public:
@@ -290,8 +306,15 @@ class Instrument {
      reads the picture's own loudness, at any Width. */
   double limiting() const { return limiterOn_ ? std::fmin(0.0, static_cast<double>(meterLimiter_.reduction())) : 0.0; }
 
+  /* Whether the instrument warms the rack's banks itself as a setup or a rack
+     edit arrives (R4): true where the thread that applies them may make
+     things - the site's worklet between its blocks, a harness, an offline
+     render - and false in the plugin, whose audio thread applies them, and
+     which warms on its message thread before it queues them (warmRack). */
+  bool warmsItself = true;
   // A setup loaded as a preset is: the core restored, the hands on it since put back.
   void load(const Json& setup, bool fromHost) {
+    if (warmsItself) warmRack(rate_, setup);
     setup_ = setup;
     hands_.clear();
     restoreSetup(setup_, *brain_, *core_, *keyboard_, *matrix_, lfos_);
@@ -1032,6 +1055,24 @@ class Instrument {
       const double pre = (bOwnReverb ? std::fmax(a.reverbPreMs, b.reverbPreMs) : a.reverbPreMs) / 1000;
       tail += pre + Rack::reverbT60(size);
     }
+    /* The further delays and reverbs (R4) ring after the first-made's, each
+       by the same reckoning on its own tone, added since they are chained;
+       the upper hand's tone counted where that module is the hand's own. */
+    for (int k = 0; k < rack.count(); k++) {
+      const int slot = rack.at(k), kind = rack.kindOf(slot);
+      if (slot < kRackPlaces || (kind != kRackDelay && kind != kRackReverb)) continue;
+      const PlaneTimeTone& ea = core_->extraTone(slot, 0);
+      const bool own = (b.own & (1 << slot)) != 0;
+      const PlaneTimeTone& eb = own ? core_->extraTone(slot, 1) : ea;
+      if (kind == kRackDelay) {
+        const double ms = timeRouted ? std::fmax(2000.0, std::fmax(ea.delayMs, eb.delayMs)) : std::fmax(ea.delayMs, eb.delayMs);
+        tail += ms / 1000 * (repeats(std::fmax(ea.delayFeedback, eb.delayFeedback)) + 1);
+      } else if (ea.reverbMix > 0 || eb.reverbMix > 0 || reverbRouted) {
+        double size = std::fmax(ea.reverbSize, eb.reverbSize) + (sizeRouted ? 0.5 : 0);
+        size = std::fmax(0.0, std::fmin(1.0, size));
+        tail += std::fmax(ea.reverbPreMs, eb.reverbPreMs) / 1000 + Rack::reverbT60(size);
+      }
+    }
     return std::fmin(60.0, tail);
   }
 
@@ -1127,7 +1168,9 @@ class Instrument {
     scope::moveSliderTo(id, value, *brain_, *core_, *keyboard_, lfos_);
     keepSlider(id, true);
   }
-  void moveTo(const std::string& id, const std::u16string& text, bool fromHost) {
+  void moveTo(const std::string& idIn, const std::u16string& text, bool fromHost) {
+    // The first-made of a type under the brain's name for it (R4), which its panel value is kept under.
+    const std::string id = rackCanonical(*brain_, idIn).value_or(idIn);
     scope::moveSlider(id, text, *brain_, *core_, *keyboard_, lfos_);
     keepSlider(id, fromHost);
   }
@@ -1155,6 +1198,11 @@ class Instrument {
     keepSlider("morphPos", false);
   }
   void keepSlider(const std::string& id, bool fromHost) {
+    /* Kept under the module's own id (R4): a host's knob names a type's
+       first-made as "dl1-mix" whatever its number, which a project reopened
+       must find under the number it has (restore.h's rackRealId). The panel
+       and the host's parameters go on reading it under the brain's name. */
+    const std::string real = rackRealId(*brain_, id);
     /* The Output is not a hand on the setup (G7): the state carries it as
        `pluginOutput`, beside the setup, so a load - which clears the hands -
        never takes it back to unity. Its host parameter and the page still
@@ -1196,9 +1244,9 @@ class Instrument {
         remember("s:" + control, std::move(hand));
       }
     } else {
-      hand.a.push_back(Json::string(std::string_view("s"))); hand.a.push_back(Json::string(std::string_view(id)));
+      hand.a.push_back(Json::string(std::string_view("s"))); hand.a.push_back(Json::string(std::string_view(real)));
       hand.a.push_back(Json::string(std::string_view(jsNumberToString(brain_->panel.range(id)))));
-      remember("s:" + id, std::move(hand));
+      remember("s:" + real, std::move(hand));
     }
     changed_ = true;
     if (fromHost) {
@@ -1277,6 +1325,8 @@ class Instrument {
       core_->setMuted((bits & 1) != 0, (bits & 2) != 0);
       return;
     }
+    // The rack's modules changed (R4): folded into the setup, not kept as a hand (rackEditFrom says why).
+    if (id == "rackEdit") { rackEditFrom(text); return; }
     if (!controlChange(id, text, checked, *brain_, *core_, *keyboard_, lfos_)) return;
     Json hand = Json::array();
     hand.a.push_back(Json::string(std::string_view("c"))); hand.a.push_back(Json::string(std::string_view(id)));
@@ -1286,6 +1336,46 @@ class Instrument {
     if (id == "rack") hand.a.push_back(Json::string(std::string_view(brain_->panel.text("rack"))));
     else hand.a.push_back(value.type == Json::Type::Bool ? value : Json::string(text));
     remember("c:" + id, std::move(hand));
+    changed_ = true;
+  }
+
+  /* The rack's modules changed by a hand (R4): Add, Delete, Duplicate, one
+     text (restore.h's rackEditRead). Kept in the setup the state is made
+     from, as a drawing is, rather than as a hand: a hand replayed on a later
+     setup would add or copy again, and a copy has to carry what its original
+     held when it was made, which the hands after it may since have moved.
+     So the setup's rack becomes the rack now; a module gone takes its fields
+     and every hand on its controls with it; a copy's fields are written from
+     what it holds (rackModuleFields); and the hand on the order's box goes,
+     since the setup's rack now says the order too. */
+  void rackEditFrom(const std::u16string& text) {
+    const RackEditText edit = rackEditRead(text);
+    if (warmsItself) warmRack(rate_, edit.entries);
+    const std::vector<RackId> before = rackList(*brain_);
+    if (!rackEdit(*brain_, *core_, *keyboard_, *matrix_, text)) return;
+    const std::vector<RackId> after = rackList(*brain_);
+    if (setup_.type != Json::Type::Object) setup_ = Json::object();
+    const auto held = [&](const RackId& r) {
+      for (const auto& a : after) if (a.place == r.place && a.number == r.number) return true;
+      return false;
+    };
+    for (const auto& r : before) {
+      if (held(r)) continue;
+      const std::u16string fields = rackIdText(r.place, r.number) + u".";
+      for (auto it = setup_.o.begin(); it != setup_.o.end();) it = it->first.rfind(fields, 0) == 0 ? setup_.o.erase(it) : std::next(it);
+      const std::string controls = utf16To8(rackIdText(r.place, r.number)) + "-";
+      hands_.erase(std::remove_if(hands_.begin(), hands_.end(), [&](const Hand& h) {
+        return h.key.size() > 2 && h.key.compare(2, controls.size(), controls) == 0;
+      }), hands_.end());
+    }
+    for (const auto& [to, from] : edit.copies) {
+      (void)from;
+      if (!held(to)) continue;
+      for (auto& [key, value] : rackModuleFields(*brain_, to).o) setup_.set(key, value);
+      if (rackModuleOwn(*brain_, to)) setup_.set("bPlane", Json::boolean(true));
+    }
+    setup_.set("rack", Json::string(rackShown(*brain_)));
+    hands_.erase(std::remove_if(hands_.begin(), hands_.end(), [](const Hand& h) { return h.key == "c:rack"; }), hands_.end());
     changed_ = true;
   }
 
@@ -1536,6 +1626,15 @@ class Instrument {
     const std::string id(rackControlRenamed(utf16To8(hand.a[1].s)));
     const Json* value = hand.a.size() > 2 ? &hand.a[2] : nullptr;
     const std::u16string text = value && value->type == Json::Type::String ? value->s : u"";
+    /* A hand on a further module the rack does not hold reaches nothing and
+       is dropped (R4): "dl2-mix" from a project whose second delay was
+       deleted. "dl1-..." is the first-made's, whatever its number. */
+    if (rackControlOf(id) && id.compare(2, 2, "1-") != 0) {
+      int place = -1;
+      for (int k = 0; k < kRackPlaces; k++) if (id.compare(0, 2, kRackCodes[k]) == 0) place = k;
+      const int number = std::atoi(id.c_str() + 2);
+      if (place < 0 || rackIndex(*brain_, place, number) < 0) return;
+    }
     if (kind == u"s" && rangeSpec(id)) moveTo(id, text, false);
     else if (kind == u"c" && value) change(id, *value);
     else if (kind == u"k") press(id);

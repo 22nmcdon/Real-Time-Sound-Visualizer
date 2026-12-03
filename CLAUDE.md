@@ -262,10 +262,19 @@ Do not re-litigate these without a reason; each replaced something that failed.
   under the screen, the editor's depths and the screen's Zoom stay sliders (Zoom since 23 Nov,
   the owner's, with its name and reading: on the toolbar after Clear where the row has the room,
   else laid over the slack under the screen, `placeZoom`, by room; `zoomtest.py`). `knobtest.py` holds it.
-- **No Bench tab may scroll.** The Bench is three tabs along the loop - Play,
+- **No Bench tab may scroll; the rack's list may** (30 Nov, the owner's, for the free
+  rack: `web/docs/free-rack.md`; built in R4, 3 Dec). The Bench is three tabs along the loop - Play,
   Ink, Space & Memory, in the order the sound goes round it (the Picture tab
   went in F2: its knobs are the Picture section along the bottom; the
-  drawer's Sources went in F4) - and one tab at a time must fit. `patchtest.py` measures every tab across every shape;
+  drawer's Sources went in F4) - and one tab at a time must fit: nothing in Play or Ink, and nothing
+  in Space & Memory but its list of modules (`#rackList`), may ever scroll or be cut. The rack's list
+  scrolls inside itself once the player has added more modules than the tab holds; its
+  head and Add do not scroll, and nothing else on the face moves when it does. A rack
+  the player has not grown - the base, every preset as shipped, today's six with every
+  effect on - must still fit without scrolling at every window `fittest.py` measures,
+  so the scroll is something you cause, never something you open the instrument to.
+  A section that would crowd a tab still goes to another one; scrolling is not a
+  licence for any other section to grow. `patchtest.py` measures every tab across every shape;
   `fittest.py` does it in every combination of shape, tone or band
   split, keyboard and Photocell, and the modulation editor with a source on a dozen controls,
   at six windows: 1660x1050 (since 18 Nov, the largest Play's figures were measured at),
@@ -430,12 +439,18 @@ Do not re-litigate these without a reason; each replaced something that failed.
   Reverb (9 Nov; a dashed slot until then) - each a line of icon, name, switch, what it is doing and its
   main knobs, Mix first. Its arrow, shown whether the module is on or off
   (19 Nov: off, only the EQ's showed), opens the rest under it, one module at a
-  time, and never switches it on; and the modules not open fold to their lines only if the
+  time, and never switches it on; and, in a rack nobody grew (one of a type at most), the modules
+  not open fold to their lines only if the
   tab would scroll with their knobs showing (`fitRack`, F8; while one was open only, until Space's
   seventh line left the rack with every effect on and nothing open over at 1200x680, 30 Nov): with every
   effect on they fold at 1400x900 too since the EQ's line (17 Nov; they kept
   their knobs there until then), and folded so their lines are tighter. Decided by room,
-  not by window size, so it is right at sizes nobody measured.
+  not by window size, so it is right at sizes nobody measured. A rack the player has grown
+  (R4: Add, Duplicate) never folds - its list scrolls instead, the open module scrolled
+  into view - since the fold was there to keep the tab from scrolling, and a grown rack's
+  list may; the fold is kept for the rack nobody grew because with every effect on it is what
+  fits today's seven unscrolled at 1200x680 and under (the design had `fitRack` go whole;
+  the cost of keeping it is two behaviours, by whether the rack was grown).
   The switch is a view over values, not a field: off takes the Mix (the
   Plane's shaping and turn) to rest and keeps what it
   had, on puts it back (`switchFx`, `fxKept`), so a setup, a host knob or a
@@ -609,7 +624,7 @@ Do not re-litigate these without a reason; each replaced something that failed.
   `["rack"]` rule, `rackEntries` and `rackEntriesOf`). Everything else is
   free, the Reverb included: today's order - Space, the EQ, the phaser,
   chorus and delay, the Reverb last - is where a module starts and where
-  R4's Add will put one (`rackAddAt`, page and core), not a rule. A module
+  Add puts one (`rackAddAt`, page and core), not a rule. A module
   after the Reverb works on its cloud, and its line begins *after the
   reverb: shapes its cloud* (`fxAfterReverb`), information, as the reverb's
   *keeps a held chord moving* is. From F5b to R2 the order was a menu of six
@@ -629,7 +644,7 @@ Do not re-litigate these without a reason; each replaced something that failed.
   no more than 0.10 late). A handle drags a module
   or the arrow keys move it, through the hidden `#rack` text box (R3), so the
   plugin's core hears it as any text box (`rackMove`), takes only an order
-  of the instances it holds (which there are is R4's), and keeps its hand as
+  of the instances it holds (which there are is Add's, Duplicate's and Delete's), and keeps its hand as
   the rack it made; the modules themselves move, which the
   morph survives because `MORPH_IDS` takes the rack's sliders from its
   instances in the order they were made, never from where a module stands.
@@ -644,6 +659,50 @@ Do not re-litigate these without a reason; each replaced something that failed.
   `rackmadetest.py` and `fittest.py` hold it, and the core's tests the six
   orders, `pieces/rackids.py` the old hands and `pieces/rackorder.py` every
   order the decisions allow (720, each the stages chained) and the pin.
+  **Add, Duplicate and Delete** (R4, 3 Dec): *+ Add* at the rack's head opens a menu
+  of the seven types, each a line; a module's dots (`.fx-menu`) Duplicate, Delete
+  and Move up or down. A rack holds up to sixteen, more than one of a type, and up to
+  four Planes (R5, below). A module new to
+  the rack arrives at its start, on, where `rackAddAt` puts it, and opened; a
+  duplicate stands straight after its original with its settings, hands and
+  routings; a deletion takes its routings, and undo takes each as one step. The
+  set changes through the `rackEdit` control (`ids|copy=orig ...`), never the
+  `#rack` box, which still refuses another set; the instrument folds it into its
+  setup. The first-made of each type - the lowest number the rack holds of it -
+  answers to today's names (`delayMix`, `gen.echo`, `dl1-mix` on the face) and
+  stands in its type's own engine slot, so the Picture's pushes and the host's
+  knobs land on it and move to the next when it is deleted; every further one
+  keeps its instance's names (`fx.dl2.mix`, `dl2.mix`), a slot after the seven,
+  and its number in its name while two of a kind stand ("Delay 2"). Each further
+  module costs the governor its type's measured cost (`kRackCost`, `budget.py`),
+  the first-made still the 5.3 lump, and the further ones may cost half the voice
+  budget at four passes (`kRackCeiling`): past it Add greys a type saying how
+  many more of each fit, and a rack over it (a code) plays nothing of the
+  further modules from the chain's end. Banks come from a store warmed off the
+  audio thread (`warmRack`; the plugin on its message thread, `warmsItself`
+  false), so an edit allocates nothing in a block (`block_alloc_cpp rackedit`).
+  The morph walks the first-made's sliders only, and a further EQ shows its
+  knobs on its line (the drawn editor is the first EQ's): both known limits.
+  `racktest.py` (with the real mouse), `fittest.py` (the scroll) and the core's
+  `pieces/rackedit.py` hold it.
+  **Each note** (R5, 3 Dec): up to four Planes (`kRackPlanes`), stacked at the top
+  in the order they were made - by number, so the first-made is always the first
+  to act and no Plane has a Move - each acting as the first does: on each Poly
+  voice before the sum, on the pair in Mono and Dyad, Crush keeping its Chord ·
+  Each note. Every note-wise part runs before every chord-wise one, whatever the
+  stack says, since a note cannot be shaped after it is summed; each Plane's line
+  says where it acts. Decision 9's pin is the line: no line is drawn. A further
+  Plane has no matrix and no turn (the first's by history) and takes no Picture
+  push (decision 4). Its state is the rack's unit (`PlaneUnit`, the first's unit 0
+  field for field) and, on each voice, a set (`NoteState`) from spares made with
+  the generator (`spareNotes`), so a voice born, stolen or let go allocates
+  nothing; a Plane moved by a deletion takes its state with it (`planesFollow`,
+  run as the order is set, never at a block's start). The governor costs each
+  further Plane on each voice as it costs the first's; the cap of four bounds
+  them, with no ceiling of their own. A lone further Orbit rings the voice at
+  its full quarter turn as the first does, so it sounds the same in any place.
+  The latency a host is told is the bends' sum. Space stays a chord module.
+  The core's `pieces/noteplanes.py` and `racktest.py` hold it.
 - **Every section has one home.** `data-home` is `settings` (set once and left:
   MIDI, Audio, the inputs, the modulation fade, This window; two columns by
   `data-place` since F7b, notes behind each section's dots, the panel under

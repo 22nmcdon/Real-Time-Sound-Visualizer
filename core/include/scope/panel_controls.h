@@ -276,14 +276,17 @@ inline constexpr RackTypeControls kRackControls[] = {
 inline constexpr const char* kPanelRack[] = { "pl1", "sp1", "eq1", "ph1", "ch1", "dl1", "rv1" };
 
 /* An instance's control id taken apart: the type's controls and the name, for
-   an instance the panel has; none for any other id. Nothing is made. */
+   any instance of a type ("dl2-mix" since R4, when the rack may hold more
+   than one of a type and the panel holds each further module's controls
+   under its own id, made as it is first written); none for any other id.
+   Nothing is made. */
 struct RackControlOf { const RackTypeControls* type; std::string_view name; };
 inline std::optional<RackControlOf> rackControlOf(std::string_view id) {
   const std::size_t dash = id.find('-');
   if (dash == std::string_view::npos) return std::nullopt;
   const std::string_view inst = id.substr(0, dash);
-  bool held = false;
-  for (const char* p : kPanelRack) if (inst == p) held = true;
+  bool held = inst.size() >= 3 && inst.size() <= 6 && inst[2] >= '1' && inst[2] <= '9';
+  for (std::size_t i = 3; i < inst.size(); i++) held = held && inst[i] >= '0' && inst[i] <= '9';
   if (!held) return std::nullopt;
   for (const auto& t : kRackControls)
     if (inst.substr(0, 2) == t.code) return RackControlOf { &t, id.substr(dash + 1) };

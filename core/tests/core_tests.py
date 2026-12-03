@@ -2923,7 +2923,8 @@ _rack_cases += [dict(rack=r, **{"dl1.mix": 40, "ph1.mix.b": 10, "pl1.turn": 3, "
                                  "mod": ";".join("lfo1>%s@0.5" % d for d in _DESTS17.values()) + ";lfo2>fx.dl2.mix@1;lfo1>fx.zz1.mix@1;lfo1>fx.dl1.nope@1",
                                  "morphA": "=" + ",".join("%s:1" % v for v in _MORPH17.values()) + ",dl2.mix:4,dl1.mix.b:5"})
                 for r in ("pl1 sp1 eq1 ph1 ch1 dl1 rv1", "pl1 sp1 eq1 dl1 ch1 ph1 rv1", "rv1 dl1 pl1", "pl1 ph1 sp1 eq1 ch1 dl1 rv1",
-                          "pl1 sp1 eq1 ph2 ch1 dl1 rv1", " pl1\tdl1\n\ndl2 xx1 dl0 pl12345 ph9999 Pl1 rv1 ", "", 7, None, ["pl1"])]
+                          "pl1 sp1 eq1 ph2 ch1 dl1 rv1", " pl1\tdl1\n\ndl2 xx1 dl0 pl12345 ph9999 Pl1 rv1 ", "", 7, None, ["pl1"],
+                          "pl3 sp1 pl1 pl5 pl2 pl4 dl1")]
 _rack_cases += [{"constructor": 1, "toString": 2, "__proto__x": 3, "dl1.constructor": 4, "dl1.mix.b.b": 5, "dl1.b": 6, "dl1..b": 7},
                 {"v": 17, "rack": "pl1 dl1", "dl1.mix": 30, "sp1.width": 140, "mod": 5, "morphA": 7}, [1, 2], "text", 5, None]
 _rack_lines = [_json.dumps(c, separators=(",", ":"), ensure_ascii=False) for c in _rack_cases]
@@ -2944,12 +2945,15 @@ check("the page's own pass, face and rack read are the core's on %d setups, thre
 _rack_moved = sum(1 for i, l in enumerate(_rack_lines) if _rack_page[3 * i + 1] != l)
 # Since R3 the face reads the rack as it is, any order, where until then it read today's seven with only the
 # phaser, chorus and delay moved as the menu's `fxOrder`, and no face reading names that menu.
+# Since R4 a second delay is kept beside the first (decision 7), where R1 to R3 dropped it; pl12345 is
+# dropped as malformed (five digits), and since R5 up to four Planes are kept, stood by number at the top.
 check("and they reach what they are for: every order, a rack the face cannot show kept as written, routings and morph ids "
       "both ways, and the library renamed", '"rack":"pl1 sp1 eq1 dl1 ch1 ph1 rv1"' in "\n".join(_rack_page)
       and '"rack":"pl1 sp1 eq1 dl1 ch1 ph1 rv1"' in "\n".join(_rack_page[1::3])
       and not any('"fxOrder"' in l for l in _rack_page[1::3]) and '"rack":"rv1 dl1 pl1"' in "\n".join(_rack_page)
       and "fx.rv1.size" in "\n".join(_rack_page) and "gen.reverbSize" in "\n".join(_rack_page[1::3])
-      and '"pl1 dl1 ph9999 rv1"' in _rack_page and _rack_moved > 150, "moved %d" % _rack_moved)
+      and '"pl1 dl1 dl2 ph9999 rv1"' in _rack_page and '"pl1 pl2 pl3 pl5 sp1 dl1"' in _rack_page
+      and _rack_moved > 150, "moved %d" % _rack_moved)
 # Its null: the page's pass with one destination left out of its renames is not the core's.
 _rack_null_page = os.path.join(BUILD, "scope_rack_null.html")
 with open(os.path.join(HERE, "..", "..", "web", "scope.html"), encoding="utf-8") as f: _rn = f.read()

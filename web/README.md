@@ -9344,3 +9344,76 @@ otherwise find again:
   arrow keys from putting Space above the Plane. The drag's own clamp (`fxDragTo`) is not
   equivalent: without it the modules would show the Reverb above the Plane mid-drag, which
   racktest sees.
+
+## The free rack's R4: Add, Duplicate, Delete and the scroll (3 Dec)
+
+What it is, and the decisions taken where the design left a choice, are in
+`docs/free-rack.md`, "R4, as built". What was learned on the way:
+
+- **Make the first-made of a type answer to today's names, and nothing else had to learn.**
+  Giving every instance its own state would have meant teaching each of the page's and the
+  core's callers of `echo`, `delayMix` and `gen.echo` which instance it meant. Keying "the type's" state to its first-made
+  (the lowest number) and moving state across when it is deleted kept every older code path,
+  and a rack of one of each the same to the bit, since that is what R1 to R3 already were.
+- **An extra's controls are reached through one context switch** (`withInstance`), which swaps
+  its state into the type's own, its `el` aliases and its links, runs the type's own code and
+  swaps back. A listener wired by id reached only the first module; every listener on a rack
+  control goes through `rackListen`, which wires each module of the type as it is made.
+- **The matrix compiles at the next block unless told.** `block_alloc_cpp rackedit` first read
+  750 bytes a block after an edit: the routings re-resolved for the new slots inside the audio
+  thread. The edit now compiles them where it is handed over (`Matrix::compileNow`).
+- **A ceiling test that fits by accident proves nothing.** The first fixture for "past the
+  ceiling plays nothing" used four delays, which fit (three further at 168 of 175): it compared
+  a rack with itself. Work the fixture out from the costs first; five delays are past it.
+- **A suite's fixed selectors met a list that is not the group.** The rack's modules moved into
+  `#rackList` (so the list scrolls and its head does not), and four suites that read
+  `#rackGroup > .fx-module` found none and passed or failed for the wrong reason; they read
+  `#rackList > .fx-module` now.
+- **`fxControl` throws for a type the rack holds none of.** Since R4 a rack without Space has
+  no Space module on the face, where until R3 the face kept every type's markup; a check that
+  read Space's knob off a rack without one now fails loudly, as it should.
+- **A list that scrolls inside a wrapping row does not, unless the row is one line.** The bench
+  body is a wrapping flex row whose lines pack at its top, so a line is as tall as its content and
+  the rack's column grew past the tab, carrying the list with it (sixteen modules: the body 159 to
+  309 px over and the list never scrolling). On the Space & Memory tab the body is one line
+  (`is-rack`: `flex-wrap: nowrap`, the column `max-height: 100%`) and the list has the scroll.
+- **The compact face's rule gives every section a bottom margin, the rack's too**, and it outranks
+  a rule of three classes written earlier; the rack, alone in its column, gives it to the list.
+- **fitRack allowed a pixel the rule does not.** It folded only past `clientHeight + 1`, which was
+  harmless while it measured the body; on the list a third of a pixel over at 960x600 (90 per
+  cent) shows a scroll, so it folds at any overflow now.
+- **A null that moves an element by a transform moves the scroll with it.** A module set two
+  pixels lower by `translateY` grew the list's scrollable area by the same, and scrolled to the end
+  it was whole in view, so the null could not see an unreachable module. The null reads the same line with the
+  list at its top instead.
+
+## The free rack's R5: up to four Planes, each on each note (3 Dec)
+
+What it is, and the decisions taken where the design left a choice, are in
+`docs/free-rack.md`, "R5, as built". What was learned on the way:
+
+- **Prove a further module is the first by playing one in the other's place.** The engine has two
+  paths for one Plane: the first's in fields on the voice and the rack, and a further one's in
+  sets taken from spares. The check that holds them together is a rack with the first at rest
+  and a second set to a type against the first set to it, to the bit, type by type
+  (`pieces/noteplanes.py`). It found the one real difference at once: a Mallet that never struck.
+- **Move state with the order, never at a block's start.** The further Planes' states follow their
+  Planes when one changes unit (`planesFollow`). Asked at each block's start, it compared the
+  units with what it had last seen and, on the first block after a load, emptied the sets of
+  voices born between the load and that block: their Mallets never struck. It runs where the
+  order is set now, which is also where anything moved by a deletion is.
+- **A further Orbit has to hear what the first's hears.** The first Orbit rings the voice read at
+  its full quarter turn, whatever the Width; a chain would naturally hand a further one the pair
+  as heard, which at the default Width of 50 is another sound. A further Orbit reads the full
+  quarter turn while no Plane before it has acted on the note, so a lone Orbit sounds the same in
+  any place, and the pair as made after one has.
+- **A carried control is not the module's to forget.** The first Plane carries the screen's Turn
+  row (`data-carry`); deleting the first with another left dropped that row's `el` entries, and
+  the screen's `rotate` inside it, so the next panel write threw. A module taken away keeps in
+  `el` whatever it carries and everything inside it.
+- **A load can change which Plane is first.** Restore writes the first-made's panel before the
+  rack is laid out, through `el["pl1-..."]`, which then still named the old first's controls; the
+  Planes' panels are written again once the rack is laid, as the echo modules' already were.
+- **A mutation anchor is a contract.** `pieces/rackedit.py` breaks the governor's term by replacing
+  one exact line; adding the further Planes' pass costs to the end of that line would have left
+  the mutant unbuildable and its null unrun. They go before it, and the line stays as it was.

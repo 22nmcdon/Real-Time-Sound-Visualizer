@@ -81,9 +81,9 @@ def run(kit):
           "stages chained in that order, to the bit, and all 720 differ on the diagonal",
           words[1] == "720" and float(words[3]) == 0 and words[5] == "720", " ".join(words))
     fixed = mutant("fixed", "plane.h",
-                   "    for (int k = 0; k < count_; k++) {\n      switch (order_[static_cast<std::size_t>(k)]) {\n",
-                   "    for (int k = 0; k < kRackPlaces; k++) {\n      if (!in_[static_cast<std::size_t>(k)]) continue;\n"
-                   "      switch (k) {\n", "rack_order_cpp")
+                   "    for (int k = 0; k < count_; k++) {\n      const auto at = static_cast<std::size_t>(order_[static_cast<std::size_t>(k)]);  // in the rack's order\n",
+                   "    for (int k = 0; k < kRackSlots; k++) {\n      if (!in_[static_cast<std::size_t>(k)]) continue;\n"
+                   "      const auto at = static_cast<std::size_t>(k);\n", "rack_order_cpp")
     w2 = subprocess.run([fixed], check=True, capture_output=True, text=True).stdout.split()
     null("a rack that runs its places in a fixed order, whatever its list, parts from the chain and hears one order",
          float(w2[3]) > 1e-3 and w2[5] == "1", " ".join(w2))
@@ -121,7 +121,8 @@ def run(kit):
     check("and the box and the hand kept say the pinned order, not the text sent", read == "%s|%s|%s" % (pinned, "pl,sp,eq,rv,ph,ch,dl", pinned),
           read)
     unpinned = mutant("unpinned", "setup.h",
-                      "  std::stable_partition(out.begin(), out.end(), [](const RackId& r) { return r.place == kRackPlane; });\n",
+                      "  const auto top = std::stable_partition(out.begin(), out.end(), [](const RackId& r) { return r.place == kRackPlane; });\n"
+                      "  std::stable_sort(out.begin(), top, [](const RackId& a, const RackId& b) { return a.number < b.number; });\n",
                       "", "render_cpp")
     null("a core with the pin taken out plays the box's text otherwise", hash_of(unpinned, base, [["control", "rack", late]]) != want)
 

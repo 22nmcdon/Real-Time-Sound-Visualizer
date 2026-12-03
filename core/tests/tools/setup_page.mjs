@@ -48,7 +48,7 @@ function definition(name) {
    which is the face's own data, and what write_schema.py writes out. */
 const LIFTED = ["RACK_TYPES", "RACK_DEFAULT", "RACK_BINDINGS", "RACK_BINDINGS_SINCE", "RACK_FACE_BINDINGS", "RACK_DEST_RENAMES", "rackOwn", "RACK_CODES", "RACK_ORDER_CODES",
                 "rackIdOk", "rackEntriesOf", "rackKeyOf", "rackRenameDests", "rackRenameMorph", "RACK_MORPH_RENAMES", "rackSetupOf",
-                "rackRenameTexts", "rackReordered", "RACK_FACE_NAMES", "RACK_DEST_FACE", "faceSetupOf",
+                "rackRenameTexts", "rackReordered", "RACK_FACE_NAMES", "RACK_DEST_FACE", "rackNumberOf", "rackIsFirst", "faceSetupOf",
                 "RISING", "LAG_MIX_DEFAULT", "TIMEBASE_DEFAULT", "DRAWBAR_DEFAULT", "FULL_SCALE_DB", "STAGE_DEFAULT", "FACE_FIELDS",
                 "SETUP_FIELDS", "FX_ORDERS", "tableDefaults", "DEFAULTS", "FACE_DEFAULTS",
                 "SETUP_VERSION", "encodeSetupHere", "SETUP_AHEAD_OF_CORE", "makeWasmSetupCodec", "encodeSetup"];

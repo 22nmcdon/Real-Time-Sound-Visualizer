@@ -106,6 +106,7 @@ them; G3b gives each a `data-say` with the key in the first column:
 | fx-switch | A rack module's switch | Takes the Mix to nought and keeps it; on puts it back, or its start. The EQ's keeps its curve: on, it is heard. Its tag names what the Picture moves. | 149 |
 | fx-arrow | A rack module's arrow | Opens the rest of this module under it, one module at a time. | 61 |
 | fx-handle | A rack module's handle | Drag to move the module anywhere below the Plane, the Reverb too, or give it the keyboard and use the arrows. The Plane stays on top. | 133 |
+| fx-menu | A rack module's dots | Duplicate this module, its settings and routings straight after it; delete it and its routings; or move it up or down. | 118 |
 | mod-card | A modulation card | Drag it onto a knob to move that knob with this source; press it to open its editor and show its ring on every knob it is on. | 125 |
 | route-switch | A source’s switch in Routings | Off silences every routing from this source and keeps them; on puts them back as they were. A silence is kept with the sound. | 125 |
 | tab-play | The Play tab | What you play: the keyboard and its expression, the generator and its envelope, the voice filter. | 97 |
@@ -284,6 +285,7 @@ The band across the top of Play (17 Nov, `play-redesign.md`; with room since 19 
 | id | name | line | chars | paragraph |
 |---|---|---|---|---|
 | rack | Rack order | The modules from top to bottom, the order the sound goes through them. Drag one by its handle, or the arrow keys; the Plane stays on top. | 137 | yes — what the order changes (phaser before the delay keeps each repeat’s sweep; after, the repeats are swept with what you play now; a module after the reverb shapes its cloud, and its line says so); one order for both hands; the sound changes on letting go |
+| rackAdd | Add | Puts in another module, of any type, more than one of a kind if you like, and up to four Planes; it arrives on and opened. Greyed where the CPU or the four says no. | 142 | yes — up to sixteen; a new one stands where its type starts in the rack; the menu says how many of each still fit; Undo takes it out again |
 
 ### Plane
 

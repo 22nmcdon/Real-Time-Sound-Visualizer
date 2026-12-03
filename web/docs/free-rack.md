@@ -761,6 +761,121 @@ CLAUDE.md requires. Sizes are rough, in lines changed including tests.
 - **The morph leaves the order**, as it leaves every menu; nothing in this design asked
   otherwise, and the morph still walks sliders only. Undo makes a move one step.
 
+### R4, as built (3 Dec)
+
+- **Add and the dots.** *+ Add* at the head of the rack, outside its list, opens a menu of
+  the seven types, each a line of what it is; a module's dots (`.fx-menu`, every module, the
+  Plane included) open Duplicate, Delete, Move up and Move down. A greyed item says why in its
+  title and under its name. A module added arrives **on, at its start** (`switchFx` with
+  nothing kept), where `rackAddAt` puts it, opened (the EQ's editor excepted) and scrolled to.
+  A **duplicate stands straight after its original** (the design left where; next to it is
+  where you look), with its settings, both hands, its link and its routings, each routing
+  copied onto the copy's own destination.
+- **One Plane in R4.** A second Plane is the per-note zone (R5's pool and study), so Add and
+  Duplicate grey the Plane while the rack has one, saying so, and a code naming two keeps the
+  first. The rack's cap of sixteen counts the Plane.
+- **The first-made answers to today's names.** Each type's first-made instance - the lowest
+  number the rack holds of it - is the one `delayMix`, `gen.echo`, `dl1-mix` on the face, the
+  host's knobs and the Picture's pushes reach (decisions 3 and 4), and it stands in its type's
+  own engine slot (`rack_places.h`: seven places then fifteen further slots), so a rack of one
+  of each is R3's to the bit. Every further instance keeps its instance's names everywhere
+  (`dl2.mix`, `fx.dl2.mix`, `dl2-mix`) and a further slot. Delete the first-made and the next
+  lowest takes its place: its state moves into the type's own, its bank and time move with it
+  by identity in the engine, its routings take today's names, and the push follows
+  (`pieces/rackedit.py`, with a mutant whose push stays on dl1 as its null). Inside the core's
+  brain and the page, `dl1-...` means the first-made whatever its number (`rackCanonical`,
+  `rackRealId`; the page's `el` aliases), so no caller had to learn which is first.
+- **Names carry the number while two of a kind stand** ("Delay 2"); a new module takes one
+  more than the highest number the rack or any routing names, so a routing left naming a
+  deleted instance never lands on a new one.
+- **The set changes through `rackEdit`**, a control whose text is the new rack and the copies
+  (`"pl1 ... dl1 dl2 rv1|dl2=dl1"`), never the `#rack` box, which still refuses another set.
+  The page changes the routings itself and sends them as it always does; the instrument folds
+  the edit into its setup (the copies' fields written, a deleted instance's fields and hands
+  erased, the box's hand dropped), so a project saved after an edit reopens it.
+- **Costs and the ceiling.** `budget.py` times each type's module in its plain mode against the
+  Plane's own pass at 2x (30 units), eleven rounds natively: medians space 13, EQ 11, phaser 19,
+  chorus 12, delay 13, reverb 20, and `kRackCost` is the dear end, {14, 12, 20, 13, 14, 21},
+  held to the side every other term is held to. **The first-made of each type is still the
+  governor's lump of 5.3**, so every older sound gives up what it gave up before; the same
+  measure says one of each costs about 90 a pass (the sum of the medians; 93 on 3 Dec), which is a refit for the owner to hear, not a
+  stage's to make. Each further module on adds its type's cost (`rackExtraCost`). The ceiling
+  counts the further modules only - one of each type is every rack's by right - at four passes
+  (two hands and the heard pair) against half the voice budget, 175: two more reverbs fit, a
+  third does not; three more delays fit (3 x 14 x 4 = 168), a fourth does not. Past it Add greys a
+  type and says how many of each still fit, and a code over it plays nothing of the further
+  modules from the chain's end (`rackOver`, page and core).
+- **The pool.** Each type's banks come from a store keyed by rate, warmed off the audio thread
+  (`warmRack`): the plugin on its message thread before handing over a setup, an edit, a
+  program or a state (`warmsItself` false), the site's core in `load` and the edit itself. The
+  audio thread only try-locks the store; a missing bank plays the module through and says it
+  is wanting. `block_alloc_cpp rackedit` edits the rack every eighth block with nothing
+  allocated in a block, and its null `rackeditcold` reads the banks made when nothing was
+  warmed. The matrix is compiled in the edit, not at the next block, which allocates as a
+  setup load does.
+- **The scroll, and the fold kept for a rack nobody grew.** The rack's list (`#rackList`)
+  scrolls inside itself, its head and Add fixed and nothing else on the face moving
+  (`fittest.py`: sixteen modules, every one reachable, the default unscrolled, each with its
+  null). **`fitRack` did not go whole**, against section 6: in a rack of at most one of a type
+  it still folds the closed modules when the tab would otherwise need to scroll, because with
+  every effect on that fold is what fits today's seven unscrolled at 1200x680 and under, which
+  decision 11 requires. A grown rack never folds; its list scrolls. The cost is two behaviours,
+  by whether the rack was grown.
+- **Undo takes an add, a delete or a duplicate as one step each**, routings and all, since the
+  rack and the routings are both in the setup it records.
+- **Known limits.** The morph walks the first-made's sliders only (`MORPH_IDS` is fixed); a
+  further module's knobs stay put across it. A further EQ shows its seven knobs on its line;
+  the drawn editor is the first EQ's. The governor still costs the first-made by the lump.
+
+### R5, as built (3 Dec)
+
+- **What a further Plane is.** Up to four Planes (`kRackPlanes`, decision 7's four on each note),
+  each acting exactly as the first does: on each Poly voice before the sum, and on the pair in
+  Mono and Dyad (where a hand's pair is its notes); Spin and Orbit always so, Crush by its own
+  *Chord · Each note*. A second Plane set to a type plays what the first set to it plays, to the
+  bit (`pieces/noteplanes.py`, type by type). Only the first has the matrix and the turn from an
+  older setup, and only the first takes the Picture's Memory push (decision 4).
+- **No line is drawn** (decision 9, the later word over this table's "the zones and the line").
+  The Planes are the per-note zone: pinned at the top, and each Plane's line says where it acts.
+  Every note-wise part acts before every chord-wise one whatever the stack says - a note cannot
+  be shaped after it is summed - so a Crush on the chord above a Spin on each note acts after it.
+  The cost: the stack's order is not always the order heard, which the lines have to say.
+- **The Planes stand in the order they were made, and have no Move.** By number: the first-made
+  is always the first to act, which keeps its state where the engine and the face keep it (unit
+  0, `plane`) and the Picture's push on the top Plane. A code naming them otherwise is read in
+  that order, a fifth dropped. The cost: to put an Orbit before a Spin you delete and add again.
+  Reordering the Planes among themselves is a small change if it is missed; the engine runs them
+  in any order already.
+- **No ceiling of their own.** Section 5 asked the per-note modules to cost "at most a quarter of
+  a voice's budget". A ceiling is a property of the rack alone (R4's rule), so it would have to
+  count a Plane at its dearest type, Orbit's bank at 40 a voice: two further Planes would fit
+  under 87.5 and the four of decision 7 never could. So the cap of four bounds them, and the
+  governor costs each on each voice as it costs the first's (its bend, Spin and bank, a level
+  match a hand, its rings let go), stepping the bends and the banks down with the first's before a
+  copy or a voice goes. A rack of four Orbits on a big chord keeps fewer notes; that is the
+  governor's job, and the owner's to hear.
+- **The pool per voice.** Each further Plane's state on a voice is a set (`NoteState`: the bend's
+  oversampler, Spin's and Orbit's instances, the Mallet) taken from spares made with the
+  generator (`VoiceContext::spareNotes`, sixty-four, as many as the other spares) when a voice is
+  born into a rack with one, and given back when it goes: the spareShapers pattern, prefilled,
+  so a voice born, stolen or let go allocates nothing (`block_alloc_cpp noteplanes`). A voice past
+  the sixty-four plays its further Planes as nothing rather than make a set; the governor never
+  lets that many play with a further Plane's cost on each.
+- **A Plane moved keeps its state.** The first deleted with another left, the next takes its
+  place - its fades, its rings, its voices' sets moved into the first's - as a module's bank goes
+  with it in R4 (`Rack::setUnits`, `Generator::planesFollow`, run as the order is set).
+- **A lone further Orbit rings the voice at its full quarter turn**, as the first does, so it
+  sounds the same whichever Plane it is; after another Plane on the note it rings the pair that
+  Plane made, at the Width it is heard at, as the first's Orbit on a Dyad's pair does.
+- **Each bend is as late as its oversampler**, so the latency a host is told is the sum along the
+  stack (two Crush bends at 2x, 62 samples).
+- **Space stays a chord module.** It landed as a rack type in R1 (decision 1's seven), and with
+  decision 9 only Planes are pinned per note; a Space on each note would spread a chord's notes
+  across the field, which is a new effect for the owner to ask for, not this stage's to add.
+- **Known limits.** The morph walks the first Plane's sliders only, as R4's further modules; the
+  oversampling is one for every Plane, each Plane's buttons writing it; the Plane amount, the
+  host's knob, is the first's.
+
 R1 is the one that proves the migration and must ship alone, with nothing to see. R2
 could fold into R1 if R1's page batch is small enough, but separating them means a
 failure in R1 is a sound or a code and a failure in R2 is a box or an id, never both.
