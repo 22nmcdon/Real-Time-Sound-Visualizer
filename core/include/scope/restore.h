@@ -380,8 +380,8 @@ struct Brain {
        Spin's: the rate by note (1) or in hertz (0), the ratio, the hertz, the
        hand (nought Raw, one Clean), the mix nought to one, and Low keep in hertz. */
     double type = kPlaneSpin, spinByNote = 1, spinRatio = 0.5, spinHz = 0, spinHand = 1, spinMix = 0, spinLowKeep = 0;
-    /* And Orbit's (1 Dec): its two knobs, Ring and Colour, nought to one (orbit.h). */
-    double orbitRing = 0, orbitColour = 0.5;
+    /* And Orbit's (1 Dec): its knobs, Ring and Colour, and since 2 Dec its Mallet, nought to one (orbit.h). */
+    double orbitRing = 0, orbitColour = 0.5, orbitMallet = 0;
   };
   struct PlaneState : PlaneShape { double os = 2; } plane;
   // Layer B's own (the page's `planeB`): kept a copy of A's while it has none,
@@ -438,9 +438,25 @@ struct Brain {
      replaced still reorders the phaser, chorus and delay where they stand
      (rackReorder). A fixed array, so a reorder on the audio thread
      allocates nothing. */
-  std::array<RackId, kRackPlaces> rack { { { kRackPlane, 1 }, { kRackSpace, 1 }, { kRackEq, 1 }, { kRackPhaser, 1 },
-                                           { kRackChorus, 1 }, { kRackDelay, 1 }, { kRackReverb, 1 } } };
+  std::array<RackId, kRackCap> rack { { { kRackPlane, 1 }, { kRackSpace, 1 }, { kRackEq, 1 }, { kRackPhaser, 1 },
+                                        { kRackChorus, 1 }, { kRackDelay, 1 }, { kRackReverb, 1 } } };
   int rackCount = kRackPlaces;
+  /* Since R4 each entry's slot in the engine (rack_places.h): the first-made
+     of a type its type's own, every further module one after them, kept
+     through a move and given afresh only when the modules change; and which
+     entries are over the ceiling (setup.h's rackOver), which play nothing. */
+  std::array<int, kRackCap> rackSlot { { kRackPlane, kRackSpace, kRackEq, kRackPhaser, kRackChorus, kRackDelay, kRackReverb } };
+  std::array<bool, kRackCap> rackOverAt {};
+  /* The rack's further modules (R4): every module but the first-made of its
+     type, by the slot it stands in - its id, each hand's state (EchoState,
+     of which its type's part is read) and whether the upper hand has its
+     own, its link. The first-made of each type is `echo` and `echoB` above
+     and its section's link, as the one module of a type always was, so
+     everything that names a type's module - the host's knob, the Picture's
+     push, a setup's names from before 17 - names the first-made. */
+  struct Extra { RackId id; EchoState a, b; bool own = false; };
+  std::array<Extra, kRackSlots> extras {};
+  int extrasShown = 0;  // which of them the panel shows B of, a bit a slot (extrasSides)
   std::string echoShown;  // which layer's echo the section last showed
   // drawnCycle: the four slots' points, and the tables built from them.
   std::array<CyclePoints, kCycleSlots> cycles;
@@ -703,9 +719,10 @@ inline const std::array<HandSectionSpec, kHandSections>& handSections() {
       {}, 0 },
     { "plane", "pl1-link", { "pl1-mirror", "pl1-limit", "pl1-radius", "pl1-twist", "pl1-snap", "pl1-scaleX", "pl1-scaleY",
                               "pl1-shear", "pl1-turn", "pl1-mode", "pl1-soft", "pl1-type", "pl1-spinMix", "pl1-spinIn", "pl1-spinRatio",
-                              "pl1-spinHz", "pl1-spinHand", "pl1-spinLowKeep", "pl1-amount", "pl1-orbitRing", "pl1-orbitColour" },
+                              "pl1-spinHz", "pl1-spinHand", "pl1-spinLowKeep", "pl1-amount", "pl1-orbitRing", "pl1-orbitColour",
+                              "pl1-orbitMallet" },
       { "bMirror", "bLimit", "bRadius", "bTwist", "bSnap", "bScaleX", "bScaleY", "bShear", "bTurn", "bPlaneMode", "bPlaneSoft",
-        "bPlaneType", "bSpinMix", "bSpinIn", "bSpinRatio", "bSpinHz", "bSpinHand", "bSpinLowKeep", "bOrbitRing", "bOrbitColour" },
+        "bPlaneType", "bSpinMix", "bSpinIn", "bSpinRatio", "bSpinHz", "bSpinHand", "bSpinLowKeep", "bOrbitRing", "bOrbitColour", "bOrbitMallet" },
       {}, 0 },
     { "phaser", "ph1-link", { "ph1-mix", "ph1-rate", "ph1-depth", "ph1-feedback" },
       { "bPhaserMix", "bPhaserRate", "bPhaserDepth", "bPhaserFeedback" }, {}, 1 },
@@ -748,6 +765,9 @@ inline int handSectionOfDest(std::string_view id) {
     for (const auto d : handSections()[static_cast<std::size_t>(k)].dests) if (d == id) return k;
   return -1;
 }
+// A further module's destination is no section's: its link is its own (R4, defined with the rack below).
+struct Brain;
+inline int routingSection(const Brain& b, std::string_view dest);
 // linked: none, or a section the hands share.
 inline bool handLinked(const std::array<bool, kHandSections>& own, int sec) { return sec < 0 || !own[static_cast<std::size_t>(sec)]; }
 
@@ -939,7 +959,66 @@ inline int ownMask(const Brain& b) {
                                                       { kHandDelay, kRackDelay }, { kHandReverb, kRackReverb } };
   int mask = 0;
   for (const auto& [sec, place] : kPlaceOf) if (!handLinked(b, sec)) mask |= 1 << place;
+  // And each further module the upper hand has its own of (R4), by its slot's bit.
+  for (int s = kRackPlaces; s < kRackSlots; s++)
+    if (b.extras[static_cast<std::size_t>(s)].id.place >= 0 && b.extras[static_cast<std::size_t>(s)].own) mask |= 1 << s;
   return mask;
+}
+// A rack type's hand section, and a section's type (-1 for one that is not a rack module's).
+inline int rackSection(int kind) {
+  static constexpr int kSec[kRackPlaces] = { kHandPlane, kHandSpace, kHandEq, kHandPhaser, kHandChorus, kHandDelay, kHandReverb };
+  return kind >= 0 && kind < kRackPlaces ? kSec[kind] : -1;
+}
+inline int rackKindOfSection(int sec) {
+  for (int k = 0; k < kRackPlaces; k++) if (rackSection(k) == sec) return k;
+  return -1;
+}
+/* A type's part of a hand's state copied from another's, and whether two are
+   the same there: the lists copyHand and handsEqual have always kept, in one
+   place now that a further module's link copies and compares its own (R4).
+   The Plane's state is its own, and none of it is here. */
+inline void echoCopyKind(Brain::EchoState& t, const Brain::EchoState& f, int kind) {
+  if (kind == kRackDelay) {
+    t.mix = f.mix; t.ms = f.ms; t.sync = f.sync; t.feedback = f.feedback; t.pingPong = f.pingPong;
+    t.tone = f.tone; t.lowCut = f.lowCut; t.width = f.width; t.wow = f.wow; t.phosphor = f.phosphor; t.shiftHz = f.shiftHz;
+  } else if (kind == kRackChorus) {
+    t.chorus = f.chorus; t.rate = f.rate; t.depthMs = f.depthMs; t.centreMs = f.centreMs; t.chorusFeedback = f.chorusFeedback;
+    t.drift = f.drift; t.driftCopies = f.driftCopies; t.driftWander = f.driftWander; t.driftWidth = f.driftWidth;
+  } else if (kind == kRackPhaser) {
+    t.phaser = f.phaser; t.phRate = f.phRate; t.phDepth = f.phDepth; t.phFeedback = f.phFeedback;
+  } else if (kind == kRackEq) {
+    t.eqLow = f.eqLow; t.eqLowPos = f.eqLowPos; t.eqMid = f.eqMid; t.eqMidPos = f.eqMidPos; t.eqWidth = f.eqWidth;
+    t.eqHigh = f.eqHigh; t.eqHighPos = f.eqHighPos; t.eqOn = f.eqOn;
+    t.eqCutLowPos = f.eqCutLowPos; t.eqCutLowQ = f.eqCutLowQ; t.eqCutHighPos = f.eqCutHighPos; t.eqCutHighQ = f.eqCutHighQ;
+    t.eqLowOn = f.eqLowOn; t.eqMidOn = f.eqMidOn; t.eqHighOn = f.eqHighOn; t.eqCutLowOn = f.eqCutLowOn; t.eqCutHighOn = f.eqCutHighOn;
+  } else if (kind == kRackSpace) {
+    t.spWidth = f.spWidth; t.spTurn = f.spTurn; t.spSwing = f.spSwing; t.spSync = f.spSync; t.spOffset = f.spOffset; t.spFull = f.spFull;
+  } else if (kind == kRackReverb) {
+    t.rvMix = f.rvMix; t.rvSize = f.rvSize; t.rvTone = f.rvTone; t.rvPre = f.rvPre; t.rvSpread = f.rvSpread;
+  }
+}
+inline bool echoKindEqual(const Brain::EchoState& e, const Brain::EchoState& f, int kind) {
+  if (kind == kRackDelay)
+    return f.mix == e.mix && f.ms == e.ms && f.sync == e.sync && f.feedback == e.feedback && f.pingPong == e.pingPong
+        && f.tone == e.tone && f.lowCut == e.lowCut && f.width == e.width && f.wow == e.wow
+        && f.phosphor == e.phosphor && f.shiftHz == e.shiftHz;
+  if (kind == kRackChorus)
+    return f.chorus == e.chorus && f.rate == e.rate && f.depthMs == e.depthMs && f.centreMs == e.centreMs
+        && f.chorusFeedback == e.chorusFeedback && f.drift == e.drift && f.driftCopies == e.driftCopies
+        && f.driftWander == e.driftWander && f.driftWidth == e.driftWidth;
+  if (kind == kRackPhaser) return f.phaser == e.phaser && f.phRate == e.phRate && f.phDepth == e.phDepth && f.phFeedback == e.phFeedback;
+  if (kind == kRackReverb)
+    return f.rvMix == e.rvMix && f.rvSize == e.rvSize && f.rvTone == e.rvTone && f.rvPre == e.rvPre && f.rvSpread == e.rvSpread;
+  if (kind == kRackSpace)
+    return f.spWidth == e.spWidth && f.spTurn == e.spTurn && f.spSwing == e.spSwing && f.spSync == e.spSync
+        && f.spOffset == e.spOffset && f.spFull == e.spFull;
+  if (kind == kRackEq)
+    return f.eqLow == e.eqLow && f.eqLowPos == e.eqLowPos && f.eqMid == e.eqMid && f.eqMidPos == e.eqMidPos
+        && f.eqWidth == e.eqWidth && f.eqHigh == e.eqHigh && f.eqHighPos == e.eqHighPos && f.eqOn == e.eqOn
+        && f.eqCutLowPos == e.eqCutLowPos && f.eqCutLowQ == e.eqCutLowQ && f.eqCutHighPos == e.eqCutHighPos
+        && f.eqCutHighQ == e.eqCutHighQ && f.eqLowOn == e.eqLowOn && f.eqMidOn == e.eqMidOn && f.eqHighOn == e.eqHighOn
+        && f.eqCutLowOn == e.eqCutLowOn && f.eqCutHighOn == e.eqCutHighOn;
+  return true;
 }
 
 // The plane section's, defined with the other refreshers below.
@@ -947,12 +1026,16 @@ inline std::string planeSide(const Brain& b, const Keyboard& keys);
 inline bool echoSidesAre(const Brain& b, const Keyboard& keys, const std::string& shown);
 inline void syncPlanePanel(Brain& b, const Keyboard& keys);
 inline void syncEchoPanel(Brain& b, const Keyboard& keys);
+// The further modules' panels (R4), defined with the rack below.
+inline int extrasSides(const Brain& b, const Keyboard& keys);
+inline void extrasPanel(Brain& b, const Keyboard& keys);
 // syncLayerPanel: the layer the keyboard says is being edited, on the panel.
 inline void syncLayerPanel(Brain& b, const Generator& gen, const Keyboard& keys) {
   showLayerOnPanel(b, gen, b.panelHeldOnA ? 0 : keys.editLayer());
   // syncPlaneLayer: the plane section says whose plane it shows the moment that changes.
   if (planeSide(b, keys) != b.planeShown) syncPlanePanel(b, keys);
   if (!echoSidesAre(b, keys, b.echoShown)) syncEchoPanel(b, keys);
+  if (extrasSides(b, keys) != b.extrasShown) extrasPanel(b, keys);
   syncPictureHand(b, keys);
 }
 
@@ -1113,6 +1196,7 @@ inline void syncPlanePanel(Brain& b, const Keyboard& keys) {
   b.panel.setRangeNumber("pl1-spinLowKeep", jsMathRound(p.spinLowKeep));
   b.panel.setRangeNumber("pl1-orbitRing", pct(p.orbitRing));
   b.panel.setRangeNumber("pl1-orbitColour", pct(p.orbitColour));
+  b.panel.setRangeNumber("pl1-orbitMallet", pct(p.orbitMallet));
   b.panel.setRangeNumber("pl1-amount", planeAmountOf(p));
 }
 // A's echo's time in force, or B's own.
@@ -1145,60 +1229,78 @@ inline void echoBFollow(Brain& b) {
 inline Brain::EchoState& echoTarget(Brain& b, const Keyboard& keys, int sec) {
   return !b.panelHeldOnA && keys.layersOn() && !handLinked(b, sec) && keys.editLayer() == 1 ? b.echoB : b.echo;
 }
+/* A module's sliders and menus on the panel from a hand's state, its type's
+   part, each id the instance's ("dl1" for the first-made, as the brain names
+   it, and a further module's own): the first-made's for every type
+   (syncEchoPanel), and since R4 a further module's (extraPanel). An id of up
+   to fifteen characters is made in the string's own room, so the first-made's
+   - the morph's walk comes through here - make nothing. */
+inline void echoPanelWrite(Brain& b, std::string_view inst, int kind, const Brain::EchoState& e) {
+  std::string id;
+  const auto at = [&](const char* name) -> const std::string& { id.assign(inst.data(), inst.size()); id += '-'; id += name; return id; };
+  const auto put = [&](const char* name, double v) { b.panel.setRangeNumber(at(name), v); };
+  if (kind == kRackDelay) {
+    put("mix", jsMathRound(e.mix * 100));
+    put("ms", !e.sync.empty() ? jsMathRound(delayTimeMs(b, e)) : e.ms);
+    put("feedback", jsMathRound(e.feedback * 100));
+    put("tone", jsMathRound(e.tone * 100));
+    put("lowCut", jsMathRound(e.lowCut * 100));
+    put("width", jsMathRound(e.width * 100));
+    put("wow", jsMathRound(e.wow * 100));
+    put("shift", jsMathRound(e.shiftHz * 10));
+    b.panel.setSelect(at("fade"), e.phosphor ? u"phosphor" : u"even");
+  } else if (kind == kRackChorus) {
+    put("mix", jsMathRound(e.chorus * 100));
+    put("rate", jsMathRound(e.rate * 100));
+    put("depth", jsMathRound(e.depthMs * 10));
+    put("time", jsMathRound(e.centreMs * 10));
+    put("feedback", jsMathRound(e.chorusFeedback * 100));
+    b.panel.setSelect(at("mode"), e.drift ? u"drift" : u"chorus");
+    put("copies", jsMathRound(e.driftCopies));
+    put("wander", jsMathRound(e.driftWander * 100));
+    put("width", jsMathRound(e.driftWidth * 100));
+  } else if (kind == kRackPhaser) {
+    put("mix", jsMathRound(e.phaser * 100));
+    put("rate", jsMathRound(e.phRate * 100));
+    put("depth", jsMathRound(e.phDepth * 100));
+    put("feedback", jsMathRound(e.phFeedback * 100));
+  } else if (kind == kRackReverb) {
+    put("mix", jsMathRound(e.rvMix * 100));
+    put("size", jsMathRound(e.rvSize * 100));
+    put("tone", jsMathRound(e.rvTone * 100));
+    put("pre", jsMathRound(e.rvPre));
+    put("spread", jsMathRound(e.rvSpread * 100));
+  } else if (kind == kRackEq) {
+    put("low", jsMathRound(e.eqLow * 10));
+    put("lowFreq", e.eqLowPos);
+    put("mid", jsMathRound(e.eqMid * 10));
+    put("midFreq", e.eqMidPos);
+    put("midWidth", jsMathRound(e.eqWidth * 10));
+    put("high", jsMathRound(e.eqHigh * 10));
+    put("highFreq", e.eqHighPos);
+    put("cutLowFreq", e.eqCutLowPos);
+    put("cutLowQ", jsMathRound(e.eqCutLowQ * 100));
+    put("cutHighFreq", e.eqCutHighPos);
+    put("cutHighQ", jsMathRound(e.eqCutHighQ * 100));
+  } else if (kind == kRackSpace) {
+    put("width", jsMathRound(e.spWidth * 100));
+    put("turn", jsMathRound(e.spTurn));
+    put("swing", jsMathRound(e.spSwing * 100));
+    put("offset", jsMathRound(e.spOffset * 10));
+    b.panel.setSelect(at("sync"), utf8To16(e.spSync));
+  }
+}
 // The time a synced echo shows is the tempo's, and its slider stands still.
 inline void syncEchoPanel(Brain& b, const Keyboard& keys) {
   // Each module the hand it shows (G6): four targets where there was one.
   char sides[32];
   b.echoShown.assign(echoSides(b, keys, sides));  // into the room it has: a morph walking the delay comes through here
-  const Brain::EchoState& e = echoTarget(b, keys, kHandDelay);
-  const Brain::EchoState& ec = echoTarget(b, keys, kHandChorus);
-  const Brain::EchoState& ep = echoTarget(b, keys, kHandPhaser);
-  const Brain::EchoState& er = echoTarget(b, keys, kHandReverb);
-  b.panel.setRangeNumber("dl1-mix", jsMathRound(e.mix * 100));
-  b.panel.setRangeNumber("dl1-ms", !e.sync.empty() ? jsMathRound(delayTimeMs(b, e)) : e.ms);
-  b.panel.setRangeNumber("dl1-feedback", jsMathRound(e.feedback * 100));
-  b.panel.setRangeNumber("dl1-tone", jsMathRound(e.tone * 100));
-  b.panel.setRangeNumber("dl1-lowCut", jsMathRound(e.lowCut * 100));
-  b.panel.setRangeNumber("dl1-width", jsMathRound(e.width * 100));
-  b.panel.setRangeNumber("dl1-wow", jsMathRound(e.wow * 100));
-  b.panel.setRangeNumber("dl1-shift", jsMathRound(e.shiftHz * 10));
-  b.panel.setSelect("dl1-fade", e.phosphor ? u"phosphor" : u"even");
-  b.panel.setRangeNumber("ch1-mix", jsMathRound(ec.chorus * 100));
-  b.panel.setRangeNumber("ch1-rate", jsMathRound(ec.rate * 100));
-  b.panel.setRangeNumber("ch1-depth", jsMathRound(ec.depthMs * 10));
-  b.panel.setRangeNumber("ch1-time", jsMathRound(ec.centreMs * 10));
-  b.panel.setRangeNumber("ch1-feedback", jsMathRound(ec.chorusFeedback * 100));
-  b.panel.setSelect("ch1-mode", ec.drift ? u"drift" : u"chorus");
-  b.panel.setRangeNumber("ch1-copies", jsMathRound(ec.driftCopies));
-  b.panel.setRangeNumber("ch1-wander", jsMathRound(ec.driftWander * 100));
-  b.panel.setRangeNumber("ch1-width", jsMathRound(ec.driftWidth * 100));
-  b.panel.setRangeNumber("ph1-mix", jsMathRound(ep.phaser * 100));
-  b.panel.setRangeNumber("ph1-rate", jsMathRound(ep.phRate * 100));
-  b.panel.setRangeNumber("ph1-depth", jsMathRound(ep.phDepth * 100));
-  b.panel.setRangeNumber("ph1-feedback", jsMathRound(ep.phFeedback * 100));
-  b.panel.setRangeNumber("rv1-mix", jsMathRound(er.rvMix * 100));
-  b.panel.setRangeNumber("rv1-size", jsMathRound(er.rvSize * 100));
-  b.panel.setRangeNumber("rv1-tone", jsMathRound(er.rvTone * 100));
-  b.panel.setRangeNumber("rv1-pre", jsMathRound(er.rvPre));
-  b.panel.setRangeNumber("rv1-spread", jsMathRound(er.rvSpread * 100));
-  const Brain::EchoState& eq = echoTarget(b, keys, kHandEq);
-  b.panel.setRangeNumber("eq1-low", jsMathRound(eq.eqLow * 10));
-  b.panel.setRangeNumber("eq1-lowFreq", eq.eqLowPos);
-  b.panel.setRangeNumber("eq1-mid", jsMathRound(eq.eqMid * 10));
-  b.panel.setRangeNumber("eq1-midFreq", eq.eqMidPos);
-  b.panel.setRangeNumber("eq1-midWidth", jsMathRound(eq.eqWidth * 10));
-  b.panel.setRangeNumber("eq1-high", jsMathRound(eq.eqHigh * 10));
-  b.panel.setRangeNumber("eq1-highFreq", eq.eqHighPos);
-  b.panel.setRangeNumber("eq1-cutLowFreq", eq.eqCutLowPos);
-  b.panel.setRangeNumber("eq1-cutLowQ", jsMathRound(eq.eqCutLowQ * 100));
-  b.panel.setRangeNumber("eq1-cutHighFreq", eq.eqCutHighPos);
-  b.panel.setRangeNumber("eq1-cutHighQ", jsMathRound(eq.eqCutHighQ * 100));
-  const Brain::EchoState& sp = echoTarget(b, keys, kHandSpace);
-  b.panel.setRangeNumber("sp1-width", jsMathRound(sp.spWidth * 100));
-  b.panel.setRangeNumber("sp1-turn", jsMathRound(sp.spTurn));
-  b.panel.setRangeNumber("sp1-swing", jsMathRound(sp.spSwing * 100));
-  b.panel.setRangeNumber("sp1-offset", jsMathRound(sp.spOffset * 10));
-  b.panel.setSelect("sp1-sync", utf8To16(sp.spSync));
+  echoPanelWrite(b, "dl1", kRackDelay, echoTarget(b, keys, kHandDelay));
+  echoPanelWrite(b, "ch1", kRackChorus, echoTarget(b, keys, kHandChorus));
+  echoPanelWrite(b, "ph1", kRackPhaser, echoTarget(b, keys, kHandPhaser));
+  echoPanelWrite(b, "rv1", kRackReverb, echoTarget(b, keys, kHandReverb));
+  echoPanelWrite(b, "eq1", kRackEq, echoTarget(b, keys, kHandEq));
+  echoPanelWrite(b, "sp1", kRackSpace, echoTarget(b, keys, kHandSpace));
 }
 /* The EQ's frequencies from their knobs' places (17 Nov), the page's EQ_BANDS:
    four octaves from 40 Hz for the low shelf, six from 125 Hz for the mid, four
@@ -1255,7 +1357,7 @@ inline void syncPlaneB(Brain& b, Generator& gen) {
   gen.set("planeType", p.type, 1); gen.set("spinByNote", p.spinByNote, 1); gen.set("spinRatio", p.spinRatio, 1);
   gen.set("spinHz", p.spinHz, 1); gen.set("spinHand", p.spinHand, 1); gen.set("spinMix", p.spinMix, 1);
   gen.set("spinLowKeep", p.spinLowKeep, 1);
-  gen.set("orbitRing", p.orbitRing, 1); gen.set("orbitColour", p.orbitColour, 1);
+  gen.set("orbitRing", p.orbitRing, 1); gen.set("orbitColour", p.orbitColour, 1); gen.set("orbitMallet", p.orbitMallet, 1);
 }
 inline void syncPlane(Brain& b, Generator& gen) {
   syncPlaneB(b, gen);
@@ -1268,13 +1370,14 @@ inline void syncPlane(Brain& b, Generator& gen) {
   gen.set("planeType", p.type); gen.set("spinByNote", p.spinByNote); gen.set("spinRatio", p.spinRatio);
   gen.set("spinHz", p.spinHz); gen.set("spinHand", p.spinHand); gen.set("spinMix", p.spinMix);
   gen.set("spinLowKeep", p.spinLowKeep);
-  gen.set("orbitRing", p.orbitRing); gen.set("orbitColour", p.orbitColour);
+  gen.set("orbitRing", p.orbitRing); gen.set("orbitColour", p.orbitColour); gen.set("orbitMallet", p.orbitMallet);
 }
 /* The rack with its phaser, chorus and delay in `order` (one of kFxOrders'
    letters) where the three stand: the face's order menu before R3, which a
    plugin project saved then may keep a hand on. A rack without all three, or
    an order that is not three letters, keeps its order. In place: nothing
    allocated. */
+inline void rackLay(Brain& b, const std::vector<RackId>& entries);
 inline void rackReorder(Brain& b, const std::string& order) {
   std::array<int, 3> at {};
   int n = 0;
@@ -1290,7 +1393,10 @@ inline void rackReorder(Brain& b, const std::string& order) {
     for (const int i : at) if (b.rack[static_cast<std::size_t>(i)].place == place && m < 3) three[static_cast<std::size_t>(m++)] = b.rack[static_cast<std::size_t>(i)];
   }
   if (m != 3) return;
-  for (int k = 0; k < 3; k++) b.rack[static_cast<std::size_t>(at[static_cast<std::size_t>(k)])] = three[static_cast<std::size_t>(k)];
+  std::vector<RackId> list(b.rack.begin(), b.rack.begin() + b.rackCount);
+  for (int k = 0; k < 3; k++) list[static_cast<std::size_t>(at[static_cast<std::size_t>(k)])] = three[static_cast<std::size_t>(k)];
+  // Laid out again (R4), so each instance keeps its slot as it moves, as a hand on the box does.
+  rackLay(b, list);
 }
 // The rack as the face's `rack` text box holds it: its instances in order, apart by spaces.
 inline std::u16string rackShown(const Brain& b) {
@@ -1305,6 +1411,7 @@ inline std::u16string rackShown(const Brain& b) {
    refused and the rack stays as it was. The page's rackMoveOf is this. The
    text is parsed, as a hand's text always is; the order goes into the fixed
    array, and the blocks after make nothing. */
+inline void rackLay(Brain& b, const std::vector<RackId>& entries);
 inline bool rackMove(Brain& b, const std::u16string& text) {
   const Json given = Json::string(text);
   const std::vector<RackId> entries = rackEntries(&given);
@@ -1315,14 +1422,22 @@ inline bool rackMove(Brain& b, const std::u16string& text) {
       held = held || (b.rack[static_cast<std::size_t>(k)].place == e.place && b.rack[static_cast<std::size_t>(k)].number == e.number);
     if (!held) return false;
   }
-  for (int k = 0; k < b.rackCount; k++) b.rack[static_cast<std::size_t>(k)] = entries[static_cast<std::size_t>(k)];
+  // Each module keeps its slot (R4), so a move tells the matrix nothing.
+  rackLay(b, entries);
   return true;
 }
-// The rack's order to both generators' racks (a fixed array: nothing allocated).
+/* The rack's order to both generators' racks, each module with its slot (a
+   fixed array: nothing allocated). A module over the ceiling is left out,
+   so it plays nothing; the face says so on its line. */
 inline void rackSend(const Brain& b, Generator& gen) {
-  std::array<int, kRackPlaces> places {};
-  for (int k = 0; k < b.rackCount; k++) places[static_cast<std::size_t>(k)] = b.rack[static_cast<std::size_t>(k)].place;
-  gen.setRack(places.data(), b.rackCount);
+  std::array<Rack::Entry, kRackCap> entries {};
+  int n = 0;
+  for (int k = 0; k < b.rackCount; k++) {
+    if (b.rackOverAt[static_cast<std::size_t>(k)]) continue;
+    const RackId& r = b.rack[static_cast<std::size_t>(k)];
+    entries[static_cast<std::size_t>(n++)] = { b.rackSlot[static_cast<std::size_t>(k)], r.place, r.number };
+  }
+  gen.setRack(entries.data(), n);
 }
 // Layer B's, into layer B, following A's while it has none of its own.
 inline void syncEchoB(Brain& b, Generator& gen) {
@@ -1382,6 +1497,461 @@ inline void syncEcho(Brain& b, Generator& gen) {
   spaceSend(b, gen, e, 0);
   rackSend(b, gen);
 }
+// --- the rack's further modules (free-rack R4, web/docs/free-rack.md) --------------------
+
+inline std::vector<RackId> rackList(const Brain& b) { return std::vector<RackId>(b.rack.begin(), b.rack.begin() + b.rackCount); }
+// An instance's entry in the rack, or -1.
+inline int rackIndex(const Brain& b, int place, int number) {
+  for (int k = 0; k < b.rackCount; k++)
+    if (b.rack[static_cast<std::size_t>(k)].place == place && b.rack[static_cast<std::size_t>(k)].number == number) return k;
+  return -1;
+}
+// The number of a type's first-made, the lowest the rack holds of it, or 0 for none.
+inline int rackFirstNumber(const Brain& b, int place) {
+  int first = 0;
+  for (int k = 0; k < b.rackCount; k++) {
+    const RackId& r = b.rack[static_cast<std::size_t>(k)];
+    if (r.place == place && (first == 0 || r.number < first)) first = r.number;
+  }
+  return first;
+}
+// An instance id read from ASCII ("dl2"), as setup.h's rackIdOf, nothing made.
+inline RackId rackIdAscii(std::string_view id) {
+  RackId out;
+  if (id.size() < 3 || id.size() > 6) return out;
+  int place = -1;
+  for (int p = 0; p < kRackPlaces; p++) if (id.substr(0, 2) == kRackCodes[p]) place = p;
+  if (place < 0 || id[2] < '1' || id[2] > '9') return out;
+  int n = 0;
+  for (std::size_t i = 2; i < id.size(); i++) {
+    if (id[i] < '0' || id[i] > '9') return out;
+    n = n * 10 + (id[i] - '0');
+  }
+  return { place, n };
+}
+/* A control's instance, its entry and slot where the rack holds it, and the
+   name after the dash ("mix"); place -1 for an id that is not a module's.
+   Nothing is made. */
+struct RackControlHere { int index = -1, slot = -1, place = -1, number = 0; std::string_view name; };
+inline RackControlHere rackControlHere(const Brain& b, std::string_view id) {
+  RackControlHere out;
+  const std::size_t dash = id.find('-');
+  if (dash == std::string_view::npos) return out;
+  const RackId r = rackIdAscii(id.substr(0, dash));
+  if (r.place < 0) return out;
+  out.place = r.place; out.number = r.number; out.name = id.substr(dash + 1);
+  out.index = rackIndex(b, r.place, r.number);
+  if (out.index >= 0) out.slot = b.rackSlot[static_cast<std::size_t>(out.index)];
+  return out;
+}
+/* A rack control's id as the brain names it (R4): the first-made of a type
+   under its type's code and 1, whatever its number - "dl1-mix" for a dl2
+   that is the first delay the rack holds - so every handler, panel value and
+   host parameter that names a type's module goes on naming its first-made,
+   as the one module of a type always was; a further module under its own.
+   None where the id is already so. The instrument turns an id back to the
+   module's own before it keeps a hand on it (rackRealId), so nothing stored
+   ever names a module by a number it has not got. */
+inline std::optional<std::string> rackCanonical(const Brain& b, std::string_view id) {
+  const RackControlHere c = rackControlHere(b, id);
+  if (c.slot < 0 || c.slot >= kRackPlaces || c.number == 1) return std::nullopt;
+  return std::string(kRackCodes[c.place]) + "1-" + std::string(c.name);
+}
+inline std::string rackRealId(const Brain& b, const std::string& id) {
+  if (id.size() < 4 || id[2] != '1' || id[3] != '-') return id;
+  const RackId r = rackIdAscii(std::string_view(id).substr(0, 3));
+  if (r.place < 0 || rackIndex(b, r.place, 1) >= 0) return id;
+  const int first = rackFirstNumber(b, r.place);
+  return first == 0 ? id : std::string(kRackCodes[r.place]) + std::to_string(first) + id.substr(3);
+}
+// A further module's slot for a control id, or -1 (the first-made's, or none the rack holds).
+inline int extraSlotOf(const Brain& b, std::string_view id) {
+  const RackControlHere c = rackControlHere(b, id);
+  return c.slot >= kRackPlaces ? c.slot : -1;
+}
+inline std::string rackInstText(const RackId& id) { return std::string(kRackCodes[id.place]) + std::to_string(id.number); }
+/* The section a routing's destination follows, knowing the rack: a type's
+   module's only for its first-made, a further module's none (its link is
+   its own, extraSetLink and linksSettle read its routings by its id). */
+inline int routingSection(const Brain& b, std::string_view dest) {
+  if (const RackDest d = rackDestOf(dest); d.id.place >= 0)
+    return rackFirstNumber(b, d.id.place) == d.id.number ? handSectionOfDest(dest) : -1;
+  return handSectionOfDest(dest);
+}
+
+// Which hand's state a further module's controls write: B's own while it is and B is edited, as echoTarget.
+inline bool extraEditsB(const Brain& b, const Keyboard& keys, int slot) {
+  return !b.panelHeldOnA && keys.layersOn() && b.extras[static_cast<std::size_t>(slot)].own && keys.editLayer() == 1;
+}
+inline Brain::EchoState& extraTarget(Brain& b, const Keyboard& keys, int slot) {
+  Brain::Extra& x = b.extras[static_cast<std::size_t>(slot)];
+  return extraEditsB(b, keys, slot) ? x.b : x.a;
+}
+// A further module's sliders and menus on the panel, under its own id.
+inline void extraPanel(Brain& b, const Keyboard& keys, int slot) {
+  const Brain::Extra& x = b.extras[static_cast<std::size_t>(slot)];
+  if (x.id.place < 0) return;
+  echoPanelWrite(b, rackInstText(x.id), x.id.place, extraTarget(b, keys, slot));
+}
+/* Every further module's; and which of them show B (a bit a slot), so the
+   panel is written again only when that changes (syncLayerPanel). */
+inline int extrasSides(const Brain& b, const Keyboard& keys) {
+  int sides = 0;
+  for (int s = kRackPlaces; s < kRackSlots; s++) if (extraEditsB(b, keys, s)) sides |= 1 << s;
+  return sides;
+}
+inline void extrasPanel(Brain& b, const Keyboard& keys) {
+  for (int s = kRackPlaces; s < kRackSlots; s++) extraPanel(b, keys, s);
+  b.extrasShown = extrasSides(b, keys);
+}
+/* A slider of a further module's, by its name, into a hand's state, in the
+   state's units; false for a name its type has not got. The first-made's
+   handler reads the same table (sliderInput), so the two cannot part. */
+inline bool echoSetRange(Brain::EchoState& e, int kind, std::string_view name, double v) {
+  if (kind == kRackDelay) {
+    if (name == "mix") e.mix = v / 100; else if (name == "ms") e.ms = v; else if (name == "feedback") e.feedback = v / 100;
+    else if (name == "tone") e.tone = v / 100; else if (name == "lowCut") e.lowCut = v / 100;
+    else if (name == "width") e.width = v / 100; else if (name == "wow") e.wow = v / 100; else if (name == "shift") e.shiftHz = v / 10;
+    else return false;
+  } else if (kind == kRackChorus) {
+    if (name == "copies") e.driftCopies = v; else if (name == "wander") e.driftWander = v / 100;
+    else if (name == "width") e.driftWidth = v / 100; else if (name == "mix") e.chorus = v / 100;
+    else if (name == "rate") e.rate = v / 100; else if (name == "depth") e.depthMs = v / 10;
+    else if (name == "time") e.centreMs = v / 10; else if (name == "feedback") e.chorusFeedback = v / 100;
+    else return false;
+  } else if (kind == kRackPhaser) {
+    if (name == "mix") e.phaser = v / 100; else if (name == "rate") e.phRate = v / 100;
+    else if (name == "depth") e.phDepth = v / 100; else if (name == "feedback") e.phFeedback = v / 100;
+    else return false;
+  } else if (kind == kRackReverb) {
+    if (name == "mix") e.rvMix = v / 100; else if (name == "size") e.rvSize = v / 100; else if (name == "tone") e.rvTone = v / 100;
+    else if (name == "pre") e.rvPre = v; else if (name == "spread") e.rvSpread = v / 100;
+    else return false;
+  } else if (kind == kRackEq) {
+    if (name == "low") e.eqLow = v / 10; else if (name == "lowFreq") e.eqLowPos = v; else if (name == "mid") e.eqMid = v / 10;
+    else if (name == "midFreq") e.eqMidPos = v; else if (name == "midWidth") e.eqWidth = v / 10;
+    else if (name == "high") e.eqHigh = v / 10; else if (name == "highFreq") e.eqHighPos = v;
+    else if (name == "cutLowFreq") e.eqCutLowPos = v; else if (name == "cutLowQ") e.eqCutLowQ = v / 100;
+    else if (name == "cutHighFreq") e.eqCutHighPos = v; else if (name == "cutHighQ") e.eqCutHighQ = v / 100;
+    else return false;
+  } else if (kind == kRackSpace) {
+    if (name == "width") e.spWidth = v / 100; else if (name == "turn") e.spTurn = v;
+    else if (name == "swing") e.spSwing = v / 100; else if (name == "offset") e.spOffset = v / 10;
+    else return false;
+  } else return false;
+  return true;
+}
+/* And a menu or a switch of a module's, by its name: a word (`text`) or a
+   switch's state (`checked`). Whether it asks the panel written again: the
+   menus whose value shows elsewhere (the synced time, the fade, the mode). */
+enum class EchoChoice { None, Set, SetShown };
+inline EchoChoice echoSetChoice(Brain::EchoState& e, int kind, std::string_view name, const std::string& text, bool checked) {
+  if (kind == kRackDelay) {
+    if (name == "sync") { e.sync = text; return EchoChoice::SetShown; }
+    if (name == "pingPong") { e.pingPong = checked; return EchoChoice::Set; }
+    if (name == "fade") { e.phosphor = text == "phosphor"; return EchoChoice::SetShown; }
+  } else if (kind == kRackChorus) {
+    if (name == "mode") { e.drift = text == "drift"; return EchoChoice::SetShown; }
+  } else if (kind == kRackSpace) {
+    if (name == "sync") { e.spSync = text; return EchoChoice::SetShown; }
+    if (name == "full") { e.spFull = checked; return EchoChoice::Set; }
+  } else if (kind == kRackEq) {
+    if (name == "on") { e.eqOn = checked; return EchoChoice::Set; }
+    bool* band = name == "lowOn" ? &e.eqLowOn : name == "midOn" ? &e.eqMidOn : name == "highOn" ? &e.eqHighOn
+               : name == "cutLowOn" ? &e.eqCutLowOn : name == "cutHighOn" ? &e.eqCutHighOn : nullptr;
+    if (band) { *band = checked; return EchoChoice::Set; }
+  }
+  return EchoChoice::None;
+}
+/* A further module's settings into the generator, each hand's, in the
+   fields the types' own are told in (syncEcho), for the slot it stands in;
+   B's a copy of A's while it has none of its own, as echoB is. */
+inline void extraSend(Brain& b, Generator& gen, int slot) {
+  Brain::Extra& x = b.extras[static_cast<std::size_t>(slot)];
+  if (x.id.place < 0) return;
+  if (!x.own) { const std::optional<double> sent = x.b.sent; x.b = x.a; x.b.sent = sent; }
+  for (int layer = 0; layer < 2; layer++) {
+    const Brain::EchoState& e = layer == 0 ? x.a : x.b;
+    const auto set = [&](std::string_view f, double v) { gen.setExtra(slot, f, v, layer); };
+    switch (x.id.place) {
+      case kRackDelay:
+        set("delayMix", e.mix); set("delayMs", delayTimeMs(b, e)); set("delayFeedback", e.feedback);
+        set("delayPingPong", e.pingPong ? 1 : 0); set("delayTone", e.tone); set("delayLowCut", e.lowCut);
+        set("delayWidth", e.width); set("delayWow", e.wow); set("delayPhosphor", e.phosphor ? 1 : 0); set("delayShiftHz", e.shiftHz);
+        break;
+      case kRackChorus:
+        set("chorusMix", e.chorus); set("chorusRate", e.rate); set("chorusDepthMs", e.depthMs); set("chorusMs", e.centreMs);
+        set("chorusFeedback", e.chorusFeedback); set("chorusDrift", e.drift ? 1 : 0); set("driftCopies", e.driftCopies);
+        set("driftWander", e.driftWander); set("driftWidth", e.driftWidth);
+        break;
+      case kRackPhaser:
+        set("phaserMix", e.phaser); set("phaserRate", e.phRate); set("phaserDepth", e.phDepth); set("phaserFeedback", e.phFeedback);
+        break;
+      case kRackReverb:
+        set("reverbMix", e.rvMix); set("reverbSize", e.rvSize); set("reverbTone", e.rvTone); set("reverbPreMs", e.rvPre);
+        set("reverbSpread", e.rvSpread);
+        break;
+      case kRackEq:
+        set("eqLow", e.eqLowOn ? e.eqLow : 0); set("eqLowHz", eqHz(0, e.eqLowPos)); set("eqMid", e.eqMidOn ? e.eqMid : 0);
+        set("eqMidHz", eqHz(1, e.eqMidPos)); set("eqMidWidth", e.eqWidth); set("eqHigh", e.eqHighOn ? e.eqHigh : 0);
+        set("eqHighHz", eqHz(2, e.eqHighPos)); set("eqCutLowHz", e.eqCutLowOn ? eqHz(3, e.eqCutLowPos) : 20);
+        set("eqCutLowQ", e.eqCutLowQ); set("eqCutHighHz", e.eqCutHighOn ? eqHz(4, e.eqCutHighPos) : 20000);
+        set("eqCutHighQ", e.eqCutHighQ); set("eqOn", e.eqOn ? 1 : 0);
+        break;
+      case kRackSpace:
+        set("spaceWidth", e.spWidth); set("spaceTurn", e.spTurn * kPi / 180); set("spaceSwingHz", spaceSwingHz(b, e));
+        set("spaceOffsetMs", e.spOffset); set("spaceFull", e.spFull ? 1 : 0);
+        break;
+      default: break;
+    }
+  }
+}
+inline void extrasSync(Brain& b, Generator& gen) {
+  for (int s = kRackPlaces; s < kRackSlots; s++) extraSend(b, gen, s);
+  gen.set("own", ownMask(b), 1);
+}
+/* The rack's instances for the matrix, each with its slot - those over the
+   ceiling too, whose routings reach a slot the engine does not step, so a
+   move that brings one back under it needs nothing told. */
+inline std::vector<RackPlaced> rackPlaced(const Brain& b) {
+  std::vector<RackPlaced> out;
+  for (int k = 0; k < b.rackCount; k++) {
+    const RackId& r = b.rack[static_cast<std::size_t>(k)];
+    out.push_back({ r.place, r.number, b.rackSlot[static_cast<std::size_t>(k)] });
+  }
+  return out;
+}
+/* The rack's entries set from a list, with their slots - a module the rack
+   held keeps its slot, a further module new to it takes the first free one
+   after the types' own, and a first-made stands in its type's - and which
+   are over the ceiling. The further modules' state is the caller's. */
+inline void rackLay(Brain& b, const std::vector<RackId>& entries) {
+  const std::array<RackId, kRackCap> was = b.rack;
+  const std::array<int, kRackCap> wasSlot = b.rackSlot;
+  const int wasCount = b.rackCount;
+  std::array<bool, kRackSlots> taken {};
+  b.rackCount = 0;
+  for (const auto& e : entries) {
+    if (b.rackCount == kRackCap) break;
+    b.rack[static_cast<std::size_t>(b.rackCount++)] = e;
+  }
+  std::array<int, kRackCap> slot {};
+  slot.fill(-1);
+  for (int k = 0; k < b.rackCount; k++) {
+    const RackId& r = b.rack[static_cast<std::size_t>(k)];
+    if (rackFirstNumber(b, r.place) == r.number) { slot[static_cast<std::size_t>(k)] = r.place; continue; }
+    for (int j = 0; j < wasCount; j++) {
+      const int s = wasSlot[static_cast<std::size_t>(j)];
+      if (was[static_cast<std::size_t>(j)].place == r.place && was[static_cast<std::size_t>(j)].number == r.number
+          && s >= kRackPlaces && !taken[static_cast<std::size_t>(s)]) { slot[static_cast<std::size_t>(k)] = s; taken[static_cast<std::size_t>(s)] = true; }
+    }
+  }
+  for (int k = 0; k < b.rackCount; k++) {
+    if (slot[static_cast<std::size_t>(k)] >= 0) continue;
+    for (int s = kRackPlaces; s < kRackSlots; s++)
+      if (!taken[static_cast<std::size_t>(s)]) { slot[static_cast<std::size_t>(k)] = s; taken[static_cast<std::size_t>(s)] = true; break; }
+  }
+  b.rackSlot = slot;
+  const std::vector<bool> over = rackOver(rackList(b));
+  b.rackOverAt.fill(false);
+  for (int k = 0; k < b.rackCount; k++) b.rackOverAt[static_cast<std::size_t>(k)] = over[static_cast<std::size_t>(k)];
+}
+/* A hand's text for the rack's modules read (R4): the rack's ids, then, after
+   a bar, each copy as `copy=original` ("pl1 eq1 dl1 dl2|dl2=dl1"). The ids by
+   the ["rack"] rule; a copy whose ids do not read, or whose copy is not in
+   the rack, is dropped. */
+struct RackEditText { std::vector<RackId> entries; std::vector<std::pair<RackId, RackId>> copies; };
+inline RackEditText rackEditRead(const std::u16string& text) {
+  RackEditText out;
+  const std::size_t bar = text.find(u'|');
+  const Json ids = Json::string(text.substr(0, bar));
+  out.entries = rackEntries(&ids);
+  if (bar == std::u16string::npos) return out;
+  std::size_t at = bar + 1;
+  while (at < text.size()) {
+    std::size_t end = text.find(u' ', at);
+    if (end == std::u16string::npos) end = text.size();
+    const std::u16string_view part = std::u16string_view(text).substr(at, end - at);
+    const std::size_t eq = part.find(u'=');
+    if (eq != std::u16string_view::npos) {
+      const RackId to = rackIdOf(part.substr(0, eq)), from = rackIdOf(part.substr(eq + 1));
+      if (to.place >= 0 && from.place == to.place) out.copies.push_back({ to, from });
+    }
+    at = end + 1;
+  }
+  return out;
+}
+/* The rack's modules changed by a hand (R4): Add, Delete and Duplicate, which
+   the face sends as one text (rackEditRead) and never through the `rack` box,
+   which takes only an order of the modules it holds (rackMove). Each module
+   the rack held keeps its state, both hands' and its link; one new to it
+   starts where its type does, or as a copy of the module it names, both
+   hands, link and all (decision 5 - its routings are copied by the face,
+   which sends them). The first-made of each type is `echo`'s and its
+   section's, so when it goes the next takes its place there, and the
+   Picture's push and the host's knob go with it (decisions 3 and 4); a type
+   none is left of starts again. A Plane new to the rack starts as a Plane
+   does. Then the matrix, the engine and the panel are told, the `rack` box
+   with them. Every module may go, the Plane included. */
+inline bool rackEdit(Brain& b, Generator& gen, const Keyboard& keys, Matrix& matrix, const std::u16string& text) {
+  const RackEditText edit = rackEditRead(text);
+  struct Held { RackId id; Brain::EchoState a, b; bool own = false; };
+  std::vector<Held> held;
+  bool hadPlane = false;
+  for (int k = 0; k < b.rackCount; k++) {
+    const RackId& r = b.rack[static_cast<std::size_t>(k)];
+    if (r.place == kRackPlane) { hadPlane = true; continue; }
+    const int s = b.rackSlot[static_cast<std::size_t>(k)];
+    if (s < kRackPlaces) held.push_back({ r, b.echo, b.echoB, !handLinked(b, rackSection(r.place)) });
+    else { const Brain::Extra& x = b.extras[static_cast<std::size_t>(s)]; held.push_back({ r, x.a, x.b, x.own }); }
+  }
+  const auto find = [&](const RackId& id) -> const Held* {
+    for (const auto& h : held) if (h.id.place == id.place && h.id.number == id.number) return &h;
+    return nullptr;
+  };
+  std::vector<Held> next;
+  bool plane = false;
+  for (const auto& e : edit.entries) {
+    if (e.place == kRackPlane) { plane = true; continue; }
+    if (const Held* h = find(e)) { next.push_back(*h); continue; }
+    const Held* from = nullptr;
+    for (const auto& [to, src] : edit.copies) if (to.place == e.place && to.number == e.number) from = find(src);
+    Held h = from ? *from : Held {};
+    h.id = e;
+    next.push_back(h);
+  }
+  // A Plane new to the rack starts as a Plane does: its shape at rest, the hands linked.
+  if (plane && !hadPlane) {
+    static_cast<Brain::PlaneShape&>(b.plane) = Brain::PlaneShape {};
+    static_cast<Brain::PlaneShape&>(b.planeB) = Brain::PlaneShape {};
+    b.planeB.turn = 0;
+    b.handOwn[static_cast<std::size_t>(kHandPlane)] = false;
+  }
+  rackLay(b, edit.entries);
+  for (auto& x : b.extras) x = Brain::Extra {};
+  const Brain::EchoState start {};
+  for (int kind = kRackSpace; kind < kRackPlaces; kind++) {
+    const int first = rackFirstNumber(b, kind);
+    const Held* h = nullptr;
+    for (const auto& n : next) if (n.id.place == kind && n.id.number == first) h = &n;
+    echoCopyKind(b.echo, h ? h->a : start, kind);
+    echoCopyKind(b.echoB, h ? h->b : start, kind);
+    b.handOwn[static_cast<std::size_t>(rackSection(kind))] = h && h->own;
+  }
+  for (int k = 0; k < b.rackCount; k++) {
+    const int s = b.rackSlot[static_cast<std::size_t>(k)];
+    if (s < kRackPlaces) continue;
+    const RackId& r = b.rack[static_cast<std::size_t>(k)];
+    for (const auto& n : next) {
+      if (n.id.place != r.place || n.id.number != r.number) continue;
+      Brain::Extra& x = b.extras[static_cast<std::size_t>(s)];
+      x.id = r; x.a = n.a; x.b = n.b; x.own = n.own;
+      gen.clearExtra(s);
+    }
+  }
+  b.planeB.own = !handLinked(b, kHandPlane);
+  /* The matrix's destinations for the new rack, and its routes compiled now,
+     with the edit, rather than at the next block's top: what they make -
+     small strings, as a setup's load makes - is the edit's, and the blocks
+     after make nothing (block_alloc_cpp's rackedit). */
+  matrix.setRack(rackPlaced(b));
+  matrix.compileNow();
+  syncPlane(b, gen);
+  syncEcho(b, gen);  // which hands the rack to both racks (rackSend)
+  extrasSync(b, gen);
+  syncPlanePanel(b, keys);
+  syncEchoPanel(b, keys);
+  extrasPanel(b, keys);
+  b.panel.setText("rack", rackShown(b));
+  return true;
+}
+/* A module's settings as its instance fields (R4), in the setup's units -
+   the page's snapshot's, which restore reads back - A's, and B's own with
+   ".b" while the upper hand has its own: what a copy holds when it is made,
+   written into the setup the state is made from (Instrument::rackEditFrom). */
+inline Json echoFields(int kind, const Brain::EchoState& e) {
+  Json o = Json::object();
+  const auto n = [&](const char* p, double v) { o.set(p, Json::number(v)); };
+  const auto w = [&](const char* p, std::string_view v) { o.set(p, Json::string(v)); };
+  const auto f = [&](const char* p, bool v) { o.set(p, Json::boolean(v)); };
+  if (kind == kRackDelay) {
+    n("mix", jsMathRound(e.mix * 100)); n("ms", e.ms); w("sync", e.sync); n("feedback", jsMathRound(e.feedback * 100));
+    f("pingPong", e.pingPong); n("tone", jsMathRound(e.tone * 100)); n("lowCut", jsMathRound(e.lowCut * 100));
+    n("width", jsMathRound(e.width * 100)); n("wow", jsMathRound(e.wow * 100)); w("fade", e.phosphor ? "phosphor" : "even");
+    n("shift", jsMathRound(e.shiftHz * 10));
+  } else if (kind == kRackChorus) {
+    n("mix", jsMathRound(e.chorus * 100)); n("rate", jsMathRound(e.rate * 100)); n("depth", jsMathRound(e.depthMs * 10));
+    n("time", jsMathRound(e.centreMs * 10)); n("feedback", jsMathRound(e.chorusFeedback * 100));
+    w("mode", e.drift ? "drift" : "chorus"); n("copies", e.driftCopies); n("wander", jsMathRound(e.driftWander * 100));
+    n("width", jsMathRound(e.driftWidth * 100));
+  } else if (kind == kRackPhaser) {
+    n("mix", jsMathRound(e.phaser * 100)); n("rate", jsMathRound(e.phRate * 100)); n("depth", jsMathRound(e.phDepth * 100));
+    n("feedback", jsMathRound(e.phFeedback * 100));
+  } else if (kind == kRackReverb) {
+    n("mix", jsMathRound(e.rvMix * 100)); n("size", jsMathRound(e.rvSize * 100)); n("tone", jsMathRound(e.rvTone * 100));
+    n("pre", e.rvPre); n("spread", jsMathRound(e.rvSpread * 100));
+  } else if (kind == kRackEq) {
+    n("low", jsMathRound(e.eqLow * 10)); n("lowFreq", e.eqLowPos); n("mid", jsMathRound(e.eqMid * 10)); n("midFreq", e.eqMidPos);
+    n("midWidth", jsMathRound(e.eqWidth * 10)); n("high", jsMathRound(e.eqHigh * 10)); n("highFreq", e.eqHighPos);
+    n("cutLowFreq", e.eqCutLowPos); n("cutLowQ", jsMathRound(e.eqCutLowQ * 100)); n("cutHighFreq", e.eqCutHighPos);
+    n("cutHighQ", jsMathRound(e.eqCutHighQ * 100)); f("cutLowOn", e.eqCutLowOn); f("lowOn", e.eqLowOn); f("midOn", e.eqMidOn);
+    f("highOn", e.eqHighOn); f("cutHighOn", e.eqCutHighOn); f("on", e.eqOn);
+  } else if (kind == kRackSpace) {
+    n("width", jsMathRound(e.spWidth * 100)); n("turn", e.spTurn); n("swing", jsMathRound(e.spSwing * 100)); w("sync", e.spSync);
+    n("offset", jsMathRound(e.spOffset * 10)); f("full", e.spFull);
+  }
+  return o;
+}
+// A module's state, each hand's, and whether the upper hand has its own: the first-made's or a further one's.
+inline bool rackModuleOwn(const Brain& b, const RackId& id) {
+  const int k = rackIndex(b, id.place, id.number);
+  if (k < 0) return false;
+  const int s = b.rackSlot[static_cast<std::size_t>(k)];
+  return s < kRackPlaces ? !handLinked(b, rackSection(id.place)) : b.extras[static_cast<std::size_t>(s)].own;
+}
+inline Json rackModuleFields(const Brain& b, const RackId& id) {
+  Json out = Json::object();
+  const int k = rackIndex(b, id.place, id.number);
+  if (k < 0 || id.place == kRackPlane) return out;
+  const int s = b.rackSlot[static_cast<std::size_t>(k)];
+  const Brain::EchoState& a = s < kRackPlaces ? b.echo : b.extras[static_cast<std::size_t>(s)].a;
+  const Brain::EchoState& bb = s < kRackPlaces ? b.echoB : b.extras[static_cast<std::size_t>(s)].b;
+  const std::u16string inst = rackIdText(id.place, id.number) + u".";
+  for (const auto& [p, v] : echoFields(id.place, a).o) out.set(inst + p, v);
+  if (rackModuleOwn(b, id)) for (const auto& [p, v] : echoFields(id.place, bb).o) out.set(inst + p + u".b", v);
+  return out;
+}
+/* A further module's link pressed (R4), as setLink does a section's: the hand
+   on the face copied into the other, and linking drops the other hand's own
+   depths on the module's routings. */
+inline void extraSetLink(Brain& b, Generator& gen, const Keyboard& keys, Matrix* matrix, int slot, bool on) {
+  Brain::Extra& x = b.extras[static_cast<std::size_t>(slot)];
+  if (x.id.place < 0 || x.own == !on) return;
+  const int from = keys.editLayer();
+  echoCopyKind(from == 0 ? x.b : x.a, from == 0 ? x.a : x.b, x.id.place);
+  x.own = !on;
+  if (matrix) {
+    const std::string prefix = "fx." + rackInstText(x.id) + ".";
+    if (on) {
+      std::vector<Routing> next;
+      for (Routing r : matrix->kept()) {
+        if (r.destId.rfind(prefix, 0) == 0 && r.amountB) {
+          const double depth = from == 1 ? *r.amountB : r.amount;
+          r.amountB.reset();
+          r.amount = depth;
+          if (depth == 0) continue;
+        }
+        next.push_back(std::move(r));
+      }
+      matrix->keep(next, matrix->silent(), false);
+    } else {
+      matrix->touch();
+    }
+  }
+  extrasSync(b, gen);
+  extrasPanel(b, keys);
+}
+
 inline void syncQuantiser(const Brain& b, Generator& gen) {
   gen.set("qMask", b.quantise ? keyMask(b.keyRoot, b.keyScale) : 0);
   gen.set("qGlideMs", b.quantiseGlide);
@@ -1440,6 +2010,27 @@ inline bool clockFrame(Brain& b, Generator& gen, double now) {
      swing's speed and never steps it, and nothing glides to need the slack. */
   if (!b.echo.spSync.empty()) gen.set("spaceSwingHz", spaceSwingHz(b, b.echo));
   if (!handLinked(b, kHandSpace) && !b.echoB.spSync.empty()) gen.set("spaceSwingHz", spaceSwingHz(b, b.echoB), 1);
+  // And each further delay and Space in note values or bars (R4), each hand's as the first-made's.
+  for (int s = kRackPlaces; s < kRackSlots; s++) {
+    Brain::Extra& x = b.extras[static_cast<std::size_t>(s)];
+    for (int layer = 0; layer < 2; layer++) {
+      if (layer == 1 && !x.own) continue;
+      Brain::EchoState& e = layer == 0 ? x.a : x.b;
+      if (x.id.place == kRackDelay && !e.sync.empty()) {
+        const double ms = delayTimeMs(b, e);
+        if (delayFollows(b.clock, ms, e.sent)) {
+          e.sent = ms;
+          gen.setExtra(s, "delayMs", ms, layer);
+          if (!x.own) gen.setExtra(s, "delayMs", ms, 1);
+          sent = true;
+        }
+      }
+      if (x.id.place == kRackSpace && !e.spSync.empty()) {
+        gen.setExtra(s, "spaceSwingHz", spaceSwingHz(b, e), layer);
+        if (!x.own) gen.setExtra(s, "spaceSwingHz", spaceSwingHz(b, e), 1);
+      }
+    }
+  }
   return sent;
 }
 // setTempo, with the slider it writes.
@@ -1659,6 +2250,150 @@ inline std::u16string expressName(Keyboard::Express e) {
   return u"off";
 }
 
+/* A hand's rack state read from a setup by today's names (the first-made's,
+   as faceSetupOf names them, and since R4 a further module's, read off its
+   instance fields under the same names, extraFace): A's by the table's rules
+   (`field`), and B's own where the setup gives one (`own`), each type's while
+   it is the upper hand's own (`linked`, by type), else A's. */
+template <class Field>
+void echoReadA(Brain::EchoState& e, Field field) {
+  const auto fieldNum = [&](std::string_view key) { return field(key).n; };
+  const auto fieldStr = [&](std::string_view key) { return field(key).s; };
+  const auto fieldFlag = [&](std::string_view key) { return field(key).b; };
+  e.mix = fieldNum("delayMix") / 100;
+  e.ms = jsMathRound(fieldNum("delayMs"));
+  e.sync = utf16To8(fieldStr("delaySync"));
+  e.feedback = fieldNum("delayFeedback") / 100;
+  e.pingPong = fieldFlag("delayPingPong");
+  e.tone = fieldNum("delayTone") / 100;
+  e.lowCut = fieldNum("delayLowCut") / 100;
+  e.width = fieldNum("delayWidth") / 100;
+  e.wow = fieldNum("delayWow") / 100;
+  e.chorus = fieldNum("chorusMix") / 100;
+  e.rate = fieldNum("chorusRate") / 100;
+  e.depthMs = fieldNum("chorusDepth") / 10;
+  e.centreMs = fieldNum("chorusTime") / 10;
+  e.chorusFeedback = fieldNum("chorusFeedback") / 100;
+  // The modes (1 Dec): additive, so a code without them is Even, unshifted and the Chorus, as it played.
+  e.phosphor = fieldStr("delayFade") == u"phosphor"; e.shiftHz = fieldNum("delayShift") / 10;
+  e.drift = fieldStr("chorusMode") == u"drift"; e.driftCopies = fieldNum("driftCopies");
+  e.driftWander = fieldNum("driftWander") / 100; e.driftWidth = fieldNum("driftWidth") / 100;
+  e.phaser = fieldNum("phaserMix") / 100;
+  e.phRate = fieldNum("phaserRate") / 100;
+  e.phDepth = fieldNum("phaserDepth") / 100;
+  e.phFeedback = fieldNum("phaserFeedback") / 100;
+  e.rvMix = fieldNum("reverbMix") / 100;
+  e.rvSize = fieldNum("reverbSize") / 100;
+  e.rvTone = fieldNum("reverbTone") / 100;
+  e.rvPre = fieldNum("reverbPre");
+  e.rvSpread = fieldNum("reverbSpread") / 100;
+  e.eqLow = fieldNum("eqLow") / 10; e.eqLowPos = fieldNum("eqLowFreq");
+  e.eqMid = fieldNum("eqMid") / 10; e.eqMidPos = fieldNum("eqMidFreq"); e.eqWidth = fieldNum("eqMidWidth") / 10;
+  e.eqHigh = fieldNum("eqHigh") / 10; e.eqHighPos = fieldNum("eqHighFreq");
+  e.eqCutLowPos = fieldNum("eqCutLowFreq"); e.eqCutLowQ = fieldNum("eqCutLowQ") / 100;
+  e.eqCutHighPos = fieldNum("eqCutHighFreq"); e.eqCutHighQ = fieldNum("eqCutHighQ") / 100;
+  e.eqOn = fieldFlag("eqOn");
+  e.eqLowOn = fieldFlag("eqLowOn"); e.eqMidOn = fieldFlag("eqMidOn"); e.eqHighOn = fieldFlag("eqHighOn");
+  e.eqCutLowOn = fieldFlag("eqCutLowOn"); e.eqCutHighOn = fieldFlag("eqCutHighOn");
+  // Space (30 Nov): additive, so a code without it is at rest, as it played.
+  e.spWidth = fieldNum("spaceWidth") / 100; e.spTurn = fieldNum("spaceTurn"); e.spSwing = fieldNum("spaceSwing") / 100;
+  e.spSync = utf16To8(fieldStr("spaceSync")); e.spOffset = fieldNum("spaceOffset") / 10; e.spFull = fieldFlag("spaceFull");
+}
+template <class Own, class Linked>
+void echoReadB(Brain::EchoState& f, const Brain::EchoState& e, Own own, Linked linked) {
+  // By A's rules, the twins in the table; a sync the menu has not got is
+  // A's, as every other field of B's is (it was Free until 7 Nov).
+  const auto slide = [&](std::string_view key, double scale, double a) { const auto v = own(key); return v ? v->n / scale : a; };
+  // Each module B's own while its link says so (G6): until then all of them, with the plane.
+  if (!linked(kRackDelay)) {
+    f.mix = slide("bDelayMix", 100, e.mix);
+    const auto ms = own("bDelayMs");
+    f.ms = ms ? jsMathRound(ms->n) : e.ms;
+    const auto sync = own("bDelaySync");
+    f.sync = sync ? utf16To8(sync->s) : e.sync;
+    f.feedback = slide("bDelayFeedback", 100, e.feedback);
+    const auto ping = own("bDelayPingPong");
+    f.pingPong = ping ? ping->b : e.pingPong;
+    f.tone = slide("bDelayTone", 100, e.tone);
+    f.lowCut = slide("bDelayLowCut", 100, e.lowCut);
+    f.width = slide("bDelayWidth", 100, e.width);
+    f.wow = slide("bDelayWow", 100, e.wow);
+    const auto fade = own("bDelayFade");
+    f.phosphor = fade ? fade->s == u"phosphor" : e.phosphor;
+    f.shiftHz = slide("bDelayShift", 10, e.shiftHz);
+  }
+  if (!linked(kRackChorus)) {
+    f.chorus = slide("bChorusMix", 100, e.chorus);
+    f.rate = slide("bChorusRate", 100, e.rate);
+    f.depthMs = slide("bChorusDepth", 10, e.depthMs);
+    f.centreMs = slide("bChorusTime", 10, e.centreMs);
+    f.chorusFeedback = slide("bChorusFeedback", 100, e.chorusFeedback);
+    const auto mode = own("bChorusMode");
+    f.drift = mode ? mode->s == u"drift" : e.drift;
+    f.driftCopies = slide("bDriftCopies", 1, e.driftCopies);
+    f.driftWander = slide("bDriftWander", 100, e.driftWander);
+    f.driftWidth = slide("bDriftWidth", 100, e.driftWidth);
+  }
+  if (!linked(kRackPhaser)) {
+    f.phaser = slide("bPhaserMix", 100, e.phaser);
+    f.phRate = slide("bPhaserRate", 100, e.phRate);
+    f.phDepth = slide("bPhaserDepth", 100, e.phDepth);
+    f.phFeedback = slide("bPhaserFeedback", 100, e.phFeedback);
+  }
+  if (!linked(kRackReverb)) {
+    f.rvMix = slide("bReverbMix", 100, e.rvMix);
+    f.rvSize = slide("bReverbSize", 100, e.rvSize);
+    f.rvTone = slide("bReverbTone", 100, e.rvTone);
+    f.rvPre = slide("bReverbPre", 1, e.rvPre);
+    f.rvSpread = slide("bReverbSpread", 100, e.rvSpread);
+  }
+  if (!linked(kRackEq)) {
+    f.eqLow = slide("bEqLow", 10, e.eqLow);
+    f.eqLowPos = slide("bEqLowFreq", 1, e.eqLowPos);
+    f.eqMid = slide("bEqMid", 10, e.eqMid);
+    f.eqMidPos = slide("bEqMidFreq", 1, e.eqMidPos);
+    f.eqWidth = slide("bEqMidWidth", 10, e.eqWidth);
+    f.eqHigh = slide("bEqHigh", 10, e.eqHigh);
+    f.eqHighPos = slide("bEqHighFreq", 1, e.eqHighPos);
+    f.eqCutLowPos = slide("bEqCutLowFreq", 1, e.eqCutLowPos);
+    f.eqCutLowQ = slide("bEqCutLowQ", 100, e.eqCutLowQ);
+    f.eqCutHighPos = slide("bEqCutHighFreq", 1, e.eqCutHighPos);
+    f.eqCutHighQ = slide("bEqCutHighQ", 100, e.eqCutHighQ);
+    const auto on = own("bEqOn");
+    f.eqOn = on ? on->b : e.eqOn;
+    // Each band's switch (23 Nov), the lower hand's where the upper has none of its own.
+    const auto ownFlag = [&](const char* key, bool a) { const auto v = own(key); return v ? v->b : a; };
+    f.eqLowOn = ownFlag("bEqLowOn", e.eqLowOn); f.eqMidOn = ownFlag("bEqMidOn", e.eqMidOn);
+    f.eqHighOn = ownFlag("bEqHighOn", e.eqHighOn); f.eqCutLowOn = ownFlag("bEqCutLowOn", e.eqCutLowOn);
+    f.eqCutHighOn = ownFlag("bEqCutHighOn", e.eqCutHighOn);
+  }
+  if (!linked(kRackSpace)) {
+    f.spWidth = slide("bSpaceWidth", 100, e.spWidth);
+    f.spTurn = slide("bSpaceTurn", 1, e.spTurn);
+    f.spSwing = slide("bSpaceSwing", 100, e.spSwing);
+    f.spOffset = slide("bSpaceOffset", 10, e.spOffset);
+    const auto sync = own("bSpaceSync");
+    f.spSync = sync ? utf16To8(sync->s) : e.spSync;
+    const auto full = own("bSpaceFull");
+    f.spFull = full ? full->b : e.spFull;
+  }
+}
+/* A further module's instance fields under today's face names (R4): its
+   "dl2.mix" as delayMix and "dl2.mix.b" as bDelayMix, by the face's map, so
+   echoReadA and echoReadB read it as they read the first-made. */
+inline Json extraFace(const Json& setup, const RackId& id) {
+  Json out = Json::object();
+  if (setup.type != Json::Type::Object) return out;
+  const std::u16string inst = rackIdText(id.place, id.number);
+  forFaceRenames([&](const RackRename& r) {
+    if (std::string_view(r.code) != kRackCodes[id.place]) return;
+    const std::u16string key = inst + u"." + toU16(r.param);
+    if (*r.a) if (const Json* v = setup.get(key)) out.set(r.a, *v);
+    if (const Json* v = setup.get(key + u".b")) out.set(r.b, *v);
+  });
+  return out;
+}
+
 inline void restoreSetup(const Json& partialIn, Brain& brain, Generator& gen, Keyboard& keys, Matrix& matrix,
                          std::vector<Lfo>& lfos) {
   /* The setup as today's face reads it (free-rack R1): each instance of the
@@ -1669,12 +2404,11 @@ inline void restoreSetup(const Json& partialIn, Brain& brain, Generator& gen, Ke
      routings land on them. */
   const Json partial = faceSetupOf(partialIn);
   const Json& defaults = faceDefaults();
-  {
-    std::vector<std::pair<int, int>> instances;
-    for (const auto& e : rackEntries(partialIn.type == Json::Type::Object ? partialIn.get("rack") : nullptr))
-      instances.emplace_back(e.place, e.number);
-    matrix.setRack(instances);
-  }
+  // The rack's modules laid out first, each with its slot (R4), so the matrix's routings land on them.
+  rackLay(brain, rackEntries(partialIn.type == Json::Type::Object ? partialIn.get("rack") : nullptr));
+  for (auto& x : brain.extras) x = Brain::Extra {};
+  matrix.setRack(rackPlaced(brain));
+  std::vector<Routing> routedAll;  // the setup's routings, each with its upper hand's own depth, read for the links
   const bool given = partial.type == Json::Type::Object;
   // s = Object.assign({}, DEFAULTS, partial): the setup's own field, else the default.
   const auto s = [&](std::string_view key) -> const Json* {
@@ -1702,7 +2436,7 @@ inline void restoreSetup(const Json& partialIn, Brain& brain, Generator& gen, Ke
       return !v || v->type == Json::Type::Null || (v->type == Json::Type::Bool && !v->b)
           || (v->type == Json::Type::Number && (v->n == 0 || std::isnan(v->n))) || (v->type == Json::Type::String && v->s.empty());
     };
-    std::vector<Routing> routed;
+    std::vector<Routing>& routed = routedAll;
     const Json* mod = given ? partialIn.get("mod") : nullptr;
     if (!falsy(mod)) routed = Matrix::decode(utf16To8(jsToString(*mod)));
     const Json* modB = given ? partialIn.get("modB") : nullptr;
@@ -1714,7 +2448,7 @@ inline void restoreSetup(const Json& partialIn, Brain& brain, Generator& gen, Ke
       bool own = false;
       if (given && (sec < kHandPlane || rackOwn))
         for (const auto key : spec.fields) if (partial.get(key)) own = true;
-      for (const auto& r : routed) if (r.amountB && handSectionOfDest(r.destId) == sec) own = true;
+      for (const auto& r : routed) if (r.amountB && routingSection(brain, r.destId) == sec) own = true;
       brain.handOwn[static_cast<std::size_t>(sec)] = own;
     }
     brain.planeB.own = brain.handOwn[kHandPlane];
@@ -2054,6 +2788,7 @@ inline void restoreSetup(const Json& partialIn, Brain& brain, Generator& gen, Ke
        as unknown fields, and Orbit at a Ring of nought, off (web/README.md). */
     p.orbitRing = fieldNum("orbitRing") / 100;
     p.orbitColour = fieldNum("orbitColour") / 100;
+    p.orbitMallet = fieldNum("orbitMallet") / 100;  // additive (2 Dec): a code without it is at nought, today's Orbit
     /* Layer B's own plane: not in the defaults, so a field the setup lacks
        is A's; with it off, B follows A. */
     Brain::PlaneBState& q = brain.planeB;
@@ -2084,6 +2819,7 @@ inline void restoreSetup(const Json& partialIn, Brain& brain, Generator& gen, Ke
       q.spinLowKeep = menu("bSpinLowKeep", p.spinLowKeep);
       q.orbitRing = slide("bOrbitRing", p.orbitRing);
       q.orbitColour = slide("bOrbitColour", p.orbitColour);
+      q.orbitMallet = slide("bOrbitMallet", p.orbitMallet);
     }
     setA("planeMirror", p.mirror); setA("planeLimit", p.limit); setA("planeRadius", p.radius); setA("planeOS", p.os);
     setA("planeTwist", p.twist * kTwoPi); setA("planeSnap", p.snap);
@@ -2091,50 +2827,13 @@ inline void restoreSetup(const Json& partialIn, Brain& brain, Generator& gen, Ke
     setA("planeEach", p.each); setA("planeSoft", p.soft);
     setA("planeType", p.type); setA("spinByNote", p.spinByNote); setA("spinRatio", p.spinRatio); setA("spinHz", p.spinHz);
     setA("spinHand", p.spinHand); setA("spinMix", p.spinMix); setA("spinLowKeep", p.spinLowKeep);
-    setA("orbitRing", p.orbitRing); setA("orbitColour", p.orbitColour);
+    setA("orbitRing", p.orbitRing); setA("orbitColour", p.orbitColour); setA("orbitMallet", p.orbitMallet);
     syncPlaneB(brain, gen);
     syncPlanePanel(brain, keys);
   }
   {
     Brain::EchoState& e = brain.echo;
-    e.mix = fieldNum("delayMix") / 100;
-    e.ms = jsMathRound(fieldNum("delayMs"));
-    e.sync = utf16To8(fieldStr("delaySync"));
-    e.feedback = fieldNum("delayFeedback") / 100;
-    e.pingPong = fieldFlag("delayPingPong");
-    e.tone = fieldNum("delayTone") / 100;
-    e.lowCut = fieldNum("delayLowCut") / 100;
-    e.width = fieldNum("delayWidth") / 100;
-    e.wow = fieldNum("delayWow") / 100;
-    e.chorus = fieldNum("chorusMix") / 100;
-    e.rate = fieldNum("chorusRate") / 100;
-    e.depthMs = fieldNum("chorusDepth") / 10;
-    e.centreMs = fieldNum("chorusTime") / 10;
-    e.chorusFeedback = fieldNum("chorusFeedback") / 100;
-    // The modes (1 Dec): additive, so a code without them is Even, unshifted and the Chorus, as it played.
-    e.phosphor = fieldStr("delayFade") == u"phosphor"; e.shiftHz = fieldNum("delayShift") / 10;
-    e.drift = fieldStr("chorusMode") == u"drift"; e.driftCopies = fieldNum("driftCopies");
-    e.driftWander = fieldNum("driftWander") / 100; e.driftWidth = fieldNum("driftWidth") / 100;
-    e.phaser = fieldNum("phaserMix") / 100;
-    e.phRate = fieldNum("phaserRate") / 100;
-    e.phDepth = fieldNum("phaserDepth") / 100;
-    e.phFeedback = fieldNum("phaserFeedback") / 100;
-    e.rvMix = fieldNum("reverbMix") / 100;
-    e.rvSize = fieldNum("reverbSize") / 100;
-    e.rvTone = fieldNum("reverbTone") / 100;
-    e.rvPre = fieldNum("reverbPre");
-    e.rvSpread = fieldNum("reverbSpread") / 100;
-    e.eqLow = fieldNum("eqLow") / 10; e.eqLowPos = fieldNum("eqLowFreq");
-    e.eqMid = fieldNum("eqMid") / 10; e.eqMidPos = fieldNum("eqMidFreq"); e.eqWidth = fieldNum("eqMidWidth") / 10;
-    e.eqHigh = fieldNum("eqHigh") / 10; e.eqHighPos = fieldNum("eqHighFreq");
-    e.eqCutLowPos = fieldNum("eqCutLowFreq"); e.eqCutLowQ = fieldNum("eqCutLowQ") / 100;
-    e.eqCutHighPos = fieldNum("eqCutHighFreq"); e.eqCutHighQ = fieldNum("eqCutHighQ") / 100;
-    e.eqOn = fieldFlag("eqOn");
-    e.eqLowOn = fieldFlag("eqLowOn"); e.eqMidOn = fieldFlag("eqMidOn"); e.eqHighOn = fieldFlag("eqHighOn");
-    e.eqCutLowOn = fieldFlag("eqCutLowOn"); e.eqCutHighOn = fieldFlag("eqCutHighOn");
-    // Space (30 Nov): additive, so a code without it is at rest, as it played.
-    e.spWidth = fieldNum("spaceWidth") / 100; e.spTurn = fieldNum("spaceTurn"); e.spSwing = fieldNum("spaceSwing") / 100;
-    e.spSync = utf16To8(fieldStr("spaceSync")); e.spOffset = fieldNum("spaceOffset") / 10; e.spFull = fieldFlag("spaceFull");
+    echoReadA(e, field);
     setA("delayMix", e.mix);
     setA("delayMs", delayTimeMs(brain));
     setA("delayFeedback", e.feedback);
@@ -2154,91 +2853,41 @@ inline void restoreSetup(const Json& partialIn, Brain& brain, Generator& gen, Ke
     echoBFollow(brain);
     {
       Brain::EchoState& f = brain.echoB;
-      // By A's rules, the twins in the table; a sync the menu has not got is
-      // A's, as every other field of B's is (it was Free until 7 Nov).
-      const auto slide = [&](std::string_view key, double scale, double a) { const auto v = own(key); return v ? v->n / scale : a; };
-      // Each module B's own while its link says so (G6): until then all of them, with the plane.
-      if (!handLinked(brain, kHandDelay)) {
-        f.mix = slide("bDelayMix", 100, e.mix);
-        const auto ms = own("bDelayMs");
-        f.ms = ms ? jsMathRound(ms->n) : e.ms;
-        const auto sync = own("bDelaySync");
-        f.sync = sync ? utf16To8(sync->s) : e.sync;
-        f.feedback = slide("bDelayFeedback", 100, e.feedback);
-        const auto ping = own("bDelayPingPong");
-        f.pingPong = ping ? ping->b : e.pingPong;
-        f.tone = slide("bDelayTone", 100, e.tone);
-        f.lowCut = slide("bDelayLowCut", 100, e.lowCut);
-        f.width = slide("bDelayWidth", 100, e.width);
-        f.wow = slide("bDelayWow", 100, e.wow);
-        const auto fade = own("bDelayFade");
-        f.phosphor = fade ? fade->s == u"phosphor" : e.phosphor;
-        f.shiftHz = slide("bDelayShift", 10, e.shiftHz);
-      }
-      if (!handLinked(brain, kHandChorus)) {
-        f.chorus = slide("bChorusMix", 100, e.chorus);
-        f.rate = slide("bChorusRate", 100, e.rate);
-        f.depthMs = slide("bChorusDepth", 10, e.depthMs);
-        f.centreMs = slide("bChorusTime", 10, e.centreMs);
-        f.chorusFeedback = slide("bChorusFeedback", 100, e.chorusFeedback);
-        const auto mode = own("bChorusMode");
-        f.drift = mode ? mode->s == u"drift" : e.drift;
-        f.driftCopies = slide("bDriftCopies", 1, e.driftCopies);
-        f.driftWander = slide("bDriftWander", 100, e.driftWander);
-        f.driftWidth = slide("bDriftWidth", 100, e.driftWidth);
-      }
-      if (!handLinked(brain, kHandPhaser)) {
-        f.phaser = slide("bPhaserMix", 100, e.phaser);
-        f.phRate = slide("bPhaserRate", 100, e.phRate);
-        f.phDepth = slide("bPhaserDepth", 100, e.phDepth);
-        f.phFeedback = slide("bPhaserFeedback", 100, e.phFeedback);
-      }
-      if (!handLinked(brain, kHandReverb)) {
-        f.rvMix = slide("bReverbMix", 100, e.rvMix);
-        f.rvSize = slide("bReverbSize", 100, e.rvSize);
-        f.rvTone = slide("bReverbTone", 100, e.rvTone);
-        f.rvPre = slide("bReverbPre", 1, e.rvPre);
-        f.rvSpread = slide("bReverbSpread", 100, e.rvSpread);
-      }
-      if (!handLinked(brain, kHandEq)) {
-        f.eqLow = slide("bEqLow", 10, e.eqLow);
-        f.eqLowPos = slide("bEqLowFreq", 1, e.eqLowPos);
-        f.eqMid = slide("bEqMid", 10, e.eqMid);
-        f.eqMidPos = slide("bEqMidFreq", 1, e.eqMidPos);
-        f.eqWidth = slide("bEqMidWidth", 10, e.eqWidth);
-        f.eqHigh = slide("bEqHigh", 10, e.eqHigh);
-        f.eqHighPos = slide("bEqHighFreq", 1, e.eqHighPos);
-        f.eqCutLowPos = slide("bEqCutLowFreq", 1, e.eqCutLowPos);
-        f.eqCutLowQ = slide("bEqCutLowQ", 100, e.eqCutLowQ);
-        f.eqCutHighPos = slide("bEqCutHighFreq", 1, e.eqCutHighPos);
-        f.eqCutHighQ = slide("bEqCutHighQ", 100, e.eqCutHighQ);
-        const auto on = own("bEqOn");
-        f.eqOn = on ? on->b : e.eqOn;
-        // Each band's switch (23 Nov), the lower hand's where the upper has none of its own.
-        const auto ownFlag = [&](const char* key, bool a) { const auto v = own(key); return v ? v->b : a; };
-        f.eqLowOn = ownFlag("bEqLowOn", e.eqLowOn); f.eqMidOn = ownFlag("bEqMidOn", e.eqMidOn);
-        f.eqHighOn = ownFlag("bEqHighOn", e.eqHighOn); f.eqCutLowOn = ownFlag("bEqCutLowOn", e.eqCutLowOn);
-        f.eqCutHighOn = ownFlag("bEqCutHighOn", e.eqCutHighOn);
-      }
-      if (!handLinked(brain, kHandSpace)) {
-        f.spWidth = slide("bSpaceWidth", 100, e.spWidth);
-        f.spTurn = slide("bSpaceTurn", 1, e.spTurn);
-        f.spSwing = slide("bSpaceSwing", 100, e.spSwing);
-        f.spOffset = slide("bSpaceOffset", 10, e.spOffset);
-        const auto sync = own("bSpaceSync");
-        f.spSync = sync ? utf16To8(sync->s) : e.spSync;
-        const auto full = own("bSpaceFull");
-        f.spFull = full ? full->b : e.spFull;
-      }
+      echoReadB(f, e, own, [&](int kind) { return handLinked(brain, rackSection(kind)); });
     }
     syncEchoB(brain, gen);
     syncEchoPanel(brain, keys);
-    // The rack (R1) that plays, after the echoes so both layers are told, and (R3) the face's text box of it.
+    /* The further modules (R4), each read off its instance fields as the
+       first-made is off today's names (extraFace), B's its own where the
+       setup gives any of its B fields with bPlane on, as a type's module's
+       are, or a routing on it has its own depth on the upper hand; settled
+       with the rest at the end (linksSettle). */
     {
-      const std::vector<RackId> entries = rackEntries(given ? partialIn.get("rack") : nullptr);
-      brain.rackCount = 0;
-      for (const auto& e : entries) brain.rack[static_cast<std::size_t>(brain.rackCount++)] = e;
+      const Json* bPlane = given ? partial.get("bPlane") : nullptr;
+      const bool rackOwnB = bPlane && bPlane->type == Json::Type::Bool && bPlane->b;
+      for (int k = 0; k < brain.rackCount; k++) {
+        const int slot = brain.rackSlot[static_cast<std::size_t>(k)];
+        if (slot < kRackPlaces) continue;
+        Brain::Extra& x = brain.extras[static_cast<std::size_t>(slot)];
+        x = Brain::Extra {};
+        x.id = brain.rack[static_cast<std::size_t>(k)];
+        const Json face = extraFace(partialIn, x.id);
+        const auto fieldX = [&](std::string_view key) { const Json* v = face.get(key); return setupField(v ? v : defaults.get(key), key); };
+        echoReadA(x.a, fieldX);
+        x.b = x.a;
+        bool ownB = false;
+        if (rackOwnB)
+          forFaceRenames([&](const RackRename& r) { if (std::string_view(r.code) == kRackCodes[x.id.place] && face.get(r.b)) ownB = true; });
+        const std::string prefix = "fx." + rackInstText(x.id) + ".";
+        for (const auto& r : routedAll) if (r.amountB && r.destId.rfind(prefix, 0) == 0) ownB = true;
+        x.own = ownB;
+        const auto ownX = [&](std::string_view key) { return setupOwn(face.get(key), key); };
+        echoReadB(x.b, x.a, ownX, [&](int kind) { return kind != x.id.place || !x.own; });
+      }
     }
+    extrasSync(brain, gen);
+    extrasPanel(brain, keys);
+    // The rack (R1) that plays, after the echoes so both layers are told, and (R3) the face's text box of it.
     panel.setText("rack", rackShown(brain));
     rackSend(brain, gen);
   }
@@ -2499,10 +3148,10 @@ inline void sliderInput(const std::string& id, Brain& b, Generator& gen, Keyboar
     syncPlane(b, gen);
   }
   // Spin's (1 Dec), each in its own units: the ratio and the hertz in hundredths, Low keep in hertz.
-  // Orbit's (1 Dec): Ring and Colour, in hundredths.
-  else if (id == "pl1-orbitRing" || id == "pl1-orbitColour") {
+  // Orbit's (1 Dec): Ring and Colour, and since 2 Dec the Mallet, in hundredths.
+  else if (id == "pl1-orbitRing" || id == "pl1-orbitColour" || id == "pl1-orbitMallet") {
     Brain::PlaneShape& p = planeTarget(b, keys);
-    (id == "pl1-orbitRing" ? p.orbitRing : p.orbitColour) = v / 100;
+    (id == "pl1-orbitRing" ? p.orbitRing : id == "pl1-orbitColour" ? p.orbitColour : p.orbitMallet) = v / 100;
     syncPlanePanel(b, keys);
     syncPlane(b, gen);
   }
@@ -2521,58 +3170,12 @@ inline void sliderInput(const std::string& id, Brain& b, Generator& gen, Keyboar
   }
   // B's alone, whichever layer is on the panel.
   else if (id == "pl1-turn") { b.planeB.turn = v / 100; syncPlanePanel(b, keys); syncPlane(b, gen); }
-  else if (id == "dl1-mix" || id == "dl1-ms" || id == "dl1-feedback" || id == "dl1-tone" || id == "dl1-lowCut"
-           || id == "dl1-width" || id == "dl1-wow" || id == "dl1-shift" || id == "ch1-copies" || id == "ch1-wander"
-           || id == "ch1-width" || id == "ch1-mix" || id == "ch1-rate"
-           || id == "ch1-depth" || id == "ch1-time" || id == "ch1-feedback" || id == "ph1-mix"
-           || id == "ph1-rate" || id == "ph1-depth" || id == "ph1-feedback" || id == "rv1-mix"
-           || id == "rv1-size" || id == "rv1-tone" || id == "rv1-pre" || id == "rv1-spread"
-           || id == "eq1-low" || id == "eq1-lowFreq" || id == "eq1-mid" || id == "eq1-midFreq" || id == "eq1-midWidth"
-           || id == "eq1-high" || id == "eq1-highFreq" || id == "eq1-cutLowFreq" || id == "eq1-cutLowQ" || id == "eq1-cutHighFreq"
-           || id == "eq1-cutHighQ" || id == "sp1-width" || id == "sp1-turn" || id == "sp1-swing" || id == "sp1-offset") {
-    // Each module's own target (G6).
-    const int sec = handSectionOfControl(id);
-    Brain::EchoState& e = echoTarget(b, keys, sec);
-    if (id == "dl1-mix") e.mix = v / 100;
-    else if (id == "dl1-ms") e.ms = v;
-    else if (id == "dl1-feedback") e.feedback = v / 100;
-    else if (id == "dl1-tone") e.tone = v / 100;
-    else if (id == "dl1-lowCut") e.lowCut = v / 100;
-    else if (id == "dl1-width") e.width = v / 100;
-    else if (id == "dl1-wow") e.wow = v / 100;
-    else if (id == "dl1-shift") e.shiftHz = v / 10;
-    else if (id == "ch1-copies") e.driftCopies = v;
-    else if (id == "ch1-wander") e.driftWander = v / 100;
-    else if (id == "ch1-width") e.driftWidth = v / 100;
-    else if (id == "ch1-mix") e.chorus = v / 100;
-    else if (id == "ch1-rate") e.rate = v / 100;
-    else if (id == "ch1-depth") e.depthMs = v / 10;
-    else if (id == "ch1-time") e.centreMs = v / 10;
-    else if (id == "ch1-feedback") e.chorusFeedback = v / 100;
-    else if (id == "ph1-mix") e.phaser = v / 100;
-    else if (id == "ph1-rate") e.phRate = v / 100;
-    else if (id == "ph1-depth") e.phDepth = v / 100;
-    else if (id == "ph1-feedback") e.phFeedback = v / 100;
-    else if (id == "rv1-mix") e.rvMix = v / 100;
-    else if (id == "rv1-size") e.rvSize = v / 100;
-    else if (id == "rv1-tone") e.rvTone = v / 100;
-    else if (id == "rv1-pre") e.rvPre = v;
-    else if (id == "rv1-spread") e.rvSpread = v / 100;
-    else if (id == "eq1-low") e.eqLow = v / 10;
-    else if (id == "eq1-lowFreq") e.eqLowPos = v;
-    else if (id == "eq1-mid") e.eqMid = v / 10;
-    else if (id == "eq1-midFreq") e.eqMidPos = v;
-    else if (id == "eq1-midWidth") e.eqWidth = v / 10;
-    else if (id == "eq1-high") e.eqHigh = v / 10;
-    else if (id == "eq1-highFreq") e.eqHighPos = v;
-    else if (id == "eq1-cutLowFreq") e.eqCutLowPos = v;
-    else if (id == "eq1-cutLowQ") e.eqCutLowQ = v / 100;
-    else if (id == "eq1-cutHighFreq") e.eqCutHighPos = v;
-    else if (id == "sp1-width") e.spWidth = v / 100;
-    else if (id == "sp1-turn") e.spTurn = v;
-    else if (id == "sp1-swing") e.spSwing = v / 100;
-    else if (id == "sp1-offset") e.spOffset = v / 10;
-    else e.eqCutHighQ = v / 100;
+  /* A rack module's slider, the first-made's of its type (the brain names it
+     "dl1-mix" whatever its number, rackCanonical), into each module's own
+     target (G6), by echoSetRange's table, which a further module's reads too. */
+  else if (const RackId r = id.size() > 4 && id[3] == '-' ? rackIdAscii(std::string_view(id).substr(0, 3)) : RackId {};
+           r.place > kRackPlane && r.number == 1
+           && echoSetRange(echoTarget(b, keys, rackSection(r.place)), r.place, std::string_view(id).substr(4), v)) {
     syncEchoPanel(b, keys);
     syncEcho(b, gen);
   }
@@ -2603,8 +3206,19 @@ inline void sliderInput(const std::string& id, Brain& b, Generator& gen, Keyboar
 
 // A hand on a slider: the value written as the browser takes it, then the
 // slider's handler.
+/* A further module's slider (R4), under its own id, into its own target and
+   on to its slot. */
+inline void extraSlider(const std::string& id, int slot, Brain& b, Generator& gen, const Keyboard& keys) {
+  const RackControlHere c = rackControlHere(b, id);
+  if (!echoSetRange(extraTarget(b, keys, slot), c.place, c.name, b.panel.range(id))) return;
+  extraPanel(b, keys, slot);
+  extraSend(b, gen, slot);
+}
 inline void moveSlider(const std::string& id, std::u16string written, Brain& b, Generator& gen, Keyboard& keys,
                        std::vector<Lfo>& lfos) {
+  // The first-made of a type under the name the brain gives it, and a further module by its own (R4).
+  if (const auto canon = rackCanonical(b, id)) { moveSlider(*canon, std::move(written), b, gen, keys, lfos); return; }
+  if (const int s = extraSlotOf(b, id); s >= 0) { if (b.panel.setRange(id, std::move(written))) extraSlider(id, s, b, gen, keys); return; }
   if (b.panel.setRange(id, std::move(written))) sliderInput(id, b, gen, keys, lfos);
 }
 // And to a number, as a host parameter moves it: the slider's value as the
@@ -2626,8 +3240,24 @@ inline void moveSliderTo(const std::string& id, double value, Brain& b, Generato
    the page's own storage rather than in a setup; layer B's editing, which
    swaps the panel between the layers (the panel here always writes layer A);
    and the MIDI out's port, which in the plugin is the host's. */
+/* A further module's menu or switch (R4), by echoSetChoice's table: false
+   for a name its type has not got. */
+inline bool extraChoice(const std::string& id, int slot, const std::u16string& written, bool checked, Brain& b, Generator& gen,
+                        const Keyboard& keys) {
+  const RackControlHere c = rackControlHere(b, id);
+  const bool menu = selectSpec(id) != nullptr;
+  if (menu) b.panel.setSelect(id, written);
+  const std::string text = menu ? b.panel.select(id) : utf16To8(written);
+  const EchoChoice done = echoSetChoice(extraTarget(b, keys, slot), c.place, c.name, text, checked);
+  if (done == EchoChoice::None) return false;
+  if (done == EchoChoice::SetShown) extraPanel(b, keys, slot);
+  extraSend(b, gen, slot);
+  return true;
+}
 inline bool controlChange(const std::string& id, const std::u16string& written, bool checked, Brain& b, Generator& gen,
                           Keyboard& keys, std::vector<Lfo>& lfos) {
+  if (const auto canon = rackCanonical(b, id)) return controlChange(*canon, written, checked, b, gen, keys, lfos);
+  if (const int s = extraSlotOf(b, id); s >= 0) return extraChoice(id, s, written, checked, b, gen, keys);
   Controls& panel = b.panel;
   // A menu takes only a value it has; one it has not got reads "". LFO 2's
   // menus are made when it is chosen, from the lists LFO 1's are.
@@ -2846,26 +3476,7 @@ inline void copyHand(Brain& b, Generator& gen, int sec, int from, int to) {
     return;
   }
   if (sec >= kHandPhaser) {
-    const Brain::EchoState& f = from == 0 ? b.echo : b.echoB;
-    Brain::EchoState& t = from == 0 ? b.echoB : b.echo;
-    if (sec == kHandDelay) {
-      t.mix = f.mix; t.ms = f.ms; t.sync = f.sync; t.feedback = f.feedback; t.pingPong = f.pingPong;
-      t.tone = f.tone; t.lowCut = f.lowCut; t.width = f.width; t.wow = f.wow; t.phosphor = f.phosphor; t.shiftHz = f.shiftHz;
-    } else if (sec == kHandChorus) {
-      t.chorus = f.chorus; t.rate = f.rate; t.depthMs = f.depthMs; t.centreMs = f.centreMs; t.chorusFeedback = f.chorusFeedback;
-      t.drift = f.drift; t.driftCopies = f.driftCopies; t.driftWander = f.driftWander; t.driftWidth = f.driftWidth;
-    } else if (sec == kHandPhaser) {
-      t.phaser = f.phaser; t.phRate = f.phRate; t.phDepth = f.phDepth; t.phFeedback = f.phFeedback;
-    } else if (sec == kHandEq) {
-      t.eqLow = f.eqLow; t.eqLowPos = f.eqLowPos; t.eqMid = f.eqMid; t.eqMidPos = f.eqMidPos; t.eqWidth = f.eqWidth;
-      t.eqHigh = f.eqHigh; t.eqHighPos = f.eqHighPos; t.eqOn = f.eqOn;
-      t.eqCutLowPos = f.eqCutLowPos; t.eqCutLowQ = f.eqCutLowQ; t.eqCutHighPos = f.eqCutHighPos; t.eqCutHighQ = f.eqCutHighQ;
-      t.eqLowOn = f.eqLowOn; t.eqMidOn = f.eqMidOn; t.eqHighOn = f.eqHighOn; t.eqCutLowOn = f.eqCutLowOn; t.eqCutHighOn = f.eqCutHighOn;
-    } else if (sec == kHandSpace) {
-      t.spWidth = f.spWidth; t.spTurn = f.spTurn; t.spSwing = f.spSwing; t.spSync = f.spSync; t.spOffset = f.spOffset; t.spFull = f.spFull;
-    } else {
-      t.rvMix = f.rvMix; t.rvSize = f.rvSize; t.rvTone = f.rvTone; t.rvPre = f.rvPre; t.rvSpread = f.rvSpread;
-    }
+    echoCopyKind(from == 0 ? b.echoB : b.echo, from == 0 ? b.echo : b.echoB, rackKindOfSection(sec));
     return;
   }
   if (sec == kHandPicture) b.pictureHands[static_cast<std::size_t>(to)] = b.pictureHands[static_cast<std::size_t>(from)];
@@ -2898,29 +3509,10 @@ inline bool handsEqual(const Brain& b, const Generator& gen, int sec) {
         && q.scaleX == p.scaleX && q.scaleY == p.scaleY && q.shear == p.shear && b.planeB.turn == 0
         && q.each == p.each && q.soft == p.soft && q.type == p.type && q.spinByNote == p.spinByNote
         && q.spinRatio == p.spinRatio && q.spinHz == p.spinHz && q.spinHand == p.spinHand && q.spinMix == p.spinMix
-        && q.spinLowKeep == p.spinLowKeep && q.orbitRing == p.orbitRing && q.orbitColour == p.orbitColour;
+        && q.spinLowKeep == p.spinLowKeep && q.orbitRing == p.orbitRing && q.orbitColour == p.orbitColour
+        && q.orbitMallet == p.orbitMallet;
   }
-  const Brain::EchoState &e = b.echo, &f = b.echoB;
-  if (sec == kHandDelay)
-    return f.mix == e.mix && f.ms == e.ms && f.sync == e.sync && f.feedback == e.feedback && f.pingPong == e.pingPong
-        && f.tone == e.tone && f.lowCut == e.lowCut && f.width == e.width && f.wow == e.wow
-        && f.phosphor == e.phosphor && f.shiftHz == e.shiftHz;
-  if (sec == kHandChorus)
-    return f.chorus == e.chorus && f.rate == e.rate && f.depthMs == e.depthMs && f.centreMs == e.centreMs
-        && f.chorusFeedback == e.chorusFeedback && f.drift == e.drift && f.driftCopies == e.driftCopies
-        && f.driftWander == e.driftWander && f.driftWidth == e.driftWidth;
-  if (sec == kHandPhaser) return f.phaser == e.phaser && f.phRate == e.phRate && f.phDepth == e.phDepth && f.phFeedback == e.phFeedback;
-  if (sec == kHandReverb)
-    return f.rvMix == e.rvMix && f.rvSize == e.rvSize && f.rvTone == e.rvTone && f.rvPre == e.rvPre && f.rvSpread == e.rvSpread;
-  if (sec == kHandSpace)
-    return f.spWidth == e.spWidth && f.spTurn == e.spTurn && f.spSwing == e.spSwing && f.spSync == e.spSync
-        && f.spOffset == e.spOffset && f.spFull == e.spFull;
-  if (sec == kHandEq)
-    return f.eqLow == e.eqLow && f.eqLowPos == e.eqLowPos && f.eqMid == e.eqMid && f.eqMidPos == e.eqMidPos
-        && f.eqWidth == e.eqWidth && f.eqHigh == e.eqHigh && f.eqHighPos == e.eqHighPos && f.eqOn == e.eqOn
-        && f.eqCutLowPos == e.eqCutLowPos && f.eqCutLowQ == e.eqCutLowQ && f.eqCutHighPos == e.eqCutHighPos
-        && f.eqCutHighQ == e.eqCutHighQ && f.eqLowOn == e.eqLowOn && f.eqMidOn == e.eqMidOn && f.eqHighOn == e.eqHighOn
-        && f.eqCutLowOn == e.eqCutLowOn && f.eqCutHighOn == e.eqCutHighOn;
+  if (sec >= kHandPhaser) return echoKindEqual(b.echo, b.echoB, rackKindOfSection(sec));
   if (sec == kHandPicture) {
     const Brain::PictureHand &p = b.pictureHands[0], &q = b.pictureHands[1];
     if (p.amount != q.amount || p.strike != q.strike || p.responds != q.responds || p.feel != q.feel || p.rise != q.rise
@@ -2944,21 +3536,35 @@ inline void linksSettle(Brain& b, Generator& gen, const Matrix& matrix) {
   for (int sec = 0; sec < kHandSections; sec++) {
     if (handLinked(b, sec) || !handsEqual(b, gen, sec)) continue;
     bool routed = false;
-    for (const auto& r : matrix.kept()) if (r.amountB && handSectionOfDest(r.destId) == sec) routed = true;
+    for (const auto& r : matrix.kept()) if (r.amountB && routingSection(b, r.destId) == sec) routed = true;
     if (routed) continue;
     b.handOwn[static_cast<std::size_t>(sec)] = false;
+    moved = true;
+  }
+  // And each further module (R4), by its own state and the routings on its own id.
+  for (int s = kRackPlaces; s < kRackSlots; s++) {
+    Brain::Extra& x = b.extras[static_cast<std::size_t>(s)];
+    if (x.id.place < 0 || !x.own || !echoKindEqual(x.a, x.b, x.id.place)) continue;
+    const std::string prefix = "fx." + rackInstText(x.id) + ".";
+    bool routed = false;
+    for (const auto& r : matrix.kept()) if (r.amountB && r.destId.rfind(prefix, 0) == 0) routed = true;
+    if (routed) continue;
+    x.own = false;
     moved = true;
   }
   if (!moved) return;
   syncPlane(b, gen);
   syncEcho(b, gen);
+  extrasSync(b, gen);
 }
 inline void handsChanged(Brain& b, Generator& gen, const Keyboard& keys) {
   b.planeB.own = !handLinked(b, kHandPlane);
   syncPlane(b, gen);
   syncEcho(b, gen);
+  extrasSync(b, gen);
   syncPlanePanel(b, keys);
   syncEchoPanel(b, keys);
+  extrasPanel(b, keys);
   syncPictureHand(b, keys);
 }
 inline void setLink(Brain& b, Generator& gen, const Keyboard& keys, Matrix* matrix, int sec, bool on) {
@@ -2970,7 +3576,7 @@ inline void setLink(Brain& b, Generator& gen, const Keyboard& keys, Matrix* matr
     if (on) {
       std::vector<Routing> next;
       for (Routing r : matrix->kept()) {
-        if (handSectionOfDest(r.destId) == sec && r.amountB) {
+        if (routingSection(b, r.destId) == sec && r.amountB) {
           const double depth = from == 1 ? *r.amountB : r.amount;
           r.amountB.reset();
           r.amount = depth;
@@ -2990,6 +3596,13 @@ inline void setLink(Brain& b, Generator& gen, const Keyboard& keys, Matrix* matr
 // whether it knew the control, so the plugin keeps only what did something.
 // The matrix, where it is given, for a link's routings (G6).
 inline bool controlClick(const std::string& id, Brain& b, Generator& gen, Keyboard& keys, Matrix* matrix = nullptr) {
+  // The first-made of a type under the brain's name for it, and a further module's link (R4).
+  if (const auto canon = rackCanonical(b, id)) return controlClick(*canon, b, gen, keys, matrix);
+  if (const int s = extraSlotOf(b, id); s >= 0) {
+    if (rackControlHere(b, id).name != "link") return false;
+    extraSetLink(b, gen, keys, matrix, s, b.extras[static_cast<std::size_t>(s)].own);
+    return true;
+  }
   // A section's link (G6): pressed, the other way.
   for (int sec = 0; sec < kHandSections; sec++) {
     if (id != handSections()[static_cast<std::size_t>(sec)].link) continue;

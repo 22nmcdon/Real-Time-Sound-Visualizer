@@ -111,9 +111,16 @@ class Mseg {
       const double share = tone_->velAmount;
       scale_ = share == 1 ? velocity_ : 1 - share * (1 - velocity_);
       idle_ = false; holding_ = false;
+      starts_++;
       enter(0);
     }
   }
+  /* How many times its attack has started (2 Dec): a note from silence or
+     over a release, a one-shot struck afresh, and a restrike - every start
+     the legato rule allows, and no other. What Orbit's Mallet strikes at in
+     Mono and Dyad, by comparing it with the count it last saw; a reset leaves
+     it alone, so nothing is struck by an envelope put back. */
+  unsigned starts() const { return starts_; }
 
   // Struck again from where it is (23 Nov, Retrigger): the attack climbs from the present level, at the new velocity.
   void restrike(double vel) {
@@ -235,6 +242,7 @@ class Mseg {
   std::uint32_t serial_;
   bool idle_ = true, holding_ = false, held_ = false, line_ = false, rising_ = false;
   int seg_ = 0;
+  unsigned starts_ = 0;
   double value_ = 1;
   double velocity_ = 1;
   // What the level is scaled by: the velocity, or as much of it as the tone's velAmount says.

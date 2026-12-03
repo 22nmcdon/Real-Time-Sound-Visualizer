@@ -67,7 +67,7 @@ with sync_playwright() as pw:
     p.evaluate("() => { setView('bench'); setBenchTab('space'); }"); p.wait_for_timeout(300)
 
     print("\n--- its place ---")
-    order = p.evaluate("() => Array.from(document.querySelectorAll('#rackGroup > .fx-module')).map((m) => m.dataset.fx)")
+    order = p.evaluate("() => Array.from(document.querySelectorAll('#rackList > .fx-module')).map((m) => m.dataset.fx)")
     check("Space is after the Plane and before the EQ", order[:3] == ["plane", "space", "eq"], str(order))
 
     print("\n--- the switch is a view over its values ---")

@@ -48,7 +48,8 @@ Width, Turn, Swing, Swing in, Offset and the whole rotation, and the Plane's old
 and on 1 Dec, the Plane's types: the Type switch and the menu it drives, Spin's Mix, Rate (of the note and in
 hertz), Rate in, its switch and menu, Hand and Low keep, and the host's Plane amount, hidden, with Twist and the bends
 Custom's); and again on 1 Dec, the Delay's Shift and its Even · Phosphor with the menu it drives, and the Chorus's
-Chorus · Drift with its menu and Drift's Width, Copies and Wander, the Centre's words saying Drift's Delay.
+Chorus · Drift with its menu and Drift's Width, Copies and Wander, the Centre's words saying Drift's Delay;
+and on 2 Dec, Orbit's Mallet.
 Each line was checked against the control's code, its section's notes and the help sheet.
 
 ## Questions for the owner
@@ -105,6 +106,7 @@ them; G3b gives each a `data-say` with the key in the first column:
 | fx-switch | A rack module's switch | Takes the Mix to nought and keeps it; on puts it back, or its start. The EQ's keeps its curve: on, it is heard. Its tag names what the Picture moves. | 149 |
 | fx-arrow | A rack module's arrow | Opens the rest of this module under it, one module at a time. | 61 |
 | fx-handle | A rack module's handle | Drag to move the module anywhere below the Plane, the Reverb too, or give it the keyboard and use the arrows. The Plane stays on top. | 133 |
+| fx-menu | A rack module's dots | Duplicate this module, its settings and routings straight after it; delete it and its routings; or move it up or down. | 118 |
 | mod-card | A modulation card | Drag it onto a knob to move that knob with this source; press it to open its editor and show its ring on every knob it is on. | 125 |
 | route-switch | A source’s switch in Routings | Off silences every routing from this source and keeps them; on puts them back as they were. A silence is kept with the sound. | 125 |
 | tab-play | The Play tab | What you play: the keyboard and its expression, the generator and its envelope, the voice filter. | 97 |
@@ -283,6 +285,7 @@ The band across the top of Play (17 Nov, `play-redesign.md`; with room since 19 
 | id | name | line | chars | paragraph |
 |---|---|---|---|---|
 | rack | Rack order | The modules from top to bottom, the order the sound goes through them. Drag one by its handle, or the arrow keys; the Plane stays on top. | 137 | yes — what the order changes (phaser before the delay keeps each repeat’s sweep; after, the repeats are swept with what you play now; a module after the reverb shapes its cloud, and its line says so); one order for both hands; the sound changes on letting go |
+| rackAdd | Add | Puts in another module, of any type, more than one of a kind if you like; it arrives on and opened. Greyed where the CPU or one Plane says no. | 142 | yes — up to sixteen; a new one stands where its type starts in the rack; the menu says how many of each still fit; Undo takes it out again |
 
 ### Plane
 
@@ -300,7 +303,8 @@ The band across the top of Play (17 Nov, `play-redesign.md`; with room since 19 
 | pl1-spinLowKeep | Low keep | Leaves everything under this frequency unshifted, so the bass stays where it is while what is above it moves. Off at nought. | 124 | - |
 | pl1-orbitRing | Ring | How much Orbit rings over each note and how long: nought is off, and every step up rings a little more and a little longer, to four seconds. | 140 | yes — a strong ring makes the start of each note quieter and the ring swells up to it, the loudness kept near the dry's; on a pure tone it can only swell under the note and carry it on after |
 | pl1-orbitColour | Colour | Where Orbit rings: low in each note's harmonics to the left, high to the right, leaning one way of turning or the other; near the top the ring moves. | 138 | yes — it never rings only one way, so something always rings, a sine included; the governor may ring only the lower four of eight on a heavy chord, and the line says so |
-| pl1-orbitNote | Orbit | What Orbit does: a ring at each note's harmonics, more the way the figure turns. On a pure tone it can only swell and carry the note on. | 135 | - |
+| pl1-orbitMallet | Mallet | How hard each note's start strikes Orbit's ring, by the note's velocity: its own harmonics, so a sine rings in all of them. Nought is none. | 139 | yes — the strike follows the note's own loudness as it starts, so a sound that swells in is barely struck; in Mono and Dyad a legato note is not struck again unless Retrigger is on; louder only, and the loudness is kept near today's Orbit |
+| pl1-orbitNote | Orbit | What Orbit does: a ring at each note's harmonics, more the way the figure turns. On a pure tone it only swells, unless the Mallet strikes the rest. | 147 | - |
 | pl1-amount | Plane amount | The host's one knob on the Plane: Spin's Mix, Orbit's Ring, Crush's grid, or an older setup's Twist. Its dot is on that control. | 130 | - |
 | pl1-twist | Twist | Custom's: turns each point by more the further it is from the middle, so loud parts swirl and the quiet centre stays still. | 129 | yes — the reading is the turn at full scale; a source swirls it half a turn at most, in every type; the Picture's Memory no longer pushes it (2 Dec, the owner's) |
 | rotate | Screen turn | From an older setup: turns the figure on the screen only, and Scan reads it turned. Space's Turn turns the sound itself. | 120 | yes — shown only while a setup has it away from nought; nothing new writes it; worth most with a source on it; Numbers read decides whether the readings follow it |

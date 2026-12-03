@@ -47,9 +47,11 @@ on the wall clock a loaded machine moved the ratios by a tenth or two (morph
 x7 1.54 of the median beside six busy loops, 1.34 alone, against 1.6), and on
 the thread's own it reads as it does alone (README).
 """
-import json, math, os, subprocess
+import json, math, os, re, subprocess
 
 import numpy as np
+
+from pieces.kit import INCLUDE
 
 RATE = 44100
 BH = (0.35875, 0.48829, 0.14128, 0.01168)
@@ -449,3 +451,36 @@ def run(kit):
     r = go([dear_load, "layered", "voices 0 " + chord(48), "voices 1 " + chord(60), "set unison 7", "set unison 7 1",
             "set drive 0.5", "set drive 0.5 1", "run 128", "budget"])
     null("the dearest preset with seven copies and drive on both layers is thinned", thinned(r.budgets[0]), str(r.budgets[0]))
+
+    # The rack's costs by type (the free rack's R4, 3 Dec): each module timed in its plain mode on a held chord,
+    # beside the same rig with nothing in the rack on and with the Plane's own pass at 2x, which the governor
+    # costs 30, so a module's cost is 30 times its time over the Plane's. Read inside a round, as above, so a
+    # round and the times it is judged by share the machine's state. rack_places.h's kRackCost is what each
+    # further module asks, and the ceiling is worked out from it; held to the same side as every other term -
+    # nothing cheaper in the model than on the machine, past 1.6 of what is measured. The first-made of each
+    # type is still the lump of 5.3 (generator.h), which this measure says is far cheaper than one of each
+    # (printed below), and left for the owner to hear.
+    text = open(os.path.join(INCLUDE, "scope", "rack_places.h"), encoding="utf-8").read()
+    rack_cost = dict(zip(["plane", "space", "eq", "phaser", "chorus", "delay", "reverb"],
+                         [float(v) for v in re.search(r"kRackCost\[kRackPlaces\] = \{([^}]*)\}", text).group(1).split(",")]))
+    rack_cases = {"base": {}, "plane2x": {"planeMirror": 1, "planeOS": 2}, "space": {"spaceWidth": 130},
+                  "eq": {"eqOn": True, "eqLow": 30, "eqMid": 30, "eqHigh": 30}, "phaser": {"phaserMix": 50},
+                  "chorus": {"chorusMix": 50}, "delay": {"delayMix": 50}, "reverb": {"reverbMix": 50}}
+    rack_script = lambda f: ["setup " + json.dumps(dict({"shape": "sine"}, **f)), "voices 0 " + chord(48, n=3), "run 512", "time 3"]
+    rack_names = list(rack_cases)
+    rack_rounds = {n: [] for n in rack_names[2:]}
+    for r in range(ROUNDS):
+        turn = rack_names[r % len(rack_names):] + rack_names[:r % len(rack_names)]
+        t = {n: go(rack_script(rack_cases[n])).times[0] for n in (turn if r % 2 == 0 else turn[::-1])}
+        for n in rack_rounds: rack_rounds[n].append(30 * (t[n] - t["base"]) / max(1e-9, t["plane2x"] - t["base"]))
+    rack_med = {n: sorted(v)[len(v) // 2] for n, v in rack_rounds.items()}
+    for n, v in rack_rounds.items():
+        print("    rack %-7s %5.1f a pass measured (rounds %.1f to %.1f), %4.1f in the model"
+              % (n, rack_med[n], min(v), max(v), rack_cost[n]))
+    print("    one of each, measured: %.1f a pass, against the lump's 5.3" % sum(rack_med.values()))
+    rack_cheap = {n: round(rack_med[n] / rack_cost[n], 2) for n in rack_med if rack_med[n] > 1.6 * rack_cost[n]}
+    check("no rack module is costed cheaper than the core spends on it, past 1.6 times what is measured", rack_cheap == {}, str(rack_cheap))
+    rack_quarter = {n: rack_med[n] / (rack_cost[n] / 4) for n in rack_med}
+    null("the same rule goes red on a model a quarter of kRackCost", any(v > 1.6 for v in rack_quarter.values()),
+         str({n: round(v, 2) for n, v in rack_quarter.items()}))
+    check("and every module measured costs something, so the times read the module", all(v > 1 for v in rack_med.values()), str(rack_med))

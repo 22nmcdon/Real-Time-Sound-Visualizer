@@ -74,6 +74,28 @@ into the code (JUCE, a library, a table) are a separate, legal matter and live w
   speed limit does to chords (**Beam**).
 - **Martin Holters**, "Antiderivative Antialiasing for Stateful Systems", DAFx-19.
 
+### Exciting a resonator: Orbit's Mallet (2 Dec; the study, `web/docs/listening/orbit-excite/`, is on `claude/orbit-excite-study`)
+
+- **Kevin Karplus and Alex Strong**, "Digital Synthesis of Plucked-String and Drum Timbres",
+  *Computer Music Journal* 7(2) (1983). A burst of noise into a tuned loop that does the rest: the
+  plainest case of a short excitation giving a resonator every harmonic, the study's noise candidate
+  (heard, and out: the owner found noise in every form "feels broken").
+- **Jean-Marie Adrien**, "The missing link: modal synthesis", in De Poli, Piccialli and Roads (eds.),
+  *Representations of Musical Signals*, MIT Press (1991). A sound as modes plus what strikes them,
+  kept apart: the Mallet feeds the bank and never the dry.
+- **Perry R. Cook**, "Physically Informed Sonic Modeling (PhISM): Synthesis of Percussive Sounds",
+  *Computer Music Journal* 21(3) (1997). Short noise bursts into a small resonator bank as a mallet,
+  a shaker or a drop: that a few milliseconds is enough, and the droplet image.
+- **Antoine Chaigne and Anders Askenfelt**, "Numerical simulations of piano strings", *JASA* 95(2)
+  (1994): the felt hammer's contact grows shorter the harder it is struck. The study tried a burst
+  that did the same; its falls sounded alike, so the Mallet's is a fixed 60 ms.
+- Mutable Instruments **Elements** (Émilie Gillet), its exciter section (bow, blow, strike) into a
+  modal resonator, the strike on few controls: the one-knob Mallet.
+- **Manfred R. Schroeder**, "Synthesis of Low-Peak-Factor Signals and Binary Sequences with Low
+  Autocorrelation", *IEEE Transactions on Information Theory* 16(1) (1970). Phases for a set of
+  equal harmonics, pi k (k - 1) / N, that keep their spectrum and lower their crest: the Mallet's
+  eight harmonics (`orbitStrike`), which all in phase, round 1's, rang the bank as a pulse train.
+
 ## The screen as memory; scanned synthesis; wave terrain
 
 - **Bill Verplank, Max Mathews and Robert Shaw**, "Scanned Synthesis", ICMC 2000, and **Verplank and

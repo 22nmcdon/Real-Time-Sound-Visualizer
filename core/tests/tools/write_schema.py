@@ -56,7 +56,7 @@ BOTTOM = """};
 
 def page_fields():
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
-        f.write("fields\nracktypes\nrackdefault\nbindings\nfacefields\n")
+        f.write("fields\nracktypes\nrackdefault\nfacebindings\nfacefields\n")
         path = f.name
     try:
         out = subprocess.run(["node", os.path.join(HERE, "setup_page.mjs"), path], check=True,
@@ -71,7 +71,8 @@ def page_fields():
 
 def core_tables(lines):
     """The core's table and RACK_TYPES, as text, from the page's five lines:
-    SETUP_FIELDS, RACK_TYPES, RACK_DEFAULT, RACK_BINDINGS and FACE_FIELDS."""
+    SETUP_FIELDS, RACK_TYPES, RACK_DEFAULT, RACK_FACE_BINDINGS (the frozen RACK_BINDINGS and
+    the instance fields born since) and FACE_FIELDS."""
     table = json.loads(lines[0], object_pairs_hook=collections.OrderedDict)
     types = json.loads(lines[1], object_pairs_hook=collections.OrderedDict)
     default = json.loads(lines[2])

@@ -31,9 +31,10 @@ and what is checked for it, each with its null:
   rack does not hold, reaches nothing.
 - The face's order menu not the order it names: moved to "dcp" and "cpd",
   each is fxOrder's on the old build; the null, the menu left alone, is not.
-- A second instance of a type kept (R1 builds none on the fly, so one a
-  type): a routing on `dl2` beside `dl1` reaches nothing; the null, the same
-  routing on `dl1`, is heard.
+- A second instance of a type not a module (since R4, when the rack holds
+  more than one of a type): a routing on `dl2` beside `dl1` is heard; the
+  null, a routing on `dl3`, which the rack does not hold, reaches nothing.
+  (R1 to R3 dropped the second and held the opposite.)
 - Today's names in a version-17 setup read as the module's settings (a
   name read two ways): the figure's fields under today's names, stamped 17,
   play the rack at rest; the null, the same as a version-16 code, is heard.
@@ -172,15 +173,17 @@ def run(kit):
     null("the same field with the instance in the rack is heard",
          h(code(dict(gone, **{"dl1.mix": 45, "rack": "pl1 sp1 eq1 ph1 ch1 dl1 rv1"}), 17)) != h(code(gone, 17)))
 
-    # The face's order menu (restore.h's rackReorder), and a second of a type dropped (R1's one a type).
+    # The face's order menu (restore.h's rackReorder), and a second of a type (dropped in R1 to R3, kept since R4).
     menu = {o: h(code(v17(FIG), 17), [["control", "fxOrder", o]]) for o in ("dcp", "cpd")}
     check("the face's order menu puts the phaser, chorus and delay in its order where they stand: fxOrder's on the old build",
           menu["dcp"] == old["fxOrder dcp"] and menu["cpd"] == old["fxOrder cpd"])
     null("the menu left alone is the default, not the order asked", h(code(v17(FIG), 17)) != old["fxOrder dcp"])
     two = v17(dict(FIG, l0r=400), "pl1 sp1 eq1 ph1 ch1 dl1 dl2 rv1")
-    check("a second delay is dropped from the rack (one instance a type in R1): a routing on it reaches nothing",
-          h(code(dict(two, mod="lfo1>fx.dl2.mix@0.600"), 17)) == h(code(two, 17)))
-    null("the same routing on the delay the rack holds is heard", h(code(dict(two, mod="lfo1>fx.dl1.mix@0.600"), 17)) != h(code(two, 17)))
+    # Since R4 a second delay is a module of its own (pieces/rackedit.py): a routing on it is heard.
+    check("a second delay is kept in the rack (R4): a routing on it is heard",
+          h(code(dict(two, mod="lfo1>fx.dl2.mix@0.600", **{"dl2.mix": 30}), 17)) != h(code(dict(two, **{"dl2.mix": 30}), 17)))
+    null("and a routing on a third the rack does not hold reaches nothing",
+         h(code(dict(two, mod="lfo1>fx.dl3.mix@0.600", **{"dl2.mix": 30}), 17)) == h(code(dict(two, **{"dl2.mix": 30}), 17)))
 
     # Today's names in a version-17 setup mean nothing (setup.h's faceSetupOf drops them).
     check("today's names in a version-17 setup are not read: the figure's fields under them play the base's rack at rest",

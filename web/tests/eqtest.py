@@ -91,7 +91,7 @@ with sync_playwright() as pw:
     print("\n--- its place ---")
     # Third by default, after the Plane and Space; since the free rack's R3 its handle moves it anywhere under the
     # Plane, as every module's but the Plane's does (racktest.py holds the moving).
-    places = p.evaluate("""() => { const shown = () => Array.from(document.querySelectorAll('#rackGroup > .fx-module')).map((m) => m.dataset.fx);
+    places = p.evaluate("""() => { const shown = () => Array.from(document.querySelectorAll('#rackList > .fx-module')).map((m) => m.dataset.fx);
       const at = shown(); setRack(['pl1', 'sp1', 'ph1', 'ch1', 'dl1', 'rv1', 'eq1']); const last = shown();
       setRack(rackEntriesOf(RACK_DEFAULT)); return { at, last }; }""")
     check("third by default, after the Plane and Space, and its handle's rack can put it last, after the Reverb",

@@ -9231,6 +9231,69 @@ before there is a figure on the screen. The load that makes the instrument keeps
 which start 0.1 to 0.2 s after `make` - four pieces' recordings, Scan's lone-note level across the
 modes and a click in Orbit's crossed hands - for no player's benefit.
 
+## Orbit's Mallet, and two things round 2 never played (2 Dec)
+
+The Mallet is round 2's v60 (`claude/orbit-excite-study`, `round2.html`) made a knob on Orbit's line:
+a burst of each note's own first eight harmonics into the modes, never the dry (`orbit.h`'s
+`orbitStrike`). Built beside the prototype and played the same phrase, the core is the prototype
+to the bit while each voice sounds. The rings let go differ by about 0.02 dB, because the trim
+now counts the burst on the tails too, where the prototype trimmed only the voices. The trim's
+count is folded into Orbit's own (`k + trimB m^2` is exactly the prototype's `trimBy`), so nothing
+multiplies the voice a second time.
+
+Round 2 calibrated its level on single notes and on chords that hide a burst (the felt piano).
+A sine triad struck at velocity 100 found two faults it could not have heard. Voices struck
+together from silence all start at phase nought, so a chord's three bursts peaked in one sample.
+And the burst's ring is the modes at four times Orbit's Amount, which grows 2.5 times from Ring 55
+to Ring 100 while the dry onset does not. Together they took that triad's onset 2.6 dB past
+today's Orbit at Ring 85 (3.3 at Ring 100) and drove the limiter 1.4 dB. Now each voice struck
+with others starts its pattern a golden angle on from the one before (a time shift: the same
+spectrum), and the Amount is divided out of the burst, so its ring is Ring 55's at every Ring.
+That makes Ring how much each note rings and the Mallet how hard it is struck. The first version
+of the shift keyed it on the voice's birth count, which moved a lone note's pattern too, and some
+shifts meet the 2 ms rise worse than none: round 2's one-note dynamics went 2.4 dB over. Only
+notes struck in the same sample are shifted, the first not at all. Counted by the call that
+births them, though, it still did nothing: a chord from MIDI arrives a note per call, so every
+note was the first. The triad's checks passed regardless, on the Amount divided out alone, and
+only the mutation pass (a shift of nought survived it) showed the code was dead. It now counts
+the bursts struck and not yet sounded, and a check requires a chord's bursts not to be the sum
+of its notes' struck alone, which the burst's linearity makes them when unshifted.
+
+The limiter check reads the heard pair against the pre-limit pair. Below the threshold they
+differ by one gain, 0.8137: the headroom times the compressor's own makeup gain, which is not 1.
+Mind the 288 samples of look-ahead at 48 kHz. A velocity-100 sine triad is a loud fixture:
+today's Orbit already limits it at Ring 55 (1.5 dB at Colour 50) and brings it to the
+threshold elsewhere. So the onset the 2 dB rule allows moves the limiter there: Ring 55,
+Colour 50, from 1.5 to 1.9 dB (2.3 with every burst in step). The check prints those numbers rather than holding them. It
+holds the same triad at velocity 70, where the limiter never acts, Mallet or not. A known
+limitation: the Mallet makes a chord that is already at the limiter's threshold limit harder.
+
+Mono and Dyad strike at each start of the amp envelope's attack (`Mseg::starts`, a counter that a
+reset leaves alone). That is the legato rule itself, so a legato note is not struck and Retrigger,
+which restrikes the envelopes, strikes it. A dyad's second note did read as a strike in the first
+check. It was the static trim's difference moving with the louder pair. So the burst is read
+against a copy that strikes nothing but trims the same (`core/tests/pieces/orbitmallet.py`). And
+a setup's `midiRetrig` is a flag: `1` was read as off. Mono's strike was first a quarter turn on
+from the lower note, as a Poly voice is read; but a Poly voice's burst follows the voice's own
+phase, whatever the Phase, and struck from silence Mono's burst read against Poly's at -0.13
+with the turn and 0.78 without (a sample or so apart). It follows the note's own phase.
+
+The Mallet was the first field an instance gained after version 17, and the merge with R3 showed
+where such a field goes. Built before R3 landed, it had been added to the rack's two frozen maps -
+`RACK_BINDINGS` on the page and `kRackRenames16` in the core, the 16 -> 17 pass's names, which
+`core_tests.py` holds to 143 fields - and to `kRackControlRenames`, the plugin's old control names,
+held to 84. None of them is the Mallet's: no code before 17 had it, and its control was never
+named otherwise. But the same maps are also how the face reads an instance's fields
+(`faceSetupOf`, `RACK_FACE_NAMES`, `faceRows`, the snapshot), so taking it out alone leaves the
+face unable to read or write it. The maps are now two on each side: the frozen one, which the pass
+reads alone, and the fields born since (`RACK_BINDINGS_SINCE`, `kRackFaceSince`), which the face
+reads with it (`RACK_FACE_BINDINGS`, `forFaceRenames`). A new instance field goes in the second.
+Two things follow. A setup written in today's names but stamped 16, as the pieces' bank is, must
+name a post-17 field as the instance's (`pl1.orbitMallet`): its flat name is renamed by nothing,
+and the face drops today's names in a 17 setup, so it would play at nought. And `racktest.py` now
+sends the Mallet round a setup code and requires it stored as `pl1.orbitMallet`; with the field
+left out of the face's map it is stored flat, which the check reads red.
+
 ## The free rack's R3: any module anywhere under the Plane (2 Dec)
 
 Every module's handle but the Plane's drags it, or its arrow keys move it, anywhere under the
@@ -9301,3 +9364,45 @@ What was not obvious:
 - **The page keeps the Plane in `FX_CONTROLS_PICTURED`.** The tag by each module's switch is read
   from the bundles, so the Plane now says "Picture ·" alone, as the chorus does, without a line
   of the page changing to say so.
+
+## The free rack's R4: Add, Duplicate, Delete and the scroll (3 Dec)
+
+What it is, and the decisions taken where the design left a choice, are in
+`docs/free-rack.md`, "R4, as built". What was learned on the way:
+
+- **Make the first-made of a type answer to today's names, and nothing else had to learn.**
+  Giving every instance its own state would have meant teaching each of the page's and the
+  core's callers of `echo`, `delayMix` and `gen.echo` which instance it meant. Keying "the type's" state to its first-made
+  (the lowest number) and moving state across when it is deleted kept every older code path,
+  and a rack of one of each the same to the bit, since that is what R1 to R3 already were.
+- **An extra's controls are reached through one context switch** (`withInstance`), which swaps
+  its state into the type's own, its `el` aliases and its links, runs the type's own code and
+  swaps back. A listener wired by id reached only the first module; every listener on a rack
+  control goes through `rackListen`, which wires each module of the type as it is made.
+- **The matrix compiles at the next block unless told.** `block_alloc_cpp rackedit` first read
+  750 bytes a block after an edit: the routings re-resolved for the new slots inside the audio
+  thread. The edit now compiles them where it is handed over (`Matrix::compileNow`).
+- **A ceiling test that fits by accident proves nothing.** The first fixture for "past the
+  ceiling plays nothing" used four delays, which fit (three further at 168 of 175): it compared
+  a rack with itself. Work the fixture out from the costs first; five delays are past it.
+- **A suite's fixed selectors met a list that is not the group.** The rack's modules moved into
+  `#rackList` (so the list scrolls and its head does not), and four suites that read
+  `#rackGroup > .fx-module` found none and passed or failed for the wrong reason; they read
+  `#rackList > .fx-module` now.
+- **`fxControl` throws for a type the rack holds none of.** Since R4 a rack without Space has
+  no Space module on the face, where until R3 the face kept every type's markup; a check that
+  read Space's knob off a rack without one now fails loudly, as it should.
+- **A list that scrolls inside a wrapping row does not, unless the row is one line.** The bench
+  body is a wrapping flex row whose lines pack at its top, so a line is as tall as its content and
+  the rack's column grew past the tab, carrying the list with it (sixteen modules: the body 159 to
+  309 px over and the list never scrolling). On the Space & Memory tab the body is one line
+  (`is-rack`: `flex-wrap: nowrap`, the column `max-height: 100%`) and the list has the scroll.
+- **The compact face's rule gives every section a bottom margin, the rack's too**, and it outranks
+  a rule of three classes written earlier; the rack, alone in its column, gives it to the list.
+- **fitRack allowed a pixel the rule does not.** It folded only past `clientHeight + 1`, which was
+  harmless while it measured the body; on the list a third of a pixel over at 960x600 (90 per
+  cent) shows a scroll, so it folds at any overflow now.
+- **A null that moves an element by a transform moves the scroll with it.** A module set two
+  pixels lower by `translateY` grew the list's scrollable area by the same, and scrolled to the end
+  it was whole in view, so the null could not see an unreachable module. The null reads the same line with the
+  list at its top instead.

@@ -201,8 +201,8 @@ inline constexpr RangeSpec kPlaneRanges[] = {
      amount, in halves, never seen. */
   { "spinMix", 0, 100, 1, 0 }, { "spinRatio", -200, 400, 1, 50 }, { "spinHz", -5000, 5000, 1, 0 },
   { "spinHand", 0, 100, 1, 100 }, { "spinLowKeep", 0, 400, 1, 0 }, { "amount", 0, 100, 0.5, 0 },
-  // Orbit's two knobs (1 Dec): Ring and Colour, in hundredths.
-  { "orbitRing", 0, 100, 1, 0 }, { "orbitColour", 0, 100, 1, 50 },
+  // Orbit's knobs (1 Dec): Ring and Colour, and since 2 Dec the Mallet, in hundredths.
+  { "orbitRing", 0, 100, 1, 0 }, { "orbitColour", 0, 100, 1, 50 }, { "orbitMallet", 0, 100, 1, 0 },
 };
 inline constexpr SelectSpec kPlaneSelects[] = {
   { "mirror", "0" "\x1f" "1" "\x1f" "2" "\x1f" "3", "0" },
@@ -276,14 +276,17 @@ inline constexpr RackTypeControls kRackControls[] = {
 inline constexpr const char* kPanelRack[] = { "pl1", "sp1", "eq1", "ph1", "ch1", "dl1", "rv1" };
 
 /* An instance's control id taken apart: the type's controls and the name, for
-   an instance the panel has; none for any other id. Nothing is made. */
+   any instance of a type ("dl2-mix" since R4, when the rack may hold more
+   than one of a type and the panel holds each further module's controls
+   under its own id, made as it is first written); none for any other id.
+   Nothing is made. */
 struct RackControlOf { const RackTypeControls* type; std::string_view name; };
 inline std::optional<RackControlOf> rackControlOf(std::string_view id) {
   const std::size_t dash = id.find('-');
   if (dash == std::string_view::npos) return std::nullopt;
   const std::string_view inst = id.substr(0, dash);
-  bool held = false;
-  for (const char* p : kPanelRack) if (inst == p) held = true;
+  bool held = inst.size() >= 3 && inst.size() <= 6 && inst[2] >= '1' && inst[2] <= '9';
+  for (std::size_t i = 3; i < inst.size(); i++) held = held && inst[i] >= '0' && inst[i] <= '9';
   if (!held) return std::nullopt;
   for (const auto& t : kRackControls)
     if (inst.substr(0, 2) == t.code) return RackControlOf { &t, id.substr(dash + 1) };
@@ -361,7 +364,7 @@ inline constexpr const char* kMorphIds[] = {
   "morph", "width", "table", "glide", "amp", "envAttack", "envDecay", "envSustain", "envRelease", "envDelay", "envHold", "quantiseGlide", "tempo",
   // Since 30 Nov the older moves sit in the Plane's rest after Soft; Space follows. Since 1 Dec the line
   // has Spin's Mix and two rates before Custom's Twist, and Spin's rest its Hand and Low keep.
-  "lag", "lagMix", "acCorner", "pl1-spinMix", "pl1-spinRatio", "pl1-spinHz", "pl1-orbitRing", "pl1-orbitColour", "pl1-twist", "pl1-spinHand", "pl1-spinLowKeep",
+  "lag", "lagMix", "acCorner", "pl1-spinMix", "pl1-spinRatio", "pl1-spinHz", "pl1-orbitRing", "pl1-orbitColour", "pl1-orbitMallet", "pl1-twist", "pl1-spinHand", "pl1-spinLowKeep",
   "pl1-radius", "pl1-soft", "pl1-scaleX", "pl1-scaleY", "pl1-shear",
   "rotate", "pl1-turn", "sp1-width", "sp1-turn", "sp1-swing", "sp1-offset", "eq1-low", "eq1-mid", "eq1-high", "eq1-lowFreq", "eq1-midFreq", "eq1-midWidth", "eq1-highFreq", "eq1-cutLowFreq", "eq1-cutLowQ", "eq1-cutHighFreq", "eq1-cutHighQ", "ph1-mix", "ph1-rate", "ph1-depth", "ph1-feedback", "ch1-mix", "ch1-rate", "ch1-depth",
   // Drift's Width where the Chorus's Depth is on the line, and its Copies and Wander after the rest (1 Dec);

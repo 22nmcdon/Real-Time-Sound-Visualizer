@@ -74,9 +74,11 @@ constexpr int SpaceTurn = ReverbTone + 1;  // Space's Turn (30 Nov), both hands'
    were a module's - the radius, twist and B's turn, the echo, its time and
    tone, the phaser, the reverb's three and Space's turn - are left where
    they were, unnumbered rather than renumbered, as the drawings' were in G2:
-   nothing writes or reads them now. */
+   nothing writes or reads them now. Since R4 a place of the table is a
+   slot (rack_places.h): the types' own seven first, so their slots are R1's,
+   then one for every further module a rack may hold. */
 constexpr int RackFirst = SpaceTurn + 1;
-constexpr int Used = RackFirst + 4 * kRackPlaces;  // the slots the loop reads
+constexpr int Used = RackFirst + 4 * kRackSlots;  // the slots the loop reads
 constexpr int rack(int place, int param) { return RackFirst + 4 * place + param; }
 // Held where they were before G2 emptied the drawings' slots between them.
 static_assert(Drawbar == 7 && EchoTime == 25 && Width == 27 && Table == 28 && Turn == 32 && SpaceTurn == 40 && RackFirst == 41,
@@ -218,6 +220,15 @@ class Generator {
      was set every 16 samples rather than every one (drift.h says why). */
   static constexpr double kDriftCost = 20, kShiftCost = 9, kPhosphorCost = 2;
   static constexpr double kOrbitBankCost = 40, kOrbitBankThinCost = 20;
+  /* The further modules' term (R4), a pass's worth: each running its type's
+     cost (rack_places.h's kRackCost says how it was measured, and why the
+     types' own stay the lump above), and its Drift, shift or Phosphor as the
+     first-made's are. */
+  double rackExtraCost() const {
+    double c = 0;
+    for (int k = 0; k < kRackPlaces; k++) c += plane_.extraUnits(k) * kRackCost[k];
+    return c + plane_.extraDrift() * kDriftCost + plane_.extraShift() * kShiftCost + plane_.extraPhosphor() * kPhosphorCost;
+  }
   // Every key a pedal can hold, and the tails let ring past them: more is made room for as it comes.
   static constexpr std::size_t kVoicesKept = 128 + 2 * kPolyTails;  // and as many again fading out (reconcileVoices)
 
@@ -238,6 +249,8 @@ class Generator {
     fenv_.reset(0);
     menv_.reset(0);
     barsA_.at.fill(-1); barsB_.at.fill(-1);
+    plane_.setExtraTones(extraA_.data(), extraB_.data());
+    planeH_.setExtraTones(extraA_.data(), extraB_.data());
   }
   Generator(const Generator&) = delete;
   Generator& operator=(const Generator&) = delete;
@@ -256,7 +269,7 @@ class Generator {
       if (setPlaneShape(b_, field, value) || setPlaneTime(b_, field, value)) return;
       if (field == "planeTurn") b_.planeTurn = value;
       // B's own modules by place (R1): a mask, and anything that is not a number is none.
-      else if (field == "own") b_.own = std::isfinite(value) ? static_cast<int>(value) & ((1 << kRackPlaces) - 1) : 0;
+      else if (field == "own") b_.own = std::isfinite(value) ? static_cast<int>(value) & ((1 << kRackSlots) - 1) : 0;
       /* The page's own names for them before R1, which the recorded runs
          (core/tests/golden) still call: the Plane's own as a switch, the time
          modules' as TIME_OWN's bits (1 the phaser, 2 the chorus, 4 the delay,
@@ -565,7 +578,33 @@ class Generator {
      the setup's `rack`, between blocks; both racks, the picture's and the
      heard pair's, run it. */
   void setRack(const int* places, int n) { plane_.setOrder(places, n); planeH_.setOrder(places, n); }
+  /* And by slot (R4): each module's slot, type and number, the types' own
+     slots holding the first-made of each. A module new to the rack takes a
+     bank warmed beforehand (warmRack) and waits without one. */
+  void setRack(const Rack::Entry* entries, int n) { plane_.setOrder(entries, n); planeH_.setOrder(entries, n); }
   const Rack& rack() const { return plane_; }
+  /* Banks for `count` modules of a type beyond what the racks hold, warmed
+     on the calling thread (never the audio thread): two a module, one for
+     each of the generator's racks. */
+  void warmRack(int kind, int count) const { Rack::warm(rate_, kind, 2 * count); }
+  // How many of a type wait for a bank, in either rack.
+  int rackWanting(int kind) const { return std::max(plane_.wanting(kind), planeH_.wanting(kind)); }
+  /* A further module's setting (R4): the field as `set` names it for a
+     type's own, into the tone of the slot the module stands in, each hand's.
+     A slot of the types' own is the hands' tones themselves, set by `set`. */
+  void setExtra(int slot, std::string_view field, double value, int layer = 0) {
+    if (slot < kRackPlaces || slot >= kRackSlots) return;
+    setPlaneTime((layer == 1 ? extraB_ : extraA_)[static_cast<std::size_t>(slot)], field, value);
+  }
+  // A further module's tone back to its defaults, for one new to its slot.
+  void clearExtra(int slot) {
+    if (slot < kRackPlaces || slot >= kRackSlots) return;
+    extraA_[static_cast<std::size_t>(slot)] = PlaneTimeTone {};
+    extraB_[static_cast<std::size_t>(slot)] = PlaneTimeTone {};
+  }
+  const PlaneTimeTone& extraTone(int slot, int layer = 0) const {
+    return (layer == 1 ? extraB_ : extraA_)[static_cast<std::size_t>(std::clamp(slot, 0, kRackSlots - 1))];
+  }
   // The old `timeOwn` mask (TIME_OWN's bits) as places' bits.
   static int ownOfTimeOwn(int timeOwn) {
     static constexpr int kPlaceOfBit[6] = { kRackPhaser, kRackChorus, kRackDelay, kRackReverb, kRackEq, kRackSpace };
@@ -574,26 +613,39 @@ class Generator {
     return own;
   }
   // The rack's phaser, chorus and delay in kFxOrders' order k (one it has not got is the first), where they stand.
+  // (The types' own slots only: the recorded runs that call it have one of each.)
   void setFxOrder(int k) {
     const char* order = kFxOrders[k >= 0 && k < kFxOrderCount ? k : 0];
-    std::array<int, kRackPlaces> places {};
+    std::array<Rack::Entry, kRackCap> entries {};
     int n = plane_.count(), three = 0;
-    for (int i = 0; i < n; i++) places[static_cast<std::size_t>(i)] = plane_.at(i);
     for (int i = 0; i < n; i++) {
-      const int p = places[static_cast<std::size_t>(i)];
-      if (p != kRackPhaser && p != kRackChorus && p != kRackDelay) continue;
-      if (three < 3) {
-        const char c = order[three++];
-        places[static_cast<std::size_t>(i)] = c == 'p' ? kRackPhaser : c == 'c' ? kRackChorus : kRackDelay;
-      }
+      const int s = plane_.at(i);
+      entries[static_cast<std::size_t>(i)] = { s, plane_.kindOf(s), plane_.numberOf(s) };
     }
-    if (three == 3) setRack(places.data(), n);
+    std::array<Rack::Entry, 3> found {};
+    for (int i = 0; i < n; i++) {
+      const auto& e = entries[static_cast<std::size_t>(i)];
+      if (e.slot >= kRackPlaces || (e.kind != kRackPhaser && e.kind != kRackChorus && e.kind != kRackDelay)) continue;
+      if (three < 3) found[static_cast<std::size_t>(three++)] = e;
+    }
+    if (three != 3) return;
+    int m = 0;
+    for (int i = 0; i < n && m < 3; i++) {
+      auto& e = entries[static_cast<std::size_t>(i)];
+      if (e.slot >= kRackPlaces || (e.kind != kRackPhaser && e.kind != kRackChorus && e.kind != kRackDelay)) continue;
+      const char c = order[m++];
+      const int want = c == 'p' ? kRackPhaser : c == 'c' ? kRackChorus : kRackDelay;
+      for (const auto& f : found) if (f.kind == want) e = f;
+    }
+    setRack(entries.data(), n);
   }
 
   // Which of the rack's settings a routing runs at rest, from the routes (each its instance's slot).
   RackRouted rackRouted() const {
     RackRouted out;
     for (const auto& r : routes_) {
+      // A further module's first param (R4), in its slot.
+      for (int s = kRackPlaces; s < kRackSlots; s++) if (r.slot == slot::rack(s, 0)) out.slot0[static_cast<std::size_t>(s)] = true;
       if (r.slot == slot::rack(kRackSpace, 0)) out.space = true;
       if (r.slot == slot::rack(kRackReverb, 0)) out.reverb = true;
       if (r.slot == slot::rack(kRackPlane, 1)) out.twist = true;
@@ -1139,6 +1191,18 @@ class Generator {
       // What's drawn too: the screen draws the heard mix, and the plane's one pass is the heard pair's.
       // Or the hand bends each note (30 Nov), which draws what is heard of it.
       if (drawA) { l = hl; r = hr; }
+      /* Orbit's Mallet in Mono and Dyad (2 Dec): a strike at each start of the
+         amp envelope's attack, which the legato rule and Retrigger decide, and
+         the lower note it follows, at the note's own phase whatever the
+         Phase, as a Poly voice's burst follows the voice and not its turned
+         copy: so struck from silence it is Poly's burst (a quarter turn on,
+         as first built, read it against Poly's at -0.13). The count is
+         followed in Poly too, so changing mode never strikes an old note. */
+      if (env_.starts() != strikesSeen_) {
+        strikesSeen_ = env_.starts();
+        if (!poly) { plane_.strike(Rack::A, env_.velocity()); planeH_.strike(Rack::A, env_.velocity()); }
+      }
+      if (!poly) { plane_.setNoteStrike(Rack::A, phaseL_, amp); planeH_.setNoteStrike(Rack::A, phaseL_, amp); }
       if (planeOn) {
         plane_.step(Rack::A, l, r); l = plane_.x; r = plane_.y;
         if (twoPlanes) { planeH_.step(Rack::A, hl, hr); hl = planeH_.x; hr = planeH_.y; }
@@ -1399,6 +1463,7 @@ class Generator {
     // Orbit's (1 Dec): its Ring and its Colour, each nought to one.
     else if (field == "orbitRing") p.orbitRing = v;
     else if (field == "orbitColour") p.orbitColour = v;
+    else if (field == "orbitMallet") p.orbitMallet = v;
     else return false;
     return true;
   }
@@ -1592,8 +1657,24 @@ class Generator {
                           modBOr0(rack(kRackDelay, 1)), modBOr0(rack(kRackPlane, 2)), modBOr0(rack(kRackPhaser, 0)),
                           modBOr0(rack(kRackDelay, 2)), modBOr0(rack(kRackReverb, 0)), modBOr0(rack(kRackReverb, 1)),
                           modBOr0(rack(kRackReverb, 2)), modBOr0(rack(kRackSpace, 0)) };
-    plane_.tick(a_, a, dt, &b_, b);
-    if (heard) planeH_.tick(a_, a, dt, &b_, b);
+    // And each further module's (R4), from its slot's four by its type, as the types' own are read above.
+    for (int k = 0; k < plane_.count(); k++) {
+      const int s = plane_.at(k);
+      if (s < kRackPlaces) continue;
+      const auto at = static_cast<std::size_t>(s);
+      const int kind = plane_.kindOf(s);
+      const auto pushes = [&](PlanePushes& p, auto read) {
+        p = PlanePushes {};
+        if (kind == kRackSpace) p.spaceTurn = read(rack(s, 0));
+        else if (kind == kRackPhaser) p.phaser = read(rack(s, 0));
+        else if (kind == kRackDelay) { p.echo = read(rack(s, 0)); p.echoTime = read(rack(s, 1)); p.delayTone = read(rack(s, 2)); }
+        else if (kind == kRackReverb) { p.reverb = read(rack(s, 0)); p.reverbSize = read(rack(s, 1)); p.reverbTone = read(rack(s, 2)); }
+      };
+      pushes(pushA_[at], [this](int i) { return modOr0(i); });
+      pushes(pushB_[at], [this](int i) { return modBOr0(i); });
+    }
+    plane_.tick(a_, a, dt, &b_, b, pushA_.data(), pushB_.data());
+    if (heard) planeH_.tick(a_, a, dt, &b_, b, pushA_.data(), pushB_.data());
   }
 
   /* Each note's fade for a hand (30 Nov), a sample's step, as the plane's own
@@ -1809,7 +1890,7 @@ class Generator {
                                                    + (plane_.spinOn() ? kSpinCost : 0)
                                                    + (plane_.driftOn() ? kDriftCost : 0) + (plane_.shiftOn() ? kShiftCost : 0)
                                                    + (plane_.phosphorOn() ? kPhosphorCost : 0)
-                                                   + (plane_.orbitOn() ? kOrbitBankCost : 0)))
+                                                   + (plane_.orbitOn() ? kOrbitBankCost : 0) + rackExtraCost()))
                          + ((eachA ? 1 : 0) + (eachB ? 1 : 0)) * kEachMatchCost;
     const double costA = voiceCost(a_, askedA, askedF, fmRouted, syncRouted, shapeRouted) + (eachA ? eachCost(false) : 0)
                          + (spinA ? kSpinCost : 0) + orbitCost(orbitA, false);
@@ -2009,9 +2090,13 @@ class Generator {
   RingTails tailsA_, tailsB_;  // each layer's rings let go, heard out on the left (16 Nov)
   Rack plane_;
   Rack planeH_;  // what is heard, set and ticked as plane_ is (16 Nov)
+  // The further modules' tones (R4), by slot, each hand's, which both racks read; and their pushes this sample.
+  std::array<PlaneTimeTone, kRackSlots> extraA_ {}, extraB_ {};
+  std::array<PlanePushes, kRackSlots> pushA_ {}, pushB_ {};
   VoiceContext ctx_;
   Quantiser qA_;
   double lastHz_ = 0;
+  unsigned strikesSeen_ = 0;  // the amp envelope's starts Orbit's Mallet has struck at (Mseg::starts)
   double scoreAttack_;
   std::array<ScoreVoice, 4> score_;
   double scoreFade_ = 0;

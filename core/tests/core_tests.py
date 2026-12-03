@@ -2944,12 +2944,14 @@ check("the page's own pass, face and rack read are the core's on %d setups, thre
 _rack_moved = sum(1 for i, l in enumerate(_rack_lines) if _rack_page[3 * i + 1] != l)
 # Since R3 the face reads the rack as it is, any order, where until then it read today's seven with only the
 # phaser, chorus and delay moved as the menu's `fxOrder`, and no face reading names that menu.
+# Since R4 a second delay is kept beside the first (decision 7), where R1 to R3 dropped it; a second Plane
+# (pl12345) is still dropped, since a Plane after the first is R5's per-note pool.
 check("and they reach what they are for: every order, a rack the face cannot show kept as written, routings and morph ids "
       "both ways, and the library renamed", '"rack":"pl1 sp1 eq1 dl1 ch1 ph1 rv1"' in "\n".join(_rack_page)
       and '"rack":"pl1 sp1 eq1 dl1 ch1 ph1 rv1"' in "\n".join(_rack_page[1::3])
       and not any('"fxOrder"' in l for l in _rack_page[1::3]) and '"rack":"rv1 dl1 pl1"' in "\n".join(_rack_page)
       and "fx.rv1.size" in "\n".join(_rack_page) and "gen.reverbSize" in "\n".join(_rack_page[1::3])
-      and '"pl1 dl1 ph9999 rv1"' in _rack_page and _rack_moved > 150, "moved %d" % _rack_moved)
+      and '"pl1 dl1 dl2 ph9999 rv1"' in _rack_page and _rack_moved > 150, "moved %d" % _rack_moved)
 # Its null: the page's pass with one destination left out of its renames is not the core's.
 _rack_null_page = os.path.join(BUILD, "scope_rack_null.html")
 with open(os.path.join(HERE, "..", "..", "web", "scope.html"), encoding="utf-8") as f: _rn = f.read()
@@ -3134,12 +3136,13 @@ check("the page's defaults, key for key and value for value, as recorded (throug
 fjs, fcpp = sboth(["fields"], "setup_fields.txt")
 fpage = spage(os.path.join(BUILD, "setup_fields.txt"))
 # Since the free rack's R1 the core's table is the page's less every field
-# RACK_BINDINGS gives an instance, with `rack` in fxOrder's place, and the
-# instances read by RACK_TYPES: write_schema.py's derivation, held here.
+# RACK_BINDINGS gives an instance (and RACK_BINDINGS_SINCE, the instance
+# fields born after 17: RACK_FACE_BINDINGS), with `rack` in fxOrder's place,
+# and the instances read by RACK_TYPES: write_schema.py's derivation, held here.
 sys.path.insert(0, os.path.join(HERE, "tools"))
 import write_schema as _ws
 _page4 = subprocess.run(["node", os.path.join(HERE, "tools", "setup_page.mjs"),
-                         _one("fields\nracktypes\nrackdefault\nbindings\nfacefields")], check=True, capture_output=True, text=True).stdout.strip().split("\n")
+                         _one("fields\nracktypes\nrackdefault\nfacebindings\nfacefields")], check=True, capture_output=True, text=True).stdout.strip().split("\n")
 _want_table, _want_types = _ws.core_tables(_page4)
 _core_types = subprocess.run([sexe, _one("racktypes")], check=True, capture_output=True, text=True).stdout.strip()
 check("the table of fields and rules the core reads a setup by is the page's as recorded, less the fields the rack's "
@@ -3166,7 +3169,7 @@ with open(snapped_page, "w", encoding="utf-8") as f: f.write(snap_text.replace('
 fnull = spage(os.path.join(BUILD, "setup_fields.txt"), snapped_page)[0]
 check("null: a page whose face's Snap offers every bit again gives the same setup table, the Snap being the plane's now",
       fnull == fpage[0])
-_snap_null = subprocess.run(["node", os.path.join(HERE, "tools", "setup_page.mjs"), _one("fields\nracktypes\nrackdefault\nbindings\nfacefields")],
+_snap_null = subprocess.run(["node", os.path.join(HERE, "tools", "setup_page.mjs"), _one("fields\nracktypes\nrackdefault\nfacebindings\nfacefields")],
                             env=dict(os.environ, SCOPE_PAGE=snapped_page), check=True, capture_output=True, text=True).stdout.strip().split("\n")
 try:
     _ws.core_tables(_snap_null)
@@ -7193,9 +7196,11 @@ iout = {}
 # built with sin and cos, which the C library and the WebAssembly one are
 # allowed to round differently in the last place - 1.9e-17 apart, where every
 # other run is exact - so those runs are held to the file's 1e-12 (TOL). The
-# same for the stage's runs: its Memory pushes the plane's twist, which is a
-# cos and a sin of the angle, 2.8e-17 apart at most. With the stage on, nine
-# of the runs above were that far apart; with it out, all of them are exact.
+# same for the stage's runs: until 2 Dec its Memory pushed the plane's twist,
+# a cos and a sin of the angle, 2.8e-17 apart at most, and nine of the runs
+# above were that far apart with the stage on (all exact with it out). The
+# owner took that push out; the runs stay held to TOL rather than to the bit,
+# since Scan, below, reads with exp, sin and cos in them as well.
 # Scan's tables are read with exp, sin and cos too (the follow, the blur, the circle), so its runs are as well.
 ILIBM = {"drawn", "drawn none", "staged notes", "staged hands", "scanned", "scanned off",
          "wheel picture", "wheel picture straight", "wheel picture still"}

@@ -31,6 +31,25 @@ So, against the ways it fails:
   columns hidden that column was the whole Bench wide, so everything that
   wraps measured short and the dealer paired sections that could not fit
   together. Each section's measured height is held to its height once dealt.
+
+And the rack's list (the free rack's R4, 3 Dec), the one thing on a tab that
+may scroll, inside itself, once the player has grown the rack (CLAUDE.md's
+reworded rule), each with its null:
+
+- the tab never scrolls: with sixteen modules the Bench's body does not, and
+  the list is the only thing in the tab that does. Null: the list's overflow
+  made visible puts the body over;
+- nothing else moves: the tabs' rail, the screen, the modulation row, the
+  Picture strip, the rack's title and Add, to half a pixel, with today's
+  seven, with sixteen, and with sixteen scrolled to the end. Null: the strip
+  nudged a pixel is seen to move;
+- every module is reachable: each module's line comes whole into the list's
+  box when it is scrolled to, and one opened is whole in view. Null: the
+  last module's line, the list scrolled to its top, is read as not;
+- a rack nobody grew does not scroll: the list's scrollHeight is its
+  clientHeight in every case of the sweep above that shows the rack (today's
+  seven, every effect on, each open), and for every preset in the bank. Null:
+  an eighth module, a second Delay, with every effect on at 960x600 scrolls.
 """
 import os, sys
 from playwright.sync_api import sync_playwright
@@ -49,6 +68,66 @@ def null(name, red, detail=""):
     """A check's null: the same comparison fed a value it must reject."""
     check("null: " + name, red, detail)
 
+
+# The rack's list (R4): sixteen modules, nothing else moving, every module reachable, the bank unscrolled.
+SCROLL = """async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  setView('bench'); setBenchTab('space'); openFx(null); await wait(150);
+  const box = (n) => { const r = n.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map((v) => Math.round(v * 2) / 2).join(','); };
+  const others = () => ({ rail: box(el.benchRail), screen: box(document.getElementById('screenFrame')),
+                          row: box(document.getElementById('modRow')), strip: box(document.getElementById('pictureBar')),
+                          title: box(document.querySelector('#rackGroup > .menu-title')), add: box(el.rackAdd) });
+  const before = others();
+  restore({ v: 17, rack: 'pl1 sp1 sp2 eq1 eq2 ph1 ph2 ch1 ch2 dl1 dl2 dl3 rv1 rv2 rv3 rv4' }); setBenchTab('space'); openFx(null); await wait(200);
+  const list = el.rackList, body = el.benchBody;
+  const scrollers = Array.from(body.querySelectorAll('*')).filter((n) => n.scrollHeight > n.clientHeight + 1
+    && /auto|scroll/.test(getComputedStyle(n).overflowY)).map((n) => n.id || n.className);
+  const sixteen = { modules: list.querySelectorAll('.fx-module').length, bodyOver: body.scrollHeight - body.clientHeight,
+                    listOver: list.scrollHeight - list.clientHeight, scrollers };
+  const mid = others();
+  list.scrollTop = list.scrollHeight; await wait(60);
+  const scrolled = list.scrollTop, end = others();
+  const reach = [];
+  for (const m of list.querySelectorAll('.fx-module')) {
+    m.scrollIntoView({ block: 'nearest' }); await wait(10);
+    const L = list.getBoundingClientRect(), r = m.querySelector('.fx-head').getBoundingClientRect();
+    reach.push(r.top >= L.top - 0.5 && r.bottom <= L.bottom + 0.5);
+  }
+  const last = list.lastElementChild;
+  // The null: the same reading of the last module's line with the list scrolled back to its top. (A module
+  // moved two pixels lower first, by a transform, grew the list's scroll with it and still came whole into view.)
+  list.scrollTop = 0; await wait(30);
+  const L0 = list.getBoundingClientRect(), r0 = last.querySelector('.fx-head').getBoundingClientRect();
+  const reachNull = r0.top >= L0.top - 0.5 && r0.bottom <= L0.bottom + 0.5;
+  list.scrollTop = 0; await wait(30);
+  openFx('dl3', true); await wait(120);
+  const L = list.getBoundingClientRect(), o = rackMade.dl3.root.getBoundingClientRect();
+  const openInView = o.top >= L.top - 0.5 && o.bottom <= L.bottom + 0.5 && !rackMade.dl3.root.querySelector('.fx-rest').hidden;
+  openFx(null);
+  list.style.overflowY = 'visible'; await wait(30);
+  const nullOver = body.scrollHeight - body.clientHeight;
+  list.style.overflowY = '';
+  restore({}); setBenchTab('space'); await wait(120);
+  const strip = document.getElementById('pictureBar');
+  strip.style.marginTop = '1px'; await wait(30);
+  const nudged = others();
+  strip.style.marginTop = '';
+  // The bank as shipped, each preset's rack unscrolled.
+  const over = [];
+  let n = 0;
+  for (const [, entries] of PRESETS) for (const [name] of entries) {
+    applyPreset('b:' + name); setBenchTab('space'); await wait(40); n++;
+    if (list.scrollHeight - list.clientHeight > 0) over.push([name, list.scrollHeight - list.clientHeight]);
+  }
+  // A rack grown by one, every effect on: the list scrolls rather than folding (the null at 960x600).
+  restore({}); setBenchTab('space'); await wait(60);
+  for (const id of [fxControl('delay', 'mix'), fxControl('chorus', 'mix'), fxControl('phaser', 'mix'), fxControl('eq', 'low'), fxControl('reverb', 'mix')]) setControl(id, 40);
+  setEqOn(true);
+  rackAdd('delay'); openFx(null); await wait(150);
+  const grown = list.scrollHeight - list.clientHeight;
+  restore({}); await wait(60);
+  return { before, mid, end, scrolled, sixteen, reach, reachNull, openInView, nullOver, nudged, presets: { n, over }, grown };
+}"""
 
 SWEEP = """async ([bands]) => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -92,7 +171,10 @@ SWEEP = """async ([bands]) => {
         }
       }
       last = tab;
-      const by = el.benchBody.scrollHeight - el.benchBody.clientHeight;
+      /* The rack's list counts too (R4): it may scroll only once the rack is
+         grown, and every case here is a rack nobody grew. */
+      const list = tab === 'space' && el.rackList.offsetParent ? el.rackList.scrollHeight - el.rackList.clientHeight : 0;
+      const by = Math.max(el.benchBody.scrollHeight - el.benchBody.clientHeight, list);
       const name = family ? tab + ':' + family : tab;
       cases.push(label + '/' + name);
       /* F8 let the drawings off at the compact sizes, parked and 135 px past
@@ -328,6 +410,7 @@ with sync_playwright() as pw:
                  for a in os.environ["FIT_SIZES"].split(",")]
     zooms = {}
     results = {}
+    scrolls = {}
     bad = []
     for w, h, zoom, want_zoom in SIZES:
         ctx = b.new_context(permissions=["microphone"], viewport={"width": w, "height": h})
@@ -346,6 +429,7 @@ with sync_playwright() as pw:
         p.goto(f"file://{ART}/scope.html"); p.wait_for_timeout(700)
         if p.locator("#helpClose").is_visible(): p.locator("#helpClose").click()
         if zoom != "auto": p.evaluate("(z) => setSize(z)", zoom); p.wait_for_timeout(300)
+        scrolls[(w, h)] = p.evaluate(SCROLL)
         # Play's figures (18 Nov, play-figures.md): with one hand and two, each subtab, nothing between the
         # band and the settings row, Play not scrolled and the view inside it, clear of the modulation row and
         # the Picture, every knob and settings row one row, and every drawing 1.5:1 to 7:1 and 120 px tall
@@ -426,6 +510,23 @@ with sync_playwright() as pw:
             check("null: its plot asked for the window's height puts its body over (%dx%d)" % (w, h), r["eqNull"]["over"] > 0, str(r["eqNull"]))
             check("and on top of it each of the rack's modules was measured open, every effect on (%dx%d)" % (w, h),
                   r["rackOpened"] == ["plane", "eq", "phaser", "chorus", "delay"], str(r["rackOpened"]))
+
+    for (w, h), s in scrolls.items():
+        print("\n--- the rack's list at %dx%d (R4) ---" % (w, h))
+        check("with sixteen modules the tab does not scroll, and the rack's list is the only thing in it that does (%dx%d)" % (w, h),
+              s["sixteen"]["bodyOver"] <= 0 and s["sixteen"]["listOver"] > 0 and s["sixteen"]["scrollers"] == ["rackList"], str(s["sixteen"]))
+        null("the list's overflow made visible puts the body over (%dx%d)" % (w, h), s["nullOver"] > 0, str(s["nullOver"]))
+        check("the rail, the screen, the modulation row, the Picture strip, the rack's title and Add stand where they stood with seven "
+              "modules, with sixteen and with sixteen scrolled to the end (%dx%d)" % (w, h),
+              s["before"] == s["mid"] == s["end"] and s["scrolled"] > 0, str((s["before"], s["mid"], s["end"], s["scrolled"])))
+        null("the strip nudged a pixel is seen to move (%dx%d)" % (w, h), s["nudged"] != s["before"], str(s["nudged"]))
+        check("every module's line comes whole into the list's box when it is scrolled to, and one opened is whole in view (%dx%d)" % (w, h),
+              len(s["reach"]) == 16 and all(s["reach"]) and s["openInView"], str((s["reach"], s["openInView"])))
+        null("the last module's line, the list at its top, is read as not whole in view (%dx%d)" % (w, h), not s["reachNull"])
+        check("every preset in the bank, as shipped, shows its rack unscrolled (%dx%d)" % (w, h),
+              s["presets"]["n"] >= 8 and s["presets"]["over"] == [], str(s["presets"]))
+        if (w, h) == (960, 600):
+            null("an eighth module, a second Delay, with every effect on scrolls the list at 960x600", s["grown"] > 0, str(s["grown"]))
 
     check("Size chose the zoom it should at each window", all(got == want for got, want in zooms.values()), str(zooms))
     check("no page errors", not bad, "; ".join(bad[:3]))

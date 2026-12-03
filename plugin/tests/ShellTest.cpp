@@ -4906,7 +4906,8 @@ int main() {
          change: a delay and a reverb are both linear and still, so they commute, and swapping them moved
          a held tone's bands by -67 dB, as much as nothing (the first version of this check). Space turned
          and widened, before a reverb whose two channels' tails differ (Spread) and after it, is -10 dB in
-         the core. The null is the reading taken twice in one order, above, and the order put back. */
+         the core. The null is the reading taken twice in one order, above, and the order put back. The face
+         names what stands by instance since R4 (3 Dec), since two delays are no longer one name. */
       ask("(() => { setControl(fxControl('space', 'width'), 150); setControl(fxControl('space', 'turn'), 30); "
           "setControl(fxControl('reverb', 'mix'), 60); setControl(fxControl('reverb', 'spread'), 100); return 'up'; })()", 1000);
       run(900);
@@ -4928,7 +4929,7 @@ int main() {
           if (h.a.size() == 3 && h.a[1].s == u"rack") kept = scope::utf16To8(h.a[2].s);
       }
       check("a module moved by its handle in WebKit: Space goes past the Reverb to the bottom, the box and the hand the state keep say so",
-            moved.contains("\"rack\":\"pl1 eq1 ph1 ch1 dl1 rv1 sp1\"") && moved.contains("\"shown\":\"plane,eq,phaser,chorus,delay,reverb,space\"")
+            moved.contains("\"rack\":\"pl1 eq1 ph1 ch1 dl1 rv1 sp1\"") && moved.contains("\"shown\":\"pl1,eq1,ph1,ch1,dl1,rv1,sp1\"")
             && moved.contains("\"focus\":true") && kept == "pl1 eq1 ph1 ch1 dl1 rv1 sp1", moved.toStdString() + "; kept " + kept);
       const double reorderedBy = change(reordered, inOrder);
       check("and the processor plays the new order: Space after the reverb is another sound", reorderedBy > -30,
