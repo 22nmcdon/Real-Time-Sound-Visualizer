@@ -24,6 +24,7 @@
 
 #include "scope/bend.h"
 #include "scope/orbit.h"
+#include "scope/rack_places.h"
 #include "scope/spin.h"
 #include "scope/envelope.h"
 #include "scope/mseg.h"
