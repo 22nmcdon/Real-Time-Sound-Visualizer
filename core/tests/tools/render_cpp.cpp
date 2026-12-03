@@ -489,7 +489,7 @@ class Render {
     } else if (name == "rack") {
       std::string order, hand = "-";
       for (int k = 0; k < inst_.generator().rack().count(); k++)
-        order += std::string(order.empty() ? "" : ",") + scope::kRackCodes[inst_.generator().rack().at(k)];
+        order += std::string(order.empty() ? "" : ",") + scope::kRackCodes[inst_.generator().rack().kindOf(inst_.generator().rack().at(k))];
       const scope::Json state = inst_.stateSetup();
       if (const scope::Json* hands = state.get("pluginHands"))
         for (const auto& h : hands->a)

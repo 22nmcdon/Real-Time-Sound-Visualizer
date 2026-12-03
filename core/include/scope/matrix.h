@@ -123,24 +123,28 @@ inline constexpr const char* kRackDestParamNames[kRackPlaces][4] = {
   { "mix", "size", "tone", nullptr },
 };
 inline std::string rackInstanceId(int place, int number) { return std::string(kRackCodes[place]) + std::to_string(number); }
-inline std::vector<ModDest> rackDests(const std::vector<std::pair<int, int>>& instances) {
+/* An instance the rack holds, with the engine's slot it stands in (R4,
+   setup.h's rackSlotsOf): its destinations are that slot's. */
+struct RackPlaced { int place = 0, number = 1, slot = 0; };
+inline std::vector<ModDest> rackDests(const std::vector<RackPlaced>& instances) {
   std::vector<ModDest> out;
-  for (const auto& [place, number] : instances) {
+  for (const auto& in : instances) {
+    if (in.slot < 0 || in.slot >= kRackSlots) continue;
     for (int k = 0; k < 4; k++) {
-      const char* param = kRackDestParamNames[place][k];
+      const char* param = kRackDestParamNames[in.place][k];
       if (!param) continue;
       ModDest d;
-      d.id = "fx." + rackInstanceId(place, number) + "." + param;
-      d.slot = slot::rack(place, k);
+      d.id = "fx." + rackInstanceId(in.place, in.number) + "." + param;
+      d.slot = slot::rack(in.slot, k);
       out.push_back(std::move(d));
     }
   }
   return out;
 }
-// Today's seven, as a rack with no `rack` field holds them.
-inline std::vector<std::pair<int, int>> rackDefaultInstances() {
-  std::vector<std::pair<int, int>> out;
-  for (int p = 0; p < kRackPlaces; p++) out.emplace_back(p, 1);
+// Today's seven, as a rack with no `rack` field holds them, each in its type's slot.
+inline std::vector<RackPlaced> rackDefaultInstances() {
+  std::vector<RackPlaced> out;
+  for (int p = 0; p < kRackPlaces; p++) out.push_back({ p, 1, p });
   return out;
 }
 
@@ -256,10 +260,12 @@ class Matrix {
   }
   const std::vector<ModDest>& dests() const { return dests_; }
   /* The rack the routings reach (free-rack R1), as (place, number) for each
-     instance it holds: the destinations of the last rack go and this one's
-     come, and the Picture's pushes land on the first-made of each type. Done
-     where a setup loads, never per sample: it makes strings. */
-  void setRack(const std::vector<std::pair<int, int>>& instances) {
+     instance it holds, and since R4 its slot: the destinations of the last
+     rack go and this one's come, and the Picture's pushes land on the
+     first-made of each type, so they move to the next when it is deleted, or
+     to nothing. Done where a setup loads or the rack's modules change, never
+     per sample: it makes strings. */
+  void setRack(const std::vector<RackPlaced>& instances) {
     std::vector<ModDest> kept;
     for (auto& d : dests_) if (d.id.rfind("fx.", 0) != 0) kept.push_back(std::move(d));
     dests_ = std::move(kept);
@@ -271,8 +277,8 @@ class Matrix {
       if (dest.rfind("fx.@", 0) == 0) {
         const std::string code = dest.substr(4, 2), param = dest.substr(7);
         int first = 0, place = -1;
-        for (const auto& [p, n] : instances)
-          if (code == kRackCodes[p] && (first == 0 || n < first)) { first = n; place = p; }
+        for (const auto& in : instances)
+          if (code == kRackCodes[in.place] && (first == 0 || in.number < first)) { first = in.number; place = in.place; }
         dest = place < 0 ? std::string() : "fx." + rackInstanceId(place, first) + "." + param;
       }
       stageDest_[i] = std::move(dest);

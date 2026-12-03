@@ -82,7 +82,7 @@ with sync_playwright() as pw:
     p.evaluate("() => { setView('bench'); setBenchTab('space'); }"); p.wait_for_timeout(300)
 
     print("\n--- the modules, in order ---")
-    order = p.evaluate("""() => Array.from(document.querySelectorAll('#rackGroup > .fx-module'))
+    order = p.evaluate("""() => Array.from(document.querySelectorAll('#rackList > .fx-module'))
       .map((m) => m.dataset.fx || (m.classList.contains('fx-slot') ? 'slot' : '?'))""")
     # The engine's order (core/include/scope/plane.h, step): the plane, then
     # the phaser, so the chorus and the delay copy the phased pair. The first
@@ -513,7 +513,7 @@ with sync_playwright() as pw:
 
     print("\n--- the order (F5b; any module anywhere under the Plane since the free rack's R3) ---")
     # Every module but the Plane has a handle; the Plane has its room and nothing to drag (decision 9).
-    handles = p.evaluate("""() => Array.from(document.querySelectorAll('#rackGroup > .fx-module')).map((m) => {
+    handles = p.evaluate("""() => Array.from(document.querySelectorAll('#rackList > .fx-module')).map((m) => {
       const h = m.querySelector('.fx-head > .fx-handle');
       return m.dataset.fx + ':' + (h && h.tagName === 'BUTTON' && h.dataset.fxMove === m.dataset.fx ? 'moves' : 'still'); }).join(',')""")
     check("every module but the Plane has a handle that moves it; the Plane's room has none",
@@ -527,7 +527,7 @@ with sync_playwright() as pw:
     keys = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       restore({}); setBenchTab('space'); await wait(100);
-      const shown = () => Array.from(document.querySelectorAll('#rackGroup > .fx-module')).map((m) => m.dataset.fx).join(',');
+      const shown = () => Array.from(document.querySelectorAll('#rackList > .fx-module')).map((m) => m.dataset.fx).join(',');
       const before = { rack: el.rack.value, shown: shown() };
       const handle = document.querySelector('.fx-handle[data-fx-move="phaser"]');
       handle.focus();
@@ -568,12 +568,12 @@ with sync_playwright() as pw:
     def centre(sel):
         bx = p.locator(sel).bounding_box()
         return bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2
-    shown = "() => Array.from(document.querySelectorAll('#rackGroup > .fx-module')).map((m) => m.dataset.fx).join(',')"
+    shown = "() => Array.from(document.querySelectorAll('#rackList > .fx-module')).map((m) => m.dataset.fx).join(',')"
     # Every box in the rack's column before the drag, to see that nothing but the modules' places moves.
     boxes = """() => { const r = (e) => { const b = e.getBoundingClientRect(); return [b.width, b.height].map((v) => Math.round(v * 2) / 2); };
       const out = { group: r(document.getElementById('rackGroup')), title: r(document.querySelector('#rackGroup > .menu-title')),
                     bench: r(el.benchBody), screen: r(document.getElementById('screenFrame') || el.trace) };
-      for (const m of document.querySelectorAll('#rackGroup > .fx-module')) out[m.dataset.fx] = r(m);
+      for (const m of document.querySelectorAll('#rackList > .fx-module')) out[m.dataset.fx] = r(m);
       const t = document.querySelector('#rackGroup > .menu-title').getBoundingClientRect();
       out.titleAt = [Math.round(t.x * 2) / 2, Math.round(t.y * 2) / 2];
       return out; }"""

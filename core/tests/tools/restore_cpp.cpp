@@ -280,7 +280,7 @@ int main(int argc, char** argv) {
     // The rack's order (R1), by its instances' codes: the page recorded an index into kFxOrders.
     {
       std::string order;
-      for (int k = 0; k < gen.rack().count(); k++) order += std::string(order.empty() ? "" : " ") + scope::kRackCodes[gen.rack().at(k)];
+      for (int k = 0; k < gen.rack().count(); k++) order += std::string(order.empty() ? "" : " ") + scope::kRackCodes[gen.rack().kindOf(gen.rack().at(k))];
       out.set("rack", str(order));
     }
     out.set("b", layerBJson(gen.toneB()));

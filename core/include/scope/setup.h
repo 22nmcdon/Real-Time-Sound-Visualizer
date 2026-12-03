@@ -233,15 +233,16 @@ inline RackId rackIdOf(std::u16string_view id) {
 inline std::u16string rackIdText(int place, int number) { return toU16(kRackCodes[place]) + toU16(std::to_string(number)); }
 
 /* The ["rack"] rule: the ids read entry by entry, apart on white space; an
-   entry of an unknown type, a malformed one, one repeated, or (R1) a second
-   of a type is dropped, and a Plane is moved to the top (decision 9), its
-   place among the Planes kept. Anything but a string is the default. So a
-   hand-edited code still plays something, as a bad value in a `within`
-   field falls back to its default. */
+   entry of an unknown type, a malformed one or one repeated is dropped, and
+   so (R4) is a second Plane - a second acts on each note, which is R5's - and
+   every entry past the sixteenth (decision 7's cap); a Plane is moved to the
+   top (decision 9). Until R4 a second of any type was dropped too. Anything
+   but a string is the default. So a hand-edited code still plays something,
+   as a bad value in a `within` field falls back to its default. */
 inline std::vector<RackId> rackEntries(const Json* v) {
   std::u16string text = v && v->type == Json::Type::String ? v->s : toU16(kRackDefault);
   std::vector<RackId> out;
-  std::array<bool, kRackPlaces> seen {};
+  bool plane = false;
   std::size_t at = 0;
   const auto space = [](char16_t c) { return c == u' ' || c == u'\t' || c == u'\n' || c == u'\r' || c == u'\f' || c == u'\v'; };
   while (at < text.size()) {
@@ -250,8 +251,10 @@ inline std::vector<RackId> rackEntries(const Json* v) {
     while (end < text.size() && !space(text[end])) end++;
     if (end > at) {
       const RackId id = rackIdOf(std::u16string_view(text).substr(at, end - at));
-      if (id.place >= 0 && !seen[static_cast<std::size_t>(id.place)]) {
-        seen[static_cast<std::size_t>(id.place)] = true;
+      bool repeated = false;
+      for (const auto& e : out) repeated = repeated || (e.place == id.place && e.number == id.number);
+      if (id.place >= 0 && !repeated && !(id.place == kRackPlane && plane) && static_cast<int>(out.size()) < kRackCap) {
+        plane = plane || id.place == kRackPlane;
         out.push_back(id);
       }
     }
@@ -265,10 +268,62 @@ inline std::u16string rackText(const std::vector<RackId>& entries) {
   for (const auto& e : entries) { if (!out.empty()) out += u' '; out += rackIdText(e.place, e.number); }
   return out;
 }
-// The instance of a place in a rack, or none.
+// The instance of a place in a rack, or none: its first-made, the lowest number it holds of the type.
 inline std::optional<RackId> rackInstance(const std::vector<RackId>& entries, int place) {
-  for (const auto& e : entries) if (e.place == place) return e;
-  return std::nullopt;
+  std::optional<RackId> out;
+  for (const auto& e : entries) if (e.place == place && (!out || e.number < out->number)) out = e;
+  return out;
+}
+inline bool rackFirstMade(const std::vector<RackId>& entries, const RackId& id) {
+  const auto first = rackInstance(entries, id.place);
+  return first && first->number == id.number;
+}
+/* The engine's slot of each entry (R4, rack_places.h): the first-made of a
+   type its type's own place, every further module a slot after them, in the
+   rack's order. Worked out afresh whenever the rack changes - a module keeps
+   its lines through a change of slot, since the engine knows it by its type
+   and number - and never stored. */
+inline std::vector<int> rackSlotsOf(const std::vector<RackId>& entries) {
+  std::vector<int> out;
+  int next = kRackPlaces;
+  for (const auto& e : entries) out.push_back(rackFirstMade(entries, e) ? e.place : next++);
+  return out;
+}
+/* The ceiling (R4, decision 7): from which entry on the rack is over it -
+   its further modules, as many from the end of the chain as must go for
+   the rest to cost no more than kRackCeiling at the worst passes, the types'
+   own first-made never counted - or the rack's length where it is not. The
+   core plays such a module as nothing and the face says so on its line;
+   the page's rackOverOf is this. Over is a property of the rack alone, not of
+   any setting, so a module switched on later cannot take a rack over. */
+inline std::vector<bool> rackOver(const std::vector<RackId>& entries) {
+  std::vector<bool> over(entries.size(), false);
+  double cost = 0;
+  for (const auto& e : entries) if (!rackFirstMade(entries, e)) cost += kRackWorstPasses * kRackCost[e.place];
+  for (std::size_t k = entries.size(); k-- > 0 && cost > kRackCeiling;) {
+    if (rackFirstMade(entries, entries[k])) continue;
+    over[k] = true;
+    cost -= kRackWorstPasses * kRackCost[entries[k].place];
+  }
+  return over;
+}
+// What the further modules that are not over leave of the ceiling.
+inline double rackRoom(const std::vector<RackId>& entries) {
+  const std::vector<bool> over = rackOver(entries);
+  double cost = 0;
+  for (std::size_t k = 0; k < entries.size(); k++)
+    if (!over[k] && !rackFirstMade(entries, entries[k])) cost += kRackWorstPasses * kRackCost[entries[k].place];
+  return kRackCeiling - cost;
+}
+/* Whether a module of a type may be added (Add's menu greys it otherwise):
+   room under the cap, no Plane already (R4), and room under the ceiling - a
+   type the rack has none of yet is its first-made, which the ceiling does
+   not count. The page's rackFits. */
+inline bool rackFits(const std::vector<RackId>& entries, int place) {
+  if (static_cast<int>(entries.size()) >= kRackCap) return false;
+  const bool has = rackInstance(entries, place).has_value();
+  if (place == kRackPlane) return !has;
+  return !has || kRackWorstPasses * kRackCost[place] <= rackRoom(entries) + 1e-9;
 }
 
 /* Where Add (R4) will put a new instance of `place` in a rack: the rules
@@ -1105,7 +1160,11 @@ inline std::optional<std::u16string> rackMorphField(const std::u16string& id) {
    page's own batch so does the page, through its codec (scope_wasm.cpp).
    `rack` stays, for what plays; an instance not in the rack has no field
    here, so the face shows that module at its start, and it plays nothing.
-   A field of an instance the rack does not hold is left out. */
+   A field of an instance the rack does not hold is left out. Since R4 only
+   the first-made of each type - the lowest number the rack holds of it - is
+   under today's names: every further module keeps its instance fields
+   ("dl2.mix"), routings ("fx.dl2.mix") and morph ids, which the face reads
+   as they are. */
 inline Json faceSetupOf(const Json& setup) {
   if (setup.type != Json::Type::Object) return setup;
   const std::vector<RackId> rack = rackEntries(setup.get("rack"));
@@ -1113,10 +1172,12 @@ inline Json faceSetupOf(const Json& setup) {
     for (const auto& e : rack) if (e.place == id.place && e.number == id.number) return true;
     return false;
   };
+  const auto first = [&](const RackId& id) { return rackFirstMade(rack, id); };
   Json out = Json::object();
   for (const auto& [key, value] : setup.o) {
     if (const auto k = rackKeyOf(key)) {
       if (!inRack(k->id)) continue;
+      if (!first(k->id)) { out.set(key, value); continue; }
       const Json& v = value;  // a structured binding is not captured before C++20
       forFaceRenames([&](const RackRename& r) {
         if (toU16(r.code) != toU16(kRackCodes[k->id.place]) || k->param != toU16(r.param)) return;
@@ -1133,7 +1194,7 @@ inline Json faceSetupOf(const Json& setup) {
   }
   const auto destBack = [&](const std::u16string& dest) -> std::optional<std::u16string> {
     const RackDest d = rackDestOf(utf16To8(dest));
-    if (d.id.place < 0 || !inRack(d.id)) return std::nullopt;
+    if (d.id.place < 0 || !inRack(d.id) || !first(d.id)) return std::nullopt;
     const std::u16string one = u"fx." + rackIdText(d.id.place, 1) + dest.substr(dest.find(u'.', 3));
     for (const auto& r : kRackDestRenames16) if (one == toU16(r[1])) return toU16(r[0]);
     return std::nullopt;
@@ -1144,7 +1205,7 @@ inline Json faceSetupOf(const Json& setup) {
      has one - the page's morphBack, to the character. */
   const auto morphBack = [&](const std::u16string& id) -> std::optional<std::u16string> {
     const auto k = rackKeyOf(id);
-    if (!k || k->b || !inRack(k->id)) return std::nullopt;
+    if (!k || k->b || !inRack(k->id) || !first(k->id)) return std::nullopt;
     bool face = k->id.place == kRackPlane && k->param == u"turn";
     forFaceRenames([&](const RackRename& r) {
       if (toU16(r.code) == toU16(kRackCodes[k->id.place]) && k->param == toU16(r.param) && *r.a) face = true;

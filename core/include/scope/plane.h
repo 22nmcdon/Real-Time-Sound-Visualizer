@@ -27,7 +27,9 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cmath>
+#include <memory>
 #include <vector>
 
 #include "scope/bend.h"
@@ -158,6 +160,11 @@ struct PlanePushes {
    routing on the echo's level keeps the line running at a Mix of nought. */
 struct RackRouted {
   bool twist = false, echo = false, turn = false, phaser = false, reverb = false, space = false;
+  /* And since R4 each slot's first param - a further delay's level, phaser's
+     amount, reverb's mix or Space's Turn - which runs its module at rest as
+     the named ones run the first-made's. The named ones stand for the types'
+     own slots, which this is not read for. */
+  std::array<bool, kRackSlots> slot0 {};
 };
 
 /* The rack (free-rack R1, 1 Dec; web/docs/free-rack.md): the modules as
@@ -260,55 +267,121 @@ class Rack {
         chorusMax_(static_cast<int>(std::ceil(0.05 * rate)) + 4),
         delayGlide_(1 - std::exp(-1 / std::fmax(1.0, 50 * rate / 1000))), phaserTop_(0.45 * rate),
         taps2_(lowpassTaps(2)), taps4_(lowpassTaps(4)) {
-    spaceMake(timeA_.sp, rate); spaceMake(timeB_.sp, rate);
-    for (auto& p : space_) p.spl.make(rate);
-    for (auto& p : chorus_) {
-      p.cl.assign(static_cast<std::size_t>(chorusMax_), 0.0f);
-      p.cr.assign(static_cast<std::size_t>(chorusMax_), 0.0f);
-      p.drift.make(rate);  // Drift's lines (1 Dec), here and not on the audio thread
+    for (auto& T : timeA_) spaceMake(T.sp, rate);
+    for (auto& T : timeB_) spaceMake(T.sp, rate);
+    for (int i = 0; i < kReverbLines; i++) reverbLen_[i] = reverbLineLen(i, rate);
+    for (int k = 0; k < kReverbDiffusers; k++) reverbDiffuseLen_[k] = reverbDiffuseLen(k, rate);
+    kindAt_.fill(-1);
+    /* The types' own banks, each layer's lines, made here and not on the
+       audio thread, as they always were; every further module's comes from
+       the store warmed off it (warm, below). */
+    space_.adopt(makeSpaceBank(rate)); eq_.adopt(makeEqBank(rate)); phaser_.adopt(makePhaserBank(rate));
+    chorus_.adopt(makeChorusBank(rate)); delay_.adopt(makeDelayBank(rate)); reverb_.adopt(makeReverbBank(rate));
+    std::array<Entry, kRackPlaces> today {};
+    for (int p = 0; p < kRackPlaces; p++) today[static_cast<std::size_t>(p)] = { p, p, 1 };
+    setOrder(today.data(), kRackPlaces);
+  }
+
+  /* A module's place in the rack's order (R4): its slot, its type and its
+     number, which together say which instance it is - so a module whose
+     slot changes (the first-made deleted, the next taking its type's place)
+     keeps its lines, its sweep and its glides, and one new to the rack
+     starts from silence. */
+  struct Entry { int slot = 0, kind = 0, number = 1; };
+
+  /* The rack's order, by slot: each slot at most once, set between blocks
+     (restore.h reads it from the setup's `rack`). A slot left out is not in
+     the chain at all - not stepped, not ticked, not costed, its routings
+     reaching nothing. A type's own slot holds only that type, and a slot
+     after them any but a Plane (one Plane in R4: a second acts on each note,
+     which is R5's). Fixed arrays, so a new order allocates nothing: a module
+     new to the rack takes a bank this rack holds spare, or one the store has
+     warmed (warm), and with neither it waits, playing nothing, until one is
+     warmed (wanting) - never made here. */
+  void setOrder(const Entry* entries, int n) {
+    const std::array<int, kRackSlots> oldKind = kindAt_, oldNumber = numberAt_;
+    const auto oldSpace = spaceAt_; const auto oldEq = eqAt_; const auto oldPhaser = phaserAt_;
+    const auto oldChorus = chorusAt_; const auto oldDelay = delayAt_; const auto oldReverb = reverbAt_;
+    scratchA_ = timeA_; scratchB_ = timeB_;
+    std::array<bool, kRackSlots> kept {};
+    count_ = 0;
+    in_.fill(false); kindAt_.fill(-1); numberAt_.fill(0);
+    spaceAt_.fill(nullptr); eqAt_.fill(nullptr); phaserAt_.fill(nullptr); chorusAt_.fill(nullptr);
+    delayAt_.fill(nullptr); reverbAt_.fill(nullptr);
+    for (int k = 0; k < n && count_ < kRackCap; k++) {
+      const int s = entries[k].slot, kind = entries[k].kind, number = entries[k].number;
+      if (s < 0 || s >= kRackSlots || kind < 0 || kind >= kRackPlaces || in_[static_cast<std::size_t>(s)]) continue;
+      if (s < kRackPlaces ? s != kind : kind == kRackPlane) continue;
+      const auto at = static_cast<std::size_t>(s);
+      in_[at] = true;
+      order_[static_cast<std::size_t>(count_++)] = s;
+      kindAt_[at] = kind; numberAt_[at] = number;
+      int from = -1;
+      for (int o = 0; o < kRackSlots; o++)
+        if (oldKind[static_cast<std::size_t>(o)] == kind && oldNumber[static_cast<std::size_t>(o)] == number && !kept[static_cast<std::size_t>(o)]) { from = o; break; }
+      if (from >= 0) {
+        const auto f = static_cast<std::size_t>(from);
+        kept[f] = true;
+        spaceAt_[at] = oldSpace[f]; eqAt_[at] = oldEq[f]; phaserAt_[at] = oldPhaser[f];
+        chorusAt_[at] = oldChorus[f]; delayAt_[at] = oldDelay[f]; reverbAt_[at] = oldReverb[f];
+        timeA_[at] = scratchA_[f]; timeB_[at] = scratchB_[f];
+      } else {
+        timeA_[at] = Time {}; spaceMake(timeA_[at].sp, rate_);
+        timeB_[at] = Time {}; spaceMake(timeB_[at].sp, rate_);
+      }
     }
-    for (auto& p : delay_) {
-      p.dl.assign(static_cast<std::size_t>(delayMax_), 0.0f);
-      p.dr.assign(static_cast<std::size_t>(delayMax_), 0.0f);
+    // The banks of modules gone from the rack go spare, to start from silence when next taken.
+    for (std::size_t o = 0; o < static_cast<std::size_t>(kRackSlots); o++) {
+      if (kept[o]) continue;
+      space_.release(oldSpace[o]); eq_.release(oldEq[o]); phaser_.release(oldPhaser[o]);
+      chorus_.release(oldChorus[o]); delay_.release(oldDelay[o]); reverb_.release(oldReverb[o]);
     }
-    // The reverb's lines, each layer's two channels, made here and not on the audio thread.
-    for (int i = 0; i < kReverbLines; i++) reverbLen_[i] = std::max(1, static_cast<int>(jsRound(kReverbLineMs[i] * rate / 1000)));
-    for (int k = 0; k < kReverbDiffusers; k++)
-      reverbDiffuseLen_[k] = std::max(1, static_cast<int>(jsRound(kReverbDiffuseMs[k] * rate / 1000)));
-    for (auto& p : reverb_) {
-      for (auto* c : { &p.rvx, &p.rvy }) {
-        c->pre.assign(static_cast<std::size_t>(reverbPreMax_), 0.0);
-        for (int k = 0; k < kReverbDiffusers; k++) c->ap[k].assign(static_cast<std::size_t>(reverbDiffuseLen_[k]), 0.0);
-        for (int i = 0; i < kReverbLines; i++) c->lines[i].assign(static_cast<std::size_t>(reverbLen_[i]), 0.0);
+    wanting_.fill(0);
+    for (int k = 0; k < count_; k++) {
+      const auto at = static_cast<std::size_t>(order_[static_cast<std::size_t>(k)]);
+      switch (kindAt_[at]) {
+        case kRackSpace: if (!spaceAt_[at] && !(spaceAt_[at] = space_.take(rate_))) wanting_[kRackSpace]++; break;
+        case kRackEq: if (!eqAt_[at] && !(eqAt_[at] = eq_.take(rate_))) wanting_[kRackEq]++; break;
+        case kRackPhaser: if (!phaserAt_[at] && !(phaserAt_[at] = phaser_.take(rate_))) wanting_[kRackPhaser]++; break;
+        case kRackChorus: if (!chorusAt_[at] && !(chorusAt_[at] = chorus_.take(rate_))) wanting_[kRackChorus]++; break;
+        case kRackDelay: if (!delayAt_[at] && !(delayAt_[at] = delay_.take(rate_))) wanting_[kRackDelay]++; break;
+        case kRackReverb: if (!reverbAt_[at] && !(reverbAt_[at] = reverb_.take(rate_))) wanting_[kRackReverb]++; break;
+        default: break;
       }
     }
   }
-
-  /* The rack's order, by place: each place at most once, set between blocks
-     (restore.h reads it from the setup's `rack`). A place left out is not in
-     the chain at all - not stepped, not ticked, not costed, its routings
-     reaching nothing. Fixed arrays, so a new order allocates nothing. */
+  // The same by place, one of each type and each the first made: R1's order, which the recorded runs and the pieces still give.
   void setOrder(const int* places, int n) {
-    count_ = 0;
-    in_.fill(false);
-    for (int k = 0; k < n && count_ < kRackPlaces; k++) {
-      const int p = places[k];
-      if (p < 0 || p >= kRackPlaces || in_[static_cast<std::size_t>(p)]) continue;
-      in_[static_cast<std::size_t>(p)] = true;
-      order_[static_cast<std::size_t>(count_++)] = p;
-    }
+    std::array<Entry, kRackCap> entries {};
+    int m = 0;
+    for (int k = 0; k < n && m < kRackCap; k++)
+      if (places[k] >= 0 && places[k] < kRackPlaces) entries[static_cast<std::size_t>(m++)] = { places[k], places[k], 1 };
+    setOrder(entries.data(), m);
   }
+  // Whether a type's own slot is in the rack: its first-made instance.
   bool has(int place) const { return in_[static_cast<std::size_t>(place)]; }
   int count() const { return count_; }
+  // The k-th in the order: its slot, and the type and number of what stands there.
   int at(int k) const { return order_[static_cast<std::size_t>(k)]; }
+  int kindOf(int slot) const { return slot >= 0 && slot < kRackSlots ? kindAt_[static_cast<std::size_t>(slot)] : -1; }
+  int numberOf(int slot) const { return slot >= 0 && slot < kRackSlots ? numberAt_[static_cast<std::size_t>(slot)] : 0; }
+  /* How many modules of a type wait for a bank the store has not got: each
+     plays nothing until one is warmed and the order set again. Asked by
+     whoever warms (the instrument's owner), never answered here. */
+  int wanting(int kind) const { return kind >= 0 && kind < kRackPlaces ? wanting_[static_cast<std::size_t>(kind)] : 0; }
+  /* The tones of the modules after the types' own slots (R4): two arrays of
+     kRackSlots, A's and B's, which the generator keeps and both its racks
+     read; a slot's is read only while a module stands there. */
+  void setExtraTones(const PlaneTimeTone* a, const PlaneTimeTone* b) { extraA_ = a; extraB_ = b; }
 
   // What the rack does this block; true if it does anything. `b` is layer
   // B's tone when it has anything of its own in force (the page's `withB`),
   // `own` which of its modules are its own, by place (1 << place: the Plane
   // 1, Space 2, the EQ 4, the phaser 8, the chorus 16, the delay 32, the
-  // reverb 64), with `turnB` its turn in radians.
+  // reverb 64; since R4 each further module by its slot's bit too), with
+  // `turnB` its turn in radians.
   bool setup(const PlaneTone& t, const RackRouted& routed, const PlaneLayerTone* b = nullptr, double turnB = 0,
-             int own = 127, bool polyA = false, bool polyB = false) {
+             int own = (1 << kRackSlots) - 1, bool polyA = false, bool polyB = false) {
     phaserRouted_ = routed.phaser;
     reverbRouted_ = routed.reverb;
     spaceRouted_ = routed.space;
@@ -319,7 +392,7 @@ class Rack {
     }
     shapeSet(shapeA_, t, routed.twist, 0, polyA);
     shapeOwnB_ = b != nullptr && (own & (1 << kRackPlane));
-    timeOwnB_ = b != nullptr ? own & ~(1 << kRackPlane) & ((1 << kRackPlaces) - 1) : 0;
+    timeOwnB_ = b != nullptr ? own & ~(1 << kRackPlane) & ((1 << kRackSlots) - 1) : 0;
     ownB_ = shapeOwnB_ || timeOwnB_ != 0;
     if (shapeOwnB_) shapeSet(shapeB_, *b, routed.twist, turnB, polyB);
     turnRoutedB_ = routed.turn;  // read only where B has its own
@@ -331,25 +404,67 @@ class Rack {
     // Spin on the pair, or still fading out of it (1 Dec).
     spinOn_ = plane && (shapeA_.spinSum || (shapeOwnB_ && shapeB_.spinSum) || spIn_[0] > 0 || spIn_[1] > 0);
     orbitOn_ = plane && (shapeA_.orbitSum || (shapeOwnB_ && shapeB_.orbitSum) || obIn_[0] > 0 || obIn_[1] > 0);
-    timeSet(timeA_, t, routed.echo);
-    if (timeOwnB_ != 0) timeSet(timeB_, *b, routed.echo);
-    timeOn_ = timeA_.on || (timeOwnB_ != 0 && timeB_.on);
-    // Drift and the repeats' shift (1 Dec), what the governor costs a pass of each by: on, or a shift still fading out.
-    driftOn_ = timeDrifts(timeA_) || (ownsB(kRackChorus) && timeDrifts(timeB_));
-    shiftOn_ = timeShifts(timeA_, 0) || (ownsB(kRackDelay) && timeShifts(timeB_, 1));
-    phosphorOn_ = (timeA_.delayOn && t.delayPhosphor) || (ownsB(kRackDelay) && timeB_.delayOn && b != nullptr && b->delayPhosphor);
-    // Space counts as a time module for what the rack costs and whether it runs at all.
-    if (timeA_.spAsked || timeA_.spLive || (ownsB(kRackSpace) && (timeB_.spAsked || timeB_.spLive))) timeOn_ = true;
+    /* Each module's state this block, from its own tone: a type's own slot
+       from the hand's (`t`, `b`), a further module's from the generator's
+       (setExtraTones); and run at rest by a routing on its first param, the
+       type's own by the named flags, as before R4. */
+    timeOn_ = driftOn_ = shiftOn_ = phosphorOn_ = false;
+    extraUnits_.fill(0);
+    extraDrift_ = extraShift_ = extraPhosphor_ = 0;
+    for (int k = 0; k < count_; k++) {
+      const int s = order_[static_cast<std::size_t>(k)], kind = kindAt_[static_cast<std::size_t>(s)];
+      if (kind == kRackPlane) continue;
+      const auto at = static_cast<std::size_t>(s);
+      const bool own = s < kRackPlaces;
+      const bool routedHere = !own ? routed.slot0[at]
+                            : kind == kRackDelay ? routed.echo : kind == kRackPhaser ? routed.phaser
+                            : kind == kRackReverb ? routed.reverb : kind == kRackSpace ? routed.space : false;
+      const PlaneTimeTone& ta = own ? static_cast<const PlaneTimeTone&>(t) : extraTone(extraA_, s);
+      timeSet(timeA_[at], ta, kind, routedHere);
+      if (timeOwnB_ != 0) timeSet(timeB_[at], own ? static_cast<const PlaneTimeTone&>(*b) : extraTone(extraB_, s), kind, routedHere);
+      const Time &A = timeA_[at], &B = timeB_[at];
+      if (own) {
+        // The types' own, costed and counted as the rack always was (the governor's one lump for them).
+        if (A.on || (timeOwnB_ != 0 && B.on)) timeOn_ = true;
+        // Space counts as a time module for what the rack costs and whether it runs at all.
+        if (kind == kRackSpace && (A.spAsked || A.spLive || (ownsB(s) && (B.spAsked || B.spLive)))) timeOn_ = true;
+        // Drift and the repeats' shift (1 Dec), what the governor costs a pass of each by: on, or a shift still fading out.
+        if (kind == kRackChorus) driftOn_ = timeDrifts(A) || (ownsB(s) && timeDrifts(B));
+        if (kind == kRackDelay) {
+          shiftOn_ = timeShifts(A, s, 0) || (ownsB(s) && timeShifts(B, s, 1));
+          phosphorOn_ = (A.delayOn && t.delayPhosphor) || (ownsB(s) && B.delayOn && b != nullptr && b->delayPhosphor);
+        }
+      } else {
+        /* A further module (R4) is costed by its type, once a pass while it
+           runs in either hand, and its Drift, shift and Phosphor as the
+           first-made's are (the governor's extraUnits). */
+        const bool on = A.on || A.spAsked || A.spLive || (ownsB(s) && (B.on || B.spAsked || B.spLive));
+        if (!on) continue;
+        extraUnits_[static_cast<std::size_t>(kind)]++;
+        if (kind == kRackChorus && (timeDrifts(A) || (ownsB(s) && timeDrifts(B)))) extraDrift_++;
+        if (kind == kRackDelay) {
+          if (timeShifts(A, s, 0) || (ownsB(s) && timeShifts(B, s, 1))) extraShift_++;
+          if ((A.delayOn && ta.delayPhosphor) || (ownsB(s) && B.delayOn && extraTone(extraB_, s).delayPhosphor)) extraPhosphor_++;
+        }
+      }
+    }
+    extrasOn_ = false;
+    for (const int u : extraUnits_) if (u > 0) extrasOn_ = true;
     // A new block for the pairs' modules, as the page's planeSetup: asked of each pair as it is stepped.
-    const auto newBlock = [](auto& passes) { for (auto& p : passes) { p.was = p.ran; p.ran = false; } };
-    newBlock(space_); newBlock(eq_); newBlock(phaser_); newBlock(chorus_); newBlock(delay_); newBlock(reverb_);
-    return linearOn_ || nonlinearOn_ || timeOn_ || spinOn_ || orbitOn_;
+    const auto newBlock = [](auto* bank) { if (bank) for (auto& p : *bank) { p.was = p.ran; p.ran = false; } };
+    for (int k = 0; k < count_; k++) {
+      const auto at = static_cast<std::size_t>(order_[static_cast<std::size_t>(k)]);
+      newBlock(spaceAt_[at]); newBlock(eqAt_[at]); newBlock(phaserAt_[at]);
+      newBlock(chorusAt_[at]); newBlock(delayAt_[at]); newBlock(reverbAt_[at]);
+    }
+    return linearOn_ || nonlinearOn_ || timeOn_ || spinOn_ || orbitOn_ || extrasOn_;
   }
 
   // This sample's radius, twist and echo from their pushes, and the chorus's
-  // sweep; layer B's own from B's pushes, through B's fade.
+  // sweep; layer B's own from B's pushes, through B's fade. A further module
+  // (R4) from its slot's pushes, `extraA` and `extraB` by slot, where given.
   void tick(const PlaneTone& t, const PlanePushes& a, double dt, const PlaneLayerTone* b = nullptr,
-            const PlanePushes& pb = {}) {
+            const PlanePushes& pb = {}, const PlanePushes* extraA = nullptr, const PlanePushes* extraB = nullptr) {
     shapeA_.radius = std::fmax(0.02, std::fmin(1.0, t.planeRadius + a.radius * 0.5));
     // The Twist knob is Custom's alone (1 Dec); its slot's pushes act in every type (shapeSet says why).
     shapeA_.twist = std::fmax(-kTwoPi, std::fmin(kTwoPi, (shapeA_.type == kPlaneCustom ? t.planeTwist : 0) + a.twist * kPi));
@@ -362,27 +477,46 @@ class Rack {
         shapeB_.turn = turn; shapeB_.tc = std::cos(turn); shapeB_.ts = std::sin(turn);
       }
     }
-    timeTick(timeA_, a, dt);
-    if (timeOwnB_ != 0 && b) { timeTick(timeB_, pb, dt); timeShare(timeB_, timeA_, timeOwnB_); }
+    for (int k = 0; k < count_; k++) {
+      const int s = order_[static_cast<std::size_t>(k)];
+      if (kindAt_[static_cast<std::size_t>(s)] == kRackPlane) continue;
+      timeTick(timeA_[static_cast<std::size_t>(s)], s < kRackPlaces || !extraA ? a : extraA[s], dt);
+    }
+    if (timeOwnB_ != 0 && b) {
+      for (int k = 0; k < count_; k++) {
+        const int s = order_[static_cast<std::size_t>(k)], kind = kindAt_[static_cast<std::size_t>(s)];
+        if (kind == kRackPlane) continue;
+        const auto at = static_cast<std::size_t>(s);
+        timeTick(timeB_[at], s < kRackPlaces || !extraB ? pb : extraB[s], dt);
+        if (!(timeOwnB_ & (1 << s))) timeShare(timeB_[at], timeA_[at], kind);
+      }
+    }
   }
 
   // A pair through the rack, in its order. Through layer B's own when
   // `layerB` and B has its own, A's otherwise. The answer is `x`, `y`.
   void step(Pair pair, double x, double y, bool layerB = false) {
     const Shape& s = layerB && shapeOwnB_ ? shapeB_ : shapeA_;
-    const Time& T = layerB && timeOwnB_ != 0 ? timeB_ : timeA_;
+    const bool ownB = layerB && timeOwnB_ != 0;
     for (int k = 0; k < count_; k++) {
-      switch (order_[static_cast<std::size_t>(k)]) {
+      const auto at = static_cast<std::size_t>(order_[static_cast<std::size_t>(k)]);  // in the rack's order
+      const Time& T = ownB ? timeB_[at] : timeA_[at];
+      // A module waiting for its bank (wanting) passes the pair as it is.
+      switch (kindAt_[at]) {
         case kRackPlane: planeStep(pair, s, x, y); break;
         // Space (30 Nov), after the bend and the turn and before the EQ in today's order.
         case kRackSpace:
-          if (T.spLive) { runs(space_[pair], [&] { space_[pair].spl.clear(); }); spaceStep(T.sp, space_[pair].spl, x, y); }
+          if (T.spLive && spaceAt_[at]) {
+            SpacePass& p = (*spaceAt_[at])[pair];
+            runs(p, [&] { p.spl.clear(); });
+            spaceStep(T.sp, p.spl, x, y);
+          }
           break;
-        case kRackEq: if (T.eqBands != 0) eqStep(eq_[pair], T, x, y); break;
-        case kRackPhaser: if (T.phOn) phaserStep(phaser_[pair], T, x, y); break;
-        case kRackChorus: if (T.chOn) chorusStep(chorus_[pair], T, x, y); break;
-        case kRackDelay: if (T.delayOn) delayStep(delay_[pair], T, x, y); break;
-        case kRackReverb: if (T.revOn) reverbStep(reverb_[pair], T, x, y); break;
+        case kRackEq: if (T.eqBands != 0 && eqAt_[at]) eqStep((*eqAt_[at])[pair], T, x, y); break;
+        case kRackPhaser: if (T.phOn && phaserAt_[at]) phaserStep((*phaserAt_[at])[pair], T, x, y); break;
+        case kRackChorus: if (T.chOn && chorusAt_[at]) chorusStep((*chorusAt_[at])[pair], T, x, y); break;
+        case kRackDelay: if (T.delayOn && delayAt_[at]) delayStep((*delayAt_[at])[pair], T, x, y); break;
+        case kRackReverb: if (T.revOn && reverbAt_[at]) reverbStep((*reverbAt_[at])[pair], T, x, y); break;
         default: break;
       }
     }
@@ -397,7 +531,6 @@ class Rack {
   const Shape& shapeA() const { return shapeA_; }
   // The shape a layer's pair goes through: B's own while it has one, A's otherwise.
   const Shape& shapeOf(bool layerB) const { return layerB && shapeOwnB_ ? shapeB_ : shapeA_; }
-  const Time& timeB() const { return timeB_; }
 
   // What the governor costs it by: the factor, and which stages are on.
   int factor() const { return factor_; }
@@ -415,7 +548,7 @@ class Rack {
   }
   bool spaceRouted() const { return spaceRouted_; }
   // Where layer A's Space is this sample, for the face (its drawing) and a harness.
-  const SpaceState& spaceA() const { return timeA_.sp; }
+  const SpaceState& spaceA() const { return timeA_[kRackSpace].sp; }
   // A sample's walk of the non-linear stage's crossfade, set each block.
   void setSwitchStep(double step, int prime) { switchStep_ = step; switchPrime_ = prime; }
   // Each pair's share where `setup` asks it, with no crossfade: the generator's first block.
@@ -430,6 +563,13 @@ class Rack {
     obIn_[1] = (shapeOwnB_ ? shapeB_ : shapeA_).orbitSum ? 1 : 0;
   }
   bool timeOn() const { return timeOn_; }
+  /* The further modules running this block (R4), by type, and how many of
+     them drift, shift their repeats or fade by Phosphor: what the governor
+     adds for them, a type's cost each, over the types' own lump. */
+  int extraUnits(int kind) const { return kind >= 0 && kind < kRackPlaces ? extraUnits_[static_cast<std::size_t>(kind)] : 0; }
+  int extraDrift() const { return extraDrift_; }
+  int extraShift() const { return extraShift_; }
+  int extraPhosphor() const { return extraPhosphor_; }
   // The Chorus in Drift, and the Delay shifting its repeats (1 Dec), on either pair: what the governor counts.
   bool driftOn() const { return driftOn_; }
   bool shiftOn() const { return shiftOn_; }
@@ -450,28 +590,39 @@ class Rack {
   static double reverbT60(double size) { return kReverbT60Low * std::pow(kReverbT60Span, size); }
 
  private:
-  bool ownsB(int place) const { return (timeOwnB_ & (1 << place)) != 0; }
+  bool ownsB(int slot) const { return (timeOwnB_ & (1 << slot)) != 0; }
   static bool timeDrifts(const Time& T) { return T.chOn && T.t->chorusDrift; }
-  bool timeShifts(const Time& T, int pair) const {
-    return T.delayOn && (T.t->delayShiftHz != 0 || delay_[static_cast<std::size_t>(pair)].rs.live());
+  bool timeShifts(const Time& T, int slot, int pair) const {
+    const DelayBank* bank = delayAt_[static_cast<std::size_t>(slot)];
+    return T.delayOn && (T.t->delayShiftHz != 0 || (bank && (*bank)[static_cast<std::size_t>(pair)].rs.live()));
   }
-  // A routing on the echo's level keeps the line running at nought. A module not in the rack is off.
-  void timeSet(Time& T, const PlaneTimeTone& t, bool echoRouted) const {
+  // A further module's tone, or the defaults where the generator has given none (a rack on its own, in a harness).
+  static const PlaneTimeTone& extraTone(const PlaneTimeTone* tones, int slot) {
+    static const PlaneTimeTone rest {};
+    return tones ? tones[slot] : rest;
+  }
+  /* A module's state from its tone, its type's part only: a routing on its
+     first param (`routed`: the echo's level, the phaser's amount, the
+     reverb's mix, Space's Turn) runs it at rest. Each slot is one type, so
+     the rest of its Time stays off - and an EQ's bands are worked out only
+     in an EQ's slot, since every hand's tone carries the first-made EQ's
+     fields whatever stands in the slot. */
+  void timeSet(Time& T, const PlaneTimeTone& t, int kind, bool routed) const {
     T.t = &t;
-    T.delayOn = has(kRackDelay) && (t.delayMix > 0 || echoRouted);
+    T.delayOn = kind == kRackDelay && (t.delayMix > 0 || routed);
     // F5c: the page's laws - 500 Hz to 20 kHz for the tone, 20 Hz to 1 kHz for the cut.
     T.cutA = t.delayLowCut > 0 ? 1 - std::exp(-kTwoPi * 20 * std::pow(50.0, std::fmin(1.0, t.delayLowCut)) / rate_) : 0;
-    T.chOn = has(kRackChorus) && t.chorusMix > 0;
-    T.phOn = has(kRackPhaser) && (t.phaserMix > 0 || phaserRouted_);
+    T.chOn = kind == kRackChorus && t.chorusMix > 0;
+    T.phOn = kind == kRackPhaser && (t.phaserMix > 0 || routed);
     // The reverb, on its mix or a routing on it, as the echo is.
-    T.revOn = has(kRackReverb) && (t.reverbMix > 0 || reverbRouted_);
+    T.revOn = kind == kRackReverb && (t.reverbMix > 0 || routed);
     T.revPre = static_cast<int>(std::fmax(0.0, std::fmin(static_cast<double>(reverbPreMax_ - 1),
                                                          jsRound(std::fmax(0.0, t.reverbPreMs) * rate_ / 1000))));
     const double spread = std::fmax(0.0, std::fmin(1.0, t.reverbSpread)) * kPi / 2;
     T.revC = std::cos(spread); T.revS = std::sin(spread);
-    eqSet(T, t);
+    if (kind == kRackEq) eqSet(T, t); else T.eqBands = 0;
     T.on = T.delayOn || T.chOn || T.phOn || T.revOn || T.eqBands != 0;
-    T.spAsked = has(kRackSpace) && (t.space().asked() || spaceRouted_);
+    T.spAsked = kind == kRackSpace && (t.space().asked() || routed);
   }
   /* The EQ's three bands as Web Audio's BiquadFilterNode makes them (the
      Audio EQ Cookbook, with the shelves' slope at one, as the node has
@@ -553,17 +704,18 @@ class Rack {
      the sample, as the page's timeShare: its sweep, its level under A's
      routings and every coefficient worked out from them, so a shared chorus
      moves as one chorus, as it did while B had no effects of its own. By
-     place since R1 (`own`'s bits). */
-  static void timeShare(Time& T, const Time& A, int own) {
-    if (!(own & (1 << kRackPhaser))) { T.ph = A.ph; T.phPhase = A.phPhase; T.aL = A.aL; T.aR = A.aR; }
-    if (!(own & (1 << kRackChorus))) { T.phase = A.phase; T.sin = A.sin; T.cos = A.cos; }
-    if (!(own & (1 << kRackDelay))) { T.echo = A.echo; T.echoMs = A.echoMs; T.toneA = A.toneA; T.toneAt = A.toneAt; }
-    if (!(own & (1 << kRackReverb))) {
+     place since R1 (`own`'s bits), and by slot since R4: the caller asks
+     for each module the upper hand has not got of its own. */
+  static void timeShare(Time& T, const Time& A, int kind) {
+    if (kind == kRackPhaser) { T.ph = A.ph; T.phPhase = A.phPhase; T.aL = A.aL; T.aR = A.aR; }
+    if (kind == kRackChorus) { T.phase = A.phase; T.sin = A.sin; T.cos = A.cos; }
+    if (kind == kRackDelay) { T.echo = A.echo; T.echoMs = A.echoMs; T.toneA = A.toneA; T.toneAt = A.toneAt; }
+    if (kind == kRackReverb) {
       T.rev = A.rev; T.revIn = A.revIn; T.revDampA = A.revDampA; T.revSizeAt = A.revSizeAt; T.revToneAt = A.revToneAt;
       T.revG = A.revG;
     }
-    if (!(own & (1 << kRackEq))) { T.eqBands = A.eqBands; T.eqC = A.eqC; T.eqAt = A.eqAt; T.eqWidthAt = A.eqWidthAt; }
-    if (!(own & (1 << kRackSpace))) { T.spAsked = A.spAsked; T.spLive = A.spLive; T.sp = A.sp; }
+    if (kind == kRackEq) { T.eqBands = A.eqBands; T.eqC = A.eqC; T.eqAt = A.eqAt; T.eqWidthAt = A.eqWidthAt; }
+    if (kind == kRackSpace) { T.spAsked = A.spAsked; T.spLive = A.spLive; T.sp = A.sp; }
   }
   void timeTick(Time& T, const PlanePushes& p, double dt) {
     const PlaneTimeTone& t = *T.t;
@@ -749,6 +901,151 @@ class Rack {
     PhosphorFade pf;
   };
   struct ReverbPass : Fresh { ReverbChannel rvx, rvy; };
+
+  /* A module's banks (R4): its state for both pairs, which an instance owns
+     while it is in the rack. Made off the audio thread - the types' own with
+     the rack, every further one by the store (warm) - and taken, moved and
+     given back here without anything allocated. */
+  using SpaceBank = std::array<SpacePass, 2>;
+  using EqBank = std::array<EqPass, 2>;
+  using PhaserBank = std::array<PhaserPass, 2>;
+  using ChorusBank = std::array<ChorusPass, 2>;
+  using DelayBank = std::array<DelayPass, 2>;
+  using ReverbBank = std::array<ReverbPass, 2>;
+
+  // The lengths a rate gives each line, the same whoever makes the bank.
+  static int delayMaxOf(double rate) { return static_cast<int>(std::ceil(2 * rate)) + 4; }
+  static int chorusMaxOf(double rate) { return static_cast<int>(std::ceil(0.05 * rate)) + 4; }
+  static int reverbPreMaxOf(double rate) { return static_cast<int>(std::ceil(0.1 * rate)) + 4; }
+  static int reverbLineLen(int i, double rate) { return std::max(1, static_cast<int>(jsRound(kReverbLineMs[i] * rate / 1000))); }
+  static int reverbDiffuseLen(int k, double rate) { return std::max(1, static_cast<int>(jsRound(kReverbDiffuseMs[k] * rate / 1000))); }
+
+  static std::unique_ptr<SpaceBank> makeSpaceBank(double rate) {
+    auto b = std::make_unique<SpaceBank>();
+    for (auto& p : *b) p.spl.make(rate);
+    return b;
+  }
+  static std::unique_ptr<EqBank> makeEqBank(double) { return std::make_unique<EqBank>(); }
+  static std::unique_ptr<PhaserBank> makePhaserBank(double) { return std::make_unique<PhaserBank>(); }
+  static std::unique_ptr<ChorusBank> makeChorusBank(double rate) {
+    auto b = std::make_unique<ChorusBank>();
+    const auto n = static_cast<std::size_t>(chorusMaxOf(rate));
+    for (auto& p : *b) {
+      p.cl.assign(n, 0.0f); p.cr.assign(n, 0.0f);
+      p.drift.make(rate);  // Drift's lines (1 Dec), here and not on the audio thread
+    }
+    return b;
+  }
+  static std::unique_ptr<DelayBank> makeDelayBank(double rate) {
+    auto b = std::make_unique<DelayBank>();
+    const auto n = static_cast<std::size_t>(delayMaxOf(rate));
+    for (auto& p : *b) { p.dl.assign(n, 0.0f); p.dr.assign(n, 0.0f); }
+    return b;
+  }
+  static std::unique_ptr<ReverbBank> makeReverbBank(double rate) {
+    auto b = std::make_unique<ReverbBank>();
+    for (auto& p : *b) {
+      for (auto* c : { &p.rvx, &p.rvy }) {
+        c->pre.assign(static_cast<std::size_t>(reverbPreMaxOf(rate)), 0.0);
+        for (int k = 0; k < kReverbDiffusers; k++) c->ap[k].assign(static_cast<std::size_t>(reverbDiffuseLen(k, rate)), 0.0);
+        for (int i = 0; i < kReverbLines; i++) c->lines[i].assign(static_cast<std::size_t>(reverbLineLen(i, rate)), 0.0);
+      }
+    }
+    return b;
+  }
+
+  /* The store (R4, the design's warmed pool): banks made off the audio
+     thread for the rate they are for, one store a type for every rack in the
+     process, guarded by a flag the audio thread only tries - so a block that
+     finds it busy takes nothing this time and plays the new module a block
+     later, rather than waiting. Made where `warm` is called: the plugin's
+     message thread before a setup or a rack edit is queued, the worklet's
+     message handler before it hands one over, a harness before it plays. */
+  template <class Bank> struct Store {
+    std::atomic_flag busy = ATOMIC_FLAG_INIT;
+    struct Shelf { double rate = 0; std::vector<std::unique_ptr<Bank>> banks; };
+    std::vector<Shelf> shelves;
+  };
+  template <class Bank> static Store<Bank>& store() { static Store<Bank> s; return s; }
+  template <class Bank, class Make> static void warmStore(double rate, int count, Make make) {
+    auto& s = store<Bank>();
+    for (;;) {
+      while (s.busy.test_and_set(std::memory_order_acquire)) {}
+      std::size_t have = 0;
+      for (const auto& shelf : s.shelves) if (shelf.rate == rate) have = shelf.banks.size();
+      s.busy.clear(std::memory_order_release);
+      if (have >= static_cast<std::size_t>(std::max(0, count))) return;
+      auto bank = make(rate);  // made with the flag down, so the audio thread is never kept waiting for it
+      while (s.busy.test_and_set(std::memory_order_acquire)) {}
+      typename Store<Bank>::Shelf* shelf = nullptr;
+      for (auto& sh : s.shelves) if (sh.rate == rate) shelf = &sh;
+      if (!shelf) { s.shelves.push_back({ rate, {} }); shelf = &s.shelves.back(); }
+      shelf->banks.push_back(std::move(bank));
+      s.busy.clear(std::memory_order_release);
+    }
+  }
+  template <class Bank> static std::unique_ptr<Bank> fromStore(double rate) {
+    auto& s = store<Bank>();
+    if (s.busy.test_and_set(std::memory_order_acquire)) return nullptr;
+    std::unique_ptr<Bank> out;
+    for (auto& shelf : s.shelves)
+      if (shelf.rate == rate && !shelf.banks.empty()) { out = std::move(shelf.banks.back()); shelf.banks.pop_back(); break; }
+    s.busy.clear(std::memory_order_release);
+    return out;
+  }
+  /* The banks a rack owns of a type, each standing in a slot or spare: a
+     fixed array, since a rack never holds more of a type than it may hold
+     modules. A bank given back is marked to start from silence when next
+     taken (`runs` empties it then, in place). */
+  template <class Bank> struct Holding {
+    std::array<std::unique_ptr<Bank>, kRackCap> banks;
+    std::array<bool, kRackCap> used {};
+    int n = 0;
+    void adopt(std::unique_ptr<Bank> b) {
+      if (!b || n == kRackCap) return;
+      banks[static_cast<std::size_t>(n)] = std::move(b);
+      used[static_cast<std::size_t>(n++)] = false;
+    }
+    Bank* take(double rate) {
+      for (int k = 0; k < n; k++)
+        if (!used[static_cast<std::size_t>(k)]) { used[static_cast<std::size_t>(k)] = true; return banks[static_cast<std::size_t>(k)].get(); }
+      if (n == kRackCap) return nullptr;
+      auto b = fromStore<Bank>(rate);
+      if (!b) return nullptr;
+      Bank* raw = b.get();
+      adopt(std::move(b));
+      used[static_cast<std::size_t>(n - 1)] = true;
+      return raw;
+    }
+    void release(Bank* b) {
+      if (!b) return;
+      for (int k = 0; k < n; k++) {
+        if (banks[static_cast<std::size_t>(k)].get() != b) continue;
+        used[static_cast<std::size_t>(k)] = false;
+        for (auto& p : *b) { p.ran = false; p.was = false; }
+      }
+    }
+  };
+
+ public:
+  /* Banks for `count` more modules of a type at a rate, made now, on the
+     calling thread, which must not be the audio thread's: the store keeps
+     them until a rack takes one. A rack takes one for each pair it runs, and
+     the generator has two racks (the picture's and the heard pair's), so a
+     module wants two. The Plane has none to make. */
+  static void warm(double rate, int kind, int count) {
+    switch (kind) {
+      case kRackSpace: warmStore<SpaceBank>(rate, count, makeSpaceBank); break;
+      case kRackEq: warmStore<EqBank>(rate, count, makeEqBank); break;
+      case kRackPhaser: warmStore<PhaserBank>(rate, count, makePhaserBank); break;
+      case kRackChorus: warmStore<ChorusBank>(rate, count, makeChorusBank); break;
+      case kRackDelay: warmStore<DelayBank>(rate, count, makeDelayBank); break;
+      case kRackReverb: warmStore<ReverbBank>(rate, count, makeReverbBank); break;
+      default: break;
+    }
+  }
+
+ private:
 
   /* A module switched on starts from silence (11 Nov), as the page's
      timeFresh: a stage that ran in neither this block nor the last has its
@@ -1037,9 +1334,12 @@ class Rack {
   bool spaceRouted_ = false;   // and one on Space's Turn runs Space at rest
   std::vector<double> taps2_, taps4_;
   // The order, by place, and which places are in it.
-  std::array<int, kRackPlaces> order_ { kRackPlane, kRackSpace, kRackEq, kRackPhaser, kRackChorus, kRackDelay, kRackReverb };
-  int count_ = kRackPlaces;
-  std::array<bool, kRackPlaces> in_ { true, true, true, true, true, true, true };
+  // The order by slot, which slots are in it, and what stands in each (R4).
+  std::array<int, kRackSlots> order_ {};
+  int count_ = 0;
+  std::array<bool, kRackSlots> in_ {};
+  std::array<int, kRackSlots> kindAt_ {}, numberAt_ {};
+  std::array<int, kRackPlaces> wanting_ {};
   int factor_ = 0;
   std::array<Oversampler, 2> os_;
   std::array<double, 2> nlIn_ {};  // each pair's share of the non-linear stage, the page's fx.nlIn
@@ -1047,13 +1347,25 @@ class Rack {
   double switchStep_ = 1;
   int switchPrime_ = 0;
   // Each time stage's state for each pair: an instance's (R1, one a type).
-  std::array<SpacePass, 2> space_;
-  std::array<EqPass, 2> eq_;
-  std::array<PhaserPass, 2> phaser_;
-  std::array<ChorusPass, 2> chorus_;
-  std::array<DelayPass, 2> delay_;
-  std::array<ReverbPass, 2> reverb_;
+  // Each type's banks, and the one standing in each slot (none for a slot of another type, or one waiting).
+  Holding<SpaceBank> space_;
+  Holding<EqBank> eq_;
+  Holding<PhaserBank> phaser_;
+  Holding<ChorusBank> chorus_;
+  Holding<DelayBank> delay_;
+  Holding<ReverbBank> reverb_;
+  std::array<SpaceBank*, kRackSlots> spaceAt_ {};
+  std::array<EqBank*, kRackSlots> eqAt_ {};
+  std::array<PhaserBank*, kRackSlots> phaserAt_ {};
+  std::array<ChorusBank*, kRackSlots> chorusAt_ {};
+  std::array<DelayBank*, kRackSlots> delayAt_ {};
+  std::array<ReverbBank*, kRackSlots> reverbAt_ {};
+  const PlaneTimeTone* extraA_ = nullptr;
+  const PlaneTimeTone* extraB_ = nullptr;
   bool driftOn_ = false, shiftOn_ = false, phosphorOn_ = false;
+  std::array<int, kRackPlaces> extraUnits_ {};
+  int extraDrift_ = 0, extraShift_ = 0, extraPhosphor_ = 0;
+  bool extrasOn_ = false;
   bool linearOn_ = false, nonlinearOn_ = false, timeOn_ = false, ownB_ = false, turnRoutedB_ = false, spinOn_ = false;
   // Spin on each pair here (1 Dec): its instance, its fade in and priming, and the note it follows.
   std::array<SpinState, 2> spin_ {};
@@ -1072,7 +1384,8 @@ class Rack {
   double turnB_ = 0;
   Shape shapeA_, shapeB_;
   const Shape* cur_ = &shapeA_;
-  Time timeA_, timeB_;
+  // Each slot's state of its module, each hand's; and room to move them in when the order is set, kept so nothing is allocated then.
+  std::array<Time, kRackSlots> timeA_, timeB_, scratchA_, scratchB_;
 };
 
 }  // namespace scope
