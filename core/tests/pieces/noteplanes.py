@@ -16,7 +16,8 @@ it, each with its null:
   state. Spin then Orbit plays neither alone, and not Orbit then Spin.
 - A Plane that moves and loses its state: with the first Plane at rest
   deleted under a held chord, the second takes the first's place and plays on
-  to the bit as if nothing were deleted. The null: a core that starts a moved
+  to the bit as if nothing were deleted, in Poly (the voices' sets) and in
+  Mono (the rack's unit). The null each time: a core that starts a moved
   Plane from silence.
 - The governor not told: a second Spin on each note asks kSpinCost a voice,
   on top of the first's. The null: a governor that costs further Planes
@@ -113,6 +114,18 @@ def run(kit):
                    "    if (true) return;\n    std::array<std::array<MoreHand, 2>, kRackPlanes> was = more_;", "render_cpp")
     null("a core that starts a moved Plane from silence plays it otherwise",
          render(fresh, code(moving, 17), mid=[["control", "rackEdit", "pl2 " + RACK]])[0] != kept)
+    # And in Mono, where a Plane acts on the pair in the rack: its unit's state moves with it there.
+    mono_moving = dict(moving, midiMode="mono")
+    mkept = render(exe, code(mono_moving, 17))[0]
+    mgone = render(exe, code(mono_moving, 17), mid=[["control", "rackEdit", "pl2 " + RACK]])[0]
+    check("and in Mono, the Spin on the pair in the rack: the second takes the first's place and plays on to the bit",
+          mgone == mkept and mkept != render(exe, code(dict(BASE, midiMode="mono"), 17))[0], mgone + " " + mkept)
+    rfresh = mutant(kit, "noteplanes-rackfresh", "plane.h",
+                    "              && scratchUnits_[static_cast<std::size_t>(o)].number == numberOf[static_cast<std::size_t>(u)]) { from = o; break; }",
+                    "              && scratchUnits_[static_cast<std::size_t>(o)].number == -numberOf[static_cast<std::size_t>(u)]) { from = o; break; }",
+                    "render_cpp")
+    null("a rack that starts a moved Plane's unit from silence plays it otherwise",
+         render(rfresh, code(mono_moving, 17), mid=[["control", "rackEdit", "pl2 " + RACK]])[0] != mkept)
 
     # The governor: a second Spin on each note asks its cost on each voice.
     units = lambda exe_, s: float(re.search(r"budget (\S+)", read(exe_, code(s, 17), ["budget"])).group(1))
