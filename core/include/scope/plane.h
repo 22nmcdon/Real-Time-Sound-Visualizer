@@ -165,6 +165,8 @@ struct RackRouted {
      the named ones run the first-made's. The named ones stand for the types'
      own slots, which this is not read for. */
   std::array<bool, kRackSlots> slot0 {};
+  // And (R5) a further Plane's twist, its slot's second param, which runs its bend as the first's `twist` does.
+  std::array<bool, kRackSlots> slotTwist {};
 };
 
 /* The rack (free-rack R1, 1 Dec; web/docs/free-rack.md): the modules as
@@ -293,8 +295,8 @@ class Rack {
      (restore.h reads it from the setup's `rack`). A slot left out is not in
      the chain at all - not stepped, not ticked, not costed, its routings
      reaching nothing. A type's own slot holds only that type, and a slot
-     after them any but a Plane (one Plane in R4: a second acts on each note,
-     which is R5's). Fixed arrays, so a new order allocates nothing: a module
+     after them any type, up to four Planes in all (R5: one in R4) - each
+     further Plane's state its unit's (setUnits). Fixed arrays, so a new order allocates nothing: a module
      new to the rack takes a bank this rack holds spare, or one the store has
      warmed (warm), and with neither it waits, playing nothing, until one is
      warmed (wanting) - never made here. */
@@ -303,15 +305,20 @@ class Rack {
     const auto oldSpace = spaceAt_; const auto oldEq = eqAt_; const auto oldPhaser = phaserAt_;
     const auto oldChorus = chorusAt_; const auto oldDelay = delayAt_; const auto oldReverb = reverbAt_;
     scratchA_ = timeA_; scratchB_ = timeB_;
+    scratchUnits_ = units_;
     std::array<bool, kRackSlots> kept {};
     count_ = 0;
+    int planes = 0;
     in_.fill(false); kindAt_.fill(-1); numberAt_.fill(0);
     spaceAt_.fill(nullptr); eqAt_.fill(nullptr); phaserAt_.fill(nullptr); chorusAt_.fill(nullptr);
     delayAt_.fill(nullptr); reverbAt_.fill(nullptr);
     for (int k = 0; k < n && count_ < kRackCap; k++) {
       const int s = entries[k].slot, kind = entries[k].kind, number = entries[k].number;
       if (s < 0 || s >= kRackSlots || kind < 0 || kind >= kRackPlaces || in_[static_cast<std::size_t>(s)]) continue;
-      if (s < kRackPlaces ? s != kind : kind == kRackPlane) continue;
+      if (s < kRackPlaces && s != kind) continue;
+      // Up to four Planes (R5): the first-made in the Plane's place, the rest in slots after the seven.
+      if (kind == kRackPlane && planes == kRackPlanes) continue;
+      if (kind == kRackPlane) planes++;
       const auto at = static_cast<std::size_t>(s);
       in_[at] = true;
       order_[static_cast<std::size_t>(count_++)] = s;
@@ -336,6 +343,7 @@ class Rack {
       space_.release(oldSpace[o]); eq_.release(oldEq[o]); phaser_.release(oldPhaser[o]);
       chorus_.release(oldChorus[o]); delay_.release(oldDelay[o]); reverb_.release(oldReverb[o]);
     }
+    setUnits();
     wanting_.fill(0);
     for (int k = 0; k < count_; k++) {
       const auto at = static_cast<std::size_t>(order_[static_cast<std::size_t>(k)]);
@@ -348,6 +356,50 @@ class Rack {
         case kRackReverb: if (!reverbAt_[at] && !(reverbAt_[at] = reverb_.take(rate_))) wanting_[kRackReverb]++; break;
         default: break;
       }
+    }
+  }
+  /* The Planes' units for the order just set (R5): the first-made's unit 0,
+     the further ones 1 to 3 in the rack's order, each taking the state its
+     Plane had by its number, wherever that was - so the first-made deleted,
+     the next keeps its rings and oversampler in the first's place - and one
+     new to the rack starting from silence. A unit no Plane stands in is
+     emptied. Plain copies: nothing allocated. */
+  void setUnits() {
+    unitCount_ = 0;
+    unitAt_.fill(0);
+    int next = 1;
+    std::array<int, kRackPlanes> slotOf {}, numberOf {};
+    slotOf.fill(-1);
+    for (int k = 0; k < count_; k++) {
+      const int s = order_[static_cast<std::size_t>(k)];
+      if (kindAt_[static_cast<std::size_t>(s)] != kRackPlane) continue;
+      const int u = s == kRackPlane ? 0 : next++;
+      if (u >= kRackPlanes) continue;
+      slotOf[static_cast<std::size_t>(u)] = s;
+      numberOf[static_cast<std::size_t>(u)] = numberAt_[static_cast<std::size_t>(s)];
+      unitAt_[static_cast<std::size_t>(s)] = u;
+      unitOrder_[static_cast<std::size_t>(unitCount_++)] = u;
+    }
+    std::array<bool, kRackPlanes> taken {};
+    for (int u = 0; u < kRackPlanes; u++) {
+      auto& unit = units_[static_cast<std::size_t>(u)];
+      int from = -1;
+      if (slotOf[static_cast<std::size_t>(u)] >= 0)
+        for (int o = 0; o < kRackPlanes; o++)
+          if (!taken[static_cast<std::size_t>(o)] && scratchUnits_[static_cast<std::size_t>(o)].slot >= 0
+              && scratchUnits_[static_cast<std::size_t>(o)].number == numberOf[static_cast<std::size_t>(u)]) { from = o; break; }
+      unitFrom_[static_cast<std::size_t>(u)] = from;
+      if (from >= 0) {
+        taken[static_cast<std::size_t>(from)] = true;
+        if (from != u) unit = scratchUnits_[static_cast<std::size_t>(from)];
+      } else if (u == 0 && slotOf[0] < 0) {
+        // No Plane: the first's unit keeps its shape, which the generator still reads, and stands empty.
+      } else {
+        unit = PlaneUnit {};
+        if (factor_ > 0) for (auto& os : unit.os) os.reset(factor_, factor_ == 4 ? taps4_ : taps2_);
+      }
+      unit.slot = slotOf[static_cast<std::size_t>(u)];
+      unit.number = numberOf[static_cast<std::size_t>(u)];
     }
   }
   // The same by place, one of each type and each the first made: R1's order, which the recorded runs and the pieces still give.
@@ -372,7 +424,7 @@ class Rack {
   /* The tones of the modules after the types' own slots (R4): two arrays of
      kRackSlots, A's and B's, which the generator keeps and both its racks
      read; a slot's is read only while a module stands there. */
-  void setExtraTones(const PlaneTimeTone* a, const PlaneTimeTone* b) { extraA_ = a; extraB_ = b; }
+  void setExtraTones(const PlaneLayerTone* a, const PlaneLayerTone* b) { extraA_ = a; extraB_ = b; }
 
   // What the rack does this block; true if it does anything. `b` is layer
   // B's tone when it has anything of its own in force (the page's `withB`),
@@ -388,22 +440,45 @@ class Rack {
     const int want = t.planeOS == 4 ? 4 : t.planeOS == 1 ? 1 : 2;
     if (want != factor_) {
       factor_ = want;
-      for (auto& os : os_) os.reset(want, want == 4 ? taps4_ : taps2_);
+      for (auto& u : units_) for (auto& os : u.os) os.reset(want, want == 4 ? taps4_ : taps2_);
     }
-    shapeSet(shapeA_, t, routed.twist, 0, polyA);
-    shapeOwnB_ = b != nullptr && (own & (1 << kRackPlane));
-    timeOwnB_ = b != nullptr ? own & ~(1 << kRackPlane) & ((1 << kRackSlots) - 1) : 0;
-    ownB_ = shapeOwnB_ || timeOwnB_ != 0;
-    if (shapeOwnB_) shapeSet(shapeB_, *b, routed.twist, turnB, polyB);
+    PlaneUnit& u0 = units_[0];
+    shapeSet(u0.A, t, routed.twist, 0, polyA);
+    u0.ownB = b != nullptr && (own & (1 << kRackPlane));
+    // B's own time modules: its bits but the Planes' (a further Plane's own is its unit's, below).
+    int planeBits = 1 << kRackPlane;
+    for (int k = 1; k < unitCount_; k++) planeBits |= 1 << units_[static_cast<std::size_t>(unitOrder_[static_cast<std::size_t>(k)])].slot;
+    timeOwnB_ = b != nullptr ? own & ~planeBits & ((1 << kRackSlots) - 1) : 0;
+    if (u0.ownB) shapeSet(u0.B, *b, routed.twist, turnB, polyB);
     turnRoutedB_ = routed.turn;  // read only where B has its own
     turnB_ = turnB;
     const bool plane = has(kRackPlane);
-    linearOn_ = plane && (shapeA_.linear || (shapeOwnB_ && (shapeB_.linear || shapeB_.turn != 0 || turnRoutedB_)));
+    linearOn_ = plane && (u0.A.linear || (u0.ownB && (u0.B.linear || u0.B.turn != 0 || turnRoutedB_)));
     // Or a pair's stage still fading out, which has to be stepped to get there.
-    nonlinearOn_ = plane && (shapeA_.nonlinear || (shapeOwnB_ && shapeB_.nonlinear) || nlIn_[0] > 0 || nlIn_[1] > 0);
+    nonlinearOn_ = plane && (u0.A.nonlinear || (u0.ownB && u0.B.nonlinear) || u0.nlIn[0] > 0 || u0.nlIn[1] > 0);
     // Spin on the pair, or still fading out of it (1 Dec).
-    spinOn_ = plane && (shapeA_.spinSum || (shapeOwnB_ && shapeB_.spinSum) || spIn_[0] > 0 || spIn_[1] > 0);
-    orbitOn_ = plane && (shapeA_.orbitSum || (shapeOwnB_ && shapeB_.orbitSum) || obIn_[0] > 0 || obIn_[1] > 0);
+    spinOn_ = plane && (u0.A.spinSum || (u0.ownB && u0.B.spinSum) || u0.spIn[0] > 0 || u0.spIn[1] > 0);
+    orbitOn_ = plane && (u0.A.orbitSum || (u0.ownB && u0.B.orbitSum) || u0.obIn[0] > 0 || u0.obIn[1] > 0);
+    /* The further Planes (R5), each from its slot's tone, its own twist routed
+       by its slot's second param; no matrix and no turn, which were the
+       first's by history. What runs on the pairs is costed apiece. */
+    bool extraPlanes = false;
+    extraPlaneBend_ = extraPlaneSpin_ = extraPlaneOrbit_ = 0;
+    ownB_ = u0.ownB || timeOwnB_ != 0;
+    for (int k = 0; k < unitCount_; k++) {
+      PlaneUnit& u = units_[static_cast<std::size_t>(unitOrder_[static_cast<std::size_t>(k)])];
+      if (&u == &u0) continue;
+      const auto at = static_cast<std::size_t>(u.slot);
+      shapeSet(u.A, extraShapeTone(extraA_, u.slot), routed.slotTwist[at], 0, polyA, false);
+      u.ownB = b != nullptr && (own & (1 << u.slot));
+      if (u.ownB) shapeSet(u.B, extraShapeTone(extraB_, u.slot), routed.slotTwist[at], 0, polyB, false);
+      ownB_ = ownB_ || u.ownB;
+      const bool bend = u.A.nonlinear || (u.ownB && u.B.nonlinear) || u.nlIn[0] > 0 || u.nlIn[1] > 0;
+      const bool spin = u.A.spinSum || (u.ownB && u.B.spinSum) || u.spIn[0] > 0 || u.spIn[1] > 0;
+      const bool orbit = u.A.orbitSum || (u.ownB && u.B.orbitSum) || u.obIn[0] > 0 || u.obIn[1] > 0;
+      extraPlaneBend_ += bend; extraPlaneSpin_ += spin; extraPlaneOrbit_ += orbit;
+      extraPlanes = extraPlanes || bend || spin || orbit;
+    }
     /* Each module's state this block, from its own tone: a type's own slot
        from the hand's (`t`, `b`), a further module's from the generator's
        (setExtraTones); and run at rest by a routing on its first param, the
@@ -457,7 +532,7 @@ class Rack {
       newBlock(spaceAt_[at]); newBlock(eqAt_[at]); newBlock(phaserAt_[at]);
       newBlock(chorusAt_[at]); newBlock(delayAt_[at]); newBlock(reverbAt_[at]);
     }
-    return linearOn_ || nonlinearOn_ || timeOn_ || spinOn_ || orbitOn_ || extrasOn_;
+    return linearOn_ || nonlinearOn_ || timeOn_ || spinOn_ || orbitOn_ || extrasOn_ || extraPlanes;
   }
 
   // This sample's radius, twist and echo from their pushes, and the chorus's
@@ -465,16 +540,32 @@ class Rack {
   // (R4) from its slot's pushes, `extraA` and `extraB` by slot, where given.
   void tick(const PlaneTone& t, const PlanePushes& a, double dt, const PlaneLayerTone* b = nullptr,
             const PlanePushes& pb = {}, const PlanePushes* extraA = nullptr, const PlanePushes* extraB = nullptr) {
-    shapeA_.radius = std::fmax(0.02, std::fmin(1.0, t.planeRadius + a.radius * 0.5));
+    Shape &shapeA = units_[0].A, &shapeB = units_[0].B;
+    shapeA.radius = std::fmax(0.02, std::fmin(1.0, t.planeRadius + a.radius * 0.5));
     // The Twist knob is Custom's alone (1 Dec); its slot's pushes act in every type (shapeSet says why).
-    shapeA_.twist = std::fmax(-kTwoPi, std::fmin(kTwoPi, (shapeA_.type == kPlaneCustom ? t.planeTwist : 0) + a.twist * kPi));
-    if (shapeOwnB_ && b) {
-      shapeB_.radius = std::fmax(0.02, std::fmin(1.0, b->planeRadius + pb.radius * 0.5));
-      shapeB_.twist = std::fmax(-kTwoPi, std::fmin(kTwoPi, (shapeB_.type == kPlaneCustom ? b->planeTwist : 0) + pb.twist * kPi));
+    shapeA.twist = std::fmax(-kTwoPi, std::fmin(kTwoPi, (shapeA.type == kPlaneCustom ? t.planeTwist : 0) + a.twist * kPi));
+    if (units_[0].ownB && b) {
+      shapeB.radius = std::fmax(0.02, std::fmin(1.0, b->planeRadius + pb.radius * 0.5));
+      shapeB.twist = std::fmax(-kTwoPi, std::fmin(kTwoPi, (shapeB.type == kPlaneCustom ? b->planeTwist : 0) + pb.twist * kPi));
       // B's turn under a routing, a sample at a time.
       if (turnRoutedB_) {
         const double turn = turnB_ + pb.turn * kPi;
-        shapeB_.turn = turn; shapeB_.tc = std::cos(turn); shapeB_.ts = std::sin(turn);
+        shapeB.turn = turn; shapeB.tc = std::cos(turn); shapeB.ts = std::sin(turn);
+      }
+    }
+    // A further Plane's (R5), from its slot's tone and pushes, as the first's from the hands'.
+    for (int k = 1; k < unitCount_; k++) {
+      PlaneUnit& u = units_[static_cast<std::size_t>(unitOrder_[static_cast<std::size_t>(k)])];
+      const auto at = static_cast<std::size_t>(u.slot);
+      const PlaneShapeTone& ta = extraShapeTone(extraA_, u.slot);
+      const PlanePushes& qa = extraA ? extraA[at] : a;
+      u.A.radius = std::fmax(0.02, std::fmin(1.0, ta.planeRadius + qa.radius * 0.5));
+      u.A.twist = std::fmax(-kTwoPi, std::fmin(kTwoPi, (u.A.type == kPlaneCustom ? ta.planeTwist : 0) + qa.twist * kPi));
+      if (u.ownB) {
+        const PlaneShapeTone& tb = extraShapeTone(extraB_, u.slot);
+        const PlanePushes& qb = extraB ? extraB[at] : pb;
+        u.B.radius = std::fmax(0.02, std::fmin(1.0, tb.planeRadius + qb.radius * 0.5));
+        u.B.twist = std::fmax(-kTwoPi, std::fmin(kTwoPi, (u.B.type == kPlaneCustom ? tb.planeTwist : 0) + qb.twist * kPi));
       }
     }
     for (int k = 0; k < count_; k++) {
@@ -496,14 +587,17 @@ class Rack {
   // A pair through the rack, in its order. Through layer B's own when
   // `layerB` and B has its own, A's otherwise. The answer is `x`, `y`.
   void step(Pair pair, double x, double y, bool layerB = false) {
-    const Shape& s = layerB && shapeOwnB_ ? shapeB_ : shapeA_;
     const bool ownB = layerB && timeOwnB_ != 0;
     for (int k = 0; k < count_; k++) {
       const auto at = static_cast<std::size_t>(order_[static_cast<std::size_t>(k)]);  // in the rack's order
       const Time& T = ownB ? timeB_[at] : timeA_[at];
       // A module waiting for its bank (wanting) passes the pair as it is.
       switch (kindAt_[at]) {
-        case kRackPlane: planeStep(pair, s, x, y); break;
+        case kRackPlane: {
+          PlaneUnit& u = units_[static_cast<std::size_t>(unitAt_[at])];
+          planeStep(pair, u, layerB && u.ownB ? u.B : u.A, x, y);
+          break;
+        }
         // Space (30 Nov), after the bend and the turn and before the EQ in today's order.
         case kRackSpace:
           if (T.spLive && spaceAt_[at]) {
@@ -527,10 +621,27 @@ class Rack {
 
   // Whether layer B's own rack is in force this block.
   bool ownB() const { return ownB_; }
-  const Shape& shapeB() const { return shapeB_; }
-  const Shape& shapeA() const { return shapeA_; }
+  const Shape& shapeB() const { return units_[0].B; }
+  const Shape& shapeA() const { return units_[0].A; }
   // The shape a layer's pair goes through: B's own while it has one, A's otherwise.
-  const Shape& shapeOf(bool layerB) const { return layerB && shapeOwnB_ ? shapeB_ : shapeA_; }
+  const Shape& shapeOf(bool layerB) const { return layerB && units_[0].ownB ? units_[0].B : units_[0].A; }
+  /* The Planes (R5): how many stand in the rack, the unit of the k-th in its
+     order (the first-made's is 0), a unit's shape for a hand, which Plane
+     stands in it by number, and where its state came from at the last order
+     (its old unit, or -1 for a Plane new to the rack) - what the generator
+     moves the voices' own states by. */
+  int planeCount() const { return unitCount_; }
+  int planeUnit(int k) const { return unitOrder_[static_cast<std::size_t>(k)]; }
+  const Shape& unitShape(int u, bool layerB) const {
+    const PlaneUnit& p = units_[static_cast<std::size_t>(u)];
+    return layerB && p.ownB ? p.B : p.A;
+  }
+  int unitNumber(int u) const { return units_[static_cast<std::size_t>(u)].number; }
+  int unitFrom(int u) const { return unitFrom_[static_cast<std::size_t>(u)]; }
+  // What the further Planes run on the pairs this block, for the governor.
+  int extraPlaneBends() const { return extraPlaneBend_; }
+  int extraPlaneSpins() const { return extraPlaneSpin_; }
+  int extraPlaneOrbits() const { return extraPlaneOrbit_; }
 
   // What the governor costs it by: the factor, and which stages are on.
   int factor() const { return factor_; }
@@ -543,8 +654,14 @@ class Rack {
     /* A bend asked of the voices (Each note) is as late, at the same factor,
        and stays so when the governor steps it down (BendOversampler's
        stepLate), so the latency a host is told does not move with the mode. */
-    const bool wanted = shapeA_.bends || (shapeOwnB_ && shapeB_.bends);
-    return wanted && factor_ > 1 ? (32 * factor_ - factor_) / factor_ : 0;
+    /* Each further Plane's bend (R5) is as late again, wherever it acts, so
+       the latency is the sum along the stack. */
+    int n = 0;
+    for (int k = 0; k < unitCount_; k++) {
+      const PlaneUnit& u = units_[static_cast<std::size_t>(unitOrder_[static_cast<std::size_t>(k)])];
+      if (u.A.bends || (u.ownB && u.B.bends)) n++;
+    }
+    return n > 0 && factor_ > 1 ? n * ((32 * factor_ - factor_) / factor_) : 0;
   }
   bool spaceRouted() const { return spaceRouted_; }
   // Where layer A's Space is this sample, for the face (its drawing) and a harness.
@@ -553,14 +670,16 @@ class Rack {
   void setSwitchStep(double step, int prime) { switchStep_ = step; switchPrime_ = prime; }
   // Each pair's share where `setup` asks it, with no crossfade: the generator's first block.
   void settleSwitch() {
-    nlIn_[0] = shapeA_.nonlinear ? 1 : 0;
-    nlIn_[1] = (shapeOwnB_ ? shapeB_ : shapeA_).nonlinear ? 1 : 0;
-    nlWait_ = { 0, 0 };
-    spIn_[0] = shapeA_.spinSum ? 1 : 0;
-    spIn_[1] = (shapeOwnB_ ? shapeB_ : shapeA_).spinSum ? 1 : 0;
-    spWait_ = { 0, 0 };
-    obIn_[0] = shapeA_.orbitSum ? 1 : 0;
-    obIn_[1] = (shapeOwnB_ ? shapeB_ : shapeA_).orbitSum ? 1 : 0;
+    for (auto& u : units_) {
+      u.nlIn[0] = u.A.nonlinear ? 1 : 0;
+      u.nlIn[1] = (u.ownB ? u.B : u.A).nonlinear ? 1 : 0;
+      u.nlWait = { 0, 0 };
+      u.spIn[0] = u.A.spinSum ? 1 : 0;
+      u.spIn[1] = (u.ownB ? u.B : u.A).spinSum ? 1 : 0;
+      u.spWait = { 0, 0 };
+      u.obIn[0] = u.A.orbitSum ? 1 : 0;
+      u.obIn[1] = (u.ownB ? u.B : u.A).orbitSum ? 1 : 0;
+    }
   }
   bool timeOn() const { return timeOn_; }
   /* The further modules running this block (R4), by type, and how many of
@@ -585,7 +704,7 @@ class Rack {
      level and amp envelope now, each sample; and a strike, at each start of
      the amp envelope's attack (orbit.h says when). */
   void setNoteStrike(Pair pair, double phase, double amp) { notePhase_[pair] = phase; noteAmp_[pair] = amp; }
-  void strike(Pair pair, double velocity) { mallet_[pair].strike(velocity); }
+  void strike(Pair pair, double velocity) { for (auto& u : units_) u.mallet[pair].strike(velocity); }
   // The reverb's decay to 60 dB down at a size, in seconds, as timeTick sets its gains: the tail a host is told.
   static double reverbT60(double size) { return kReverbT60Low * std::pow(kReverbT60Span, size); }
 
@@ -597,8 +716,13 @@ class Rack {
     return T.delayOn && (T.t->delayShiftHz != 0 || (bank && (*bank)[static_cast<std::size_t>(pair)].rs.live()));
   }
   // A further module's tone, or the defaults where the generator has given none (a rack on its own, in a harness).
-  static const PlaneTimeTone& extraTone(const PlaneTimeTone* tones, int slot) {
-    static const PlaneTimeTone rest {};
+  static const PlaneTimeTone& extraTone(const PlaneLayerTone* tones, int slot) {
+    static const PlaneLayerTone rest {};
+    return tones ? tones[slot] : rest;
+  }
+  // And a further Plane's shape (R5), likewise.
+  static const PlaneShapeTone& extraShapeTone(const PlaneLayerTone* tones, int slot) {
+    static const PlaneLayerTone rest {};
     return tones ? tones[slot] : rest;
   }
   /* A module's state from its tone, its type's part only: a routing on its
@@ -795,8 +919,9 @@ class Rack {
     return v;
   }
 
-  void shapeSet(Shape& s, const PlaneShapeTone& t, bool twistRouted, double turn, bool poly) const {
-    s.linear = t.planeScaleX != 1 || t.planeScaleY != 1 || t.planeShear != 0;
+  void shapeSet(Shape& s, const PlaneShapeTone& t, bool twistRouted, double turn, bool poly, bool first = true) const {
+    // The matrix (from an older setup) is the first-made Plane's alone (R5): a further one has none.
+    s.linear = first && (t.planeScaleX != 1 || t.planeScaleY != 1 || t.planeShear != 0);
     /* The type (1 Dec): Custom bends as it always did; Crush is the Snap
        alone, whatever Mirror, Radial and Twist an edit in Custom left behind;
        Spin and Orbit bend nothing of their own. What every type keeps is the
@@ -850,6 +975,21 @@ class Rack {
 
   // The page's oversampler, bend.h's since 30 Nov, running this plane's `op`.
   using Oversampler = BendOversampler;
+
+  struct PlaneUnit {
+    Shape A, B;
+    bool ownB = false;  // B's own Plane in force
+    std::array<Oversampler, 2> os;
+    std::array<double, 2> nlIn {};  // each pair's share of the non-linear stage, the page's fx.nlIn
+    std::array<int, 2> nlWait {};   // and its samples still to prime, plus one, the page's fx.nlWait
+    std::array<SpinState, 2> spin {};
+    std::array<double, 2> spIn {};
+    std::array<int, 2> spWait {};
+    std::array<OrbitState, 2> orbit {};
+    std::array<double, 2> obIn {};
+    std::array<OrbitMallet, 2> mallet {};
+    int slot = -1, number = 0;  // which Plane stands in it; -1 none
+  };
 
   /* P9, the reverb, as the page's (reverbStep says why): a channel each, no
      cross-feed, a pre-delay, four all-passes, eight lines through a
@@ -1121,8 +1261,10 @@ class Rack {
 
 
   /* The Plane's stage: the matrix, the non-linear stage inside the
-     oversampling, Spin and Orbit on the pair, and layer B's turn. */
-  void planeStep(int pair, const Shape& s, double& x, double& y) {
+     oversampling, Spin and Orbit on the pair, and layer B's turn. Each
+     Plane's (R5) with its own unit's state; only the first-made's shape has
+     a matrix or a turn (shapeSet). */
+  void planeStep(int pair, PlaneUnit& u, const Shape& s, double& x, double& y) {
     if (s.linear) {
       const double sheared = x + s.shear * y;
       x = s.sx * sheared; y = s.sy * y;
@@ -1132,14 +1274,14 @@ class Rack {
        stage switched straight in or out - a routing on the twist arriving,
        the Picture amount crossing nought - was a step (the page's
        planeStep says why). Its history is emptied as it comes in. */
-    double& in = nlIn_[static_cast<std::size_t>(pair)];
-    int& wait = nlWait_[static_cast<std::size_t>(pair)];
+    double& in = u.nlIn[static_cast<std::size_t>(pair)];
+    int& wait = u.nlWait[static_cast<std::size_t>(pair)];
     if (!s.nonlinear) wait = 0;
     if (s.nonlinear || in > 0) {
       // Emptied as it comes in, then run unheard while it fills (kSwitchPrime), then crossfaded.
       bool priming = false;
       if (s.nonlinear && in == 0) {
-        if (wait == 0) { wait = switchPrime_ + 1; if (factor_ != 1) os_[static_cast<std::size_t>(pair)].clear(); }
+        if (wait == 0) { wait = switchPrime_ + 1; if (factor_ != 1) u.os[static_cast<std::size_t>(pair)].clear(); }
         priming = --wait > 0;
       }
       if (!priming) in = s.nonlinear ? std::fmin(1.0, in + switchStep_) : std::fmax(0.0, in - switchStep_);
@@ -1148,7 +1290,7 @@ class Rack {
         double nx, ny;
         if (factor_ == 1) { op(x, y); nx = this->x; ny = this->y; }
         else {
-          auto& os = os_[static_cast<std::size_t>(pair)];
+          auto& os = u.os[static_cast<std::size_t>(pair)];
           os.step(x, y, [this](double& px, double& py) { op(px, py); px = this->x; py = this->y; });
           nx = os.outX; ny = os.outY;
         }
@@ -1161,19 +1303,19 @@ class Rack {
        unheard while the chains fill. At a note's pitch in Mono and Dyad
        (setNoteHz), any in hertz. */
     {
-      double& sin_ = spIn_[static_cast<std::size_t>(pair)];
-      int& swait = spWait_[static_cast<std::size_t>(pair)];
+      double& sin_ = u.spIn[static_cast<std::size_t>(pair)];
+      int& swait = u.spWait[static_cast<std::size_t>(pair)];
       if (!s.spinSum) swait = 0;
       if (s.spinSum || sin_ > 0) {
         bool priming = false;
         if (s.spinSum && sin_ == 0) {
-          if (swait == 0) { swait = switchPrime_ + 1; spin_[static_cast<std::size_t>(pair)].clear(); }
+          if (swait == 0) { swait = switchPrime_ + 1; u.spin[static_cast<std::size_t>(pair)].clear(); }
           priming = --swait > 0;
         }
         if (!priming) sin_ = s.spinSum ? std::fmin(1.0, sin_ + switchStep_) : std::fmax(0.0, sin_ - switchStep_);
         if (priming || sin_ > 0) {
           double nx = x, ny = y;
-          spinStep(s.spin, spin_[static_cast<std::size_t>(pair)], noteHz_[static_cast<std::size_t>(pair)], rate_, nx, ny);
+          spinStep(s.spin, u.spin[static_cast<std::size_t>(pair)], noteHz_[static_cast<std::size_t>(pair)], rate_, nx, ny);
           x = switchBlend(x, nx, sin_);
           y = switchBlend(y, ny, sin_);
         }
@@ -1185,15 +1327,15 @@ class Rack {
        so in Dyad its directions are the Phase's and the Width's, which a
        voice's full quarter turn is not: Poly's voices read that. */
     {
-      double& oin = obIn_[static_cast<std::size_t>(pair)];
-      auto& ob = orbit_[static_cast<std::size_t>(pair)];
-      if (!s.orbitSum && oin == 0) mallet_[static_cast<std::size_t>(pair)].age = -1;  // never struck late, as a voice is not
+      double& oin = u.obIn[static_cast<std::size_t>(pair)];
+      auto& ob = u.orbit[static_cast<std::size_t>(pair)];
+      if (!s.orbitSum && oin == 0) u.mallet[static_cast<std::size_t>(pair)].age = -1;  // never struck late, as a voice is not
       if (s.orbitSum || oin > 0) {
         if (s.orbitSum && oin == 0) ob.clear();
         oin = s.orbitSum ? std::fmin(1.0, oin + switchStep_) : std::fmax(0.0, oin - switchStep_);
         if (oin > 0) {
           const auto p = static_cast<std::size_t>(pair);
-          const Cplx z = orbitStrike(s.orbit, mallet_[p], rate_, notePhase_[p], noteHz_[p], noteAmp_[p], Cplx(x, y));
+          const Cplx z = orbitStrike(s.orbit, u.mallet[p], rate_, notePhase_[p], noteHz_[p], noteAmp_[p], Cplx(x, y));
           const Cplx ring = orbitRing(s.orbit, ob, noteHz_[p], rate_, z);
           const double dry = 1 - oin * (1 - ob.trim);
           x = dry * x + oin * ring.real(); y = dry * y + oin * ring.imag();
@@ -1341,9 +1483,6 @@ class Rack {
   std::array<int, kRackSlots> kindAt_ {}, numberAt_ {};
   std::array<int, kRackPlaces> wanting_ {};
   int factor_ = 0;
-  std::array<Oversampler, 2> os_;
-  std::array<double, 2> nlIn_ {};  // each pair's share of the non-linear stage, the page's fx.nlIn
-  std::array<int, 2> nlWait_ {};   // and its samples still to prime, plus one, the page's fx.nlWait
   double switchStep_ = 1;
   int switchPrime_ = 0;
   // Each time stage's state for each pair: an instance's (R1, one a type).
@@ -1360,30 +1499,36 @@ class Rack {
   std::array<ChorusBank*, kRackSlots> chorusAt_ {};
   std::array<DelayBank*, kRackSlots> delayAt_ {};
   std::array<ReverbBank*, kRackSlots> reverbAt_ {};
-  const PlaneTimeTone* extraA_ = nullptr;
-  const PlaneTimeTone* extraB_ = nullptr;
+  const PlaneLayerTone* extraA_ = nullptr;
+  const PlaneLayerTone* extraB_ = nullptr;
   bool driftOn_ = false, shiftOn_ = false, phosphorOn_ = false;
   std::array<int, kRackPlaces> extraUnits_ {};
   int extraDrift_ = 0, extraShift_ = 0, extraPhosphor_ = 0;
   bool extrasOn_ = false;
   bool linearOn_ = false, nonlinearOn_ = false, timeOn_ = false, ownB_ = false, turnRoutedB_ = false, spinOn_ = false;
-  // Spin on each pair here (1 Dec): its instance, its fade in and priming, and the note it follows.
-  std::array<SpinState, 2> spin_ {};
-  std::array<double, 2> spIn_ {};
-  std::array<int, 2> spWait_ {};
+  // The note Spin follows on each pair here (1 Dec), one for every Plane.
   std::array<double, 2> noteHz_ { 220, 220 };
-  // Orbit on each pair here (1 Dec): its instance and its fade.
   bool orbitOn_ = false;
-  std::array<OrbitState, 2> orbit_ {};
-  std::array<double, 2> obIn_ {};
-  // And its Mallet's strike on each pair, with the note's phase and level it follows (setNoteStrike).
-  std::array<OrbitMallet, 2> mallet_ {};
+  // And the note's phase and level an Orbit's Mallet follows on each pair (setNoteStrike).
   std::array<double, 2> notePhase_ {}, noteAmp_ {};
-  bool shapeOwnB_ = false;  // B's own Plane in force
   int timeOwnB_ = 0;        // B's own time modules in force, by place
   double turnB_ = 0;
-  Shape shapeA_, shapeB_;
-  const Shape* cur_ = &shapeA_;
+  /* Each Plane's own (R5, 3 Dec): its shape for each hand and whether B has
+     its own, and its state on each pair - the non-linear stage's oversampler
+     and crossfade, Spin's and Orbit's instances, their fades and the Mallet.
+     Until R5 the one Plane's were the rack's own members; the first-made's
+     are unit 0 now, field for field, so its arithmetic is what it was. A
+     further Plane's unit is one of the three after it, given by setOrder as
+     a module's bank is, and its state moved with it by its type and number.
+     Fixed arrays of plain values, so a new order allocates nothing. */
+  std::array<PlaneUnit, kRackPlanes> units_, scratchUnits_;
+  std::array<int, kRackSlots> unitAt_ {};     // a Plane's slot's unit
+  std::array<int, kRackPlanes> unitFrom_ {};  // where each unit's state came from at the last order: its old unit, or -1 new
+  std::array<int, kRackPlanes> unitOrder_ {}; // the units in the rack's order, and how many
+  int unitCount_ = 0;
+  // What the further Planes on the pairs cost the governor (R5): how many run the bend, Spin and Orbit here.
+  int extraPlaneBend_ = 0, extraPlaneSpin_ = 0, extraPlaneOrbit_ = 0;
+  const Shape* cur_ = &units_[0].A;
   // Each slot's state of its module, each hand's; and room to move them in when the order is set, kept so nothing is allocated then.
   std::array<Time, kRackSlots> timeA_, timeB_, scratchA_, scratchB_;
 };

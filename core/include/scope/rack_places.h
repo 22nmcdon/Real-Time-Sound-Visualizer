@@ -25,6 +25,15 @@ inline constexpr const char* kRackCodes[kRackPlaces] = { "pl", "sp", "eq", "ph",
    of sixteen of one type. */
 inline constexpr int kRackCap = 16;
 inline constexpr int kRackSlots = kRackPlaces + kRackCap - 1;
+/* How many Planes a rack may hold (R5, 3 Dec; decision 7's four on each
+   note): the first-made in its type's own place and up to three further,
+   each in a slot after the seven, stacked at the top in the order they were
+   made (decision 9). A further Plane acts on each note in Poly, in the voice
+   before the sum, and on the pair in Mono and Dyad, as the first does; what
+   it costs a voice the governor counts (generator.h), and the cap of four is
+   what bounds it, with no ceiling of its own (free-rack.md, R5 as built,
+   says why). */
+inline constexpr int kRackPlanes = 4;
 
 /* What a module costs a pass, by type (R4, the free rack's section 5), in
    the governor's units - the Plane's own pass at 2x is 30: budget.py's rack

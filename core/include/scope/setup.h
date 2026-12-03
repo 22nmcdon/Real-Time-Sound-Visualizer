@@ -234,15 +234,17 @@ inline std::u16string rackIdText(int place, int number) { return toU16(kRackCode
 
 /* The ["rack"] rule: the ids read entry by entry, apart on white space; an
    entry of an unknown type, a malformed one or one repeated is dropped, and
-   so (R4) is a second Plane - a second acts on each note, which is R5's - and
-   every entry past the sixteenth (decision 7's cap); a Plane is moved to the
-   top (decision 9). Until R4 a second of any type was dropped too. Anything
+   so is every Plane past the fourth (R5's cap, kRackPlanes; one in R4) and
+   every entry past the sixteenth (decision 7's cap); the Planes are moved to
+   the top (decision 9) in the order they were made - by number, so the
+   first-made is always the first to act. Until R4 a second of any type was
+   dropped too. Anything
    but a string is the default. So a hand-edited code still plays something,
    as a bad value in a `within` field falls back to its default. */
 inline std::vector<RackId> rackEntries(const Json* v) {
   std::u16string text = v && v->type == Json::Type::String ? v->s : toU16(kRackDefault);
   std::vector<RackId> out;
-  bool plane = false;
+  int planes = 0;
   std::size_t at = 0;
   const auto space = [](char16_t c) { return c == u' ' || c == u'\t' || c == u'\n' || c == u'\r' || c == u'\f' || c == u'\v'; };
   while (at < text.size()) {
@@ -253,14 +255,15 @@ inline std::vector<RackId> rackEntries(const Json* v) {
       const RackId id = rackIdOf(std::u16string_view(text).substr(at, end - at));
       bool repeated = false;
       for (const auto& e : out) repeated = repeated || (e.place == id.place && e.number == id.number);
-      if (id.place >= 0 && !repeated && !(id.place == kRackPlane && plane) && static_cast<int>(out.size()) < kRackCap) {
-        plane = plane || id.place == kRackPlane;
+      if (id.place >= 0 && !repeated && !(id.place == kRackPlane && planes == kRackPlanes) && static_cast<int>(out.size()) < kRackCap) {
+        if (id.place == kRackPlane) planes++;
         out.push_back(id);
       }
     }
     at = end;
   }
-  std::stable_partition(out.begin(), out.end(), [](const RackId& r) { return r.place == kRackPlane; });
+  const auto top = std::stable_partition(out.begin(), out.end(), [](const RackId& r) { return r.place == kRackPlane; });
+  std::stable_sort(out.begin(), top, [](const RackId& a, const RackId& b) { return a.number < b.number; });
   return out;
 }
 inline std::u16string rackText(const std::vector<RackId>& entries) {
@@ -316,13 +319,14 @@ inline double rackRoom(const std::vector<RackId>& entries) {
   return kRackCeiling - cost;
 }
 /* Whether a module of a type may be added (Add's menu greys it otherwise):
-   room under the cap, no Plane already (R4), and room under the ceiling - a
+   room under the cap, fewer than four Planes (R5; one in R4), and room under the ceiling - a
    type the rack has none of yet is its first-made, which the ceiling does
    not count. The page's rackFits. */
 inline bool rackFits(const std::vector<RackId>& entries, int place) {
   if (static_cast<int>(entries.size()) >= kRackCap) return false;
   const bool has = rackInstance(entries, place).has_value();
-  if (place == kRackPlane) return !has;
+  // Planes (R5) by their own cap: each is costed on each note by the governor, never by the ceiling.
+  if (place == kRackPlane) return std::count_if(entries.begin(), entries.end(), [](const RackId& r) { return r.place == kRackPlane; }) < kRackPlanes;
   return !has || kRackWorstPasses * kRackCost[place] <= rackRoom(entries) + 1e-9;
 }
 

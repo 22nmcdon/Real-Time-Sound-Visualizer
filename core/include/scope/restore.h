@@ -454,7 +454,8 @@ struct Brain {
      and its section's link, as the one module of a type always was, so
      everything that names a type's module - the host's knob, the Picture's
      push, a setup's names from before 17 - names the first-made. */
-  struct Extra { RackId id; EchoState a, b; bool own = false; };
+  // And a further Plane's (R5) its shape for each hand, `pa` and `pb`, where a further time module's is `a` and `b`.
+  struct Extra { RackId id; EchoState a, b; bool own = false; PlaneShape pa, pb; };
   std::array<Extra, kRackSlots> extras {};
   int extrasShown = 0;  // which of them the panel shows B of, a bit a slot (extrasSides)
   std::string echoShown;  // which layer's echo the section last showed
@@ -1171,6 +1172,60 @@ inline void planeAmountTo(Brain::PlaneShape& p, double a) {
 inline const char* planeAmountControl(const Brain::PlaneShape& p) {
   return p.type == kPlaneCustom ? "pl1-twist" : p.type == kPlaneCrush ? "pl1-snap" : p.type == kPlaneOrbit ? "pl1-orbitRing" : "pl1-spinMix";
 }
+/* A further Plane's controls on the panel (R5), under its own id, from a
+   hand's shape: the first's own, less what a further Plane has not got (the
+   matrix, the turn, the host's amount). Ids made in the string's room. */
+inline void planePanelWrite(Brain& b, std::string_view inst, const Brain::PlaneShape& p) {
+  const auto pct = [](double v) { return jsMathRound(v * 100); };
+  const auto n = [](double v) { return toU16(jsNumberToString(v)); };
+  std::string id;
+  const auto at = [&](const char* name) -> const std::string& { id.assign(inst.data(), inst.size()); id += '-'; id += name; return id; };
+  b.panel.setSelect(at("mirror"), n(p.mirror));
+  b.panel.setSelect(at("limit"), n(p.limit));
+  b.panel.setRangeNumber(at("radius"), pct(p.radius));
+  b.panel.setRangeNumber(at("twist"), pct(p.twist));
+  b.panel.setSelect(at("snap"), n(p.snap));
+  b.panel.setSelect(at("mode"), p.each != 0 ? u"each" : u"chord");
+  b.panel.setRangeNumber(at("soft"), pct(p.soft));
+  b.panel.setSelect(at("type"), std::u16string(planeTypeName(p.type)));
+  b.panel.setRangeNumber(at("spinMix"), pct(p.spinMix));
+  b.panel.setSelect(at("spinIn"), p.spinByNote != 0 ? u"note" : u"hz");
+  b.panel.setRangeNumber(at("spinRatio"), pct(p.spinRatio));
+  b.panel.setRangeNumber(at("spinHz"), pct(p.spinHz));
+  b.panel.setRangeNumber(at("spinHand"), pct(p.spinHand));
+  b.panel.setRangeNumber(at("spinLowKeep"), jsMathRound(p.spinLowKeep));
+  b.panel.setRangeNumber(at("orbitRing"), pct(p.orbitRing));
+  b.panel.setRangeNumber(at("orbitColour"), pct(p.orbitColour));
+  b.panel.setRangeNumber(at("orbitMallet"), pct(p.orbitMallet));
+}
+/* A further Plane's slider or menu by its name (R5), into a hand's shape, in
+   the units the first's handlers write; false for a name it has not got. */
+inline bool planeSetRange(Brain::PlaneShape& p, std::string_view name, double v) {
+  if (name == "radius") p.radius = v / 100; else if (name == "twist") p.twist = v / 100; else if (name == "soft") p.soft = v / 100;
+  else if (name == "spinMix") p.spinMix = v / 100; else if (name == "spinRatio") p.spinRatio = v / 100;
+  else if (name == "spinHz") p.spinHz = v / 100; else if (name == "spinHand") p.spinHand = v / 100;
+  else if (name == "spinLowKeep") p.spinLowKeep = v; else if (name == "orbitRing") p.orbitRing = v / 100;
+  else if (name == "orbitColour") p.orbitColour = v / 100; else if (name == "orbitMallet") p.orbitMallet = v / 100;
+  else if (name == "amount") planeAmountTo(p, v);
+  else return false;
+  return true;
+}
+inline bool planeSetChoice(Brain::PlaneShape& p, std::string_view name, const std::string& text) {
+  const double number = jsStringToNumber(utf8To16(text));
+  if (name == "mirror") p.mirror = number; else if (name == "limit") p.limit = number; else if (name == "snap") p.snap = number;
+  else if (name == "mode") p.each = text == "each" ? 1 : 0;
+  else if (name == "type") p.type = planeTypeOf(utf8To16(text));
+  else if (name == "spinIn") p.spinByNote = text == "hz" ? 0 : 1;
+  else return false;
+  return true;
+}
+// Whether two hands' shapes are one, a further Plane's part (no matrix or turn): linksSettle's.
+inline bool planeShapeEqual(const Brain::PlaneShape& p, const Brain::PlaneShape& q) {
+  return p.mirror == q.mirror && p.limit == q.limit && p.radius == q.radius && p.twist == q.twist && p.snap == q.snap
+      && p.each == q.each && p.soft == q.soft && p.type == q.type && p.spinByNote == q.spinByNote && p.spinRatio == q.spinRatio
+      && p.spinHz == q.spinHz && p.spinHand == q.spinHand && p.spinMix == q.spinMix && p.spinLowKeep == q.spinLowKeep
+      && p.orbitRing == q.orbitRing && p.orbitColour == q.orbitColour && p.orbitMallet == q.orbitMallet;
+}
 inline void syncPlanePanel(Brain& b, const Keyboard& keys) {
   const auto pct = [](double v) { return jsMathRound(v * 100); };
   const auto n = [](double v) { return toU16(jsNumberToString(v)); };
@@ -1588,9 +1643,14 @@ inline Brain::EchoState& extraTarget(Brain& b, const Keyboard& keys, int slot) {
   return extraEditsB(b, keys, slot) ? x.b : x.a;
 }
 // A further module's sliders and menus on the panel, under its own id.
+inline Brain::PlaneShape& extraPlaneTarget(Brain& b, const Keyboard& keys, int slot) {
+  Brain::Extra& x = b.extras[static_cast<std::size_t>(slot)];
+  return extraEditsB(b, keys, slot) ? x.pb : x.pa;
+}
 inline void extraPanel(Brain& b, const Keyboard& keys, int slot) {
   const Brain::Extra& x = b.extras[static_cast<std::size_t>(slot)];
   if (x.id.place < 0) return;
+  if (x.id.place == kRackPlane) { planePanelWrite(b, rackInstText(x.id), extraPlaneTarget(b, keys, slot)); return; }
   echoPanelWrite(b, rackInstText(x.id), x.id.place, extraTarget(b, keys, slot));
 }
 /* Every further module's; and which of them show B (a bit a slot), so the
@@ -1670,6 +1730,20 @@ inline void extraSend(Brain& b, Generator& gen, int slot) {
   Brain::Extra& x = b.extras[static_cast<std::size_t>(slot)];
   if (x.id.place < 0) return;
   if (!x.own) { const std::optional<double> sent = x.b.sent; x.b = x.a; x.b.sent = sent; }
+  // A further Plane (R5): its shape, by the fields the first's is told in (syncPlane), less the matrix and the turn.
+  if (x.id.place == kRackPlane) {
+    if (!x.own) x.pb = x.pa;
+    for (int layer = 0; layer < 2; layer++) {
+      const Brain::PlaneShape& p = layer == 0 ? x.pa : x.pb;
+      const auto set = [&](std::string_view f, double v) { gen.setExtra(slot, f, v, layer); };
+      set("planeMirror", p.mirror); set("planeLimit", p.limit); set("planeRadius", p.radius); set("planeTwist", p.twist * kTwoPi);
+      set("planeSnap", p.snap); set("planeEach", p.each); set("planeSoft", p.soft); set("planeType", p.type);
+      set("spinByNote", p.spinByNote); set("spinRatio", p.spinRatio); set("spinHz", p.spinHz); set("spinHand", p.spinHand);
+      set("spinMix", p.spinMix); set("spinLowKeep", p.spinLowKeep);
+      set("orbitRing", p.orbitRing); set("orbitColour", p.orbitColour); set("orbitMallet", p.orbitMallet);
+    }
+    return;
+  }
   for (int layer = 0; layer < 2; layer++) {
     const Brain::EchoState& e = layer == 0 ? x.a : x.b;
     const auto set = [&](std::string_view f, double v) { gen.setExtra(slot, f, v, layer); };
@@ -1795,15 +1869,20 @@ inline RackEditText rackEditRead(const std::u16string& text) {
    with them. Every module may go, the Plane included. */
 inline bool rackEdit(Brain& b, Generator& gen, const Keyboard& keys, Matrix& matrix, const std::u16string& text) {
   const RackEditText edit = rackEditRead(text);
-  struct Held { RackId id; Brain::EchoState a, b; bool own = false; };
+  // Each module's state as it was; a Plane's (R5) its shape for each hand, the first's out of `plane` and `planeB`.
+  struct Held { RackId id; Brain::EchoState a, b; bool own = false; Brain::PlaneShape pa, pb; };
   std::vector<Held> held;
   bool hadPlane = false;
   for (int k = 0; k < b.rackCount; k++) {
     const RackId& r = b.rack[static_cast<std::size_t>(k)];
-    if (r.place == kRackPlane) { hadPlane = true; continue; }
+    if (r.place == kRackPlane) hadPlane = true;
     const int s = b.rackSlot[static_cast<std::size_t>(k)];
-    if (s < kRackPlaces) held.push_back({ r, b.echo, b.echoB, !handLinked(b, rackSection(r.place)) });
-    else { const Brain::Extra& x = b.extras[static_cast<std::size_t>(s)]; held.push_back({ r, x.a, x.b, x.own }); }
+    if (s < kRackPlaces) {
+      held.push_back({ r, b.echo, b.echoB, !handLinked(b, rackSection(r.place)), b.plane, b.planeB });
+    } else {
+      const Brain::Extra& x = b.extras[static_cast<std::size_t>(s)];
+      held.push_back({ r, x.a, x.b, x.own, x.pa, x.pb });
+    }
   }
   const auto find = [&](const RackId& id) -> const Held* {
     for (const auto& h : held) if (h.id.place == id.place && h.id.number == id.number) return &h;
@@ -1812,7 +1891,7 @@ inline bool rackEdit(Brain& b, Generator& gen, const Keyboard& keys, Matrix& mat
   std::vector<Held> next;
   bool plane = false;
   for (const auto& e : edit.entries) {
-    if (e.place == kRackPlane) { plane = true; continue; }
+    if (e.place == kRackPlane) plane = true;
     if (const Held* h = find(e)) { next.push_back(*h); continue; }
     const Held* from = nullptr;
     for (const auto& [to, src] : edit.copies) if (to.place == e.place && to.number == e.number) from = find(src);
@@ -1829,6 +1908,18 @@ inline bool rackEdit(Brain& b, Generator& gen, const Keyboard& keys, Matrix& mat
   }
   rackLay(b, edit.entries);
   for (auto& x : b.extras) x = Brain::Extra {};
+  /* The first-made Plane's shape and link (R5): the one that was, or, the
+     first deleted, the next's, which takes its place as a delay's does
+     below. A Plane new to a rack that had none started as a Plane does. */
+  if (plane && hadPlane) {
+    const int first = rackFirstNumber(b, kRackPlane);
+    for (const auto& n : next) {
+      if (n.id.place != kRackPlane || n.id.number != first) continue;
+      static_cast<Brain::PlaneShape&>(b.plane) = n.pa;
+      static_cast<Brain::PlaneShape&>(b.planeB) = n.pb;
+      b.handOwn[static_cast<std::size_t>(kHandPlane)] = n.own;
+    }
+  }
   const Brain::EchoState start {};
   for (int kind = kRackSpace; kind < kRackPlaces; kind++) {
     const int first = rackFirstNumber(b, kind);
@@ -1845,7 +1936,7 @@ inline bool rackEdit(Brain& b, Generator& gen, const Keyboard& keys, Matrix& mat
     for (const auto& n : next) {
       if (n.id.place != r.place || n.id.number != r.number) continue;
       Brain::Extra& x = b.extras[static_cast<std::size_t>(s)];
-      x.id = r; x.a = n.a; x.b = n.b; x.own = n.own;
+      x.id = r; x.a = n.a; x.b = n.b; x.own = n.own; x.pa = n.pa; x.pb = n.pb;
       gen.clearExtra(s);
     }
   }
@@ -1909,11 +2000,33 @@ inline bool rackModuleOwn(const Brain& b, const RackId& id) {
   const int s = b.rackSlot[static_cast<std::size_t>(k)];
   return s < kRackPlaces ? !handLinked(b, rackSection(id.place)) : b.extras[static_cast<std::size_t>(s)].own;
 }
+/* A Plane's shape as its instance fields (R5), the page's rackEchoFields for
+   a Plane: the first's units, no matrix and no turn. */
+inline Json planeFields(const Brain::PlaneShape& p) {
+  Json o = Json::object();
+  const auto n = [&](const char* k, double v) { o.set(k, Json::number(v)); };
+  const auto w = [&](const char* k, std::u16string_view v) { o.set(k, Json::string(std::u16string(v))); };
+  n("mirror", p.mirror); n("limit", p.limit); n("radius", jsMathRound(p.radius * 100)); n("twist", jsMathRound(p.twist * 100));
+  n("snap", p.snap); w("mode", p.each != 0 ? u"each" : u"chord"); n("soft", jsMathRound(p.soft * 100));
+  w("type", planeTypeName(p.type)); n("spinMix", jsMathRound(p.spinMix * 100)); w("spinIn", p.spinByNote != 0 ? u"note" : u"hz");
+  n("spinRatio", jsMathRound(p.spinRatio * 100)); n("spinHz", jsMathRound(p.spinHz * 100)); n("spinHand", jsMathRound(p.spinHand * 100));
+  n("spinLowKeep", jsMathRound(p.spinLowKeep)); n("orbitRing", jsMathRound(p.orbitRing * 100));
+  n("orbitColour", jsMathRound(p.orbitColour * 100)); n("orbitMallet", jsMathRound(p.orbitMallet * 100));
+  return o;
+}
 inline Json rackModuleFields(const Brain& b, const RackId& id) {
   Json out = Json::object();
   const int k = rackIndex(b, id.place, id.number);
-  if (k < 0 || id.place == kRackPlane) return out;
+  if (k < 0) return out;
   const int s = b.rackSlot[static_cast<std::size_t>(k)];
+  if (id.place == kRackPlane) {
+    const Brain::PlaneShape& pa = s < kRackPlaces ? static_cast<const Brain::PlaneShape&>(b.plane) : b.extras[static_cast<std::size_t>(s)].pa;
+    const Brain::PlaneShape& pb = s < kRackPlaces ? static_cast<const Brain::PlaneShape&>(b.planeB) : b.extras[static_cast<std::size_t>(s)].pb;
+    const std::u16string inst = rackIdText(id.place, id.number) + u".";
+    for (const auto& [p, v] : planeFields(pa).o) out.set(inst + p, v);
+    if (rackModuleOwn(b, id)) for (const auto& [p, v] : planeFields(pb).o) out.set(inst + p + u".b", v);
+    return out;
+  }
   const Brain::EchoState& a = s < kRackPlaces ? b.echo : b.extras[static_cast<std::size_t>(s)].a;
   const Brain::EchoState& bb = s < kRackPlaces ? b.echoB : b.extras[static_cast<std::size_t>(s)].b;
   const std::u16string inst = rackIdText(id.place, id.number) + u".";
@@ -1928,7 +2041,8 @@ inline void extraSetLink(Brain& b, Generator& gen, const Keyboard& keys, Matrix*
   Brain::Extra& x = b.extras[static_cast<std::size_t>(slot)];
   if (x.id.place < 0 || x.own == !on) return;
   const int from = keys.editLayer();
-  echoCopyKind(from == 0 ? x.b : x.a, from == 0 ? x.a : x.b, x.id.place);
+  if (x.id.place == kRackPlane) (from == 0 ? x.pb : x.pa) = from == 0 ? x.pa : x.pb;
+  else echoCopyKind(from == 0 ? x.b : x.a, from == 0 ? x.a : x.b, x.id.place);
   x.own = !on;
   if (matrix) {
     const std::string prefix = "fx." + rackInstText(x.id) + ".";
@@ -2873,6 +2987,45 @@ inline void restoreSetup(const Json& partialIn, Brain& brain, Generator& gen, Ke
         x.id = brain.rack[static_cast<std::size_t>(k)];
         const Json face = extraFace(partialIn, x.id);
         const auto fieldX = [&](std::string_view key) { const Json* v = face.get(key); return setupField(v ? v : defaults.get(key), key); };
+        /* A further Plane (R5), as the first is read above: its shape off its
+           fields by the first's names, B's own where it gives any of its B
+           fields with bPlane on or a routing on it has its own upper depth. */
+        if (x.id.place == kRackPlane) {
+          Brain::PlaneShape& p = x.pa;
+          p.mirror = fieldX("planeMirror").n; p.limit = fieldX("planeLimit").n; p.radius = fieldX("planeRadius").n / 100;
+          p.twist = fieldX("planeTwist").n / 100; p.snap = fieldX("planeSnap").n;
+          p.each = fieldX("planeMode").s == u"each" ? 1 : 0; p.soft = fieldX("planeSoft").n / 100;
+          p.type = planeTypeOf(fieldX("planeType").s); p.spinMix = fieldX("spinMix").n / 100;
+          p.spinByNote = fieldX("spinIn").s == u"hz" ? 0 : 1; p.spinRatio = fieldX("spinRatio").n / 100;
+          p.spinHz = fieldX("spinHz").n / 100; p.spinHand = fieldX("spinHand").n / 100; p.spinLowKeep = fieldX("spinLowKeep").n;
+          p.orbitRing = fieldX("orbitRing").n / 100; p.orbitColour = fieldX("orbitColour").n / 100;
+          p.orbitMallet = fieldX("orbitMallet").n / 100;
+          x.pb = x.pa;
+          bool ownB = false;
+          if (rackOwnB)
+            forFaceRenames([&](const RackRename& r) { if (std::string_view(r.code) == "pl" && face.get(r.b)) ownB = true; });
+          const std::string prefix = "fx." + rackInstText(x.id) + ".";
+          for (const auto& r : routedAll) if (r.amountB && r.destId.rfind(prefix, 0) == 0) ownB = true;
+          x.own = ownB;
+          if (ownB) {
+            Brain::PlaneShape& q = x.pb;
+            const auto own = [&](std::string_view key) { return setupOwn(face.get(key), key); };
+            const auto menu = [&](std::string_view key, double a) { const auto v = own(key); return v ? v->n : a; };
+            const auto slide = [&](std::string_view key, double a) { const auto v = own(key); return v ? v->n / 100 : a; };
+            q.mirror = menu("bMirror", p.mirror); q.limit = menu("bLimit", p.limit); q.radius = slide("bRadius", p.radius);
+            q.twist = slide("bTwist", p.twist); q.snap = menu("bSnap", p.snap);
+            if (const auto m = own("bPlaneMode")) q.each = m->s == u"each" ? 1 : 0;
+            q.soft = slide("bPlaneSoft", p.soft);
+            if (const auto t = own("bPlaneType")) q.type = planeTypeOf(t->s);
+            q.spinMix = slide("bSpinMix", p.spinMix);
+            if (const auto m = own("bSpinIn")) q.spinByNote = m->s == u"hz" ? 0 : 1;
+            q.spinRatio = slide("bSpinRatio", p.spinRatio); q.spinHz = slide("bSpinHz", p.spinHz);
+            q.spinHand = slide("bSpinHand", p.spinHand); q.spinLowKeep = menu("bSpinLowKeep", p.spinLowKeep);
+            q.orbitRing = slide("bOrbitRing", p.orbitRing); q.orbitColour = slide("bOrbitColour", p.orbitColour);
+            q.orbitMallet = slide("bOrbitMallet", p.orbitMallet);
+          }
+          continue;
+        }
         echoReadA(x.a, fieldX);
         x.b = x.a;
         bool ownB = false;
@@ -3210,7 +3363,8 @@ inline void sliderInput(const std::string& id, Brain& b, Generator& gen, Keyboar
    on to its slot. */
 inline void extraSlider(const std::string& id, int slot, Brain& b, Generator& gen, const Keyboard& keys) {
   const RackControlHere c = rackControlHere(b, id);
-  if (!echoSetRange(extraTarget(b, keys, slot), c.place, c.name, b.panel.range(id))) return;
+  if (c.place == kRackPlane ? !planeSetRange(extraPlaneTarget(b, keys, slot), c.name, b.panel.range(id))
+                            : !echoSetRange(extraTarget(b, keys, slot), c.place, c.name, b.panel.range(id))) return;
   extraPanel(b, keys, slot);
   extraSend(b, gen, slot);
 }
@@ -3248,6 +3402,13 @@ inline bool extraChoice(const std::string& id, int slot, const std::u16string& w
   const bool menu = selectSpec(id) != nullptr;
   if (menu) b.panel.setSelect(id, written);
   const std::string text = menu ? b.panel.select(id) : utf16To8(written);
+  // A further Plane's menu (R5); its shape shown again, as the first's always is.
+  if (c.place == kRackPlane) {
+    if (!planeSetChoice(extraPlaneTarget(b, keys, slot), c.name, text)) return false;
+    extraPanel(b, keys, slot);
+    extraSend(b, gen, slot);
+    return true;
+  }
   const EchoChoice done = echoSetChoice(extraTarget(b, keys, slot), c.place, c.name, text, checked);
   if (done == EchoChoice::None) return false;
   if (done == EchoChoice::SetShown) extraPanel(b, keys, slot);
@@ -3544,7 +3705,8 @@ inline void linksSettle(Brain& b, Generator& gen, const Matrix& matrix) {
   // And each further module (R4), by its own state and the routings on its own id.
   for (int s = kRackPlaces; s < kRackSlots; s++) {
     Brain::Extra& x = b.extras[static_cast<std::size_t>(s)];
-    if (x.id.place < 0 || !x.own || !echoKindEqual(x.a, x.b, x.id.place)) continue;
+    if (x.id.place < 0 || !x.own) continue;
+    if (x.id.place == kRackPlane ? !planeShapeEqual(x.pa, x.pb) : !echoKindEqual(x.a, x.b, x.id.place)) continue;
     const std::string prefix = "fx." + rackInstText(x.id) + ".";
     bool routed = false;
     for (const auto& r : matrix.kept()) if (r.amountB && r.destId.rfind(prefix, 0) == 0) routed = true;
@@ -3599,7 +3761,11 @@ inline bool controlClick(const std::string& id, Brain& b, Generator& gen, Keyboa
   // The first-made of a type under the brain's name for it, and a further module's link (R4).
   if (const auto canon = rackCanonical(b, id)) return controlClick(*canon, b, gen, keys, matrix);
   if (const int s = extraSlotOf(b, id); s >= 0) {
-    if (rackControlHere(b, id).name != "link") return false;
+    const RackControlHere c = rackControlHere(b, id);
+    // The oversampling on a further Plane's line (R5) is every Plane's: the first's buttons.
+    if (c.place == kRackPlane && (c.name == "os1" || c.name == "os2" || c.name == "os4"))
+      return controlClick("pl1-" + std::string(c.name), b, gen, keys, matrix);
+    if (c.name != "link") return false;
     extraSetLink(b, gen, keys, matrix, s, b.extras[static_cast<std::size_t>(s)].own);
     return true;
   }

@@ -194,6 +194,27 @@ int main(int argc, char** argv) {
   if (path == "orbit") {
     ins.apply(Instrument::control("pl1-type", str("orbit"))); slide("pl1-orbitRing", u"100"); slide("pl1-orbitColour", u"70");
   }
+  /* R5: four Planes on each note - Orbit, Spin, Crush and Orbit again, a
+     Mallet on each Orbit - with notes struck and let go as on `notes`, so
+     every voice born takes the further Planes' sets from the spares and
+     gives them back when it goes; and every eighth block the first Plane
+     deleted, the next taking its place with its rings, then put back as a
+     new one (the edits themselves are not counted, as on `rackedit`). */
+  const char* const kPlanes4 = "pl1 pl2 pl3 pl4 sp1 eq1 ph1 ch1 dl1 rv1";
+  const auto planes = [&](const char* first) {
+    ins.apply(Instrument::control(std::string(first) + "-type", str("orbit")));
+    slide((std::string(first) + "-orbitRing").c_str(), u"80"); slide((std::string(first) + "-orbitMallet").c_str(), u"60");
+  };
+  if (path == "noteplanes" || path == "noteplanes1") {
+    ins.apply(Instrument::control("rackEdit", str(path == "noteplanes" ? kPlanes4 : "pl1 sp1 eq1 ph1 ch1 dl1 rv1")));
+    planes("pl1");
+    if (path == "noteplanes") {
+      ins.apply(Instrument::control("pl2-type", str("spin"))); slide("pl2-spinMix", u"60");
+      ins.apply(Instrument::control("pl3-type", str("crush"))); ins.apply(Instrument::control("pl3-snap", str("6")));
+      ins.apply(Instrument::control("pl3-mode", str("each")));
+      planes("pl4");
+    }
+  }
   // Space swinging with an offset (30 Nov), switched off and on again as the blocks go.
   if (path == "space") { slide("sp1-swing", u"50"); slide("sp1-offset", u"80"); }
   // The Chorus and the Delay on (1 Dec), to go between their modes as the blocks go.
@@ -232,7 +253,7 @@ int main(int argc, char** argv) {
         inL[static_cast<std::size_t>(i)] = static_cast<float>(0.4 * std::sin((tick * block + i) * 0.05));
         inR[static_cast<std::size_t>(i)] = static_cast<float>(0.3 * std::sin((tick * block + i) * 0.031));
       }
-      const bool striking = path == "notes" || path == "orbit";
+      const bool striking = path == "notes" || path == "orbit" || path == "noteplanes" || path == "noteplanes1";
       if (striking && tick % 8 == 0) for (const auto& m : on) events.push_back({ block / 5, m, 3 });
       if (striking && tick % 8 == 4) for (const auto& m : off) events.push_back({ block / 3, m, 3 });
       // On `wheel`, the pitch wheel and the mod wheel moving every block, as a player's hand on them sends.
@@ -256,6 +277,10 @@ int main(int argc, char** argv) {
          not counted: the instrument remembers a hand on the face by making
          its record, by design, as `host` shows for a host's knob. */
       if (path == "planemode" && tick % 8 == 0) ins.apply(Instrument::control("pl1-mode", str(tick % 16 == 0 ? "each" : "chord")));
+      if (path == "noteplanes" && tick % 8 == 0) {
+        ins.apply(Instrument::control("rackEdit", str(tick % 16 == 0 ? "pl2 pl3 pl4 sp1 eq1 ph1 ch1 dl1 rv1" : "pl2 pl3 pl4 pl5 sp1 eq1 ph1 ch1 dl1 rv1")));
+        if (tick % 16 == 8) planes("pl5");
+      }
       if (path == "planetype" && tick % 8 == 0)
         ins.apply(Instrument::control("pl1-type", str(tick % 24 == 0 ? "spin" : tick % 24 == 8 ? "crush" : "custom")));
       // On `space` its Width away from rest and back every eighth block: a module coming in and going out, its line emptied in place.
@@ -311,6 +336,11 @@ int main(int argc, char** argv) {
       if (ins.generator().budget().eachAsked != eachWas) { eachWas = !eachWas; modeFlips++; }
       if (path == "planetype" && ins.tone().planeType != typeWas) { typeWas = ins.tone().planeType; modeFlips++; }
       if (path == "orbit") tailsMost = std::max(tailsMost, ins.generator().orbitTails(0) + ins.generator().orbitTails(1));
+      if (path == "noteplanes" || path == "noteplanes1") {
+        int sets = 0;
+        for (const auto* pool : { &ins.generator().voices(), &ins.generator().voicesB() }) for (const auto& v : *pool) sets += v.more ? 1 : 0;
+        tailsMost = std::max(tailsMost, sets);
+      }
       if (path == "space") { const bool wide = ins.tone().spaceWidth != 1; if (wide != wideWas) { wideWas = wide; modeFlips++; } }
       if (path == "delaymodes") {
         const bool drift = ins.tone().chorusDrift && ins.tone().delayPhosphor && ins.tone().delayShiftHz != 0;
@@ -366,6 +396,10 @@ int main(int argc, char** argv) {
   if (path == "delaymodes") did = static_cast<double>(modeFlips);
   // planetype (1 Dec): how many times the generator's type changed in the counted blocks.
   if (path == "planetype") did = static_cast<double>(modeFlips);
+  /* noteplanes (R5): the most voices that held the further Planes' sets at
+     once in the counted blocks, times the Planes the rack stood with, so a
+     run in which no voice took a set reads nought. */
+  if (path == "noteplanes" || path == "noteplanes1") did = tailsMost * ins.generator().rack().planeCount();
   // orbit (1 Dec): the most of Orbit's rings let go heard at once in the counted blocks.
   if (path == "orbit") did = tailsMost;
   // rackedit (R4): the edits the engine took whole, every module its bank; and after it, the module-sized allocations in the edits.
