@@ -9386,3 +9386,34 @@ What it is, and the decisions taken where the design left a choice, are in
   pixels lower by `translateY` grew the list's scrollable area by the same, and scrolled to the end
   it was whole in view, so the null could not see an unreachable module. The null reads the same line with the
   list at its top instead.
+
+## The free rack's R5: up to four Planes, each on each note (3 Dec)
+
+What it is, and the decisions taken where the design left a choice, are in
+`docs/free-rack.md`, "R5, as built". What was learned on the way:
+
+- **Prove a further module is the first by playing one in the other's place.** The engine has two
+  paths for one Plane: the first's in fields on the voice and the rack, and a further one's in
+  sets taken from spares. The check that holds them together is a rack with the first at rest
+  and a second set to a type against the first set to it, to the bit, type by type
+  (`pieces/noteplanes.py`). It found the one real difference at once: a Mallet that never struck.
+- **Move state with the order, never at a block's start.** The further Planes' states follow their
+  Planes when one changes unit (`planesFollow`). Asked at each block's start, it compared the
+  units with what it had last seen and, on the first block after a load, emptied the sets of
+  voices born between the load and that block: their Mallets never struck. It runs where the
+  order is set now, which is also where anything moved by a deletion is.
+- **A further Orbit has to hear what the first's hears.** The first Orbit rings the voice read at
+  its full quarter turn, whatever the Width; a chain would naturally hand a further one the pair
+  as heard, which at the default Width of 50 is another sound. A further Orbit reads the full
+  quarter turn while no Plane before it has acted on the note, so a lone Orbit sounds the same in
+  any place, and the pair as made after one has.
+- **A carried control is not the module's to forget.** The first Plane carries the screen's Turn
+  row (`data-carry`); deleting the first with another left dropped that row's `el` entries, and
+  the screen's `rotate` inside it, so the next panel write threw. A module taken away keeps in
+  `el` whatever it carries and everything inside it.
+- **A load can change which Plane is first.** Restore writes the first-made's panel before the
+  rack is laid out, through `el["pl1-..."]`, which then still named the old first's controls; the
+  Planes' panels are written again once the rack is laid, as the echo modules' already were.
+- **A mutation anchor is a contract.** `pieces/rackedit.py` breaks the governor's term by replacing
+  one exact line; adding the further Planes' pass costs to the end of that line would have left
+  the mutant unbuildable and its null unrun. They go before it, and the line stays as it was.
