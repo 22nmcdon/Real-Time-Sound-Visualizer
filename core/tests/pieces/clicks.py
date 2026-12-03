@@ -43,10 +43,41 @@ them, their bark - the Envelope card's and the key's routes moving every
 sounding voice's FM index at a chord, walked over a block (web/README.md,
 12 Nov) - and with those routes off they are at nought, which is still held
 on the two kept here as fixtures since they left the bank (30 Nov); and in a
-Poly sound with the Picture high, one
-or two a set a frame after a note, whose cause was not found on 24 Nov
-(nothing on the Picture's routes steps there, and Strike, Swell and the
-response do not move them).
+Poly sound with the Picture high, one or two a set a frame after a note,
+whose cause was not found on 24 Nov. It was found on 2 Dec
+(web/docs/listening/memory-clicks/): most are a bright start, not a
+click. A hand that reads its wave off the screen (Scan) is struck harder as
+the key goes down (Strike), and Glow's fold lifts the start's top
+harmonics, so a high note starts brighter than it sustains for a few tens of
+milliseconds. That is the design, and the owner heard no click in it (3 Dec).
+The rule above counted them where one stood eight times over its 80 ms, and
+the Picture's loop is chaotic, so which did moved with anything that moved
+the loop: Crossed hands went from one to ten, none over 1e-3 before, when
+Memory stopped pushing the Plane's twist.
+
+So since 3 Dec a candidate is a click only if it is also fast and broadband,
+given the passage's notes (`events`; without them every candidate counts, as
+before). Fast: its energy above 15 kHz falls under half its peak somewhere in
+the 3 ms before it or the 2 to 3 ms after (SLOW). Broadband: over the 40 ms
+around it, the share of that power within 30 Hz of the sounding notes'
+harmonics is less than 0.2 over the share of the band those windows cover
+(HARMONIC). Both thresholds sit in the gaps the data left. Over every
+passage here, the 621 candidates the cores with a fix taken out make - the
+clicks this check is for - read at most 0.20 for the slower of their rise and
+fall and 0.10 over their cover; Crossed hands' ten bright starts read at
+least 0.75 and 0.28. A one-sample step and a three-sample burst the size of
+the loudest of those starts, laid between the notes of Crossed hands and of
+Harmonic tone, are still counted, and Crossed hands' starts read without the
+test are over the bound: those are this test's nulls. The rest above 1e-3's
+floor in the bank (Plucked wire, Turning fifths, Harmonic tone in Poly) are
+fast and broadband, and still counted.
+
+One click the test does not set aside: the shaper's-past null's passage
+(Harmonic tone in Poly, a line at legato 1.3) makes a single millisecond of
+0.0005 with the fix in, 19 ms after a note, broadband and over in a
+millisecond: the folded wave's peak as the rising note crosses one of the
+fold's turning points. The core before the Plane's push went split it over
+two milliseconds, under the count.
 """
 import os, re, shutil, subprocess
 
@@ -89,8 +120,37 @@ def render(exe, setup, version, events, end, rate):
     return x
 
 
-def clicks(x, rate, k=8.0, floor=5e-4, cut=15000, win=0.001, ctx=0.04):
-    """Each click as (channel, seconds, RMS above `cut`)."""
+SLOW = 0.5      # a candidate whose energy above the cut stays at least this share of its peak on both sides is a swell
+HARMONIC = 0.2  # a candidate whose power above the cut sits this much more on the notes' harmonics than they cover is a bright start
+
+
+def sounding(events, t, back=1.0):
+    """The keys struck in the second before `t`, held or ringing out: the notes whose harmonics a bright start sits on."""
+    return sorted(set(m[1] for at, m in events if m[0] == 0x90 and t - back <= at <= t + 0.0015))
+
+
+def on_harmonics(y, rate, t, keys, cut, span=0.04, tol=30):
+    """How much more of the power above `cut` in the `span` around `t` lies within `tol` Hz of the keys'
+    harmonics than those windows cover of the band: nought for a spread, broadband event."""
+    a = int((t + 0.0005 - span / 2) * rate)
+    seg = y[max(0, a):a + int(span * rate)].astype(float)
+    if len(seg) < int(span * rate) or not keys: return 0.0
+    sp = np.abs(np.fft.rfft(seg * np.hanning(len(seg)), 8192)) ** 2
+    f = np.fft.rfftfreq(8192, 1 / rate)
+    band = (f >= cut) & (f < min(23000, rate / 2 - 1000))
+    on = np.zeros_like(band)
+    for key in keys:
+        hz = 440 * 2 ** ((key - 69) / 12)
+        on |= np.abs(f - np.round(f / hz) * hz) <= tol
+    total = sp[band].sum()
+    return float(sp[band & on].sum() / total - (band & on).sum() / band.sum()) if total > 0 else 0.0
+
+
+def clicks(x, rate, k=8.0, floor=5e-4, cut=15000, win=0.001, ctx=0.04, events=None, aside=None):
+    """Each click as (channel, seconds, RMS above `cut`). With the passage's `events`, a candidate is a
+    click only if it is fast and broadband (the docstring at the top says why); each one set aside as a
+    bright start goes into `aside`, if given, as (channel, seconds, RMS, rise, fall, excess). Without
+    the events, every candidate counts, as before 3 Dec."""
     out = []
     for ch in (0, 1):
         pad = 4800
@@ -106,7 +166,15 @@ def clicks(x, rate, k=8.0, floor=5e-4, cut=15000, win=0.001, ctx=0.04):
             if e[i] < floor: continue
             ref = np.median(e[max(0, i - c):i + c + 1])
             if e[i] > k * ref and e[i] >= e[max(0, i - 1)] and e[i] >= e[min(m - 1, i + 1)]:
-                out.append((ch, i * n / rate, float(e[i])))
+                t = i * n / rate
+                if events is not None:
+                    rise = float(e[max(0, i - 3):i].max() / e[i]) if i > 0 else 0.0
+                    fall = float(e[i + 2:i + 4].max() / e[i]) if i + 4 <= m else 0.0
+                    excess = on_harmonics(x[:, ch], rate, t, sounding(events, t), cut)
+                    if min(rise, fall) >= SLOW or excess >= HARMONIC:
+                        if aside is not None: aside.append((ch, t, float(e[i]), rise, fall, excess))
+                        continue
+                out.append((ch, t, float(e[i])))
     return out
 
 
@@ -131,7 +199,7 @@ def count(exe, setup, version, runs, rate=48000):
     total, first = 0, None
     for bpm, legato, content in runs:
         ev, end = passage(bpm, legato, content)
-        c = clicks(render(exe, setup, version, ev, end, rate), rate)
+        c = clicks(render(exe, setup, version, ev, end, rate), rate, events=ev)
         total += len(c)
         if c and first is None: first = "%d bpm, legato %.1f, %s: ch%d at %.3f s, %.4f" % ((bpm, legato, content) + c[0])
     return total, first
@@ -195,13 +263,55 @@ def run(kit):
         now = []
         for bpm, legato, content in runs:
             ev, end = passage(bpm, legato, content)
-            now += clicks(render(exe, setup, version, ev, end, 48000), 48000)
+            now += clicks(render(exe, setup, version, ev, end, 48000), 48000, events=ev)
         before, _ = count(unfixed, setup, version, runs)
         loudest = max((c[2] for c in now), default=0)
         check("%s, %d passages%s: nothing over %.0e, and a tenth at most of the core without the fixes"
               % (name, len(runs), " with chords" if runs is others else "", LOUD),
               loudest <= LOUD and 10 * len(now) <= before,
               "%d clicks, the loudest %.4f; %d without the fixes" % (len(now), loudest, before))
+    # The new test (3 Dec) sets aside only what it is for, and still counts a click wherever one is.
+    # A one-sample step and a short broadband burst (three samples of fixed noise), each scaled so its
+    # loudest millisecond above 15 kHz is Crossed hands' loudest bright start (0.0043), laid on one
+    # channel of a passage at a moment between notes, must be counted there - in Crossed hands, where
+    # the bright starts are, and in Harmonic tone. And Crossed hands' starts read without the test
+    # (no events: every candidate counts, as before) are over the bound, so the test is what passes it.
+    def injected(kind, a):
+        y = np.zeros(4800)
+        if kind == "step": y[2400:] = a
+        else: y[2400:2403] = a * np.array([0.9, -1.0, 0.6])
+        return y
+    def hf_peak(y):
+        spec = np.fft.rfft(y); spec[np.fft.rfftfreq(len(y), 1 / 48000) < 15000] = 0
+        h = np.fft.irfft(spec, len(y))
+        return float(np.sqrt((h[:len(h) // 48 * 48].reshape(-1, 48) ** 2).mean(1)).max())
+    def lay(x, kind, at, size=0.0043):
+        z = x.astype(float).copy(); y = injected(kind, 1.0); y *= size / hf_peak(y)
+        i = int(at * 48000) - 2400
+        z[i:i + len(y), 1] += y
+        if kind == "step": z[i + len(y):, 1] += y[-1]
+        return z
+    crossed = setups["Crossed hands"]
+    for name, setup, run, at in (("Crossed hands", crossed, (180, 1.0, "leaps"), 0.53), ("Harmonic tone", ht, (180, 1.0, "line"), 0.53)):
+        ev, end = passage(*run)
+        x = render(exe, setup, version, ev, end, 48000)
+        for kind in ("step", "burst"):
+            found = [c for c in clicks(lay(x, kind, at), 48000, events=ev) if abs(c[1] - at) < 0.003]
+            null("%s, a one-%s click the size of the loudest bright start laid between its notes is counted"
+                 % (name, "sample step" if kind == "step" else "millisecond broadband burst"), len(found) >= 1, str(found))
+    raw, aside = [], []
+    for bpm, legato, content in others:
+        ev, end = passage(bpm, legato, content)
+        x = render(exe, crossed, version, ev, end, 48000)
+        raw += clicks(x, 48000)
+        clicks(x, 48000, events=ev, aside=aside)
+    null("Crossed hands' bright starts read as clicks, without the test, are over the bound: %d, the loudest %.4f"
+         % (len(raw), max([c[2] for c in raw], default=0)), max([c[2] for c in raw], default=0) > LOUD)
+    check("and what the test set aside there rises and falls over milliseconds on the notes' harmonics: %d, each slow (%.2f at least) and on them (%.2f at least)"
+          % (len(aside), min([min(a[3], a[4]) for a in aside], default=0), min([a[5] for a in aside], default=0)),
+          len(aside) > 0 and all(min(a[3], a[4]) >= SLOW and a[5] >= HARMONIC for a in aside),
+          str([(a[0], round(a[1], 3), round(a[2], 4), round(a[3], 2), round(a[4], 2), round(a[5], 2)) for a in aside][:6]))
+
     # A sound whose routes move every sounding voice's FM index at a chord - the Envelope card's and
     # the key's, the Tine piano's bark (walked over a block since 12 Nov, web/README.md) - clicks a few
     # times, and without those routes its voices are held to nought. The Tine piano and its split as
