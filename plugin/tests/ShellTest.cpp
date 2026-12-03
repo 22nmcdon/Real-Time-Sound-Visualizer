@@ -808,7 +808,7 @@ int main() {
       for (const float c : p->picture().phosphor().grid()) out.lit += c;
       out.registered = p->matrix().source("photo.1") && p->matrix().source("picture.round") && p->matrix().source("picture.bored");
       out.staged = p->matrix().source("stage.glow") && p->matrix().source("stage.motion") && p->matrix().source("stage.memory")
-                && p->matrix().stage().size() == 5;  // four bundles, and Memory's on the phaser since P8e
+                && p->matrix().stage().size() == 4;  // Glow's on the fold, Motion's on the delay, Memory's on the phase and the phaser (P8e); none on the Plane since 2 Dec
       out.display = p->view().screen.display;
       out.picture = p->pictureSnapshot();
       return out;
@@ -1122,8 +1122,9 @@ int main() {
        routes made, its reads moving in the second second, and the picture
        and sound apart from the unstaged run - which is itself the null, the
        same run twice at nought agreeing exactly, so the difference is the
-       stage's and not the run's. Five routes since P8e put Memory on the
-       phaser's amount. */
+       stage's and not the run's. Four routes: five from P8e, which put Memory
+       on the phaser's amount, until 2 Dec, when the owner took Memory's push
+       on the Plane's twist out. */
     const char* tone = "Harmonic tone";
     const Run staged = run(tone, true, blocks, nullptr);
     const Run flat = run(tone, true, blocks, [](ScopeProcessor& p) { unstaged(p); });
@@ -1141,7 +1142,8 @@ int main() {
        from it - which the page does by touching its routings in the slider's
        handler, and the core by the amount marking them dirty, so only here
        is the core's own way of doing it seen. The routes counted before the
-       move are the null: five since P8e's phaser, one a control. */
+       move are the null: four since Memory left the Plane (2 Dec), one a
+       control. */
     std::size_t before = 0, after = 0;
     {
       setenv("SCOPE_PRESET", corpusText(tone).c_str(), 1);
@@ -1159,7 +1161,7 @@ int main() {
       after = p.matrix().routes(0).size();
     }
     check("and the slider moved to nought mid-run takes the stage's routes out of what the generator is given",
-          before == 5 && after == 0, std::to_string(before) + " routes before, " + std::to_string(after) + " after");
+          before == 4 && after == 0, std::to_string(before) + " routes before, " + std::to_string(after) + " after");
     /* The expression pedal from the host, CC 11, is the Picture amount: a
        quarter of the way down is the stage's routes at a quarter, all the
        way up at full, and the volume (CC 7) moved after it changes nothing -
