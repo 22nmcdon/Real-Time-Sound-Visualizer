@@ -6,7 +6,7 @@
 
      defaults              the defaults, as JSON
      fields                the table they come from, SETUP_FIELDS, as JSON
-     racktypes             RACK_TYPES, as JSON; rackdefault RACK_DEFAULT; bindings RACK_BINDINGS
+     racktypes             RACK_TYPES, as JSON; rackdefault RACK_DEFAULT; bindings RACK_BINDINGS (frozen), facebindings RACK_FACE_BINDINGS (and the fields since)
      destrenames           RACK_DEST_RENAMES; facefields the face's table, FACE_FIELDS
      rack JSON             three lines: the page's pass on it (rackSetupOf), its face (faceSetupOf),
                            and its rack read (rackEntriesOf), as rack_pass_cpp --each writes them
@@ -46,7 +46,7 @@ function definition(name) {
    and what it answered is in core/tests/golden/setup.json.gz. The defaults
    and the table of fields are read off the page as the page evaluates them,
    which is the face's own data, and what write_schema.py writes out. */
-const LIFTED = ["RACK_TYPES", "RACK_DEFAULT", "RACK_BINDINGS", "RACK_DEST_RENAMES", "rackOwn", "RACK_CODES", "RACK_ORDER_CODES",
+const LIFTED = ["RACK_TYPES", "RACK_DEFAULT", "RACK_BINDINGS", "RACK_BINDINGS_SINCE", "RACK_FACE_BINDINGS", "RACK_DEST_RENAMES", "rackOwn", "RACK_CODES", "RACK_ORDER_CODES",
                 "rackIdOk", "rackEntriesOf", "rackKeyOf", "rackRenameDests", "rackRenameMorph", "RACK_MORPH_RENAMES", "rackSetupOf",
                 "rackRenameTexts", "rackReordered", "RACK_FACE_NAMES", "RACK_DEST_FACE", "faceSetupOf",
                 "RISING", "LAG_MIX_DEFAULT", "TIMEBASE_DEFAULT", "DRAWBAR_DEFAULT", "FULL_SCALE_DB", "STAGE_DEFAULT", "FACE_FIELDS",
@@ -58,7 +58,7 @@ const WASM_BYTES = process.env.WASM_FILE ? new Uint8Array(fs.readFileSync(proces
 })();
 const s = new Function("WASM_BYTES", '"use strict";\n' + LIFTED.map(definition).join("\n")
                        + "\nconst setupCodec = makeWasmSetupCodec(new WebAssembly.Module(WASM_BYTES));"
-                       + " return { SETUP_FIELDS, DEFAULTS, FACE_FIELDS, RACK_TYPES, RACK_DEFAULT, RACK_BINDINGS, RACK_DEST_RENAMES,"
+                       + " return { SETUP_FIELDS, DEFAULTS, FACE_FIELDS, RACK_TYPES, RACK_DEFAULT, RACK_BINDINGS, RACK_FACE_BINDINGS, RACK_DEST_RENAMES,"
                        + " rackSetupOf, faceSetupOf, rackEntriesOf, rackReordered, encodeSetup, decodeSetup: setupCodec.decode };")(WASM_BYTES);
 const ascii = (text) => text.replace(/[^\x00-\x7f]/g, (c) => "{u+" + c.charCodeAt(0).toString(16).padStart(4, "0") + "}");
 
@@ -73,6 +73,7 @@ for (const line of fs.readFileSync(process.argv[2], "utf8").split("\n")) {
   else if (cmd === "racktypes") out.push(ascii(JSON.stringify(s.RACK_TYPES)));
   else if (cmd === "rackdefault") out.push(ascii(JSON.stringify(s.RACK_DEFAULT)));
   else if (cmd === "bindings") out.push(ascii(JSON.stringify(s.RACK_BINDINGS)));
+  else if (cmd === "facebindings") out.push(ascii(JSON.stringify(s.RACK_FACE_BINDINGS)));
   else if (cmd === "destrenames") out.push(ascii(JSON.stringify(s.RACK_DEST_RENAMES)));
   else if (cmd === "facefields") out.push(ascii(JSON.stringify(s.FACE_FIELDS)));
   /* The page's own pass and binding (the page's batch of R1), for core_tests.py

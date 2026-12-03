@@ -513,7 +513,9 @@ Do not re-litigate these without a reason; each replaced something that failed.
   voice's, whatever the Phase, so a legato note is not struck unless Retrigger
   strikes the envelopes again. At nought it is today's Orbit to the bit.
   Stored as `orbitMallet` (`pl1.orbitMallet`, a B twin under
-  `linksSettle`), additive; neither a destination, as Ring and Colour
+  `linksSettle`), additive, the first instance field after version 17,
+  so in the face's map beside the frozen one (`RACK_BINDINGS_SINCE`,
+  `kRackFaceSince`), never in the 16 -> 17 pass's; neither a destination, as Ring and Colour
   are not, nor a host parameter, as Colour is not (the host's Plane
   amount stays the Ring); the morph walks it. `orbitmallet.py` (the
   core's pieces) holds it. The rest draws the type (`paintPlaneFigure`): Spin's rose,

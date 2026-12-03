@@ -150,7 +150,9 @@ def onset(x, ts):
 
 
 def orbit(ring, colour, mallet=0):
-    return {"planeType": "orbit", "orbitRing": ring, "orbitColour": colour, "orbitMallet": mallet}
+    # The Mallet is an instance field born after version 17 (the bank is stamped 16), so it is written as the
+    # instance's: a flat "orbitMallet" would be no name the 16 -> 17 pass renames, and the face drops it.
+    return {"planeType": "orbit", "orbitRing": ring, "orbitColour": colour, "pl1.orbitMallet": mallet}
 
 
 def run(kit):

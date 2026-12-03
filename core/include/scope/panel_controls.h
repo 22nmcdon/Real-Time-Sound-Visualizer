@@ -318,7 +318,7 @@ inline constexpr RackControlRename kRackControlRenames[] = {
   { "linkPlane", "pl1-link" }, { "spinIn", "pl1-spinIn" }, { "planeMirror", "pl1-mirror" },
   { "planeLimit", "pl1-limit" }, { "planeSnap", "pl1-snap" }, { "planeOS1", "pl1-os1" }, { "planeOS2", "pl1-os2" },
   { "planeOS4", "pl1-os4" }, { "spinMix", "pl1-spinMix" }, { "spinRatio", "pl1-spinRatio" },
-  { "spinHz", "pl1-spinHz" }, { "orbitRing", "pl1-orbitRing" }, { "orbitColour", "pl1-orbitColour" }, { "orbitMallet", "pl1-orbitMallet" },
+  { "spinHz", "pl1-spinHz" }, { "orbitRing", "pl1-orbitRing" }, { "orbitColour", "pl1-orbitColour" },
   { "planeTwist", "pl1-twist" }, { "spinHand", "pl1-spinHand" }, { "spinLowKeep", "pl1-spinLowKeep" },
   { "planeRadius", "pl1-radius" }, { "planeSoft", "pl1-soft" }, { "planeScaleX", "pl1-scaleX" },
   { "planeScaleY", "pl1-scaleY" }, { "planeShear", "pl1-shear" }, { "planeTurn", "pl1-turn" },

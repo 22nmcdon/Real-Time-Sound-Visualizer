@@ -330,7 +330,6 @@ inline constexpr RackRename kRackRenames16[] = {
   { "pl", "spinLowKeep", "spinLowKeep", "bSpinLowKeep" },
   { "pl", "orbitRing", "orbitRing", "bOrbitRing" },
   { "pl", "orbitColour", "orbitColour", "bOrbitColour" },
-  { "pl", "orbitMallet", "orbitMallet", "bOrbitMallet" },
   { "pl", "turn", "", "bTurn" },
   { "sp", "width", "spaceWidth", "bSpaceWidth" },
   { "sp", "turn", "spaceTurn", "bSpaceTurn" },
@@ -385,6 +384,19 @@ inline constexpr RackRename kRackRenames16[] = {
   { "rv", "pre", "reverbPre", "bReverbPre" },
   { "rv", "spread", "reverbSpread", "bReverbSpread" }
 };
+
+/* The face's names for instance fields born after version 17 (the Mallet, 2
+   Dec, the first): read and written by the face as the frozen map's are
+   (faceRows, faceSetupOf), but never by the 16 -> 17 pass, since no code
+   before 17 had them. The page's RACK_BINDINGS_SINCE. */
+inline constexpr RackRename kRackFaceSince[] = {
+  { "pl", "orbitMallet", "orbitMallet", "bOrbitMallet" },
+};
+// The face's whole map: the frozen one and what came after it.
+template <class F> void forFaceRenames(F f) {
+  for (const auto& r : kRackRenames16) f(r);
+  for (const auto& r : kRackFaceSince) f(r);
+}
 /* And the routings' destinations: the eleven that were a module's become the
    instance's, by the module's own parameter name. */
 inline constexpr const char* kRackDestRenames16[][2] = {
@@ -481,7 +493,7 @@ inline std::optional<std::u16string> rackMorphRenamed16(const std::u16string& id
 inline const Json& faceRows() {
   static const Json rows = [] {
     Json out = Json::object();
-    for (const auto& r : kRackRenames16) {
+    forFaceRenames([&](const RackRename& r) {
       const Json& row = *rackParam(rackPlaceOfCode(toU16(r.code)), toU16(r.param));
       if (*r.a) out.set(r.a, row);
       Json b = Json::array();
@@ -493,7 +505,7 @@ inline const Json& faceRows() {
         b.a.push_back(twin);
       } else b.a.push_back(row.a[1]);
       out.set(r.b, b);
-    }
+    });
     return out;
   }();
   return rows;
@@ -1105,11 +1117,12 @@ inline Json faceSetupOf(const Json& setup) {
   for (const auto& [key, value] : setup.o) {
     if (const auto k = rackKeyOf(key)) {
       if (!inRack(k->id)) continue;
-      for (const auto& r : kRackRenames16) {
-        if (toU16(r.code) != toU16(kRackCodes[k->id.place]) || k->param != toU16(r.param)) continue;
-        if (k->b) out.set(toU16(r.b), value);
-        else if (*r.a) out.set(toU16(r.a), value);
-      }
+      const Json& v = value;  // a structured binding is not captured before C++20
+      forFaceRenames([&](const RackRename& r) {
+        if (toU16(r.code) != toU16(kRackCodes[k->id.place]) || k->param != toU16(r.param)) return;
+        if (k->b) out.set(toU16(r.b), v);
+        else if (*r.a) out.set(toU16(r.a), v);
+      });
       continue;
     }
     /* Today's names in a version-17 setup mean nothing - the pass renamed
@@ -1133,8 +1146,9 @@ inline Json faceSetupOf(const Json& setup) {
     const auto k = rackKeyOf(id);
     if (!k || k->b || !inRack(k->id)) return std::nullopt;
     bool face = k->id.place == kRackPlane && k->param == u"turn";
-    for (const auto& r : kRackRenames16)
+    forFaceRenames([&](const RackRename& r) {
       if (toU16(r.code) == toU16(kRackCodes[k->id.place]) && k->param == toU16(r.param) && *r.a) face = true;
+    });
     if (!face) return std::nullopt;
     return rackIdText(k->id.place, 1) + u"-" + k->param;
   };

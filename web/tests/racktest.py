@@ -321,10 +321,19 @@ with sync_playwright() as pw:
       setControl(fxControl('plane', 'orbitMallet'), '40'); paintRack(); await wait(80);
       const struck = document.querySelector('#' + fxControl('plane', '') + ' .fx-head').textContent.replace(/\\s+/g, ' ');
       const mallet40 = el[fxControl('plane', 'orbitMallet') + 'Value'].textContent;
+      /* And it goes out in a setup code as the instance's field and comes back: the Mallet is the first
+         instance field born after version 17, read through the face's map and not the frozen one, so a
+         code that dropped it would play nought with nothing to say so. */
+      const snapM = snapshot(), codeM = encodeSetup(snapM);
+      restore(BASE_SETUP); await wait(20);
+      const malletBase = el[fxControl('plane', 'orbitMallet')].value;
+      restore(decodeSetup(codeM)); await wait(20);
+      const malletBack = el[fxControl('plane', 'orbitMallet')].value;
+      const malletStored = { inst: snapM['pl1.orbitMallet'], flat: snapM.orbitMallet === undefined };
       setControl(fxControl('plane', 'orbitMallet'), '0'); paintRack(); await wait(80);
       const mallet0 = el[fxControl('plane', 'orbitMallet') + 'Value'].textContent;
       setControl(fxControl('plane', 'orbitRing'), '0'); setControl(fxControl('plane', 'orbitColour'), '50'); setControl(fxControl('plane', 'type'), 'spin'); openFx(null);
-      return { line, rest, gone, note, ring40, morph, off, on, struck, mallet40, mallet0 };
+      return { line, rest, gone, note, ring40, morph, off, on, struck, mallet40, mallet0, malletBase, malletBack, malletStored };
     }""")
     print("    %s" % {k: face[k] for k in ("line", "rest", "gone", "ring40", "morph")})
     check("Orbit's line has its three knobs and nothing else of its own: Ring, Colour and Mallet",
@@ -340,6 +349,9 @@ with sync_playwright() as pw:
     check("null: at Ring nought the line says none of it", "rings" not in face["off"] and "shimmer" not in face["off"])
     check("with the Mallet up the line says each note is struck, and its reading is its level: %r, %r" % (face["struck"][-60:], face["mallet40"]),
           "each note, struck" in face["struck"] and face["mallet40"] == "40%")
+    check("a setup code keeps the Mallet as the instance's field, pl1.orbitMallet, and brings it back: %s, %r" % (face["malletStored"], face["malletBack"]),
+          face["malletStored"] == {"inst": 40, "flat": True} and face["malletBack"] == "40")
+    check("null: the base between reads nought, so the code is what brought it back", face["malletBase"] == "0", face["malletBase"])
     check("null: at Ring 100 with the Mallet at nought it says no strike, and the reading says none",
           "struck" not in face["on"] and face["mallet0"] == "none", "%r %r" % (face["on"][-60:], face["mallet0"]))
 

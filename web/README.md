@@ -9278,6 +9278,22 @@ from the lower note, as a Poly voice is read; but a Poly voice's burst follows t
 phase, whatever the Phase, and struck from silence Mono's burst read against Poly's at -0.13
 with the turn and 0.78 without (a sample or so apart). It follows the note's own phase.
 
+The Mallet was the first field an instance gained after version 17, and the merge with R3 showed
+where such a field goes. Built before R3 landed, it had been added to the rack's two frozen maps -
+`RACK_BINDINGS` on the page and `kRackRenames16` in the core, the 16 -> 17 pass's names, which
+`core_tests.py` holds to 143 fields - and to `kRackControlRenames`, the plugin's old control names,
+held to 84. None of them is the Mallet's: no code before 17 had it, and its control was never
+named otherwise. But the same maps are also how the face reads an instance's fields
+(`faceSetupOf`, `RACK_FACE_NAMES`, `faceRows`, the snapshot), so taking it out alone leaves the
+face unable to read or write it. The maps are now two on each side: the frozen one, which the pass
+reads alone, and the fields born since (`RACK_BINDINGS_SINCE`, `kRackFaceSince`), which the face
+reads with it (`RACK_FACE_BINDINGS`, `forFaceRenames`). A new instance field goes in the second.
+Two things follow. A setup written in today's names but stamped 16, as the pieces' bank is, must
+name a post-17 field as the instance's (`pl1.orbitMallet`): its flat name is renamed by nothing,
+and the face drops today's names in a 17 setup, so it would play at nought. And `racktest.py` now
+sends the Mallet round a setup code and requires it stored as `pl1.orbitMallet`; with the field
+left out of the face's map it is stored flat, which the check reads red.
+
 ## The free rack's R3: any module anywhere under the Plane (2 Dec)
 
 Every module's handle but the Plane's drags it, or its arrow keys move it, anywhere under the
