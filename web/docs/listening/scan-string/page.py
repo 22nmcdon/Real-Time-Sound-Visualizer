@@ -61,7 +61,7 @@ def panel(sound):
         s.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="var(--grid)"/>' % (L, py(y), W - 6, py(y)))
         s.append('<text x="%d" y="%.1f" font-size="9" fill="var(--text-soft)" text-anchor="end">%d</text>' % (L - 4, py(y) + 3, y))
     for x in (0.05, 0.5, 1.0):
-        s.append('<text x="%.1f" y="%d" font-size="9" fill="var(--text-soft)" text-anchor="middle">%d%%</text>' % (px(x), H - 5, round(x * 100)))
+        s.append('<text x="%.1f" y="%d" font-size="9" fill="var(--text-soft)" text-anchor="%s">%d%%</text>' % (px(x), H - 5, "end" if x == 1.0 else "middle", round(x * 100)))
     for law, ink, label in (("ring", "var(--slate)", "Prototype"), ("even", "var(--rust)", "Proposal")):
         ys = OL[law][sound]
         s.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="2" stroke-linejoin="round"/>' %
@@ -83,12 +83,8 @@ def cents(law):
     for k in range(21):
         rows.append(["%d%%" % (k * 5)] + [n(TS[law][s]["rows"][k]["A"]["centroid"], 2) for s in ("sine", "saw", "pad", "crossed")])
     return rows
-cent_table = table(["Knob", "Sine", "Saw", "Pad", "Crossed hands (lower)"], cents("ring"), numeric={1, 2, 3, 4})
-cent_table_even = table(["Knob", "Sine", "Saw", "Pad", "Crossed hands (lower)"], cents("even"), numeric={1, 2, 3, 4})
-def spread(law, s):
-    v = [r["A"]["centroid"] for r in TS[law][s]["nudged"]]
-    return "%.3f to %.3f" % (min(abs(v[0] - v[1]), abs(v[2] - v[3])), max(abs(v[0] - v[1]), abs(v[2] - v[3]), abs(v[4] - v[5])))
-
+cent_table = table(["Knob", "Sine", "Saw", "Pad", "Crossed (lower)"], cents("ring"), numeric={1, 2, 3, 4})
+cent_table_even = table(["Knob", "Sine", "Saw", "Pad", "Crossed (lower)"], cents("even"), numeric={1, 2, 3, 4})
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scan String</title><style>%(style)s%(extra)s</style></head><body><main>
 <h1>Scan String</h1>

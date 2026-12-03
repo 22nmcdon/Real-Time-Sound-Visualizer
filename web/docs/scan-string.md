@@ -117,7 +117,29 @@ full one, and places the knob so that every step moves the tables the same dista
   every twentieth within 0.02 of S^0.3. Half the distance is walked by u ≈ 0.8, so the law
   spends half the knob below about 2 Hz, where the sloshing is.
 
-What it does along its travel (`tools/tstats-even.json`, `tools/openloop.json`): EVEN_TABLE
+What it does along its travel (`tools/tstats-even.json`, `tools/openloop.json`):
+
+| | sine | saw | pad | Crossed hands |
+|---|---|---|---|---|
+| Table centroid at nought | 1.88 | 2.34 | 2.13 | 2.28 |
+| at 5% | 1.61 | 2.05 | 1.90 | 2.09 |
+| at 50% | 1.65 | 2.05 | 1.94 | 1.87 |
+| at full | 1.61 | 1.76 | 1.62 | 1.68 |
+| Open loop, the smallest step | -21.5 dB | -17.0 | -15.6 | -25.9 |
+| the largest step | -13.0 dB | -11.1 | -11.1 | -16.4 |
+| the prototype's, smallest and largest | -36.7, -10.5 | -33.3, -8.7 | -31.0, -9.5 | -43.8, -13.4 |
+
+Open loop, every step of the proposal moves the tables by -11 to -26 dB, and on each sound the
+largest and smallest steps are within 10 dB of each other. The prototype's are within 26 to 30 dB.
+Closed loop, it is less tidy, and that is worth saying plainly. The first step still takes about
+half of the prototype's darkening (a sine's centroid 1.88 to 1.61, against the prototype's 1.31),
+because 60 Hz to 11 Hz in one step is where the flutter goes. Above that, on the sine, the colour
+moves within the loop's own wander all the way to full. On the saw, the pad and Crossed hands it
+darkens slowly from the middle to full. Every step still changes what each sound plays, open loop,
+but in the whole instrument the loop's wander hides the colour of most single steps on a sine.
+What changes there is the timing, the lag and the ringing, which the colour does not measure. The
+listening page is where that is judged. Loudness moves by no more than 1.7 dB anywhere on the
+travel (the Slow pad at full; `results.json`).
 
 Nought is today's sound to the bit. The engine is not run at nought, as Orbit's Mallet is not
 (the check, below).
@@ -248,10 +270,11 @@ Each with its null, fed one known-wrong value as it is written (CLAUDE.md).
 2. **Every step changes a sine, a saw, a pad and Crossed hands.**
    - Open loop, where it can be measured without the loop's wander: each sound's recorded
      readings (the stock tables, every frame, kept as a fixture beside the piece) through
-     the core's string at every twentieth. Each step moves the tables by at least EVEN_FLOOR
-     dB, and no step moves them more than EVEN_CEIL. That is the evenness the law was built
-     for. *Null:* the prototype's law through the same fixture must fail it, at its 5→10%
-     step and at its first.
+     the core's string at every twentieth. Each step moves the tables by at least -30 dB, none by
+     more than -8 dB, and on each sound the largest step is within 12 dB of the smallest. That
+     is the evenness the law was built for (here: -11 to -26 dB, within 10). *Null:* the
+     prototype's law through the same fixture must fail it, at its 5→10% step (-31 to -44 dB)
+     and on the spread (26 to 30 dB).
    - Closed loop, in the whole instrument: each twentieth renders differently from the one
      before, and the tables' centroid at 25%, 50% and 100% stands outside the loop's own
      wander (six renders nudged by a ten-thousandth) from nought's. *Null:* a law that
@@ -292,13 +315,13 @@ Each with its null, fed one known-wrong value as it is written (CLAUDE.md).
   ring back, or a modal basis of their own.
 - **The springs scale with the knob.** The prototype's were fixed, so the whole darkening
   came at the first step. *Cost:* the middle of the travel is darker than the prototype's at
-  the same knob. The prototype's 50% is at the proposal's 30% or so in pull, but with less
+  the same knob. The prototype's 50% (a 3.2 Hz pull) is the proposal's 33%, with less
   darkening.
 - **The pull starts at 60 Hz, not 10.** Otherwise the first step smooths away Scan's flutter
   all at once. *Cost:* the bottom of the knob is no longer the prototype's "a frame behind".
   That was never a quiet place anyway.
 - **Even steps by table distance, open loop.** A perceptual spacing, judged by ear, could
-  differ. Distance in the tables is a proxy for what is heard, and it weighs every harmonic
+  differ, and closed loop the first step is still the largest change in colour. Distance in the tables is a proxy for what is heard, and it weighs every harmonic
   by its size. *Cost:* the first 5% walks from 60 Hz to 11 Hz, which is a big change in
   pull for a step the same size in tables as the others.
 - **Seed at rest, hold in the dark.** Both remove a slosh nobody played: one at a load, one
