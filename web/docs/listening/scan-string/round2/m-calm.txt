@@ -1,0 +1,84 @@
+crossed  calm  0.00 A: swell  -30.9 trem  -38.6 flut  -43.6 | trem2  -30.1 pk  0.28  B: swell  -23.3 trem  -33.4 flut  -41.2 | trem2  -39.3 pk  0.33
+crossed  calm  0.05 A: swell  -30.5 trem  -39.8 flut  -46.1 | trem2  -30.3 pk  0.28  B: swell  -23.7 trem  -34.6 flut  -43.7 | trem2  -40.1 pk  0.28
+crossed  calm  0.10 A: swell  -29.6 trem  -39.9 flut  -48.6 | trem2  -30.3 pk  0.28  B: swell  -23.5 trem  -35.4 flut  -46.4 | trem2  -40.5 pk  0.28
+crossed  calm  0.15 A: swell  -32.0 trem  -40.0 flut  -51.2 | trem2  -30.7 pk  0.28  B: swell  -23.3 trem  -36.8 flut  -47.6 | trem2  -40.1 pk  0.33
+crossed  calm  0.20 A: swell  -28.6 trem  -39.6 flut  -52.8 | trem2  -31.1 pk  0.28  B: swell  -23.7 trem  -36.2 flut  -52.0 | trem2  -40.3 pk  0.44
+crossed  calm  0.25 A: swell  -29.2 trem  -41.1 flut  -56.4 | trem2  -31.6 pk  0.28  B: swell  -24.0 trem  -37.2 flut  -54.0 | trem2  -41.1 pk  0.28
+crossed  calm  0.30 A: swell  -29.7 trem  -41.0 flut  -58.2 | trem2  -32.5 pk  0.28  B: swell  -24.7 trem  -38.7 flut  -54.8 | trem2  -42.2 pk  0.28
+crossed  calm  0.35 A: swell  -28.3 trem  -42.0 flut  -61.6 | trem2  -33.4 pk  0.28  B: swell  -23.7 trem  -39.4 flut  -55.7 | trem2  -43.2 pk  0.61
+crossed  calm  0.40 A: swell  -28.9 trem  -43.0 flut  -63.8 | trem2  -34.7 pk  0.28  B: swell  -24.2 trem  -40.8 flut  -59.1 | trem2  -44.7 pk  0.61
+crossed  calm  0.45 A: swell  -30.1 trem  -46.8 flut  -66.6 | trem2  -35.9 pk  0.39  B: swell  -25.0 trem  -38.2 flut  -56.4 | trem2  -46.4 pk  0.28
+crossed  calm  0.50 A: swell  -29.1 trem  -47.4 flut  -69.9 | trem2  -38.6 pk  0.28  B: swell  -24.3 trem  -42.0 flut  -61.1 | trem2  -48.0 pk  0.39
+crossed  calm  0.55 A: swell  -30.7 trem  -49.9 flut  -72.6 | trem2  -40.4 pk  0.28  B: swell  -24.6 trem  -39.8 flut  -62.3 | trem2  -49.1 pk  0.28
+crossed  calm  0.60 A: swell  -30.3 trem  -48.8 flut  -74.6 | trem2  -40.6 pk  0.39  B: swell  -24.8 trem  -42.8 flut  -63.4 | trem2  -49.4 pk  0.28
+crossed  calm  0.65 A: swell  -29.2 trem  -47.1 flut  -73.1 | trem2  -41.4 pk  0.61  B: swell  -24.0 trem  -42.3 flut  -60.2 | trem2  -48.0 pk  0.61
+crossed  calm  0.70 A: swell  -30.4 trem  -47.5 flut  -73.0 | trem2  -42.5 pk  1.50  B: swell  -23.2 trem  -38.6 flut  -59.4 | trem2  -49.9 pk  0.28
+crossed  calm  0.75 A: swell  -29.5 trem  -48.4 flut  -74.6 | trem2  -43.6 pk  1.50  B: swell  -23.8 trem  -38.3 flut  -59.2 | trem2  -49.8 pk  0.28
+crossed  calm  0.80 A: swell  -30.5 trem  -48.3 flut  -73.7 | trem2  -44.3 pk  1.50  B: swell  -23.1 trem  -41.6 flut  -59.7 | trem2  -50.9 pk  0.28
+crossed  calm  0.85 A: swell  -29.3 trem  -47.2 flut  -72.4 | trem2  -44.0 pk  0.94  B: swell  -23.1 trem  -36.5 flut  -55.7 | trem2  -48.7 pk  0.28
+crossed  calm  0.90 A: swell  -28.4 trem  -46.9 flut  -72.7 | trem2  -43.8 pk  0.28  B: swell  -22.0 trem  -39.7 flut  -58.6 | trem2  -50.3 pk  0.28
+crossed  calm  0.95 A: swell  -26.8 trem  -46.2 flut  -70.7 | trem2  -44.3 pk  0.89  B: swell  -21.3 trem  -35.4 flut  -54.8 | trem2  -50.3 pk  0.28
+crossed  calm  1.00 A: swell  -25.8 trem  -44.0 flut  -67.4 | trem2  -43.9 pk  1.06  B: swell  -20.5 trem  -36.0 flut  -55.9 | trem2  -48.2 pk  0.28
+pad      calm  0.00 A: swell  -18.5 trem  -24.5 flut  -25.7 | trem2  -18.1 pk  0.39
+pad      calm  0.05 A: swell  -18.4 trem  -24.3 flut  -28.0 | trem2  -18.0 pk  0.39
+pad      calm  0.10 A: swell  -18.2 trem  -24.8 flut  -30.0 | trem2  -18.2 pk  0.39
+pad      calm  0.15 A: swell  -18.2 trem  -24.7 flut  -32.3 | trem2  -18.4 pk  0.39
+pad      calm  0.20 A: swell  -18.0 trem  -25.5 flut  -34.9 | trem2  -18.8 pk  0.39
+pad      calm  0.25 A: swell  -18.1 trem  -26.5 flut  -36.4 | trem2  -19.6 pk  0.39
+pad      calm  0.30 A: swell  -18.1 trem  -27.0 flut  -38.1 | trem2  -20.5 pk  0.39
+pad      calm  0.35 A: swell  -17.9 trem  -28.1 flut  -40.3 | trem2  -21.2 pk  0.39
+pad      calm  0.40 A: swell  -18.0 trem  -28.8 flut  -42.3 | trem2  -22.5 pk  0.39
+pad      calm  0.45 A: swell  -17.9 trem  -29.4 flut  -44.5 | trem2  -23.7 pk  0.39
+pad      calm  0.50 A: swell  -18.0 trem  -30.4 flut  -46.9 | trem2  -25.6 pk  0.39
+pad      calm  0.55 A: swell  -18.3 trem  -31.6 flut  -49.6 | trem2  -26.8 pk  0.39
+pad      calm  0.60 A: swell  -18.2 trem  -30.5 flut  -50.8 | trem2  -26.8 pk  0.39
+pad      calm  0.65 A: swell  -18.4 trem  -29.8 flut  -50.4 | trem2  -27.7 pk  0.39
+pad      calm  0.70 A: swell  -18.2 trem  -29.4 flut  -49.7 | trem2  -28.7 pk  0.39
+pad      calm  0.75 A: swell  -18.0 trem  -29.3 flut  -50.0 | trem2  -29.5 pk  0.39
+pad      calm  0.80 A: swell  -17.7 trem  -29.4 flut  -49.8 | trem2  -30.6 pk  0.39
+pad      calm  0.85 A: swell  -17.7 trem  -27.8 flut  -47.8 | trem2  -30.4 pk  0.39
+pad      calm  0.90 A: swell  -17.9 trem  -27.1 flut  -48.6 | trem2  -30.4 pk  0.39
+pad      calm  0.95 A: swell  -18.1 trem  -28.2 flut  -49.0 | trem2  -31.2 pk  0.39
+pad      calm  1.00 A: swell  -17.3 trem  -28.1 flut  -48.8 | trem2  -29.0 pk  0.39
+fifths   calm  0.00 A: swell  -20.9 trem  -26.9 flut  -31.7 | trem2  -28.6 pk  0.39
+fifths   calm  0.05 A: swell  -21.3 trem  -28.0 flut  -34.1 | trem2  -28.4 pk  0.39
+fifths   calm  0.10 A: swell  -20.7 trem  -27.0 flut  -35.0 | trem2  -29.3 pk  0.72
+fifths   calm  0.15 A: swell  -21.0 trem  -27.6 flut  -36.7 | trem2  -29.3 pk  0.39
+fifths   calm  0.20 A: swell  -20.8 trem  -28.6 flut  -38.8 | trem2  -29.5 pk  0.39
+fifths   calm  0.25 A: swell  -20.5 trem  -29.0 flut  -41.1 | trem2  -29.0 pk  0.72
+fifths   calm  0.30 A: swell  -20.7 trem  -30.3 flut  -44.0 | trem2  -29.2 pk  0.72
+fifths   calm  0.35 A: swell  -21.1 trem  -30.5 flut  -47.6 | trem2  -28.8 pk  0.72
+fifths   calm  0.40 A: swell  -21.1 trem  -33.0 flut  -48.3 | trem2  -29.8 pk  0.72
+fifths   calm  0.45 A: swell  -21.1 trem  -34.4 flut  -51.4 | trem2  -30.3 pk  0.39
+fifths   calm  0.50 A: swell  -20.7 trem  -35.4 flut  -53.2 | trem2  -32.3 pk  0.39
+fifths   calm  0.55 A: swell  -21.6 trem  -37.4 flut  -56.6 | trem2  -34.3 pk  0.39
+fifths   calm  0.60 A: swell  -21.0 trem  -36.1 flut  -56.3 | trem2  -32.0 pk  0.39
+fifths   calm  0.65 A: swell  -21.0 trem  -36.2 flut  -55.9 | trem2  -31.6 pk  0.39
+fifths   calm  0.70 A: swell  -21.6 trem  -35.7 flut  -55.1 | trem2  -29.5 pk  0.39
+fifths   calm  0.75 A: swell  -20.9 trem  -34.9 flut  -55.5 | trem2  -30.0 pk  0.72
+fifths   calm  0.80 A: swell  -21.3 trem  -33.4 flut  -54.8 | trem2  -30.4 pk  0.39
+fifths   calm  0.85 A: swell  -21.5 trem  -33.0 flut  -54.0 | trem2  -29.5 pk  0.72
+fifths   calm  0.90 A: swell  -21.0 trem  -32.9 flut  -55.2 | trem2  -28.9 pk  0.72
+fifths   calm  0.95 A: swell  -18.0 trem  -27.8 flut  -43.7 | trem2  -27.3 pk  0.72
+fifths   calm  1.00 A: swell  -16.4 trem  -25.9 flut  -37.1 | trem2  -24.9 pk  0.72
+saw      calm  0.00 A: swell  -15.3 trem  -21.9 flut  -25.2 | trem2  -16.6 pk  0.39
+saw      calm  0.05 A: swell  -15.2 trem  -22.4 flut  -28.0 | trem2  -17.0 pk  0.39
+saw      calm  0.10 A: swell  -15.1 trem  -22.6 flut  -30.1 | trem2  -17.1 pk  0.39
+saw      calm  0.15 A: swell  -15.1 trem  -22.9 flut  -32.3 | trem2  -17.3 pk  0.39
+saw      calm  0.20 A: swell  -15.1 trem  -23.3 flut  -33.9 | trem2  -17.6 pk  0.39
+saw      calm  0.25 A: swell  -15.0 trem  -24.0 flut  -36.3 | trem2  -17.8 pk  0.39
+saw      calm  0.30 A: swell  -15.3 trem  -24.5 flut  -37.6 | trem2  -18.7 pk  0.39
+saw      calm  0.35 A: swell  -15.4 trem  -25.2 flut  -40.6 | trem2  -19.5 pk  0.39
+saw      calm  0.40 A: swell  -15.5 trem  -26.2 flut  -42.7 | trem2  -20.4 pk  0.39
+saw      calm  0.45 A: swell  -15.5 trem  -27.9 flut  -45.0 | trem2  -21.8 pk  0.39
+saw      calm  0.50 A: swell  -15.5 trem  -29.0 flut  -46.9 | trem2  -23.7 pk  0.39
+saw      calm  0.55 A: swell  -15.5 trem  -30.4 flut  -49.7 | trem2  -25.6 pk  0.39
+saw      calm  0.60 A: swell  -16.0 trem  -28.4 flut  -49.7 | trem2  -25.6 pk  0.39
+saw      calm  0.65 A: swell  -16.2 trem  -28.4 flut  -49.0 | trem2  -25.8 pk  0.39
+saw      calm  0.70 A: swell  -16.1 trem  -27.8 flut  -48.4 | trem2  -25.1 pk  0.39
+saw      calm  0.75 A: swell  -16.4 trem  -27.3 flut  -47.9 | trem2  -24.2 pk  0.39
+saw      calm  0.80 A: swell  -16.7 trem  -27.9 flut  -48.0 | trem2  -23.6 pk  0.39
+saw      calm  0.85 A: swell  -16.8 trem  -26.6 flut  -46.4 | trem2  -21.5 pk  0.39
+saw      calm  0.90 A: swell  -16.8 trem  -26.2 flut  -47.1 | trem2  -23.5 pk  0.39
+saw      calm  0.95 A: swell  -16.2 trem  -25.3 flut  -46.9 | trem2  -23.4 pk  0.39
+saw      calm  1.00 A: swell  -15.3 trem  -25.0 flut  -46.3 | trem2  -22.8 pk  0.39

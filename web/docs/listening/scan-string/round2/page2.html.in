@@ -1,0 +1,121 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan String, round 2</title><style>%(style)s%(extra)s</style></head><body><main>
+<h1>Scan String, round 2</h1>
+<p class="soft">The second listening round for <code>web/docs/scan-string.md</code>, 3 Dec. Nothing here is built.
+<a href="index.html">Round 1</a> is still where it was.</p>
+<nav><a href="#listen">Listen</a><a href="#found">What was measured</a><a href="#travel">The travel</a><a href="#tried">Tried and dropped</a><a href="#how">How this was made</a></nav>
+
+<div class="box plain">
+<p><b>What you heard in round 1.</b> In the middle of the knob, after the first wobble, the tone kept
+swinging between two rates, like a tremolo. Less so at 80 and 100, which sounded best.</p>
+<p><b>What it was.</b> Measured, round 1's string raised how much the tone wobbles between 2 and 8
+times a second (the tremolo band) by 8 to 12 dB over today's at its worst, on every one of the four
+sounds. Part of it is the string ringing, struck again and again by a picture that never stops
+moving: driven by today's picture with the loop taken out, it adds 2 to 7 dB. The rest is the loop.
+The string's lag, fed back through the picture to the string, keeps a swing going by itself once the
+string is loose enough, and that adds 1 to 7 dB more. Near the top the swing is slower, about once a second, and reads as a swell,
+but the tremolo band is still up there too.</p>
+<p><b>What changed.</b> Two new laws, both calm while a chord is held:</p>
+<ul>
+<li><b>(a) Calm.</b> The string is firmly damped through the lower and middle travel, so it smooths
+and lags but does not ring. It loosens only over the top part, and never as loose as round 1's, which
+is where the loop's own swing began.</li>
+<li><b>(b) Swing.</b> The string is loose for a moment after each note you play, so a new chord
+arrives late, overshoots and sloshes, and it firms up again over a few seconds while the chord is held.</li>
+</ul>
+<p><b>How to listen.</b> Each clip is about 32 seconds: one chord held for 20 seconds, then a change to
+another held for 10, then let go. Every clip is matched in loudness. Listen through the long hold: does
+the tone settle, or keep pulsing? Then listen to the change.</p>
+<p><b>The plot under each clip</b> is how much the tone wobbles at tremolo rates (2 to 8 Hz) over the
+clip, measured from the wave the voice plays. Higher is more tremolo. The faint grey line behind it is
+today's sound, for comparison.</p>
+</div>
+
+<h2 id="listen">Listen</h2>
+%(rows)s
+<div class="box judgement-box"><span class="tag judgement">What to listen for</span>
+<ul>
+<li>In the 20-second hold: round 1 in the middle should pulse; (a) and (b) should not, at any setting.</li>
+<li>At the change: (b) at 70 and 100 should arrive late and slosh, then settle. (a) at 100 should swell a
+little at the change and while held, slower than round 1's.</li>
+<li>Whether (b)'s held chord is too still. While held, (b) smooths away some of the picture's own
+movement, so a Breathing sound breathes a little less. That is the cost to listen for.</li>
+<li>These sounds wander by themselves, so no two renders are alike in detail. Listen for the character.</li>
+</ul></div>
+
+<h2 id="found">What was measured</h2>
+<p>The voice plays a table, a single cycle of the wave, that Scan remakes sixty times a second. Its first
+16 harmonics are measured on every table, and the measure is how much their levels wobble, sorted by
+rate: under 2 Hz is a swell, 2 to 8 Hz is tremolo, over 8 Hz is flutter. Each number is that wobble's
+power against the table's own, in dB. The first chord's hold is measured from 2 seconds after it
+struck, so its own onset is not counted.</p>
+<h3>The worst tremolo anywhere on the knob, against today</h3>
+<p>For each law, the most the tremolo band rises over today's, at any 5%% step, while the first chord
+is held. Below nought means calmer than today at every step.</p>
+%(summary)s
+<h3>The string rings, and the loop makes it worse</h3>
+<p>Round 1's string driven open loop by today's own picture (the readings the instrument made,
+handed to the string with nothing fed back) adds 2 to 7 dB of tremolo. In the instrument, with the
+loop closed, it adds 6 to 11. Damping the string fixes both: a string that does not ring has nothing
+for the loop to feed. Damping it only a little more than round 1 is not enough, because past about
+somewhere between 0.2 and round 1's 0.084 of critical the loop keeps a swing going by itself (Tried and dropped, below).</p>
+%(why)s
+
+<h2 id="travel">The travel</h2>
+<h3>Tremolo while a chord is held, at every 5%%</h3>
+%(travel1)s
+<details><summary>The numbers as a table</summary><div class="scroll">%(t_hold)s</div></details>
+<h3>How much it swings after the change</h3>
+<p>The swell band (0.25 to 2 Hz) in the three seconds after the chord changes. Higher than today
+means the change swings. Round 1 swings most, and pulses afterwards. (a) and (b) swing at the top and
+then settle: clearly on Turning fifths, a little on Crossed hands and the pad, and hardly on the saw,
+whose new chord changes the picture least.</p>
+%(travel2)s
+<details><summary>The numbers as a table</summary><div class="scroll">%(t_after)s</div></details>
+<h3>Every step still changes each sound</h3>
+<p>Round 1's evenness check, unchanged: each sound's own recorded picture handed to the string open
+loop at every 5%%, and how far each step moves the tables, in dB. A control must change the sound at
+every step of its travel, so no step may be tiny. Both new laws were placed along the knob afresh by
+round 1's method, because with the middle calm the old placement left some middle steps at -39 dB.
+Placed afresh, every step of each sound is within 5 dB of its others, more even than round 1's 10. The
+cost: the steps are smaller, -24 to -39 dB against round 1's -11 to -26, because a string that does not
+ring moves the tables less over its whole travel. A sine's step is still -30 dB, a change of 3%% in the
+table, and the long clips are where to judge whether each step is heard. (b) is measured as it is while
+held: the open loop plays no notes.</p>
+<div class="scroll">%(even)s</div>
+<h3>No clicks</h3>
+<p>Each sound played fast, eight chord changes 0.4 seconds apart and then a line at eight notes a second,
+and its clicks counted with the core's own click measure (<code>core/tests/pieces/clicks.py</code>). The
+string moves the table's harmonics smoothly, and the voice crossfades between tables as it does today.
+The last column is the measure's null: the same as (a) at 100, with the table stepped by a tenth of its
+peak at one frame, which a click check must be able to see.</p>
+<div class="scroll">%(clicks)s</div>
+<p><b>What this shows, and what it does not.</b> No law adds a click on the pad or Turning fifths. The saw
+counts about ninety today, at its own note changes, and the same with every law. Crossed hands counts a few
+at its own chord changes today, and %(click_wander)s with any law at a ten-thousandth, which changes nothing
+you could hear, so its 4 and 5 are the loop's own wander. But the null did not trip: a table stepped by a
+tenth of its peak makes no click, because the voice crossfades into every new table. So the string cannot
+click through the table at all, and this measure cannot tell a smooth string from a stepped one. The build's
+click check needs a null it can see (the design says which).</p>
+
+<h2 id="tried">Tried and dropped</h2>
+%(tried)s
+<p><b>Swing on a change in the picture, not on a note.</b> The first idea for (b) was to loosen
+the string when what Scan reads changes quickly. On these Breathing sounds a new chord does not change
+the reading more than the held chord's own movement does: the change in the table's harmonic levels
+from one moment to the next is as large in a hold as at a chord change (round2/frames.py). A string
+that loosened on change would be loose all the time. So (b) loosens on a note, which the instrument
+knows exactly.</p>
+
+<h2 id="how">How this was made</h2>
+<p>Through the same patched copy of the core as round 1 (<code>build.py</code>), which also counts note-ons
+for (b). Nothing under <code>core/include</code> is touched, and at nought every law is the core to the
+bit. The instrument runs two seconds before the first note of every clip. (a): every harmonic at
+critical damping up to <i>u</i> = 0.8 of round 1's path, then the damping falls on a log scale to 0.2
+of critical at full (round 1's went to 0.084). (b): round 1's damping just after a note, moving on a log
+scale to critical over four of the pull's periods while held. Both keep round 1's pull and springs. The
+scripts are in <code>round2/</code>: <code>long.py</code> the phrase and the measure,
+<code>measure.py</code> every 5%%, <code>openmod.py</code> the open loop, <code>evenness.py</code> and
+<code>arc2.py</code> the steps and the placement, <code>variants.py</code> the variants tried,
+<code>clicks2.py</code> the click count, <code>study2.py</code> the clips and <code>page2.py</code> this page.</p>
+</main></body></html>

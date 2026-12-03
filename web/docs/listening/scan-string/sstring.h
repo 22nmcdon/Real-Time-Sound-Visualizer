@@ -28,8 +28,29 @@
 //                    scanTables would take, so it holds with the table)
 //   SS_SEED          "reading" (the prototype: the ring starts at rest on the
 //                    reading) or "rest" (at rest where the reading would leave it)
+//
+// Round 2 (3 Dec, round2/), after the owner heard a tremolo in the middle:
+//   SS_ZC, SS_ZU     (a) calm in the middle: every harmonic at SS_ZC of its own
+//                    critical damping for u up to SS_ZU, then the damping falls on
+//                    a log scale to the law's SS_Z1 at full (the pull's, as round 1)
+//   SS_SWING         (b) swing on a note: a struck note lets the string swing
+//                    (the law's own damping, round 1's) and it calms (SS_ZC of each
+//                    harmonic's critical) while the chord is held, over SS_SWT of
+//                    the pull's periods. Continuous: the decay rate is blended on a
+//                    log scale, the state never touched.
+//   SS_SWT           (b)'s release, in periods of the pull (default 2; round 2 uses 4)
+//   SS_UMAP          the knob placed along the path by a table: u at every
+//                    twentieth, 21 values comma-separated, straight between
+//                    (round2/arc2.py makes them; it replaces SS_UP)
+//   SS_KICK          the click check's null: from this frame on, the table is
+//                    stepped by a tenth of its peak at the third harmonic
+//   SS_ZF            (a2) calm above a rate: a harmonic ringing slower than SS_ZF
+//                    hertz keeps the law's damping (round 1's), one ringing faster
+//                    than twice that is held at SS_ZC of its own critical, and
+//                    between, the decay rate moves on a log scale with the octave
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdlib>
@@ -46,6 +67,10 @@ struct Config {
   double S = 0;
   double f0 = 10, f1 = 1, z0 = 0.7, z1 = 0.084, t1 = 1.0 / 16, tp = 0, tk = 0, up = 1;
   bool darkHold = false, seedRest = false;
+  double zc = 0, zu = 1, swt = 2, zf = 0, kick = 0;
+  std::array<double, 21> umap {};
+  bool mapped = false;
+  bool swing = false;
 };
 
 inline const Config& config() {
@@ -55,6 +80,13 @@ inline const Config& config() {
     if (const char* s = std::getenv("SS_LAW")) k.law = s;
     num("SS_S", k.S); num("SS_F0", k.f0); num("SS_F1", k.f1); num("SS_Z0", k.z0); num("SS_Z1", k.z1);
     num("SS_T1", k.t1); num("SS_UP", k.up); num("SS_TP", k.tp); num("SS_TK", k.tk);
+    num("SS_ZC", k.zc); num("SS_ZU", k.zu); num("SS_SWT", k.swt); num("SS_ZF", k.zf); num("SS_KICK", k.kick);
+    if (const char* s = std::getenv("SS_UMAP")) {
+      std::size_t i = 0; char* end = nullptr;
+      for (const char* p = s; i < 21 && *p; p = (*end == ',') ? end + 1 : end) { k.umap[i++] = std::strtod(p, &end); if (end == p) break; }
+      k.mapped = i == 21;
+    }
+    if (const char* s = std::getenv("SS_SWING")) k.swing = std::strcmp(s, "1") == 0;
     if (const char* s = std::getenv("SS_DARK")) k.darkHold = std::strcmp(s, "hold") == 0;
     if (const char* s = std::getenv("SS_SEED")) k.seedRest = std::strcmp(s, "rest") == 0;
     return k;
@@ -107,8 +139,18 @@ inline const std::array<double, N>& ring(std::size_t layer, const std::array<dou
    stepped exactly, so it is stable at any frame, any frequency and any damping
    under critical, and costs four multiplies and adds a harmonic a frame. */
 struct Coeffs { double e = 0, c = 0, s = 0, W2 = 0, a = 0, wd = 1, gain = 1; };
+// How many readings the hook has stepped on, and how long it took: the cost.
+struct Count { long frames = 0; double ns = 0; };
+inline Count& count() { static Count c; return c; }
+
+// Notes struck since the start (keyboard.h's noteOn, patched by build.py): (b)'s gate.
+inline long& strikes() { static long n = 0; return n; }
+inline void struck() { strikes()++; }
+
 struct ModalState {
   std::array<double, K + 1> xa {}, xb {}, va {}, vb {};
+  long seen = 0;      // the strikes this string has answered
+  double swing = 0;   // (b): one just after a note, falling towards nought while it is held
   std::array<double, N> out {};
   bool started = false;
 };
@@ -124,7 +166,12 @@ inline double knobT(const Config& k, double S) {
 
 inline const std::array<double, N>& modal(std::size_t layer, const std::array<double, N>& points, double elapsedMs, double knob) {
   const Config& k = config();
-  const double S = std::pow(knob, k.up);
+  double S = std::pow(knob, k.up);
+  if (k.mapped) {
+    const double x = std::fmin(1.0, std::fmax(0.0, knob)) * 20;
+    const std::size_t i = std::min<std::size_t>(19, static_cast<std::size_t>(x));
+    S = k.umap[i] + (x - i) * (k.umap[i + 1] - k.umap[i]);
+  }
   ModalState& st = modals()[layer < 2 ? layer : 0];
   double mean = 0;
   for (double p : points) mean += p;
@@ -141,7 +188,29 @@ inline const std::array<double, N>& modal(std::size_t layer, const std::array<do
     pa[h] = 2 * sa / N; pb[h] = 2 * sb / N;
   }
   const double fk = k.f0 * std::pow(k.f1 / k.f0, S), z = k.z0 * std::pow(k.z1 / k.z0, S), T = knobT(k, S);
-  const double w = kTau * fk, a = z * w, dt = std::fmax(0.0, elapsedMs) / 1000;
+  const double w = kTau * fk, dt = std::fmax(0.0, elapsedMs) / 1000;
+  // Round 2's decay rate for harmonic k, whose undamped frequency is W: round 1's is the pull's z w,
+  // shared by every harmonic, so the upper ones, faster, are the less damped. (a) holds each at zc of its
+  // own critical (zc W) up to zu and moves on a log scale to round 1's at full; (b) moves between the two
+  // by the swing, one just after a note and falling over swt of the pull's periods.
+  if (k.swing) {
+    if (st.seen != strikes()) { st.seen = strikes(); st.swing = 1; }
+    else st.swing *= std::exp(-dt * fk / k.swt);
+  }
+  const auto decay = [&](double W) {
+    const double law = z * w;
+    if (k.swing) return std::exp(std::log(k.zc * W) + st.swing * (std::log(law) - std::log(k.zc * W)));
+    if (k.zf > 0) {
+      const double r = std::fmin(1.0, std::fmax(0.0, std::log2(W / (kTau * k.zf))));
+      return std::exp(std::log(law) + r * (std::log(std::fmax(law, k.zc * W)) - std::log(law)));
+    }
+    if (k.zc > 0) {
+      const double r = k.zu >= 1 ? 0 : std::fmin(1.0, std::fmax(0.0, (S - k.zu) / (1 - k.zu)));
+      const double zl = k.z0 * std::pow(k.z1 / k.z0, S);  // round 1's at this u
+      return std::exp(std::log(k.zc * W) + r * (std::log(zl * w) - std::log(k.zc * W)));
+    }
+    return law;
+  };
   if (!st.started) {
     for (std::size_t h = 1; h <= K; h++) {
       const double kk = (N / kTau) * (N / kTau) * (2 - 2 * std::cos(kTau * h / N));
@@ -152,13 +221,18 @@ inline const std::array<double, N>& modal(std::size_t layer, const std::array<do
   }
   for (std::size_t h = 1; h <= K; h++) {
     const double kk = (N / kTau) * (N / kTau) * (2 - 2 * std::cos(kTau * h / N));
-    const double W2 = w * w * (1 + T * kk), wd = std::sqrt(std::fmax(1e-12, W2 - a * a));
-    const double e = std::exp(-a * dt), c = std::cos(wd * dt), s = std::sin(wd * dt);
+    const double W2 = w * w * (1 + T * kk), a = decay(std::sqrt(W2)), d2 = W2 - a * a;
+    // The exact step, under, at or over critical: c is cos(wd t) or cosh, sn is sin(wd t) / wd or sinh / wh.
+    double c, sn;
+    if (d2 > 1e-9) { const double wd = std::sqrt(d2); c = std::cos(wd * dt); sn = std::sin(wd * dt) / wd; }
+    else if (d2 < -1e-9) { const double wh = std::sqrt(-d2); c = std::cosh(wh * dt); sn = std::sinh(wh * dt) / wh; }
+    else { c = 1; sn = dt; }
+    const double e = std::exp(-a * dt);
     const double gain = 1 / (1 + T * kk);
     const auto step = [&](double p, double& x, double& v) {
       const double y0 = x - p * gain, v0 = v;
-      x = p * gain + e * (y0 * c + (v0 + a * y0) / wd * s);
-      v = e * (v0 * c - (W2 * y0 + a * v0) / wd * s);
+      x = p * gain + e * (y0 * c + (v0 + a * y0) * sn);
+      v = e * (v0 * c - (W2 * y0 + a * v0) * sn);
     };
     step(pa[h], st.xa[h], st.va[h]);
     step(pb[h], st.xb[h], st.vb[h]);
@@ -171,12 +245,14 @@ inline const std::array<double, N>& modal(std::size_t layer, const std::array<do
     }
     st.out[i] = v;
   }
+  if (k.kick > 0 && count().frames >= static_cast<long>(k.kick)) {
+    double peak = 0;
+    for (double v : st.out) peak = std::fmax(peak, std::fabs(v - mean));
+    for (std::size_t i = 0; i < N; i++) st.out[i] += 0.1 * peak * std::cos(kTau * static_cast<double>(3 * i % N) / N);
+  }
   return st.out;
 }
 
-// How many readings the hook has stepped on, and how long it took: the cost.
-struct Count { long frames = 0; double ns = 0; };
-inline Count& count() { static Count c; return c; }
 
 inline bool dark(const std::array<double, N>& points) {
   double mean = 0, power = 0;

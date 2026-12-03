@@ -27,3 +27,38 @@ LAWS["f60"] = lambda s: {"SS_LAW": "modal", "SS_S": s, "SS_F0": 60, "SS_TK": 16,
 # the same distance, averaged over the four sounds. The placement arc.py found is u = S^0.3 to within
 # 0.02 at every twentieth.
 LAWS["even"] = lambda s: {"SS_LAW": "modal", "SS_S": s, "SS_F0": 60, "SS_TK": 64, "SS_UP": 0.3, "SS_DARK": "hold"}
+
+# Round 2 (round2/): the owner heard a tremolo in the middle of the even law's travel.
+# (a) Calm in the middle: the even law's pull and springs, every harmonic held at critical damping up to
+# u = 0.8 (S = 0.48), where the pull is 2.3 Hz; from there the damping falls on a log scale to round 1's
+# at full, so the string swings only where its rates are under about 2 Hz.
+LAWS["calm1"] = lambda s: dict(LAWS["even"](s), SS_ZC=1.0, SS_ZU=0.8)
+# Its first try (calm1) was calm to 85 per cent and then, past a step, round 1's tremolo at 90 and full:
+# the loop sustains a swing of its own once the damping falls somewhere below 0.2 of critical, which makes
+# its own 2-8 Hz energy, so the damping at full stops at 0.2 (round2/variants.py tried 0.2 and 0.35).
+LAWS["calm-path"] = lambda s: dict(LAWS["even"](s), SS_ZC=1.0, SS_ZU=0.8, SS_Z1=0.2)
+# (b) Swing on a note: the even law's string, swinging with round 1's damping just after a note and
+# calming to critical while the chord is held, over two of the pull's periods.
+LAWS["swing2"] = lambda s: dict(LAWS["even"](s), SS_ZC=1.0, SS_SWING="1", SS_SWT=2)
+# Two periods (swing2) calmed it before a Breathing sound's new figure had arrived (Scan's follow takes
+# about a second), so the change barely swung on the pad: four.
+LAWS["swing-path"] = lambda s: dict(LAWS["even"](s), SS_ZC=1.0, SS_SWING="1", SS_SWT=4)
+
+# Placed along those paths (round2/arc2.py, round 1's method): S^0.3 was round 1's placement, and with the
+# middle calm the open-loop steps there shrank to -39 dB, so each law's knob is placed afresh, u at every
+# twentieth from arc2.json, so every 5 per cent walks the same distance in the tables.
+import json as _json, os as _os
+_ARC = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "round2", "arc2.json")
+def _placed(name):
+    def law(s):
+        u = _json.load(open(_ARC))[name]
+        e = dict(LAWS[name + "-path"](s), SS_UMAP=",".join("%.4f" % x for x in u))
+        e.pop("SS_UP", None)
+        return e
+    return law
+LAWS["calm"], LAWS["swing"] = _placed("calm"), _placed("swing")
+# (a2) Calm above 2 Hz: round 1's string, but a harmonic may swing only if it swings slower than about
+# 2 Hz; faster ones are held at critical (between 2 and 4 Hz the damping moves with the octave). So the
+# middle of the travel, where every harmonic is faster, is calm, and at the top only the low harmonics,
+# at 1 to 1.4 Hz, slosh; the upper ones, which rang at 2 to 4 Hz there, no longer do.
+LAWS["calmhz"] = lambda s: dict(LAWS["even"](s), SS_ZC=1.0, SS_ZF=2.0)

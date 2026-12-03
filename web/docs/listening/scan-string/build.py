@@ -23,6 +23,11 @@ PATCHES = {
         ("if (into && scanTables(*points, *into)) core.setScanTable(into, layer);",
          "if (into && scanTables(sstring::stringed(l, *points, elapsedMs), *into)) core.setScanTable(into, layer);"),
     ],
+    # Round 2's (b) swings on a note: each note-on is counted for it. Counting changes no sound.
+    "keyboard.h": [
+        ("  void noteOn(int note, double velocity) {\n    if (velocity == 0) { noteOff(note); return; }\n",
+         "  void noteOn(int note, double velocity) {\n    if (velocity == 0) { noteOff(note); return; }\n    sstring::struck();\n"),
+    ],
 }
 
 def newest(d):
@@ -37,6 +42,7 @@ def patched_include():
     for name, edits in PATCHES.items():
         path = os.path.join(INC, "scope", name)
         s = open(path).read()
+        if name != "scan.h": s = '#include "sstring.h"\n' + s
         for old, new in edits:
             assert s.count(old) == 1, (name, s.count(old), old[:70])
             s = s.replace(old, new)

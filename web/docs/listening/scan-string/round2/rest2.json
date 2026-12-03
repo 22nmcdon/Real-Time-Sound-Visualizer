@@ -1,0 +1,62 @@
+[
+{
+"law": "calm",
+"sound": "crossed",
+"at_nought": true,
+"null_differs": true
+},
+{
+"law": "calm",
+"sound": "pad",
+"at_nought": true,
+"null_differs": true
+},
+{
+"law": "calm",
+"sound": "fifths",
+"at_nought": true,
+"null_differs": true
+},
+{
+"law": "calm",
+"sound": "saw",
+"at_nought": true,
+"null_differs": true
+},
+{
+"law": "calm",
+"sound": "sine",
+"at_nought": true,
+"null_differs": true
+},
+{
+"law": "swing",
+"sound": "crossed",
+"at_nought": true,
+"null_differs": true
+},
+{
+"law": "swing",
+"sound": "pad",
+"at_nought": true,
+"null_differs": true
+},
+{
+"law": "swing",
+"sound": "fifths",
+"at_nought": true,
+"null_differs": true
+},
+{
+"law": "swing",
+"sound": "saw",
+"at_nought": true,
+"null_differs": true
+},
+{
+"law": "swing",
+"sound": "sine",
+"at_nought": true,
+"null_differs": true
+}
+]

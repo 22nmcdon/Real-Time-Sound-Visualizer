@@ -15,3 +15,23 @@ record; `even`, the proposal). `build.py` patches one line of a copy of `scan.h`
 nought the copy is the core to the bit. `tools/equiv.cpp` holds the modal string to the ring,
 `tools/cost.cpp` measures both, `tools/slosh.cpp` is the harmonics' ringing check with its null.
 `common.py`'s render, cache and two-second lead-in are the loop study's.
+
+## Round 2 (3 Dec): the tremolo
+
+The owner heard round 1's middle as a tremolo. `round2.html` is the page; `round2/` holds what made it.
+
+    python3 web/docs/listening/scan-string/round2/measure.py LAW 0.05   # the tremolo band at every 5%: m-LAW.json
+    python3 web/docs/listening/scan-string/round2/openmod.py LAW ...    # the same, open loop: openmod.json
+    python3 web/docs/listening/scan-string/round2/arc2.py calm swing    # each law's knob placed: arc2.json
+    python3 web/docs/listening/scan-string/round2/evenness.py LAW ...   # round 1's step check: openloop2.json
+    python3 web/docs/listening/scan-string/round2/clicks2.py            # the click count and its null: clicks2.json
+    python3 web/docs/listening/scan-string/round2/rest2.py              # nought to the bit, and its null: rest2.json
+    python3 web/docs/listening/scan-string/round2/study2.py             # the long clips: audio2/, results2.json
+    python3 web/docs/listening/scan-string/round2/page2.py              # round2.html
+
+`long.py` is the phrase (a chord held 20 s, a change, another 10 s) and the measure: the modulation
+spectrum of each table's harmonics 1 to 16, frame by frame, as swell (0.25-2 Hz), tremolo (2-8 Hz) and
+flutter (8-30 Hz). `laws.py` gains `calm` (a) and `swing` (b), each placed along its path by `arc2.json`,
+and the tries kept for the record (`calm1`, `calmhz`, `swing2`; `variants.py` the others). `sstring.h`
+gains each harmonic's own damping, (a)'s and (b)'s laws, the placement table and the click null's kick;
+`build.py` also counts note-ons for (b), which changes no sound (`rest2.py`).

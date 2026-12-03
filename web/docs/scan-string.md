@@ -8,6 +8,12 @@ String set, "cool". The listening page is `web/docs/listening/scan-string/` (`in
 every number here comes from its rig (`study.py`, `tools/`), through a patched copy of the
 core with the instrument running two seconds before the first note.
 
+**Revised after a second listening round, 3 Dec** (`round2.html`, `round2/`). The owner heard
+round 1's law as a tremolo in the middle of its travel. Round 2 measured it, found its cause, and
+tried two laws that stay calm while a chord is held. *Round 2: the tremolo, and the law to build*,
+below, is the current design wherever it differs; the round-1 text is kept as it was, as the
+history, with a pointer where round 2 replaces it.
+
 ## What it is
 
 Scan reads 256 points of light round its circle sixty times a second, and the voice's wave is
@@ -64,6 +70,9 @@ hand's tone hangs from the other's figure by its own string. Linked, a hand writ
   coefficients change and the state does not, so a morph through it is smooth.
 
 ### The travel
+
+*Round 1's law. Round 2 keeps its pull and springs and replaces its damping and its placement
+(below).*
 
 The prototype's one knob S loosens the string along a path. The pull's frequency falls from
 10 Hz to 1 Hz on a log scale, and its damping from 0.7 of critical to 0.084. The neighbours'
@@ -143,6 +152,171 @@ travel (the Slow pad at full; `results.json`).
 
 Nought is today's sound to the bit. The engine is not run at nought, as Orbit's Mallet is not
 (the check, below).
+
+## Round 2: the tremolo, and the law to build
+
+### What the owner heard
+
+On the round-1 page (the owner's words, condensed): Crossed hands best at String 80 and 100,
+"though not 100% sure that would be the case when played over a period of time". The Slow pad:
+"after the initial wobble it then just oscillates from two different frequencies at different
+speeds which sounds off, almost like tremolo". Turning fifths the same, less noticeable at 80 and
+100, "probably due to the distances between oscillations getting long the higher the string is".
+The saw with Scan the same, much less noticeable, with 80 and 100 best.
+
+### What it was
+
+The measure (`round2/long.py`): a chord held 20 s, a change, another held 10 s, the instrument
+running two seconds before the first note; every table the voice plays, sixty a second, its
+harmonics 1 to 16; and the modulation spectrum of their levels, in three bands - swell (0.25 to
+2 Hz), tremolo (2 to 8 Hz), flutter (8 to 30 Hz) - as the band's power over the table's own, dB.
+The first hold is measured from 2 s after the chord struck. At every 5% of the knob
+(`round2/m-*.json`):
+
+| Most tremolo over today, while held, at any step | Crossed hands | Slow pad | Turning fifths | Saw with Scan |
+|---|---|---|---|---|
+| Today's tremolo band | -35.3 dB | -24.5 | -26.9 | -21.9 |
+| Round 1's law | **+11.7** | **+8.9** | **+11.4** | **+8.4** |
+| (a) Calm | -1.2 | +0.2 | +1.0 | -0.5 |
+| (b) Swing | -2.1 | -0.3 | -0.4 | -0.6 |
+
+The reading before round 2 (the pull and the low harmonics at 2 to 8 Hz in the middle of the
+travel, lightly damped, struck again and again by a picture that never stops moving) was half of
+it. Round 1's string driven open loop by today's own readings (`round2/openmod.py`), with nothing
+fed back, adds 2 to 7.5 dB of tremolo at 50%; in the instrument, with the loop closed, it adds 6.6
+to 11.4. The loop is the other half: the string's lag, fed back through the beam and the picture
+to the reading, keeps a swing going by itself once the string is loose enough. That is why the top
+was not the cure it sounded like. At full round 1's tremolo band is still 6 to 9 dB over today's;
+the swing there is mostly slower, about 1 Hz, and reads as a swell, which the owner liked.
+
+Two things tried and dropped on the way (`round2.html`, *Tried and dropped*):
+- *Calm above 2 Hz*: round 1's damping, but any harmonic ringing faster than 2 Hz held at
+  critical. +10.7 dB: the slow harmonics still swing loosely, and the loop turns their swing into
+  tremolo. A string swinging at 1 Hz in a closed loop makes energy at 2 to 8 Hz however clean its
+  own modes are.
+- *(a) at round 1's damping at full* (0.084 of critical): calm to 85%, then round 1's tremolo back
+  at 90 and full, +10.0 dB. Past a point the loop sustains its swing, and that point is somewhere
+  between 0.084 and 0.2 of critical on these sounds (`round2/variants.py` tried 0.2 and 0.35).
+
+### The two laws
+
+Both keep round 1's pull (60 Hz to 1 Hz) and springs (the cutoff harmonic from the 64th to the
+4th), each on a log scale along a path *u* from nought to one. What changes is the damping, which
+is now each harmonic's own: the modal string damps harmonic *k*, of undamped frequency *W*, at a
+rate *a* of its own, where round 1's shared the pull's *z w* with every harmonic, so the faster
+upper ones were the less damped. The ring could not have done this; the modal string does it for
+nothing.
+
+- **(a) Calm.** Every harmonic at critical damping (*a* = *W*) up to *u* = 0.8, where the pull is
+  2.3 Hz; from there the rate moves on a log scale to the pull's 0.2 of critical (*a* = 0.2 *w*)
+  at full. So the string smooths and lags through the lower and middle travel and does not ring;
+  it loosens only over the top, and never past the loop's own swing.
+- **(b) Swing.** Round 1's damping just after each note, moving on a log scale to critical over
+  four of the pull's periods (*a* = *W*^(1-e) (*z w*)^e, *e* falling as exp(-t f / 4)). A new
+  chord arrives late, overshoots and sloshes; held, the string firms up and smooths. Continuous:
+  only the rate moves, the state never. The first idea for (b) was to loosen on a change in what
+  Scan reads, not on a note. On these Breathing sounds a new chord does not change the reading
+  more than the held chord's own movement does (`round2/frames.py`: the change in the tables'
+  harmonic levels, fast against slow, is as large in a hold as at a change), so that string would
+  be loose all the time. It loosens on a note, which the instrument knows exactly. Two periods
+  firmed it before a new figure had arrived (Scan's follow takes about a second): four.
+
+Each law's knob is placed along its path by round 1's method (`round2/arc2.py`): with the middle
+calm, round 1's *u* = S^0.3 left the middle steps at -39 dB open loop, so each twentieth is placed
+afresh to walk the same distance, as a table of 21 values of *u* (`round2/arc2.json`):
+
+> (a) 0, 0.192, 0.284, 0.359, 0.427, 0.489, 0.546, 0.600, 0.652, 0.702, 0.752, 0.802, 0.851,
+> 0.886, 0.913, 0.934, 0.951, 0.966, 0.979, 0.990, 1
+
+So (a) is calm to about 55% of the knob and loosens over the rest.
+
+### What they do
+
+| | Crossed hands | Slow pad | Turning fifths | Saw with Scan |
+|---|---|---|---|---|
+| Tremolo while held at 70%: round 1, (a), (b) | -33.7, -41.1, -44.3 | -16.1, -29.4, -30.3 | -17.7, -35.7, -36.6 | -15.8, -27.8, -29.5 |
+| Swell while held at full: today, round 1, (a), (b) | -25.6, -17.0, -22.4, -28.5 | -18.5, -16.1, -17.3, -20.1 | -20.9, -13.6, -16.4, -22.6 | -15.3, -16.8, -15.3, -16.0 |
+| Swell in the 3 s after the change, at full: today, round 1, (a), (b) | -27.1, -16.1, -24.0, -21.9 | -21.0, -17.9, -18.6, -18.1 | -22.3, -11.6, -15.2, -14.1 | -16.8, -16.6, -14.7, -13.8 |
+
+Open loop, round 1's step check on each sound's recorded readings (`round2/evenness.py`), each
+step's move of the tables, smallest to largest:
+
+| | Sine | Saw | Pad | Crossed hands |
+|---|---|---|---|---|
+| Round 1 | -21.5 to -13.0 dB | -17.0 to -11.1 | -15.6 to -11.1 | -25.9 to -16.4 |
+| (a) Calm | -30.4 to -29.1 | -28.5 to -26.0 | -27.0 to -24.3 | -36.3 to -31.4 |
+| (b) Swing, as held | -33.1 to -31.5 | -30.8 to -28.3 | -28.7 to -26.6 | -38.8 to -34.1 |
+
+- **Both remove the tremolo.** While a chord is held, the tremolo band is within 1 dB of today's
+  or under it at every 5% on all four sounds, where round 1's was 8 to 12 dB over.
+- **(a) keeps the top's swell; (b) does not.** At full, (a)'s held chord still swells slowly
+  above today's on Crossed hands and Turning fifths (3.2 and 4.5 dB), the thing the owner liked at
+  80 and 100, without the tremolo. (b)'s held chord is stiller than today's, by up to 3 dB of
+  swell: while held it smooths away some of the picture's own movement, so a Breathing sound
+  breathes a little less - the glide this design set out not to be (*What it is*).
+- **Both swing after a change at the top**, (b) a little more than (a) on all four (1 to 2 dB of
+  swell). Neither as much as round 1 on Crossed hands and Turning fifths, whose swing then pulses
+  on.
+- **Every step changes each sound, more evenly and by less.** Open loop, every step of each sound
+  is within 5 dB of its others (round 1's within 10), but the steps are smaller, -24 to -39 dB
+  against -11 to -26, because a string that does not ring moves the tables less over its whole
+  travel. A sine's step is about -30 dB, a change of 3% in the table. Closed loop, the tremolo and
+  swell bands move monotonically along both laws (`round2.html`, *The travel*). The long clips are
+  where to hear whether a 5% step is heard.
+- **Nought is today to the bit** under both, on the four sounds and the sine, and a
+  ten-thousandth is not (`round2/rest2.json`).
+- **No clicks, and a null that did not trip.** The core's click measure counts the same with
+  every law as today: none on the pad and Turning fifths, about ninety on the saw at its own note
+  changes, and 4 or 5 on Crossed hands, where today counts 3 and the string at a ten-thousandth
+  (nothing audible) counts 1 to 4, the loop's wander. But a table stepped by a tenth of its peak
+  made no click either: the voice crossfades into every new table, so the string cannot click
+  through the table at all, and the measure cannot tell a smooth string from a stepped one.
+
+### Recommendation: build (a), Calm
+
+(a), for three reasons. It removes the tremolo at every step while keeping, at the top, the slow
+swell the owner liked, both while held and after a change; (b) removes it by making a held chord
+stiller than today's, which is the glide this control was meant not to be. It is a function of
+the knob alone: (b) needs the note-ons of each hand's own layer (and, in Paint, each voice's
+birth), a gate the string has never needed, and its sound depends on how the chords are played.
+And it is the smaller change to round 1's design: one rate per harmonic, remade with the
+coefficients.
+
+(b) is the alternative if the owner hears (a)'s top as too restless while held, or wants the
+swing only when they play. Both are on the page at 40, 70 and 100 over 32 seconds, beside round
+1's and today's, to decide by ear.
+
+### What it changes in the design above
+
+- **The travel.** Round 1's damping (0.7 to 0.084 of the pull's critical, shared) and its
+  placement *u* = S^0.3 are replaced by (a)'s: critical for each harmonic to *u* = 0.8, then on a
+  log scale to 0.2 of the pull's critical at full, placed by the table above.
+- **The engine.** `ScanString`'s four coefficients per harmonic now take the harmonic's own decay
+  rate, and the step is the exact one under, at and over critical (cosine or hyperbolic cosine,
+  `sstring.h`); critical itself is the limit, taken where the discriminant is within 1e-9. The
+  placement is a constant table of 21 in `scan.h`, interpolated straight between. The cost is the
+  same: the rate is one more multiply and log a harmonic when the coefficients are remade.
+- **Check 2, every step.** Open loop: each step at least -40 dB, the largest within 8 dB of the
+  smallest on each sound. *Null:* round 1's placement of the same law (S^0.3) has a middle step
+  at -35 to -42 dB and a spread of 17 to 22, and must fail the spread.
+- **A new check, the tremolo** (`core/tests/pieces/scanstring.py`). Each of the four sounds held
+  20 s: the tremolo band of the tables' harmonic levels, at every 5%, no more than 3 dB over
+  today's. *Null:* round 1's law must fail it, by 8 to 12 dB.
+- **Check 4, no clicks.** The table cannot click, as found; so the check counts clicks at the
+  voice as planned, and its null is a table swapped in one sample with the crossfade taken out
+  (a copy of the core, as `clicks.py`'s nulls are), which must trip it.
+
+### The four questions, after round 2
+
+1. **Where it lives.** Unchanged: Advanced. Round 2 does not bear on it.
+2. **Presets.** Unchanged: none. With (a) a Settled preset at String moves less than round 1's
+   would have, but the owner's rule of 17 Nov stands either way.
+3. **A host parameter.** Unchanged: no.
+4. **One knob or two.** Round 2 strengthens one. Both laws make the bottom of the travel the calm
+   smoothing and the top the swing, on one path, and the split the owner asked about is where
+   the tremolo was: a second knob for the damping would put the loop's own swing back within
+   reach. (b) would have a case for a second control, how long it swings after a note; (a) has
+   none.
 
 ## The engine
 
@@ -347,3 +521,9 @@ Each with its null, fed one known-wrong value as it is written (CLAUDE.md).
    loses its flutter) wanted on the same knob as the top (where it sloshes), or as two?
    This design says one, after Orbit's rule that each control be a path on which every step
    changes something.
+
+Round 2 changes the answer to none of the four (*The four questions, after round 2*, above), and
+adds a fifth:
+
+5. **(a) Calm or (b) Swing?** `round2.html` plays both at 40, 70 and 100 over a 20-second hold and
+   a change. This design recommends (a).

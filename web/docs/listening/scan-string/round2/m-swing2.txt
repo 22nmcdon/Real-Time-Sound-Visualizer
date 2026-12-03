@@ -1,0 +1,84 @@
+crossed  swing 0.00 A: swell  -30.9 trem  -38.6 flut  -43.6 | trem2  -30.1 pk  0.28  B: swell  -23.3 trem  -33.4 flut  -41.2 | trem2  -39.3 pk  0.33
+crossed  swing 0.05 A: swell  -28.3 trem  -40.0 flut  -53.0 | trem2  -30.9 pk  0.28  B: swell  -23.5 trem  -36.3 flut  -50.6 | trem2  -40.7 pk  0.39
+crossed  swing 0.10 A: swell  -28.3 trem  -40.5 flut  -56.9 | trem2  -31.8 pk  0.28  B: swell  -23.6 trem  -37.0 flut  -54.7 | trem2  -41.2 pk  0.28
+crossed  swing 0.15 A: swell  -28.4 trem  -42.8 flut  -59.2 | trem2  -32.9 pk  0.28  B: swell  -24.1 trem  -39.0 flut  -54.1 | trem2  -43.2 pk  0.28
+crossed  swing 0.20 A: swell  -29.9 trem  -43.9 flut  -61.9 | trem2  -34.2 pk  0.28  B: swell  -24.6 trem  -40.7 flut  -52.7 | trem2  -43.4 pk  0.28
+crossed  swing 0.25 A: swell  -29.6 trem  -44.3 flut  -65.0 | trem2  -35.1 pk  0.28  B: swell  -24.4 trem  -39.3 flut  -54.3 | trem2  -44.7 pk  0.44
+crossed  swing 0.30 A: swell  -28.2 trem  -44.4 flut  -66.0 | trem2  -36.6 pk  0.28  B: swell  -24.1 trem  -41.0 flut  -61.7 | trem2  -46.6 pk  0.39
+crossed  swing 0.35 A: swell  -29.8 trem  -46.7 flut  -68.0 | trem2  -37.7 pk  0.28  B: swell  -24.4 trem  -40.3 flut  -62.7 | trem2  -47.8 pk  0.61
+crossed  swing 0.40 A: swell  -29.7 trem  -47.4 flut  -70.2 | trem2  -38.6 pk  0.28  B: swell  -23.5 trem  -42.4 flut  -60.8 | trem2  -47.9 pk  0.61
+crossed  swing 0.45 A: swell  -29.7 trem  -48.6 flut  -72.8 | trem2  -39.7 pk  0.39  B: swell  -23.6 trem  -43.6 flut  -62.5 | trem2  -49.8 pk  0.56
+crossed  swing 0.50 A: swell  -30.9 trem  -49.6 flut  -73.8 | trem2  -40.9 pk  0.39  B: swell  -25.2 trem  -44.6 flut  -62.7 | trem2  -51.1 pk  0.28
+crossed  swing 0.55 A: swell  -32.7 trem  -50.8 flut  -75.6 | trem2  -42.0 pk  0.39  B: swell  -25.0 trem  -44.0 flut  -64.4 | trem2  -53.1 pk  0.28
+crossed  swing 0.60 A: swell  -31.7 trem  -50.6 flut  -76.2 | trem2  -43.1 pk  0.28  B: swell  -23.5 trem  -45.9 flut  -63.8 | trem2  -53.2 pk  0.28
+crossed  swing 0.65 A: swell  -33.9 trem  -51.5 flut  -75.8 | trem2  -43.9 pk  0.39  B: swell  -26.3 trem  -46.3 flut  -64.5 | trem2  -53.5 pk  0.28
+crossed  swing 0.70 A: swell  -33.7 trem  -53.3 flut  -77.7 | trem2  -44.8 pk  0.56  B: swell  -25.4 trem  -42.9 flut  -62.5 | trem2  -53.7 pk  0.28
+crossed  swing 0.75 A: swell  -34.5 trem  -53.0 flut  -79.0 | trem2  -46.1 pk  0.28  B: swell  -25.0 trem  -48.6 flut  -68.2 | trem2  -57.0 pk  0.28
+crossed  swing 0.80 A: swell  -33.3 trem  -54.8 flut  -79.8 | trem2  -47.0 pk  0.28  B: swell  -24.9 trem  -48.1 flut  -68.7 | trem2  -56.5 pk  0.28
+crossed  swing 0.85 A: swell  -34.1 trem  -56.1 flut  -80.2 | trem2  -47.9 pk  0.28  B: swell  -24.9 trem  -47.5 flut  -66.9 | trem2  -59.8 pk  0.28
+crossed  swing 0.90 A: swell  -34.4 trem  -57.8 flut  -81.5 | trem2  -48.7 pk  0.39  B: swell  -25.8 trem  -48.8 flut  -68.1 | trem2  -60.7 pk  0.28
+crossed  swing 0.95 A: swell  -35.9 trem  -58.8 flut  -83.0 | trem2  -49.5 pk  0.28  B: swell  -26.0 trem  -47.9 flut  -66.5 | trem2  -61.5 pk  0.28
+crossed  swing 1.00 A: swell  -35.6 trem  -59.5 flut  -83.4 | trem2  -50.5 pk  0.28  B: swell  -26.8 trem  -52.1 flut  -69.7 | trem2  -64.0 pk  0.28
+pad      swing 0.00 A: swell  -18.5 trem  -24.5 flut  -25.7 | trem2  -18.1 pk  0.39
+pad      swing 0.05 A: swell  -18.3 trem  -25.4 flut  -34.3 | trem2  -18.5 pk  0.39
+pad      swing 0.10 A: swell  -18.2 trem  -26.7 flut  -36.5 | trem2  -19.6 pk  0.39
+pad      swing 0.15 A: swell  -17.9 trem  -27.2 flut  -38.5 | trem2  -20.8 pk  0.39
+pad      swing 0.20 A: swell  -17.9 trem  -28.0 flut  -40.4 | trem2  -21.5 pk  0.39
+pad      swing 0.25 A: swell  -17.9 trem  -28.8 flut  -42.5 | trem2  -22.7 pk  0.39
+pad      swing 0.30 A: swell  -17.9 trem  -29.2 flut  -43.6 | trem2  -23.5 pk  0.39
+pad      swing 0.35 A: swell  -18.0 trem  -30.1 flut  -46.1 | trem2  -24.6 pk  0.39
+pad      swing 0.40 A: swell  -17.9 trem  -30.6 flut  -47.0 | trem2  -25.5 pk  0.39
+pad      swing 0.45 A: swell  -18.2 trem  -31.4 flut  -50.7 | trem2  -26.5 pk  0.39
+pad      swing 0.50 A: swell  -18.4 trem  -31.8 flut  -50.6 | trem2  -27.4 pk  0.39
+pad      swing 0.55 A: swell  -18.3 trem  -32.2 flut  -51.2 | trem2  -28.3 pk  0.39
+pad      swing 0.60 A: swell  -18.5 trem  -33.2 flut  -53.4 | trem2  -29.7 pk  0.39
+pad      swing 0.65 A: swell  -18.9 trem  -33.7 flut  -55.3 | trem2  -30.5 pk  0.39
+pad      swing 0.70 A: swell  -19.1 trem  -33.9 flut  -55.3 | trem2  -31.6 pk  0.39
+pad      swing 0.75 A: swell  -19.4 trem  -34.9 flut  -57.4 | trem2  -32.8 pk  0.39
+pad      swing 0.80 A: swell  -19.7 trem  -35.1 flut  -58.6 | trem2  -33.7 pk  0.39
+pad      swing 0.85 A: swell  -20.1 trem  -36.0 flut  -58.4 | trem2  -34.5 pk  0.39
+pad      swing 0.90 A: swell  -20.2 trem  -36.4 flut  -59.3 | trem2  -35.3 pk  0.39
+pad      swing 0.95 A: swell  -20.4 trem  -37.1 flut  -59.7 | trem2  -36.1 pk  0.39
+pad      swing 1.00 A: swell  -20.6 trem  -37.3 flut  -60.7 | trem2  -37.0 pk  0.39
+fifths   swing 0.00 A: swell  -20.9 trem  -26.9 flut  -31.7 | trem2  -28.6 pk  0.39
+fifths   swing 0.05 A: swell  -21.3 trem  -27.8 flut  -37.6 | trem2  -28.8 pk  0.39
+fifths   swing 0.10 A: swell  -20.7 trem  -29.0 flut  -42.0 | trem2  -29.3 pk  0.39
+fifths   swing 0.15 A: swell  -21.1 trem  -29.7 flut  -44.9 | trem2  -28.9 pk  0.39
+fifths   swing 0.20 A: swell  -21.0 trem  -31.7 flut  -47.5 | trem2  -29.7 pk  0.39
+fifths   swing 0.25 A: swell  -20.9 trem  -32.7 flut  -49.3 | trem2  -29.8 pk  0.39
+fifths   swing 0.30 A: swell  -21.3 trem  -33.7 flut  -50.7 | trem2  -31.0 pk  0.39
+fifths   swing 0.35 A: swell  -21.1 trem  -35.2 flut  -52.5 | trem2  -31.3 pk  0.39
+fifths   swing 0.40 A: swell  -21.1 trem  -35.6 flut  -53.7 | trem2  -32.1 pk  0.39
+fifths   swing 0.45 A: swell  -21.4 trem  -37.1 flut  -55.2 | trem2  -33.3 pk  0.39
+fifths   swing 0.50 A: swell  -21.3 trem  -38.0 flut  -56.1 | trem2  -33.9 pk  0.39
+fifths   swing 0.55 A: swell  -21.5 trem  -38.5 flut  -56.9 | trem2  -35.2 pk  0.39
+fifths   swing 0.60 A: swell  -21.5 trem  -40.0 flut  -57.7 | trem2  -35.8 pk  0.39
+fifths   swing 0.65 A: swell  -21.5 trem  -40.4 flut  -58.7 | trem2  -38.6 pk  0.39
+fifths   swing 0.70 A: swell  -22.1 trem  -42.4 flut  -61.5 | trem2  -39.8 pk  0.39
+fifths   swing 0.75 A: swell  -22.5 trem  -43.4 flut  -63.8 | trem2  -39.1 pk  0.39
+fifths   swing 0.80 A: swell  -22.3 trem  -43.8 flut  -63.8 | trem2  -41.5 pk  0.39
+fifths   swing 0.85 A: swell  -22.7 trem  -45.5 flut  -65.4 | trem2  -40.2 pk  0.39
+fifths   swing 0.90 A: swell  -22.8 trem  -47.5 flut  -67.6 | trem2  -40.7 pk  0.39
+fifths   swing 0.95 A: swell  -23.0 trem  -48.1 flut  -68.5 | trem2  -40.4 pk  0.39
+fifths   swing 1.00 A: swell  -23.3 trem  -50.2 flut  -69.8 | trem2  -40.2 pk  0.39
+saw      swing 0.00 A: swell  -15.3 trem  -21.9 flut  -25.2 | trem2  -16.6 pk  0.39
+saw      swing 0.05 A: swell  -15.2 trem  -23.4 flut  -33.0 | trem2  -17.5 pk  0.39
+saw      swing 0.10 A: swell  -15.1 trem  -24.1 flut  -36.3 | trem2  -18.3 pk  0.39
+saw      swing 0.15 A: swell  -15.2 trem  -24.5 flut  -38.3 | trem2  -18.9 pk  0.39
+saw      swing 0.20 A: swell  -15.3 trem  -25.4 flut  -41.3 | trem2  -19.7 pk  0.39
+saw      swing 0.25 A: swell  -15.6 trem  -26.8 flut  -43.1 | trem2  -20.6 pk  0.39
+saw      swing 0.30 A: swell  -15.6 trem  -27.7 flut  -44.8 | trem2  -21.8 pk  0.39
+saw      swing 0.35 A: swell  -15.5 trem  -28.1 flut  -46.0 | trem2  -22.9 pk  0.39
+saw      swing 0.40 A: swell  -15.4 trem  -29.1 flut  -46.8 | trem2  -24.0 pk  0.39
+saw      swing 0.45 A: swell  -15.6 trem  -29.9 flut  -48.8 | trem2  -24.8 pk  0.39
+saw      swing 0.50 A: swell  -15.6 trem  -30.2 flut  -49.5 | trem2  -26.2 pk  0.39
+saw      swing 0.55 A: swell  -15.5 trem  -31.5 flut  -49.9 | trem2  -27.2 pk  0.39
+saw      swing 0.60 A: swell  -15.8 trem  -32.1 flut  -51.2 | trem2  -28.1 pk  0.39
+saw      swing 0.65 A: swell  -15.8 trem  -32.7 flut  -52.2 | trem2  -29.3 pk  0.39
+saw      swing 0.70 A: swell  -15.9 trem  -33.1 flut  -52.6 | trem2  -30.2 pk  0.39
+saw      swing 0.75 A: swell  -15.9 trem  -33.9 flut  -54.1 | trem2  -30.9 pk  0.39
+saw      swing 0.80 A: swell  -15.9 trem  -34.7 flut  -54.1 | trem2  -31.4 pk  0.39
+saw      swing 0.85 A: swell  -15.9 trem  -35.0 flut  -54.9 | trem2  -32.5 pk  0.39
+saw      swing 0.90 A: swell  -16.0 trem  -35.8 flut  -55.6 | trem2  -33.0 pk  0.39
+saw      swing 0.95 A: swell  -16.0 trem  -36.0 flut  -56.3 | trem2  -33.1 pk  0.39
+saw      swing 1.00 A: swell  -16.0 trem  -36.1 flut  -56.1 | trem2  -33.5 pk  0.39

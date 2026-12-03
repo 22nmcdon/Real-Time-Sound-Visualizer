@@ -89,6 +89,9 @@ PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 <title>Scan String</title><style>%(style)s%(extra)s</style></head><body><main>
 <h1>Scan String</h1>
 <p class="soft">A listening page for the design in <code>web/docs/scan-string.md</code>, 3 Dec. Nothing here is built.</p>
+<div class="box decide-box"><b>Round 2 is here: <a href="round2.html">round2.html</a>.</b> After this round the middle of the
+travel was heard as a tremolo. Round 2 measures it, and plays two new laws that stay calm while a chord is held,
+over long clips.</div>
 <nav><a href="#listen">Listen</a><a href="#travel">The travel</a><a href="#how">How this was made</a></nav>
 
 <div class="box plain">
