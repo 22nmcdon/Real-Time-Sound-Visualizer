@@ -208,8 +208,10 @@ inline constexpr StageBundle kStageBundles[] = {
      at 48 kHz) late - ran on nearly every sound there was, every Breathing
      preset among them, and since the Plane's types (1 Dec) acted before the
      type in all of them. Without it, a sound bends on the Plane only where
-     its own settings or a routing ask, and a Breathing sound is as early as
-     the base. It changed every sound with a Picture amount: Memory's figure
+     its own settings or a routing ask. A Breathing sound is still 31 samples
+     late, not on time: Glow's push on the fold switches the voice's shaper
+     in, oversampled as the twist was, and that half of the 62 it had stays.
+     It changed every sound with a Picture amount: Memory's figure
      is no longer turned at its rim, only phased (the two pushes below). The
      twist's slot is still every type's, for an older setup's routing on it
      (plane.h's shapeSet). */

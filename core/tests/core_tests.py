@@ -2316,7 +2316,7 @@ mruns = [
     # made by hand onto the same control, never faded, made again when the
     # amount moves and gone at nought.
     ("stage", mrun("at 0", "stage 60", "frame", "route photo gen.fold 0.4", "frame", "value stage.glow 1", "frame",
-                   "stage 100", "frame", "fade both 1", "at 10", "frame", "route level gen.twist 0.5",
+                   "stage 100", "frame", "fade both 1", "at 10", "frame", "route level gen.phase 0.5",
                    *frames(100, 700, 200), "unroute photo gen.fold", *frames(700, 1500, 200), "stage 0", "frame",
                    "stage 35", "frame", "fade off", "frame")),
     ("codes", mrun("load a>b@1;;x>y@1.2.3;level>gen.freq@-0.0625;bad;@;c>d@;e>f@.5;g>h>i@0.1875;j@k>l@1;m>n@-.25;o>p@5.;q>r@-",
@@ -2521,20 +2521,24 @@ def stage_holds(out):
     # What the stage's routes are for, read off one run: at sixty per cent
     # glow at 0.4 pushes the fold by 0.4 x 0.6 x 0.5 (each weight its reach
     # since 11 Nov, so a route reaches its top at 100); a fade eases a routing
-    # made by hand (the twist from nought) and leaves the stage's memory on
+    # made by hand (the phase from nought) and leaves the stage's memory on
     # the same control whole, at its reach of 0.3; and the amount at nought
     # leaves only what the setup holds. Memory's on the phaser (P8e) is one
-    # more route wherever the stage is on: 4, 5 and 6 became 5, 6 and 7.
+    # more route wherever the stage is on: 4, 5 and 6 became 5, 6 and 7, and
+    # Memory's on the Plane's twist going (2 Dec, the owner's) made them 4, 5
+    # and 6 again. The hand's routing was on the twist until then, beside
+    # Memory's push there; it moved to the phase, Memory's other control, so
+    # the run still has a stage route and a hand's on one control.
     lines = out.split("\n")
     frames_ = [l for l in lines if l.startswith("frame")]
     stages = [l for l in lines if l.startswith("stage")]
     if not frames_ or len(stages) < 4: return False
     fold = any(slot == 22 and abs(held - 0.12) < 1e-12 for held, slot, _ in route_list(frames_[0]))
-    # The twist on the Plane's place since the free rack's R1 (42; it was 18).
-    eased = any(any(s == 42 and a == 0 for _, s, a in route_list(l)) and
-                any(s == 42 and a == 1 and abs(h - 0.15) < 1e-12 for h, s, a in route_list(l)) for l in frames_)
+    # The phase is the generator's slot 2.
+    eased = any(any(s == 2 and a == 0 for _, s, a in route_list(l)) and
+                any(s == 2 and a == 1 and abs(h - 0.15) < 1e-12 for h, s, a in route_list(l)) for l in frames_)
     heard = [int(l.split("heard ")[1].split()[0]) for l in stages]
-    return fold and eased and heard == [5, 6, 2, 7]
+    return fold and eased and heard == [4, 5, 2, 6]
 check("the stage's routes: heard at the amount, within reach, never faded, gone at nought", stage_holds(mout("stage")))
 check("and the check fails on a run with no stage in it", not stage_holds(mout("reach")))
 check("events fire on a new count only, never on the count found, and never at no depth",
@@ -7397,8 +7401,12 @@ WTONE = _json.loads(base64.b64decode(icode["Harmonic tone"] + "=" * (-len(icode[
 wre, wre_most, wre_other = ireopen(dict(WTONE, pluginWidth=0), "width reopened")
 wun, _, _ = ireopen(dict(WTONE, pluginWidth=100), "width reopened full")
 wreb, wunb = ihalves(wre), ihalves(wun)
+# The compiled as the native to TOL, not the bit, since 2 Dec: Harmonic tone
+# has a Picture amount, and with Memory's twist gone Scan's exp, sin and cos
+# (ILIBM, above) put one sample 2e-19 apart, where the twist's path had
+# happened to land exact. Mono and the picture are still to the bit.
 check("a project reopened at nought is mono from its first sample, its picture the full project's, the compiled as the native",
-      wre_most == 0 and not wre_other and imono(wreb, [(0, len(wreb))]) and ipictures_same(wreb, wunb))
+      wre_most <= TOL and not wre_other and imono(wreb, [(0, len(wreb))]) and ipictures_same(wreb, wunb))
 check("null: the same project at a hundred is not mono", iside(wunb, [(0, len(wunb))]) > 0.01)
 # What the runs have to have had in them for the checks above to mean anything.
 def icount(name, prefix): return sum(1 for l in iout[name][1] if l.startswith(prefix))
@@ -7754,9 +7762,16 @@ check("and the readings fail on the split in X-Y, whose sounds hear their own", 
 # alone a fifth, the other way round. The shape is all that tells the step's
 # two figures apart, since the stage's reads never look at it.
 la, lb_only = ilayers(notes=(48, 55)), ilayers(notes=(72, 76))
+# The lit figure's signed area is its own in every read - never the silent
+# pair's nought - and clear of it in most: Memory phases the right channel, so
+# a figure's turn can pass through nought, and since its push on the Plane's
+# twist went (2 Dec) B's third does at its sixth read (-0.003, between 0.098
+# and -0.152). Until then every read had to clear 0.01, which held only
+# because the twist kept the figure's turn from crossing on those reads.
 def iown_grid(read, lit, dark):
     return bool(read) and all(r["L"][lit][0] > 5 * r["L"][dark][0] for r in read) \
-        and all(abs(r["L"][lit][5]) > 0.01 and r["L"][dark][5] == 0 for r in read)
+        and all(r["L"][lit][5] != 0 and r["L"][dark][5] == 0 for r in read) \
+        and sum(abs(r["L"][lit][5]) > 0.01 for r in read) >= len(read) - 1
 check("each layer's grid draws its own figure and measures its own shape: B alone lights B's, A alone A's",
       iown_grid(lb_only, 1, 0) and iown_grid(la, 0, 1),
       "B alone: covers %s, signed %s" % ([round(x, 4) for x in (lb_only[-1]["L"][0][0], lb_only[-1]["L"][1][0])],
