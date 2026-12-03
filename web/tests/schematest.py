@@ -99,7 +99,8 @@ JUDGE = """(args) => {
     if (kind !== "menu" && kind !== "within") continue;
     if (dflt === null) continue;
     // A module's field is shown by its instance's control (R2): dl1.mix by dl1-mix, the field's own name with a hyphen.
-    const bound = rackOwn(RACK_BINDINGS, key);
+    // The face's whole map: the frozen one and the instance fields born since (the Mallet's, pl1-orbitMallet).
+    const bound = rackOwn(RACK_FACE_BINDINGS, key);
     const id = control[key] || (bound ? bound.replace('.', '-') : key);
     if (Array.isArray(id)) {
       // A group of buttons: one a value, and the group has no others.
