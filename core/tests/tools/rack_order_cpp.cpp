@@ -112,7 +112,7 @@ std::pair<double, double> twice(double ms, double ref) {
   t.delayMs = 6;
   scope::PlaneTone second = t;
   second.delayMs = ref;
-  std::array<scope::PlaneTimeTone, scope::kRackSlots> extraA {}, extraB {};
+  std::array<scope::PlaneLayerTone, scope::kRackSlots> extraA {}, extraB {};
   extraA[7] = t; extraA[7].delayMs = ms;
   scope::Rack::warm(kRate, scope::kRackDelay, 2);
   scope::Rack one(kRate), first(kRate), next(kRate);

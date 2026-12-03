@@ -158,7 +158,8 @@ def run(kit):
     late = code(v17(FIG, "sp1 eq1 pl1 ph1 ch1 dl1 rv1"), 17)
     check("a Plane named after other modules is pinned to the top: plays as today's default", h(late) == old["fxOrder pcd"])
     unpinned = mutant(kit, "unpinned", "setup.h",
-                      "  std::stable_partition(out.begin(), out.end(), [](const RackId& r) { return r.place == kRackPlane; });\n",
+                      "  const auto top = std::stable_partition(out.begin(), out.end(), [](const RackId& r) { return r.place == kRackPlane; });\n"
+                      "  std::stable_sort(out.begin(), top, [](const RackId& a, const RackId& b) { return a.number < b.number; });\n",
                       "", "render_cpp")
     null("a core with the pin taken out plays it after the EQ, and differently", hash_of(unpinned, late) != old["fxOrder pcd"])
 
