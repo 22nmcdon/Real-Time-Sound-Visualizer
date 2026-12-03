@@ -68,7 +68,13 @@ fall and 0.10 over their cover; Crossed hands' ten bright starts read at
 least 0.75 and 0.28. A one-sample step and a three-sample burst the size of
 the loudest of those starts, laid between the notes of Crossed hands and of
 Harmonic tone, are still counted, and Crossed hands' starts read without the
-test are over the bound: those are this test's nulls. The rest above 1e-3's
+test are over the bound: those are this test's nulls. Mutated, the test goes
+red always harmonic, always broadband (what it set aside is required to be
+both slow and harmonic) and with either threshold turned over; always fast
+changes nothing here, since an event short enough to be fast is spread by
+its shortness and cannot sit on harmonics over 40 ms, so the harmonic test
+alone already sets aside exactly the bright starts. The slow test is kept as
+the description of what a bright start is, not as a second line of defence. The rest above 1e-3's
 floor in the bank (Plucked wire, Turning fifths, Harmonic tone in Poly) are
 fast and broadband, and still counted.
 
