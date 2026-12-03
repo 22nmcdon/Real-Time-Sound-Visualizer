@@ -83,7 +83,10 @@ One click the test does not set aside: the shaper's-past null's passage
 0.0005 with the fix in, 19 ms after a note, broadband and over in a
 millisecond: the folded wave's peak as the rising note crosses one of the
 fold's turning points. The core before the Plane's push went split it over
-two milliseconds, under the count.
+two milliseconds, under the count, only because the twist stage's 31
+samples put it across a millisecond's edge. So that null holds the core to a
+tenth at most of what it makes without the fix, as the bank's checks do,
+rather than to nought (3 Dec, the owner's): 1 against 67.
 """
 import os, re, shutil, subprocess
 
@@ -345,8 +348,24 @@ def run(kit):
         "note's slew": (dict(ht, midiMode="mono"), grid([180], [1.0], ["leaps"])),
         "ghosts": (ht, grid([120, 240], [1.8], ["line"])),
     }
+    # The shaper's past is held as the bank is, a tenth at most of the core without its fix (3 Dec, the
+    # owner's), rather than to nought. Its passage makes one millisecond of 0.00055 at 0.969 s with the
+    # fix in: the sine fold's own turning point, the folded peak flattening as the rising note carries it
+    # through - smooth (no corner in the samples or their slope) and band-limited (the shaper at 4x
+    # renders it to 7e-7), broadband and over in a millisecond, so the bright-start test rightly counts
+    # it. It was there before 2 Dec too, 31 samples later behind the twist stage, which split it over two
+    # milliseconds of the measure, neither counted; without the push it falls in one. Nought would have
+    # held the fixture to where a bin's edge happened to fall.
+    TENTH = {"shaper's past"}
+    within = lambda fixed, n: 10 * fixed <= n if fixed else True
     for name, (setup, runs) in nulls.items():
         n, first = count(broken(kit, name.replace(" ", "-").replace("'", ""), UNFIX[name]), setup, version, runs)
         fixed, _ = count(exe, setup, version, runs)
-        null("without the %s fix, its passage clicks (and with it, not)" % name, n > 0 and fixed == 0,
-             "%d without, %d with; %s" % (n, fixed, first))
+        if name in TENTH:
+            null("without the %s fix, its passage clicks, and with it a tenth at most as often" % name,
+                 n > 0 and within(fixed, n), "%d without, %d with; %s" % (n, fixed, first))
+            null("and that rule fails a core that makes a fifth as many, or as many as without the fix",
+                 not within(max(1, n // 5), n) and not within(n, n), "%d against %d" % (max(1, n // 5), n))
+        else:
+            null("without the %s fix, its passage clicks (and with it, not)" % name, n > 0 and fixed == 0,
+                 "%d without, %d with; %s" % (n, fixed, first))
