@@ -664,8 +664,8 @@ Do not re-litigate these without a reason; each replaced something that failed.
   order the decisions allow (720, each the stages chained) and the pin.
   **Add, Duplicate and Delete** (R4, 3 Dec): *+ Add* at the rack's head opens a menu
   of the seven types, each a line; a module's dots (`.fx-menu`) Duplicate, Delete
-  and Move up or down. A rack holds up to sixteen, more than one of a type, but one
-  Plane until R5's per-note zone (a second would act on each note). A module new to
+  and Move up or down. A rack holds up to sixteen, more than one of a type, and up to
+  four Planes (R5, below). A module new to
   the rack arrives at its start, on, where `rackAddAt` puts it, and opened; a
   duplicate stands straight after its original with its settings, hands and
   routings; a deletion takes its routings, and undo takes each as one step. The
@@ -688,6 +688,24 @@ Do not re-litigate these without a reason; each replaced something that failed.
   knobs on its line (the drawn editor is the first EQ's): both known limits.
   `racktest.py` (with the real mouse), `fittest.py` (the scroll) and the core's
   `pieces/rackedit.py` hold it.
+  **Each note** (R5, 3 Dec): up to four Planes (`kRackPlanes`), stacked at the top
+  in the order they were made - by number, so the first-made is always the first
+  to act and no Plane has a Move - each acting as the first does: on each Poly
+  voice before the sum, on the pair in Mono and Dyad, Crush keeping its Chord ·
+  Each note. Every note-wise part runs before every chord-wise one, whatever the
+  stack says, since a note cannot be shaped after it is summed; each Plane's line
+  says where it acts. Decision 9's pin is the line: no line is drawn. A further
+  Plane has no matrix and no turn (the first's by history) and takes no Picture
+  push (decision 4). Its state is the rack's unit (`PlaneUnit`, the first's unit 0
+  field for field) and, on each voice, a set (`NoteState`) from spares made with
+  the generator (`spareNotes`), so a voice born, stolen or let go allocates
+  nothing; a Plane moved by a deletion takes its state with it (`planesFollow`,
+  run as the order is set, never at a block's start). The governor costs each
+  further Plane on each voice as it costs the first's; the cap of four bounds
+  them, with no ceiling of their own. A lone further Orbit rings the voice at
+  its full quarter turn as the first does, so it sounds the same in any place.
+  The latency a host is told is the bends' sum. Space stays a chord module.
+  The core's `pieces/noteplanes.py` and `racktest.py` hold it.
 - **Every section has one home.** `data-home` is `settings` (set once and left:
   MIDI, Audio, the inputs, the modulation fade, This window; two columns by
   `data-place` since F7b, notes behind each section's dots, the panel under

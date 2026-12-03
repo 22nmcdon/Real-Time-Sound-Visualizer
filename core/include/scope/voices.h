@@ -24,6 +24,7 @@
 
 #include "scope/bend.h"
 #include "scope/orbit.h"
+#include "scope/rack_places.h"
 #include "scope/spin.h"
 #include "scope/envelope.h"
 #include "scope/mseg.h"
@@ -126,6 +127,26 @@ constexpr int kPolyTails = 8;
 constexpr int kRoundRing = 4096;
 inline bool roundsRole(const std::string& role) { return role == "xy" || role == "u" || innerRole(role); }
 
+/* A further Plane's state on one voice (R5, 3 Dec, free-rack.md): what the
+   first-made Plane keeps in the voice itself - the bend's oversampler and how
+   it last ran, Spin's and Orbit's instances, the pitch its ring last rang at,
+   and its Mallet - one set for each of the three further Planes a rack may
+   hold. A voice takes a set from the spares (VoiceContext::spareNotes) when it
+   is born into a rack with a further Plane, or the first time one runs on it,
+   and gives it back when it is let go, on the spareShapers pattern; the
+   spares are all made with the generator, so neither ever allocates. */
+struct NoteState {
+  BendOversampler bendOs;
+  int bendMode = 0, spinMode = 0, orbitMode = 0;
+  SpinState spin;
+  OrbitState orbit;
+  double orbitHz = 0;
+  OrbitMallet mallet;
+  // As a voice's own are when it is born: each emptied the first time it runs, its Mallet not sounding.
+  void fresh() { bendMode = spinMode = orbitMode = 0; mallet.age = -1; }
+};
+using NoteStates = std::array<NoteState, kRackPlanes - 1>;
+
 struct Voice {
   int note = 0;
   // `span` is the phase unwrapped, since the voice was born: what a note
@@ -156,6 +177,8 @@ struct Voice {
   int orbitMode = 0;
   double orbitHz = 0;  // the pitch its ring last rang at, which its tail keeps (OrbitTails)
   OrbitMallet mallet;  // its strike into the ring (2 Dec), from its birth; never handed to a tail
+  // The further Planes' states on it (R5), taken from the spares; none until a further Plane is in the rack.
+  std::unique_ptr<NoteStates> more;
   std::array<double, 2> gains {}, targets {};
   std::vector<double> ring;  // the quarter turn's, made the first time it turns
   int at = 0;
@@ -248,6 +271,31 @@ struct VoiceContext {
   double orbitW = 1;
   bool orbitHighOut = false;
   OrbitTails* orbitTails = nullptr;  // the hand's rings let go, rung out after its voices (orbit.h)
+  /* The further Planes on each note (R5): those live on this hand this
+     sample, in the rack's order, each what the first-made's fields above are
+     for it - its bend, Spin and Orbit or none, their fades and its tails - and
+     which of a voice's three sets it reads (`unit`, 1 to 3, as the rack's).
+     `dry` and `wet` are the hand's sum just before and after its bend, which
+     its level match reads, as `heardDry` and the heard pair are the first's.
+     `inRack` says a further Plane stands in the rack at all, so a voice born
+     takes its states and its Mallets are struck. */
+  struct NoteUnit {
+    int unit = 1;
+    const BendSettings* each = nullptr;
+    int eachFactor = 2;
+    bool eachLate = false;
+    double eachW = 1;
+    const SpinSettings* spin = nullptr;
+    double spinW = 1;
+    const OrbitSettings* orbit = nullptr;
+    double orbitW = 1;
+    bool orbitHighOut = false;
+    OrbitTails* orbitTails = nullptr;
+    std::array<double, 2> dry {}, wet {};
+  };
+  std::array<NoteUnit, kRackPlanes - 1> more {};
+  int moreCount = 0;
+  bool inRack = false;
   /* What retired voices leave: a quarter turn's ring and a shaper each, for
      the next voices born to take rather than make. A voice made both the
      first time it turned or was shaped, 33 kilobytes, so every note struck -
@@ -257,12 +305,20 @@ struct VoiceContext {
   static constexpr std::size_t kSpares = 64;
   std::vector<std::vector<double>> spareRings;
   std::vector<Shaper> spareShapers;
+  /* The further Planes' sets (R5), every one made here, with the generator:
+     as many as there are spares of anything, so a voice past them (a chord of
+     more than sixty-four, which the governor never lets play with a further
+     Plane's cost on each) plays its further Planes as nothing rather than
+     making one on the audio thread. */
+  std::vector<std::unique_ptr<NoteStates>> spareNotes;
 
   explicit VoiceContext(double r)
       : rate(r), qHold(std::max(1, static_cast<int>(jsRound(0.025 * r)))),
         cutSamples(std::max(1, static_cast<int>(jsRound(r * 0.01)))) {
     spareRings.reserve(kSpares);
     spareShapers.reserve(kSpares);
+    spareNotes.reserve(kSpares);
+    for (std::size_t k = 0; k < kSpares; k++) spareNotes.push_back(std::make_unique<NoteStates>());
   }
 };
 
@@ -299,6 +355,7 @@ inline void retireVoice(Voice& v, VoiceContext& c) {
     c.spareShapers.push_back(std::move(*v.shp));
     v.shp.reset();
   }
+  if (v.more && c.spareNotes.size() < c.spareNotes.capacity()) c.spareNotes.push_back(std::move(v.more));
 }
 
 // The voices against what the keyboard now asks of this layer: notes kept
@@ -310,7 +367,8 @@ inline void reconcileVoices(std::vector<Voice>& voices, const std::vector<NoteWa
                             double& glideFrom,
                             VoiceContext& c) {
   c.chordMoved = true;
-  if (list == nullptr) { voices.clear(); return; }
+  // Each let go into the spares first (R5: a further Plane's sets are kept, never freed here).
+  if (list == nullptr) { for (auto& v : voices) retireVoice(v, c); voices.clear(); return; }
   // Copied before any birth: a voice born below may move the vector. The
   // lowest held voice is the reference only where held voices are out of step
   // (a key retuned under it); in step, any would do. See the page's comment.
@@ -347,7 +405,14 @@ inline void reconcileVoices(std::vector<Voice>& voices, const std::vector<NoteWa
       voice->gains = gains; voice->targets = gains;
       voice->born = ++c.births;
       voice->bendMode = 0;
-      voice->mallet.strike(want.velocity, kOrbitMalletTurn * struckTogether++);
+      const double malletAt = kOrbitMalletTurn * struckTogether++;
+      voice->mallet.strike(want.velocity, malletAt);
+      // A further Plane's sets (R5), struck with the first's.
+      if (c.inRack && !c.spareNotes.empty()) {
+        voice->more = std::move(c.spareNotes.back());
+        c.spareNotes.pop_back();
+        for (auto& n : *voice->more) { n.fresh(); n.mallet.strike(want.velocity, malletAt); }
+      }
       voice->hz = from > 0 ? from : want.freq;
       voice->env.reset(0);
       voice->env.gate(true, want.velocity);
@@ -395,26 +460,66 @@ inline void reconcileVoices(std::vector<Voice>& voices, const std::vector<NoteWa
    history on the way back up. At 1x it is the bend alone, with no delay, as
    the Plane's is. Faded in and out over the switch time, as the Plane's own
    stage is, against the pair as it came. */
-inline void eachBend(Voice& v, const VoiceContext& c, double& x, double& y) {
-  const BendSettings& b = *c.each;
+// A bend on one voice's pair, with its oversampler and how it last ran: the first-made Plane's or a further one's (R5).
+inline void eachBendOf(BendOversampler& os, int& mode, const BendSettings& b, int factor, bool late, double w,
+                       const VoiceContext& c, double& x, double& y) {
   const double dx = x, dy = y;
   const auto op = [&b](double& px, double& py) { bendPoint(b, px, py); };
-  if (c.eachFactor <= 1) {
+  if (factor <= 1) {
     bendPoint(b, x, y);
   } else {
-    auto& os = v.bendOs;
-    const int want = c.eachLate ? 1 : c.eachFactor;
-    if (v.bendMode != want) {
-      const int f = c.eachFactor == 4 ? 4 : 2;
-      if (v.bendMode == 0 || os.factor != f) os.reset(f, f == 4 ? c.taps4 : c.taps2);
-      else if (v.bendMode == 1) os.refill(op);
-      v.bendMode = want;
+    const int want = late ? 1 : factor;
+    if (mode != want) {
+      const int f = factor == 4 ? 4 : 2;
+      if (mode == 0 || os.factor != f) os.reset(f, f == 4 ? c.taps4 : c.taps2);
+      else if (mode == 1) os.refill(op);
+      mode = want;
     }
     if (want == 1) os.stepLate(x, y, op);
     else os.step(x, y, op);
     x = os.outX; y = os.outY;
   }
-  if (c.eachW < 1) { x = switchBlend(dx, x, c.eachW); y = switchBlend(dy, y, c.eachW); }
+  if (w < 1) { x = switchBlend(dx, x, w); y = switchBlend(dy, y, w); }
+}
+inline void eachBend(Voice& v, const VoiceContext& c, double& x, double& y) {
+  eachBendOf(v.bendOs, v.bendMode, *c.each, c.eachFactor, c.eachLate, c.eachW, c, x, y);
+}
+
+/* The further Planes on one voice (R5), after the first-made's, in the
+   rack's order: each its bend, its Spin and its Orbit, as the first's are run
+   above them, on the pair as it comes, with its own state in the voice's set.
+   An Orbit rings what comes to it: where no Plane before it has acted on the
+   note this sample (`touched`), that is the voice itself, read at its full
+   quarter turn as the first's Orbit reads it (`full`), so a lone Orbit sounds
+   the same whichever Plane it is; after another Plane, the pair those made,
+   at the Width it is heard at, as the first's Orbit on a Dyad's pair is. */
+inline void noteUnits(Voice& voice, VoiceContext& c, double f, double amp, Cplx full, bool touched, double& hx, double& hy) {
+  for (int k = 0; k < c.moreCount; k++) {
+    VoiceContext::NoteUnit& u = c.more[static_cast<std::size_t>(k)];
+    NoteState& n = (*voice.more)[static_cast<std::size_t>(u.unit - 1)];
+    if (u.each) {
+      u.dry[0] += hx; u.dry[1] += hy;
+      eachBendOf(n.bendOs, n.bendMode, *u.each, u.eachFactor, u.eachLate, u.eachW, c, hx, hy);
+      u.wet[0] += hx; u.wet[1] += hy;
+    }
+    if (u.spin) {
+      if (n.spinMode == 0) { n.spin.clear(); n.spinMode = 1; }
+      double nx = hx, ny = hy;
+      spinStep(*u.spin, n.spin, std::fabs(f), c.rate, nx, ny);
+      if (u.spinW < 1) { hx = switchBlend(hx, nx, u.spinW); hy = switchBlend(hy, ny, u.spinW); }
+      else { hx = nx; hy = ny; }
+    }
+    if (u.orbit) {
+      if (n.orbitMode == 0) { n.orbit.clear(); n.orbitMode = 1; }
+      if (u.orbitHighOut) n.orbit.clearHigh();
+      n.orbitHz = std::fabs(f);
+      const Cplx z = orbitStrike(*u.orbit, n.mallet, c.rate, voice.phase, n.orbitHz, amp, touched ? Cplx(hx, hy) : full);
+      const Cplx ring = orbitRing(*u.orbit, n.orbit, n.orbitHz, c.rate, z);
+      const double dry = 1 - u.orbitW * (1 - n.orbit.trim);
+      hx = dry * hx + u.orbitW * ring.real(); hy = dry * hy + u.orbitW * ring.imag();
+    }
+    touched = true;
+  }
 }
 
 // One sample of a layer: every voice summed into the picture's pair, `c.mix`,
@@ -450,6 +555,16 @@ inline void sound(std::vector<Voice>& voices, const LayerTone& tone, const WaveT
     const Cplx ring = orbitTailsStep(*c.orbit, *c.orbitTails, c.rate, c.orbitHighOut);
     c.heard[0] += c.orbitW * ring.real(); c.heard[1] += c.orbitW * ring.imag();
   }
+  // And the further Planes' (R5), each its own, after the first's; their level matches' sums from nought.
+  const int more = hearing ? c.moreCount : 0;
+  for (int k = 0; k < more; k++) {
+    auto& u = c.more[static_cast<std::size_t>(k)];
+    u.dry = { 0, 0 }; u.wet = { 0, 0 };
+    if (u.orbit && u.orbitTails != nullptr && u.orbitTails->n > 0) {
+      const Cplx ring = orbitTailsStep(*u.orbit, *u.orbitTails, c.rate, u.orbitHighOut);
+      c.heard[0] += u.orbitW * ring.real(); c.heard[1] += u.orbitW * ring.imag();
+    }
+  }
   // The rings of voices let go, heard out on the left (RingTail says why),
   // summed among the voices in the order they were born.
   const bool tailing = hearing && tails != nullptr;
@@ -469,6 +584,10 @@ inline void sound(std::vector<Voice>& voices, const LayerTone& tone, const WaveT
       const double now = tails->list[nextTail++].now;
       c.heard[0] += now;
       if (bending) c.heardDry[0] += now;
+      for (int k = 0; k < more; k++) {
+        auto& u = c.more[static_cast<std::size_t>(k)];
+        if (u.each) { u.dry[0] += now; u.wet[0] += now; }
+      }
     }
   };
   for (auto& voice : voices) {
@@ -536,6 +655,12 @@ inline void sound(std::vector<Voice>& voices, const LayerTone& tone, const WaveT
     double a = amp * w;
     // A voice born or sounding while Orbit is out is never struck late, when Orbit comes in.
     if (!orbiting) voice.mallet.age = -1;
+    // And a further Plane's (R5), on each set whose Orbit is not ringing on this hand now.
+    if (voice.more) {
+      int ringing = 0;
+      for (int k = 0; k < more; k++) if (c.more[static_cast<std::size_t>(k)].orbit) ringing |= 1 << (c.more[static_cast<std::size_t>(k)].unit - 1);
+      for (std::size_t k = 0; k < voice.more->size(); k++) if (!(ringing & (1 << k))) (*voice.more)[k].mallet.age = -1;
+    }
     bool cut = false;
     if (voice.fade > 0) {
       a *= 0.5 - 0.5 * std::cos(kPi * voice.fade / c.cutSamples);
@@ -602,6 +727,15 @@ inline void sound(std::vector<Voice>& voices, const LayerTone& tone, const WaveT
           const double dry = 1 - c.orbitW * (1 - voice.orbit.trim);
           hx = dry * hx + c.orbitW * ring.real(); hy = dry * hy + c.orbitW * ring.imag();
         }
+        // The further Planes (R5), on a set taken now if the voice was born before them.
+        if (more > 0) {
+          if (!voice.more && !c.spareNotes.empty()) {
+            voice.more = std::move(c.spareNotes.back());
+            c.spareNotes.pop_back();
+            for (auto& n : *voice.more) n.fresh();
+          }
+          if (voice.more) noteUnits(voice, c, f, amp, Cplx(lateBy(heardQuarter), a), bending || spinning || orbiting, hx, hy);
+        }
         c.heard[0] += hx;
         c.heard[1] += hy;
       }
@@ -618,6 +752,15 @@ inline void sound(std::vector<Voice>& voices, const LayerTone& tone, const WaveT
     if (cut && orbiting && c.orbitTails != nullptr && voice.orbitMode != 0) {
       if (orbitLoudest(voice.orbit) >= 1e-5) c.orbitTails->keep(voice.orbit, voice.orbitHz, voice.born, c.cutSamples);
       voice.orbitMode = 0;
+    }
+    if (cut && voice.more) {
+      for (int k = 0; k < more; k++) {
+        auto& u = c.more[static_cast<std::size_t>(k)];
+        NoteState& n = (*voice.more)[static_cast<std::size_t>(u.unit - 1)];
+        if (!u.orbit || u.orbitTails == nullptr || n.orbitMode == 0) continue;
+        if (orbitLoudest(n.orbit) >= 1e-5) u.orbitTails->keep(n.orbit, n.orbitHz, voice.born, c.cutSamples);
+        n.orbitMode = 0;
+      }
     }
     // The governor's fade done: the ring heard out from the next sample, and not in this one's sum again.
     if (cut && tailing) {

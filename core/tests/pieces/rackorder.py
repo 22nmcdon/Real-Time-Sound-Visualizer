@@ -121,7 +121,8 @@ def run(kit):
     check("and the box and the hand kept say the pinned order, not the text sent", read == "%s|%s|%s" % (pinned, "pl,sp,eq,rv,ph,ch,dl", pinned),
           read)
     unpinned = mutant("unpinned", "setup.h",
-                      "  std::stable_partition(out.begin(), out.end(), [](const RackId& r) { return r.place == kRackPlane; });\n",
+                      "  const auto top = std::stable_partition(out.begin(), out.end(), [](const RackId& r) { return r.place == kRackPlane; });\n"
+                      "  std::stable_sort(out.begin(), top, [](const RackId& a, const RackId& b) { return a.number < b.number; });\n",
                       "", "render_cpp")
     null("a core with the pin taken out plays the box's text otherwise", hash_of(unpinned, base, [["control", "rack", late]]) != want)
 

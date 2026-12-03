@@ -939,11 +939,11 @@ with sync_playwright() as pw:
     menu = p.evaluate("""() => Array.from(document.querySelectorAll('.rack-menu [data-item]')).map((b) =>
       ({ item: b.dataset.item, off: b.disabled, why: b.title }))""")
     plane = next((m for m in menu if m["item"] == "plane"), {})
-    check("Add's menu offers the seven types, the Plane greyed while the rack has one, saying why",
+    # Since R5 a Plane is offered while the rack has fewer than four (the Planes' section, below).
+    check("Add's menu offers the seven types, none greyed in today's rack, the Plane among them",
           [m["item"] for m in menu] == ["plane", "space", "eq", "phaser", "chorus", "delay", "reverb"]
-          and plane.get("off") and plane.get("why", "").startswith("One Plane")
-          and not any(m["off"] for m in menu if m["item"] != "plane"), str(menu))
-    check("null: and a Plane offered would read as offered", not (plane.get("off") is False))
+          and not any(m["off"] for m in menu), str(menu))
+    check("null: and the reading would see a greyed Plane: R4's menu greyed it", plane.get("off") is False)
     p.click(".rack-menu [data-item=delay]"); settle()
     added = p.evaluate(READ)
     on2 = p.evaluate("() => withInstance('dl2', () => fxOn('delay'))")
@@ -993,6 +993,75 @@ with sync_playwright() as pw:
           promoted["first"] == "dl2" and promoted["mix"] == 37 and promoted["name"] == "Delay"
           and "gen.echo" in promoted["dests"].split() and "fx.dl2.mix" not in promoted["dests"].split(), str(promoted))
     check("null: the deleted first's Mix was not the copy's", promoted["mix"] != 22)
+
+    print("\n--- Planes on each note (the free rack's R5) ---")
+    # Up to four, stacked at the top in the order they were made, each on each note; with the real mouse.
+    p.evaluate("() => { restore(BASE_SETUP); undoHistory.undo = []; undoHistory.redo = []; undoRebase(); paintUndo(); setBenchTab('space'); openFx(null); }")
+    settle()
+    PL = """() => ({ rack: rackHeld.join(' '), names: rackHeld.map((id) => rackMade[id].controls.title.textContent),
+      types: rackHeld.filter((id) => id.startsWith('pl')).map((id) => withInstance(id, () => plane.type)),
+      on: rackHeld.filter((id) => id.startsWith('pl')).map((id) => withInstance(id, () => fxOn('plane'))),
+      first: [plane.type, plane.spinMix], undo: undoHistory.undo.length })"""
+    p0 = p.evaluate(PL)
+    base0 = p.evaluate("() => snapshot()")
+    p.click("#rackAdd"); p.wait_for_timeout(150); p.click(".rack-menu [data-item=plane]"); settle()
+    p1 = p.evaluate(PL)
+    check("Add Plane puts a second under the first, on at its start, both named by number, the first untouched, one undo step",
+          p1["rack"] == "pl1 pl2 sp1 eq1 ph1 ch1 dl1 rv1" and p1["names"][:2] == ["Plane 1", "Plane 2"] and p1["on"] == [False, True]
+          and p1["first"] == p0["first"] and p1["undo"] == p0["undo"] + 1, str((p0, p1)))
+    check("null: the rack before had one Plane", p0["rack"] == "pl1 sp1 eq1 ph1 ch1 dl1 rv1", p0["rack"])
+    p.click("[data-inst=pl2] .plane-types button[data-type=orbit]"); settle()
+    p2 = p.evaluate(PL)
+    check("the second Plane's own type switch writes the second alone: it rings, the first stays Spin at rest",
+          p2["types"] == ["spin", "orbit"] and p2["first"] == p0["first"], str(p2))
+    check("null: before the press it was Spin", p1["types"] == ["spin", "spin"], str(p1["types"]))
+    heard_hands = p.evaluate("""async () => { await new Promise((r) => setTimeout(r, 700));
+      const s = await scopeHost.call('scopeState'), d = s ? decodeSetup(s.code) : {};
+      return { rack: d.rack || '', hands: (d.pluginHands || []).filter((h) => /^pl2-/.test(h[1])) }; }""")
+    check("the instrument heard both: its state's rack has the second Plane, and a hand on the second's type",
+          heard_hands["rack"].startswith("pl1 pl2") and any(h[1] == "pl2-type" and h[2] == "orbit" for h in heard_hands["hands"]),
+          str(heard_hands))
+    # The face's code is heard as written: the core renders the snapshot as the same sound written by hand.
+    face2 = p.evaluate("() => encodeSetup(snapshot())")
+    # By hand: the sound before the Add, with the rack and the second Plane's two fields written in.
+    hand2 = dict(base0, **{"rack": "pl1 pl2 sp1 eq1 ph1 ch1 dl1 rv1", "pl2.type": "orbit", "pl2.orbitRing": 60})
+    enc = lambda s: p.evaluate("(s) => encodeSetup(s)", s)
+    check("the code the face writes with a second Plane at Orbit plays, in the core, the same rack written by hand, to the bit",
+          heard(face2) == heard(enc(hand2)), face2[:60])
+    check("null: the same sound without the second Plane plays otherwise", heard(enc(hand2)) != heard(enc(base0)))
+    # Four at the most, and no Plane moves.
+    offered = []
+    for k in range(2):
+        p.click("#rackAdd"); p.wait_for_timeout(120)
+        offered.append(p.evaluate("() => document.querySelector('.rack-menu [data-item=plane]').disabled"))
+        p.click(".rack-menu [data-item=plane]"); p.wait_for_timeout(300)
+    p.click("#rackAdd"); p.wait_for_timeout(150)
+    full = p.evaluate("() => { const b = document.querySelector('.rack-menu [data-item=plane]'); return { off: b.disabled, why: b.title, rack: rackHeld.join(' ') }; }")
+    p.keyboard.press("Escape"); p.wait_for_timeout(100)
+    check("with four Planes Add greys the Plane, saying four is the most, and the four stand at the top in the order made",
+          full["off"] and full["why"].startswith("Four Planes") and full["rack"].startswith("pl1 pl2 pl3 pl4 sp1"), str(full))
+    check("null: with two and with three it was offered, by the same reading", offered == [False, False], str(offered))
+    p.click("[data-inst=pl3] .fx-menu"); p.wait_for_timeout(150)
+    moves = p.evaluate("() => ['up', 'down', 'duplicate'].map((k) => { const b = document.querySelector('.rack-menu [data-item=' + k + ']'); return [k, b.disabled, b.title]; })")
+    p.keyboard.press("Escape"); p.wait_for_timeout(100)
+    check("a Plane's dots grey Move up and Move down, the Planes standing in the order they were made, and Duplicate at four",
+          moves[0][1] and moves[1][1] and moves[0][2].startswith("The Planes stand") and moves[2][1], str(moves))
+    # Delete the first: the second takes its place, its type with it, named "Plane" once it is alone.
+    for inst in ("pl4", "pl3"):
+        p.click("[data-inst=%s] .fx-menu" % inst); p.wait_for_timeout(150); p.click(".rack-menu [data-item=delete]"); p.wait_for_timeout(300)
+    p.click("[data-inst=pl1] .fx-menu"); p.wait_for_timeout(150); p.click(".rack-menu [data-item=delete]"); settle()
+    p3 = p.evaluate(PL)
+    check("the first Plane deleted: the second is the Plane, its Orbit now the first-made's own state",
+          p3["rack"] == "pl2 sp1 eq1 ph1 ch1 dl1 rv1" and p3["names"][0] == "Plane" and p3["first"][0] == "orbit"
+          and p.evaluate("() => rackFirst.plane.inst") == "pl2", str(p3))
+    check("null: before it the first-made was Spin", p2["first"][0] == "spin")
+    # A code with a further Plane loads onto its own controls.
+    shown = p.evaluate("""() => { restore(Object.assign({ v: 17 }, { rack: 'pl1 pl2 sp1', 'pl2.type': 'orbit', 'pl2.orbitRing': 35,
+      'pl2.orbitMallet': 70, 'pl1.type': 'crush', 'pl1.snap': 6 })); paintRack();
+      return { ring: el['pl2-orbitRing'].value, mallet: el['pl2-orbitMallet'].value, type1: el['pl1-type'].value, type2: el['pl2-type'].value }; }""")
+    check("a code naming a further Plane loads its fields onto that Plane's own controls, the first's onto the first's",
+          shown == {"ring": "35", "mallet": "70", "type1": "crush", "type2": "orbit"}, str(shown))
+    p.evaluate("() => { restore(BASE_SETUP); paintRack(); }"); settle()
 
     # The ceiling: reverbs added until the menu greys them, saying how much room is left.
     p.evaluate("() => { restore(BASE_SETUP); paintRack(); }"); settle()

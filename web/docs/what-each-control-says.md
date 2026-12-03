@@ -285,7 +285,7 @@ The band across the top of Play (17 Nov, `play-redesign.md`; with room since 19 
 | id | name | line | chars | paragraph |
 |---|---|---|---|---|
 | rack | Rack order | The modules from top to bottom, the order the sound goes through them. Drag one by its handle, or the arrow keys; the Plane stays on top. | 137 | yes — what the order changes (phaser before the delay keeps each repeat’s sweep; after, the repeats are swept with what you play now; a module after the reverb shapes its cloud, and its line says so); one order for both hands; the sound changes on letting go |
-| rackAdd | Add | Puts in another module, of any type, more than one of a kind if you like; it arrives on and opened. Greyed where the CPU or one Plane says no. | 142 | yes — up to sixteen; a new one stands where its type starts in the rack; the menu says how many of each still fit; Undo takes it out again |
+| rackAdd | Add | Puts in another module, of any type, more than one of a kind if you like, and up to four Planes; it arrives on and opened. Greyed where the CPU or the four says no. | 142 | yes — up to sixteen; a new one stands where its type starts in the rack; the menu says how many of each still fit; Undo takes it out again |
 
 ### Plane
 
