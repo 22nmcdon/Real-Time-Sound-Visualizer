@@ -3134,12 +3134,13 @@ check("the page's defaults, key for key and value for value, as recorded (throug
 fjs, fcpp = sboth(["fields"], "setup_fields.txt")
 fpage = spage(os.path.join(BUILD, "setup_fields.txt"))
 # Since the free rack's R1 the core's table is the page's less every field
-# RACK_BINDINGS gives an instance, with `rack` in fxOrder's place, and the
-# instances read by RACK_TYPES: write_schema.py's derivation, held here.
+# RACK_BINDINGS gives an instance (and RACK_BINDINGS_SINCE, the instance
+# fields born after 17: RACK_FACE_BINDINGS), with `rack` in fxOrder's place,
+# and the instances read by RACK_TYPES: write_schema.py's derivation, held here.
 sys.path.insert(0, os.path.join(HERE, "tools"))
 import write_schema as _ws
 _page4 = subprocess.run(["node", os.path.join(HERE, "tools", "setup_page.mjs"),
-                         _one("fields\nracktypes\nrackdefault\nbindings\nfacefields")], check=True, capture_output=True, text=True).stdout.strip().split("\n")
+                         _one("fields\nracktypes\nrackdefault\nfacebindings\nfacefields")], check=True, capture_output=True, text=True).stdout.strip().split("\n")
 _want_table, _want_types = _ws.core_tables(_page4)
 _core_types = subprocess.run([sexe, _one("racktypes")], check=True, capture_output=True, text=True).stdout.strip()
 check("the table of fields and rules the core reads a setup by is the page's as recorded, less the fields the rack's "
@@ -3166,7 +3167,7 @@ with open(snapped_page, "w", encoding="utf-8") as f: f.write(snap_text.replace('
 fnull = spage(os.path.join(BUILD, "setup_fields.txt"), snapped_page)[0]
 check("null: a page whose face's Snap offers every bit again gives the same setup table, the Snap being the plane's now",
       fnull == fpage[0])
-_snap_null = subprocess.run(["node", os.path.join(HERE, "tools", "setup_page.mjs"), _one("fields\nracktypes\nrackdefault\nbindings\nfacefields")],
+_snap_null = subprocess.run(["node", os.path.join(HERE, "tools", "setup_page.mjs"), _one("fields\nracktypes\nrackdefault\nfacebindings\nfacefields")],
                             env=dict(os.environ, SCOPE_PAGE=snapped_page), check=True, capture_output=True, text=True).stdout.strip().split("\n")
 try:
     _ws.core_tables(_snap_null)
