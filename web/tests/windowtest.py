@@ -235,19 +235,22 @@ with sync_playwright() as pw:
       await wait(600);
       openFx('plane', true); await wait(200);
       const rack = document.getElementById('rackGroup');
+      /* The tab's overflow, the rack's list's counted (R4): the body no longer grows past the tab,
+         the list scrolls inside it, and a rack nobody grew may do neither. */
+      const overNow = () => Math.max(el.benchBody.scrollHeight - el.benchBody.clientHeight, el.rackList.scrollHeight - el.rackList.clientHeight);
       const read = () => ({ tight: rack.dataset.tight !== undefined,
-        over: el.benchBody.scrollHeight - el.benchBody.clientHeight,
+        over: overNow(),
         knobs: ['phaser', 'chorus', 'delay'].map((fx) =>
           getComputedStyle(document.querySelector('.fx-module[data-fx="' + fx + '"] .fx-main')).display !== 'none') });
       const open = read();
       // The null: the same rack with the fold taken off, measured in the same frame.
-      delete rack.dataset.tight; const unfolded = el.benchBody.scrollHeight - el.benchBody.clientHeight;
+      delete rack.dataset.tight; const unfolded = overNow();
       if (open.tight) rack.dataset.tight = '';
       openFx(null); await wait(150);
       const closed = read();
       // The null for the nothing-open case (30 Nov): the fold taken off, measured in the same frame.
       const wasTight = rack.dataset.tight !== undefined;
-      delete rack.dataset.tight; closed.unfolded = el.benchBody.scrollHeight - el.benchBody.clientHeight;
+      delete rack.dataset.tight; closed.unfolded = overNow();
       if (wasTight) rack.dataset.tight = '';
       /* A module switched on by a value, no press on the rack: the Plane open
          with the others off (folded to their lines by being off), then their

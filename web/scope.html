@@ -33357,6 +33357,7 @@ const CONTROL_WORDS = {
   "fx-switch": ["A rack module's switch", "Takes the Mix to nought and keeps it; on puts it back, or its start. The EQ's keeps its curve: on, it is heard. Its tag names what the Picture moves."],
   "fx-arrow": ["A rack module's arrow", "Opens the rest of this module under it, one module at a time."],
   "fx-handle": ["A rack module's handle", "Drag to move the module anywhere below the Plane, the Reverb too, or give it the keyboard and use the arrows. The Plane stays on top."],
+  "fx-menu": ["A rack module's dots", "Duplicate this module, its settings and routings straight after it; delete it and its routings; or move it up or down."],
   "mod-card": ["A modulation card", "Drag it onto a knob to move that knob with this source; press it to open its editor and show its ring on every knob it is on."],
   "route-switch": ["A source’s switch in Routings", "Off silences every routing from this source and keeps them; on puts them back as they were. A silence is kept with the sound."],
   "tab-play": ["The Play tab", "What you play: the keyboard and its expression, the generator and its envelope, the voice filter."],
@@ -33479,6 +33480,7 @@ const CONTROL_WORDS = {
   "shpCurve": ["The curve", "What comes out for each level that goes in, the straight line dashed behind it. Crush's bits are the steps it takes."],
   "shpCycle": ["Two cycles", "Two cycles of the oscillator before (dashed) and after the shaper and the crush, with Rate's holds at the note's frequency."],
   "rack": ["Rack order", "The modules from top to bottom, the order the sound goes through them. Drag one by its handle, or the arrow keys; the Plane stays on top."],
+  "rackAdd": ["Add", "Puts in another module, of any type, more than one of a kind if you like; it arrives on and opened. Greyed where the CPU or one Plane says no."],
   "pl1-link": ["Plane’s link", "Whether the Plane is the same in both hands or this hand’s own. Unlinking starts the other hand as a copy; linking copies this one over it."],
   "pl1-types": ["Type", "One kind of Plane at a time. Spin shifts each note's partials; Orbit rings over them; Crush puts them on a grid. Custom is an older setup's."],
   "pl1-type": ["Type", "The Plane's type: Spin, Orbit, Crush, or Custom for an older setup's bends."],
@@ -33825,7 +33827,7 @@ const INFO_REST_MS = 330;
 const INFO_KEY = "scope.infoLine";
 // Controls with no id of their own, and the bench's tabs, whose ids are made.
 const SAY_KEYS = [
-  ["[data-fx-on]", "fx-switch"], ["[data-fx-open]", "fx-arrow"], ["[data-fx-move]", "fx-handle"],
+  ["[data-fx-on]", "fx-switch"], ["[data-fx-open]", "fx-arrow"], ["[data-fx-move]", "fx-handle"], [".fx-menu", "fx-menu"],
   [".mod-card", "mod-card"], ["[data-silence]", "route-switch"], ["#benchTab-play", "tab-play"], ["#benchTab-ink", "tab-ink"],
   // A row of depths' three (G5b), wherever one is: a card's editor, Routings.
   ['.mod-edit input[type="range"]', "mod-depth"], [".mod-edit-val", "mod-depth-typed"], [".mod-edit-off", "mod-remove"],
