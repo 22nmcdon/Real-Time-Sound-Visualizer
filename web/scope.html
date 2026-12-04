@@ -3015,7 +3015,22 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
 /* What Scan reads always has its String and Pace (4 Dec); Reads and Pictures only while the layers draw a
    picture each. A row faint while it does nothing: String while the hand's Scan is at nought, Pace while
    String is too, as Spread is while Unison is off. */
-#scanGroup > .menu-row.is-idle { opacity: 0.45; }
+#scanGroup .menu-row.is-idle { opacity: 0.45; }
+/* The two knobs side by side as cells, one row (4 Dec): a row each made Advanced 13 to 25 px too tall to stay above
+   the Picture bar at 1200x680, 1100x680 and 960x600 with a split on Custom (fittest.py). */
+#scanGroup .scan-string-knobs { display: flex; flex-wrap: nowrap; align-items: flex-end; gap: 6px 18px; margin-top: 4px; }
+#scanGroup .scan-string-knobs > .menu-row { flex: 0 0 auto; }
+/* Each a name, a knob and its reading on one line, both on the one line: as cells they stood 64 px tall, still 25 px
+   over at 1200x680; on a line they are the height of a knob, as a knob alone among menu rows is. */
+#scanGroup .scan-string-knobs > .menu-row.knob-row {
+  grid-template-columns: auto auto auto; grid-template-areas: "name face value";
+  justify-items: start; align-items: center; column-gap: 7px;
+  width: auto; min-width: 0; max-width: none; margin-top: 0;
+}
+#scanGroup .scan-string-knobs > .menu-row.knob-row > .menu-label { font-size: 12.5px; line-height: 1.3; text-align: left; }
+/* A little smaller than a cell's, as the Wave band's are, for a few pixels of slack over the Picture bar. */
+#scanGroup .scan-string-knobs .knob-face { width: 30px; height: 30px; }
+#scanGroup .scan-string-knobs > .menu-row.knob-row > .grow > .reading { font-size: 12.5px; min-width: 4.2em; }
 /* A popover inside it opens upward: the panel sits on the bottom of the window. */
 .picture-panel .menu-panel { top: auto; bottom: calc(100% + 8px); }
 </style>
@@ -4407,6 +4422,7 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
                  reading and the wave, so the tone hangs from the picture and drifts.
                  Each hand's own under the Picture's link; neither a destination nor
                  a host knob. Pace does nothing at String nought. -->
+            <div class="scan-string-knobs">
             <div class="menu-row" id="scanStringRow">
               <label class="menu-label" for="scanString">String</label>
               <div class="grow">
@@ -4420,6 +4436,7 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
                 <input type="range" id="scanPace" min="0" max="100" value="44">
                 <span class="reading" id="scanPaceValue">0.50 Hz</span>
               </div>
+            </div>
             </div>
             <p class="menu-note">The screen read back as the voice's wave: sixty times a second the
               light is read round a circle near the figure, and that becomes one cycle of the
@@ -6039,7 +6056,7 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
         <i>Pace</i> beside it is how fast the drift goes, about a quarter of a cycle a second to
         just over one, and how unevenly: the slow end wanders most. Pace does nothing while
         String is at nought, and both are faint while they do nothing. The pitch never moves.
-        Each hand has its own by the Picture's link; in Paint each note has its own string. A
+        Each hand has its own by the Picture's link<span data-paint-only>; in Paint each note has its own string</span>. A
         new sound starts its string at rest, and a silence holds it where it was, so the next
         note is pulled from the last one's shape.</span></li>
 
