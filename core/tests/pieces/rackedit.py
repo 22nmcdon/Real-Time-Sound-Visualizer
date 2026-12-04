@@ -139,7 +139,8 @@ def run(kit):
 
     # The ceiling.
     racks = ["pl1 sp1 eq1 ph1 ch1 dl1 dl2 dl3 rv1", "pl1 dl1 dl2 dl3 dl4", "pl1 rv1 rv2 rv3", "pl1 sp1 sp2 sp3 sp4 eq1 eq2",
-             "pl1 dl1 rv1 dl2 rv2 dl3", "pl1 sp1 eq1 ph1 ch1 dl1 rv1"]
+             "pl1 dl1 rv1 dl2 rv2 dl3", "pl1 sp1 eq1 ph1 ch1 dl1 rv1", "pl1 rv1 rv2 rv3 rv4 rv5",
+             "pl1 eq1 dl1 dl2 dl3 dl4 dl5 dl6 dl7 dl8 dl9 rv1 rv2"]
     seen = []
     for r in racks:
         ids = r.split()
@@ -152,10 +153,15 @@ def run(kit):
         seen.append((r, len(playing), want_n))
     check("the ceiling: each rack plays the modules this file's own sum of the costs leaves under it, the further ones from the end going first",
           all(n == w for _, n, w in seen) and any(n < len(r.split()) for r, n, _ in seen), str(seen))
-    full = dict(base17, rack="pl1 dl1 dl2 dl3 dl4 dl5", **{"dl5.mix": 50, "dl5.ms": 300})
-    under = dict(base17, rack="pl1 dl1 dl2 dl3 dl4")
-    check("a rack past the ceiling plays the same rack without the modules over it: a fifth delay, the last, plays nothing",
-          over_of(full["rack"].split()) == [False] * 5 + [True] and render(exe, code(full, 17))[0] == render(exe, code(under, 17))[0])
+    # As many further delays as the ceiling holds, by this file's own sum (seven since 4 Dec, three in R4), and one more.
+    cost, ceiling, passes = costs()
+    fit = int(ceiling // (passes * cost["dl"]))
+    last = "dl%d" % (fit + 2)
+    full = dict(base17, rack=" ".join(["pl1"] + ["dl%d" % k for k in range(1, fit + 3)]), **{last + ".mix": 50, last + ".ms": 300})
+    under = dict(base17, rack=" ".join(["pl1"] + ["dl%d" % k for k in range(1, fit + 2)]))
+    check("a rack past the ceiling plays the same rack without the modules over it: the delay one past what fits, the last, plays nothing",
+          over_of(full["rack"].split()) == [False] * (fit + 2) + [True] and render(exe, code(full, 17))[0] == render(exe, code(under, 17))[0],
+          full["rack"])
     open_ = mutant(kit, "noceiling", "setup.h", "for (std::size_t k = entries.size(); k-- > 0 && cost > kRackCeiling;) {",
                    "for (std::size_t k = entries.size(); k-- > 0 && cost > 1e9;) {", "render_cpp")
     null("a core with no ceiling plays them", render(open_, code(full, 17))[0] != render(exe, code(under, 17))[0])
@@ -179,14 +185,90 @@ def run(kit):
           all(abs(sums[k] - want[k]) < 1e-9 for k in want), str({k: (round(sums[k], 6), want[k]) for k in want}))
     off = units("pl1 dl1 dl2 rv1", dict(on, **{"dl2.mix": 0})) - u1
     check("and a further module switched off asks nothing", abs(off) < 1e-9, str(off))
-    lump = mutant(kit, "nosum", "generator.h", "+ (plane_.orbitOn() ? kOrbitBankCost : 0) + rackExtraCost()))",
-                  "+ (plane_.orbitOn() ? kOrbitBankCost : 0)))", "render_cpp")
+    lump = mutant(kit, "nosum", "generator.h", "c += plane_.ownUnits(k) * kRackPair[k] + plane_.extraUnits(k) * kRackFurtherPair[k];",
+                  "c += plane_.ownUnits(k) * kRackPair[k];", "render_cpp")
     stem = os.path.join(BUILD, "rackedit-units-null")
     with open(stem + ".s", "w") as f:
         f.write("\n".join(json.dumps(l) for l in [["make", RATE, code(dict(base17, rack="pl1 dl1 dl2 rv1", **on), 17)]]
                           + [["midi", 0x90, n, 100] for n in (45, 57, 64)] + [["to", 0.3], ["read", "budget"]]) + "\n")
     ul = float(re.search(r"budget (\S+)", subprocess.run([lump, stem + ".s"], check=True, capture_output=True, text=True).stdout).group(1))
-    null("a governor that costs only the lump asks a second delay nothing", abs(ul - u1) < 1e-9, "%s %s" % (ul, u1))
+    null("a governor that leaves a further module's work on the pairs uncounted asks a second delay less than its type's cost",
+         ul - u1 < 2 * cost["dl"] - 1e-9, "%s %s" % (ul, u1))
+
+    # One of each (4 Dec): the governor costs the first-made of each type as it costs a further one, by the
+    # measured terms - the rack's running cost once a rack and once a pair, each module's tick once a rack and
+    # its step once a pair (rack_places.h) - not the lump of 5.3 a pass it asked until then. Read off the
+    # governor as one of each on over the same rack off, in one hand (two racks, two pairs) and in two (two
+    # racks, four pairs); the sum is this file's, from the header's numbers.
+    text = open(os.path.join(INCLUDE, "scope", "rack_places.h"), encoding="utf-8").read()
+    table = lambda name: [float(v) for v in re.search(name + r"\[kRackPlaces\] = \{([^}]*)\}", text).group(1).split(",")]
+    run_rack = float(re.search(r"kRackRunCost = ([0-9.]+)", text).group(1))
+    run_pair = float(re.search(r"kRackRunPairCost = ([0-9.]+)", text).group(1))
+    ticks, pairs = sum(table("kRackTick")), sum(table("kRackPair"))
+    every = {"sp1.width": 130, "eq1.on": True, "eq1.low": 30, "ph1.mix": 50, "ch1.mix": 50, "dl1.mix": 30, "rv1.mix": 20}
+    rest = {"sp1.width": 100, "sp1.turn": 0, "eq1.on": False, "ph1.mix": 0, "ch1.mix": 0, "dl1.mix": 0, "rv1.mix": 0}
+    def asked(exe_, fields, two, hands=()):
+        stem = os.path.join(BUILD, "rackedit-each-" + hashlib.md5((exe_ + json.dumps(fields) + str(two) + json.dumps(hands)).encode()).hexdigest()[:8])
+        lines = [["make", RATE, code(dict(base17, rack="pl1 sp1 eq1 ph1 ch1 dl1 rv1", **dict(fields, **({"layers": "layer"} if two else {}))), 17)]] \
+                + list(hands) + [["midi", 0x90, 45, 100], ["to", 0.3], ["read", "budget"]]
+        with open(stem + ".s", "w") as f: f.write("\n".join(json.dumps(l) for l in lines) + "\n")
+        out = subprocess.run([exe_, stem + ".s"], check=True, capture_output=True, text=True).stdout
+        return float(re.search(r"budget (\S+)", out).group(1))
+    # One note: the budget reads what the governor asks after it steps down, so the readings stay far under it.
+    sum1 = asked(exe, every, False) - asked(exe, rest, False)
+    sum2 = asked(exe, every, True) - asked(exe, rest, True)
+    want1, want2 = 2 * (run_rack + ticks) + 2 * (run_pair + pairs), 2 * (run_rack + ticks) + 4 * (run_pair + pairs)
+    print("    one of each asks the governor %.1f in one hand (want %.1f), %.1f in two (want %.1f)" % (sum1, want1, sum2, want2))
+    check("one of each asks the governor the measured types' terms, one hand and two: %.0f and %.0f" % (want1, want2),
+          abs(sum1 - want1) < 1e-9 and abs(sum2 - want2) < 1e-9, "%s %s" % (sum1, sum2))
+    # A further delay running with its first-made off still runs the rack, so it asks the running cost with its own terms.
+    ftick, fpair = table("kRackFurtherTick"), table("kRackFurtherPair")
+    lone = {"sp1.turn": 0, "sp1.width": 100, "eq1.on": False, "ph1.mix": 0, "ch1.mix": 0, "rv1.mix": 0, "dl1.mix": 0}
+    def asked_rack(r, fields):
+        stem = os.path.join(BUILD, "rackedit-lone-" + hashlib.md5((r + json.dumps(fields)).encode()).hexdigest()[:8])
+        with open(stem + ".s", "w") as f:
+            f.write("\n".join(json.dumps(l) for l in [["make", RATE, code(dict(base17, rack=r, **fields), 17)], ["midi", 0x90, 45, 100],
+                                                     ["to", 0.3], ["read", "budget"]]) + "\n")
+        return float(re.search(r"budget (\S+)", subprocess.run([exe, stem + ".s"], check=True, capture_output=True, text=True).stdout).group(1))
+    sum4 = asked_rack("pl1 dl1 dl2", dict(lone, **{"dl2.mix": 30})) - asked_rack("pl1 dl1 dl2", lone)
+    want4 = 2 * (run_rack + ftick[5]) + 2 * (run_pair + fpair[5])
+    check("a further delay alone, its first-made off, asks the rack's running cost and its own terms: %.0f" % want4,
+          abs(sum4 - want4) < 1e-9, str(sum4))
+    null("without the running cost it would ask %.0f, which the same reading tells apart" % (want4 - 2 * (run_rack + run_pair)),
+         abs(sum4 - (want4 - 2 * (run_rack + run_pair))) > 1)
+    # A module switched off while a note plays stops being asked for at the next block: the phaser's terms go.
+    stem = os.path.join(BUILD, "rackedit-switchoff")
+    with open(stem + ".s", "w") as f:
+        f.write("\n".join(json.dumps(l) for l in [["make", RATE, code(dict(base17, rack="pl1 sp1 eq1 ph1 ch1 dl1 rv1", **every), 17)],
+                                                 ["midi", 0x90, 45, 100], ["to", 0.3], ["read", "budget"], ["slider", "ph1-mix", "0"],
+                                                 ["to", 0.6], ["read", "budget"]]) + "\n")
+    was, now = [float(v) for v in re.findall(r"budget (\S+)", subprocess.run([exe, stem + ".s"], check=True, capture_output=True, text=True).stdout)]
+    gone = 2 * (table("kRackTick")[3] + table("kRackPair")[3])
+    check("the phaser switched off while a note plays is no longer asked for: %.0f less" % gone, abs((was - now) - gone) < 1e-9, "%s %s" % (was, now))
+    null("a governor still asking for it would read as it did, which the same reading refuses", abs((was - was) - gone) > 1)
+    # The null is the governor as it was: the rack's two terms put back to the lump, a pass, while any first-made ran.
+    # With the upper hand's own delay, every module ticks once a hand (Rack::tick's second loop), so the ticks are asked twice.
+    # The upper hand's own delay as a hand makes it: its link pressed, and its Mix moved off the lower's.
+    own = (["click", "editHandB"], ["click", "dl1-link"], ["slider", "dl1-mix", "20"])
+    sum3 = asked(exe, every, True, own) - asked(exe, rest, True)
+    want3 = 2 * (run_rack + 2 * ticks) + 4 * (run_pair + pairs)
+    check("and with the upper hand's own delay, every module's tick asked once a hand: %.0f" % want3, abs(sum3 - want3) < 1e-9, str(sum3))
+    null("the same reading with the ticks asked once tells the two apart", abs(sum2 - want3) > 1, "%s %s" % (sum2, want3))
+    old = mutant(kit, "lump", "generator.h", "rackPairCost())\n                                       + (twoPlanes ? 2 : 1) * rackTickCost())",
+                 "(plane_.timeOn() ? 5.3 : 0)))", "render_cpp")
+    lumped = asked(old, every, False) - asked(old, rest, False)
+    null("the lump of 5.3 a pass the first-made were asked until 4 Dec fails the same reading", abs(lumped - want1) > 1, "%.1f" % lumped)
+
+    # The page's ceiling is the core's: scope.html's RACK_COST is kRackCost, type for type.
+    page = open(os.path.join(CORE, "..", "web", "scope.html"), encoding="utf-8").read()
+    rc = re.search(r"const RACK_COST = \{([^}]*)\}", page).group(1)
+    page_cost = {k.strip(): float(v) for k, v in (p.split(":") for p in rc.split(","))}
+    names = ["plane", "space", "eq", "phaser", "chorus", "delay", "reverb"]
+    core_cost = dict(zip(names, table("kRackCost")))
+    check("the page's RACK_COST is the core's kRackCost, so Add greys a type where the core would put it over", page_cost == core_cost,
+          "%s %s" % (page_cost, core_cost))
+    null("R4's table, which the page held until 4 Dec, fails the same comparison",
+         dict(zip(names, [0, 14, 12, 20, 13, 14, 21])) != core_cost)
 
     # The tail a host is told counts a further delay's repeats, on its own tone.
     tail = lambda c: float(kit.render([["make", RATE, c], ["read", "tail"]])[-1]["tail"][0])

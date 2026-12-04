@@ -52,6 +52,7 @@ import json, math, os, re, subprocess
 import numpy as np
 
 from pieces.kit import INCLUDE
+from pieces.rack import mutant
 
 RATE = 44100
 BH = (0.35875, 0.48829, 0.14128, 0.01168)
@@ -114,7 +115,8 @@ class Read:
                 self.budgets.append({"units": v[0], "asked": [int(v[1]), int(v[2])], "unison": [int(v[3]), int(v[4])],
                                      "askedFactor": int(v[5]), "factor": int(v[6]), "silenced": int(v[7]),
                                      "voices": [int(v[8]), int(v[9])],
-                                     "eachAsked": len(v) > 10 and v[10] == 1, "eachLate": len(v) > 11 and v[11] == 1})
+                                     "eachAsked": len(v) > 10 and v[10] == 1, "eachLate": len(v) > 11 and v[11] == 1,
+                                     "orbitThin": len(v) > 12 and v[12] == 1})
             elif w[0] == "pool":
                 self.pools.append([dict(zip(("layer", "note", "held", "cut"), map(int, x.split(":")))) for x in w[1:]])
             elif w[0] == "heard": self.heard.append(np.array([float(x) for x in w[1:]]))
@@ -423,7 +425,7 @@ def run(kit):
     loads = [("c:" + name, "setup " + json.dumps(setup)) for _, entries, _ in library for name, setup, *_ in entries]
     bank = int(subprocess.run([kit.build("budget_cpp"), "--bank"], check=True, capture_output=True, text=True).stdout)
     loads += [("b:%d" % k, "preset %d" % k) for k in range(bank)]
-    seen, shapes, governed, routed, dearest = 0, set(), [], [], (0, "")
+    seen, shapes, governed, routed, dearest, four = 0, set(), [], [], (0, ""), []
     for name, load in loads:
         info = go([load, "shape", "layered"])
         if "shape" not in info.words: continue
@@ -434,6 +436,8 @@ def run(kit):
         seen += 1; shapes.add(info.words["shape"][0])
         if b["units"] > dearest[0]: dearest = (b["units"], name)
         if thinned(b, layered): governed.append(name)
+        # Four notes in one hand, the routings counted (4 Dec): the least a player asks of a sound.
+        if thinned(go([load, "routes", "voices 0 " + chord(48, n=4), "run 128", "budget"]).budgets[0], False): four.append(name)
     print("    %d setups, %d shapes among them; the dearest %s at %.1f" % (seen, len(shapes), dearest[1], dearest[0]))
     # The shapes counted because the first version of this scan, on the
     # page, loaded each preset by its bare name, found none of them, and
@@ -441,6 +445,8 @@ def run(kit):
     check("the scan read the presets it names: more than a hundred, in more than six shapes",
           seen > 100 and len(shapes) > 6, "%d, %d shapes" % (seen, len(shapes)))
     check("no preset gives anything up under a chord of eight on each layer it plays", governed == [], str(governed[:6]))
+    check("no preset, of the bank or the old library, gives anything up at four notes in one hand, its routings counted",
+          four == [], str(four[:6]))
     print("    with their routings: %s give something up" % routed)
     check("and the bank gives nothing up with its routings counted too", [n for n in routed if n.startswith("b:")] == [], str(routed))
     null("with its routings counted, the old library's Glass pad does give something up, so the count can see one",
@@ -452,35 +458,100 @@ def run(kit):
             "set drive 0.5", "set drive 0.5 1", "run 128", "budget"])
     null("the dearest preset with seven copies and drive on both layers is thinned", thinned(r.budgets[0]), str(r.budgets[0]))
 
-    # The rack's costs by type (the free rack's R4, 3 Dec): each module timed in its plain mode on a held chord,
-    # beside the same rig with nothing in the rack on and with the Plane's own pass at 2x, which the governor
-    # costs 30, so a module's cost is 30 times its time over the Plane's. Read inside a round, as above, so a
-    # round and the times it is judged by share the machine's state. rack_places.h's kRackCost is what each
-    # further module asks, and the ceiling is worked out from it; held to the same side as every other term -
-    # nothing cheaper in the model than on the machine, past 1.6 of what is measured. The first-made of each
-    # type is still the lump of 5.3 (generator.h), which this measure says is far cheaper than one of each
-    # (printed below), and left for the owner to hear.
-    text = open(os.path.join(INCLUDE, "scope", "rack_places.h"), encoding="utf-8").read()
-    rack_cost = dict(zip(["plane", "space", "eq", "phaser", "chorus", "delay", "reverb"],
-                         [float(v) for v in re.search(r"kRackCost\[kRackPlaces\] = \{([^}]*)\}", text).group(1).split(",")]))
-    rack_cases = {"base": {}, "plane2x": {"planeMirror": 1, "planeOS": 2}, "space": {"spaceWidth": 130},
-                  "eq": {"eqOn": True, "eqLow": 30, "eqMid": 30, "eqHigh": 30}, "phaser": {"phaserMix": 50},
-                  "chorus": {"chorusMix": 50}, "delay": {"delayMix": 50}, "reverb": {"reverbMix": 50}}
-    rack_script = lambda f: ["setup " + json.dumps(dict({"shape": "sine"}, **f)), "voices 0 " + chord(48, n=3), "run 512", "time 3"]
+    # The rack's costs (R4, 3 Dec; refitted 4 Dec, rack_places.h): each type's module timed alone in its plain
+    # mode on a held chord, in one hand and in two, and all six on in one and in two, each beside the same
+    # hands with nothing in the rack on and the Plane's own pass at 2x, which the governor costs 30 a pass - so
+    # a case's cost in the governor's units is 60 times its time over the Plane's (whose rig, the drawn pair and
+    # the heard, is two passes). Read inside a round, as above, so a round and the times it is judged by share
+    # the machine's state. What the governor asks of each case is read off it, the case's units over the same
+    # hands bare. Held to the side every other term is held to - nothing cheaper in the model than on the
+    # machine, past 1.6 of what is measured - and, for the whole rack, to its measure: one of each asks the
+    # governor what one of each costs, within 0.8 to 1.5, where the lump of 5.3 it asked until 4 Dec was a tenth.
+    EQ = {"eqOn": True, "eqLow": 30, "eqMid": 30, "eqHigh": 30}
+    parts = {"space": {"spaceWidth": 130}, "eq": EQ, "phaser": {"phaserMix": 50}, "chorus": {"chorusMix": 50},
+             "delay": {"delayMix": 50}, "reverb": {"reverbMix": 50}}
+    six = {}
+    for v in parts.values(): six.update(v)
+    # The heavy rack (4 Dec): every effect on and a further delay, a three-copy saw in Poly, in two hands.
+    heavy = {"v": 17, "shape": "ramp", "midiMode": "poly", "oscUnison": 3, "rack": "pl1 sp1 eq1 ph1 ch1 dl1 dl2 rv1",
+             "sp1.width": 130, "eq1.on": True, "eq1.low": 30, "eq1.mid": 30, "eq1.high": 30, "ph1.mix": 50, "ch1.mix": 50,
+             "dl1.mix": 40, "dl2.mix": 30, "dl2.ms": 500, "rv1.mix": 30}
+    bare = {k: v for k, v in heavy.items() if not k.startswith(("sp1", "eq1", "ph1", "ch1", "dl", "rv"))}
+    bare["rack"] = "pl1 sp1 eq1 ph1 ch1 dl1 rv1"
+    bare.update({"dl1.mix": 0, "rv1.mix": 0, "ph1.mix": 0, "ch1.mix": 0})
+    # A chord of up to twelve a hand, minor thirds up (chord() stops at eight), the outer two drawn.
+    wide = lambda base, n: "+".join("%d/%r/1/%s" % (base + 3 * k, 440 * 2 ** ((base + 3 * k - 69) / 12), "x" if k == 0 else "y" if k == n - 1 else "u")
+                                    for k in range(n))
+    hands = lambda n, two: ["voices 0 " + wide(36, n)] + (["voices 1 " + wide(60, n)] if two else [])
+    rack_cases = {"base": ("setup", {}, 1), "plane2x": ("setup", {"planeMirror": 1, "planeOS": 2}, 1), "base2": ("setup", {}, 2)}
+    for k, f in parts.items(): rack_cases[k] = ("setup", f, 1); rack_cases[k + "2"] = ("setup", f, 2)
+    rack_cases["six"] = ("setup", six, 1); rack_cases["six2"] = ("setup", six, 2)
+    rack_cases["heavybare"] = ("code", bare, 2); rack_cases["heavy"] = ("code", heavy, 2)
+    # A further reverb beside its first in two hands: the dearest further module measured (rack_places.h).
+    rv = lambda r: {"v": 17, "shape": "sine", "midiMode": "poly", "rack": r, "rv1.mix": 50, "rv2.mix": 50}
+    rack_cases["rvone"] = ("code", rv("pl1 rv1"), 2); rack_cases["rvfurther"] = ("code", rv("pl1 rv1 rv2"), 2)
+    def rack_script(case, tail):
+        how, f, n = case
+        body = dict({"shape": "sine"}, **f) if how == "setup" else f
+        return [how + " " + json.dumps(body)] + (["voices 0 " + chord(48, n=3)] + (["voices 1 " + chord(60, n=3)] if n == 2 else [])
+                                                 if how == "setup" or f.get("shape") == "sine" else hands(1, True)) + ["run 512", "budget"] + tail
+    against = lambda n: "heavybare" if n == "heavy" else "rvone" if n == "rvfurther" else "base2" if n.endswith("2") else "base"
+    asked = {}
+    for n, case in rack_cases.items():
+        asked[n] = go(rack_script(case, [])).budgets[0]["units"]
     rack_names = list(rack_cases)
-    rack_rounds = {n: [] for n in rack_names[2:]}
+    rack_rounds = {n: [] for n in rack_names if n not in ("base", "plane2x", "base2", "heavybare", "rvone")}
     for r in range(ROUNDS):
         turn = rack_names[r % len(rack_names):] + rack_names[:r % len(rack_names)]
-        t = {n: go(rack_script(rack_cases[n])).times[0] for n in (turn if r % 2 == 0 else turn[::-1])}
-        for n in rack_rounds: rack_rounds[n].append(30 * (t[n] - t["base"]) / max(1e-9, t["plane2x"] - t["base"]))
+        t = {n: go(rack_script(rack_cases[n], ["time 3"])).times[0] for n in (turn if r % 2 == 0 else turn[::-1])}
+        for n in rack_rounds: rack_rounds[n].append(60 * (t[n] - t[against(n)]) / max(1e-9, t["plane2x"] - t["base"]))
     rack_med = {n: sorted(v)[len(v) // 2] for n, v in rack_rounds.items()}
+    model = {n: asked[n] - asked[against(n)] for n in rack_rounds}
     for n, v in rack_rounds.items():
-        print("    rack %-7s %5.1f a pass measured (rounds %.1f to %.1f), %4.1f in the model"
-              % (n, rack_med[n], min(v), max(v), rack_cost[n]))
-    print("    one of each, measured: %.1f a pass, against the lump's 5.3" % sum(rack_med.values()))
-    rack_cheap = {n: round(rack_med[n] / rack_cost[n], 2) for n in rack_med if rack_med[n] > 1.6 * rack_cost[n]}
-    check("no rack module is costed cheaper than the core spends on it, past 1.6 times what is measured", rack_cheap == {}, str(rack_cheap))
-    rack_quarter = {n: rack_med[n] / (rack_cost[n] / 4) for n in rack_med}
-    null("the same rule goes red on a model a quarter of kRackCost", any(v > 1.6 for v in rack_quarter.values()),
+        print("    rack %-9s %6.1f measured (rounds %.1f to %.1f), %6.1f asked of the governor, %.2f of it"
+              % (n, rack_med[n], min(v), max(v), model[n], rack_med[n] / model[n]))
+    rack_cheap = {n: round(rack_med[n] / model[n], 2) for n in rack_med if rack_med[n] > 1.6 * model[n]}
+    check("no rack case is costed cheaper than the core spends on it, past 1.6 times what is measured: each type alone, all six, "
+          "one hand and two, a further reverb, and the heavy rack", rack_cheap == {}, str(rack_cheap))
+    rack_quarter = {n: rack_med[n] / (model[n] / 4) for n in rack_med}
+    null("the same rule goes red on a model a quarter of what the governor asks", any(v > 1.6 for v in rack_quarter.values()),
          str({n: round(v, 2) for n, v in rack_quarter.items()}))
-    check("and every module measured costs something, so the times read the module", all(v > 1 for v in rack_med.values()), str(rack_med))
+    check("and every case measured costs something, so the times read the modules", all(v > 1 for v in rack_med.values()), str(rack_med))
+    whole = {n: model[n] / rack_med[n] for n in ("six", "six2")}
+    check("one of each asks the governor what one of each costs, one hand and two: within 0.8 to 1.5 of the measure",
+          all(0.8 <= v <= 1.5 for v in whole.values()), str({n: round(v, 2) for n, v in whole.items()}))
+    lump = {"six": 2 * 5.3 / rack_med["six"], "six2": 4 * 5.3 / rack_med["six2"]}
+    null("the lump of 5.3 a pass the governor asked until 4 Dec is read far under it", not any(0.8 <= v <= 1.5 for v in lump.values()),
+         str({n: round(v, 2) for n, v in lump.items()}))
+
+    # Where the heavy rack gives way (4 Dec): in two hands, the chord grown a note a hand at a time, the governor's
+    # first step down, against where the measure says the budget runs out - the heavy rack's measured cost over
+    # the same hands bare, plus what the governor itself asks of the voices (the rack off, so that term is the
+    # voices' alone). The governor may step down early by a note or two (its terms are set at the dear end) but
+    # never later than the measure says: later is the dropout the owner heard in Logic.
+    def first_given(exe_):
+        for n in range(1, 13):
+            b = Read(subprocess.run([exe_, kit_script(["code " + json.dumps(heavy)] + hands(n, True) + ["run 128"] * 4 + ["budget"])],
+                                    check=True, capture_output=True, text=True).stdout).budgets[0]
+            if thinned(b): return n
+        return 13
+    def kit_script(lines):
+        path = os.path.join(os.path.dirname(kit.build("budget_cpp")), "heavy-%s.txt" % abs(hash(tuple(lines))))
+        with open(path, "w") as f: f.write("\n".join(lines) + "\n")
+        return path
+    voices = [go(["code " + json.dumps(bare)] + hands(n, True) + ["run 128"] * 4 + ["budget"]).budgets[0]["units"] for n in range(1, 13)]
+    rack_heavy = rack_med["heavy"]
+    meas = next((n for n in range(1, 13) if voices[n - 1] + rack_heavy > 350), 13)
+    gov = first_given(kit.build("budget_cpp"))
+    print("    the heavy rack in two hands: measured %.1f over the bare hands; the budget runs out at %d notes a hand by the measure, "
+          "the governor first steps down at %d" % (rack_heavy, meas, gov))
+    check("the heavy rack in two hands: the governor steps down no later than the measure says it must, and at most two notes a hand early",
+          meas - 2 <= gov <= meas, "measure %d, governor %d" % (meas, gov))
+    # The null is the governor as it was until 4 Dec: the lump for the first-made, R4's table for the further ones.
+    old = mutant(kit, "budget-lump", "generator.h", "rackPairCost())\n                                       + (twoPlanes ? 2 : 1) * rackTickCost())",
+                 "(plane_.timeOn() ? 5.3 : 0) + 14.0 * plane_.extraUnits(kRackSpace) + 12.0 * plane_.extraUnits(kRackEq)"
+                 " + 20.0 * plane_.extraUnits(kRackPhaser) + 13.0 * plane_.extraUnits(kRackChorus) + 14.0 * plane_.extraUnits(kRackDelay)"
+                 " + 21.0 * plane_.extraUnits(kRackReverb) + plane_.extraDrift() * kDriftCost + plane_.extraShift() * kShiftCost"
+                 " + plane_.extraPhosphor() * kPhosphorCost))", "budget_cpp")
+    late = first_given(old)
+    null("the governor as it was, the lump of 5.3, steps down later than the measure says it must (%d)" % late, late > meas, str(late))

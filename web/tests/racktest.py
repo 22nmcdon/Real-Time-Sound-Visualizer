@@ -1073,10 +1073,11 @@ with sync_playwright() as pw:
         if rv["off"]: p.keyboard.press("Escape"); break
         p.click(".rack-menu [data-item=reverb]"); p.wait_for_timeout(250)
     held = p.evaluate("() => rackHeld.filter((id) => id.startsWith('rv')).length")
-    # Two more reverbs cost 2 x 21 x 4 = 168 of the 175; a third would be 252.
-    check("Add greys the Reverb once two more would pass the ceiling, saying it is the CPU budget, and the rack holds three",
-          held == 3 and [s["off"] for s in seen] == [False, False, True] and seen[-1]["why"].startswith("Over the rack's CPU budget"), str((held, seen)))
-    check("null: the first two offers were not greyed", not seen[0]["off"] and not seen[1]["off"])
+    # One more reverb costs 28 x 4 = 112 of the 175; a second would be 224 (4 Dec: a further reverb measured
+    # twice what R4 charged it, 21, rack_places.h; in R4 two more fitted).
+    check("Add greys the Reverb once one more would pass the ceiling, saying it is the CPU budget, and the rack holds two",
+          held == 2 and [s["off"] for s in seen] == [False, True] and seen[-1]["why"].startswith("Over the rack's CPU budget"), str((held, seen)))
+    check("null: the first offer was not greyed", not seen[0]["off"])
     p.evaluate("() => { restore(BASE_SETUP); paintRack(); }"); settle()
 
     p.evaluate("() => { setBenchTab('space'); openFx('plane', true); }"); p.wait_for_timeout(200)

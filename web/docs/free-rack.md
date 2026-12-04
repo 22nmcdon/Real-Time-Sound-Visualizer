@@ -793,18 +793,19 @@ CLAUDE.md requires. Sizes are rough, in lines changed including tests.
   The page changes the routings itself and sends them as it always does; the instrument folds
   the edit into its setup (the copies' fields written, a deleted instance's fields and hands
   erased, the box's hand dropped), so a project saved after an edit reopens it.
-- **Costs and the ceiling.** `budget.py` times each type's module in its plain mode against the
+- **Costs and the ceiling.** `budget.py` timed each type's module in its plain mode against the
   Plane's own pass at 2x (30 units), eleven rounds natively: medians space 13, EQ 11, phaser 19,
-  chorus 12, delay 13, reverb 20, and `kRackCost` is the dear end, {14, 12, 20, 13, 14, 21},
-  held to the side every other term is held to. **The first-made of each type is still the
-  governor's lump of 5.3**, so every older sound gives up what it gave up before; the same
-  measure says one of each costs about 90 a pass (the sum of the medians; 93 on 3 Dec), which is a refit for the owner to hear, not a
-  stage's to make. Each further module on adds its type's cost (`rackExtraCost`). The ceiling
-  counts the further modules only - one of each type is every rack's by right - at four passes
-  (two hands and the heard pair) against half the voice budget, 175: two more reverbs fit, a
-  third does not; three more delays fit (3 x 14 x 4 = 168), a fourth does not. Past it Add greys a
-  type and says how many of each still fit, and a code over it plays nothing of the further
-  modules from the chain's end (`rackOver`, page and core).
+  chorus 12, delay 13, reverb 20, and `kRackCost` was the dear end, {14, 12, 20, 13, 14, 21}.
+  The first-made of each type stayed the governor's lump of 5.3, so every older sound gave up
+  what it gave up before. The same measure said one of each costs about 90 a pass, a refit for
+  the owner to hear rather than a stage's to make. It was made on 4 Dec (below). Each further
+  module on added its type's cost (`rackExtraCost`). The ceiling counts the further modules
+  only - one of each type is every rack's by right - at four passes (two hands and the heard
+  pair) against half the voice budget, 175. With R4's costs two more reverbs fitted and a third
+  did not, and three more delays fitted (3 x 14 x 4 = 168) and a fourth did not; since 4 Dec it is
+  one more reverb and four more delays. Past it Add greys a type and says how many of each still
+  fit, and a code over it plays nothing of the further modules from the chain's end (`rackOver`,
+  page and core).
 - **The pool.** Each type's banks come from a store keyed by rate, warmed off the audio thread
   (`warmRack`): the plugin on its message thread before handing over a setup, an edit, a
   program or a state (`warmsItself` false), the site's core in `load` and the edit itself. The
@@ -825,7 +826,51 @@ CLAUDE.md requires. Sizes are rough, in lines changed including tests.
   rack and the routings are both in the setup it records.
 - **Known limits.** The morph walks the first-made's sliders only (`MORPH_IDS` is fixed); a
   further module's knobs stay put across it. A further EQ shows its seven knobs on its line;
-  the drawn editor is the first EQ's. The governor still costs the first-made by the lump.
+  the drawn editor is the first EQ's. The governor costed the first-made by the lump until 4 Dec.
+
+### The governor costs the rack by type (4 Dec)
+
+The owner's call after a heavy rack dropped out in Logic: the governor believed there was room
+it did not have. Re-measured before anything changed (`core/tests/pieces/budget.py`'s rack case,
+natively, eleven rounds alone on the machine), and the lump replaced by what was measured.
+`rack_places.h` holds the numbers and how each was taken.
+
+- **What the measure found.** The rack's costs do not add: each type alone summed to 95 a pass,
+  all six on were 48.8. There is a running cost, paid once while any module but a Plane runs, and
+  the singles and the six agree on it exactly: about 9 a pass, the types' shares 4.9 (Space), 3.3
+  (EQ), 10.5 (phaser), 3.9 (chorus), 4.7 (delay) and 12.5 (reverb). Two hands are not twice one: a
+  module does part of its work once per rack per sample (its sweep and coefficients) and part once
+  per pair, and two hands double only the pairs. A further module is dearer than its type's share,
+  and a further reverb in two hands is about four times its first's pair work. The modes on top
+  (Drift, the shift, Phosphor) hold as measured on 1 Dec.
+- **What the governor asks.** A running cost of 6 per rack and 4 per pass; each first-made module's
+  tick per rack and step per pass, {3, 1, 9, 0, 1, 0} and {2, 3, 2, 5, 5, 14}; each further module
+  its own, {6, 3, 9, 4, 6, 0} and {1, 3, 6, 4, 3, 28}. The ticks are asked once per hand while the
+  upper hand has any of the rack as its own, since every module then ticks twice. In whole units at the
+  dear end, so every case measured asks at least its median and no more than 1.15 times it: one of
+  each 55 a pass (measured 48.8), in two hands 90 (79.6). The lump asked 5.3 for both.
+- **What changes for the player.** Nothing in the bank gives anything up at any chord up to twelve
+  notes a hand, in one hand or two, at blocks of 128, 512 or 1024 (the block size changes nothing).
+  Of the old library's 268 setups, 8 give up more than before, all two-handed with eight to twelve
+  notes a hand: one unison copy more, from a note or two a hand sooner (Supersaw and Choir at eight
+  a hand, keeping six copies of seven where they kept seven), or Piano and strings giving up its
+  pad's third copy at twelve a hand. No setup gives anything up at four notes in one hand. The other
+  way: every effect on, a second delay and a second reverb, a three-copy saw with twelve notes a
+  hand in two hands asked the old governor 321, so it kept every note (a copy given up), and measured
+  513 of the 350 (the median of eleven rounds). The new governor asks 348, gives up the unison and 17
+  of the 24 notes, and measures 363 (rounds 230 to 503): the rack alone is about 305 of the 350 there,
+  which leaves room for seven plain notes. In one hand the same rack asked 210, measured 320, and now
+  asks 314: under the budget either way, so nothing is given up.
+- **The ceiling.** It still counts the further modules only, each at a further module's share
+  (`kRackCost`, which keeps its meaning). One more reverb fits where two did, and four more delays where
+  three did. **One of each by right no longer holds at the worst passes:** with each hand having its
+  own rack, one of each asks 208 of the 350 there, and with the ceiling's 175 on top a full rack asks
+  383 before a voice plays, which the governor cannot bring under (it never lets the last voice go).
+  Kept as it was, for the owner to decide. Two ways out: count the first-made against a ceiling of their
+  own, or lower the further modules' ceiling to what one of each leaves.
+- **Known limits.** Two hands are costed at four passes of each module's step and measured nearer
+  three, so the governor is about 15 per cent dear there. The Plane bending beside the rack shares
+  about 5 of its running cost, which is still asked.
 
 ### R5, as built (3 Dec)
 
