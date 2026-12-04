@@ -20,6 +20,48 @@ tone moves, how slowly and how regularly, and tried four laws that keep moving s
 *Round 3: moving while held, slowly and without a pulse* is the current design wherever it differs from
 round 2, and recommends (f) Drift, and says plainly that two knobs would serve better than one.
 
+**Built, 4 Dec** (`core/include/scope/scanstring.h`; round 4, `round4.html`, plays it). The owner chose (f),
+Drift, after round 3. *Built: two knobs*, below, is the design as it now is wherever it differs from the
+rounds before it.
+
+## Built: two knobs
+
+**String**, 0 to 100, nought to start, and **Pace**, 0 to 100, 44 to start, both in *What Scan reads*
+behind the Picture's *Advanced*. That group now shows with one hand too; it hid without a split until
+today. Each knob is each hand's own under the Picture's link (`scanString`, `scanPace`, B twins
+`bScanString`, `bScanPace`; additive, no version bump). Neither is a modulation destination nor a host
+parameter, no preset uses either, and the morph walks both.
+
+- **String's path has two legs**, each round 3's (f) frame: each mode damped at a fraction of its own
+  critical, any mode faster than 1.5 Hz held at critical, the harmonics' rates spread three quarters of
+  an octave along the golden ratio's sequence (the hands' differently), and the whole rate wandering with
+  the picture's brightness. On the **first leg** the pull slows from 60 Hz to Pace's rate while the
+  damping loosens from critical to 0.6 of it: a firm, slowing lag. On the **second** the neighbours'
+  springs stiffen from nothing to the 4th harmonic's cutoff and the damping loosens on to a tenth.
+- **Placed by round 2's method, each leg within its own share.** Placed evenly over the whole path, the
+  slowing takes about two thirds of the knob, and closed loop the motion then rose over today's only
+  from about 60. So the first leg is given String's first half and each leg's twentieths are spaced evenly
+  within it (`round4/arc4.py`). Half is as short as the first leg goes with every open-loop step within 8
+  dB of the smallest (5.7 to 7.5 dB here). At 45%, with the first leg loosening further, the spread was
+  9 to 11 dB. *The cost*: the motion grows over String's top half, against (f)'s top quarter, but not from
+  its first fifth as *Two knobs* hoped. The 8 dB bound is what holds it there.
+- **Pace** is the pull's rate where the first leg ends, 0.25 to 1.2 Hz on a log scale, and with it how
+  far the rate wanders: an octave and a half either way at 0.25 Hz, an octave at 0.5, a third of one at
+  1.2 (one plus half the octaves under 0.5 Hz). Without the wander the slow end is still the less
+  regular of the two, since the slow rate itself does most of it.
+- **Pace's default is 44**, 0.50 Hz with an octave of wander, which is (f) at full exactly. Of Pace 29 to
+  59, six realisations each, 44 and 49 tied as the nearest to round 3's (f) at 100 (`round4/pace4.py`).
+  **The one-knob law is String with Pace fixed at 44.**
+- **Paint**: a string for each painted voice lives in its brush's slot (made with the painter),
+  rather than in `Voice` as *The engine* proposed. The slot is the voice's own reading's home already,
+  and it forgets the string as it takes a new voice. Mono's and Dyad's line has one string of its own.
+- **Cost**: 4.3 to 5 µs a string a frame with its coefficients remade, measured
+  (`scanstring_cpp cost`), twice *Cost*'s estimate. Sixteen painted voices are under 0.5% of a core.
+  The governor does not count it.
+- **Check 2's nulls and the Pace check** are as amended by round 3, with one change found on the way.
+  A Pace whose rate does not wander was meant as the null for "the slow end is less regular". It still
+  read the slow end less regular, so the null is a Pace that does nothing.
+
 ## What it is
 
 Scan reads 256 points of light round its circle sixty times a second, and the voice's wave is

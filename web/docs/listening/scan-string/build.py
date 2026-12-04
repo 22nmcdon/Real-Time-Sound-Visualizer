@@ -20,8 +20,9 @@ INC = os.path.join(BUILD, "include-proto")
 PATCHES = {
     "scan.h": [
         ('#include "scope/wave.h"\n', '#include "scope/wave.h"\n#include "sstring.h"\n'),
-        ("if (into && scanTables(*points, *into)) core.setScanTable(into, layer);",
-         "if (into && scanTables(sstring::stringed(l, *points, elapsedMs), *into)) core.setScanTable(into, layer);"),
+        # Since the build (4 Dec) scanTables takes the core's own string too; at its nought it is not run.
+        ("if (into && scanTables(*points, *into, string)) core.setScanTable(into, layer);",
+         "if (into && scanTables(sstring::stringed(l, *points, elapsedMs), *into, string)) core.setScanTable(into, layer);"),
     ],
     # Round 2's (b) swings on a note: each note-on is counted for it. Counting changes no sound.
     "keyboard.h": [

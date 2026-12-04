@@ -1,0 +1,8 @@
+Pace 29  distance 5.17  crossed -17.4/99/0.32  pad -14.1/95/0.31  fifths -15.0/99/0.23  saw -10.8/96/0.37
+Pace 34  distance 5.73  crossed -17.1/99/0.38  pad -14.5/98/0.27  fifths -15.5/99/0.30  saw -11.0/95/0.33
+Pace 39  distance 6.60  crossed -17.8/99/0.41  pad -12.9/95/0.25  fifths -14.7/99/0.57  saw -11.5/95/0.35
+Pace 44  distance 4.23  crossed -17.6/100/0.36  pad -13.9/96/0.29  fifths -14.0/98/0.47  saw -11.6/94/0.37
+Pace 49  distance 4.23  crossed -19.7/99/0.32  pad -15.0/93/0.24  fifths -11.4/95/0.34  saw -13.6/95/0.39
+Pace 54  distance 7.43  crossed -20.2/99/0.26  pad -16.3/96/0.27  fifths -12.0/91/0.27  saw -14.8/97/0.55
+Pace 59  distance 11.33  crossed -20.8/100/0.35  pad -16.4/96/0.23  fifths -12.2/87/0.26  saw -14.9/98/0.74
+(f) 100          crossed -19.4/100/0.27  pad -14.2/95/0.26  fifths -13.7/97/0.35  saw -11.5/93/0.41

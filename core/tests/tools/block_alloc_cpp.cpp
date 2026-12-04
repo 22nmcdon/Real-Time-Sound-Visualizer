@@ -219,6 +219,18 @@ int main(int argc, char** argv) {
   if (path == "space") { slide("sp1-swing", u"50"); slide("sp1-offset", u"80"); }
   // The Chorus and the Delay on (1 Dec), to go between their modes as the blocks go.
   if (path == "delaymodes") { slide("ch1-mix", u"50"); slide("dl1-mix", u"40"); slide("dl1-feedback", u"80"); }
+  /* Scan String at full in both hands (4 Dec): in the trace a string a layer, in Paint one a voice, with notes
+     struck and let go so voices take and leave their slots' strings as the blocks go. */
+  if (path == "string" || path == "stringpaint") slide("scanString", u"100");
+  if (path == "stringpaint") ins.apply(Instrument::click("drawPaint"));
+  const auto strung = [&]() {
+    long n = ins.scan().string(0).steps() + ins.scan().string(1).steps();
+    if (const scope::Painter* p = ins.painter()) {
+      for (std::size_t k = 0; k < scope::kPaintBrushes; k++) n += p->slotString(k).steps();
+      n += p->lineString().steps();
+    }
+    return n;
+  };
   if (path == "arp") ins.apply(Instrument::control("arpMode", str("up")));
   if (path == "score") ins.apply(Instrument::control("scoreOn", scope::Json::boolean(true)));
   // The wheel given to the Picture amount (11 Nov), as Expression's Wheel menu gives it.
@@ -253,7 +265,7 @@ int main(int argc, char** argv) {
         inL[static_cast<std::size_t>(i)] = static_cast<float>(0.4 * std::sin((tick * block + i) * 0.05));
         inR[static_cast<std::size_t>(i)] = static_cast<float>(0.3 * std::sin((tick * block + i) * 0.031));
       }
-      const bool striking = path == "notes" || path == "orbit" || path == "noteplanes" || path == "noteplanes1";
+      const bool striking = path == "notes" || path == "orbit" || path == "noteplanes" || path == "noteplanes1" || path == "stringpaint";
       if (striking && tick % 8 == 0) for (const auto& m : on) events.push_back({ block / 5, m, 3 });
       if (striking && tick % 8 == 4) for (const auto& m : off) events.push_back({ block / 3, m, 3 });
       // On `wheel`, the pitch wheel and the mod wheel moving every block, as a player's hand on them sends.
@@ -354,6 +366,7 @@ int main(int argc, char** argv) {
   play(static_cast<int>(std::ceil(20 * rate / block)), false);
   bornFirst = newest();
   const double stepsFirst = ins.score().steps;
+  const long strungFirst = strung();
   const long a0 = allocations.load(), b0 = bytes.load();
   play(400, true);
   const long spent = allocations.load() - a0, size = bytes.load() - b0;
@@ -402,6 +415,8 @@ int main(int argc, char** argv) {
   if (path == "noteplanes" || path == "noteplanes1") did = tailsMost * ins.generator().rack().planeCount();
   // orbit (1 Dec): the most of Orbit's rings let go heard at once in the counted blocks.
   if (path == "orbit") did = tailsMost;
+  // string, stringpaint (4 Dec): the strings' steps in the counted blocks - the trace's layers', or Paint's voices'.
+  if (path == "string" || path == "stringpaint") did = static_cast<double>(strung() - strungFirst);
   // rackedit (R4): the edits the engine took whole, every module its bank; and after it, the module-sized allocations in the edits.
   if (path == "rackedit" || path == "rackeditcold") {
     std::printf("%s %ld %ld %ld %ld\n", path.c_str(), spent, size, rackEdits, large.load());

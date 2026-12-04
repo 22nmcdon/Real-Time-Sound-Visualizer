@@ -358,7 +358,9 @@ ADVANCED = r"""async (extra) => {
   setPictureOpen(true); await wait(150);
   const box = el.picturePanel.getBoundingClientRect();
   const link = el.pictureMore.getBoundingClientRect(), bar = el.pictureBar.getBoundingClientRect();
-  const shown = [el.pictureMovesRow, el.scanReadsRow, el.pictureRiseRow, el.pictureFallRow].map((r) => !r.hidden && !!r.offsetParent);
+  // And Scan String's two rows (4 Dec), there always.
+  const shown = [el.pictureMovesRow, el.scanReadsRow, el.pictureRiseRow, el.pictureFallRow, el.scanStringRow, el.scanPaceRow]
+    .map((r) => !r.hidden && !!r.offsetParent);
   /* Anchored to its link (23 Nov, the owner's): its left edge within 3 px of the link's,
      its bottom above the Picture bar - so it never covers the link that closes it. */
   const placed = (b) => ({ inside: b.top >= 0 && b.bottom <= innerHeight + 1 && b.left >= 0 && b.right <= innerWidth + 1,
@@ -376,7 +378,7 @@ ADVANCED = r"""async (extra) => {
   el.bInkSwatches.style.maxWidth = '100px'; const inksNull = rowsOf(); el.bInkSwatches.style.maxWidth = '';
   const out = Object.assign(placed(box), { inks, inksNull,
                 over: el.picturePanel.scrollHeight - el.picturePanel.clientHeight, shown, moved: face() !== before,
-                knobs: [el.pictureRise, el.pictureFall].every((i) => i.classList.contains('knob-dial')) });
+                knobs: [el.pictureRise, el.pictureFall, el.scanString, el.scanPace].every((i) => i.classList.contains('knob-dial')) });
   // The null: the placement it had until 23 Nov, the window's right and above the bar where it fits.
   const z = pageZoom || 1, width = el.picturePanel.offsetWidth, height = el.picturePanel.offsetHeight;
   el.picturePanel.style.left = Math.round(Math.max(16, innerWidth - width - 16)) + 'px';
@@ -449,9 +451,9 @@ with sync_playwright() as pw:
             null("Play with a figure area 2000 px tall scrolls (%s px)" % m["scroll"], not PF.judge(m)["fit"])
         p.evaluate("() => { if (midi.layers.mode !== 'off') el.midiTwoHands.click(); setFigSub('amp'); }")
         adv = p.evaluate(ADVANCED, 0)
-        check("the Picture's Advanced at %dx%d, split and on Custom - Reads, Pictures, Responds to, Rise, fall and its two "
-              "knobs - is inside the window and does not scroll" % (w, h),
-              adv["inside"] and adv["over"] <= 1 and adv["shown"] == [True] * 4 and adv["knobs"], str(adv))
+        check("the Picture's Advanced at %dx%d, split and on Custom - Reads, Pictures, String and Pace, Responds to, Rise, fall and "
+              "its two knobs - is inside the window and does not scroll" % (w, h),
+              adv["inside"] and adv["over"] <= 1 and adv["shown"] == [True] * 6 and adv["knobs"], str(adv))
         check("both hands' inks at %dx%d are rows of swatches inside the panel, six and seven, each on one line" % (w, h),
               adv["inks"] == [{"n": 6, "line": True, "inside": True}, {"n": 7, "line": True, "inside": True}], str(adv["inks"]))
         null("the second row squeezed to 100 px wraps, and is seen to", not adv["inksNull"][1]["line"], str(adv["inksNull"]))

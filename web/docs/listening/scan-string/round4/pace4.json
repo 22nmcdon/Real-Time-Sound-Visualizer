@@ -1,0 +1,265 @@
+{
+ "f": {
+  "crossed": {
+   "motion": -19.4,
+   "swell": -19.5,
+   "tremolo": -42.6,
+   "share": 100,
+   "acf": 0.27
+  },
+  "pad": {
+   "motion": -14.2,
+   "swell": -14.4,
+   "tremolo": -27.3,
+   "share": 95,
+   "acf": 0.26
+  },
+  "fifths": {
+   "motion": -13.7,
+   "swell": -13.8,
+   "tremolo": -28.6,
+   "share": 97,
+   "acf": 0.35
+  },
+  "saw": {
+   "motion": -11.5,
+   "swell": -11.8,
+   "tremolo": -23.0,
+   "share": 93,
+   "acf": 0.41
+  }
+ },
+ "pace": {
+  "29": {
+   "measures": {
+    "crossed": {
+     "motion": -17.4,
+     "swell": -17.4,
+     "tremolo": -39.6,
+     "share": 99,
+     "acf": 0.32
+    },
+    "pad": {
+     "motion": -14.1,
+     "swell": -14.3,
+     "tremolo": -27.1,
+     "share": 95,
+     "acf": 0.31
+    },
+    "fifths": {
+     "motion": -15.0,
+     "swell": -15.1,
+     "tremolo": -33.3,
+     "share": 99,
+     "acf": 0.23
+    },
+    "saw": {
+     "motion": -10.8,
+     "swell": -10.9,
+     "tremolo": -24.9,
+     "share": 96,
+     "acf": 0.37
+    }
+   },
+   "distance": 5.17
+  },
+  "34": {
+   "measures": {
+    "crossed": {
+     "motion": -17.1,
+     "swell": -17.2,
+     "tremolo": -39.4,
+     "share": 99,
+     "acf": 0.38
+    },
+    "pad": {
+     "motion": -14.5,
+     "swell": -14.6,
+     "tremolo": -30.5,
+     "share": 98,
+     "acf": 0.27
+    },
+    "fifths": {
+     "motion": -15.5,
+     "swell": -15.5,
+     "tremolo": -34.0,
+     "share": 99,
+     "acf": 0.3
+    },
+    "saw": {
+     "motion": -11.0,
+     "swell": -11.2,
+     "tremolo": -24.0,
+     "share": 95,
+     "acf": 0.33
+    }
+   },
+   "distance": 5.73
+  },
+  "39": {
+   "measures": {
+    "crossed": {
+     "motion": -17.8,
+     "swell": -17.8,
+     "tremolo": -40.4,
+     "share": 99,
+     "acf": 0.41
+    },
+    "pad": {
+     "motion": -12.9,
+     "swell": -13.1,
+     "tremolo": -26.0,
+     "share": 95,
+     "acf": 0.25
+    },
+    "fifths": {
+     "motion": -14.7,
+     "swell": -14.8,
+     "tremolo": -33.4,
+     "share": 99,
+     "acf": 0.57
+    },
+    "saw": {
+     "motion": -11.5,
+     "swell": -11.8,
+     "tremolo": -24.4,
+     "share": 95,
+     "acf": 0.35
+    }
+   },
+   "distance": 6.6
+  },
+  "44": {
+   "measures": {
+    "crossed": {
+     "motion": -17.6,
+     "swell": -17.6,
+     "tremolo": -42.0,
+     "share": 100,
+     "acf": 0.36
+    },
+    "pad": {
+     "motion": -13.9,
+     "swell": -14.0,
+     "tremolo": -27.5,
+     "share": 96,
+     "acf": 0.29
+    },
+    "fifths": {
+     "motion": -14.0,
+     "swell": -14.1,
+     "tremolo": -30.1,
+     "share": 98,
+     "acf": 0.47
+    },
+    "saw": {
+     "motion": -11.6,
+     "swell": -11.9,
+     "tremolo": -23.7,
+     "share": 94,
+     "acf": 0.37
+    }
+   },
+   "distance": 4.23
+  },
+  "49": {
+   "measures": {
+    "crossed": {
+     "motion": -19.7,
+     "swell": -19.7,
+     "tremolo": -41.8,
+     "share": 99,
+     "acf": 0.32
+    },
+    "pad": {
+     "motion": -15.0,
+     "swell": -15.3,
+     "tremolo": -26.3,
+     "share": 93,
+     "acf": 0.24
+    },
+    "fifths": {
+     "motion": -11.4,
+     "swell": -11.6,
+     "tremolo": -24.1,
+     "share": 95,
+     "acf": 0.34
+    },
+    "saw": {
+     "motion": -13.6,
+     "swell": -13.8,
+     "tremolo": -27.0,
+     "share": 95,
+     "acf": 0.39
+    }
+   },
+   "distance": 4.23
+  },
+  "54": {
+   "measures": {
+    "crossed": {
+     "motion": -20.2,
+     "swell": -20.3,
+     "tremolo": -43.0,
+     "share": 99,
+     "acf": 0.26
+    },
+    "pad": {
+     "motion": -16.3,
+     "swell": -16.5,
+     "tremolo": -30.3,
+     "share": 96,
+     "acf": 0.27
+    },
+    "fifths": {
+     "motion": -12.0,
+     "swell": -12.4,
+     "tremolo": -22.6,
+     "share": 91,
+     "acf": 0.27
+    },
+    "saw": {
+     "motion": -14.8,
+     "swell": -14.9,
+     "tremolo": -30.6,
+     "share": 97,
+     "acf": 0.55
+    }
+   },
+   "distance": 7.43
+  },
+  "59": {
+   "measures": {
+    "crossed": {
+     "motion": -20.8,
+     "swell": -20.8,
+     "tremolo": -44.7,
+     "share": 100,
+     "acf": 0.35
+    },
+    "pad": {
+     "motion": -16.4,
+     "swell": -16.6,
+     "tremolo": -30.7,
+     "share": 96,
+     "acf": 0.23
+    },
+    "fifths": {
+     "motion": -12.2,
+     "swell": -12.8,
+     "tremolo": -21.0,
+     "share": 87,
+     "acf": 0.26
+    },
+    "saw": {
+     "motion": -14.9,
+     "swell": -15.0,
+     "tremolo": -31.3,
+     "share": 98,
+     "acf": 0.74
+    }
+   },
+   "distance": 11.33
+  }
+ }
+}

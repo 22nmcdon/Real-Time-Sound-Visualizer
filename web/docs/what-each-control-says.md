@@ -467,6 +467,8 @@ Shown only while the screen is enlarged (G4). All of them are the look's alone.
 |---|---|---|---|---|
 | scanReadsA | Reads (Lower) | Whose picture the lower hand’s Scan reads: its own, the upper’s, or both averaged. Crossed, each hand’s tone comes from the other’s figure. | 139 | yes — shown only while each hand draws a figure; crossed loops are reined in together when either runs away |
 | scanReadsB | Reads (Upper) | Whose picture the upper hand’s Scan reads: its own, the lower’s, or both averaged. Shown only while each hand draws a figure of its own. | 136 | - |
+| scanString | String | How loosely the wave hangs from what Scan reads. Higher, and the tone lags the picture, overshoots and drifts, and a held chord keeps moving. | 141 | yes — Scan String (4 Dec, web/docs/scan-string.md): a string between the reading and the wave, each harmonic its own slow swing; at nought, today's Scan to the bit; each hand's own on the Picture's link; faint while the hand's Scan is at nought; neither a modulation destination nor a host knob |
+| scanPace | Pace | How fast the string drifts: slow and uneven at the bottom, quicker and steadier at the top. Does nothing while String is at nought. | 131 | yes — the swing's rate, 0.25 to 1.2 Hz, and how far it wanders, an octave and a half either way at the slow end; faint while String is at nought |
 | pictureMovesA | Pictures (Lower) | Whose sound the lower hand’s picture moves through the Amount: its own, the upper’s, or both. A sound hearing two takes their average. | 134 | - |
 | pictureMovesB | Pictures (Upper) | Whose sound the upper hand’s picture moves through the Amount: its own, the lower’s, or both. Shown only while each hand draws a figure. | 136 | - |
 

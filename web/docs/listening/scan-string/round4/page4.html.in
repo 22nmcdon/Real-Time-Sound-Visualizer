@@ -1,0 +1,110 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan String, round 4</title><style>{{style}}{{extra}}</style></head><body><main>
+<h1>Scan String, round 4</h1>
+<p class="soft">The fourth listening round for <code>web/docs/scan-string.md</code>, 4 Dec, and the first from the
+built instrument. <a href="index.html">Round 1</a>, <a href="round2.html">round 2</a> and
+<a href="round3.html">round 3</a> are still where they were.</p>
+<nav><a href="#summary">Summary</a><a href="#listen">Listen</a><a href="#travel">String's travel</a><a href="#pace">Pace's default</a><a href="#placing">Placing String</a><a href="#ask">For you</a><a href="#how">How this was made</a></nav>
+
+<div class="box plain">
+<p><b>What you chose.</b> Round 3's (f), Drift: it moves while a chord is held, as round 1 did, but slowly
+and without a steady beat. You also said the change should be slower and subtler than round 1's quick
+back-and-forth.</p>
+<p><b>What changed.</b> It is built, as two knobs under <i>What Scan reads</i> in the Picture's
+<i>Advanced</i>:</p>
+<ul>
+<li><b>String</b> is how much it moves. At nought the sound is exactly today's. Its first half firms up and
+slows a lag behind the picture. Its second half loosens the string, so the drift grows towards the top.</li>
+<li><b>Pace</b> is how fast it drifts, from about a quarter of a swing a second to just over one. The slow
+end also wanders the most, so it is the least regular. Pace does nothing while String is at nought, and its
+row is faint then.</li>
+</ul>
+<p>At Pace 44, its default, String at 100 is round 3's (f) at 100. If you would rather have one knob, that
+is the law: Pace fixed at 44.</p>
+<p><b>How to listen.</b> The same four sounds and 32-second clips as round 3: one chord held for 20 seconds,
+a change to another held for 10, then let go. String at 40, 70 and 100, each at Pace's slow end, its default
+and its fast end, beside today's sound. Every clip is matched in loudness. The plot under each clip is the
+tone's colour moving over the clip: green for the slow swell, red for the quick tremolo.</p>
+</div>
+
+<h2 id="summary">Summary</h2>
+<p>While the first chord is held, from 2 seconds after it struck, one render a clip. Each cell gives the four
+sounds in order: Crossed hands · Slow pad · Turning fifths · Saw. <b>Motion</b> is how much the colour moves
+(higher is more); <b>Under 2 Hz</b> the share of it that is slow; <b>Regularity</b> how much it repeats
+itself, from 0 (a wander) to 1 (a metronome). These sounds wander by themselves, so a single render can
+differ from another by a few dB and a tenth or two of regularity.</p>
+{{summary}}
+<div class="box decide-box"><span class="tag decide">What it says</span><ul>
+<li><b>At Pace 44, String 100 is round 3's (f) at 100.</b> Motion -18.3, -13.4, -14.5 and -13.1 dB,
+97 to 100% of it under 2 Hz, regularity 0.18 to 0.49 (today's 0.40 to 0.74).</li>
+<li><b>Along String at Pace 44 the motion grows over the top half.</b> It sits near today's to about 50
+(stiller there on Turning fifths, -27.0 dB at 50 against today's -20.2), then rises from 60 to 100. That
+is the knob's first half being a firm lag (<i>Placing String</i>, below).</li>
+<li><b>Pace's slow end brings the motion in sooner.</b> At Pace 0 String 70 already moves more than today
+on Crossed hands (-19.2 against -25.4 dB), and String 100 is the least regular of all on three sounds
+(0.23 to 0.28).</li>
+<li><b>Pace's fast end is stiller, and steadier.</b> At Pace 100, String 100 moves less than today on
+Crossed hands (-28.1 dB) and is regular on the pad, Turning fifths and the saw (0.63, 0.85 and 0.91): with
+the pull at 1.2 Hz most of the string is held firm, so as not to pulse, and the chord's own slow beat is
+what is left. If you hear the fast end as too still, Pace's range can stop lower.</li>
+<li><b>No tremolo anywhere.</b> At every 5% of String, at Pace 44 and at Pace 100, the tremolo while a
+chord is held is no more than today's (the core's checks; round 1 was 7 to 12 dB over).</li>
+</ul></div>
+
+<h2 id="listen">Listen</h2>
+{{rows}}
+<div class="box judgement-box"><span class="tag judgement">What to listen for</span>
+<ul>
+<li>Along String at one Pace: does the motion grow, and does it still wander rather than pulse at 100?</li>
+<li>Along Pace at String 100: is the slow end the drift you wanted, and is the fast end too quick?</li>
+<li>At String 40 the tone lags the picture and is often stiller than today's. That is the first half of the
+knob doing what it does (below, <i>Placing String</i>).</li>
+<li>Today's own slow pulse, once every 2.6 seconds on three of the four, is the chord's equal-tempered fifth
+beating. It is the chord, not the string.</li>
+</ul></div>
+
+<h2 id="travel">String's travel</h2>
+<p>At every tenth of String, Pace 44, one render a step.</p>
+<h3>Motion</h3>
+{{t_motion}}
+<h3>Regularity</h3>
+{{t_acf}}
+
+<h2 id="pace">Pace's default</h2>
+<p>Pace's default was to be whichever Pace, at String 100, best matches round 3's (f) at 100. Six renders
+each, started a few milliseconds apart, the measures averaged. The distance adds the motion's difference
+over 3 dB, the share's over 5 points and the regularity's over 0.1, over the four sounds. Pace 44 and 49 tie,
+and 44 is (f)'s own setting: a 0.50 Hz pull wandering an octave either way. So 44 is the default, and the
+one-knob value.</p>
+{{pace}}
+
+<h2 id="placing">Placing String</h2>
+<p>Round 2's method places a knob so that every 5% moves each sound's tables by the same amount, measured
+on its own recorded picture with nothing fed back. On String's path, slowing the pull from 60 times a second
+to Pace's rate is about two thirds of that amount. Placed evenly that way, the drift would live only in the
+top third of the knob. So each half of the path is placed evenly within its own half of the knob, the slowing
+in the first half and the loosening in the second. Half is as short as the first half can be while every
+step stays within 8 dB of the smallest, the evenness bound round 2 set. Shorter, at 45% with a looser first
+half, the steps spread by 9 to 11 dB.</p>
+{{ladder}}
+
+<h2 id="ask">For you</h2>
+<div class="box decide-box"><span class="tag decide">Questions</span><ul>
+<li><b>Two knobs or one?</b> If one, String with Pace at 44.</li>
+<li><b>Where the drift starts on String.</b> It grows over the top half, where round 3's grew over the top
+quarter. The 8 dB evenness bound stops it starting lower. If you want it from about 40, the first half can be
+shortened and that bound loosened to about 11 dB; that is your call, not the build's.</li>
+<li><b>Pace's ends.</b> Is the slow end slow enough, and is the fast end still a drift rather than a wobble?</li>
+<li><b>Presets, the strip, a host knob.</b> As before: no preset uses String, it is behind Advanced, and it
+is not a host parameter.</li>
+</ul></div>
+
+<h2 id="how">How this was made</h2>
+<p>Every clip is rendered by the built core (<code>core/include/scope/scanstring.h</code>), with String and
+Pace set in the clip's setup and nothing patched. The rig is in <code>round4/</code>: <code>r4.py</code>
+the phrase and measures (round 3's), <code>study4.py</code> the clips, <code>page4.py</code> this page,
+<code>arc4.py</code> the placement, <code>travel4.py</code> String's travel under trial laws,
+<code>pace4.py</code> Pace's default. <code>build4.py</code> builds a copy of the core whose law reads its
+constants from the environment, used only to try laws before one was built. The checks are the core's
+<code>core/tests/pieces/scanstring.py</code> and the face's <code>web/tests/scanstringtest.py</code>.</p>
+</main></body></html>

@@ -509,13 +509,25 @@ class Painter {
      the one its phase runs at - into the brush's slot, avoiding the three
      the layer is playing. Null for none, and while a setup lands. */
   CycleTables* readLine(int layer, int id, double hz, double soft, const CycleTables* a, const CycleTables* b,
-                        const CycleTables* c) {
+                        const CycleTables* c, const ScanStringIn& string = {}) {
     const PaintBrush* brush = find(layer, id);
     if (!brush) return nullptr;
     field();
     if (!readRing(layout_->ring(hz), soft, points_)) return nullptr;
     CycleTables* into = slots_[brush->slot].tables->fresh(a, b, c);
-    return into && scanTables(points_, *into) ? into : nullptr;
+    // The line's one string (Scan String), the trace's layer's in Paint: it keeps its shape from note to note.
+    ScanStringIn in = string;
+    in.string = &line_;
+    return into && scanTables(points_, *into, in) ? into : nullptr;
+  }
+  /* Every string forgets its shape (Scan String): while a setup lands, and as
+     the screen turns to Paint, so the first reading after seeds each at rest. */
+  // A slot's Scan String and the line's, for a harness.
+  const ScanString& slotString(std::size_t slot) const { return slots_[slot < kPaintBrushes ? slot : 0].string; }
+  const ScanString& lineString() const { return line_; }
+  void forgetStrings() {
+    for (auto& s : slots_) s.string.unseat();
+    line_.unseat();
   }
 
   // Clear (step 2): the canvas wiped, as the trace's Clear wipes its grid; the brushes go on.
@@ -545,7 +557,8 @@ class Painter {
   /* Each voice's ring read into a table of its own, through its slot, at the
      layer's Scan: nothing for a layer at no depth or while a setup lands. The
      generator plays each voice's table as it played the layer's. */
-  void readRings(std::vector<Voice>* const voices[2], const std::array<double, 2>& depth, double soft, bool frozen) {
+  void readRings(std::vector<Voice>* const voices[2], const std::array<double, 2>& depth, double soft, bool frozen,
+                 const std::array<double, 2>& string = {}, const std::array<double, 2>& pace = {}, double dt = 0) {
     field();
     for (int layer = 0; layer < 2; layer++) {
       if (!voices[layer] || !(depth[static_cast<std::size_t>(layer)] > 0)) continue;
@@ -554,12 +567,15 @@ class Painter {
         const PaintBrush* b = find(layer, v.born);
         if (!b) continue;
         v.painted = true;
-        if (frozen) continue;
+        if (frozen) { slots_[b->slot].string.unseat(); continue; }
         // The ring at the pitch it sounds, bent with the rest (step 3): the bend moves the brush and what it reads alike.
         const double hz = (v.hz > 0 ? v.hz : v.freq) * controls_.bend;
         if (!readRing(layout_->ring(hz), soft, points_)) continue;
         CycleTables* into = slots_[b->slot].tables->fresh(v.paintTable, v.paintPrev, v.paintNext);
-        if (into && scanTables(points_, *into)) v.paintTable = into;
+        // Each voice's own Scan String, in its slot, at its hand's String and Pace.
+        const auto l = static_cast<std::size_t>(layer);
+        const ScanStringIn in { &slots_[b->slot].string, string[l], pace[l], dt, layer };
+        if (into && scanTables(points_, *into, in)) v.paintTable = into;
       }
     }
   }
@@ -646,7 +662,11 @@ class Painter {
 
  private:
   struct Struck { int note = 0, layers = 0; double impact = 0, at = -1; };
-  struct Slot { std::int32_t owner = 0; std::unique_ptr<ScanTables> tables; };
+  /* A brush's slot: its tables, and its voice's Scan String (4 Dec,
+     scanstring.h), made with the painter so a voice born mid-chord allocates
+     nothing; it forgets its shape as the slot takes a new voice, so the voice
+     starts at rest on its own first reading. */
+  struct Slot { std::int32_t owner = 0; std::unique_ptr<ScanTables> tables; ScanString string; };
 
   PaintBrush* find(int layer, int born) {
     for (auto& b : brushes_) if (b.serial && b.layer == layer && b.born == born) return &b;
@@ -698,6 +718,7 @@ class Painter {
     const int fifths = ((v.note - (low > 999 ? v.note : low)) * 7 % 12 + 12) % 12, steps = std::min(fifths, 12 - fifths);
     b->ink = steps <= 1 ? 0 : steps <= 4 ? 1 : 2;
     slots_[slot].owner = b->serial;
+    slots_[slot].string.unseat();
     // The strike that made it, if the keyboard handed one.
     for (auto& s : struck_) {
       if (s.at >= 0 && s.note == v.note && (s.layers & (1 << layer))) { b->impact = s.impact; s.at = -1; break; }
@@ -1319,6 +1340,7 @@ class Painter {
   std::array<std::vector<float>, 2> knifeLaid_ { std::vector<float>(kPaintN * kPaintN, 0.f), std::vector<float>(kPaintN * kPaintN, 0.f) };
   std::array<std::vector<std::uint32_t>, 2> knifeOfRun_ { std::vector<std::uint32_t>(kPaintN * kPaintN, 0u), std::vector<std::uint32_t>(kPaintN * kPaintN, 0u) };
   std::array<Slot, kPaintBrushes> slots_ {};
+  ScanString line_;  // Mono's and Dyad's one string (readLine)
   std::array<Struck, 16> struck_ {};
   std::int32_t serials_ = 0;
   std::vector<PaintStamp> stamps_;

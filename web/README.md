@@ -9486,3 +9486,29 @@ than mends a seen fault.
   the body's sizes in the detail. If it reads nought again, the detail will say which. The block
   taken out before the read turns both red. The general rule: **if the reading forces the layout
   it needs, do not wait for it; a wait is only a window for something else to happen.**
+
+## Scan String built: placing a knob open loop does not place what the loop does (4 Dec)
+
+Scan String (`core/include/scope/scanstring.h`, `web/docs/scan-string.md`) went in as round 3's law (f),
+Drift, on two knobs, String and Pace. Three things a future reader would otherwise find again:
+
+- **An even placement in the tables is not an even placement in the sound.** Round 2's method places a
+  knob so that each twentieth moves a sound's tables the same distance, open loop, on its own recorded
+  readings. On String's path the pull slowing from 60 Hz to Pace's rate is about two thirds of that
+  distance, so placed that way the first two thirds of the knob are a firm lag, stiller than today,
+  and the drift the owner asked for lives in the top third - closed loop, motion while held only rose
+  over today's from about 60 (`web/docs/listening/scan-string/round4/travel4.py`). Each leg is now
+  placed by the method within its own share of the knob, and the first leg is given half. Half is as
+  short as it goes with every step still within 8 dB of the smallest, the bound the evenness was built
+  to; 45% with a looser first leg reached 9 to 11 dB. So the bound and the owner's wish pull against
+  each other, and the build sits on the bound. The general rule: **a placement measured open loop
+  spaces what the tables see, not what the loop does with them; measure the closed loop too before
+  saying where on a knob something happens.**
+- **A knob on a step of one cannot be nudged a ten-thousandth.** The study's realisations moved its
+  knob by 1e-4 to send the closed loop down another path. A setup's `scanString` is held to its
+  slider's step, so 50.0001 is 50: the round-4 rig and the core's piece start the phrase a few
+  milliseconds later instead (`NUDGES`), which the loop takes as another path just the same.
+- **One realisation of a closed loop chooses nothing.** Pace's default was to be whichever Pace best
+  matched round 3's (f) at full. With three realisations the distance from (f) went 4.4, 9.5, 7.7, 4.8
+  and 6.5 across Pace 34 to 54, non-monotone; with six, Pace 44 and 49 tied at 4.2 and 44 is (f)'s own
+  endpoint. Average enough renders that the loop's own wander is smaller than what is being chosen.

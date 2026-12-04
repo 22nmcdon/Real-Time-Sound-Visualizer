@@ -102,6 +102,9 @@ inline constexpr RangeSpec kRanges[] = {
   { "oscScan", 0, 100, 1, 0 },
   { "scanStrike", 0, 100, 1, 50 },
   { "scanSoft", 0, 60, 1, 30 },
+  // Scan String and its Pace (4 Dec), in What Scan reads.
+  { "scanString", 0, 100, 1, 0 },
+  { "scanPace", 0, 100, 1, 44 },
   { "scanMemory", 0, 100, 1, 0 },
   { "filterCutoff", 0, 1000, 1, 566 },
   { "filterRes", 0, 100, 1, 0 },
@@ -373,7 +376,7 @@ inline constexpr const char* kMorphIds[] = {
   "dl1-tone", "dl1-lowCut", "dl1-width", "dl1-wow", "dl1-shift", "rv1-mix", "rv1-size", "rv1-tone", "rv1-pre", "rv1-spread", "bar0", "bar1", "bar2", "bar3",
   "bar4", "bar5", "bar6", "bar7", "bar8", "freq", "phase", "oscFm", "oscBend", "oscBendAt", "oscRing", "oscSync",
   "oscSub", "oscSpread", "shpDrive", "shpFold", "vcfCut", "vcfRes", "vcfTrack", "vcfEnvAmt", "vcfAtk", "vcfDec",
-  "vcfSus", "vcfRel", "vcfDelay", "vcfHold", "vcfVel", "inputDepth", "filterCutoff", "filterRes",
+  "vcfSus", "vcfRel", "vcfDelay", "vcfHold", "vcfVel", "inputDepth", "scanString", "scanPace", "filterCutoff", "filterRes",
   // The sound's own Width (16 Nov), in the Picture section after Scan's three: the setup's, so walked.
   "oscScan", "scanStrike", "scanSoft", "soundWidth", "menvAtk", "menvDec", "menvSus", "menvRel", "menvDelay", "menvHold",
 };

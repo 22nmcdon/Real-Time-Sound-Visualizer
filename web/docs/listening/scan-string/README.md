@@ -59,3 +59,23 @@ equal-tempered fifths beating against their roots' third harmonics (330 - 329.63
 `sstring.h` gains each harmonic's own constant-Q damping (`SS_ZOWN`), the calm above a rate on the mode's
 own frequency (`SS_ZHZ`), the spread (`SS_SPREAD`) and the picture-led drift of the rate (`SS_WANDER`,
 `SS_WTAU`). All are off unless set, so rounds 1 and 2 render as they did.
+
+## Round 4 (4 Dec): the built instrument, on two knobs
+
+The owner chose (f) Drift. It is built (`core/include/scope/scanstring.h`) as String and Pace; `round4.html` is
+the page, rendered from the core as built. `round4/` holds what made it.
+
+    python3 web/docs/listening/scan-string/round4/arc4.py n1=10                    # String placed, the built law: arc4.json
+    python3 web/docs/listening/scan-string/round4/travel4.py 44 [SL_...]   # String's travel closed loop, at a Pace
+    python3 web/docs/listening/scan-string/round4/pace4.py                 # Pace's default against (f) at 100: pace4.json
+    python3 web/docs/listening/scan-string/round4/study4.py                # the clips: audio4/, results4.json
+    python3 web/docs/listening/scan-string/round4/page4.py                 # round4.html
+
+`build4.py` builds a copy of the core whose `scanStringLaw()` reads its constants from `SL_` variables (used to
+try laws before one was built; nothing set is the core to the bit), and `openloop4.cpp` the open-loop ladder
+through the core's own string. `r4.py` is the phrase and round 3's measures, with realisations made by starting
+the phrase a few milliseconds later, since a knob on a step of one cannot be nudged a ten-thousandth. The
+`arc4.json` keys before the built one (`SL_springsU0=0.3 SL_springsU1=1 SL_dampLeg=0.6 n1=10`) are the tries
+along the way; the core's law has since dropped the fields they named for the springs (`springsU0`, `springsU1`)
+and kept the springs on the second leg. The checks are `core/tests/pieces/scanstring.py` and
+`web/tests/scanstringtest.py`.

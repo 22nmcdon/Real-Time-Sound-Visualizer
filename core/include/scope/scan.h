@@ -34,6 +34,7 @@
 #include <vector>
 
 #include "scope/picture.h"  // pictureMovesOf, whose three choices Scan's Reads share
+#include "scope/scanstring.h"
 #include "scope/setup.h"
 #include "scope/wave.h"
 
@@ -244,18 +245,35 @@ inline CycleTables scanTableSet() {
   return t;
 }
 
+/* What a reading's string is (scanstring.h): the string, String and Pace as
+   fractions, the frame's length in seconds and the hand. No string, or a
+   String at nought, is today's Scan to the bit, the engine not run. */
+struct ScanStringIn {
+  ScanString* string = nullptr;
+  double amount = 0, pace = 0, dt = 0;
+  int hand = 0;
+};
+
 /* scanTables: a reading as `cycleRead`'s tables, written into `out` (made by
    scanTableSet): its harmonics, a level with all of them and each level after
    with half, one peak for every level - the richest's - and no DC. False for
-   darkness, so the last table is held. */
-inline bool scanTables(const std::array<double, kScanPoints>& points, CycleTables& out) {
+   darkness, so the last table is held - and the string with it, at rest
+   where it was. With a string, its harmonics are the string's, moved by the
+   reading's (Scan String), before the levels are summed. */
+inline bool scanTables(const std::array<double, kScanPoints>& points, CycleTables& out, const ScanStringIn& string = {}) {
+  const bool strung = string.string && string.amount > 0;
+  // A String at nought forgets its shape, so one turned up seeds at rest on the reading it then finds.
+  if (string.string && !strung) string.string->unseat();
   constexpr std::size_t n = kScanPoints;
   double mean = 0;
   for (std::size_t i = 0; i < n; i++) mean += points[i];
   mean /= n;
   double power = 0;
   for (std::size_t i = 0; i < n; i++) power += (points[i] - mean) * (points[i] - mean);
-  if (!(std::sqrt(power / n) > kScanDark)) return false;
+  if (!(std::sqrt(power / n) > kScanDark)) {
+    if (strung) string.string->dark();
+    return false;
+  }
   constexpr std::size_t top = kScanHarmonics < n / 2 - 1 ? kScanHarmonics : n / 2 - 1;
   const auto& cn = scanCosine<n>();
   constexpr std::size_t q = 3 * n / 4;
@@ -271,6 +289,8 @@ inline bool scanTables(const std::array<double, kScanPoints>& points, CycleTable
     }
     a[k] = 2 * sa / n; b[k] = 2 * sb / n;
   }
+  static_assert(top == ScanString::kTop, "the string has a mode for every harmonic a table keeps");
+  if (strung) string.string->step(a, b, string.amount, string.pace, string.dt, string.hand);
   constexpr std::size_t T = kScanTable, qt = 3 * T / 4;
   const auto& ct = scanCosine<T>();
   /* Each level is the sum of the harmonics up to its limit - 64, 32, ... 1 -
@@ -341,6 +361,8 @@ struct ScanInput {
   std::array<double, 2> depth { { 0, 0 } };
   std::array<std::string, 2> reads { { "A", "B" } };
   std::array<ScanPicture<Cell>, 2> pictures {};
+  // Each layer's Scan String and Pace, fractions (scanstring.h): at nought, no string.
+  std::array<double, 2> string { { 0, 0 } }, pace { { 0, 0 } };
 };
 
 template <typename Cell>
@@ -434,7 +456,13 @@ class ScanReader {
      lifting it moved them all (four pieces' recordings, two of their checks)
      for no player's benefit, since nobody plays in the quarter second after
      an instrument is made. */
-  void freeze(double nowMs) { frozenUntil = nowMs + kScanFreezeMs; freezeAll = !hasPlayed; }
+  /* The strings forget their shapes at a load (Scan String): the first
+     reading after it seeds each at rest on that reading, so a preset lands on
+     its own table with no slosh carried from the sound before. */
+  void freeze(double nowMs) {
+    frozenUntil = nowMs + kScanFreezeMs; freezeAll = !hasPlayed;
+    for (auto& s : strings_) s.unseat();
+  }
 
   /* scanStep, for `count` layers (two while the keyboard is split or
      layered). Each picture some playing layer reads is followed over
@@ -456,6 +484,8 @@ class ScanReader {
     const std::size_t layers = static_cast<std::size_t>(count < 0 ? 0 : count > 2 ? 2 : count);
     std::array<bool, 2> wants { { false, false } };
     for (std::size_t l = 0; l < layers; l++) wants[l] = in.depth[l] > 0;
+    // A layer not reading forgets its string's shape, as one at String nought does (scanTables).
+    for (std::size_t l = 0; l < 2; l++) if (!wants[l]) strings_[l].unseat();
     std::array<std::array<std::size_t, 2>, 2> from {};
     std::array<std::size_t, 2> reading { { 1, 1 } };
     for (std::size_t l = 0; l < 2; l++) {
@@ -498,7 +528,8 @@ class ScanReader {
         points = &averaged_;
       }
       CycleTables* into = tables_[l].fresh(core.scanTable(layer), core.scanPrev(layer), core.scanNext(layer));
-      if (into && scanTables(*points, *into)) core.setScanTable(into, layer);
+      const ScanStringIn string { &strings_[l], in.string[l], in.pace[l], elapsedMs / 1000, layer };
+      if (into && scanTables(*points, *into, string)) core.setScanTable(into, layer);
     }
   }
 
@@ -549,12 +580,17 @@ class ScanReader {
 
  private:
   std::array<ScanTables, 2> tables_;
+  std::array<ScanString, 2> strings_ {};
   std::vector<double> rows_ = std::vector<double>(64 * 64), blurred_ = std::vector<double>(64 * 64);
   // scanBlurRead's marks: which cells this read has summed, by the read's stamp.
   std::vector<std::uint32_t> rowAt_ = std::vector<std::uint32_t>(64 * 64, 0u), outAt_ = rowAt_;
   std::uint32_t stamp_ = 0;
   std::array<std::array<double, kScanPoints>, 2> readings_ {};
   std::array<double, kScanPoints> averaged_ {};
+
+ public:
+  // Each layer's Scan String, for a harness (its seeds and steps).
+  const ScanString& string(int layer) const { return strings_[static_cast<std::size_t>(layer == 1 ? 1 : 0)]; }
 };
 
 }  // namespace scope
