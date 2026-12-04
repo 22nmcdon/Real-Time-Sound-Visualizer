@@ -808,7 +808,7 @@ int main() {
       for (const float c : p->picture().phosphor().grid()) out.lit += c;
       out.registered = p->matrix().source("photo.1") && p->matrix().source("picture.round") && p->matrix().source("picture.bored");
       out.staged = p->matrix().source("stage.glow") && p->matrix().source("stage.motion") && p->matrix().source("stage.memory")
-                && p->matrix().stage().size() == 5;  // four bundles, and Memory's on the phaser since P8e
+                && p->matrix().stage().size() == 4;  // Glow's on the fold, Motion's on the delay, Memory's on the phase and the phaser (P8e); none on the Plane since 2 Dec
       out.display = p->view().screen.display;
       out.picture = p->pictureSnapshot();
       return out;
@@ -1122,8 +1122,9 @@ int main() {
        routes made, its reads moving in the second second, and the picture
        and sound apart from the unstaged run - which is itself the null, the
        same run twice at nought agreeing exactly, so the difference is the
-       stage's and not the run's. Five routes since P8e put Memory on the
-       phaser's amount. */
+       stage's and not the run's. Four routes: five from P8e, which put Memory
+       on the phaser's amount, until 2 Dec, when the owner took Memory's push
+       on the Plane's twist out. */
     const char* tone = "Harmonic tone";
     const Run staged = run(tone, true, blocks, nullptr);
     const Run flat = run(tone, true, blocks, [](ScopeProcessor& p) { unstaged(p); });
@@ -1141,7 +1142,8 @@ int main() {
        from it - which the page does by touching its routings in the slider's
        handler, and the core by the amount marking them dirty, so only here
        is the core's own way of doing it seen. The routes counted before the
-       move are the null: five since P8e's phaser, one a control. */
+       move are the null: four since Memory left the Plane (2 Dec), one a
+       control. */
     std::size_t before = 0, after = 0;
     {
       setenv("SCOPE_PRESET", corpusText(tone).c_str(), 1);
@@ -1159,7 +1161,7 @@ int main() {
       after = p.matrix().routes(0).size();
     }
     check("and the slider moved to nought mid-run takes the stage's routes out of what the generator is given",
-          before == 5 && after == 0, std::to_string(before) + " routes before, " + std::to_string(after) + " after");
+          before == 4 && after == 0, std::to_string(before) + " routes before, " + std::to_string(after) + " after");
     /* The expression pedal from the host, CC 11, is the Picture amount: a
        quarter of the way down is the stage's routes at a quarter, all the
        way up at full, and the volume (CC 7) moved after it changes nothing -
@@ -4359,12 +4361,15 @@ int main() {
        Settled sounds run neither, a radial clip runs the plane's (Tines at
        the radius did, until the tine sounds left the bank on 30 Nov: a setup
        of it is loaded as the page loads one now), and a Breathing sound's
-       picture stage switches both in. Loaded as a
+       picture stage switches the shaper in, for Glow's push on the fold. It
+       switched the plane's in too, 62 in all, until the owner took Memory's
+       push on the Plane's twist out on 2 Dec (matrix.h's kStageBundles), so a
+       Breathing sound is 31 now, the clip's. Loaded as a
        host loads a program, each is read after its tenth of a second and
        told from the message thread, and must be what the instrument's own
        stages say. The null: the Picture amount moved to nought by the host,
-       which is no load, takes both stages out - the instrument says nought
-       - and the host is still told 62, which is the choice (never per
+       which is no load, takes the stage out - the instrument says nought
+       - and the host is still told 31, which is the choice (never per
        block); a report that followed the stages would read nought there. */
     // On the base, as a fresh instance opens: the blocks above leave SCOPE_PRESET naming the corpus's sounds.
     const char* was = std::getenv("SCOPE_PRESET");
@@ -4412,9 +4417,9 @@ int main() {
     check("and the limiter's lookahead is told too: 6 ms at this rate",
           lat.limiterLatency() == static_cast<int>(0.006f * static_cast<float>(rate)) && lat.limiterLatency() > 0,
           std::to_string(lat.limiterLatency()) + " frames at " + std::to_string(rate));
-    check("the host is told the stages' latency once a setup loads: the base and a Settled sound 0, the radial clip 31, a Breathing sound 62",
+    check("the host is told the stages' latency once a setup loads: the base and a Settled sound 0, the radial clip 31, a Breathing sound 31",
           base == std::make_pair(0, 0) && settled == std::make_pair(0, 0) && tines == std::make_pair(31, 31)
-          && breathing == std::make_pair(62, 62) && pad == std::make_pair(62, 62),
+          && breathing == std::make_pair(31, 31) && pad == std::make_pair(31, 31),
           "base " + pair(base) + ", " + settledName + " " + pair(settled) + ", the radial clip " + pair(tines)
           + ", Harmonic tone " + pair(breathing) + ", Slow pad " + pair(pad));
     auto* amount = lat.knob("picture");
@@ -4423,11 +4428,11 @@ int main() {
     lat.reportLatency();
     const int moved = lat.getLatencySamples() - lat.limiterLatency(), stages = lat.stageDelayNow();
     check("null: the Picture amount taken to nought by the host is no load - the stages go, and the host is still told what the load said",
-          stages == 0 && moved == 62, "told " + std::to_string(moved) + ", the stages now " + std::to_string(stages));
+          stages == 0 && moved == 31, "told " + std::to_string(moved) + ", the stages now " + std::to_string(stages));
     // And a setup the page loads - a preset, a code, an undo step - is a load like a program: the Settled code, told 0 again.
     const bool taken = lat.pageSetup(settledCode, "");
     const auto paged = told(-1);
-    check("a setup loaded from the page is read again too: the Settled sound's code, told 0 after the 62 the null left",
+    check("a setup loaded from the page is read again too: the Settled sound's code, told 0 after the 31 the null left",
           taken && paged == std::make_pair(0, 0), (taken ? "taken, " : "refused, ") + pair(paged));
   }
 

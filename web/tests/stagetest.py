@@ -151,7 +151,9 @@ with sync_playwright() as pw:
     check("and at nought they are faded to a third", on[-1]["faded"] > 0.7 and abs(off[-1]["faded"] - 0.35) < 0.01,
           "%.2f with the stage, %.2f at nought" % (on[-1]["faded"], off[-1]["faded"]))
     # Each control the stage moves is lit by how far, and nothing else is.
-    STAGED = ("gen.fold", "gen.echo", "gen.twist", "gen.phase")
+    # The Plane's twist left the bundles on 2 Dec (the owner's: Memory pushes
+    # nothing on the Plane), so it is read below as one the stage never lights.
+    STAGED = ("gen.fold", "gen.echo", "gen.phase")
     # A colour as three channels out of 255, whichever way the browser wrote
     # it: color-mix comes back as color(srgb 0.42 ...), a plain one as rgb().
     def ink(text):
@@ -165,6 +167,11 @@ with sync_playwright() as pw:
         return most > 0.3 and all(s["lit"]["gen.freq"] == "" for s in run) and ink(peak["foldInk"]) != ink(peak["freqInk"])
     check("each control the picture moves is lit by how far, its label coloured; one it does not move, never",
           lights(on), "most lit %s; fold %s" % ({d: round(max(lit(on, d)), 2) for d in STAGED}, sorted(set(lit(on, "gen.fold")))[-3:]))
+    def unlit_twist(run): return all(not float(s["lit"]["gen.twist"] or 0) for s in run)
+    check("the Plane's twist is never lit, the stage at work or not: Memory pushes nothing on the Plane",
+          unlit_twist(on) and unlit_twist(off), str(sorted(set(lit(on, "gen.twist")))[-3:]))
+    check("and that check fails on a twist lit as the fold is",
+          not unlit_twist([dict(s, lit=dict(s["lit"], **{"gen.twist": s["lit"]["gen.fold"]})) for s in on]))
     check("and at nought none is lit, every label its own colour - which the check also fails on",
           all(max(lit(off, d)) == 0 for d in STAGED) and all(ink(s["foldInk"]) == ink(s["freqInk"]) for s in off) and not lights(off),
           "%s against %s" % (off[-1]["foldInk"], off[-1]["freqInk"]))
@@ -196,7 +203,7 @@ with sync_playwright() as pw:
     }""")
     b.close()
     check("a preset sets the amount it names, over the hand's; a setup naming it sets it; a saved code carries it",
-          kept == {"afterPreset": "named", "afterSettled": "0", "named": "80", "saved": "30", "routes": 5}, str(kept))  # four bundles and Memory's on the phaser (P8e)
+          kept == {"afterPreset": "named", "afterSettled": "0", "named": "80", "saved": "30", "routes": 4}, str(kept))  # three bundles and Memory's on the phaser (P8e); its on the twist went 2 Dec
     # A preset at the default amount after one at nought, on the site: the
     # setup reaches the instrument as a code, and a code used to leave out a
     # value equal to its default, so the 60 never arrived and the instrument
@@ -244,7 +251,7 @@ with sync_playwright() as pw:
         b.close()
     # The null is the first check: the same presets, opened without it, set their own.
     check("and ?picture=N opens it there and holds it through a preset that names another, up or down",
-          held == {"0": {"value": "0", "routes": 0}, "40": {"value": "40", "routes": 5}}, str(held))
+          held == {"0": {"value": "0", "routes": 0}, "40": {"value": "40", "routes": 4}}, str(held))
 
     print("\n--- under the foot ---")
     # The expression pedal (CC 11, the Nord's swell) is the Picture amount,
@@ -259,7 +266,7 @@ with sync_playwright() as pw:
     }""")
     b.close()
     check("the expression pedal sets the Picture amount, on its step, and is not learned; another controller does not",
-          foot == {"swell": "25", "heel": "0", "toe": "100", "volume": "100", "learned": False, "routes": [0.5, 0.5, 0.3, 0.3, 0.3]},  # each at its reach since 11 Nov
+          foot == {"swell": "25", "heel": "0", "toe": "100", "volume": "100", "learned": False, "routes": [0.5, 0.5, 0.3, 0.3]},  # each at its reach since 11 Nov; Memory's on the twist went 2 Dec
           str(foot))
 
 print()

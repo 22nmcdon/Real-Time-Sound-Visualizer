@@ -475,9 +475,12 @@ Do not re-litigate these without a reason; each replaced something that failed.
   is the type (its place in the switch kept) and nothing new makes it. A
   version-16 pass in the core's `migrateSetup` names an older code's type,
   and the setup's default is Spin at a Mix of nought. The Twist's slot is
-  every type's: the Picture's Memory pushes it on every sound with a Picture
-  amount (`kStageBundles`), so it acts before the type in all of them and
-  only the knob is Custom's - else nearly every sound would have changed.
+  every type's, for an older setup's routing on it: it acts before the type
+  in all of them and only the knob is Custom's. The Picture's Memory pushed
+  it on every sound with a Picture amount until 2 Dec, when the owner took
+  that push out of `kStageBundles` (Memory pushes nothing on the Plane), so
+  a Breathing sound no longer runs the twist stage or its 31 samples of
+  latency; `pieces/memoryplane.py` holds it.
   The switch is the type's main amount (`planeShaping`, `planeStart`): Spin
   at a Mix of 50, Crush 6 bits, Custom a Twist of 15. The host's `twist`
   knob is **Plane amount**, the hidden `planeAmount` slider, the type's main

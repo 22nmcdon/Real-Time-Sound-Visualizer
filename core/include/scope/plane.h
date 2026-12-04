@@ -925,12 +925,12 @@ class Rack {
     /* The type (1 Dec): Custom bends as it always did; Crush is the Snap
        alone, whatever Mirror, Radial and Twist an edit in Custom left behind;
        Spin and Orbit bend nothing of their own. What every type keeps is the
-       twist's slot: the Picture's Memory pushes it on every sound with a
-       Picture amount (matrix.h's kStageBundles), so the base sine has always
-       run the twist stage, and a routing on it is the player's. Taken out of
-       the other types, that push would have changed nearly every sound there
-       is; so it acts in all four, before the type, and only the Twist knob
-       is Custom's. Where it acts is Custom's and Crush's switch; Spin and
+       twist's slot, for a routing on it, which is the player's: it acts in
+       all four, before the type, and only the Twist knob is Custom's. Until
+       2 Dec the Picture's Memory pushed it on every sound with a Picture
+       amount (matrix.h's kStageBundles says why it no longer does), which
+       was why the slot could not leave the other types without changing
+       nearly every sound there was. Where it acts is Custom's and Crush's switch; Spin and
        Orbit leave it on the chord, as the default always had it. */
     s.type = t.planeType == kPlaneSpin || t.planeType == kPlaneOrbit || t.planeType == kPlaneCrush ? t.planeType : kPlaneCustom;
     const bool custom = s.type == kPlaneCustom, crush = s.type == kPlaneCrush;

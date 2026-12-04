@@ -768,8 +768,8 @@ with sync_playwright() as pw:
 
     print("\n--- what reaches each module from the Picture ---")
     # The owner's calls (17 Nov): a tag by every module's switch, always,
-    # naming the Picture's reads routed onto it - Memory on the Phaser and the
-    # Plane, Motion on the Delay, nothing on the rest ("Picture ·") - faint
+    # naming the Picture's reads routed onto it - Memory on the Phaser, Motion
+    # on the Delay, nothing on the rest ("Picture ·") - faint
     # with an empty bar until a read reaches it with the Amount above nought,
     # then lit, its bar filled to the push. Steady, on or off. A chord is held
     # so the reads are moving, and each tag read four times over two seconds,
@@ -795,7 +795,8 @@ with sync_playwright() as pw:
           await wait(250);
           paintRack();
           const face = instrumentFace();
-          for (const [fx, key] of [['phaser', 'memory'], ['plane', 'memory'], ['delay', 'motion']]) {
+          // The Plane had Memory's bar too, until Memory's push on its twist went (2 Dec, the owner's).
+          for (const [fx, key] of [['phaser', 'memory'], ['delay', 'motion']]) {
             const i = tagOf(fx).querySelector('.picture-reads i');
             bars.push({ fx, key, drawn: i && i.offsetWidth > 0 ? Number(i.style.getPropertyValue('--v')) : null,
                         read: i ? i.dataset.read : null,
@@ -829,11 +830,11 @@ with sync_playwright() as pw:
     worst = max((abs(b["drawn"] - b["served"]) for b in bars if b["drawn"] is not None and b["served"] is not None), default=None)
     most = max((b["drawn"] or 0) for b in bars)
     print("    meters at 100: most %.3f, furthest from the core's served read at that depth %s" % (most, worst))
-    lit = {"plane": "Picture · Memory (lit)", "eq": "Picture ·", "phaser": "Picture · Memory (lit)", "chorus": "Picture ·",
+    lit = {"plane": "Picture ·", "eq": "Picture ·", "phaser": "Picture · Memory (lit)", "chorus": "Picture ·",
            "delay": "Picture · Motion (lit)", "reverb": "Picture ·"}
-    faint = {"plane": "Picture · Memory", "eq": "Picture ·", "phaser": "Picture · Memory", "chorus": "Picture ·",
+    faint = {"plane": "Picture ·", "eq": "Picture ·", "phaser": "Picture · Memory", "chorus": "Picture ·",
              "delay": "Picture · Motion", "reverb": "Picture ·"}
-    check("at Amount 100, every module switched off: Memory lit by the Phaser and the Plane, Motion by the Delay, the rest faint and unnamed",
+    check("at Amount 100, every module switched off: Memory lit by the Phaser, Motion by the Delay, the rest faint and unnamed",
           tags["off"]["tags"] == lit, str(tags["off"]["tags"]))
     check("and the same with the Delay and the Phaser switched on: the tag is the connection, on or off",
           tags["on"]["tags"] == lit, str(tags["on"]["tags"]))
@@ -842,8 +843,8 @@ with sync_playwright() as pw:
     check("null: a module without its tag is told apart: the same rule fails a line with the chorus's tag taken out",
          dict(faint, chorus="none") != faint)
     check("and at nought no bar is filled", all(v == 0 for v in tags["none"]["filled"].values()), str(tags["none"]["filled"]))
-    check("the chorus, the EQ and the reverb, which no read reaches, have their bar empty at 100",
-          all(tags["off"]["filled"][fx] == 0 for fx in ("chorus", "eq", "reverb")), str(tags["off"]["filled"]))
+    check("the Plane, the chorus, the EQ and the reverb, which no read reaches, have their bar empty at 100",
+          all(tags["off"]["filled"][fx] == 0 for fx in ("plane", "chorus", "eq", "reverb")), str(tags["off"]["filled"]))
     check("and the line beside it still says what the module does: Off for a delay switched off", tags["line"] == "Off",
           tags["line"])
     # The knob rule's style: the tag's box, in size and in its place from the
@@ -858,7 +859,7 @@ with sync_playwright() as pw:
           natural["phaser"] != natural["chorus"], "%s against %s" % (natural["phaser"], natural["chorus"]))
     check("and the box kept is as wide as the widest it holds", all(boxes["phaser"][0] >= v for v in natural.values()),
           "%s against %s" % (boxes["phaser"][0], max(natural.values())))
-    check("each lit tag carries a bar for its read, Memory on the Phaser and the Plane and Motion on the Delay",
+    check("each lit tag carries a bar for its read, Memory on the Phaser and Motion on the Delay",
           all(b["drawn"] is not None and b["read"] == b["key"] for b in bars), str(bars[:3]))
     check("on a moving figure at Amount 100 a bar reads above nought", most > 0.05, "%.3f" % most)
     check("and each bar is the push the core serves for its read at the hand's depth, within 0.05",

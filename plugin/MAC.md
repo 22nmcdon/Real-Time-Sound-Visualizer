@@ -348,7 +348,7 @@ not be, and each is a question for the day:
   the web fonts; nothing has measured them in WKWebView with Georgia.
 - **The shell test's face checks** with WKWebView in place of WebKitGTK,
   both on the owner's Mac and on the GitHub runner.
-- **Latency** told to Logic (0 to 62 samples by preset) being compensated,
+- **Latency** told to Logic (0 or 31 samples by the bank's presets since 2 Dec, 62 at most) being compensated,
   and the program list, side chain, offline bounce and a project's state
   coming back, as in the list above.
 

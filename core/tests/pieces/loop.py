@@ -421,8 +421,16 @@ def stability(kit):
     lfo = measure(kit, script("full", None, 0, seconds=6, extra={"mod": ";".join("%s>%s@1.000" % r for r in PLAN) + ";lfo1>view.rotate@1.000"}), slots)
     null("an oscillator at full on the rotation beside the loop breaks the loop's total", not inside(lfo["worst"]), "rotation %.3f" % lfo["worst"]["rot"])
     null("a grid past one is caught", not (1.0001 <= 1))
-    null("the full-scale run's verdicts with silence's hold are held wrong", not held_right(dict(full, leastHold=silence["leastHold"])))
-    null("and silence's with full scale's", not held_right(dict(silence, leastHold=full["leastHold"])))
+    # The holds swapped with a run that does run away: Scan at its top. The
+    # plain full-scale run ran away (38 tenths) only while the Picture's Memory
+    # swirled its figure through the Plane's twist; once the owner took that
+    # push out (2 Dec) it settles, its hold is silence's, and the swap could
+    # not fail.
+    wild = runs["full scale, with Scan at its top"][0]
+    null("the run that ran away really did: Scan at its top, %d tenths" % wild["verdicts"].get("running away", 0),
+         wild["verdicts"].get("running away", 0) > 30)
+    null("its verdicts with silence's hold are held wrong", not held_right(dict(wild, leastHold=silence["leastHold"])))
+    null("and silence's with its", not held_right(dict(silence, leastHold=wild["leastHold"])))
     dead = measure(kit, script("full", None, 0, seconds=10, plan=[], amount=0), slots)
     null("a loop with nothing routed and no Picture is not running", not running_loop(dead, None)[0], str(dead["moved"]))
     null("the reverb was not held in the plain run", not (full["reverbHeld"]["mix"] == 1 and full["reverbHeld"]["spread"] == 1))
