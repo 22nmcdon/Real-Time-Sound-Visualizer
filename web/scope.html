@@ -3018,7 +3018,9 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
 #scanGroup .menu-row.is-idle { opacity: 0.45; }
 /* The two knobs side by side as cells, one row (4 Dec): a row each made Advanced 13 to 25 px too tall to stay above
    the Picture bar at 1200x680, 1100x680 and 960x600 with a split on Custom (fittest.py). */
-#scanGroup .scan-string-knobs { display: flex; flex-wrap: nowrap; align-items: flex-end; gap: 6px 18px; margin-top: 4px; }
+/* Wrapping where the column is too narrow for both (a phone, 131 px): unwrapped, Pace spilt into the next column
+   over the Loop button (overlaytest.py, 4 Dec). Where the room is, as at every window fittest.py measures, one line. */
+#scanGroup .scan-string-knobs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 18px; margin-top: 4px; }
 #scanGroup .scan-string-knobs > .menu-row { flex: 0 0 auto; }
 /* Each a name, a knob and its reading on one line, both on the one line: as cells they stood 64 px tall, still 25 px
    over at 1200x680; on a line they are the height of a knob, as a knob alone among menu rows is. */
