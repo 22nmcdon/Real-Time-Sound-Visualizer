@@ -90,8 +90,16 @@ def steps(paint, shot):
         ["js", COMMON + "await wait(2500); return sound();"],
         ["js", COMMON + "midiNoteOn(57, 100); midiNoteOn(64, 100); await wait(1500); return sound();"],
         ["js", COMMON + """const tabs = {}; for (const tab of ['play', 'ink', 'space', 'play']) { setBenchTab(tab); await wait(400); tabs[tab] = over(); }
-          const tall = document.createElement('div'); tall.style.cssText = 'flex: 0 0 3000px; min-height: 3000px; width: 100%'; el.benchBody.appendChild(tall); await wait(100);
-          const crowded = over(); tall.remove(); return { tabs, crowded };"""],
+          /* Read in the task that adds the block: over() reads scrollHeight, which lays the page out there and then,
+             so the block is measured in place. Until 3 Dec this waited 100 ms first, and the page answers an
+             overflowing body by dealing it again 120 ms after its ResizeObserver sees it (benchOverflowed), which
+             empties the body (layoutBenchBody) and drops the block: on a busy machine the deal came first and the
+             null read nought (web/README.md, 3 Dec). Nothing here waits, so there is nothing to time out; whether
+             the block was in the body and laid out at its height is returned, and checked, beside the reading. */
+          const tall = document.createElement('div'); tall.style.cssText = 'flex: 0 0 3000px; min-height: 3000px; width: 100%'; el.benchBody.appendChild(tall);
+          const crowded = over(); crowded.laid = tall.isConnected && tall.parentNode === el.benchBody ? Math.round(tall.getBoundingClientRect().height) : -1;
+          crowded.body = [el.benchBody.clientHeight, el.benchBody.scrollHeight, el.benchBody.className];
+          tall.remove(); return { tabs, crowded };"""],
         ["js", COMMON + """el.measureButton.click(); await wait(500);
           const measure = { open: !el.measurePanel.hidden, over: el.measurePanel.scrollHeight - el.measurePanel.clientHeight, page: over().page };
           el.measureButton.click(); await wait(300);
@@ -146,6 +154,7 @@ for site, path, w, h, paint in (("the root", "/web/scope.html", 1400, 900, False
           "peak %.3f, ink %d against %d" % (played["peak"], played["ink"], pressed["ink"]))
     bad = {t: v for t, v in fit["tabs"].items() if v["bench"] > 0 or v["page"] > 0}
     check("%s: no tab scrolls, and the page does not" % label, not bad, str(fit["tabs"]))
+    check("%s: the tall block was in the Bench and laid out at its 3000 px when read" % label, fit["crowded"]["laid"] >= 3000, str(fit["crowded"]))
     null("%s: a tall block in the Bench is found over" % label, fit["crowded"]["bench"] > 0 or fit["crowded"]["page"] > 0, str(fit["crowded"]))
     check("%s: Scope & measure, the browser and Settings open, and neither panel scrolls" % label,
           panels["measure"]["open"] and panels["measure"]["over"] <= 0 and panels["measure"]["page"] <= 0

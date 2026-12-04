@@ -409,7 +409,13 @@ with sync_playwright() as pw:
          inks below need neither. */
       midiPanic(); setScreenKeys(true); el.midiPoly.click();
       el.midiLayers.value = 'split'; el.midiLayers.dispatchEvent(new Event('change'));
-      for (const n of [48, 55, 72, 79]) midiNoteOn(n, 100);
+      /* A fifth in the lower hand and a major third in the upper: two figures that can only cross. Until 3 Dec
+         both hands played a fifth (72 and 79 above), at one level, so both drew the same 3:2 figure, each
+         drifting through its shapes as an equal fifth beats; whenever their phases met, the upper hand's -
+         drawn second, and thick with its many cycles - lay exactly over the lower's, and about one frame in
+         ten showed none of A's ink, idle or loaded. "Both draws both" read 9 px of A's ink once, on such a
+         frame (web/README.md, 3 Dec). */
+      for (const n of [48, 55, 72, 76]) midiNoteOn(n, 100);
       await wait(1500);
       // Whether each hand draws its own figure: the instrument's reading (each
       // layer's picture), where it was the page's own layerPictures.live.

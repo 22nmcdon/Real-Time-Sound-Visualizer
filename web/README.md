@@ -9437,3 +9437,52 @@ What it is, and the decisions taken where the design left a choice, are in
 - **A mutation anchor is a contract.** `pieces/rackedit.py` breaks the governor's term by replacing
   one exact line; adding the further Planes' pass costs to the end of that line would have left
   the mutant unbuildable and its null unrun. They go before it, and the line stays as it was.
+
+## Three checks that failed now and then, and none of them by time alone (3 Dec)
+
+Each was believed to be a check racing a busy machine. One was, in a way nobody expected; one
+was not about time at all; and the third never reproduced, so its fix closes a window rather
+than mends a seen fault.
+
+- **A MIDI clock stamped by the test's own late timer.** `clocktest.py` sent thirty ticks at
+  120 BPM from a loop that waited for each one's moment and stamped it `performance.now()` as it
+  woke. A real port stamps each message `event.timeStamp`, when it arrived, however late the page
+  gets round to handling it. The loop did not: one timer 45 ms late stamped the late tick and the
+  ticks queued behind it on the same moment, and the clock, which takes the tempo end to end over
+  the last 25 ticks (`Clock::tick`), read the span 45 ms short. It failed 2 runs in 20 beside two
+  heavy suites, with readings from 109 to 132 BPM, and each reading matched the tempo of the stamps
+  the test had handed in to within 1.6 BPM. So the instrument read its input faithfully, and the
+  input was wrong. The clock does not run fast after a late timer. It times each tick by its
+  stamp, and a byte handled late keeps its honest time. Each tick is now stamped with the moment
+  it was due, and is still handed over whenever the loop wakes, late or not: 0 in 20 under the
+  same load, reading 119.97 to 121.56. The bound is unchanged. Its null, stamps spaced for 150,
+  reads 150 and goes red. The general rule: **a stand-in for a device must stamp as the device
+  does.** A timestamp taken when the page got round to it measures the page.
+- **Two figures that were sometimes one.** `enlargetest.py`'s "Both draws both" counts pixels of
+  each hand's ink on one frame of a split, and once found 9 of A's against about 1200. Sampling
+  every frame for two seconds showed what neither load nor CPU throttling had: alone and idle,
+  about one frame in ten had A at 0 to 30 pixels, while each of those frames handed `drawXY`
+  A's lanes at full size. Both hands played an equal fifth at one level (48+55, 72+79), so both
+  drew the same 3:2 figure, each drifting through its shapes as the tempered fifth beats. Whenever
+  their phases met, B's figure (drawn second, and thick with its many cycles in the window) lay
+  exactly over A's. The upper hand plays a major third now (72+76), a 5:4 figure that can cross
+  the fifth's but never cover it: A's fewest pixels on any frame went from 0 to 474 over 360
+  frames, against the unchanged bound of 200. Twenty runs of each suite under load, the old and
+  the new alternating: the old failed 3 (A's ink at 0, 0 and 125), the new none. This is the rule under "Fixtures have to be able to
+  show the effect" in CLAUDE.md, from the other side: **two things to be told apart on one screen
+  must not be able to become the same picture.** And a reading of one frame is worth sampling
+  over many, once, to see how it varies, before blaming the machine for it.
+- **A null that waited for nothing.** `webkittest.py` added a 3000 px block to the Bench and
+  read whether anything was over 100 ms later, to prove its no-scroll measure can read more than
+  nought. It read nought once. Twenty runs under load (sixty readings, each with the block's place,
+  its height, the body's sizes and the number of deals during the wait) never repeated it: the
+  block was always in the body at 3000 px and nothing re-dealt the body. `over()` reads
+  `scrollHeight`, which lays the page out on the spot, so the wait bought nothing. All it did was
+  leave 100 ms for something else to change the body, and the page has such things
+  (`benchOverflowed` and the window's resize timer both call `layoutBenchBody`, which empties the
+  body). The overflow observer answers a resize of the body, and WebKitGTK's overlay scrollbars
+  resize nothing, so it never fired in the runs above, even with the wait made 300 ms. The block is now read in the task that adds it, with nothing to wait for and
+  so no timeout, and a new check holds that it was in the body at its full height when read, with
+  the body's sizes in the detail. If it reads nought again, the detail will say which. The block
+  taken out before the read turns both red. The general rule: **if the reading forces the layout
+  it needs, do not wait for it; a wait is only a window for something else to happen.**
