@@ -7,13 +7,20 @@
 //                                    the first, how far the tables move from the step before's, dB of
 //                                    their power (the richest level, as the voice plays it)
 //   openpace FRAMES S P0 P1 ...      the same over Pace at one String
-//   seed S PACE                      a string sloshing on one reading, forgotten (as a load forgets it),
+//   seed S PACE [nought]             a string sloshing on one reading, forgotten (as a load forgets it, or by
+//                                    String at nought for a few frames),
 //                                    then handed another: its first table against that reading at rest,
 //                                    worked out here from the law's springs; and a fresh string's, dB
-//   dark S PACE [step]               a string on a reading, then two seconds of dark readings
-//                                    (scanTables's darkness): the string's level after them over its level
-//                                    before, dB - what a note after the silence starts from. `step` is the prototype's way,
+//   dark S PACE [step]               a string swinging between two readings, then two seconds of dark
+//                                    readings (scanTables's darkness): how far its shape moved, dB of itself -
+//                                    what a note after the silence starts from - how much its modes are still
+//                                    moving after, and how much they were as the dark came `step` is the prototype's way,
 //                                    stepping the string on the dark (on nothing) instead: the null
+//   wander S PACE                    the rate's wander: the octaves it spans on a reading whose brightness drifts,
+//                                    and on the same reading held still
+//   hands [same]                     the two hands' strings on one reading: the most their tables differ
+//   paintfreeze                      Paint in Mono, a note held, a setup loaded: the painted strings' seeds
+//                                    before and after, and whether it is still painting
 //   freeze S                         a scanned sound at String S held, another setup loaded over it:
 //                                    each layer's seeds before the load, and after the freeze
 //   paintsteps STEP                  Paint, a sine chord held, at every STEP of String: voice 0's painted
@@ -146,7 +153,9 @@ int main(int argc, char** argv) {
     for (int k = 0; k < 120; k++) scanTables(A, t, { &string, S, pace, 1 / kScanRate, 0 });
     for (int k = 0; k < 9; k++) scanTables(B, t, { &string, S, pace, 1 / kScanRate, 0 });
     for (int k = 0; k < 6; k++) scanTables(A, t, { &string, S, pace, 1 / kScanRate, 0 });
-    string.unseat();
+    // Forgotten as a load forgets it, or, with `nought`, by String turned to nought for a few frames and up again.
+    if (argc > 4 && std::string(argv[4]) == "nought") for (int k = 0; k < 5; k++) scanTables(A, t, { &string, 0, pace, 1 / kScanRate, 0 });
+    else string.unseat();
     scanTables(B, t, { &string, S, pace, 1 / kScanRate, 0 });
     const std::vector<double> after = t.levels[0];
     // B at rest, worked out here: each harmonic at 1 / (1 + T k'^2) of the reading's, T the law's springs at S.
@@ -185,28 +194,85 @@ int main(int argc, char** argv) {
   } else if (cmd == "dark") {
     const double S = arg(2, 1), pace = arg(3, 0.44);
     const bool stepDark = argc > 4 && std::string(argv[4]) == "step";
-    const auto A = reading({ 0.4, 0.3, 0.2, 0.15, 0.1, 0.08 }, 0.0);
+    const auto A = reading({ 0.4, 0.3, 0.2, 0.15, 0.1, 0.08 }, 0.0), B = reading({ 0.2, 0.35, 0.05, 0.25, 0.12, 0.02 }, 1.3);
     std::array<double, kScanPoints> dark {};
     dark.fill(0.3);
     ScanString string;
     CycleTables t = scanTableSet();
+    /* On A, then on B for a moment, so it is swinging when the dark comes: a string seeded on one steady reading
+       sits at rest on it and never moves, and could not show what the dark does to a velocity (4 Dec, the
+       mutation pass: a dark that kept the velocity passed on that fixture). */
     for (int k = 0; k < 240; k++) scanTables(A, t, { &string, S, pace, 1 / kScanRate, 0 });
-    // The string's own level: its harmonics as a step on nothing would leave them, read without moving it.
-    const auto level = [&](const ScanString& s) {
+    for (int k = 0; k < 12; k++) scanTables(B, t, { &string, S, pace, 1 / kScanRate, 0 });
+    const double swinging = string.moving();
+    // The string's own shape: its harmonics as a step on nothing would leave them, read without moving it.
+    const auto shape = [&](const ScanString& s) {
       ScanString copy = s;
       ScanString::Harmonics a {}, b {};
       copy.step(a, b, S, pace, 0, 0);
-      double e = 0;
-      for (std::size_t k = 1; k <= ScanString::kTop; k++) e += a[k] * a[k] + b[k] * b[k];
-      return e;
+      std::vector<double> h;
+      for (std::size_t k = 1; k <= ScanString::kTop; k++) { h.push_back(a[k]); h.push_back(b[k]); }
+      return h;
     };
-    const double before = level(string);
+    const auto before = shape(string);
     for (int k = 0; k < 120; k++) {
       if (stepDark) { ScanString::Harmonics a {}, b {}; string.step(a, b, S, pace, 1 / kScanRate, 0); }
       else if (scanTables(dark, t, { &string, S, pace, 1 / kScanRate, 0 })) { std::printf("the dark reading was read\n"); return 1; }
     }
-    const double held = level(string);
-    std::printf("%.2f\n", 10 * std::log10(std::max(held, 1e-30) / before));
+    // How far the shape moved in the dark, dB of itself; how much the modes are still moving; and before the dark.
+    std::printf("%.2f %.3g %.3g\n", tableDb(shape(string), before), string.moving(), swinging);
+  } else if (cmd == "wander") {
+    /* The rate's wander: a reading whose brightness drifts - its upper harmonics swelling and fading over 8 s -
+       for 40 s at String S and PACE, and the same reading held still. Printed: the octaves the rate spans over
+       the last 30 s, drifting and still. */
+    const double S = arg(2, 1), pace = arg(3, 0.44);
+    const auto span = [&](bool drifting) {
+      ScanString string;
+      CycleTables t = scanTableSet();
+      double lo = 1e9, hi = -1e9;
+      for (int k = 0; k < 40 * 60; k++) {
+        const double b = drifting ? 0.5 + 0.5 * std::sin(2 * kPi * k / (8.0 * 60)) : 0.5;
+        const auto r = reading({ 0.4, 0.2, 0.3 * b, 0.25 * b, 0.2 * b, 0.15 * b }, 0.0);
+        scanTables(r, t, { &string, S, pace, 1 / kScanRate, 0 });
+        if (k >= 10 * 60) { lo = std::min(lo, std::log2(string.rate())); hi = std::max(hi, std::log2(string.rate())); }
+      }
+      return hi - lo;
+    };
+    std::printf("%.3f %.3f\n", span(true), span(false));
+  } else if (cmd == "hands") {
+    /* The two hands' strings on one drifting reading, the lower's and the upper's (or, with `same`, the lower's
+       twice): the most their tables differ. Each hand's harmonics are spread differently, so they never swing alike. */
+    const bool same = argc > 2 && std::string(argv[2]) == "same";
+    ScanString a, b;
+    CycleTables ta = scanTableSet(), tb = scanTableSet();
+    double most = 0;
+    for (int k = 0; k < 10 * 60; k++) {
+      const double x = 0.5 + 0.5 * std::sin(2 * kPi * k / (3.0 * 60));
+      const auto r = reading({ 0.4, 0.3 * x, 0.2, 0.15 * x, 0.1, 0.08 * x }, 0.3 * x);
+      scanTables(r, ta, { &a, 1, 0.44, 1 / kScanRate, 0 });
+      scanTables(r, tb, { &b, 1, 0.44, 1 / kScanRate, same ? 0 : 1 });
+      for (std::size_t i = 0; i < kScanTable; i++) most = std::max(most, std::fabs(ta.levels[0][i] - tb.levels[0][i]));
+    }
+    std::printf("%.3g\n", most);
+  } else if (cmd == "paintfreeze") {
+    /* Paint at String 100 in Mono, a note held, a setup loaded over it: the painted strings' seeds before and after
+       the freeze. In Mono it is the line's string, which only the instrument's forgetting reaches (Poly's voices
+       forget theirs as readRings passes them frozen). */
+    const auto mono = [](std::string j) { return j.replace(j.find("\"poly\""), 6, "\"mono\""); };
+    Player p(mono(std::string(kChordSine).replace(std::string(kChordSine).size() - 1, 1, ",\"scanString\":100}")), true);
+    p.blocks(1.5, { { 0x90, 57, 100 } });
+    const auto seeds = [&]() {
+      long n = 0;
+      if (const Painter* painter = p.in.painter()) {
+        for (std::size_t k = 0; k < kPaintBrushes; k++) n += painter->slotString(k).seeds();
+        n += painter->lineString().seeds();
+      }
+      return n;
+    };
+    const long before = seeds();
+    p.in.apply(*Instrument::setup(code(mono(std::string(kChordSine).replace(std::string(kChordSine).size() - 1, 1, ",\"scanString\":100,\"screenDraws\":\"paint\"}")))));
+    p.blocks(0.8);
+    std::printf("%ld %ld %d\n", before, seeds(), p.in.painting() ? 1 : 0);
   } else if (cmd == "freeze") {
     const double S = arg(2, 100);
     const std::string s = std::to_string(static_cast<int>(S));

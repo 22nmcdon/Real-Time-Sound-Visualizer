@@ -103,6 +103,13 @@ class ScanString {
   // How many times it has seeded, and been stepped: a harness's proof it did its work.
   long seeds() const { return seeds_; }
   long steps() const { return steps_; }
+  // The rate the last step ran at, over the law's (the wander), and how much the modes are moving: for a harness.
+  double rate() const { return rate_; }
+  double moving() const {
+    double e = 0;
+    for (std::size_t h = 1; h <= kTop; h++) e += va_[h] * va_[h] + vb_[h] * vb_[h];
+    return e;
+  }
   // A dark reading: the table is held, and so is the string, at rest where it was.
   void dark() { va_.fill(0); vb_.fill(0); }
 
@@ -130,6 +137,7 @@ class ScanString {
     cSize_ += (1 - std::exp(-dt / (8 * law.wanderTau))) * (dev * dev - cSize_);
     const double drift = std::tanh(dev / std::sqrt(std::max(cSize_, 1e-6)));
     const double rate = std::exp2(scanStringWander(paceHz, law) * drift);
+    rate_ = rate;
     // The path's two legs.
     double f, z, kc;
     if (u <= law.leg) {
@@ -195,6 +203,7 @@ class ScanString {
   double cFast_ = 0, cSlow_ = 0, cSize_ = 0.05;
   bool seeded_ = false;
   long seeds_ = 0, steps_ = 0;
+  double rate_ = 1;
 };
 
 }  // namespace scope

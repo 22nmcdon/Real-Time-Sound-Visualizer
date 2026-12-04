@@ -44,18 +44,28 @@ clicks.py's nulls are, where the wrong thing is the core's):
   measure). Null: the voice's crossfade between tables taken out trips it.
 - Seeded at rest at a load: a string sloshing, forgotten and handed a reading
   leaves that reading at rest to the bit, worked out here from the springs
-  (null: the reading itself, as the prototype seeded, is 12 dB away); and the
+  (null: the reading itself, as the prototype seeded, is 12 dB away), and
+  so does a String turned to nought and up again; and the
   instrument forgets at a load and steps nothing while frozen (null: a freeze
   that does not forget seeds nothing new).
-- Held in the dark: two seconds of dark readings leave the string's level
-  where it was (null: the prototype's stepping on the dark loses 4 dB).
+- Held in the dark: a string swinging as the dark comes is left by two
+  seconds of dark readings where it was, to the bit, and its modes still
+  (nulls: the prototype's stepping on the dark moves it, and leaves them
+  moving; a dark that kept the velocity passed on a string that had never
+  moved, so it swings first).
+- The wander: on a reading whose brightness drifts, the rate spans at least
+  80% of Pace's octaves either way, most at the slow end (null: a still
+  picture, which must not wander at all).
 - Each hand's own: String on the upper hand alone, split, leaves the lower
   hand's tables as they were to the bit and moves the upper's (null: the
-  lower's compared with itself does not read as moved).
+  lower's compared with itself does not read as moved); and the two hands'
+  strings on one reading swing apart (null: two of one hand swing alike).
 - Paint: every tenth of String changes a voice's painted table (null: the law
   stopped at 50), and a voice born into a slot another voice left starts at
   rest on its own first reading, exactly (null: a slot that keeps the last
-  voice's string).
+  voice's string); and in Mono a load makes the line's string seed again
+  (null: a Paint that does not forget at a load; Poly's voices forget theirs as
+  the painter passes them frozen, so it is Mono that shows it).
 - Nothing allocated on the audio thread at full, in the trace and in Paint
   (block_alloc_cpp's `string` and `stringpaint`).
 
@@ -65,7 +75,7 @@ core_tests.py runs them all.
 The study's own measures are round 3's (web/docs/listening/scan-string/round3/
 long3.py), written again here so the piece stands without the study.
 """
-import hashlib, json, os, shutil, subprocess
+import hashlib, json, math, os, shutil, subprocess
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -117,7 +127,9 @@ def copy_core(name, edits):
 
 def tool(root, name):
     exe = os.path.join(root, name)
-    if not os.path.exists(exe):
+    src = os.path.join(HERE, "tools", name + ".cpp")
+    # Built again when the tool is newer than the copy's build (a copy's headers are made anew when they change).
+    if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
         subprocess.run(["g++", "-std=c++17", "-O2", "-I", os.path.join(root, "include"),
                         os.path.join(HERE, "tools", name + ".cpp"), "-o", exe], check=True)
     return exe
@@ -441,10 +453,24 @@ def run(kit):
         check("a string forgotten and handed a reading leaves it at rest, to the bit", w[0] < -200 and w[1] < -200,
               "%.0f dB from the reading at rest, %.0f from a fresh string's" % (w[0], w[1]))
         null("the reading itself, as the prototype seeded, is not at rest", w[2] > -60, "%.1f dB away" % w[2])
-        held = float(kit.run_args("scanstring_cpp", "dark", "1", "0.44"))
-        stepped = float(kit.run_args("scanstring_cpp", "dark", "1", "0.44", "step"))
-        check("two seconds of dark readings leave the string's level where it was", abs(held) < 0.5, "%.2f dB" % held)
-        null("stepping on the dark, as the prototype did, loses it", stepped < -1, "%.2f dB" % stepped)
+        w0 = [float(v) for v in kit.run_args("scanstring_cpp", "seed", "1", "0.44", "nought").split()]
+        check("and so does String turned to nought and up again", w0[0] < -200, "%.0f dB from the reading at rest" % w0[0])
+        held, still, swinging = [float(v) for v in kit.run_args("scanstring_cpp", "dark", "1", "0.44").split()]
+        stepped, moving, _ = [float(v) for v in kit.run_args("scanstring_cpp", "dark", "1", "0.44", "step").split()]
+        check("two seconds of dark readings leave the string's shape where it was, to the bit", held < -200, "%.0f dB" % held)
+        null("stepping on the dark, as the prototype did, moves it", stepped > -20, "%.1f dB" % stepped)
+        # Its velocity too (the mutation pass, 4 Dec: a dark that kept the velocity left the level alone and passed).
+        check("and leave it at rest there, its modes still, where they were swinging as the dark came", still == 0 and swinging > 1e-6,
+              "%.3g after, %.3g before" % (still, swinging))
+        null("stepped on the dark, the modes are still moving", moving > 1e-6, "%.3g" % moving)
+        # The wander itself (the mutation pass: a core without it met every bound above, the spread alone being enough).
+        spans = {p: [float(v) for v in kit.run_args("scanstring_cpp", "wander", "1", str(p)).split()] for p in (0, 0.44, 1)}
+        law = {0: 1.5, 0.44: 1.0, 1: 1 + 0.5 * math.log2(0.5 / 1.2)}
+        check("the rate wanders with the picture's brightness, by at least 80% of Pace's octaves either way, most at the slow end",
+              all(spans[p][0] >= 0.8 * 2 * law[p] for p in spans) and spans[0][0] > spans[0.44][0] > spans[1][0],
+              "; ".join("Pace %d: %.2f octaves (the law's %.2f)" % (p * 100, spans[p][0], 2 * law[p]) for p in spans))
+        null("on a still picture it does not wander", all(spans[p][1] < 0.01 for p in spans),
+             ", ".join("%.3f" % spans[p][1] for p in spans))
         seeds, steps, during, seeds2, steps2 = [int(v) for v in kit.run_args("scanstring_cpp", "freeze", "100").split()]
         check("a load forgets the string and steps nothing while frozen; the first reading after seeds it",
               during == steps and seeds2 == seeds + 1 and steps2 > steps, "seeds %d to %d, steps %d, %d frozen, %d" % (seeds, seeds2, steps, during, steps2))
@@ -462,6 +488,11 @@ def run(kit):
         check("String on the upper hand alone leaves the lower hand's tables as they were, to the bit", lower == 0, "%.3g" % lower)
         check("and moves the upper hand's", upper > 1e-3, "%.3g" % upper)
         null("the lower hand's tables against themselves do not read as moved", not (float(np.abs(h0["A"] - h0["A"]).max()) > 1e-3))
+        # The hands' strings are spread differently (the mutation pass, 4 Dec: nothing held it), so they never swing alike.
+        apart = float(kit.run_args("scanstring_cpp", "hands"))
+        alike = float(kit.run_args("scanstring_cpp", "hands", "same"))
+        check("the two hands' strings on one reading swing apart", apart > 1e-3, "%.3g" % apart)
+        null("two strings of one hand on it swing alike", alike == 0, "%.3g" % alike)
 
     # ---------------------------------------------------------------- Paint
     if part("paint"):
@@ -470,6 +501,13 @@ def run(kit):
         stop_t = tool(copy_core("stop50", STOP50), "scanstring_cpp")
         d0 = [float(v) for v in subprocess.run([stop_t, "paintsteps", "10"], check=True, capture_output=True, text=True).stdout.split()]
         null("a law stopped at 50 leaves the painted tables still above it", min(d0[5:]) < 1e-9, " ".join("%.3g" % v for v in d0))
+        # A load forgets Mono's line string too (the mutation pass: nothing held it), which seeds again after the freeze.
+        before, after, held = [int(v) for v in kit.run_args("scanstring_cpp", "paintfreeze").split()]
+        check("in Paint, in Mono, a load forgets the line's string, which seeds again after the freeze", held == 1 and after >= before + 1,
+              "seeds %d to %d" % (before, after))
+        keeps = tool(copy_core("paintkeeps", [("instrument.h", "    if (frozen) painter_->forgetStrings();\n", "")]), "scanstring_cpp")
+        b2, a2, h2 = [int(v) for v in subprocess.run([keeps, "paintfreeze"], check=True, capture_output=True, text=True).stdout.split()]
+        null("a Paint that does not forget at a load seeds nothing new", a2 < b2 + 1, "seeds %d to %d" % (b2, a2))
         found, err = kit.run_args("scanstring_cpp", "paintborn", "100").split()
         check("a voice born into a slot another voice left starts at rest on its own first reading", int(found) >= 2 and float(err) == 0,
               "%s voices, %s off" % (found, err))
