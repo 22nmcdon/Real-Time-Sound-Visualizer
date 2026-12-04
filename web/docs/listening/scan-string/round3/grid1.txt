@@ -1,0 +1,48 @@
+crossed c3 z.1                     motion  -12.7 swell  -12.8 trem  -28.8 share  98% acf 0.88@3.13  peak  11.7@0.28  pulse  10.8@0.61 | held2 motion  -11.1 trem  -31.9 acf 0.88
+pad     c3 z.1                     motion  -16.7 swell  -16.7 trem  -38.5 share  99% acf 0.46@2.82  peak  11.9@0.67  pulse  11.9@0.67 | held2 motion  -14.5 trem  -35.8 acf 0.86
+fifths  c3 z.1                     motion  -12.7 swell  -12.7 trem  -33.8 share  99% acf 0.53@3.3   peak  12.2@0.28  pulse   8.3@0.78 | held2 motion  -16.1 trem  -37.7 acf 0.53
+saw     c3 z.1                     motion  -12.5 swell  -12.5 trem  -34.6 share  99% acf 0.66@2.83  peak  11.9@0.33  pulse  12.0@0.67 | held2 motion  -11.2 trem  -29.9 acf 0.70
+crossed c55 z.06                   motion  -12.6 swell  -12.8 trem  -26.6 share  96% acf 0.51@1.72  peak   8.8@0.61  pulse  13.3@0.61 | held2 motion  -12.0 trem  -29.4 acf 0.77
+pad     c55 z.06                   motion  -13.1 swell  -13.7 trem  -21.7 share  86% acf 0.53@1.73  peak  15.4@0.56  pulse  12.3@0.61 | held2 motion  -16.2 trem  -23.7 acf 0.88
+fifths  c55 z.06                   motion  -10.1 swell  -10.5 trem  -21.3 share  92% acf 0.25@1.75  peak  12.6@0.5   pulse  11.7@1.17 | held2 motion  -11.7 trem  -19.1 acf 0.62
+saw     c55 z.06                   motion  -12.3 swell  -12.6 trem  -23.6 share  93% acf 0.68@1.7   peak  17.1@1.11  pulse  17.1@1.11 | held2 motion  -14.0 trem  -25.9 acf 0.97
+crossed c55 z.1                    motion  -13.0 swell  -13.1 trem  -30.2 share  98% acf 0.72@1.65  peak  16.1@0.56  pulse  17.6@0.61 | held2 motion  -17.4 trem  -36.9 acf 0.44
+pad     c55 z.1                    motion  -10.9 swell  -11.4 trem  -20.9 share  90% acf 0.72@1.72  peak  20.0@0.56  pulse  12.3@0.61 | held2 motion   -9.2 trem  -25.8 acf 0.91
+fifths  c55 z.1                    motion  -13.8 swell  -13.9 trem  -31.2 share  98% acf 0.31@2.43  peak   8.8@0.39  pulse   5.4@0.61 | held2 motion   -9.4 trem  -26.1 acf 0.87
+saw     c55 z.1                    motion  -10.6 swell  -10.8 trem  -23.9 share  95% acf 0.59@1.67  peak  12.6@0.56  pulse  12.7@0.61 | held2 motion  -15.0 trem  -24.6 acf 0.86
+crossed d5 z.06 sp1.5              motion  -14.4 swell  -14.4 trem  -34.6 share  99% acf 0.34@1.33  peak  15.0@0.67  pulse  15.0@0.67 | held2 motion  -16.8 trem  -37.8 acf 0.69
+pad     d5 z.06 sp1.5              motion  -13.7 swell  -14.4 trem  -21.8 share  85% acf 0.48@1.67  peak  10.7@0.61  pulse  10.7@0.61 | held2 motion  -22.9 trem  -30.2 acf 0.60
+fifths  d5 z.06 sp1.5              motion  -12.5 swell  -12.6 trem  -29.3 share  98% acf 0.23@1.67  peak   2.8@0.39  pulse   9.0@0.61 | held2 motion  -16.9 trem  -27.4 acf 0.47
+saw     d5 z.06 sp1.5              motion  -12.0 swell  -12.4 trem  -23.2 share  92% acf 0.44@1.53  peak  13.5@0.61  pulse  13.5@0.61 | held2 motion  -24.4 trem  -30.0 acf 0.66
+crossed d5 z.1 sp1.5               motion  -17.7 swell  -17.8 trem  -37.3 share  99% acf 0.16@2.37  peak   5.1@0.56  pulse   9.2@0.72 | held2 motion  -16.6 trem  -38.7 acf 0.83
+pad     d5 z.1 sp1.5               motion  -14.1 swell  -14.4 trem  -26.9 share  95% acf 0.31@1.63  peak  10.5@0.61  pulse  10.5@0.61 | held2 motion  -12.5 trem  -31.8 acf 0.82
+fifths  d5 z.1 sp1.5               motion  -14.8 swell  -14.8 trem  -34.2 share  99% acf 0.43@2.58  peak  10.6@0.39  pulse   6.5@0.67 | held2 motion  -15.3 trem  -28.6 acf 0.29
+saw     d5 z.1 sp1.5               motion   -9.3 swell   -9.5 trem  -23.4 share  96% acf 0.38@1.53  peak  11.7@0.61  pulse  11.7@0.61 | held2 motion  -16.4 trem  -25.6 acf 0.57
+crossed d5 z.1 sp2.5               motion  -18.2 swell  -18.2 trem  -46.9 share 100% acf 0.32@2.8   peak  11.0@0.61  pulse  11.0@0.61 | held2 motion  -19.5 trem  -53.2 acf 0.84
+pad     d5 z.1 sp2.5               motion  -16.8 swell  -16.9 trem  -32.2 share  97% acf 0.41@2.63  peak   9.9@0.39  pulse   8.5@0.61 | held2 motion  -18.9 trem  -35.0 acf 0.41
+fifths  d5 z.1 sp2.5               motion   -9.3 swell   -9.4 trem  -26.9 share  98% acf 0.39@1.62  peak  10.4@0.5   pulse  11.5@0.67 | held2 motion  -14.6 trem  -22.2 acf 0.38
+saw     d5 z.1 sp2.5               motion  -11.4 swell  -11.7 trem  -22.1 share  92% acf 0.73@1.43  peak  16.0@0.67  pulse  16.0@0.67 | held2 motion  -17.3 trem  -27.7 acf 0.62
+crossed de5 z.06 w1 sp1.5          motion  -14.7 swell  -14.7 trem  -36.6 share  99% acf 0.31@1.83  peak  10.3@0.56  pulse   7.8@0.67 | held2 motion  -11.9 trem  -27.0 acf 0.56
+pad     de5 z.06 w1 sp1.5          motion  -14.3 swell  -15.2 trem  -21.4 share  80% acf 0.15@1.55  peak   5.0@0.5   pulse   2.8@0.61 | held2 motion  -16.7 trem  -27.6 acf 0.58
+fifths  de5 z.06 w1 sp1.5          motion  -11.1 swell  -11.7 trem  -20.5 share  89% acf 0.21@3.5   peak   7.4@0.56  pulse   7.1@0.61 | held2 motion  -10.6 trem  -23.4 acf 0.66
+saw     de5 z.06 w1 sp1.5          motion  -16.2 swell  -17.0 trem  -23.8 share  83% acf 0.21@2.93  peak   7.0@0.67  pulse   7.0@0.67 | held2 motion  -18.4 trem  -26.4 acf 0.31
+crossed de5 z.1 w1 sp1.5           motion  -18.1 swell  -18.1 trem  -42.8 share 100% acf 0.36@2.57  peak  13.2@0.33  pulse  10.8@0.61 | held2 motion  -21.8 trem  -47.9 acf 0.32
+pad     de5 z.1 w1 sp1.5           motion  -12.3 swell  -12.4 trem  -28.5 share  98% acf 0.30@1.73  peak   7.2@0.5   pulse   7.0@0.72 | held2 motion  -18.6 trem  -37.1 acf 0.42
+fifths  de5 z.1 w1 sp1.5           motion  -14.1 swell  -14.2 trem  -30.7 share  98% acf 0.29@2.53  peak   3.7@0.39  pulse   8.9@0.61 | held2 motion  -11.2 trem  -30.1 acf 0.67
+saw     de5 z.1 w1 sp1.5           motion  -11.4 swell  -11.8 trem  -21.8 share  91% acf 0.49@2.98  peak  10.3@0.67  pulse  10.3@0.67 | held2 motion  -14.4 trem  -21.5 acf 0.41
+crossed e5 z.06 w1                 motion  -14.0 swell  -14.1 trem  -34.2 share  99% acf 0.40@2.23  peak  10.2@0.39  pulse   9.9@0.89 | held2 motion  -15.8 trem  -37.3 acf 0.71
+pad     e5 z.06 w1                 motion   -9.7 swell   -9.8 trem  -25.0 share  97% acf 0.57@2.08  peak  14.8@0.5   pulse   7.6@1.11 | held2 motion  -10.3 trem  -22.3 acf 0.55
+fifths  e5 z.06 w1                 motion  -10.2 swell  -10.5 trem  -21.8 share  93% acf 0.44@1.85  peak  14.3@0.56  pulse  11.9@1.56 | held2 motion  -11.3 trem  -19.4 acf 0.28
+saw     e5 z.06 w1                 motion  -14.6 swell  -15.0 trem  -25.3 share  92% acf 0.31@3.55  peak  16.3@1.11  pulse  16.3@1.11 | held2 motion  -14.5 trem  -24.4 acf 0.47
+crossed e5 z.1 w1                  motion  -16.5 swell  -16.5 trem  -39.2 share  99% acf 0.28@2.9   peak  10.3@0.61  pulse  12.7@0.61 | held2 motion  -19.7 trem  -42.1 acf 0.32
+pad     e5 z.1 w1                  motion  -15.7 swell  -16.0 trem  -27.0 share  93% acf 0.45@2.25  peak   8.1@0.44  pulse   7.2@0.89 | held2 motion   -9.5 trem  -22.4 acf 0.79
+fifths  e5 z.1 w1                  motion  -12.4 swell  -12.7 trem  -23.9 share  93% acf 0.39@1.88  peak  11.5@0.5   pulse   2.6@0.72 | held2 motion  -17.6 trem  -38.0 acf 0.63
+saw     e5 z.1 w1                  motion  -12.0 swell  -12.4 trem  -22.5 share  91% acf 0.42@1.72  peak  10.7@0.56  pulse  10.4@1.11 | held2 motion  -13.1 trem  -23.2 acf 0.68
+crossed e5 z.1 w1 t3               motion  -17.6 swell  -17.7 trem  -34.8 share  98% acf 0.76@1.48  peak  19.6@0.67  pulse  19.6@0.67 | held2 motion  -19.8 trem  -55.0 acf 0.76
+pad     e5 z.1 w1 t3               motion  -16.3 swell  -16.6 trem  -28.5 share  94% acf 0.24@2.68  peak   5.9@0.72  pulse   5.9@0.72 | held2 motion  -13.1 trem  -28.1 acf 0.62
+fifths  e5 z.1 w1 t3               motion  -12.6 swell  -13.0 trem  -23.6 share  92% acf 0.18@1.73  peak   8.6@0.5   pulse   5.8@1.0  | held2 motion  -10.5 trem  -22.2 acf 0.85
+saw     e5 z.1 w1 t3               motion  -13.6 swell  -14.3 trem  -22.1 share  86% acf 0.55@2.68  peak  15.5@0.72  pulse  15.5@0.72 | held2 motion  -14.1 trem  -24.6 acf 0.44
+crossed e5 z.1 w1.5                motion  -22.4 swell  -22.4 trem  -46.0 share 100% acf 0.48@2.87  peak  11.7@0.33  pulse  10.0@0.72 | held2 motion  -19.2 trem  -52.5 acf 0.52
+pad     e5 z.1 w1.5                motion  -13.1 swell  -13.3 trem  -27.0 share  96% acf 0.40@2.55  peak   4.5@0.33  pulse   4.1@0.72 | held2 motion  -12.4 trem  -25.7 acf 0.47
+fifths  e5 z.1 w1.5                motion  -15.1 swell  -15.3 trem  -29.4 share  96% acf 0.45@2.37  peak  14.4@0.39  pulse   9.4@1.11 | held2 motion  -11.0 trem  -19.6 acf 0.27
+saw     e5 z.1 w1.5                motion  -11.7 swell  -12.0 trem  -24.4 share  95% acf 0.30@2.33  peak   6.3@0.44  pulse   4.2@0.72 | held2 motion  -11.4 trem  -20.3 acf 0.27

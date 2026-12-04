@@ -35,3 +35,27 @@ flutter (8-30 Hz). `laws.py` gains `calm` (a) and `swing` (b), each placed along
 and the tries kept for the record (`calm1`, `calmhz`, `swing2`; `variants.py` the others). `sstring.h`
 gains each harmonic's own damping, (a)'s and (b)'s laws, the placement table and the click null's kick;
 `build.py` also counts note-ons for (b), which changes no sound (`rest2.py`).
+
+## Round 3 (4 Dec): moving while held, without a pulse
+
+The owner heard (a) and (b) as too still once held and round 1's motion as too quick and regular.
+`round3.html` is the page; `round3/` holds what made it.
+
+    python3 web/docs/listening/scan-string/round3/long3.py               # the three measures' nulls
+    python3 web/docs/listening/scan-string/round3/explore.py today drift:1 '{"NAME":..,"SS_..":..}'   # the search: explore.json
+    python3 web/docs/listening/scan-string/round3/avg.py today even slow spread wander drift calm swing   # three realisations each: avg.json
+    python3 web/docs/listening/scan-string/round3/travel3.py even slow spread wander drift            # every 5%: travel3.json
+    python3 web/docs/listening/scan-string/round3/evenness3.py           # the open-loop steps: openloop3.json
+    python3 web/docs/listening/scan-string/round3/rest3.py               # nought to the bit, and its null: rest3.json
+    python3 web/docs/listening/scan-string/round3/clicks3.py             # round 2's click count: clicks3.json
+    python3 web/docs/listening/scan-string/round3/runaway3.py            # 90 s held, and its null: runaway3.json
+    python3 web/docs/listening/scan-string/round3/study3.py              # the clips: audio3/, results3.json
+    python3 web/docs/listening/scan-string/round3/page3.py               # round3.html
+
+`long3.py` adds to round 2's bands the motion (0.25-8 Hz), its share under 2 Hz, and its regularity (the
+autocorrelation's first peak), with synthetic nulls. Today's own motion pulses at 0.39 Hz: the chords'
+equal-tempered fifths beating against their roots' third harmonics (330 - 329.63 Hz). `laws.py` gains
+(c) `slow`, (d) `spread`, (e) `wander` and (f) `drift`, and each placed S^0.15 (`*15`), tried and dropped;
+`sstring.h` gains each harmonic's own constant-Q damping (`SS_ZOWN`), the calm above a rate on the mode's
+own frequency (`SS_ZHZ`), the spread (`SS_SPREAD`) and the picture-led drift of the rate (`SS_WANDER`,
+`SS_WTAU`). All are off unless set, so rounds 1 and 2 render as they did.

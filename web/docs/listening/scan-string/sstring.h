@@ -48,6 +48,23 @@
 //                    hertz keeps the law's damping (round 1's), one ringing faster
 //                    than twice that is held at SS_ZC of its own critical, and
 //                    between, the decay rate moves on a log scale with the octave
+//
+// Round 3 (4 Dec, round3/), after the owner heard (a) and (b) as too still once held and round 1's
+// motion as too quick and regular:
+//   SS_ZOWN          each harmonic damped at the law's z of its own critical (a = z W) rather than
+//                    the pull's (z w): every mode as lightly damped as every other, a constant Q
+//   SS_SPREAD        (d) spread rates: harmonic k's frequency is multiplied by 2^(SS_SPREAD (g_k - 1/2)),
+//                    g_k = frac(k phi + layer / e), the golden ratio's sequence, so no two modes sit at
+//                    a simple ratio and the two hands' strings differ; SS_SPREAD in octaves
+//   SS_WANDER        (e) wandering rate: the whole string's rate is multiplied by 2^(SS_WANDER d), d the
+//                    picture's own slow drift - the reading's brightness (its harmonics' centroid),
+//                    smoothed over SS_WTAU s, less the same smoothed four times slower, over its own
+//                    running size, through tanh - so the rate follows how the figure changes, never
+//                    a clock or noise; SS_WANDER in octaves either way
+//   SS_WTAU          (e)'s smoothing, seconds (default 1.5)
+//   SS_ZHZ           above this rate (Hz) a harmonic is held at SS_ZC of its own critical, at half of
+//                    it the law's, log between with the octave (round 2's SS_ZF, but on the mode's own
+//                    frequency after spread and wander)
 #pragma once
 
 #include <algorithm>
@@ -71,6 +88,8 @@ struct Config {
   std::array<double, 21> umap {};
   bool mapped = false;
   bool swing = false;
+  bool zown = false;
+  double spread = 0, wander = 0, wtau = 1.5, zhz = 0;
 };
 
 inline const Config& config() {
@@ -87,6 +106,8 @@ inline const Config& config() {
       k.mapped = i == 21;
     }
     if (const char* s = std::getenv("SS_SWING")) k.swing = std::strcmp(s, "1") == 0;
+    if (const char* s = std::getenv("SS_ZOWN")) k.zown = std::strcmp(s, "1") == 0;
+    num("SS_SPREAD", k.spread); num("SS_WANDER", k.wander); num("SS_WTAU", k.wtau); num("SS_ZHZ", k.zhz);
     if (const char* s = std::getenv("SS_DARK")) k.darkHold = std::strcmp(s, "hold") == 0;
     if (const char* s = std::getenv("SS_SEED")) k.seedRest = std::strcmp(s, "rest") == 0;
     return k;
@@ -151,6 +172,8 @@ struct ModalState {
   std::array<double, K + 1> xa {}, xb {}, va {}, vb {};
   long seen = 0;      // the strikes this string has answered
   double swing = 0;   // (b): one just after a note, falling towards nought while it is held
+  double cFast = 0, cSlow = 0, cSize = 0;   // (e): the reading's brightness, smoothed twice, and its drift's size
+  double drift = 0;                         // (e): the rate's drift, -1 to 1
   std::array<double, N> out {};
   bool started = false;
 };
@@ -187,8 +210,24 @@ inline const std::array<double, N>& modal(std::size_t layer, const std::array<do
     }
     pa[h] = 2 * sa / N; pb[h] = 2 * sb / N;
   }
-  const double fk = k.f0 * std::pow(k.f1 / k.f0, S), z = k.z0 * std::pow(k.z1 / k.z0, S), T = knobT(k, S);
-  const double w = kTau * fk, dt = std::fmax(0.0, elapsedMs) / 1000;
+  const double dt = std::fmax(0.0, elapsedMs) / 1000;
+  // (e): the reading's brightness, its harmonics 1 to 16's centroid by power, and how it drifts: smoothed
+  // over wtau less smoothed over four times that, over the drift's own running size.
+  if (k.wander > 0) {
+    double num = 0, den = 0;
+    for (std::size_t h = 1; h <= 16; h++) { const double p = pa[h] * pa[h] + pb[h] * pb[h]; num += h * p; den += p; }
+    const double c = den > 1e-20 ? num / den : 1;
+    if (!st.started) { st.cFast = st.cSlow = c; st.cSize = 0.05; }
+    const double a1 = 1 - std::exp(-dt / k.wtau), a2 = 1 - std::exp(-dt / (4 * k.wtau)), a3 = 1 - std::exp(-dt / (8 * k.wtau));
+    st.cFast += a1 * (c - st.cFast);
+    st.cSlow += a2 * (st.cFast - st.cSlow);
+    const double dev = st.cFast - st.cSlow;
+    st.cSize += a3 * (dev * dev - st.cSize);
+    st.drift = std::tanh(dev / std::sqrt(std::fmax(st.cSize, 1e-6)));
+  }
+  const double rate = k.wander > 0 ? std::pow(2.0, k.wander * st.drift) : 1;
+  const double fk = k.f0 * std::pow(k.f1 / k.f0, S) * rate, z = k.z0 * std::pow(k.z1 / k.z0, S), T = knobT(k, S);
+  const double w = kTau * fk;
   // Round 2's decay rate for harmonic k, whose undamped frequency is W: round 1's is the pull's z w,
   // shared by every harmonic, so the upper ones, faster, are the less damped. (a) holds each at zc of its
   // own critical (zc W) up to zu and moves on a log scale to round 1's at full; (b) moves between the two
@@ -198,7 +237,11 @@ inline const std::array<double, N>& modal(std::size_t layer, const std::array<do
     else st.swing *= std::exp(-dt * fk / k.swt);
   }
   const auto decay = [&](double W) {
-    const double law = z * w;
+    const double law = k.zown ? z * W : z * w;
+    if (k.zhz > 0) {
+      const double r = std::fmin(1.0, std::fmax(0.0, std::log2(W / (kTau * k.zhz)) + 1));
+      return std::exp(std::log(law) + r * (std::log(std::fmax(law, k.zc * W)) - std::log(law)));
+    }
     if (k.swing) return std::exp(std::log(k.zc * W) + st.swing * (std::log(law) - std::log(k.zc * W)));
     if (k.zf > 0) {
       const double r = std::fmin(1.0, std::fmax(0.0, std::log2(W / (kTau * k.zf))));
@@ -221,7 +264,12 @@ inline const std::array<double, N>& modal(std::size_t layer, const std::array<do
   }
   for (std::size_t h = 1; h <= K; h++) {
     const double kk = (N / kTau) * (N / kTau) * (2 - 2 * std::cos(kTau * h / N));
-    const double W2 = w * w * (1 + T * kk), a = decay(std::sqrt(W2)), d2 = W2 - a * a;
+    double W2 = w * w * (1 + T * kk);
+    if (k.spread > 0) {
+      const double g = std::fmod(h * 0.6180339887498949 + (layer < 2 ? layer : 0) * 0.36787944117144233, 1.0);
+      W2 *= std::pow(2.0, 2 * k.spread * (g - 0.5));
+    }
+    const double a = decay(std::sqrt(W2)), d2 = W2 - a * a;
     // The exact step, under, at or over critical: c is cos(wd t) or cosh, sn is sin(wd t) / wd or sinh / wh.
     double c, sn;
     if (d2 > 1e-9) { const double wd = std::sqrt(d2); c = std::cos(wd * dt); sn = std::sin(wd * dt) / wd; }

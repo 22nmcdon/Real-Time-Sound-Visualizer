@@ -62,3 +62,28 @@ LAWS["calm"], LAWS["swing"] = _placed("calm"), _placed("swing")
 # middle of the travel, where every harmonic is faster, is calm, and at the top only the low harmonics,
 # at 1 to 1.4 Hz, slosh; the upper ones, which rang at 2 to 4 Hz there, no longer do.
 LAWS["calmhz"] = lambda s: dict(LAWS["even"](s), SS_ZC=1.0, SS_ZF=2.0)
+
+# Round 3 (round3/): the owner heard (a) and (b) as too still once held, and round 1's motion as too quick
+# and regular. Every round-3 law shares one frame: round 1's path from a 60 Hz pull, placed u = S^0.3, but
+# slower at full (about 0.5 Hz, under the 0.6 Hz above which the string's own pulse was heard), each
+# harmonic damped at a tenth of its own critical (a constant Q, so no mode rings longer than its
+# neighbours), and any mode faster than 1.5 Hz held at critical, so the travel's middle cannot swing at
+# tremolo rates (round 2's lesson). They differ in what keeps the slow swing from settling into one tempo.
+_R3 = lambda s: {"SS_LAW": "modal", "SS_S": s, "SS_F0": 60, "SS_TK": 64, "SS_UP": 0.3, "SS_DARK": "hold",
+                 "SS_Z1": 0.1, "SS_ZOWN": "1", "SS_ZC": 1, "SS_ZHZ": 1.5}
+# (c) Slow string: round 1's string, slower - the pull to 0.55 Hz at full (0.4 Hz sat on the chords' own
+# 0.37 Hz beat and doubled it) and the neighbours' springs softened to a cutoff at the 8th harmonic, so
+# the upper harmonics stay under 0.8 Hz and do not climb back into tremolo.
+LAWS["slow"] = lambda s: dict(_R3(s), SS_F1=0.55, SS_T1=1 / 64)
+# (d) Spread rates: each harmonic's rate moved by up to three quarters of an octave either way along the
+# golden ratio's sequence, so no two modes sit at a simple ratio and their swings never fall into one beat;
+# the two hands' strings differ.
+LAWS["spread"] = lambda s: dict(_R3(s), SS_F1=0.5, SS_SPREAD=1.5)
+# (e) Wandering rate: the whole string's rate drifts up to an octave and a half either way, following
+# how the picture's brightness drifts (sstring.h's SS_WANDER), so the swing's tempo never settles.
+LAWS["wander"] = lambda s: dict(_R3(s), SS_F1=0.5, SS_WANDER=1.5)
+# (f) Drift: (d) and (e) together, the wander an octave either way.
+LAWS["drift"] = lambda s: dict(_R3(s), SS_F1=0.5, SS_SPREAD=1.5, SS_WANDER=1.0)
+# Each round-3 law placed u = S^0.15 instead: tried for the middle of the travel (round3/evenness3.txt).
+for _n in ("slow", "spread", "wander", "drift"):
+    LAWS[_n + "15"] = (lambda n: lambda s: dict(LAWS[n](s), SS_UP=0.15))(_n)

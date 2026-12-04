@@ -1,0 +1,129 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan String, round 3</title><style>%(style)s%(extra)s</style></head><body><main>
+<h1>Scan String, round 3</h1>
+<p class="soft">The third listening round for <code>web/docs/scan-string.md</code>, 4 Dec. Nothing here is built.
+<a href="index.html">Round 1</a> and <a href="round2.html">round 2</a> are still where they were.</p>
+<nav><a href="#summary">Summary</a><a href="#listen">Listen</a><a href="#measures">The measures</a><a href="#travel">The travel</a><a href="#checks">The checks</a><a href="#tried">Tried and dropped</a><a href="#how">How this was made</a></nav>
+
+<div class="box plain">
+<p><b>What you said about round 2.</b> Round 1 had more character. (a) and (b) almost stopped doing
+anything after the first burst, and round 1 did not. But round 1's motion felt rigid: a quick
+back-and-forth on an almost steady tempo, where you wanted something slower and subtler that does not
+pulse.</p>
+<p><b>What changed.</b> Four new laws. Each keeps round 1's loose string, the thing that keeps it moving
+while a chord is held, but slows its swing to under about one a second, and holds any part of it that
+would swing faster than 1.5 times a second firm, so the quick pulse cannot come back. They differ in what
+stops the slow swing settling into one tempo:</p>
+<ul>
+<li><b>(c) Slow string.</b> Round 1's string, slowed, with nothing else.</li>
+<li><b>(d) Spread rates.</b> Each harmonic swings at its own rate, and no two rates are at a simple
+ratio, so their swings never line up into one beat.</li>
+<li><b>(e) Wandering rate.</b> The string's rate drifts up and down, following how the picture's
+brightness drifts, so the tempo keeps moving. It follows the picture, not a clock or random noise.</li>
+<li><b>(f) Drift.</b> (d) and (e) together.</li>
+</ul>
+<p><b>How to listen.</b> The same four sounds and the same 32-second clips as round 2: one chord held for
+20 seconds, a change to another held for 10, then let go. Every clip is matched in loudness. Listen
+through the long hold: does it keep moving, and does the movement pulse or wander?</p>
+<p><b>The plot under each clip</b> is the movement of the tone's colour over the clip: the green line is
+the slow part (the swell, under twice a second), the red line the quick part (the tremolo, 2 to 8 times
+a second). A pulse shows as an even row of waves; a wander as uneven ones.</p>
+</div>
+
+<h2 id="summary">Summary</h2>
+<p>While the first chord is held, from 2 seconds after it struck. Each number is the mean of three
+renders whose knobs differ by a ten-thousandth, which nobody can hear but which sends the loop down
+another path. Each cell gives the four sounds in order: Crossed hands · Slow pad · Turning fifths · Saw.</p>
+<ul>
+<li><b>Motion</b>: how much the tone's colour moves at 0.25 to 8 times a second, in dB of the tone. Higher is more.</li>
+<li><b>Under 2 Hz</b>: the share of that motion that is slow swell rather than tremolo.</li>
+<li><b>Tremolo</b>: the 2 to 8 Hz part alone, round 2's measure.</li>
+<li><b>Regularity</b>: how much the motion repeats itself, from 0 (a wander) to 1 (a metronome).</li>
+</ul>
+<div class="scroll">%(summary)s</div>
+%(verdict)s
+
+<h2 id="listen">Listen</h2>
+%(rows)s
+<div class="box judgement-box"><span class="tag judgement">What to listen for</span>
+<ul>
+<li>In the 20-second hold at 100: does it still move, as round 1 did, and does the movement wander rather
+than pulse?</li>
+<li>At 40 and 70 the new laws are close to today, and that is a finding, not a mistake: a swing slow
+enough not to pulse only arrives near the top of one knob (the design document says why, and what two
+knobs would change).</li>
+<li>Today's sound has a slow pulse of its own, about once every 2.7 seconds on three of the four: the
+chord's fifth beating in equal temperament. It is the chord, not the string.</li>
+<li>These sounds wander by themselves, so no two renders are alike in detail. Listen for the character.</li>
+</ul></div>
+
+<h2 id="measures">The measures, and their nulls</h2>
+<p>The voice plays a table, one cycle of the wave, that Scan remakes sixty times a second. Its first 16
+harmonics are measured on every table, and the measures are of how their levels move. Motion and the
+tremolo are round 2's bands added and alone. Regularity is the height of the first peak of the motion's
+autocorrelation, after it first falls through nought: a motion that repeats itself comes back to look
+like itself one period later, and a wander does not. Each measure was first fed a known answer:</p>
+<div class="scroll">%(nulls)s</div>
+<p>A pure tremolo and a pure swell read 1.00; noise shaped to the same rates reads under 0.2. So
+regularity can tell a pulse from a wander, at either speed.</p>
+<p><b>Today already pulses, slowly.</b> On Turning fifths, the pad and the saw, today's motion peaks at
+0.39 Hz, once every 2.6 seconds, with a regularity of 0.5 to 0.75. Each chord holds an equal-tempered fifth
+over its root, and the fifth beats against the root's third harmonic at 0.37 Hz (330 against 329.63 Hz),
+which turns the figure at that rate. That pulse is the chord. A string that damps the picture's other
+movement leaves it more exposed, which is part of why (b) reads 0.85 and 0.95 on Turning fifths and the
+saw, more regular than today, and a string slowed to exactly 0.4 Hz doubled it (Tried and dropped).</p>
+<p><b>Round 2's numbers, again.</b> Memory no longer pushes the Plane, so today's and round 1's clips were
+rendered again on the new testing before anything was compared. %(remeasure)s</p>
+
+<h2 id="travel">The travel, at every 5%%</h2>
+<p>One render a step, closed loop, so each line wanders by a few dB of its own (the summary averages three).</p>
+<h3>Motion</h3>
+%(t_motion)s
+<h3>Tremolo</h3>
+%(t_trem)s
+<p>The most the tremolo rises over today's at any step, while the first chord is held:</p>
+<div class="scroll">%(worst)s</div>
+<h3>Regularity</h3>
+%(t_acf)s
+
+<h2 id="checks">The checks</h2>
+<h3>Every step changes each sound</h3>
+<p>Round 1's evenness check: each sound's own recorded picture handed to the string open loop at every
+5%%, and how far each step moves the tables, in dB. No step of any law is smaller than %(smallest)s dB, where
+round 2's (a) went to -36. The steps are less even than round 2's placed laws (the largest within 10 to 19 dB of the smallest),
+because each law is placed as round 1 was, <i>u</i> = <i>S</i><sup>0.3</sup>, not afresh: the build
+would place the chosen law by round 2's method.</p>
+<div class="scroll">%(even)s</div>
+<h3>Nought is today</h3>
+<p>%(rest)s</p>
+<h3>No clicks</h3>
+<p>Round 2's fast phrase (eight chord changes 0.4 seconds apart, then a line at eight notes a second), its
+clicks counted with the core's own measure. The last column is (f) at 100 with its table stepped by a
+tenth of its peak at one frame.</p>
+<div class="scroll">%(clicks)s</div>
+<p>%(clicknote)s</p>
+<h3>Nothing runs away</h3>
+<p>One chord held for 90 seconds at 100, the table's size and its motion in 15-second windows. The null is
+(f) with its damping slightly negative, each harmonic's swing growing a little every cycle; it must grow
+where the laws do not.</p>
+<div class="scroll">%(runaway)s</div>
+<p>%(runnote)s</p>
+
+<h2 id="tried">Tried and dropped</h2>
+%(tried)s
+
+<h2 id="how">How this was made</h2>
+<p>Through the same patched copy of the core as rounds 1 and 2 (<code>build.py</code>, <code>sstring.h</code>).
+Nothing under <code>core/include</code> is touched. Every round-3 law walks round 1's path from a 60 Hz pull,
+placed <i>u</i> = <i>S</i><sup>0.3</sup>, to about 0.5 Hz at full (0.55 Hz for (c), with springs softened to
+the 8th harmonic); each harmonic damped at a tenth of its own critical damping at full, and any harmonic
+faster than 1.5 Hz held at critical (from 0.75 Hz, a log scale with the octave). (d) moves harmonic
+<i>k</i>'s rate by 2<sup>1.5 (g - 1/2)</sup>, <i>g</i> the fractional part of <i>k</i> times the golden ratio,
+offset for the second hand. (e) multiplies the whole string's rate by 2<sup>1.5 d</sup>, where <i>d</i> is
+the reading's brightness (its harmonics' centroid) smoothed over 1.5 s, less the same smoothed over 6 s,
+over its own running size, through tanh. (f) is (d) with (e) at an octave. The scripts are in
+<code>round3/</code>: <code>long3.py</code> the measures and nulls, <code>explore.py</code> and
+<code>avg.py</code> the search, <code>travel3.py</code> every 5%%, <code>rest3.py</code>,
+<code>clicks3.py</code> and <code>runaway3.py</code> the checks, <code>study3.py</code> the clips and
+<code>page3.py</code> this page; the open-loop steps are round 2's <code>evenness.py</code>.</p>
+</main></body></html>

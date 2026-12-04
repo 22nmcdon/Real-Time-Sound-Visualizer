@@ -14,6 +14,12 @@ tried two laws that stay calm while a chord is held. *Round 2: the tremolo, and 
 below, is the current design wherever it differs; the round-1 text is kept as it was, as the
 history, with a pointer where round 2 replaces it.
 
+**Revised again after a third, 4 Dec** (`round3.html`, `round3/`). The owner heard (a) and (b) as too
+still once a chord is held, and round 1's motion as too quick and regular. Round 3 measured how much the
+tone moves, how slowly and how regularly, and tried four laws that keep moving slowly without a pulse.
+*Round 3: moving while held, slowly and without a pulse* is the current design wherever it differs from
+round 2, and recommends (f) Drift, and says plainly that two knobs would serve better than one.
+
 ## What it is
 
 Scan reads 256 points of light round its circle sixty times a second, and the voice's wave is
@@ -318,6 +324,183 @@ swing only when they play. Both are on the page at 40, 70 and 100 over 32 second
    reach. (b) would have a case for a second control, how long it swings after a note; (a) has
    none.
 
+## Round 3: moving while held, slowly and without a pulse
+
+### What the owner heard
+
+On the round-2 page, 4 Dec, nearly verbatim: "In a lot of the cases I liked the round 1 sound more.
+It had more character. It felt like the other two almost stopped having an effect after the initial
+burst, while the original round one still did. My only issue with round one is its 'tremolo effect'.
+It makes it feel too rigid and structured, since it is oscillating back and forth almost on a
+consistent tempo, and the oscillation is pretty quick, versus a slower, more subtle change, or one that
+is less back and forth really fast."
+
+So the aim is round 1's living motion while a chord is held, without its quick, regular
+back-and-forth: drifting, not pulsing. (a) Calm and (b) Swing removed the tremolo by keeping the string
+still once held, which is the opposite fault.
+
+### First, round 2's numbers again
+
+Memory no longer pushes the Plane (testing at 440bc63), and Crossed hands, the pad and Turning fifths
+all have a Picture amount. So today's and round 1's references were rendered again on the new testing
+before anything was compared (`round3/explore.json`). **Today's tremolo while held moved by under 1 dB**
+on every sound (-36.1, -24.7, -26.1 and -21.9 dB against round 2's -35.3, -24.5, -26.9 and -21.9).
+Round 1's moved by -3 to +6 dB at single knob settings, in both directions, and only on the three sounds
+with a Picture amount: the saw, which has none, is the same to a tenth at every setting. That is the
+loop's own wander, not a shift, and no conclusion of round 2 changes: round 1's tremolo is still 6 to 9 dB
+over today's at 40 and 70.
+
+### The measures
+
+Round 2's bands, the modulation spectrum of the tables' harmonics 1 to 16, on round 2's phrase (a chord
+held 20 s, a change, 10 s more), while the first chord is held from 2 s after it struck
+(`round3/long3.py`). Three of them now:
+
+- **Motion**: the swell and tremolo bands added (0.25 to 8 Hz), dB of the table's own power. How much
+  the tone moves while held.
+- **Under 2 Hz**: the swell's share of that motion. Where it sits.
+- **Regularity**: the first peak of the motion's autocorrelation after it first falls through nought,
+  nought to one. *Nulls* (synthetic levels, `nulls()`): a pure 5 Hz tremolo and a pure 0.6 Hz swell read
+  1.00; noise shaped round 0.7 Hz or 2 Hz reads 0.11 to 0.19 over three seeds. The peak of the
+  spectrum over the median of its octave was tried beside it and is on the page's search, but a red
+  spectrum reads as peaked by any band mean, and the autocorrelation needs no such care.
+
+**Today already pulses, slowly.** On the pad, Turning fifths and the saw, today's motion peaks at 0.39 Hz
+with a regularity of 0.5 to 0.75. Each chord holds an equal-tempered fifth over its root, and that fifth
+beats against the root's third harmonic at 0.37 Hz (330 against 329.63 Hz), which turns the figure at
+that rate. It is the chord, not the string, and the owner has never heard it as a fault. But it shapes
+the results: a string that smooths away the picture's other movement leaves that beat exposed, so (a) on
+Turning fifths and (b) on Turning fifths and the saw read *more* regular than today (0.69 to 0.95), and a
+string tuned to it doubles it (below). Each number below is the mean of three renders whose knobs differ by a
+ten-thousandth (`round3/avg.py`), since one render of a closed loop wanders by several dB.
+
+### The laws
+
+All four share one frame (`laws.py`, `sstring.h`'s round-3 switches): round 1's path from a 60 Hz pull,
+placed *u* = *S*^0.3, slowing to about 0.5 Hz at full rather than 1 Hz; each harmonic damped at a tenth of
+its own critical damping at full (a constant Q, where round 1 shared the pull's damping and so let the
+faster upper harmonics ring longest); and any harmonic faster than 1.5 Hz held at critical (from 0.75 Hz,
+a log scale with the octave). That last is round 2's lesson: the swing must never be loose where it is
+fast. They differ in what keeps the slow swing from settling into one tempo.
+
+- **(c) Slow string.** Round 1's string slowed: the pull to 0.55 Hz, the neighbours' springs softened to
+  a cutoff at the 8th harmonic, so the upper harmonics stay under 0.8 Hz.
+- **(d) Spread rates.** Harmonic *k*'s rate moved by 2^(1.5 (g − ½)), *g* the fractional part of *k*
+  times the golden ratio (offset for the second hand): within three quarters of an octave either way,
+  no two at a simple ratio, so their swings never line up into one beat.
+- **(e) Wandering rate.** The whole string's rate times 2^(1.5 *d*), *d* the picture's own drift: the
+  reading's brightness (its harmonics' centroid, which the modal string already has) smoothed over
+  1.5 s, less the same over 6 s, over its running size, through tanh. The rate follows how the figure
+  changes, never a clock or noise.
+- **(f) Drift.** (d) with (e) at an octave.
+
+### What they do
+
+While the first chord is held, three renders each; four sounds in order Crossed hands, Slow pad,
+Turning fifths, Saw:
+
+| | Motion, dB | Under 2 Hz, % | Tremolo, dB | Regularity |
+|---|---|---|---|---|
+| Today | -25.4, -17.2, -20.2, -14.4 | 91, 82, 74, 82 | -36.1, -24.7, -26.1, -21.9 | 0.40, 0.52, 0.57, 0.74 |
+| Round 1, 70 | -18.7, -12.7, -12.5, -11.3 | 92, 67, 73, 65 | -29.8, -17.5, -18.2, -15.8 | 0.57, 0.41, 0.41, 0.73 |
+| Round 1, 100 | -16.3, -12.5, -11.8, -12.4 | 87, 59, 81, 36 | -25.3, -16.3, -19.0, -14.3 | 0.57, 0.56, 0.33, 0.64 |
+| (a) Calm, 100 | -22.3, -16.8, -17.1, -14.9 | 97, 89, 91, 90 | -37.9, -26.5, -27.7, -25.0 | 0.45, 0.41, 0.69, 0.31 |
+| (b) Swing, 100 | -29.3, -20.6, -21.8, -16.0 | 100, 97, 99, 99 | -53.4, -35.5, -40.6, -35.5 | 0.28, 0.55, 0.85, 0.95 |
+| (c) Slow string, 100 | -13.3, -12.4, -12.4, -10.8 | 97, 94, 98, 95 | -28.4, -24.5, -28.8, -24.1 | 0.67, 0.47, 0.27, 0.59 |
+| (d) Spread rates, 100 | -18.3, -14.7, -14.7, -9.6 | 99, 95, 99, 96 | -38.5, -27.8, -34.1, -23.4 | 0.31, 0.30, 0.44, 0.36 |
+| (e) Wandering rate, 100 | -21.1, -14.3, -14.6, -11.8 | 100, 96, 97, 95 | -46.3, -28.3, -29.4, -24.5 | 0.40, 0.37, 0.37, 0.28 |
+| **(f) Drift, 100** | -18.3, -12.8, -13.8, -12.0 | 99, 94, 98, 92 | -41.1, -24.9, -31.6, -23.1 | 0.44, 0.29, 0.42, 0.45 |
+| (f) Drift, 70 | -23.6, -17.5, -17.6, -15.4 | 100, 95, 98, 98 | -46.8, -30.8, -33.9, -32.4 | 0.43, 0.29, 0.62, 0.88 |
+
+The most each law's tremolo rises over today's at any 5% step, closed loop, one render a step
+(`round3/travel3.json`): round 1 +8.4 to +12.2 dB; (c) +9.0 (Crossed hands, 85%); (d) +4.6 and (e) +4.7
+(Turning fifths, 85%); **(f) +2.5** (Turning fifths, 95%), within round 2's 3 dB on all four sounds at
+every step.
+
+- **Round 1** moves the most of the old laws, but 13 to 64% of its motion is tremolo, and it peaks at
+  about once a second or faster (0.9 to 2 Hz) with a regularity up to 0.64. That is the owner's quick,
+  steady back-and-forth, now measured.
+- **(a) and (b) move no more than today**, as the owner heard: within 4 dB of today's motion at 100, and
+  on Turning fifths and the saw (b) is more regular than today.
+- **(f) Drift moves as much as round 1** at 100, within 2 dB on all four sounds, with 92 to 99% of the
+  motion under 2 Hz (round 1's 36 to 87%), its tremolo under today's on three sounds and 1.2 dB over on
+  the saw, and a regularity of 0.29 to 0.45: under round 1's on three sounds (not Turning fifths, 0.42
+  against 0.33) and under today's on three (not Crossed hands, 0.44 against 0.40).
+- **The loop pulls (c) back.** It moves most, but from 75% on Crossed hands its tremolo is 6 to 9 dB over
+  today's and its regularity 0.67: one slow string in a closed loop settles into a swing of its own, as
+  round 2 found for round 1. (d) and (e) wander without being pulled back, each with up to 3 dB less
+  motion than (f) on every sound but the saw, and each a little over round 2's 3 dB once (+4.6, +4.7).
+- **On one knob the motion arrives late.** Every round-3 law is near today below about 75%, and at 70 (f)
+  is still close to today (and regular on the saw, 0.88, the chord's beat exposed). A swing slow enough
+  not to pulse only comes where the path's pull is under about 1 Hz, which this path reaches at 60%, and
+  the loop only keeps it moving once the damping is light, near the top. Placing the knob *u* = *S*^0.15
+  (`round3/avg-placed.txt`) moved Turning fifths at 70 and nothing else, and made the first steps -8 dB
+  and the spread 22 dB.
+
+The checks (`round3/`), each with its null:
+
+- **Nought is today to the bit**: 20 of 20 renders (four laws, the four sounds and the sine); a
+  ten-thousandth differs in 20 of 20 (`rest3.json`).
+- **Every step changes each sound**, open loop (`openloop3.json`): the smallest step of any law on any
+  sound is -34 dB, the largest -12.5 dB. Less even than round 2's placed laws (the largest within 10 to 19 dB
+  of the smallest, against 5), because each is placed as round 1 was: the build places the chosen law by
+  round 2's method (`arc2.py`).
+- **No clicks** (`clicks3.json`): the pad and Turning fifths none, the saw its own 90 or 91, Crossed hands
+  3 to 6 against today's 2, the loop's wander. As in round 2 the stepped-table null does not trip,
+  because the voice crossfades into every table; the build's check keeps the null the design names.
+- **Nothing runs away** (`runaway3.json`): one chord held 90 s at 100, the table's size within about 1 dB
+  from window to window and its motion not growing, under every law. *Null:* (f) with its damping slightly
+  negative grows until the string overflows inside 30 s and the table goes dark.
+
+### Recommendation: build (f), Drift; and two knobs would serve the owner's wish better
+
+**(f) Drift**, because it is the only law that does all three things asked: it moves as much as round 1
+while held (within 2 dB, every sound), nearly all of it slowly (92 to 99% under 2 Hz), and without a
+tempo (regularity at or near today's, and the chord's own beat is the steadiest thing left in it). It is
+also the only one within round 2's tremolo limit at every step on every sound. It is a function of the
+knob and the picture alone: no note gate, as (b) needed, and the drift is the picture's own brightness,
+which the instrument already reads.
+
+**Two knobs.** Plainly: two knobs would serve this wish better than one, and the measurements say why.
+On one knob the motion lives in its top quarter, because the path has to pass through the fast rates
+(held calm, so as not to pulse) before it reaches the slow ones that can move without pulsing. So 0 to 70
+is a smoothing the owner has already called too still, and 70 to 100 is where the character is. Two
+knobs:
+
+- **String**, how much it moves: from nought (today) through a firm, slow lag to a loose slow drift. With
+  its own rate set by the other knob, it could reach the slow rates in its first fifth and spend the rest
+  loosening the damping from critical to a tenth, so motion grows across most of its travel instead of
+  its last quarter.
+- **Pace**, how fast and how steady: the swing's rate (about 0.25 to 1.2 Hz) and, with it, how far the
+  rate drifts, so the slow end is also the least regular. The owner asked for "slower, more subtle" and
+  "less back and forth"; Pace is that, a choice rather than a fixed point.
+
+*The cost*: Pace does nothing while String is at nought, as an LFO's rate does nothing at depth nought.
+The house rule (1 Dec) is about a control silent at many of its own settings, which Pace is not, but it
+is a second control where Orbit's rule prefers one, and it is untested: this round measured the one-knob
+laws only. If the owner wants two, round 4 plays String and Pace over the same clips; if one, (f) as it
+stands, placed afresh by round 2's method.
+
+### What it changes in the design above
+
+Wherever round 2 says (a):
+
+- **The travel.** (f)'s path: the pull 60 Hz to 0.5 Hz, each harmonic damped at its own critical falling
+  to a tenth, critical held above 1.5 Hz, the spread and the drift; placed afresh by round 2's method.
+- **The engine.** Per harmonic, one more constant (its spread factor, set once); per layer, the drift:
+  the reading's centroid over harmonics 1 to 16, which the modal string has already computed, and three
+  one-pole smoothers, a frame's work. The coefficients are remade every frame while the rate drifts:
+  2,150 ns a layer a frame by *Cost*'s measure, 0.03% of one core for two layers. The drift's
+  state is the string's, and freezes, follows and seeds as the string does.
+- **A new check, the wander** (`core/tests/pieces/scanstring.py`): each of the four sounds held 20 s at
+  full, three renders nudged a ten-thousandth: motion within 3 dB of round 1's, at least 85% of it under
+  2 Hz, regularity no more than today's plus 0.1. *Null:* round 1's law must fail the share (36 to 87%),
+  and (c) the regularity on Crossed hands.
+- **The tremolo check** stays as round 2 wrote it (3 dB over today's at every 5%), with round 1 as its
+  null.
+- **Check 3, the harmonics slosh faster than the fundamental**, goes: (f)'s spread gives each harmonic its
+  own rate on purpose, and the springs' √(1 + k²/16) no longer orders them.
+
 ## The engine
 
 ### Where it goes
@@ -526,4 +709,12 @@ Round 2 changes the answer to none of the four (*The four questions, after round
 adds a fifth:
 
 5. **(a) Calm or (b) Swing?** `round2.html` plays both at 40, 70 and 100 over a 20-second hold and
-   a change. This design recommends (a).
+   a change. This design recommended (a). *Answered, 4 Dec: neither; both too still once held.*
+
+Round 3 replaces 5 with two:
+
+6. **Which of round 3's laws?** `round3.html` plays (c) to (f) at 40, 70 and 100 beside round 1 and
+   today. This design recommends (f) Drift.
+7. **One knob or two?** Round 3 reverses round 2's answer to question 4: String and Pace (*Round 3*,
+   above) would put the slow motion across most of String's travel instead of its top quarter, at the
+   cost of a second control. Untested; round 4 would play it.
