@@ -9512,3 +9512,14 @@ Drift, on two knobs, String and Pace. Three things a future reader would otherwi
   matched round 3's (f) at full. With three realisations the distance from (f) went 4.4, 9.5, 7.7, 4.8
   and 6.5 across Pace 34 to 54, non-monotone; with six, Pace 44 and 49 tied at 4.2 and 44 is (f)'s own
   endpoint. Average enough renders that the loop's own wander is smaller than what is being chosen.
+- **A string at rest cannot show what the dark does to it.** The check that a silence holds the string
+  (it is not stepped on a dark reading, and its velocity is set to nought) passed a core whose dark
+  kept the velocity, and one whose dark was never called. Its fixture seeded the string on one steady
+  reading, and a string seeded at rest on a reading it keeps reading never moves, so there was no
+  velocity to keep or lose. It swings between two readings now before the dark comes, and the check
+  reads its velocity as well as its shape. Five more of the eighteen mutants survived the first
+  pass the same way, each because nothing looked where it acted. The calm above 1.5 Hz is one: at
+  Pace's default the slow pull keeps every strong mode under 1.5 Hz anyway, so the tremolo check is
+  run at Pace's fast end too. Another is the wander: the spread alone met every bound, so the rate is
+  now read directly. This is CLAUDE.md's "fixtures have to be able to show the effect" for state: **before trusting a check on
+  what a step does to a moving thing, make sure the thing is moving.**
