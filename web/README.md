@@ -9447,7 +9447,8 @@ than mends a seen fault.
   their phases met, B's figure (drawn second, and thick with its many cycles in the window) lay
   exactly over A's. The upper hand plays a major third now (72+76), a 5:4 figure that can cross
   the fifth's but never cover it: A's fewest pixels on any frame went from 0 to 474 over 360
-  frames, against the unchanged bound of 200. This is the rule under "Fixtures have to be able to
+  frames, against the unchanged bound of 200. Twenty runs of each suite under load, the old and
+  the new alternating: the old failed 3 (A's ink at 0, 0 and 125), the new none. This is the rule under "Fixtures have to be able to
   show the effect" in CLAUDE.md, from the other side: **two things to be told apart on one screen
   must not be able to become the same picture.** And a reading of one frame is worth sampling
   over many, once, to see how it varies, before blaming the machine for it.
@@ -9459,9 +9460,8 @@ than mends a seen fault.
   `scrollHeight`, which lays the page out on the spot, so the wait bought nothing. All it did was
   leave 100 ms for something else to change the body, and the page has such things
   (`benchOverflowed` and the window's resize timer both call `layoutBenchBody`, which empties the
-  body). In Chromium, whose scrollbars take room, the overflow observer fires and re-deals 120 ms
-  after the block goes in. WebKitGTK's overlay scrollbars resize nothing, so it never fired there
-  in the runs above. The block is now read in the task that adds it, with nothing to wait for and
+  body). The overflow observer answers a resize of the body, and WebKitGTK's overlay scrollbars
+  resize nothing, so it never fired in the runs above, even with the wait made 300 ms. The block is now read in the task that adds it, with nothing to wait for and
   so no timeout, and a new check holds that it was in the body at its full height when read, with
   the body's sizes in the detail. If it reads nought again, the detail will say which. The block
   taken out before the read turns both red. The general rule: **if the reading forces the layout
