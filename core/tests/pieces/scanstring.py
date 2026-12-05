@@ -111,8 +111,14 @@ def copy_core(name, edits):
     """core/include copied with exact replacements, each asserted to land once; its root."""
     root = os.path.join(BUILD, "scanstring-" + name)
     stamp = os.path.join(root, ".edits")
-    want = json.dumps([INCLUDE, os.path.getmtime(os.path.join(INCLUDE, "scope", "scanstring.h")),
-                       os.path.getmtime(os.path.join(INCLUDE, "scope", "scan.h")), edits])
+    # Every header's contents, not only the string's two: a copy kept by those alone outlived a merge that changed
+    # the governor (5 Dec), and the null compared today's core with yesterday's, failing on a preset the string never touched.
+    heads = hashlib.sha1()
+    for dirpath, dirs, files in sorted(os.walk(INCLUDE)):
+        dirs.sort()
+        for fn in sorted(files):
+            heads.update(fn.encode()); heads.update(open(os.path.join(dirpath, fn), "rb").read())
+    want = json.dumps([INCLUDE, heads.hexdigest(), edits])
     if os.path.exists(stamp) and open(stamp).read() == want: return root
     if os.path.isdir(root): shutil.rmtree(root)
     shutil.copytree(INCLUDE, os.path.join(root, "include"))
