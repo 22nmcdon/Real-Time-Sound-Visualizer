@@ -2906,6 +2906,42 @@ _DESTS17 = {"gen.radius": "fx.pl1.radius", "gen.twist": "fx.pl1.twist", "gen.tur
             "gen.phaser": "fx.ph1.mix", "gen.echo": "fx.dl1.mix", "gen.echoTime": "fx.dl1.time", "gen.delayTone": "fx.dl1.tone",
             "gen.reverb": "fx.rv1.mix", "gen.reverbSize": "fx.rv1.size", "gen.reverbTone": "fx.rv1.tone"}
 _MORPH17 = dict({k: v for k, v in RACK_BINDINGS_PAGE.items() if not v.endswith(".b")}, planeTurn="pl1.turn")
+# Fields of the whole setup born after the recording (it stops at version 16,
+# before R1), outside the rack: each additive, so a code that never had one
+# reads it at its default. The map lays each into the recorded defaults and
+# table where the page has it now, with the page's row - only these, named
+# here, so a field added without being named still fails, and nothing the
+# recording holds is ever taken from the page. Scan String's four came first
+# (4 Dec): the B twins default to null, so the defaults gain only the two.
+BORN_AFTER_17 = ("scanString", "scanPace", "bScanString", "bScanPace")
+_FIELDS_NOW = _json.loads(subprocess.run(["node", os.path.join(HERE, "tools", "setup_page.mjs"), _one("fields")],
+                                         check=True, capture_output=True, text=True).stdout.strip(),
+                          object_pairs_hook=collections.OrderedDict)
+assert all(k in _FIELDS_NOW for k in BORN_AFTER_17), "a field named born after 17 is not in the page's table"
+def _born17_after(key, present):
+    """The nearest field before `key` in the page's table that `present` holds."""
+    order = list(_FIELDS_NOW)
+    for k in reversed(order[:order.index(key)]):
+        if present(k): return k
+    return None
+def born17_table(rows, born=BORN_AFTER_17):
+    for key in born:
+        if key in rows: continue
+        prev = _born17_after(key, lambda k: k in rows)
+        items = list(rows.items())
+        at = 0 if prev is None else [k for k, _ in items].index(prev) + 1
+        items.insert(at, (key, _FIELDS_NOW[key]))
+        rows.clear(); rows.update(items)
+    return rows
+def born17_defaults(text, born=BORN_AFTER_17):
+    for key in born:
+        value = _FIELDS_NOW[key][0]
+        if value is None or re.search(r'(?<=[{,])"%s":' % re.escape(key), text): continue
+        prev = _born17_after(key, lambda k: re.search(r'(?<=[{,])"%s":' % re.escape(k), text))
+        put = '"%s":%s' % (key, _json.dumps(value, separators=(",", ":")))
+        if prev is None: text = text.replace("{", "{" + put + ",", 1); continue
+        text = re.sub(r'((?<=[{,])"%s":%s)' % (re.escape(prev), _SCALAR), lambda m: m.group(1) + "," + put, text, count=1)
+    return text
 check("and its RACK_DEST_RENAMES are the eleven routings' destinations the core's pass renames", RACK_DESTS_PAGE == _DESTS17)
 # The page's own pass and binding (the page's batch of R1): rackSetupOf,
 # faceSetupOf and rackEntriesOf on the page, held to the core's migrateRack16,
@@ -2985,7 +3021,7 @@ def _morph17(text):
         i = p if c < 0 else p[:c]
         return p if i not in _MORPH17 else _MORPH17[i] + ("" if c < 0 else p[c:])
     return "=" + _parts(text[1:], ",", one)
-def json17(text, defaults=False):
+def json17(text, defaults=False, born=BORN_AFTER_17):
     """An object's JSON text, today's names to version 17's (see above)."""
     # Only a line that came up to 16 is renamed: one naming a later version is as it says, in the core as on the page.
     if not defaults and not re.search(r'(?<=[{,])"v":16(?=[,}])', text): return text
@@ -3009,6 +3045,7 @@ def json17(text, defaults=False):
     for k in ("mod", "modB"): strings(k, lambda t: _parts(t, ";", _dest17))
     for k in ("morphA", "morphB"): strings(k, _morph17)
     if not defaults: text = re.sub(r'(?<=[{,])"v":16(?=[,}])', '"v":17', text)
+    else: text = born17_defaults(text, born)
     return text
 def line17(line):
     if line.startswith("read "): return "read " + json17(line[5:])
@@ -3018,7 +3055,7 @@ def line17(line):
         return "code " + base64.b64encode(json17(raw).encode("latin-1")).decode().rstrip("=")
     if line.startswith("{"): return json17(line, defaults=True)
     return line
-def table17(text):
+def table17(text, born=BORN_AFTER_17):
     """The table of fields as the core has it since version 17: the page's
     rows less those the rack's instances took, `rack` in fxOrder's place."""
     rows = _json.loads(text, object_pairs_hook=collections.OrderedDict)
@@ -3026,7 +3063,7 @@ def table17(text):
     for k, v in rows.items():
         if k == "fxOrder": out["rack"] = ["pl1 sp1 eq1 ph1 ch1 dl1 rv1", ["rack"]]
         elif k not in RACK_BINDINGS_PAGE: out[k] = v
-    return _json.dumps(out, separators=(",", ":"))
+    return _json.dumps(born17_table(out, born), separators=(",", ":"))
 def setup17(name, text):
     def one(l):
         if l.startswith('{"gen":["wave"]'): return table17(l)
@@ -3157,6 +3194,11 @@ check("the table of fields and rules the core reads a setup by is the page's as 
       and '"bSnap"' not in fcpp[0] and '"rack":["pl1 sp1 eq1 ph1 ch1 dl1 rv1",["rack"]]' in fcpp[0]
       and '"planeSnap":[0,["menu",[0,5,6]]]' in fjs[0] and '"bSnap":[null,["twin","planeSnap"]]' in fjs[0],
       "%d against %d characters" % (len(_want_table), len(fcpp[0])))
+# Its null: the recording mapped without the fields born after it is not the
+# core's, in the table or the defaults, so the map's insertion is doing work.
+check("null: without the fields born after the recording, its table and defaults are not the core's",
+      table17(fjs[0], born=()) != fcpp[0] and json17(sjs[0], defaults=True, born=()) != scpp[0]
+      and table17(fjs[0], born=BORN_AFTER_17[:3]) != fcpp[0])
 check("and its rack's types are the page's RACK_TYPES, character for character", _want_types == _core_types
       and '"snap":[0,["menu",[0,5,6]]]' in _core_types and _core_types.count('"code"') == 7)
 # Its null: the page with the oversampling's menu offering eight, read beside
