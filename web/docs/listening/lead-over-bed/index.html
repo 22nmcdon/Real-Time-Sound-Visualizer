@@ -1,0 +1,121 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead over bed</title><style>
+  :root { --cream: #faf6f0; --paper: #fffcf7; --charcoal: #241f1d; --text: #3a332f; --text-soft: #6b615a;
+          --line: #e4d9cc; --gold: #b08d57; --sage: #6f7f63; --rust: #a4553f; --slate: #4f6274; --grid: #ece3d7;
+          --ink: #241f1d; --ink2: #a4553f; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+          --cream: #1d1a18; --paper: #262220; --charcoal: #f3ece4; --text: #ddd4ca; --text-soft: #a99e93;
+          --line: #3d3631; --grid: #332d29; --ink: #f3ece4; --ink2: #e08a70; --slate: #8fa6bd; --rust: #e08a70; --sage: #9fb38f; } }
+  :root[data-theme="dark"] { --cream: #1d1a18; --paper: #262220; --charcoal: #f3ece4; --text: #ddd4ca; --text-soft: #a99e93;
+          --line: #3d3631; --grid: #332d29; --ink: #f3ece4; --ink2: #e08a70; --slate: #8fa6bd; --rust: #e08a70; --sage: #9fb38f; }
+  * { box-sizing: border-box; }
+  body { background: var(--cream); color: var(--text); font: 16px/1.55 system-ui, sans-serif; margin: 0; padding: 24px 16px 64px; }
+  main { max-width: 1060px; margin: 0 auto; }
+  h1 { color: var(--charcoal); font-size: 1.7rem; margin: 0 0 4px; }
+  h2 { color: var(--charcoal); font-size: 1.2rem; margin: 36px 0 8px; border-top: 1px solid var(--line); padding-top: 20px; }
+  h3 { color: var(--charcoal); font-size: 1rem; margin: 18px 0 6px; }
+  p { margin: 8px 0; max-width: 78ch; }
+  .soft { color: var(--text-soft); }
+  .tag { font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; font-weight: 600; }
+  .numbers { color: var(--slate); } .judgement { color: var(--rust); } .decide { color: var(--sage); }
+  .box { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+  .box.numbers-box { border-left: 4px solid var(--slate); } .box.judgement-box { border-left: 4px solid var(--rust); }
+  .box.decide-box { border-left: 4px solid var(--sage); }
+  .box ul, .box ol { margin: 6px 0; padding-left: 20px; } .box li { margin: 5px 0; }
+  table { border-collapse: collapse; width: 100%; background: var(--paper); font-size: 0.86rem; }
+  th, td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { color: var(--charcoal); font-weight: 600; }
+  td.n { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  td.hot { color: var(--rust); font-weight: 600; }
+  .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; margin: 10px 0; }
+  .figs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
+  .fig { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 6px; font-size: 0.78rem; }
+  .fig svg { width: 100%; height: auto; display: block; }
+  .fig .cap { color: var(--text-soft); margin-top: 3px; line-height: 1.3; }
+  .fig audio { width: 100%; height: 28px; margin-top: 4px; }
+  .clips { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin: 8px 0; }
+  .clip { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 0.82rem; }
+  .clip audio { width: 100%; height: 30px; margin-top: 3px; }
+  nav { font-size: 0.9rem; margin: 10px 0 0; } nav a { color: var(--slate); margin-right: 12px; }
+  code { font-size: 0.86em; }
+  @media (max-width: 600px) { .figs { grid-template-columns: repeat(2, 1fr); } }
+
+  .clip .name { font-weight: 600; color: var(--charcoal); }
+  .clip .lvl { color: var(--slate); font-size: 0.74rem; }
+  .clip.ref { border-left: 4px solid var(--line); } .clip.wet { border-left: 4px solid var(--gold); }
+  .clip.proto { border-left: 4px solid var(--slate); }
+  .row { margin: 18px 0 4px; } .row .what { color: var(--text-soft); font-size: 0.86rem; }
+  .clips { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .plain { font-size: 1.02rem; }
+  .multi { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: 10px 0; }
+  .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+  .panel b { color: var(--charcoal); font-size: 0.86rem; }
+  .panel svg { width: 100%; height: auto; display: block; }
+  .legend { font-size: 0.84rem; color: var(--text); margin: 6px 0; }
+  .legend i { display: inline-block; width: 18px; height: 2px; vertical-align: middle; margin: 0 4px 0 12px; }
+  details summary { cursor: pointer; color: var(--slate); }
+</style></head><body><main>
+<h1>A lead over a bed</h1>
+<p class="soft">The listening page for <code>web/docs/lead-over-bed.md</code>, 5 Dec. A study: nothing here is built, and the
+three modelled pianos are a study-only header (<code>piano.h</code>), not the core.</p>
+
+<div class="box judgement-box"><b>What to listen for.</b> Whether any of A, B and C is a piano you would play over your bed,
+and which. Then whether the bed answering the lead (the last pair) is a sound you want, or the accident's stillness is.</div>
+
+<div class="box numbers-box"><b>How the clips were made and matched.</b>
+<ul>
+<li>The bed and Felt piano are the core itself (<code>render_cpp</code> built from <code>core/include</code> untouched), each run two
+seconds before the first note so the bed's Scan has a figure to read. A, B and C are <code>piano.h</code>. No recording of any piano is
+read by any of them.</li>
+<li>Every clip is matched in loudness by BS.1770's K weighting over the whole clip, ungated: pianos alone at -23 LUFS, single notes
+(with silence between) at -29. Over the bed, the bed at -27 and the lead at -24 before they are summed, so between those clips only
+the piano differs. The two clips made in one instrument are the core's own sum, matched as a whole to the same loudness as the
+mixes. The small line under each clip is what it measured.</li>
+<li>The phrase is a ii-V-I-VI in C: rootless voicings over a bass note, a short line over the top, the same notes to the bed and the
+piano, as your two instruments heard one keyboard.</li>
+<li><b>No sampled reference.</b> The Salamander Grand was to be here, marked as a reference only; this session's network refused the
+download (a 403 from its proxy), so it is skipped. Your jazz app's piano is the comparison that counts in any case.</li>
+<li>Felt piano here is at Scan nought, as a lead would be. The mixes are summed after each part's own limiter; in one instrument
+both hands share one, which turns the pair down by up to 4.3 dB on this phrase (the in-one-instrument clips have it).</li>
+</ul></div>
+
+<h2>1. One key</h2>
+<p>C2, C4 and C6 struck at 100 and held, then middle C four times from soft (30) to hard (120). Listen for the tail that never stops
+dying, the shimmer of a held note (two strings a cent apart), and the hard strike's brightness.</p>
+<div class="clips"><div class="clip ref"><div class="name">Felt piano, today</div><div class="soft">The bank&#x27;s piano: a triangle through a low pass, chorus and EQ (core).</div><audio controls preload="none" src="audio/notes-felt.mp3"></audio><div class="lvl">-29.0 LUFS, peak -19.6 dBFS</div></div><div class="clip proto"><div class="name">A: Modal strings</div><div class="soft">Decaying partials a note, stretched, struck at an eighth, two stages of decay.</div><audio controls preload="none" src="audio/notes-modal.mp3"></audio><div class="lvl">-29.0 LUFS, peak -5.6 dBFS</div></div><div class="clip proto"><div class="name">B: Modal strings and soundboard</div><div class="soft">A, with a third string above the bass, a soundboard and the hammer&#x27;s thump.</div><audio controls preload="none" src="audio/notes-board.mp3"></audio><div class="lvl">-29.0 LUFS, peak -4.9 dBFS</div></div><div class="clip proto"><div class="name">C: Waveguide strings</div><div class="soft">Two coupled delay-loop strings a note, stiff and lossy, through the same soundboard.</div><audio controls preload="none" src="audio/notes-guide.mp3"></audio><div class="lvl">-29.0 LUFS, peak -8.1 dBFS</div></div></div>
+
+<h2>2. The phrase, alone</h2>
+<div class="clips"><div class="clip ref"><div class="name">Felt piano, today</div><div class="soft">The bank&#x27;s piano: a triangle through a low pass, chorus and EQ (core).</div><audio controls preload="none" src="audio/alone-felt.mp3"></audio><div class="lvl">-23.0 LUFS, peak -13.2 dBFS</div></div><div class="clip proto"><div class="name">A: Modal strings</div><div class="soft">Decaying partials a note, stretched, struck at an eighth, two stages of decay.</div><audio controls preload="none" src="audio/alone-modal.mp3"></audio><div class="lvl">-23.0 LUFS, peak -3.7 dBFS</div></div><div class="clip proto"><div class="name">B: Modal strings and soundboard</div><div class="soft">A, with a third string above the bass, a soundboard and the hammer&#x27;s thump.</div><audio controls preload="none" src="audio/alone-board.mp3"></audio><div class="lvl">-23.0 LUFS, peak -3.0 dBFS</div></div><div class="clip proto"><div class="name">C: Waveguide strings</div><div class="soft">Two coupled delay-loop strings a note, stiff and lossy, through the same soundboard.</div><audio controls preload="none" src="audio/alone-guide.mp3"></audio><div class="lvl">-23.0 LUFS, peak -4.4 dBFS</div></div></div>
+
+<h2>3. Over your bed</h2>
+<p>Your bed alone first, then each piano over it. The bed reads its own figure; the piano is not read.</p>
+<div class="clips"><div class="clip wet"><div class="name">The owner&#x27;s bed alone</div><div class="soft">Their setup code as sent, through the core.</div><audio controls preload="none" src="audio/bed.mp3"></audio><div class="lvl">-27.0 LUFS, peak -12.7 dBFS</div></div><div class="clip ref"><div class="name">Felt piano, today over the bed</div><div class="soft">The bank&#x27;s piano: a triangle through a low pass, chorus and EQ (core).</div><audio controls preload="none" src="audio/over-felt.mp3"></audio><div class="lvl">-22.3 LUFS, peak -9.7 dBFS</div></div><div class="clip proto"><div class="name">A: Modal strings over the bed</div><div class="soft">Decaying partials a note, stretched, struck at an eighth, two stages of decay.</div><audio controls preload="none" src="audio/over-modal.mp3"></audio><div class="lvl">-22.2 LUFS, peak -5.1 dBFS</div></div><div class="clip proto"><div class="name">B: Modal strings and soundboard over the bed</div><div class="soft">A, with a third string above the bass, a soundboard and the hammer&#x27;s thump.</div><audio controls preload="none" src="audio/over-board.mp3"></audio><div class="lvl">-22.2 LUFS, peak -4.4 dBFS</div></div><div class="clip proto"><div class="name">C: Waveguide strings over the bed</div><div class="soft">Two coupled delay-loop strings a note, stiff and lossy, through the same soundboard.</div><audio controls preload="none" src="audio/over-guide.mp3"></audio><div class="lvl">-22.2 LUFS, peak -5.7 dBFS</div></div></div>
+
+<h2>4. In one instrument, today</h2>
+<p>Both made by one setup in the core: the lower hand your bed, the upper Felt piano at Scan and Picture nought with its ambience off
+(<code>layer_check.py</code> proves each hand alone is the one-hand sound to the bit). The second has the bed reading both hands'
+figures, so the lead plays the bed through the screen.</p>
+<div class="clips"><div class="clip ref"><div class="name">Today&#x27;s Layer: the bed reads its own figure</div><div class="soft">One setup: lower hand the bed, upper hand Felt piano with Scan and Picture at nought, its ambience off.</div><audio controls preload="none" src="audio/layer-A.mp3"></audio><div class="lvl">-22.3 LUFS, peak -13.2 dBFS</div></div><div class="clip wet"><div class="name">The same, the bed reading both figures</div><div class="soft">As before, but the lower hand&#x27;s Scan reads both hands&#x27; figures averaged (scanReadsA both).</div><audio controls preload="none" src="audio/layer-both.mp3"></audio><div class="lvl">-22.3 LUFS, peak -13.1 dBFS</div></div></div>
+<div class="box numbers-box"><b>What the lead does to the bed</b>, before the limiter: the layered pair less the piano alone less the
+bed alone, against the bed. Reading its own figure: <b>-142.2 dB</b> (nothing: float rounding). Both: <b>-7.4 dB</b>. The
+lead's alone: <b>-4.0 dB</b>. The measure's null, the solo piano an octave up: 8.2 dB, so it can fail.</div>
+
+<h2>5. The pianos measured</h2>
+<p>Middle C struck at 100 unless said (<code>measures.py</code>; each measure is first held to a known-wrong input). Felt piano's
+even partials are missing (a triangle), it sustains at a plateau, and harder playing does not brighten it.</p>
+<div class="scroll"><table><tr><th></th><th>Felt piano</th><th>A</th><th>B</th><th>C</th></tr><tr><th>Second partial, dB against the first</th><td class="n">-36.2</td><td class="n">0.6</td><td class="n">-2.4</td><td class="n">2.7</td></tr><tr><th>Fourth partial, dB against the first</th><td class="n">-88.4</td><td class="n">-4.3</td><td class="n">-9.3</td><td class="n">-5.8</td></tr><tr><th>Eighth partial's stretch, cents</th><td class="n">-0.5</td><td class="n">28.7</td><td class="n">29.7</td><td class="n">26.4</td></tr><tr><th>Fall in the first second, dB/s</th><td class="n">7.5</td><td class="n">16.2</td><td class="n">19.9</td><td class="n">17.3</td></tr><tr><th>Fall from 2 to 4 s, dB/s</th><td class="n">0.0</td><td class="n">5.8</td><td class="n">6.1</td><td class="n">9.9</td></tr><tr><th>Centroid struck soft (35), Hz</th><td class="n">263</td><td class="n">579</td><td class="n">571</td><td class="n">531</td></tr><tr><th>Centroid struck hard (115), Hz</th><td class="n">263</td><td class="n">783</td><td class="n">765</td><td class="n">686</td></tr><tr><th>Work per voice, per cent of a core</th><td class="n">(core)</td><td class="n">0.18</td><td class="n">0.42</td><td class="n">0.15</td></tr></table></div>
+<div class="multi"><div class="panel"><b>Felt piano: partials 1 to 8 at C4</b><svg viewBox="0 0 160 84" role="img" aria-label="partial levels"><rect x="6.0" y="0.0" width="14" height="70.0" fill="var(--slate)"/><text x="13.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">1</text><rect x="25.0" y="42.2" width="14" height="27.8" fill="var(--slate)"/><text x="32.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">2</text><rect x="44.0" y="33.7" width="14" height="36.3" fill="var(--slate)"/><text x="51.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">3</text><rect x="63.0" y="70.0" width="14" height="0.0" fill="var(--slate)"/><text x="70.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">4</text><rect x="82.0" y="47.7" width="14" height="22.3" fill="var(--slate)"/><text x="89.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">5</text><rect x="101.0" y="70.0" width="14" height="0.0" fill="var(--slate)"/><text x="108.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">6</text><rect x="120.0" y="51.9" width="14" height="18.1" fill="var(--slate)"/><text x="127.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">7</text><rect x="139.0" y="70.0" width="14" height="0.0" fill="var(--slate)"/><text x="146.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">8</text></svg></div><div class="panel"><b>A: partials 1 to 8 at C4</b><svg viewBox="0 0 160 84" role="img" aria-label="partial levels"><rect x="6.0" y="0.7" width="14" height="69.3" fill="var(--slate)"/><text x="13.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">1</text><rect x="25.0" y="0.0" width="14" height="70.0" fill="var(--slate)"/><text x="32.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">2</text><rect x="44.0" y="2.7" width="14" height="67.3" fill="var(--slate)"/><text x="51.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">3</text><rect x="63.0" y="5.7" width="14" height="64.3" fill="var(--slate)"/><text x="70.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">4</text><rect x="82.0" y="10.6" width="14" height="59.4" fill="var(--slate)"/><text x="89.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">5</text><rect x="101.0" y="17.0" width="14" height="53.0" fill="var(--slate)"/><text x="108.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">6</text><rect x="120.0" y="24.9" width="14" height="45.1" fill="var(--slate)"/><text x="127.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">7</text><rect x="139.0" y="34.4" width="14" height="35.6" fill="var(--slate)"/><text x="146.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">8</text></svg></div><div class="panel"><b>B: partials 1 to 8 at C4</b><svg viewBox="0 0 160 84" role="img" aria-label="partial levels"><rect x="6.0" y="0.0" width="14" height="70.0" fill="var(--slate)"/><text x="13.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">1</text><rect x="25.0" y="2.8" width="14" height="67.2" fill="var(--slate)"/><text x="32.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">2</text><rect x="44.0" y="6.4" width="14" height="63.6" fill="var(--slate)"/><text x="51.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">3</text><rect x="63.0" y="10.8" width="14" height="59.2" fill="var(--slate)"/><text x="70.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">4</text><rect x="82.0" y="13.9" width="14" height="56.1" fill="var(--slate)"/><text x="89.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">5</text><rect x="101.0" y="21.8" width="14" height="48.2" fill="var(--slate)"/><text x="108.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">6</text><rect x="120.0" y="28.1" width="14" height="41.9" fill="var(--slate)"/><text x="127.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">7</text><rect x="139.0" y="39.0" width="14" height="31.0" fill="var(--slate)"/><text x="146.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">8</text></svg></div><div class="panel"><b>C: partials 1 to 8 at C4</b><svg viewBox="0 0 160 84" role="img" aria-label="partial levels"><rect x="6.0" y="3.2" width="14" height="66.8" fill="var(--slate)"/><text x="13.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">1</text><rect x="25.0" y="0.0" width="14" height="70.0" fill="var(--slate)"/><text x="32.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">2</text><rect x="44.0" y="2.9" width="14" height="67.1" fill="var(--slate)"/><text x="51.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">3</text><rect x="63.0" y="9.9" width="14" height="60.1" fill="var(--slate)"/><text x="70.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">4</text><rect x="82.0" y="21.8" width="14" height="48.2" fill="var(--slate)"/><text x="89.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">5</text><rect x="101.0" y="38.0" width="14" height="32.0" fill="var(--slate)"/><text x="108.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">6</text><rect x="120.0" y="31.7" width="14" height="38.3" fill="var(--slate)"/><text x="127.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">7</text><rect x="139.0" y="41.7" width="14" height="28.3" fill="var(--slate)"/><text x="146.0" y="81" font-size="9" fill="var(--text-soft)" text-anchor="middle">8</text></svg></div></div>
+
+<h2>6. Questions for you</h2>
+<div class="box decide-box"><ol>
+<li><b>Which piano?</b> Recommended: B, unless C is clearly better to your ear. B follows glide, vibrato and the wheel cleanly, and
+each of its laws can be checked by its own numbers.</li>
+<li><b>Where does "reads the picture" live?</b> Recommended: an eye beside each hand's speaker in the header, a view over that
+hand's Scan and Picture amount.</li>
+<li><b>Is a piano that reads nothing a preset on its own?</b> Recommended: only inside <i>Piano over the bed</i> (under Breathing),
+with <i>Load into Upper</i> to put it in any hand.</li>
+<li><b>Should the bed answer the lead?</b> Recommended: no by default (as your accident), with <i>both</i> one menu away.</li>
+<li><b>The shared limiter</b> ducks the bed under a loud lead by up to 4.3 dB here. Recommended: leave it, and set the preset's
+levels for headroom.</li>
+</ol></div>
+</main></body></html>
