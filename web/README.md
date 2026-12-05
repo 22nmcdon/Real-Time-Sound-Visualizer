@@ -9523,3 +9523,49 @@ Drift, on two knobs, String and Pace. Three things a future reader would otherwi
   run at Pace's fast end too. Another is the wander: the spread alone met every bound, so the rate is
   now read directly. This is CLAUDE.md's "fixtures have to be able to show the effect" for state: **before trusting a check on
   what a step does to a moving thing, make sure the thing is moving.**
+
+## The governor costs the rack by what it does (4 Dec)
+
+Until today the governor costed the first-made module of each type as one lump of 5.3
+a pass while any of them ran. R4 had measured one of each at about 90 a pass and left
+the lump for the owner to hear; on 4 Dec the owner asked for it, after a heavy rack in
+Logic dropped out. The terms are in `core/include/scope/rack_places.h`, with how each
+was measured. Things a future reader would otherwise find again:
+
+- **The rack's costs do not add.** Each type timed alone summed to 95 a pass; all six
+  together were 48.8. The difference is a running cost the rack pays once while any
+  module but a Plane runs. The singles and the six agree on it exactly (95 is six of
+  it plus the shares, 48.8 is one of it plus the shares), so R4's single-module
+  timings, used as each module's cost, counted it once per module.
+- **Two hands are not twice one hand.** A module does part of its work once per rack
+  per sample (`Rack::tick`: the phaser's two coefficients, the chorus's sine) and part
+  once per pair (`Rack::step`). Two hands double only the pairs, so the governor asks
+  ticks once per rack (drawn and heard) and steps once per pass. Costed per pass,
+  every effect on in two hands asked 356 for a rack that measured 317, and the
+  governor let go of 23 of 24 notes it didn't need to.
+- **A further module is dearer than its type's share**, and a further reverb in two
+  hands costs about four times its first's pair work (its networks, four pairs of
+  them per reverb, most likely crowding the cache). Further modules have their own
+  two tables.
+- **`budget_cpp` never warmed the rack's store** until today, so a further module
+  passed its pair straight through while the governor still costed it: any timing of
+  further modules read nothing of them (168 measured for a heavy rack that is 305).
+  `Rig::restore` warms it now, as the plugin's message thread does.
+- **The budget reading is what the governor asks after it has stepped down.** An
+  exact-sum check has to stay far under 350: rack.py's `FIG` asks 327 on three notes,
+  so adding the upper hand's ticks made it give a voice back and the sum read
+  unchanged. rackedit's sums play one note.
+- **`chord()` in budget.py stops at eight notes.** A sweep to twelve needs its own
+  chord, or "twelve" is eight.
+- **A setup code's `.b` field alone did not make a hand's module its own** in
+  `budget_cpp` or `render_cpp` (`dl1.mix.b`, or `bDelayMix` in today's names, with the
+  layers on); pressing the link (`editHandB`, `dl1-link`) did. Not chased further.
+- **One timing is not a measure.** On 4 Dec the owner's setup at one copy a hand read 276 against the
+  governor's 343, and was reported as an over-ask; three later runs, eleven rounds each, read 328 to 337,
+  and two and three copies 382 against 375. A single run's median moved by a fifth here. Before calling a
+  term dear or cheap, time it again, and time the counts either side of it.
+- **The ceiling (5 Dec) is what one of each leaves.** One of each at the worst passes asks 208, so the
+  further modules' ceiling went from 175 to 132, leaving a plain note in each hand room under 350.
+- **The timing checks move with this VM.** Of three runs of budget.py on 4 Dec, one
+  read `space2` at 1.61 against a bound of 1.6, with that run's other one-hand cases at
+  half and two-hand cases at twice their usual figures; the other two read 0.85.

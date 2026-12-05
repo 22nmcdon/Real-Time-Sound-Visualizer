@@ -12,12 +12,15 @@
 //                              page's loadCorpus migrates the old library (v:7 laid in) and
 //                              restored into it by the core's restoreSetup, as a load does
 //   preset INDEX               the same with the bank's preset at INDEX (presets.h), as is
+//   code JSON                  the same with a setup in its own version, as its `v` says (a
+//                              version-17 rack of further modules, which `setup` would read
+//                              as version 7's)
 //   routes                     the setup's routings, from the core's own matrix, on the generator
 //   set FIELD VALUE [LAYER]    a number, true or false, or a word
 //   voices LAYER none|null|NOTE/HZ/VEL/ROLE+...
 //   run N                      one block of N samples (the governor asks once a block)
 //   heard N                    the same, printing the heard pair's left lane: `heard v v ...`
-//   budget                     `budget units askedA askedB unisonA unisonB askedFactor factor silenced voicesA voicesB eachAsked eachLate`
+//   budget                     `budget units askedA askedB unisonA unisonB askedFactor factor silenced voicesA voicesB eachAsked eachLate orbitThin`
 //   pool                       `pool` then a word a voice, A's then B's: LAYER:NOTE:HELD:CUT, the
 //                              last two 0 or 1 (cut is the core's `cutting`: gone or fading); a
 //                              voice's role, and so whether it is inner, is the caller's to know
@@ -85,6 +88,11 @@ struct Rig {
   }
   void restore(const scope::Json& setup) {
     make(rate);
+    /* The rack's further modules take their banks from a store warmed off the
+       audio thread (R4), as the plugin's message thread warms it; unwarmed they
+       pass the pair through while the governor still costs them, so a timing of
+       a rack of further modules read nothing of them (4 Dec). */
+    scope::warmRack(rate, setup);
     scope::restoreSetup(setup, *brain, *gen, *keys, *matrix, lfos);
   }
 };
@@ -114,6 +122,12 @@ int script(const char* path) {
       if (!parsed) { std::fprintf(stderr, "the setup does not read\n"); return 2; }
       scope::Json setup = *parsed;
       setup.set("v", scope::Json::number(7));
+      if (!scope::migrateSetup(setup)) { std::printf("refused\n"); continue; }
+      rig.restore(setup);
+    } else if (cmd == "code") {
+      const auto parsed = scope::jsonParse(scope::utf8To16(line.substr(line.find('{'))));
+      if (!parsed) { std::fprintf(stderr, "the setup does not read\n"); return 2; }
+      scope::Json setup = *parsed;
       if (!scope::migrateSetup(setup)) { std::printf("refused\n"); continue; }
       rig.restore(setup);
     } else if (cmd == "preset") {
@@ -149,10 +163,10 @@ int script(const char* path) {
       std::printf("\n");
     } else if (cmd == "budget") {
       const auto& b = rig.gen->budget();
-      // And since 30 Nov Each note: asked, and stepped down to the base rate.
-      std::printf("budget %.17g %d %d %d %d %d %d %d %zu %zu %d %d\n", b.units, b.asked[0], b.asked[1], b.unison[0], b.unison[1],
+      // And since 30 Nov Each note: asked, and stepped down to the base rate; since 4 Dec Orbit's bank thinned.
+      std::printf("budget %.17g %d %d %d %d %d %d %d %zu %zu %d %d %d\n", b.units, b.asked[0], b.asked[1], b.unison[0], b.unison[1],
                   b.askedFactor, b.factor, b.silenced, rig.gen->voices().size(), rig.gen->voicesB().size(),
-                  b.eachAsked ? 1 : 0, b.eachLate ? 1 : 0);
+                  b.eachAsked ? 1 : 0, b.eachLate ? 1 : 0, b.orbitThin ? 1 : 0);
     } else if (cmd == "pool") {
       std::printf("pool");
       for (int l = 0; l < 2; l++)

@@ -484,6 +484,7 @@ class Rack {
        (setExtraTones); and run at rest by a routing on its first param, the
        type's own by the named flags, as before R4. */
     timeOn_ = driftOn_ = shiftOn_ = phosphorOn_ = false;
+    ownUnits_.fill(0);
     extraUnits_.fill(0);
     extraDrift_ = extraShift_ = extraPhosphor_ = 0;
     for (int k = 0; k < count_; k++) {
@@ -499,10 +500,13 @@ class Rack {
       if (timeOwnB_ != 0) timeSet(timeB_[at], own ? static_cast<const PlaneTimeTone&>(*b) : extraTone(extraB_, s), kind, routedHere);
       const Time &A = timeA_[at], &B = timeB_[at];
       if (own) {
-        // The types' own, costed and counted as the rack always was (the governor's one lump for them).
-        if (A.on || (timeOwnB_ != 0 && B.on)) timeOn_ = true;
+        /* The types' own: whether the rack runs at all, and since 4 Dec what
+           the governor costs each by, its type's cost while it runs in either
+           hand (ownUnits), as a further module's is. */
+        if (A.on || (timeOwnB_ != 0 && B.on)) timeOn_ = true, ownUnits_[static_cast<std::size_t>(kind)] = 1;
         // Space counts as a time module for what the rack costs and whether it runs at all.
-        if (kind == kRackSpace && (A.spAsked || A.spLive || (ownsB(s) && (B.spAsked || B.spLive)))) timeOn_ = true;
+        if (kind == kRackSpace && (A.spAsked || A.spLive || (ownsB(s) && (B.spAsked || B.spLive))))
+          timeOn_ = true, ownUnits_[static_cast<std::size_t>(kind)] = 1;
         // Drift and the repeats' shift (1 Dec), what the governor costs a pass of each by: on, or a shift still fading out.
         if (kind == kRackChorus) driftOn_ = timeDrifts(A) || (ownsB(s) && timeDrifts(B));
         if (kind == kRackDelay) {
@@ -682,9 +686,19 @@ class Rack {
     }
   }
   bool timeOn() const { return timeOn_; }
+  /* Whether any module but a Plane runs this block, the types' own or a
+     further one: what the governor asks the rack's running cost by
+     (kRackRunCost, 4 Dec). */
+  bool rackRuns() const { return timeOn_ || extrasOn_; }
+  /* Whether the upper hand's modules tick apart from the lower's this block:
+     with any of the rack its own, every module ticks once a hand (tick). */
+  bool ticksTwice() const { return timeOwnB_ != 0; }
+  /* The types' own modules running this block (4 Dec), one or none of each:
+     what the governor costs each by, its type's cost, as a further module's. */
+  int ownUnits(int kind) const { return kind >= 0 && kind < kRackPlaces ? ownUnits_[static_cast<std::size_t>(kind)] : 0; }
   /* The further modules running this block (R4), by type, and how many of
      them drift, shift their repeats or fade by Phosphor: what the governor
-     adds for them, a type's cost each, over the types' own lump. */
+     adds for them, a type's cost each, as for the types' own. */
   int extraUnits(int kind) const { return kind >= 0 && kind < kRackPlaces ? extraUnits_[static_cast<std::size_t>(kind)] : 0; }
   int extraDrift() const { return extraDrift_; }
   int extraShift() const { return extraShift_; }
@@ -1502,7 +1516,7 @@ class Rack {
   const PlaneLayerTone* extraA_ = nullptr;
   const PlaneLayerTone* extraB_ = nullptr;
   bool driftOn_ = false, shiftOn_ = false, phosphorOn_ = false;
-  std::array<int, kRackPlaces> extraUnits_ {};
+  std::array<int, kRackPlaces> extraUnits_ {}, ownUnits_ {};
   int extraDrift_ = 0, extraShift_ = 0, extraPhosphor_ = 0;
   bool extrasOn_ = false;
   bool linearOn_ = false, nonlinearOn_ = false, timeOn_ = false, ownB_ = false, turnRoutedB_ = false, spinOn_ = false;

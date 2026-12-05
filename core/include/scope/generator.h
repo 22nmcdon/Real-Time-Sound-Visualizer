@@ -220,13 +220,27 @@ class Generator {
      was set every 16 samples rather than every one (drift.h says why). */
   static constexpr double kDriftCost = 20, kShiftCost = 9, kPhosphorCost = 2;
   static constexpr double kOrbitBankCost = 40, kOrbitBankThinCost = 20;
-  /* The further modules' term (R4), a pass's worth: each running its type's
-     cost (rack_places.h's kRackCost says how it was measured, and why the
-     types' own stay the lump above), and its Drift, shift or Phosphor as the
-     first-made's are. */
-  double rackExtraCost() const {
+  /* The rack's terms (4 Dec). What it does once a rack a sample - the drawn
+     rack and the heard, whatever the hands - and what it does to each pair
+     through it, once a pass: its running cost while any module but a Plane
+     runs, each module's tick (its sweep, its coefficients, Rack::tick) and
+     each module's step on a pair (Rack::step), the first-made of each type
+     by its type's terms and every further one by a further module's, which
+     measured dearer, with the Drift, shift and Phosphor terms a
+     pass as before (rack_places.h says how each was measured). The ticks
+     are paid once a hand while the upper hand has any of the rack its own,
+     since every module then ticks twice. Until 4 Dec the first-made were one
+     lump of 5.3 a pass while any of them ran, which one of each costs about
+     ten times over, so a heavy rack ran past the budget with the governor
+     content (the owner's dropouts in Logic). */
+  double rackTickCost() const {
     double c = 0;
-    for (int k = 0; k < kRackPlaces; k++) c += plane_.extraUnits(k) * kRackCost[k];
+    for (int k = 0; k < kRackPlaces; k++) c += plane_.ownUnits(k) * kRackTick[k] + plane_.extraUnits(k) * kRackFurtherTick[k];
+    return (plane_.rackRuns() ? kRackRunCost : 0) + (plane_.ticksTwice() ? 2 : 1) * c;
+  }
+  double rackPairCost() const {
+    double c = plane_.rackRuns() ? kRackRunPairCost : 0;
+    for (int k = 0; k < kRackPlaces; k++) c += plane_.ownUnits(k) * kRackPair[k] + plane_.extraUnits(k) * kRackFurtherPair[k];
     return c + plane_.extraDrift() * kDriftCost + plane_.extraShift() * kShiftCost + plane_.extraPhosphor() * kPhosphorCost;
   }
   // Every key a pedal can hold, and the tails let ring past them: more is made room for as it comes.
@@ -2176,13 +2190,14 @@ class Generator {
     const auto tailCost = [&](bool thin) {
       return tailsA * orbitCost(orbitA, thin) + tailsB * orbitCost(orbitB, thin) + moreTails * orbitCost(2, thin);
     };
-    const double fixed = (!planeOn ? 0 : passes * ((plane_.nonlinearOn() ? planeCost : 0) + (plane_.timeOn() ? 5.3 : 0)
+    const double fixed = (!planeOn ? 0 : passes * ((plane_.nonlinearOn() ? planeCost : 0)
                                                    + (plane_.spinOn() ? kSpinCost : 0)
                                                    + (plane_.driftOn() ? kDriftCost : 0) + (plane_.shiftOn() ? kShiftCost : 0)
                                                    + (plane_.phosphorOn() ? kPhosphorCost : 0)
                                                    + plane_.extraPlaneBends() * planeCost + plane_.extraPlaneSpins() * kSpinCost
                                                    + plane_.extraPlaneOrbits() * kOrbitBankCost
-                                                   + (plane_.orbitOn() ? kOrbitBankCost : 0) + rackExtraCost()))
+                                                   + (plane_.orbitOn() ? kOrbitBankCost : 0) + rackPairCost())
+                                       + (twoPlanes ? 2 : 1) * rackTickCost())
                          + ((eachA ? 1 : 0) + (eachB ? 1 : 0) + moreEachA + moreEachB) * kEachMatchCost;
     const double costA = voiceCost(a_, askedA, askedF, fmRouted, syncRouted, shapeRouted) + (eachA ? eachCost(false) : 0)
                          + (spinA ? kSpinCost : 0) + orbitCost(orbitA, false) + moreVoice(moreEachA, moreSpinA, moreOrbitA, false, false);

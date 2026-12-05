@@ -1582,10 +1582,13 @@ gnull("menv-sustain", "set menvSustain 0.3", "set menvSustain 0.31", "its own su
 # the sample (Plane::timeShare), so a setup sharing every module plays what
 # it played before the links; and B's own chorus, as the null, is not.
 def grun(name): return row(gjs[next(k for k, (n, _) in enumerate(runs) if n == name)])
+# The sound only (5 Dec): the rows end with the budget's report, and the governor rightly asks more of a rack
+# whose upper hand has its own module, since every module then ticks twice (generator.h's rackTickCost).
+def gsound(name): return grun(name)[:-TAIL]
 check("a module shared while B has its own delay plays what Together plays, to the sample",
-      worst(grun("time-shared"), grun("time-together")) == 0, "worst %.3g" % worst(grun("time-shared"), grun("time-together")))
+      worst(gsound("time-shared"), gsound("time-together")) == 0, "worst %.3g" % worst(gsound("time-shared"), gsound("time-together")))
 check("null: the chorus B's own as well sweeps from where B's own stage left it, and is heard",
-      worst(grun("time-own-chorus"), grun("time-together")) > 1e-3)
+      worst(gsound("time-own-chorus"), gsound("time-together")) > 1e-3)
 check("and B's own delay, longer, is heard on B's figure alone",
       max(abs(x - y) for x, y in zip(col(grow("time-own-delay")[0], 4), col(grow("time-own-delay-off")[0], 4))) > 1e-3
       and max(abs(x - y) for x, y in zip(col(grow("time-own-delay")[0], 0), col(grow("time-own-delay-off")[0], 0))) == 0)
