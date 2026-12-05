@@ -802,8 +802,8 @@ CLAUDE.md requires. Sizes are rough, in lines changed including tests.
   module on added its type's cost (`rackExtraCost`). The ceiling counts the further modules
   only - one of each type is every rack's by right - at four passes (two hands and the heard
   pair) against half the voice budget, 175. With R4's costs two more reverbs fitted and a third
-  did not, and three more delays fitted (3 x 14 x 4 = 168) and a fourth did not; since 4 Dec it is
-  one more reverb and four more delays. Past it Add greys a type and says how many of each still
+  did not, and three more delays fitted (3 x 14 x 4 = 168) and a fourth did not; since 5 Dec, with
+  the costs measured and the ceiling at 132 (below), it is one more reverb and three more delays. Past it Add greys a type and says how many of each still
   fit, and a code over it plays nothing of the further modules from the chain's end (`rackOver`,
   page and core).
 - **The pool.** Each type's banks come from a store keyed by rate, warmed off the audio thread
@@ -861,15 +861,26 @@ natively, eleven rounds alone on the machine), and the lump replaced by what was
   of the 24 notes, and measures 363 (rounds 230 to 503): the rack alone is about 305 of the 350 there,
   which leaves room for seven plain notes. In one hand the same rack asked 210, measured 320, and now
   asks 314: under the budget either way, so nothing is given up.
-- **The ceiling.** It still counts the further modules only, each at a further module's share
-  (`kRackCost`, which keeps its meaning). One more reverb fits where two did, and four more delays where
-  three did. **One of each by right no longer holds at the worst passes:** with each hand having its
-  own rack, one of each asks 208 of the 350 there, and with the ceiling's 175 on top a full rack asks
-  383 before a voice plays, which the governor cannot bring under (it never lets the last voice go).
-  Kept as it was, for the owner to decide. Two ways out: count the first-made against a ceiling of their
-  own, or lower the further modules' ceiling to what one of each leaves.
-- **Known limits.** Two hands are costed at four passes of each module's step and measured nearer
-  three, so the governor is about 15 per cent dear there. The Plane bending beside the rack shares
+- **The ceiling, lowered to 132 (5 Dec, the owner's call).** It still counts the further modules only,
+  each at a further module's share (`kRackCost`, which keeps its meaning), and one of each type is still
+  every rack's by right. But at the worst passes - two hands, each with its rack its own, so every module
+  ticks twice - one of each asks the governor 208 (read off it, and within the measure's noise), and the
+  old ceiling of half the budget, 175, on top asked 383 of the 350 before a voice played, which the
+  governor cannot bring under since it never lets the last voice go. The ceiling is now what leaves a
+  plain note in each hand room after one of each: 350 - 208 - 2 x 4.5 = 133, set at 132, 33 a pass.
+  What it cost: one further reverb fits (112), as on 4 Dec; three further delays where four did on 4 Dec
+  (three in R4); four Spaces, five EQs, two phasers, four choruses. `rackedit.py` holds the sum, with
+  175 as its null, and the page's `RACK_CEILING` to the core's.
+- **The owner's own setup** (24 Nov, `unisoncuttest.py`), three notes a hand in two hands, keeps one copy of
+  seven in each hand where it kept two and three. Timed natively with the governor kept out of the way,
+  two and three copies cost 382 of the 350 (the governor's sum 375) and one in each 328 (its sum 343), so
+  two and three ran over, as the owner heard ("almost cuts out"), and one in each is what fits. The owner
+  asked on 5 Dec for the two-hand costing to be refined first; measured, it needed nothing for this setup:
+  its sums track the measure within the noise at one, two and three copies, and a cheaper two-hand term
+  would have let in the two and three that run over. (A reading of 276 for one in each, reported on 4 Dec
+  as an over-ask, was one noisy run; three later runs read 328 to 337.)
+- **Known limits.** All six on in two hands, linked, asks 180 and measured 157 to 168, so the governor
+  is about a tenth dear there. The Plane bending beside the rack shares
   about 5 of its running cost, which is still asked.
 
 ### R5, as built (3 Dec)

@@ -9,8 +9,11 @@ What would go wrong, and what is checked for it:
   plays. The box's numbers are read against the instrument's own budget at
   the same moment (`state.source.budget`, the worklet's readings), and
   under the owner's own setup and a chord of three a hand they are the
-  count the core's governor settles on, natively, for that chord: two in
-  the lower hand and three in the upper, of seven.
+  count the core's governor settles on, natively, for that chord: one in
+  each hand, of seven, since the rack was costed by what it does (5 Dec).
+  Until then it was two in the lower hand and three in the upper, which
+  measured natively about 382 of the budget's 350 - over it, as the owner
+  heard - and one in each 328; the governor asks 375 and 343 for the two.
 - A word that is always there, or never: a light sound - the plain sine,
   unison seven, one note - shows nothing, the menu's name in its place
   (the null), and the heavy chord let go takes the word away again.
@@ -98,14 +101,14 @@ with sync_playwright() as pw:
               heavy["shown"] and not heavy["labelSeen"], str(heavy))
         check("and it is the instrument's own count, read at the same moment: " + want,
               heavy["two"] and heavy["text"] == want and bud["asked"] == [7, 7] and bud["unison"][0] < 7, heavy["text"])
-        check("which is the core's governor's for that chord: two in the lower hand and three in the upper, of seven",
-              bud["unison"] == [2, 3], str(bud))
+        check("which is the core's governor's for that chord: one in each hand, of seven (two and three until 5 Dec, which ran over)",
+              bud["unison"] == [1, 1], str(bud))
         null("a word that said seven of seven would not be it", heavy["text"] != "7 · 7 of 7")
         check("its title says it in full, asked and playing, each hand by name",
-              "Lower 7 asked, 2 playing" in heavy["title"] and "Upper 7 asked, 3 playing" in heavy["title"], heavy["title"])
+              "Lower 7 asked, 1 playing" in heavy["title"] and "Upper 7 asked, 1 playing" in heavy["title"], heavy["title"])
         p.evaluate("() => sayInfo(el.oscUnison)")
         info = p.evaluate("() => el.infoText.textContent")
-        check("resting on the menu, the info line says it first", info.startswith("Now Lower 7 asked, 2 playing"), info[:90])
+        check("resting on the menu, the info line says it first", info.startswith("Now Lower 7 asked, 1 playing"), info[:90])
         check("nothing in the row moves when the word comes: every box the same to half a pixel",
               same(before, during) and len(during) > 10, "%d boxes" % len(during))
         moved = [[x + 1, y, ww, hh] for x, y, ww, hh in during]

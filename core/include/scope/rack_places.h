@@ -86,20 +86,23 @@ static_assert(kRackCost[1] == kRackFurtherTick[1] + kRackFurtherPair[1] && kRack
               && kRackCost[3] == kRackFurtherTick[3] + kRackFurtherPair[3] && kRackCost[4] == kRackFurtherTick[4] + kRackFurtherPair[4]
               && kRackCost[5] == kRackFurtherTick[5] + kRackFurtherPair[5] && kRackCost[6] == kRackFurtherTick[6] + kRackFurtherPair[6],
               "a further module's share is its tick and its pair");
-/* The ceiling (decision 7): the further modules may cost at most half the
-   voice budget (generator.h's kVoiceBudget, 350) at the worst number of
-   passes, two hands and the heard pair apart, each at its type's share
-   (kRackCost: the running cost is the rack's, asked once whatever it
-   holds, never a further module's). One of each type is
-   every rack's by right, as it always was, and is not counted against it -
-   which the measure of 4 Dec says can no longer hold at the worst passes:
-   one of each is 2 x (6 + 2 x 14) + 4 x (4 + 31) = 208 there (each
-   hand its own, so every module ticks twice), and with the ceiling's 175 of
-   further modules on top a full rack asks 383 of the 350 before a voice plays, and the governor,
-   which never lets the last voice go, cannot bring it under. Kept for the
-   owner to decide (web/docs/free-rack.md, "The governor costs the rack by
-   type"). */
-inline constexpr double kRackCeiling = 175;
+/* The ceiling (decision 7): the further modules may cost at most this much
+   at the worst number of passes, two hands and the heard pair apart, each at
+   its further module's share (kRackCost: the running cost is the rack's,
+   asked once whatever it holds, never a further module's). One of each type
+   is every rack's by right, as it always was, and is not counted against it.
+   It was half the voice budget, 175, until 5 Dec, when the measure said that
+   could not hold with one of each by right: at the worst passes, each hand
+   with its rack its own so every module ticks twice, one of each asks the
+   governor 208 (2 x (6 + 2 x 14) + 4 x (4 + 31), and measured within its
+   noise), so 175 on top asked 383 of the 350 before a voice played, which the
+   governor cannot bring under since it never lets the last voice go. Now it
+   is what leaves one plain note in each hand room under the budget after one
+   of each: 350 - 208 - 2 x 4.5 = 133, set at 132, 33 a pass (the owner's
+   call, 5 Dec). What it costs: one further reverb still fits (112), three
+   further delays where four did (36 each), four Spaces, five EQs, two
+   phasers, four choruses. */
+inline constexpr double kRackCeiling = 132;
 inline constexpr int kRackWorstPasses = 4;
 
 }  // namespace scope

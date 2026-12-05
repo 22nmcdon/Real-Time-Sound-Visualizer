@@ -9523,6 +9523,12 @@ was measured. Things a future reader would otherwise find again:
 - **A setup code's `.b` field alone did not make a hand's module its own** in
   `budget_cpp` or `render_cpp` (`dl1.mix.b`, or `bDelayMix` in today's names, with the
   layers on); pressing the link (`editHandB`, `dl1-link`) did. Not chased further.
+- **One timing is not a measure.** On 4 Dec the owner's setup at one copy a hand read 276 against the
+  governor's 343, and was reported as an over-ask; three later runs, eleven rounds each, read 328 to 337,
+  and two and three copies 382 against 375. A single run's median moved by a fifth here. Before calling a
+  term dear or cheap, time it again, and time the counts either side of it.
+- **The ceiling (5 Dec) is what one of each leaves.** One of each at the worst passes asks 208, so the
+  further modules' ceiling went from 175 to 132, leaving a plain note in each hand room under 350.
 - **The timing checks move with this VM.** Of three runs of budget.py on 4 Dec, one
   read `space2` at 1.61 against a bound of 1.6, with that run's other one-hand cases at
   half and two-hand cases at twice their usual figures; the other two read 0.85.

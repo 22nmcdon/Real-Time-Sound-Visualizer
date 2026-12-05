@@ -254,6 +254,13 @@ def run(kit):
     want3 = 2 * (run_rack + 2 * ticks) + 4 * (run_pair + pairs)
     check("and with the upper hand's own delay, every module's tick asked once a hand: %.0f" % want3, abs(sum3 - want3) < 1e-9, str(sum3))
     null("the same reading with the ticks asked once tells the two apart", abs(sum2 - want3) > 1, "%s %s" % (sum2, want3))
+    # The ceiling (5 Dec): one of each at the worst passes - two hands, the upper with its own, as just read off the
+    # governor - and the further modules up to the ceiling leave a plain note in each hand room under the budget.
+    _, ceiling_now, _ = costs()
+    plain = 2 * 4.5   # a plain sine voice a hand, as the governor costs it (generator.h's voiceCost: 2.5 and a copy's 2)
+    check("one of each at the worst passes (%.0f) and the ceiling's further modules (%.0f) leave a plain note a hand room under 350"
+          % (sum3, ceiling_now), sum3 + ceiling_now + plain <= 350, "%.1f" % (sum3 + ceiling_now + plain))
+    null("half the budget, the ceiling until 5 Dec, does not", sum3 + 175 + plain > 350, "%.1f" % (sum3 + 175 + plain))
     old = mutant(kit, "lump", "generator.h", "rackPairCost())\n                                       + (twoPlanes ? 2 : 1) * rackTickCost())",
                  "(plane_.timeOn() ? 5.3 : 0)))", "render_cpp")
     lumped = asked(old, every, False) - asked(old, rest, False)
@@ -269,6 +276,9 @@ def run(kit):
           "%s %s" % (page_cost, core_cost))
     null("R4's table, which the page held until 4 Dec, fails the same comparison",
          dict(zip(names, [0, 14, 12, 20, 13, 14, 21])) != core_cost)
+    page_ceiling = float(re.search(r"const RACK_CEILING = ([0-9.]+)", page).group(1))
+    check("and the page's RACK_CEILING is the core's kRackCeiling", page_ceiling == ceiling_now, "%s %s" % (page_ceiling, ceiling_now))
+    null("the 175 both held until 5 Dec fails it", 175 != ceiling_now)
 
     # The tail a host is told counts a further delay's repeats, on its own tone.
     tail = lambda c: float(kit.render([["make", RATE, c], ["read", "tail"]])[-1]["tail"][0])

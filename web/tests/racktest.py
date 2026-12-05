@@ -1073,7 +1073,7 @@ with sync_playwright() as pw:
         if rv["off"]: p.keyboard.press("Escape"); break
         p.click(".rack-menu [data-item=reverb]"); p.wait_for_timeout(250)
     held = p.evaluate("() => rackHeld.filter((id) => id.startsWith('rv')).length")
-    # One more reverb costs 28 x 4 = 112 of the 175; a second would be 224 (4 Dec: a further reverb measured
+    # One more reverb costs 28 x 4 = 112 of the 132 (175 until 5 Dec); a second would be 224 (4 Dec: a further reverb measured
     # twice what R4 charged it, 21, rack_places.h; in R4 two more fitted).
     check("Add greys the Reverb once one more would pass the ceiling, saying it is the CPU budget, and the rack holds two",
           held == 2 and [s["off"] for s in seen] == [False, True] and seen[-1]["why"].startswith("Over the rack's CPU budget"), str((held, seen)))
