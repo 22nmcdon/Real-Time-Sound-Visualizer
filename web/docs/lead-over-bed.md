@@ -1428,3 +1428,43 @@ in the first 100 ms); the knock and upper partials stay within 2 dB. Round 8's p
 1. **How does what sits behind the top notes sound now, against round 8's regions?**
 2. **Does the rebuilt board keep what regions added?**
 3. **Is the voicing trim needed, or does the plate model alone sound even?**
+
+## Round 10 of the piano
+
+7 Dec. A study again: nothing under `core/` or `web/scope.html` moved, no preset changed. The page is
+`web/docs/listening/lead-over-bed/piano10/index.html`.
+
+### What the owner heard in round 9
+
+Round 9 "sounds really good", and voicing is needed, especially in the middle register. What sits behind the top notes is
+heard as a board's character, not a defect.
+
+### The base
+
+Round 9's change 4: the plate board at rank 24, voiced at 80. Every change carries its own voicing, fitted on its own model.
+
+### The changes
+
+1. **Voicing across touch.** Trims fitted at 40, 80 and 110 to a cubic of round 8's loudness at each touch, linear in the
+   velocity between. The worst neighbouring step at 40 falls from 5.5 dB to 0.7, at 110 from 2.1 to 0.5; in the middle (A3
+   to E4) at 40 from 2.3 to 0.3. It costs nothing a sample.
+2. **The bass hammer, refitted to the published felt** (Stulov's eps 0.9, Chaigne and Askenfelt's exponent, Askenfelt and
+   Jansson's contact times). Little changes, because the hammer was already right: its force's bandwidth rises 2.7 to 3.4 times
+   from 0.5 to 7 m/s, as Russell and Rossing's law has it. The bass stays narrow (6 to 14 partials within 40 dB) for reasons
+   downstream of the hammer, not yet found.
+   - **2b, a study:** the board's mean response falls about 7 dB an octave, where a point-driven plate's radiation is flat.
+     Flattening it brightens the whole instrument and barely widens the bass.
+3. **The bass's bridge share:** the prompt stage turned down to 5 per cent at A0 to G2, so the upper partials fall 1.0 to 1.8
+   times Bensa's (from 3.2 to 6.7). Round 7's reading was right.
+4. **Rank 32:** the worst key's drive 14 dB clean, from 6, for about 6 per cent of a core more; barely heard.
+5. **A study, less direct sound:** 6 and 12 dB down, the board needs no make-up for the phrase; held treble notes go from the
+   board 5.4 dB under the direct sound to 0.6 and 6.6 over. Each key's own board shows (unvoiced, a worst step of 3.5 and 6.2
+   dB at 80), and what sits behind the top notes runs a little smoother.
+6. **The best is 1 to 4 together.**
+
+### Questions for the owner
+
+1. **Is the middle even now at every touch?**
+2. **Does the bass stop sounding synthesized?**
+3. **Rank 32 or 24?**
+4. **Does less direct sound make the piano truer or duller?**

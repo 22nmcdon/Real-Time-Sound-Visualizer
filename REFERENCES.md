@@ -283,6 +283,19 @@ Round 9 (7 Dec; "Round 9 of the piano", the board rebuilt, after the owner's fou
 - **Werner Goebl et al.** (above), **Slade et al.**, *Psychology of Music* (2023), and **Goncalves**, LSU (2014):
   a key's loudness repeatable to half a dB and the piano's loudness JND of 0.7-1.2 dB, the voicing trim's 1 dB target.
 
+Round 10 (7 Dec; "Round 10 of the piano", voicing across touch and the bass):
+
+- **Donald E. Hall and Anders Askenfelt**, "Piano string excitation V: Spectra for real hammers and strings", *JASA* 83(4)
+  (1988), as Daniel Russell's notes on the nonlinear hammer give it: exponents of 2.2 to 3.5 for hammers taken from pianos,
+  the range the bass felt is fitted in; and **Nicholas Giordano** (above), the exponent rising from about 2 in the bass to
+  4 at the top.
+- **Anatoli Stulov** (above): eps near 0.9, the refitted bass felt's hysteresis.
+- **Daniel A. Russell and Thomas D. Rossing** (above, round 7): the bandwidth law the bass hammer is held to, which it meets.
+- **Lothar Cremer, Manfred Heckl and Bjorn A. T. Petersson**, *Structure-Borne Sound* (Springer, 3rd ed. 2005), after
+  Heckl: a point-driven plate below coincidence radiates a power independent of frequency, against which the board's mean
+  response was found to fall about 7 dB an octave (study 2b).
+- **Julien Bensa et al.** (above): the bass's upper partials' losses, the bridge share's target (change 3).
+
 - **Balázs Bank, Stefano Zambon and Federico Fontana**, "A Modal-Based Real-Time Piano
   Synthesizer", *IEEE Transactions on Audio, Speech, and Language Processing* 18(4) (2010): the
   cheaper way to sympathetic resonance, named as the way down if its cost matters.

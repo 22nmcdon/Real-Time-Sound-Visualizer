@@ -196,6 +196,11 @@ struct Voice {
   bool quiet = false;       // Full without its laid-on knock and damper noise (round 3's first change)
   double hammerF = 0;       // this sample's force on the strings, for round 3's knock through the board
   double fitOverride = -99;  // fit_hammer.py's: log10 of the felt's factor, in place of the table's
+  // Round 10's bass hammer and bridge (piano10/), each inert unless set, so every earlier round renders to the bit:
+  double hP = 0;            // > 0: the felt's exponent, in place of feltP's
+  double hEps = -1, hTau = -1;   // >= 0 / > 0: Stulov's eps and tau0, in place of kStulovEps and kStulovTau
+  double coupleScale = 1;   // the bridge's prompt stage, as a factor on its usual coupling (round 10's fitted bass share)
+  double epsS = kStulovEps, tauS = kStulovTau;   // what the felt uses, set in start()
   double tStrike = 0, tKnock = 0;   // when the hammer meets the string and the key the keybed, from the voice's start
   void start(int k, double vel, double rate, Hammer h, bool withRest, Probe* pr = nullptr) {
     key = k; v = vel; fs = rate; law = h; full = withRest; probe = pr;
@@ -315,12 +320,13 @@ struct Voice {
     // A lone string's vertical motion is all the bridge's, so it loses five times the aftersound's
     // rate more rather than three: with three its knee came after the eighth second (measures2.py),
     // where Weinreich's lone strings show theirs in the first few.
-    const double c = std::min(0.2, coupleFactor * s1 / f0);
+    const double c = std::min(0.2, coupleScale * coupleFactor * s1 / f0);
     gB = c / (2 * R * sumW2);
     // The hammer.
     const bool fit = h == Hammer::Fit;
     if (fit) h = Hammer::Stulov;
-    felt.law = h; felt.M = fit ? hammerMassFit(k) : hammerMass(k); felt.p = feltP(k);
+    felt.law = h; felt.M = fit ? hammerMassFit(k) : hammerMass(k); felt.p = hP > 0 ? hP : feltP(k);
+    epsS = hEps >= 0 ? hEps : kStulovEps; tauS = hTau > 0 ? hTau : kStulovTau;
     // The fitted felt keeps Chaigne and Askenfelt's exponents. coopiano's steeper ones (2.85 at A0 to
     // 3.7 at C8), refitted to the same contact times, were tried on 7 Dec: middle C's third partial
     // came up 7 dB, but its contact swung +39 / -18 per cent around mezzo, past Askenfelt and
@@ -328,7 +334,7 @@ struct Voice {
     // K is the felt against one string; the hammer's face spreads across the unison, so each string
     // meets a strip of it, a third (or a half) of the felt's stiffness. Without this the contact was
     // half what Askenfelt and Jansson measured at middle C.
-    felt.K = (h == Hammer::Stulov ? feltK(k) / (1 - kStulovEps) : feltK(k)) / std::pow(strings, kSpread);
+    felt.K = (h == Hammer::Stulov ? feltK(k) / (1 - epsS) : feltK(k)) / std::pow(strings, kSpread);
     if (fit) felt.K *= std::pow(10.0, fitOverride > -90 ? fitOverride : fitLog(k));
     // Voicing (round 3): a technician hardens the treble's felt, as coopiano's law does (by 10^4 over
     // its top three octaves); here by topHard decades an octave and a half from C5.
@@ -378,10 +384,10 @@ struct Voice {
     switch (felt.law) {
       case Hammer::HC: return std::max(0.0, felt.K * up * (1 + kHCMu * (d - st.dPrev) * fs));
       case Hammer::Stulov: {
-        const double E = std::exp(-1 / (fs * kStulovTau)), I0 = kStulovTau * (1 - E);
-        const double I1 = kStulovTau * (1 - kStulovTau * fs * (1 - E));
+        const double E = std::exp(-1 / (fs * tauS)), I0 = tauS * (1 - E);
+        const double I1 = tauS * (1 - tauS * fs * (1 - E));
         const double G = E * st.G + st.uPrev * (I0 - I1) + up * I1;
-        const double F = felt.K * (up - kStulovEps / kStulovTau * G);
+        const double F = felt.K * (up - epsS / tauS * G);
         if (commit) { st.G = G; st.uPrev = up; }
         return std::max(0.0, F);
       }
@@ -389,8 +395,8 @@ struct Voice {
     }
   }
   void stulovAdvance(Unit& st, double up) {
-    const double E = std::exp(-1 / (fs * kStulovTau)), I0 = kStulovTau * (1 - E);
-    const double I1 = kStulovTau * (1 - kStulovTau * fs * (1 - E));
+    const double E = std::exp(-1 / (fs * tauS)), I0 = tauS * (1 - E);
+    const double I1 = tauS * (1 - tauS * fs * (1 - E));
     st.G = E * st.G + st.uPrev * (I0 - I1) + up * I1; st.uPrev = up;
   }
 
