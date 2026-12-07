@@ -94,9 +94,9 @@ struct LayerTone : VoiceTone {
 // its role in the picture - x, y, both alone, or an inner voice (u).
 struct NoteWant {
   int note = 60;
-  int strike = 0;  // which strike of its key (keyboard.h's Held::strike): a voice is its key and its strike
   double freq = 261.63, velocity = 1;
   std::string role = "u";
+  int strike = 0;  // which strike of its key (keyboard.h's Held::strike): a voice is its key and its strike; last, so a list built in order is as it was
 };
 
 // Left and right, which is picture X and picture Y: a voice is drawn where P4
