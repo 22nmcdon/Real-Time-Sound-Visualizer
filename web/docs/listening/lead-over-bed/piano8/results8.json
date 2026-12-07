@@ -1,0 +1,1120 @@
+{
+ "clips": {
+  "lows-r8": {
+   "id": "lows-r8",
+   "label": "1. Base",
+   "kind": "lows",
+   "audio": "audio/lows-r8.mp3",
+   "lufs": -29.0,
+   "peak": -17.2,
+   "what": "Round 7's best: i, d, phantom partials, duplex, lid, rim and floor, touch's full range, the taper and the same strings struck again."
+  },
+  "oct-r8": {
+   "id": "oct-r8",
+   "label": "1. Base",
+   "kind": "oct",
+   "audio": "audio/oct-r8.mp3",
+   "lufs": -29.0,
+   "peak": -12.1,
+   "what": "Round 7's best: i, d, phantom partials, duplex, lid, rim and floor, touch's full range, the taper and the same strings struck again."
+  },
+  "lh-r8": {
+   "id": "lh-r8",
+   "label": "1. Base",
+   "kind": "lh",
+   "audio": "audio/lh-r8.mp3",
+   "lufs": -23.0,
+   "peak": -12.4,
+   "what": "Round 7's best: i, d, phantom partials, duplex, lid, rim and floor, touch's full range, the taper and the same strings struck again."
+  },
+  "alone-r8": {
+   "id": "alone-r8",
+   "label": "1. Base",
+   "kind": "alone",
+   "audio": "audio/alone-r8.mp3",
+   "lufs": -23.0,
+   "peak": -6.3,
+   "what": "Round 7's best: i, d, phantom partials, duplex, lid, rim and floor, touch's full range, the taper and the same strings struck again."
+  },
+  "mono-r8": {
+   "id": "mono-r8",
+   "label": "1. Base, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r8.mp3",
+   "lufs": -23.0,
+   "peak": -6.1,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "top-r8": {
+   "id": "top-r8",
+   "label": "1. Base",
+   "kind": "top",
+   "audio": "audio/top-r8.mp3",
+   "lufs": -26.7,
+   "peak": -1.0,
+   "what": "Round 7's best: i, d, phantom partials, duplex, lid, rim and floor, touch's full range, the taper and the same strings struck again."
+  },
+  "lows-r8-regions": {
+   "id": "lows-r8-regions",
+   "label": "2. Base + board regions",
+   "kind": "lows",
+   "audio": "audio/lows-r8-regions.mp3",
+   "lufs": -29.0,
+   "peak": -16.8,
+   "what": "Round 7's regions exactly: six drive points, each key between its two nearest, each mode's weight at a point anywhere from nought to 1.41."
+  },
+  "oct-r8-regions": {
+   "id": "oct-r8-regions",
+   "label": "2. Base + board regions",
+   "kind": "oct",
+   "audio": "audio/oct-r8-regions.mp3",
+   "lufs": -29.0,
+   "peak": -13.8,
+   "what": "Round 7's regions exactly: six drive points, each key between its two nearest, each mode's weight at a point anywhere from nought to 1.41."
+  },
+  "lh-r8-regions": {
+   "id": "lh-r8-regions",
+   "label": "2. Base + board regions",
+   "kind": "lh",
+   "audio": "audio/lh-r8-regions.mp3",
+   "lufs": -23.0,
+   "peak": -13.1,
+   "what": "Round 7's regions exactly: six drive points, each key between its two nearest, each mode's weight at a point anywhere from nought to 1.41."
+  },
+  "alone-r8-regions": {
+   "id": "alone-r8-regions",
+   "label": "2. Base + board regions",
+   "kind": "alone",
+   "audio": "audio/alone-r8-regions.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "Round 7's regions exactly: six drive points, each key between its two nearest, each mode's weight at a point anywhere from nought to 1.41."
+  },
+  "mono-r8-regions": {
+   "id": "mono-r8-regions",
+   "label": "2. Base + board regions, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r8-regions.mp3",
+   "lufs": -23.0,
+   "peak": -6.3,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "top-r8-regions": {
+   "id": "top-r8-regions",
+   "label": "2. Base + board regions",
+   "kind": "top",
+   "audio": "audio/top-r8-regions.mp3",
+   "lufs": -25.9,
+   "peak": -1.0,
+   "what": "Round 7's regions exactly: six drive points, each key between its two nearest, each mode's weight at a point anywhere from nought to 1.41."
+  },
+  "lows-r8-regions-balanced": {
+   "id": "lows-r8-regions-balanced",
+   "label": "3. Base + board regions, balanced",
+   "kind": "lows",
+   "audio": "audio/lows-r8-regions-balanced.mp3",
+   "lufs": -29.0,
+   "peak": -16.9,
+   "what": "The same six points, each mode only its sign there (+1 or -1) and under 300 Hz the base's drive, each key its nearest point whole."
+  },
+  "oct-r8-regions-balanced": {
+   "id": "oct-r8-regions-balanced",
+   "label": "3. Base + board regions, balanced",
+   "kind": "oct",
+   "audio": "audio/oct-r8-regions-balanced.mp3",
+   "lufs": -29.0,
+   "peak": -11.7,
+   "what": "The same six points, each mode only its sign there (+1 or -1) and under 300 Hz the base's drive, each key its nearest point whole."
+  },
+  "lh-r8-regions-balanced": {
+   "id": "lh-r8-regions-balanced",
+   "label": "3. Base + board regions, balanced",
+   "kind": "lh",
+   "audio": "audio/lh-r8-regions-balanced.mp3",
+   "lufs": -23.0,
+   "peak": -12.7,
+   "what": "The same six points, each mode only its sign there (+1 or -1) and under 300 Hz the base's drive, each key its nearest point whole."
+  },
+  "alone-r8-regions-balanced": {
+   "id": "alone-r8-regions-balanced",
+   "label": "3. Base + board regions, balanced",
+   "kind": "alone",
+   "audio": "audio/alone-r8-regions-balanced.mp3",
+   "lufs": -23.0,
+   "peak": -5.9,
+   "what": "The same six points, each mode only its sign there (+1 or -1) and under 300 Hz the base's drive, each key its nearest point whole."
+  },
+  "mono-r8-regions-balanced": {
+   "id": "mono-r8-regions-balanced",
+   "label": "3. Base + board regions, balanced, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r8-regions-balanced.mp3",
+   "lufs": -23.0,
+   "peak": -6.2,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "top-r8-regions-balanced": {
+   "id": "top-r8-regions-balanced",
+   "label": "3. Base + board regions, balanced",
+   "kind": "top",
+   "audio": "audio/top-r8-regions-balanced.mp3",
+   "lufs": -25.5,
+   "peak": -1.0,
+   "what": "The same six points, each mode only its sign there (+1 or -1) and under 300 Hz the base's drive, each key its nearest point whole."
+  }
+ },
+ "measures": {
+  "bass": {
+   "r8": {
+    "21": {
+     "B": 4.400091629604766e-05,
+     "upper_fall": 6.292489641409752,
+     "upper_stood": 5,
+     "partials_within_40db": 14,
+     "highest_hz": 415.1191863831842,
+     "l1_less_max_db": -30.649397826576646,
+     "low_share_db": -1.3011945423246294
+    },
+    "24": {
+     "B": 7.037425177530732e-05,
+     "upper_fall": 6.319631215160811,
+     "upper_stood": 4,
+     "partials_within_40db": 13,
+     "highest_hz": 461.040428434717,
+     "l1_less_max_db": -29.231542645933587,
+     "low_share_db": -4.923123713763929
+    },
+    "28": {
+     "B": 0.0001310648349514472,
+     "upper_fall": 5.551331155985378,
+     "upper_stood": 5,
+     "partials_within_40db": 12,
+     "highest_hz": 542.0505836329331,
+     "l1_less_max_db": -26.451126466642172,
+     "low_share_db": -1.8225230363542346
+    },
+    "36": {
+     "B": 0.0001172155069042717,
+     "upper_fall": 3.705203398126698,
+     "upper_stood": 1,
+     "partials_within_40db": 8,
+     "highest_hz": 525.4127389260298,
+     "l1_less_max_db": -7.6950967008643545,
+     "low_share_db": -9.145705444211975
+    },
+    "43": {
+     "B": 0.00017599824832119866,
+     "upper_fall": 3.264032396115374,
+     "upper_stood": 1,
+     "partials_within_40db": 8,
+     "highest_hz": 789.5412763282485,
+     "l1_less_max_db": -7.458856743990893,
+     "low_share_db": -10.343282645660764
+    },
+    "48": {
+     "B": 0.00027668397664416854,
+     "upper_fall": 5.048439007082213,
+     "upper_stood": 1,
+     "partials_within_40db": 6,
+     "highest_hz": 790.4192964453334,
+     "l1_less_max_db": 0.19778309245009495,
+     "low_share_db": -28.316085413843915
+    }
+   },
+   "r8+regions": {
+    "21": {
+     "B": 5.122303187183744e-05,
+     "upper_fall": 6.079995567593654,
+     "upper_stood": 4,
+     "partials_within_40db": 12,
+     "highest_hz": 356.87011381007625,
+     "l1_less_max_db": -30.018974923555135,
+     "low_share_db": -2.899465354054871
+    },
+    "24": {
+     "B": 7.122599916628603e-05,
+     "upper_fall": 6.180496862373758,
+     "upper_stood": 4,
+     "partials_within_40db": 10,
+     "highest_hz": 460.3535652709687,
+     "l1_less_max_db": -23.736761963537027,
+     "low_share_db": -7.918913798991688
+    },
+    "28": {
+     "B": 0.0001312610466777996,
+     "upper_fall": 6.095760368312847,
+     "upper_stood": 5,
+     "partials_within_40db": 9,
+     "highest_hz": 457.62001012661176,
+     "l1_less_max_db": -31.954714997967017,
+     "low_share_db": -0.7451472022844328
+    },
+    "36": {
+     "B": 0.00011744748397055152,
+     "upper_fall": 3.7456889536546867,
+     "upper_stood": 1,
+     "partials_within_40db": 7,
+     "highest_hz": 459.7381669458412,
+     "l1_less_max_db": -4.116918951321189,
+     "low_share_db": -6.645598531649192
+    },
+    "43": {
+     "B": 0.00017590482193450193,
+     "upper_fall": 3.2827828248898325,
+     "upper_stood": 1,
+     "partials_within_40db": 8,
+     "highest_hz": 789.6142187090167,
+     "l1_less_max_db": -17.693503924544423,
+     "low_share_db": -21.530174754875805
+    },
+    "48": {
+     "B": 0.0002764990270610056,
+     "upper_fall": 5.143331910381678,
+     "upper_stood": 1,
+     "partials_within_40db": 7,
+     "highest_hz": 1058.7138980925038,
+     "l1_less_max_db": 15.110864893672186,
+     "low_share_db": -31.51049824284865
+    }
+   },
+   "r8+regions+balanced": {
+    "21": {
+     "B": 4.3987137664686234e-05,
+     "upper_fall": 6.020647137644419,
+     "upper_stood": 5,
+     "partials_within_40db": 15,
+     "highest_hz": 415.4391257517369,
+     "l1_less_max_db": -25.6570874042752,
+     "low_share_db": -1.2700118438523478
+    },
+    "24": {
+     "B": 7.032610205468425e-05,
+     "upper_fall": 6.1721973569058335,
+     "upper_stood": 4,
+     "partials_within_40db": 12,
+     "highest_hz": 460.08683437838437,
+     "l1_less_max_db": -23.708576629003527,
+     "low_share_db": -4.782836566311747
+    },
+    "28": {
+     "B": 0.0001308655664780968,
+     "upper_fall": 6.1200494604784765,
+     "upper_stood": 4,
+     "partials_within_40db": 10,
+     "highest_hz": 457.16721459349986,
+     "l1_less_max_db": -32.73030709239086,
+     "low_share_db": -1.9006977273584722
+    },
+    "36": {
+     "B": 0.00011718286600202978,
+     "upper_fall": 3.7435573091587253,
+     "upper_stood": 1,
+     "partials_within_40db": 7,
+     "highest_hz": 459.60036067216754,
+     "l1_less_max_db": -7.12048016423978,
+     "low_share_db": -8.618295450731155
+    },
+    "43": {
+     "B": 0.00017594368805843506,
+     "upper_fall": 3.2940389525326275,
+     "upper_stood": 1,
+     "partials_within_40db": 6,
+     "highest_hz": 590.8809308240803,
+     "l1_less_max_db": -7.7625060287119325,
+     "low_share_db": -10.57053526980215
+    },
+    "48": {
+     "B": 0.0002766389760497268,
+     "upper_fall": 5.1317779350736235,
+     "upper_stood": 1,
+     "partials_within_40db": 7,
+     "highest_hz": 1058.704515341609,
+     "l1_less_max_db": 0.4820013382444728,
+     "low_share_db": -27.894051393903958
+    }
+   },
+   "r7": {
+    "21": {
+     "B": 4.409114877164971e-05,
+     "upper_fall": 7.095879113992588,
+     "upper_stood": 5,
+     "partials_within_40db": 15,
+     "highest_hz": 415.2203651224968,
+     "l1_less_max_db": -33.742561595486066,
+     "low_share_db": -2.3462015968933434
+    },
+    "24": {
+     "B": 6.94682878239431e-05,
+     "upper_fall": 6.415450318948544,
+     "upper_stood": 4,
+     "partials_within_40db": 14,
+     "highest_hz": 494.72059395539895,
+     "l1_less_max_db": -34.19894671954434,
+     "low_share_db": -6.846493625965573
+    },
+    "28": {
+     "B": 7.907307869150526e-05,
+     "upper_fall": 5.990995242040693,
+     "upper_stood": 5,
+     "partials_within_40db": 12,
+     "highest_hz": 539.7156729067888,
+     "l1_less_max_db": -29.052850919273798,
+     "low_share_db": -2.933674231045649
+    },
+    "36": {
+     "B": 8.334113726849067e-05,
+     "upper_fall": 4.4344367784654155,
+     "upper_stood": 1,
+     "partials_within_40db": 8,
+     "highest_hz": 525.0133431198777,
+     "l1_less_max_db": -10.757914930695314,
+     "low_share_db": -12.413156601267492
+    },
+    "43": {
+     "B": 0.00013414726622774334,
+     "upper_fall": 4.347783652510966,
+     "upper_stood": 1,
+     "partials_within_40db": 8,
+     "highest_hz": 788.157217561725,
+     "l1_less_max_db": -8.038399519938835,
+     "low_share_db": -10.990585396312579
+    },
+    "48": {
+     "B": 0.00017270139057843145,
+     "upper_fall": null,
+     "upper_stood": 0,
+     "partials_within_40db": 6,
+     "highest_hz": 788.0873129431985,
+     "l1_less_max_db": 0.23037600894198107,
+     "low_share_db": -31.952231164678345
+    }
+   }
+  },
+  "evenness": {
+   "r8+regions": [
+    {
+     "key": 21,
+     "lufs_db": 3.7509150652075647,
+     "l1_db": 0.6304229030215112
+    },
+    {
+     "key": 23,
+     "lufs_db": -1.8757977109893282,
+     "l1_db": 4.681853748439874
+    },
+    {
+     "key": 25,
+     "lufs_db": 1.0308699220264437,
+     "l1_db": 2.3150017035042545
+    },
+    {
+     "key": 27,
+     "lufs_db": -1.4977232734699015,
+     "l1_db": 7.73433893979842
+    },
+    {
+     "key": 29,
+     "lufs_db": -6.733705459937635,
+     "l1_db": 2.528833497436679
+    },
+    {
+     "key": 31,
+     "lufs_db": -12.605295292118466,
+     "l1_db": 12.943135053607385
+    },
+    {
+     "key": 33,
+     "lufs_db": -7.937509972395404,
+     "l1_db": -0.4181286230109933
+    },
+    {
+     "key": 35,
+     "lufs_db": -2.990912356287641,
+     "l1_db": 3.109647057013831
+    },
+    {
+     "key": 37,
+     "lufs_db": 3.2085711032124244,
+     "l1_db": 3.864725455702512
+    },
+    {
+     "key": 39,
+     "lufs_db": -0.44949232164936603,
+     "l1_db": -5.190520872356096
+    },
+    {
+     "key": 41,
+     "lufs_db": -4.471567090951105,
+     "l1_db": -18.094880578649203
+    },
+    {
+     "key": 43,
+     "lufs_db": -1.4630167240031149,
+     "l1_db": -10.23464718055353
+    },
+    {
+     "key": 45,
+     "lufs_db": -1.0794439669363207,
+     "l1_db": 12.668474115679459
+    },
+    {
+     "key": 47,
+     "lufs_db": -9.397615118438726,
+     "l1_db": 15.540799907019327
+    },
+    {
+     "key": 49,
+     "lufs_db": 1.619888167867341,
+     "l1_db": -3.3954231295344144
+    },
+    {
+     "key": 51,
+     "lufs_db": -3.022873132823676,
+     "l1_db": -7.403013461811078
+    },
+    {
+     "key": 53,
+     "lufs_db": -7.6545825826337435,
+     "l1_db": -11.437860046975885
+    },
+    {
+     "key": 55,
+     "lufs_db": -4.6623558508337695,
+     "l1_db": -2.0470865325054817
+    },
+    {
+     "key": 57,
+     "lufs_db": -3.853219218002657,
+     "l1_db": -6.3912525351101905
+    },
+    {
+     "key": 59,
+     "lufs_db": -8.400894504958547,
+     "l1_db": 9.318724513730558
+    },
+    {
+     "key": 61,
+     "lufs_db": -4.5548515631314395,
+     "l1_db": -3.3385980042036394
+    },
+    {
+     "key": 63,
+     "lufs_db": -1.343952047781439,
+     "l1_db": 8.20035716857317
+    },
+    {
+     "key": 65,
+     "lufs_db": -2.3825095972224943,
+     "l1_db": -5.143640928735536
+    },
+    {
+     "key": 67,
+     "lufs_db": -1.3101437748337048,
+     "l1_db": 4.847235949872356
+    },
+    {
+     "key": 69,
+     "lufs_db": 0.4519264871790689,
+     "l1_db": -5.856166703310368
+    },
+    {
+     "key": 71,
+     "lufs_db": -5.581061726707464,
+     "l1_db": -4.133888041034901
+    },
+    {
+     "key": 73,
+     "lufs_db": -7.551695953362529
+    },
+    {
+     "key": 75,
+     "lufs_db": -5.181901962281348
+    },
+    {
+     "key": 77,
+     "lufs_db": -3.820709182656305
+    },
+    {
+     "key": 79,
+     "lufs_db": -5.2486826020278805
+    },
+    {
+     "key": 81,
+     "lufs_db": -2.008363438487901
+    },
+    {
+     "key": 83,
+     "lufs_db": 6.14639207152474
+    },
+    {
+     "key": 85,
+     "lufs_db": 4.519152341880918
+    },
+    {
+     "key": 87,
+     "lufs_db": -2.2196064693674096
+    },
+    {
+     "key": 89,
+     "lufs_db": -4.322760163399604
+    },
+    {
+     "key": 91,
+     "lufs_db": -2.044813610784729
+    },
+    {
+     "key": 93,
+     "lufs_db": 8.085275089621195
+    },
+    {
+     "key": 95,
+     "lufs_db": 4.643805109675164
+    },
+    {
+     "key": 97,
+     "lufs_db": -5.399985267387329
+    },
+    {
+     "key": 99,
+     "lufs_db": -4.408185207834737
+    },
+    {
+     "key": 101,
+     "lufs_db": 1.2423237358357007
+    },
+    {
+     "key": 103,
+     "lufs_db": -0.091171381966209
+    },
+    {
+     "key": 105,
+     "lufs_db": 4.028346031708413
+    },
+    {
+     "key": 107,
+     "lufs_db": 0.5586145052405271
+    }
+   ],
+   "r8+regions+balanced": [
+    {
+     "key": 21,
+     "lufs_db": 0.08176187755165643,
+     "l1_db": 4.992310422301447
+    },
+    {
+     "key": 23,
+     "lufs_db": 0.13548610230874658,
+     "l1_db": 5.393200760058146
+    },
+    {
+     "key": 25,
+     "lufs_db": 0.05397945438519258,
+     "l1_db": 5.858401225531708
+    },
+    {
+     "key": 27,
+     "lufs_db": 0.04698540229793835,
+     "l1_db": 8.957632159503348
+    },
+    {
+     "key": 29,
+     "lufs_db": -0.00830018106680086,
+     "l1_db": -0.6828296838705654
+    },
+    {
+     "key": 31,
+     "lufs_db": -0.0833339848334873,
+     "l1_db": 0.5483344133599104
+    },
+    {
+     "key": 33,
+     "lufs_db": 0.2714241865896092,
+     "l1_db": 0.3500260844962497
+    },
+    {
+     "key": 35,
+     "lufs_db": -0.3276150952238659,
+     "l1_db": 1.208610599231264
+    },
+    {
+     "key": 37,
+     "lufs_db": 0.17283238837010728,
+     "l1_db": -1.3423435907726073
+    },
+    {
+     "key": 39,
+     "lufs_db": 0.04139764321853434,
+     "l1_db": 1.1859152235374424
+    },
+    {
+     "key": 41,
+     "lufs_db": -0.10714631980544453,
+     "l1_db": -0.8736392438148499
+    },
+    {
+     "key": 43,
+     "lufs_db": -0.1808821513298433,
+     "l1_db": -0.3036492847210397
+    },
+    {
+     "key": 45,
+     "lufs_db": 0.2301839862461854,
+     "l1_db": -0.013768858501173042
+    },
+    {
+     "key": 47,
+     "lufs_db": -0.5599292649801235,
+     "l1_db": 1.2258470562114212
+    },
+    {
+     "key": 49,
+     "lufs_db": -0.1423002531422206,
+     "l1_db": 0.2639139148121288
+    },
+    {
+     "key": 51,
+     "lufs_db": -0.28350414043806893,
+     "l1_db": 13.014278178175722
+    },
+    {
+     "key": 53,
+     "lufs_db": 0.30210696633507794,
+     "l1_db": -1.9687828571483124
+    },
+    {
+     "key": 55,
+     "lufs_db": -0.0943301853946803,
+     "l1_db": -2.730505078842164
+    },
+    {
+     "key": 57,
+     "lufs_db": 0.49577851778535376,
+     "l1_db": -7.6472748201361895
+    },
+    {
+     "key": 59,
+     "lufs_db": -0.803848234794021,
+     "l1_db": 11.81891359019167
+    },
+    {
+     "key": 61,
+     "lufs_db": 0.012515770577433472,
+     "l1_db": -4.984749150717462
+    },
+    {
+     "key": 63,
+     "lufs_db": -3.8739599959176623,
+     "l1_db": -3.337824440558556
+    },
+    {
+     "key": 65,
+     "lufs_db": 1.9175275051858804,
+     "l1_db": -3.651482886111289
+    },
+    {
+     "key": 67,
+     "lufs_db": 2.267337050465283,
+     "l1_db": 11.741572499618293
+    },
+    {
+     "key": 69,
+     "lufs_db": 5.608752695844778,
+     "l1_db": 0.2789520069220721
+    },
+    {
+     "key": 71,
+     "lufs_db": -6.567894211074073,
+     "l1_db": -11.496685317293835
+    },
+    {
+     "key": 73,
+     "lufs_db": 2.957687926166784
+    },
+    {
+     "key": 75,
+     "lufs_db": -5.361926650045685
+    },
+    {
+     "key": 77,
+     "lufs_db": 1.204109790452204
+    },
+    {
+     "key": 79,
+     "lufs_db": -3.2069962523790565
+    },
+    {
+     "key": 81,
+     "lufs_db": -0.9573699540192635
+    },
+    {
+     "key": 83,
+     "lufs_db": 4.929212250082504
+    },
+    {
+     "key": 85,
+     "lufs_db": 3.4854738863038435
+    },
+    {
+     "key": 87,
+     "lufs_db": -0.5409704900680836
+    },
+    {
+     "key": 89,
+     "lufs_db": -4.290220297997866
+    },
+    {
+     "key": 91,
+     "lufs_db": 2.561580908745686
+    },
+    {
+     "key": 93,
+     "lufs_db": 10.899874665727815
+    },
+    {
+     "key": 95,
+     "lufs_db": 5.563736906630403
+    },
+    {
+     "key": 97,
+     "lufs_db": -2.614322780726063
+    },
+    {
+     "key": 99,
+     "lufs_db": -3.790101995221818
+    },
+    {
+     "key": 101,
+     "lufs_db": 2.047159896828383
+    },
+    {
+     "key": 103,
+     "lufs_db": 0.6205822829524976
+    },
+    {
+     "key": 105,
+     "lufs_db": 3.149093626252732
+    },
+    {
+     "key": 107,
+     "lufs_db": 1.0692640355742355
+    }
+   ]
+  },
+  "stereo": {
+   "r8": {
+    "phrase": {
+     "worst_side_db_250_5k": -3.8712187605021997,
+     "corr": 0.8736839601441351,
+     "mono_loss_db": 0.3000458920980691
+    },
+    "lh": {
+     "worst_side_db_250_5k": -3.1488891228584572,
+     "corr": 0.9414079584079711,
+     "mono_loss_db": 0.13576200870609867
+    },
+    "top": {
+     "worst_side_db_250_5k": -3.8778214360022014,
+     "corr": 0.9268778823995074,
+     "mono_loss_db": 0.15744804706197613
+    }
+   },
+   "r8+regions": {
+    "phrase": {
+     "worst_side_db_250_5k": -4.38712059942214,
+     "corr": 0.903075443188594,
+     "mono_loss_db": 0.24262608410746012
+    },
+    "lh": {
+     "worst_side_db_250_5k": -3.059077291779419,
+     "corr": 0.9522633559240355,
+     "mono_loss_db": 0.11053453551465253
+    },
+    "top": {
+     "worst_side_db_250_5k": -6.647655889423511,
+     "corr": 0.9645161750367321,
+     "mono_loss_db": 0.07754483945205592
+    }
+   },
+   "r8+regions+balanced": {
+    "phrase": {
+     "worst_side_db_250_5k": -4.040603745372616,
+     "corr": 0.8930723038868068,
+     "mono_loss_db": 0.25148413949333914
+    },
+    "lh": {
+     "worst_side_db_250_5k": -3.412248131262481,
+     "corr": 0.9432046320366949,
+     "mono_loss_db": 0.12889805913534147
+    },
+    "top": {
+     "worst_side_db_250_5k": -2.8773633157238825,
+     "corr": 0.932105405816517,
+     "mono_loss_db": 0.15608310788851298
+    }
+   }
+  },
+  "clicks": {
+   "r8": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "lows": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "top": {
+     "every": 12,
+     "fast_broadband": 0
+    }
+   },
+   "r8+regions": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "lows": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "top": {
+     "every": 12,
+     "fast_broadband": 0
+    }
+   },
+   "r8+regions+balanced": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "lows": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "top": {
+     "every": 12,
+     "fast_broadband": 0
+    }
+   },
+   "r8+notaper": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "lows": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "top": {
+     "every": 12,
+     "fast_broadband": 0
+    }
+   }
+  },
+  "cost": {
+   "base_per_voice": 0.011415375,
+   "r8+regions": 0.03847100000000001,
+   "r8+regions+balanced": 0.035174
+  }
+ },
+ "taper": {
+  "C5-64": {
+   "key": "C5",
+   "vel": 64,
+   "with": {
+    "id": "taper-C5-64-with",
+    "label": "with taper (the base)",
+    "kind": "taper",
+    "audio": "audio/taper-C5-64-with.mp3",
+    "lufs": -29.0,
+    "peak": -7.7
+   },
+   "without": {
+    "id": "taper-C5-64-without",
+    "label": "without taper",
+    "kind": "taper",
+    "audio": "audio/taper-C5-64-without.mp3",
+    "lufs": -28.5,
+    "peak": -5.8
+   },
+   "whole_db": 0.48275590342215935,
+   "attack_db": 1.6309562159741517
+  },
+  "C5-115": {
+   "key": "C5",
+   "vel": 115,
+   "with": {
+    "id": "taper-C5-115-with",
+    "label": "with taper (the base)",
+    "kind": "taper",
+    "audio": "audio/taper-C5-115-with.mp3",
+    "lufs": -29.0,
+    "peak": -9.3
+   },
+   "without": {
+    "id": "taper-C5-115-without",
+    "label": "without taper",
+    "kind": "taper",
+    "audio": "audio/taper-C5-115-without.mp3",
+    "lufs": -28.7,
+    "peak": -7.9
+   },
+   "whole_db": 0.260760134002183,
+   "attack_db": 1.1894942721967583
+  },
+  "C6-64": {
+   "key": "C6",
+   "vel": 64,
+   "with": {
+    "id": "taper-C6-64-with",
+    "label": "with taper (the base)",
+    "kind": "taper",
+    "audio": "audio/taper-C6-64-with.mp3",
+    "lufs": -30.3,
+    "peak": -4.7
+   },
+   "without": {
+    "id": "taper-C6-64-without",
+    "label": "without taper",
+    "kind": "taper",
+    "audio": "audio/taper-C6-64-without.mp3",
+    "lufs": -27.9,
+    "peak": -1.0
+   },
+   "whole_db": 2.4300254792559883,
+   "attack_db": 4.544604341684391
+  },
+  "C6-115": {
+   "key": "C6",
+   "vel": 115,
+   "with": {
+    "id": "taper-C6-115-with",
+    "label": "with taper (the base)",
+    "kind": "taper",
+    "audio": "audio/taper-C6-115-with.mp3",
+    "lufs": -29.0,
+    "peak": -5.8
+   },
+   "without": {
+    "id": "taper-C6-115-without",
+    "label": "without taper",
+    "kind": "taper",
+    "audio": "audio/taper-C6-115-without.mp3",
+    "lufs": -27.8,
+    "peak": -2.4
+   },
+   "whole_db": 1.2347606388529861,
+   "attack_db": 3.902761181136988
+  },
+  "C7-64": {
+   "key": "C7",
+   "vel": 64,
+   "with": {
+    "id": "taper-C7-64-with",
+    "label": "with taper (the base)",
+    "kind": "taper",
+    "audio": "audio/taper-C7-64-with.mp3",
+    "lufs": -29.0,
+    "peak": -9.6
+   },
+   "without": {
+    "id": "taper-C7-64-without",
+    "label": "without taper",
+    "kind": "taper",
+    "audio": "audio/taper-C7-64-without.mp3",
+    "lufs": -27.9,
+    "peak": -4.1
+   },
+   "whole_db": 1.1286931969580678,
+   "attack_db": 4.523807436046578
+  },
+  "C7-115": {
+   "key": "C7",
+   "vel": 115,
+   "with": {
+    "id": "taper-C7-115-with",
+    "label": "with taper (the base)",
+    "kind": "taper",
+    "audio": "audio/taper-C7-115-with.mp3",
+    "lufs": -29.0,
+    "peak": -11.6
+   },
+   "without": {
+    "id": "taper-C7-115-without",
+    "label": "without taper",
+    "kind": "taper",
+    "audio": "audio/taper-C7-115-without.mp3",
+    "lufs": -28.7,
+    "peak": -7.6
+   },
+   "whole_db": 0.3290307989325676,
+   "attack_db": 2.173091191701409
+  },
+  "C8-64": {
+   "key": "C8",
+   "vel": 64,
+   "with": {
+    "id": "taper-C8-64-with",
+    "label": "with taper (the base)",
+    "kind": "taper",
+    "audio": "audio/taper-C8-64-with.mp3",
+    "lufs": -34.3,
+    "peak": -8.3
+   },
+   "without": {
+    "id": "taper-C8-64-without",
+    "label": "without taper",
+    "kind": "taper",
+    "audio": "audio/taper-C8-64-without.mp3",
+    "lufs": -29.0,
+    "peak": -1.0
+   },
+   "whole_db": 5.267547012502369,
+   "attack_db": 7.763603363907745
+  },
+  "C8-115": {
+   "key": "C8",
+   "vel": 115,
+   "with": {
+    "id": "taper-C8-115-with",
+    "label": "with taper (the base)",
+    "kind": "taper",
+    "audio": "audio/taper-C8-115-with.mp3",
+    "lufs": -29.0,
+    "peak": -6.9
+   },
+   "without": {
+    "id": "taper-C8-115-without",
+    "label": "without taper",
+    "kind": "taper",
+    "audio": "audio/taper-C8-115-without.mp3",
+    "lufs": -27.7,
+    "peak": -2.1
+   },
+   "whole_db": 1.2971060027454548,
+   "attack_db": 3.74453530397299
+  },
+  "passage": {
+   "key": "passage",
+   "vel": 0,
+   "with": {
+    "id": "taper-passage-with",
+    "label": "with taper (the base)",
+    "kind": "taper",
+    "audio": "audio/taper-passage-with.mp3",
+    "lufs": -31.4,
+    "peak": -5.7
+   },
+   "without": {
+    "id": "taper-passage-without",
+    "label": "without taper",
+    "kind": "taper",
+    "audio": "audio/taper-passage-without.mp3",
+    "lufs": -29.8,
+    "peak": -1.0
+   },
+   "whole_db": 1.5617764874805928,
+   "attack_db": 4.413643043250502
+  }
+ }
+}

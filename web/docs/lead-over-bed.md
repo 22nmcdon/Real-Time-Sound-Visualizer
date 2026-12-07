@@ -1248,3 +1248,107 @@ held to Bensa's decays.
 2. **Which change makes the bass stop sounding synthesized?** Or none of them: the diagnostic's first
    finding, the hammer, is not among them.
 3. **Should key noise be a toggle?**
+
+## Round 8 of the piano
+
+7 Dec. A study again: nothing under `core/` or `web/scope.html` moved, no preset changed. The page is
+`web/docs/listening/lead-over-bed/piano8/index.html`.
+
+### What the owner heard in round 7
+
+- **Every round-7 change adds realism.**
+- **The taper could not be heard:** every clip was at or under C4, where it does nothing.
+- **The board regions may be the biggest change.** The owner asked: "Is it just sounding from 3 separate
+  spots?"
+- **The bass hammer is for round 9.** Round 8 does no hammer work.
+
+### The base
+
+Round 7's best, unchanged: i, d, phantom partials, duplex, the lid, rim and floor, touch's full range, the
+knock's taper and the same strings struck again.
+
+### G2's overshoot was the measure's
+
+Round 7 read G2's tenth partial falling at 0.1 times Bensa's, where the best read 0.2. That looked like
+change d overshooting. It is not a fitting error, and d is unchanged. Three things were wrong with the
+reading, none of them d's:
+
+1. **G2's tenth partial is not there.** The strike falls near a tenth of the string, so partial 10 starts
+   85 to 100 dB under partial 2, and its band held the floor.
+2. **The band rang in time.** A brick-wall band left the envelope a floor about 40 dB under its start, so
+   any partial falling faster than about 20 dB a second read slow.
+3. **The upper partials beat.** At G2 and C3 they dip to a null near 1 s and return, so a line from 0.5 to
+   2.5 s ran through the beat.
+
+The fall is now the median over partials 8 to 12 of those within 50 dB of the strongest, by a Gaussian
+band, over 0.1 to 0.8 s. Each step was first seen to fail on a known-wrong input. Read so, G2's upper
+partials fall 4.3 times Bensa's in round 7's base and 3.3 in its best (C2: 4.4 and 3.7). They are too fast
+still, not too slow.
+
+### The taper, where it acts
+
+C5 to C8 alone, at a moderate touch (1.3 m/s) and a hard one (5.1 m/s), and a right-hand passage from C6 to
+C8, each with and without the taper under one gain. Without the taper, against the base:
+
+| | Whole note, moderate / hard | First 40 ms, moderate / hard |
+|---|---|---|
+| C5 (knock 2.5 dB down) | +0.5 / +0.3 dB | +1.6 / +1.2 dB |
+| C6 (5 dB) | +2.4 / +1.2 | +4.5 / +3.9 |
+| C7 (7.5 dB) | +1.1 / +0.3 | +4.5 / +2.2 |
+| C8 (10 dB) | +5.3 / +1.3 | +7.8 / +3.7 |
+| The passage | +1.6 | +4.4 |
+
+The taper is heard in the attack, most at a moderate touch. At a hard touch the string's own strike covers
+more of the knock.
+
+### What the board regions do
+
+**It is not three or six places sounding.** It is one board of 256 resonances (modes), each a pattern of the
+whole board moving, pushed at different places:
+
+- **A key's place decides how it pushes each mode.** A string crossing its bridge on a mode's crest drives it
+  fully, near its nodal line barely, and across the line the other way.
+- **In the base every key pushes at one spot**, so the board colours every note alike.
+- **With regions there are six spots:** two along the bass bridge and four along the long bridge. So the same
+  resonances answer each part of the keyboard in different proportions and signs, and in a chord some push
+  together and others against each other.
+
+The page draws the board, the two bridges, the six points and which keys drive which (`zones.py`).
+
+**Round 7's regions interpolate.** A key between two points is a blend of both:
+
+- Where the two points have a mode with opposite signs, the blend passes through nought: a node, and a
+  key there misses that mode.
+- Each point's weights run from nought to 1.41 at random. In the sparse bass a key's low band rests on
+  two or three modes, which is how C3's fundamental stood 15 dB over its strongest partial.
+
+**Balanced** does three things:
+
+- **Signs only.** Each mode keeps only its sign at each point, so every key drives every mode at the base's
+  strength.
+- **The base's drive under 300 Hz.** Signs alone still swung a bass key's fundamental by up to 17 dB, since
+  a few overlapping modes add or cancel between their peaks by their signs.
+- **The nearest point, whole.** A blend of opposite signs would be a node again.
+
+**The cost of balancing** is zones: six of them share the board exactly, and the colour changes at a zone's
+edge in one step, not key by key.
+
+### Measured
+
+- **C3's fundamental** against its strongest partial: +15 dB with regions, 0 balanced, as in the base.
+- **Every other key against the base:**
+  - Loudness: RMS 4.8 dB with regions, 3.0 balanced.
+  - Balanced, A0 to B3 stay within 0.8 dB of the base. Above that both still swing to about ±11 dB, which
+    is the regions' own effect where modes are dense.
+- **The top passage's side** (worst band against the mid): -6.6 dB with regions, -2.9 balanced, -3.9 in the
+  base.
+- **Clicks:** none by the core's rule in any variant. The top passage's twelve raw counts are its own
+  treble strikes, 1 ms after the notes.
+- **Costs:** a voice is 1.1 per cent of a core. Over the base, the regions cost 3.8 per cent and balanced
+  3.5.
+
+### Questions for the owner
+
+1. **Can you hear the taper now, and is the top's knock right?**
+2. **Regions, regions balanced, or neither?**
+3. **Did the diagram answer what regions do?**
