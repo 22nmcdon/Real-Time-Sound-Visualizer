@@ -315,6 +315,24 @@ Round 10, the hammer (7 Dec; after the owner's hammer research, `web/docs/listen
 - **The Renner and Baldassin voicing guide** and **US patent 7,196,257**: voicing at two dynamics, pp at the crown and ff
   at the shoulders, the two-anchor voicing of change 1b.
 
+Round 11 (7 Dec; "Round 11 of the piano", how the sound reaches the listener, after the owner's research,
+`web/docs/listening/lead-over-bed/piano11/research-radiation.md`):
+
+- **Neville H. Fletcher and Thomas D. Rossing** (above), ch. 7, "Line sources", and **Gabriel Weinreich** in Askenfelt's
+  *Five Lectures*: the strings' own radiation negligible, why the direct path goes to -25 dB (change 1).
+- **Hideo Suzuki** (above, round 4), "Vibration and sound radiation of a piano soundboard", and **Nicholas Giordano**,
+  "Sound production by a vibrating piano soundboard: experiment", *JASA* 104 (1998): the board's radiation efficiency and
+  p / v_b by frequency, change 2's curve.
+- **Jurgen Meyer**, *Acoustics and the Performance of Music* (Springer), via **Hugh Robjohns**, "Recording Real Pianos",
+  *Sound On Sound* (May 1999): directivity by band and lid state, and the listening points (change 3).
+- **Eddy B. Brixen (DPA Microphones)**, "Deep dive: Piano sound fields and miking implications": the coherence of a close
+  pair by spacing along the strings, the level by lid stick, the coherence table and the lid's levels.
+- **Manuel Brandner et al.**, DAGA 2020: open and closed lid patterns, heard as clearly different (change 4).
+- **Federico Fontana, Hanna Jarvelainen, Stefano Papetti and Yuri De Pra**, *JASA* 156(1) (2024), and **Fontana et al.**,
+  SMC 2018: notes localised by key noise alone, at the player; why the knock path is placed by key (change 5).
+- **Harvey Fletcher, E. Donnell Blackham and Richard Stratton** (above): hammer impact and damper noise among what gave a
+  synthesis away, the release noise of change 5.
+
 - **Balázs Bank, Stefano Zambon and Federico Fontana**, "A Modal-Based Real-Time Piano
   Synthesizer", *IEEE Transactions on Audio, Speech, and Language Processing* 18(4) (2010): the
   cheaper way to sympathetic resonance, named as the way down if its cost matters.
