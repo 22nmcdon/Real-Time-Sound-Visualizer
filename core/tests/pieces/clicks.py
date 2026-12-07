@@ -304,9 +304,14 @@ def run(kit):
           len([c for c in clicks(pair(stepped), rate) if abs(c[1] - 0.5) < 0.002]) == 2, str(clicks(pair(stepped), rate)))
     check("and nothing in the sine without it", clicks(pair(tone), rate) == [], str(clicks(pair(tone), rate)))
     # The low band's, both ways (7 Dec): red on the step, quiet on a clean sine - at 220 Hz and at a bass's 55.
-    low = low_clicks(pair(stepped), rate, None)
-    check("the low band's measure finds the same step, on both channels",
-          len([c for c in low if abs(c[1] - 0.5) < 0.002]) == 2, str(low))
+    # The band finds the same step (0.0014 there, twice what it reads above 15 kHz, under the bound); with
+    # the bound, a step of 0.1 - a level of 0.2 struck again at half the velocity, a smaller step than
+    # Round bass's (0.0185 in the band) - reads 0.0071 and is counted.
+    band = clicks(pair(stepped), rate, cut=LOW[0], top=LOW[1])
+    check("the low band finds the same step, on both channels", len([c for c in band if abs(c[1] - 0.5) < 0.002]) == 2, str(band))
+    big = tone.copy(); big[rate // 2:] += 0.1
+    low = low_clicks(pair(big), rate, None)
+    check("and over its bound a step of 0.1, on both channels", len([c for c in low if abs(c[1] - 0.5) < 0.002]) == 2, str(low))
     bass = 0.3 * np.sin(2 * np.pi * 55 * t) * np.minimum(1, np.minimum(t, t[::-1]) / 0.05)
     check("and nothing in a clean sine at 220 Hz or at 55", low_clicks(pair(tone), rate, None) == [] and low_clicks(pair(bass), rate, None) == [],
           str((low_clicks(pair(tone), rate, None), low_clicks(pair(bass), rate, None))))
@@ -488,7 +493,7 @@ def run(kit):
     # The low band's measure on the instrument, both ways (7 Dec): red on Round bass in Mono at a
     # player's velocities without the velocity's glide - where it clicks loudest, under the cut - and
     # quiet with it; and a step laid into the fixed render between its notes, the size of the
-    # measure's own (0.02), is counted there.
+    # bounded measure's own (0.1, above), is counted there.
     rb_runs = grid([120, 240], [0.5, 1.0], ["line", "same"], played=True)
     rb_mono = dict(setups["Round bass"], midiMode="mono")
     n, first = count(broken(kit, "velocity-glide", UNFIX["velocity glide"]), rb_mono, version, rb_runs, low=True)
@@ -498,6 +503,6 @@ def run(kit):
     ev, end = passage(120, 1.0, "line", played=True)
     x = render(exe, rb_mono, version, ev, end, 48000).astype(float)
     at = 0.2 + 0.125 * 4 + 0.06   # between the fifth note and the sixth
-    x[int(at * 48000):, 1] += 0.02
+    x[int(at * 48000):, 1] += 0.1
     found = [c for c in low_clicks(x, 48000, ev) if abs(c[1] - at) < 0.003]
-    null("a step of 0.02 laid into Round bass between its notes is counted in the low band", len(found) >= 1, str(found))
+    null("a step of 0.1 laid into Round bass between its notes is counted in the low band", len(found) >= 1, str(found))
