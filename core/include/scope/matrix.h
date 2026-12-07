@@ -729,6 +729,21 @@ class Matrix {
       r.amountB = c.amountB;
       r.unipolar = c.unipolar;
       r.loop = c.loop;
+      /* Which hands the route can move (Route::reachA says why): by its
+         depths before the fade, which walks them in time and must not switch
+         a stage in and out as it does; a loop route by its parts', each
+         hand's Picture amount among them, read here since a move of the
+         amount rewrites them in place. */
+      if (c.loop) {
+        r.reachA = r.reachB = false;
+        for (const auto& part : c.parts) {
+          r.reachA = r.reachA || part.amount != 0;
+          r.reachB = r.reachB || part.amountB != 0;
+        }
+      } else {
+        r.reachA = c.full != 0;
+        r.reachB = c.fullB != 0;
+      }
       routes_.push_back(r);
     }
     return routes_;

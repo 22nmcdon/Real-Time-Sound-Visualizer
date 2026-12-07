@@ -87,6 +87,28 @@ two milliseconds, under the count, only because the twist stage's 31
 samples put it across a millisecond's edge. So that null holds the core to a
 tenth at most of what it makes without the fix, as the bank's checks do,
 rather than to nought (3 Dec, the owner's): 1 against 67.
+
+A sixth, found 7 Dec (the owner's: "Harmonic tone, it still clicks in dyad
+mode and mono mode, but doesn't in poly mode. Round bass also does this."):
+a note struck over a running envelope in Dyad or Mono - over a release, or
+struck again by Retrigger - took its velocity's scale at once while the level
+ran on, a step of the level times the change of velocity on every note played
+softer or harder than the last (mseg.h, `kVelocityGlideMs`: the scale glides
+now). Dyad and Mono carry every note on one envelope; a Poly voice starts from
+nought, so Poly never clicked. Every passage here was struck at 100, so the
+check never heard it: at a player's velocities (PLAYED) the plain sine clicked
+384 times on the old core in Dyad, and nought with the glide. So the playing
+is wider: Harmonic tone and Round bass in Dyad and Mono, and every bank sound
+in both, at a player's velocities, released then struck, legato, overlapping
+and one key again. And a second measure, in the band under the cut (LOW, 4 to
+15 kHz, `low_clicks`), where a bass's click is loudest: Round bass's velocity
+steps read up to 0.0185 there against 0.0088 above 15 kHz. It is held both
+ways - the step the 15 kHz measure finds, nothing in a clean sine at 220 or 55
+Hz, red on Round bass without the glide and quiet with it, and a step laid
+between Round bass's notes counted - and it is bounded over a note's own start
+(LOW_LOUD), which in that band is loud: under 4 kHz a bass's own harmonics
+and its filter opening on each note are the band, and a burst there is the
+note, not a click, so the measure stops at 4 kHz.
 """
 import os, re, shutil, subprocess
 
@@ -99,9 +121,17 @@ TAIL = 0.06  # seconds at a render's end left out: its edge is not a click
 LOUD = 1e-3  # RMS above 15 kHz in a millisecond: about -60 dBFS, where the old clicks' median was 7e-4
 
 
-def passage(bpm, legato, content, n=24, start=0.2):
+# A player's velocities (7 Dec): never two alike in a row, soft after loud and loud after soft. Until
+# then every passage was struck at 100, and in Dyad and Mono, whose one envelope carries every note, a
+# note at a velocity other than the last's stepped the level - the owner's clicks there, which a
+# passage at one velocity cannot make.
+PLAYED = [100, 64, 118, 80, 96, 50, 110, 72]
+
+
+def passage(bpm, legato, content, n=24, start=0.2, played=False):
     """Sixteenths: `content` a line, one key again and again, wide leaps or chords, each key held
-    `legato` of a step (0.5 detached, 1 legato, over 1 overlapping)."""
+    `legato` of a step (0.5 detached, 1 legato, over 1 overlapping), every key at 100 or, `played`,
+    at a player's velocities (PLAYED, a chord's notes together)."""
     step = 60 / bpm / 4
     seq = {"line": [[60], [62], [64], [65], [67], [65], [64], [62]], "same": [[64]],
            "leaps": [[48], [72], [55], [79], [60], [84]],
@@ -110,7 +140,7 @@ def passage(bpm, legato, content, n=24, start=0.2):
     for i in range(n):
         t = start + i * step
         for k in seq[i % len(seq)]:
-            ev.append((t, [0x90, k, 100]))
+            ev.append((t, [0x90, k, PLAYED[i % len(PLAYED)] if played else 100]))
             ev.append((t + step * legato, [0x80, k, 0]))
     ev.sort(key=lambda e: (e[0], e[1][0] == 0x90))
     return ev, start + n * step + 0.6
@@ -138,7 +168,7 @@ def sounding(events, t, back=1.0):
     return sorted(set(m[1] for at, m in events if m[0] == 0x90 and t - back <= at <= t + 0.0015))
 
 
-def on_harmonics(y, rate, t, keys, cut, span=0.04, tol=30):
+def on_harmonics(y, rate, t, keys, cut, span=0.04, tol=30, top=23000):
     """How much more of the power above `cut` in the `span` around `t` lies within `tol` Hz of the keys'
     harmonics than those windows cover of the band: nought for a spread, broadband event."""
     a = int((t + 0.0005 - span / 2) * rate)
@@ -146,7 +176,7 @@ def on_harmonics(y, rate, t, keys, cut, span=0.04, tol=30):
     if len(seg) < int(span * rate) or not keys: return 0.0
     sp = np.abs(np.fft.rfft(seg * np.hanning(len(seg)), 8192)) ** 2
     f = np.fft.rfftfreq(8192, 1 / rate)
-    band = (f >= cut) & (f < min(23000, rate / 2 - 1000))
+    band = (f >= cut) & (f < min(top, rate / 2 - 1000))
     on = np.zeros_like(band)
     for key in keys:
         hz = 440 * 2 ** ((key - 69) / 12)
@@ -155,7 +185,7 @@ def on_harmonics(y, rate, t, keys, cut, span=0.04, tol=30):
     return float(sp[band & on].sum() / total - (band & on).sum() / band.sum()) if total > 0 else 0.0
 
 
-def clicks(x, rate, k=8.0, floor=5e-4, cut=15000, win=0.001, ctx=0.04, events=None, aside=None):
+def clicks(x, rate, k=8.0, floor=5e-4, cut=15000, win=0.001, ctx=0.04, events=None, aside=None, top=None):
     """Each click as (channel, seconds, RMS above `cut`). With the passage's `events`, a candidate is a
     click only if it is fast and broadband (the docstring at the top says why); each one set aside as a
     bright start goes into `aside`, if given, as (channel, seconds, RMS, rise, fall, excess). Without
@@ -165,7 +195,9 @@ def clicks(x, rate, k=8.0, floor=5e-4, cut=15000, win=0.001, ctx=0.04, events=No
         pad = 4800
         y = np.concatenate([np.zeros(pad), x[:, ch].astype(float), np.zeros(pad)])
         spec = np.fft.rfft(y)
-        spec[np.fft.rfftfreq(len(y), 1 / rate) < cut] = 0
+        f = np.fft.rfftfreq(len(y), 1 / rate)
+        spec[f < cut] = 0
+        if top is not None: spec[f >= top] = 0
         h = np.fft.irfft(spec, len(y))[pad:-pad]
         n = int(win * rate)
         m = len(h) // n
@@ -179,7 +211,7 @@ def clicks(x, rate, k=8.0, floor=5e-4, cut=15000, win=0.001, ctx=0.04, events=No
                 if events is not None:
                     rise = float(e[max(0, i - 3):i].max() / e[i]) if i > 0 else 0.0
                     fall = float(e[i + 2:i + 4].max() / e[i]) if i + 4 <= m else 0.0
-                    excess = on_harmonics(x[:, ch], rate, t, sounding(events, t), cut)
+                    excess = on_harmonics(x[:, ch], rate, t, sounding(events, t), cut, top=top or 23000)
                     if min(rise, fall) >= SLOW or excess >= HARMONIC:
                         if aside is not None: aside.append((ch, t, float(e[i]), rise, fall, excess))
                         continue
@@ -203,19 +235,38 @@ def broken(kit, name, edits):
     return exe
 
 
-def count(exe, setup, version, runs, rate=48000):
-    """Clicks over several passages, with the first one found for the detail."""
+def count(exe, setup, version, runs, rate=48000, low=False):
+    """Clicks over several passages, with the first one found for the detail: above 15 kHz, or with
+    `low` the low band's over LOW_LOUD (low_clicks). A run is (bpm, legato, content), and a fourth
+    True plays it at a player's velocities."""
     total, first = 0, None
-    for bpm, legato, content in runs:
-        ev, end = passage(bpm, legato, content)
-        c = clicks(render(exe, setup, version, ev, end, rate), rate, events=ev)
+    for run in runs:
+        bpm, legato, content = run[:3]
+        ev, end = passage(bpm, legato, content, played=len(run) > 3 and run[3])
+        x = render(exe, setup, version, ev, end, rate)
+        c = low_clicks(x, rate, ev) if low else clicks(x, rate, events=ev)
         total += len(c)
-        if c and first is None: first = "%d bpm, legato %.1f, %s: ch%d at %.3f s, %.4f" % ((bpm, legato, content) + c[0])
+        if c and first is None:
+            first = "%d bpm, legato %.1f, %s%s: ch%d at %.3f s, %.4f" % ((bpm, legato, content, ", played" if len(run) > 3 and run[3] else "") + c[0])
     return total, first
 
 
-def grid(bpms, legatos, contents):
-    return [(b, l, c) for b in bpms for l in legatos for c in contents]
+def grid(bpms, legatos, contents, played=False):
+    return [(b, l, c, True) if played else (b, l, c) for b in bpms for l in legatos for c in contents]
+
+
+LOW = (4000, 15000)  # the low band: under the cut, where a bass's click is loudest and its own sound quiet
+LOW_LOUD = 3e-3      # RMS in it in a millisecond: over the loudest onset a bank sound makes from silence
+
+
+def low_clicks(x, rate, events):
+    """Each click in the low band (LOW) louder than LOW_LOUD, as (channel, seconds, RMS): the same
+    rule as above 15 kHz - a burst against the 80 ms around it, fast and broadband given the notes -
+    in the band under the cut. Above 15 kHz a step's energy is least, and a bass, quiet there, can
+    click under its floor; here a step is louder, but so is a note's own start, so the bound is not
+    the floor but over the loudest start: Round bass's 2 ms attack, from silence or over a release at
+    one velocity, reads up to 0.0022 in it on both cores, where a step of the velocity read 0.0185."""
+    return [c for c in clicks(x, rate, cut=LOW[0], top=LOW[1], events=events) if c[2] > LOW_LOUD]
 
 
 # Each fix, taken out: the file, the text the fix is, and what stood there before it.
@@ -228,6 +279,7 @@ UNFIX = {
     "tails faded": [("voices.h", "    if (!v.held && !v.gone && v.fade == 0) { v.fade = c.cutSamples; tails--; }",
                      "    if (!v.held && !v.gone && v.fade == 0) { v.gone = true; tails--; }")],
     "note's slew": [("generator.h", "static constexpr double kNoteSlewMs = 2;", "static constexpr double kNoteSlewMs = 0;")],
+    "velocity glide": [("mseg.h", "      if (heardAt > 0 && heardAt != scale_ && value_ != 0) {", "      if (false) {")],
     "ghosts": [("generator.h", "    if (!(std::fabs(gain) > 1e-6)) return;", "    return;"),
                ("generator.h", "      handScale_ = handX_;\n", "      handScale_ = 1;\n"),
                ("generator.h", "              oldScale_ = std::sin(kPi / 2 * dyadX_);", "              oldScale_ = 1;")],
@@ -251,6 +303,13 @@ def run(kit):
     check("the measure finds a step of 0.02 in a 220 Hz sine, on both channels",
           len([c for c in clicks(pair(stepped), rate) if abs(c[1] - 0.5) < 0.002]) == 2, str(clicks(pair(stepped), rate)))
     check("and nothing in the sine without it", clicks(pair(tone), rate) == [], str(clicks(pair(tone), rate)))
+    # The low band's, both ways (7 Dec): red on the step, quiet on a clean sine - at 220 Hz and at a bass's 55.
+    low = low_clicks(pair(stepped), rate, None)
+    check("the low band's measure finds the same step, on both channels",
+          len([c for c in low if abs(c[1] - 0.5) < 0.002]) == 2, str(low))
+    bass = 0.3 * np.sin(2 * np.pi * 55 * t) * np.minimum(1, np.minimum(t, t[::-1]) / 0.05)
+    check("and nothing in a clean sine at 220 Hz or at 55", low_clicks(pair(tone), rate, None) == [] and low_clicks(pair(bass), rate, None) == [],
+          str((low_clicks(pair(tone), rate, None), low_clicks(pair(bass), rate, None))))
 
     # Harmonic tone as it ships (Dyad), at both rates: lines and one key again, every articulation and tempo.
     lines = grid([120, 180, 240], [0.5, 1.0, 1.3, 1.8], ["line", "same"]) + grid([120, 180, 240], [0.5, 1.0], ["leaps"])
@@ -260,6 +319,22 @@ def run(kit):
               "%d, first %s" % (n, first))
     n, first = count(exe, dict(ht, midiMode="mono"), version, lines)
     check("Harmonic tone in Mono, the same %d passages: no clicks" % len(lines), n == 0, "%d, first %s" % (n, first))
+
+    # Dyad and Mono as a player plays them (7 Dec, the owner's: "Harmonic tone, it still clicks in dyad mode
+    # and mono mode, but doesn't in poly mode. Round bass also does this."): every passage above at a
+    # player's velocities - lines and one key again, detached (0.5, released then struck), legato and
+    # overlapping (1.3, 1.8), fast repeats at 240 - and the leaps detached and legato (Harmonic tone's
+    # overlapping leaps are its fold's intermodulation, above). Nought above 15 kHz and nought over the
+    # low band's bound. The core without the velocity's glide clicks on them (below, with the nulls).
+    played = grid([120, 180, 240], [0.5, 1.0, 1.3, 1.8], ["line", "same"], played=True) + grid([120, 240], [0.5, 1.0], ["leaps"], played=True)
+    rb = setups["Round bass"]
+    for name, setup in (("Harmonic tone", ht), ("Round bass", rb)):
+        for mode in ("dyad", "mono"):
+            n, first = count(exe, dict(setup, midiMode=mode), version, played)
+            check("%s in %s, %d passages at a player's velocities: no clicks" % (name, mode.title(), len(played)), n == 0,
+                  "%d, first %s" % (n, first))
+            n, first = count(exe, dict(setup, midiMode=mode), version, played, low=True)
+            check("and none in the low band (%d to %d Hz) over %.0e" % (LOW + (LOW_LOUD,)), n == 0, "%d, first %s" % (n, first))
 
     # Where zero is not held, nothing over LOUD and a tenth at most of what the core with every fix
     # taken out makes on the same passages - which is the failure, and so the null, side by side.
@@ -279,6 +354,25 @@ def run(kit):
               % (name, len(runs), " with chords" if runs is others else "", LOUD),
               loudest <= LOUD and 10 * len(now) <= before,
               "%d clicks, the loudest %.4f; %d without the fixes" % (len(now), loudest, before))
+    # And the bank in Dyad and Mono at a player's velocities (7 Dec), so a sound that clicks there fails
+    # here, as the owner heard Harmonic tone and Round bass do: released then struck, legato and
+    # overlapping, a line and one key again. The same rule above 15 kHz, and the low band's bound.
+    mono_runs = grid([180], [0.5, 1.0, 1.3], ["line", "same"], played=True)
+    for name, setup in sounds:
+        for mode in ("dyad", "mono"):
+            now, low = [], []
+            for bpm, legato, content, _ in mono_runs:
+                ev, end = passage(bpm, legato, content, played=True)
+                x = render(exe, dict(setup, midiMode=mode), version, ev, end, 48000)
+                now += clicks(x, 48000, events=ev)
+                low += low_clicks(x, 48000, ev)
+            before, _ = count(unfixed, dict(setup, midiMode=mode), version, mono_runs)
+            loudest = max((c[2] for c in now), default=0)
+            check("%s in %s, %d passages at a player's velocities: nothing over %.0e and a tenth at most of the core without the fixes; none in the low band over %.0e"
+                  % (name, mode.title(), len(mono_runs), LOUD, LOW_LOUD),
+                  loudest <= LOUD and 10 * len(now) <= before and not low,
+                  "%d clicks, the loudest %.4f; %d without the fixes; %d in the low band, the loudest %.4f"
+                  % (len(now), loudest, before, len(low), max((c[2] for c in low), default=0)))
     # The new test (3 Dec) sets aside only what it is for, and still counts a click wherever one is.
     # A one-sample step and a short broadband burst (three samples of fixed noise), each scaled so its
     # loudest millisecond above 15 kHz is Crossed hands' loudest bright start (0.0043), laid on one
@@ -347,6 +441,7 @@ def run(kit):
         "tails faded": (dict(sounds[0][1], rel=600), grid([240], [0.5], ["chords"])),
         "note's slew": (dict(ht, midiMode="mono"), grid([180], [1.0], ["leaps"])),
         "ghosts": (ht, grid([120, 240], [1.8], ["line"])),
+        "velocity glide": (dict(ht, midiMode="mono"), grid([180], [0.5, 1.0], ["line"], played=True)),
     }
     # The shaper's past is held as the bank is, a tenth at most of the core without its fix (3 Dec, the
     # owner's), rather than to nought. Its passage makes one millisecond of 0.00055 at 0.969 s with the
@@ -369,3 +464,20 @@ def run(kit):
         else:
             null("without the %s fix, its passage clicks (and with it, not)" % name, n > 0 and fixed == 0,
                  "%d without, %d with; %s" % (n, fixed, first))
+
+    # The low band's measure on the instrument, both ways (7 Dec): red on Round bass in Mono at a
+    # player's velocities without the velocity's glide - where it clicks loudest, under the cut - and
+    # quiet with it; and a step laid into the fixed render between its notes, the size of the
+    # measure's own (0.02), is counted there.
+    rb_runs = grid([120, 240], [0.5, 1.0], ["line", "same"], played=True)
+    rb_mono = dict(setups["Round bass"], midiMode="mono")
+    n, first = count(broken(kit, "velocity-glide", UNFIX["velocity glide"]), rb_mono, version, rb_runs, low=True)
+    fixed, _ = count(exe, rb_mono, version, rb_runs, low=True)
+    null("without the velocity's glide Round bass in Mono clicks in the low band (and with it, not)", n > 0 and fixed == 0,
+         "%d without, %d with; %s" % (n, fixed, first))
+    ev, end = passage(120, 1.0, "line", played=True)
+    x = render(exe, rb_mono, version, ev, end, 48000).astype(float)
+    at = 0.2 + 0.125 * 4 + 0.06   # between the fifth note and the sixth
+    x[int(at * 48000):, 1] += 0.02
+    found = [c for c in low_clicks(x, 48000, ev) if abs(c[1] - at) < 0.003]
+    null("a step of 0.02 laid into Round bass between its notes is counted in the low band", len(found) >= 1, str(found))

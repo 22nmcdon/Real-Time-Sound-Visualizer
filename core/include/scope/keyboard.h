@@ -156,8 +156,14 @@ struct Panel {
    `gather` (16 Nov) is which gather the note started in: the notes that
    arrive within the Chord window of a gather's first are one struck chord, ranked
    together by pitch rather than in the order the fingers happened to land
-   (split-by-notes.md, "A struck chord"). */
-struct Held { int note; double velocity; int hand = 0; int gather = 0; };
+   (split-by-notes.md, "A struck chord").
+   `strike` (7 Dec) is which strike of its key this is, counted from one: a
+   note is its key and its strike, not its pitch. Under the sustain pedal a
+   key comes up and its note stays, and until 7 Dec striking it again was the
+   same pitch held, so nothing struck - "its latched", the owner's. The count
+   is what a voice that allocates by key and strikes its own strings again (a
+   piano) would want, and it is a counter a key, so it costs nothing. */
+struct Held { int note; double velocity; int hand = 0; int gather = 0; int strike = 0; };
 
 enum class NoteMode { Dyad, Mono, Poly };
 enum class DrawWhich { Outer, Lowest, Highest, Recent };
@@ -196,6 +202,7 @@ class Keyboard {
  public:
   explicit Keyboard(NoteTarget& target, RealtimeIn* realtime = nullptr) : t_(target), realtime_(realtime) {
     notes_.reserve(128);
+    notesBefore_.reserve(128);
     sustained_.reserve(128);
     ahead_.reserve(256);
     wakes_.reserve(256);
@@ -685,15 +692,21 @@ class Keyboard {
          held, a pedal-held key included, and the notes of its own gather
          that came before it dealt again with it. Nothing here is heard. */
       if (!(now_ < gatherUntil_)) { gather_++; gatherUntil_ = now_ + layers_.window; }
-      notes_.push_back({ note, velocity / 127, 0, gather_ });
+      notes_.push_back({ note, velocity / 127, 0, gather_, strikeOf(note) });
       for (auto& h : notes_) if (h.gather == gather_) h.hand = dealtAmong(h);
-    } else notes_.push_back({ note, velocity / 127, hand, gather });
+    } else notes_.push_back({ note, velocity / 127, hand, gather, strikeOf(note) });
     // Counted for the layer it is in: split, a bass note restarts only the bass's fade.
     if (layersOn() && layers_.mode == LayerMode::Split) strikes_[handOf(notes_.back())]++;
     else { strikes_[0]++; strikes_[1]++; }
     applyNotes();
     // And on the screen, where Scan reads (P7b): the layers the note is in, A's as 1 and B's as 2.
     if (onStrike_) onStrike_(note, velocity / 127, layersOf(note));
+  }
+
+  // The key's next strike, counted from one (Held::strike); a key outside MIDI's range is always its first.
+  int strikeOf(int note) {
+    if (note < 0 || note > 127) return 1;
+    return ++keyStrikes_[static_cast<std::size_t>(note)];
   }
 
   void stop(int note) {
@@ -797,6 +810,7 @@ class Keyboard {
       const Held& held = sounding[i];
       NoteWant v;
       v.note = held.note;
+      v.strike = held.strike;
       v.velocity = held.velocity;
       v.freq = polyHz(held.note, root);
       // While the input is drawn, whole or in bands, the generator's figure is not: every note on both sides (the page's polyVoices).
@@ -891,7 +905,7 @@ class Keyboard {
         base[j] = h;
       }
     }
-    for (int o = 0; o < arp_.octaves; o++) for (const auto& h : base) seq.push_back({ h.note + 12 * o, h.velocity, h.hand });
+    for (int o = 0; o < arp_.octaves; o++) for (const auto& h : base) seq.push_back({ h.note + 12 * o, h.velocity, h.hand, h.gather, h.strike });
     if (arp_.mode == "down") std::reverse(seq.begin(), seq.end());
     // Up and back without playing either end twice in a row.
     if (arp_.mode == "updown" && seq.size() > 2) {
@@ -955,16 +969,35 @@ class Keyboard {
     if (!notes_.empty()) struck_ = key_;
     applyGate();
     gateNotes();
-    // A note held now that was not last time is a key gone down, as the page reckons it.
-    bool struck = false;
-    for (const auto& n : notes_) struck = struck || !holds(notesBefore_, n.note);
+    /* A note held now that was not last time is a key gone down: by its key
+       and its strike (Held::strike), so a key struck again under the pedal is
+       one, where by pitch alone it was the note already held. `again` is that
+       case, a key struck while its own note still sounds. */
+    bool struck = false, again = false;
+    for (const auto& n : notes_) {
+      bool had = false, same = false;
+      for (const auto& b : notesBefore_) {
+        if (b.first != n.note) continue;
+        had = true;
+        same = same || b.second == n.strike;
+      }
+      struck = struck || !same;
+      again = again || (had && !same);
+    }
     const bool fresh = notesBefore_.empty();
     if (struck) t_.lfoStrike(fresh);
     notesBefore_.clear();
-    for (const auto& n : notes_) notesBefore_.push_back(n.note);
+    for (const auto& n : notes_) notesBefore_.push_back({ n.note, n.strike });
     if (struck && t_.gated()) t_.noteDown();
-    // Retrigger: a key over a held one, in Dyad or Mono, strikes the envelopes afresh (the first of a phrase opened them already).
-    if (retrig_ && struck && !fresh && t_.gated() && !polyWanted() && !notes_.empty()) t_.retrigger(notes_.back().velocity);
+    /* Retrigger: a key over a held one, in Dyad or Mono, strikes the
+       envelopes afresh (the first of a phrase opened them already). A key
+       struck again while its own note sounds does whether or not Retrigger
+       is on (7 Dec): legato to the pitch already sounding is no change at
+       all, so without it the key would do nothing, which is the latch the
+       owner found under the pedal. Poly strikes a new voice for it instead
+       (voices.h, by the strike). */
+    if ((retrig_ || again) && struck && !fresh && t_.gated() && !polyWanted() && !notes_.empty())
+      t_.retrigger(notes_.back().velocity);
     if (polyWanted()) { applyPoly(); return; }
     if (notes_.empty()) return;
 
@@ -1005,7 +1038,8 @@ class Keyboard {
   std::array<std::vector<NoteWant>, 2> chord_;
   mutable std::vector<NoteWant> inner_;  // the Inner source's scratch
   std::array<int, 2> strikes_ { 0, 0 };
-  std::vector<int> notesBefore_;  // the notes the generator was last given (midiNotesBefore)
+  std::vector<std::pair<int, int>> notesBefore_;  // the notes the generator was last given, each key and strike (midiNotesBefore)
+  std::array<int, 128> keyStrikes_ {};  // how many times each key has been struck (Held::strike)
   NoteMode mode_ = NoteMode::Dyad;
   std::array<DrawRule, 2> draws_ {};
   Layers layers_;

@@ -61,6 +61,13 @@ inline double msegStretchMs(const EnvelopeTone& t, int s) {
        : s == kMsegDecay ? t.decayMs : t.releaseMs;
 }
 
+/* How long a note struck over a running envelope takes to bring the level to
+   its own velocity's (Mseg::gate says why): the length of the note's pitch
+   slide, kNoteSlewMs, would do for the slope but not for the level, so it is
+   the length of the switches' crossfade (kSwitchMs), measured by
+   core/tests/pieces/clicks.py. */
+inline constexpr double kVelocityGlideMs = 10;
+
 class Mseg {
  public:
   using Stage = Envelope::Stage;
@@ -71,6 +78,7 @@ class Mseg {
 
   double step() {
     if (tone_->shape.serial != serial_) resync();
+    if (scaleLeft_ > 0) scale_ = --scaleLeft_ == 0 ? scaleTo_ : scale_ + scaleStep_;  // a new velocity, glided to (gate says why)
     if (idle_ || holding_) return value_ * scale_;
     const MsegShape& sh = tone_->shape;
     const MsegSegment& g = sh.seg[static_cast<std::size_t>(seg_)];
@@ -103,6 +111,9 @@ class Mseg {
     const bool was = held_;
     held_ = true;
     if (idle_ || releasing() || (sh.oneShot() && !was)) {
+      // The scale the present level is heard at, where the envelope is running (or a restrike carries it).
+      const double heardAt = !idle_ ? scale_ : carry_;  // mid-glide, where the glide has got to
+      carry_ = 0;
       velocity_ = vel > 0 ? vel : 1;
       /* How much of the level follows the velocity (23 Nov, the filter's
          envelope's Velocity): all of it, as always, unless the tone says
@@ -110,6 +121,28 @@ class Mseg {
          1 - (1 - v) is not always v to the last bit and the recordings are. */
       const double share = tone_->velAmount;
       scale_ = share == 1 ? velocity_ : 1 - share * (1 - velocity_);
+      /* Struck over a running envelope - a release, a restrike, a one-shot
+         again - the new velocity's scale is glided to from the one the level
+         was heard at, over kVelocityGlideMs, and the level is left where it
+         was (7 Dec, the owner's clicks in Dyad and Mono on Harmonic tone and
+         Round bass). Until then the new scale took the level at once, a step
+         of the level times the change of velocity, on every note played at a
+         velocity other than the last's in Dyad and Mono, whose one envelope
+         carries every note; Poly's voices start from nought, so it never
+         clicked, and the clicks check played every note at 100, so it never
+         heard it. Carrying the level into the new scale instead (the level
+         over the new peak, the attack bringing it down) still clicked: a
+         softer note fell to its level in the attack's 2 ms. Nothing glides
+         at an unchanged scale, so a phrase at one velocity is the same to the
+         bit, and nothing from silence, where the level is nought. */
+      scaleLeft_ = 0;
+      if (heardAt > 0 && heardAt != scale_ && value_ != 0) {
+        const int n = std::max(1, static_cast<int>(std::lround(kVelocityGlideMs * rate_ / 1000)));
+        scaleTo_ = scale_;
+        scaleStep_ = (scaleTo_ - heardAt) / n;
+        scale_ = heardAt;
+        scaleLeft_ = n;
+      }
       idle_ = false; holding_ = false;
       starts_++;
       enter(0);
@@ -124,12 +157,13 @@ class Mseg {
 
   // Struck again from where it is (23 Nov, Retrigger): the attack climbs from the present level, at the new velocity.
   void restrike(double vel) {
-    const double was = value_;
+    const double was = value_, at = scale_;
     reset(was);
+    carry_ = at;  // the level heard is was * at: gate glides from that scale to the new velocity's
     gate(true, vel);
   }
 
-  void reset(double to) { idle_ = true; holding_ = false; held_ = false; value_ = to; velocity_ = 1; scale_ = 1; seg_ = 0; x_ = 0; }
+  void reset(double to) { idle_ = true; holding_ = false; held_ = false; value_ = to; velocity_ = 1; scale_ = 1; scaleLeft_ = 0; seg_ = 0; x_ = 0; }
 
   double level() const { return value_ * scale_; }
   double velocity() const { return velocity_; }
@@ -247,6 +281,9 @@ class Mseg {
   double velocity_ = 1;
   // What the level is scaled by: the velocity, or as much of it as the tone's velAmount says.
   double scale_ = 1;
+  double carry_ = 0;  // a restrike's scale before its reset, for gate to glide from (nought: none)
+  double scaleTo_ = 1, scaleStep_ = 0;  // the new velocity's scale being glided to, and a sample's step of it
+  int scaleLeft_ = 0;                   // samples of that glide still to go
   double target_ = 0, end_ = 0, span_ = 1, from_ = 0, x_ = 0;
 };
 

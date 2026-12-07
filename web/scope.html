@@ -11563,7 +11563,13 @@ function midiApplyNotes() {
 }
 /* The notes the generator was last given, so a key gone down - one held now
    that was not then - can be told from one come up. The arpeggiator's step is
-   a note gone down too: it swaps its note into the stack while it applies. */
+   a note gone down too: it swaps its note into the stack while it applies.
+   Each is the held note itself, not its pitch (7 Dec): a key struck again
+   under the pedal is a new entry in the stack at a pitch already held, and by
+   pitch it read as nothing gone down - the instrument's keyboard made the same
+   mistake, and latched the note (keyboard.h's Held::strike). Nothing on the
+   face acts on it since stage 5 (the instrument strikes its own envelopes);
+   it is kept saying what the instrument does. */
 const midiNotesBefore = [];
 /* What the keyboard last wrote into the setup's own fields: in Dyad and Mono a
    note is the Frequency, and in Dyad the Interval too, so the knobs follow the
@@ -11587,9 +11593,9 @@ function midiApplyNotesTo() {
   midiSayMonitor();
   midiApplyGate();
   midiGateNotes();
-  const struck = midi.notes.some((n) => !midiNotesBefore.includes(n.note));
+  const struck = midi.notes.some((n) => !midiNotesBefore.includes(n));
   midiNotesBefore.length = 0;
-  for (const n of midi.notes) midiNotesBefore.push(n.note);
+  for (const n of midi.notes) midiNotesBefore.push(n);
   if (struck && state.source && typeof state.source.noteDown === "function" && state.source.gated) state.source.noteDown();
   if (!midiDrivesGenerator()) return;
   if (polyWanted()) { midiApplyPoly(); el.credit.textContent = state.source.describe(); return; }

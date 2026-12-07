@@ -110,6 +110,44 @@ with sync_playwright() as pw:
     check("and closes once it lifts, as it does with no pedal at all",
           sound["gone"] < 0.05 and sound["without"] < 0.05, str(sound))
 
+    # Struck again under the pedal, it strikes again (7 Dec, the owner's "its latched"): the note was its
+    # pitch, so a key the pedal held and struck again was the note already sounding, and nothing struck.
+    # At a sustain of nought the held note has died away, so a strike is the sound back and a latch silence.
+    # Through the page's own MIDI, into the instrument; core/tests/pieces/pedalstrike.py has the bank.
+    print("\n--- struck again under the pedal ---")
+    again = p.evaluate("""async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const rms = (n) => { const [l] = state.source.getLatestWindow(n); let e = 0;
+                           for (const x of l) e += x * x; return Math.sqrt(e / l.length); };
+      const on = (n) => midiBytes(new Uint8Array([0x90, n, 100]));
+      const off = (n) => midiBytes(new Uint8Array([0x80, n, 0]));
+      const pedal = (v) => midiBytes(new Uint8Array([0xB0, 64, v]));
+      const out = {};
+      for (const mode of ['poly', 'dyad', 'mono']) {
+        for (const strike of [true, false]) {
+          hostQuietly(() => restore({ midiMode: mode, shape: 'ramp', atk: 2, dec: 150, sus: 0, rel: 300 }));
+          hostSendSetup(); await wait(400);
+          pedal(127); on(60); await wait(200); off(60); await wait(900);
+          const before = rms(1024);
+          if (strike) on(60);
+          await wait(80);
+          const after = rms(2048);
+          if (strike) off(60);
+          pedal(0); await wait(400);
+          out[mode + (strike ? '' : ' unstruck')] = { before, after };
+        }
+      }
+      return out;
+    }""")
+    print("    %s" % again)
+    for mode in ("poly", "dyad", "mono"):
+        r = again[mode]
+        check("%s: a key struck again under the pedal sounds again" % mode,
+              r["after"] > 0.02 and r["after"] > 10 * r["before"], str(r))
+        u = again[mode + " unstruck"]
+        check("null: %s, not struck again the pedal holds a silence" % mode,
+              not (u["after"] > 0.02 and u["after"] > 10 * u["before"]), str(u))
+
     print("\n--- the screen's pedal ---")
     screen = p.evaluate("""() => {
       el.keysPedal.click();

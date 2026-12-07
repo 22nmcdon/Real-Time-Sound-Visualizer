@@ -94,6 +94,7 @@ struct LayerTone : VoiceTone {
 // its role in the picture - x, y, both alone, or an inner voice (u).
 struct NoteWant {
   int note = 60;
+  int strike = 0;  // which strike of its key (keyboard.h's Held::strike): a voice is its key and its strike
   double freq = 261.63, velocity = 1;
   std::string role = "u";
 };
@@ -149,6 +150,8 @@ using NoteStates = std::array<NoteState, kRackPlanes - 1>;
 
 struct Voice {
   int note = 0;
+  int strike = 0;  // which strike of its key it sounds (NoteWant::strike)
+  int restruck = 0;  // the context's `restrikes` when it was last struck again, nought for never
   // `span` is the phase unwrapped, since the voice was born: what a note
   // joining a held chord scales to start in step with it (the page says why).
   // `hz` is where its glide has got to on the way to `freq` (Glide in Poly).
@@ -237,6 +240,7 @@ inline double ringLate(const std::vector<double>& ring, int at, double back) {
 struct VoiceContext {
   double rate = 48000;
   int births = 0;
+  int restrikes = 0;  // voices struck again while sounding (reconcileVoices), counted as `births` is
   bool chordMoved = true;
   int qMask = 0;            // the key, as a mask of pitch classes; nought is off
   int qHold = 1;
@@ -386,6 +390,22 @@ inline void reconcileVoices(std::vector<Voice>& voices, const std::vector<NoteWa
     const auto gains = roleGains(want.role);
     Voice* voice = nullptr;
     for (auto& v : voices) if (v.held && v.note == want.note) { voice = &v; break; }
+    /* A key struck again while its voice still sounds - under the sustain
+       pedal, its key up (7 Dec, the owner's "its latched") - strikes that
+       voice again, as a piano's hammer strikes its own strings: its
+       envelopes climb again from where they are, at the new velocity (the
+       Retrigger's restrike), and Orbit's Mallet is struck as at a birth. Not
+       a second voice beside it: in step with the first, a sustained sound
+       doubled for the length of its release. */
+    if (voice != nullptr && voice->strike != want.strike) {
+      voice->strike = want.strike;
+      voice->restruck = ++c.restrikes;
+      voice->env.restrike(want.velocity);
+      voice->fenv.restrike(want.velocity);
+      const double malletAt = kOrbitMalletTurn * struckTogether++;
+      voice->mallet.strike(want.velocity, malletAt);
+      if (voice->more) for (auto& n : *voice->more) n.mallet.strike(want.velocity, malletAt);
+    }
     if (voice == nullptr) {
       // Glide in Poly: the newest voice, held or in its tail, is where the
       // last note had got to, and a new one slides from there (the page says
@@ -400,6 +420,7 @@ inline void reconcileVoices(std::vector<Voice>& voices, const std::vector<NoteWa
       voices.emplace_back(c.rate, tone);
       voice = &voices.back();
       voice->note = want.note;
+      voice->strike = want.strike;
       voice->span = refFreq > 0 ? refSpan * (want.freq / refFreq) : 0;
       voice->phase = voice->span - kPhaseWrap * std::floor(voice->span / kPhaseWrap);
       voice->gains = gains; voice->targets = gains;

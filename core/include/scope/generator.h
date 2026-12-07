@@ -160,6 +160,14 @@ struct Route {
   double amount = 0, amountB = 0;
   bool unipolar = false;
   bool loop = false;  // the picture's pushes into one slot, combined: glided at the destination
+  /* Whether the route can move each hand at all (7 Dec): a depth on it, or on
+     one of the loop's parts, that is not nought for that hand. What switches
+     a stage in for a hand - its shaper - asks this, not whether the route
+     exists: with the lower hand's Picture above nought and the upper's at
+     nought, the upper hand's shaper came in on a push that was nought for
+     it, and its sound moved (the oversampler's delay; the layering study
+     read 1.2 dB on its piano). True for a route that does not say. */
+  bool reachA = true, reachB = true;
 };
 
 // LOOP_GLIDE_MS: how long the picture's pushes take to arrive, the page's tone says why.
@@ -374,9 +382,10 @@ class Generator {
   void setVoices(const std::vector<NoteWant>* list, int layer = 0) {
     LayerSettings& t = layer == 1 ? static_cast<LayerSettings&>(b_) : a_;
     if (list == nullptr) t.voices.reset(); else t.voices = *list;
-    const int before = ctx_.births;
+    const int before = ctx_.births, againBefore = ctx_.restrikes;
     reconcileVoices(layer == 1 ? voicesB_ : voices_, t.voices ? &*t.voices : nullptr, t, glideFrom_[layer == 1 ? 1 : 0], ctx_);
-    for (const auto& v : layer == 1 ? voicesB_ : voices_) if (v.born > before) struck_[layer == 1 ? 1 : 0] = v.fenv.velocity();
+    for (const auto& v : layer == 1 ? voicesB_ : voices_)
+      if (v.born > before || v.restruck > againBefore) struck_[layer == 1 ? 1 : 0] = v.fenv.velocity();
     bool held = false;
     for (const auto& v : voices_) held = held || v.held;
     for (const auto& v : voicesB_) held = held || v.held;
@@ -723,14 +732,18 @@ class Generator {
     const bool poly = a_.voices.has_value();
     const bool layered = b_.voices.has_value();
     const double roleGlide = poleFor(4, rate_);
-    bool fmRouted = false, syncRouted = false, shapeRouted = false, bendRouted = false;
+    bool fmRouted = false, syncRouted = false, shapeRouted = false, shapeRoutedB = false, bendRouted = false;
     const RackRouted routed = rackRouted();
     for (const auto& r : routes_) {
       // The bend is phase modulation as FM is, and switches the oscillator on alike.
       if (r.slot == slot::Fm || r.slot == slot::Bend || r.slot == slot::BendAt) fmRouted = true;
       if (r.slot == slot::Bend) bendRouted = true;
       if (r.slot == slot::Sync) syncRouted = true;
-      if (r.slot == slot::Drive || r.slot == slot::Fold) shapeRouted = true;
+      // Each hand's shaper by the routes that reach it, so one hand's push never switches in the other's.
+      if (r.slot == slot::Drive || r.slot == slot::Fold) {
+        shapeRouted = shapeRouted || r.reachA;
+        shapeRoutedB = shapeRoutedB || r.reachB;
+      }
     }
     // A sample's walk of a stage's crossfade, the page's `switchStep`.
     const double switchStep = 1000 / (a_.switchMs * rate_);
@@ -782,7 +795,7 @@ class Generator {
     // The upper note counted while the interval has one, not through a crossfade's 30 ms: what
     // the governor asks has to be the same wherever a host's blocks fall.
     govern(fmRouted, syncRouted, shapeRouted, planeOn, mixing, twoPlanes, dyadBase != 1, eachA, eachB, spinA, spinB,
-           orbitA ? 2 : 0, orbitB ? 2 : 0);
+           orbitA ? 2 : 0, orbitB ? 2 : 0, shapeRoutedB);
     voiceFxFor(a_, vxA_, fmRouted, syncRouted, shapeRouted);
     const int wantShape = a_.shapeOS == 4 && govFactor_ == 4 ? 4 : 2;
     if (wantShape != ctx_.shapeFactor) {
@@ -791,7 +804,7 @@ class Generator {
       shapeR_ = Shaper(wantShape, wantShape == 4 ? ctx_.taps4 : ctx_.taps2);
       for (auto& h : heardDyad_) h.shp.reset(wantShape, wantShape == 4 ? ctx_.taps4 : ctx_.taps2);
     }
-    voiceFxFor(b_, vxB_, fmRouted, syncRouted, shapeRouted);
+    voiceFxFor(b_, vxB_, fmRouted, syncRouted, shapeRoutedB);
     // The stages' crossfades start where they are asked on the first block (the page's switchStarted says why).
     if (!switchStarted_) {
       switchStarted_ = true;
@@ -2136,7 +2149,8 @@ class Generator {
   }
 
   void govern(bool fmRouted, bool syncRouted, bool shapeRouted, bool planeOn, bool heard, bool twoPlanes, bool dyadUpper,
-              bool eachA = false, bool eachB = false, bool spinA = false, bool spinB = false, int orbitA = 0, int orbitB = 0) {
+              bool eachA = false, bool eachB = false, bool spinA = false, bool spinB = false, int orbitA = 0, int orbitB = 0,
+              bool shapeRoutedB = false) {
     const bool poly = a_.voices.has_value(), layered = b_.voices.has_value();
     Pools pools;
     if (poly) pools.at[pools.n++] = &voices_;
@@ -2201,7 +2215,7 @@ class Generator {
                          + ((eachA ? 1 : 0) + (eachB ? 1 : 0) + moreEachA + moreEachB) * kEachMatchCost;
     const double costA = voiceCost(a_, askedA, askedF, fmRouted, syncRouted, shapeRouted) + (eachA ? eachCost(false) : 0)
                          + (spinA ? kSpinCost : 0) + orbitCost(orbitA, false) + moreVoice(moreEachA, moreSpinA, moreOrbitA, false, false);
-    const double costB = voiceCost(b_, askedB, askedF, fmRouted, syncRouted, shapeRouted) + (eachB ? eachCost(false) : 0)
+    const double costB = voiceCost(b_, askedB, askedF, fmRouted, syncRouted, shapeRoutedB) + (eachB ? eachCost(false) : 0)
                          + (spinB ? kSpinCost : 0) + orbitCost(orbitB, false) + moreVoice(moreEachB, moreSpinB, moreOrbitB, false, false);
     const double tailsAsked = tailCost(false);
     const bool free = ctx_.chordMoved || costA != askedCostA_ || costB != askedCostB_ || fixed != askedFixed_
@@ -2216,7 +2230,7 @@ class Generator {
     const auto total = [&] {
       return fixed + tailCost(thin) + countA * (voiceCost(a_, nA, factor, fmRouted, syncRouted, shapeRouted) + (eachA ? eachCost(late) : 0)
                                + (spinA ? kSpinCost : 0) + orbitCost(orbitA, thin) + moreVoice(moreEachA, moreSpinA, moreOrbitA, late, thin))
-             + countB * (voiceCost(b_, nB, factor, fmRouted, syncRouted, shapeRouted) + (eachB ? eachCost(late) : 0)
+             + countB * (voiceCost(b_, nB, factor, fmRouted, syncRouted, shapeRoutedB) + (eachB ? eachCost(late) : 0)
                          + (spinB ? kSpinCost : 0) + orbitCost(orbitB, thin) + moreVoice(moreEachB, moreSpinB, moreOrbitB, late, thin));
     };
     // A ring let go gives way first, the oldest of the hand with more, faded over the cut.
