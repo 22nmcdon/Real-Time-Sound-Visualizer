@@ -541,3 +541,89 @@ regions), a reactive bridge, and a recording to fit against if one can be reache
    pedal, the knock, the bass?
 4. **Is it a piano yet?** If not, what is most wrong: the attack, the tail, the top, the bass?
 5. **Pitch moves:** is "bends within two semitones, glide re-strikes" right for a piano?
+
+## Round 3 of the piano
+
+7 Dec. A study again: nothing under `core/` or `web/scope.html` moved, no preset changed. The page is
+`web/docs/listening/lead-over-bed/piano3/index.html`. Round 2's voice (`piano2/piano2.h`) gained
+round 3's options, each off by default, so round 2 still renders to the bit (checked). What is new
+is in `piano3/`: the dense board, the renderer, the measures and the clip through the instrument's
+own Reverb.
+
+### What the owner heard in round 2
+
+**Fitted is the best yet**, "definitely on the right track", but "it still feels like it's missing
+something, though it's hard to actually place". **Full sounds off**: "it has some extra 'click'
+sounds ... I think it is the knock and the damper landing that just sound off." And the strings:
+"the high end sounds more like an EP than a real piano; the low end is the closest it's been yet."
+So round 3 keeps Fitted as the base and makes **one change a clip** against it.
+
+### The changes, and what each measured
+
+| Change | What it is | What it did to the top (C5 / C6 / C7) |
+|---|---|---|
+| Full, its noises out | round 2's Full less its laid-on knock and damper burst | the first 30 ms off the partials: -15 / -13 / -3 dB became -37 / -37 / -26. At C7 the burst was nearly as loud as the note's attack: the click |
+| Knock from the force | the hammer's own force also drives the board, the frame's path, at 0.03 of its newtons | scales with the strike; alone through round 1's ten-mode board it adds little (-35 / -36 / -23) |
+| Dense board | 256 modes shared by all voices, in stereo: 32 from 45 to 300 Hz, then evenly to 12 kHz (a plate's modal density is about constant), loss factor 0.015 + 0.02 sqrt(f / 1 kHz), each heard left and right with its own weight and sign | the attack's woody part: -20 / -17 / -9 dB off the partials |
+| The top dies sooner | the aftersound's T60 from 10 s at C5 down to 1.5 s at C7 (round 1's law kept 4.5), and the loss filter fitted to the eighth partial | C6's fundamental falls 27 dB/s, not 20 |
+| Wider unisons | 0.3 to 2 cents a key (the research), not 0.5 to 1 | the shimmer moves by -2.4 to +1.2 dB by key, with no direction to it |
+| The top's stretch | Rigaud, David and Daudet's B from middle C up | C7's second partial 28 cents sharp, not 17 |
+| Voiced top | from C5 up the hammer lighter (towards Chaigne and Askenfelt's mass) and its felt harder | the strike's partials 3 and 4 at C6 come up 11 to 15 dB in the first 100 ms; C7's partial 2 by 8 |
+| Keys across the stereo | A0 at -0.9 to C8 at +0.9 along the bridge | the image only |
+
+**Round 3's best** is Fitted with the force knock, the dense board, the top dying sooner, the top's
+stretch, the voiced top and the keys across the stereo. It is on the page alone, over the bed, and
+through the **instrument's own Reverb** at its switch's Mix of 15. That clip runs the core's rack
+(`scope/plane.h`, untouched) from `piano3/room.cpp`, so the owner can tell the model from the room.
+The wider unisons are left out of the best: they made no consistent difference to anything measured.
+
+### What the numbers say about the top
+
+The owner asked whether the top's upper partials outlive its fundamental (a tine), whether its
+unisons lock rather than shimmer, and whether its stretch makes it a bell:
+
+- **It is too pure, not too stretched.** At C6 only one partial is within 50 dB of the
+  fundamental, and at C7 only one. A piano's top is not a sine, and an electric piano's is close to
+  one. Most of this was the fitted hammer. Its contact at C6 (1.3 ms at 80) is longer than C6's
+  period (0.96 ms), which low-passes the strike: in its force the second harmonic is 24 dB under the
+  first, where Stulov's lighter hammer's is 8. PASP's equivalent masses (about 6.7 g at C6) are what
+  keep it long. A harder felt alone barely moved it (the mass bounds the contact, Askenfelt's
+  m c / 2T), which is why *Voiced top* lightens the hammer as well.
+- **The stretch is under the literature, not over it.** Round 1's law gives half of Rigaud's B at
+  C7 (12 cents on the second partial against 22). So the top is not a bell; *The top's stretch* only
+  brings it to the law.
+- **The unisons shimmer rather than lock**: the top's level wanders 4 to 5 dB about its smooth decay
+  (middle C's 0.8). Whether that is too much is for the ear. The wider unisons do not reduce it.
+- **The top still rings too long against Bensa et al.** Their fitted strings put C7's fundamental
+  at about 80 dB/s; every variant here is at 20 to 30 in its first second, the prompt stage the
+  bridge sets. *The top dies sooner* shortens the aftersound but not that stage. The tine measure at
+  C7 stays negative in every variant: its fundamental dies faster than its one readable partial.
+  The research's rank 4, the loss filter fitted per partial, is the next lever there, and this
+  round did not take it.
+
+### Costs
+
+A voice: **0.20 to 0.23 per cent of a core** with every change. The knock, the voicing, the stretch
+and the top's loss cost nothing measurable, since they set filters and the hammer, not per-sample
+work. The dense board runs **once for the instrument: 1.3 per cent of a core**, against coopiano's 10
+to 36 for its 732-pole board in 4 bridge regions. This board has one input point and no regions;
+regions, each with their own response, are the next step if the stereo image wants them.
+
+### Recommendation
+
+**Keep Fitted and take Full's laid-on noises out for good**: the knock comes from the hammer's force
+driving a board, which scales with the strike and never stands apart from it. **Take the dense
+board**: it is the largest single change to the top's attack and costs 1.3 per cent of a core once.
+Whether to take the voiced top, the top's stretch and the shorter top is for the owner's ear on
+section 2 of the page. Each is cheap, and each moves a number towards the literature. If the top
+still sounds like an EP after the best, the next round fits the loss filter per partial at the top
+(the research's rank 4). That round should begin by finding a freely licensed recording of real top
+notes to measure against.
+
+### Questions for the owner
+
+1. **Were the clicks the noises?** Is *Full, its noises out* clean?
+2. **The top:** which single change moves it most from an electric piano, and does round 3's best
+   get there?
+3. **The room:** does the reverb clip make the "something missing" go, or is it still in the model?
+4. **Keys across the stereo:** wanted, or should a lead stay narrow over the bed?

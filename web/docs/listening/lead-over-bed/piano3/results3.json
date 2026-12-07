@@ -1,0 +1,468 @@
+{
+ "clips": {
+  "keys-felt": {
+   "id": "keys-felt",
+   "label": "Felt piano, today",
+   "kind": "keys",
+   "audio": "audio/keys-felt.mp3",
+   "lufs": -29.0,
+   "peak": -18.7,
+   "what": "The bank's piano (the core), for reference."
+  },
+  "top-felt": {
+   "id": "top-felt",
+   "label": "Felt piano, today",
+   "kind": "top",
+   "audio": "audio/top-felt.mp3",
+   "lufs": -29.0,
+   "peak": -18.5,
+   "what": "The bank's piano (the core), for reference."
+  },
+  "alone-felt": {
+   "id": "alone-felt",
+   "label": "Felt piano, today",
+   "kind": "alone",
+   "audio": "audio/alone-felt.mp3",
+   "lufs": -23.0,
+   "peak": -13.2,
+   "what": "The bank's piano (the core), for reference."
+  },
+  "keys-fit": {
+   "id": "keys-fit",
+   "label": "Round 2's Fitted",
+   "kind": "keys",
+   "audio": "audio/keys-fit.mp3",
+   "lufs": -29.0,
+   "peak": -7.3,
+   "what": "The base: what you heard as the best yet."
+  },
+  "top-fit": {
+   "id": "top-fit",
+   "label": "Round 2's Fitted",
+   "kind": "top",
+   "audio": "audio/top-fit.mp3",
+   "lufs": -29.0,
+   "peak": -9.3,
+   "what": "The base: what you heard as the best yet."
+  },
+  "alone-fit": {
+   "id": "alone-fit",
+   "label": "Round 2's Fitted",
+   "kind": "alone",
+   "audio": "audio/alone-fit.mp3",
+   "lufs": -23.0,
+   "peak": -5.7,
+   "what": "The base: what you heard as the best yet."
+  },
+  "keys-full-fit": {
+   "id": "keys-full-fit",
+   "label": "Round 2's Full",
+   "kind": "keys",
+   "audio": "audio/keys-full-fit.mp3",
+   "lufs": -29.0,
+   "peak": -4.9,
+   "what": "Fitted and the rest, with the laid-on knock and damper noise you heard as clicks."
+  },
+  "top-full-fit": {
+   "id": "top-full-fit",
+   "label": "Round 2's Full",
+   "kind": "top",
+   "audio": "audio/top-full-fit.mp3",
+   "lufs": -29.0,
+   "peak": -4.4,
+   "what": "Fitted and the rest, with the laid-on knock and damper noise you heard as clicks."
+  },
+  "alone-full-fit": {
+   "id": "alone-full-fit",
+   "label": "Round 2's Full",
+   "kind": "alone",
+   "audio": "audio/alone-full-fit.mp3",
+   "lufs": -23.0,
+   "peak": -6.4,
+   "what": "Fitted and the rest, with the laid-on knock and damper noise you heard as clicks."
+  },
+  "keys-full-fit-quiet": {
+   "id": "keys-full-fit-quiet",
+   "label": "Full, its noises out",
+   "kind": "keys",
+   "audio": "audio/keys-full-fit-quiet.mp3",
+   "lufs": -29.0,
+   "peak": -6.6,
+   "what": "Round 2's Full less only its laid-on knock and damper noise."
+  },
+  "top-full-fit-quiet": {
+   "id": "top-full-fit-quiet",
+   "label": "Full, its noises out",
+   "kind": "top",
+   "audio": "audio/top-full-fit-quiet.mp3",
+   "lufs": -29.0,
+   "peak": -9.4,
+   "what": "Round 2's Full less only its laid-on knock and damper noise."
+  },
+  "alone-full-fit-quiet": {
+   "id": "alone-full-fit-quiet",
+   "label": "Full, its noises out",
+   "kind": "alone",
+   "audio": "audio/alone-full-fit-quiet.mp3",
+   "lufs": -23.0,
+   "peak": -5.8,
+   "what": "Round 2's Full less only its laid-on knock and damper noise."
+  },
+  "keys-fit-knock": {
+   "id": "keys-fit-knock",
+   "label": "Fitted + knock from the force",
+   "kind": "keys",
+   "audio": "audio/keys-fit-knock.mp3",
+   "lufs": -29.0,
+   "peak": -7.3,
+   "what": "The hammer's own force also drives the board (the frame's path): the knock scales with the strike."
+  },
+  "top-fit-knock": {
+   "id": "top-fit-knock",
+   "label": "Fitted + knock from the force",
+   "kind": "top",
+   "audio": "audio/top-fit-knock.mp3",
+   "lufs": -29.0,
+   "peak": -9.3,
+   "what": "The hammer's own force also drives the board (the frame's path): the knock scales with the strike."
+  },
+  "alone-fit-knock": {
+   "id": "alone-fit-knock",
+   "label": "Fitted + knock from the force",
+   "kind": "alone",
+   "audio": "audio/alone-fit-knock.mp3",
+   "lufs": -23.0,
+   "peak": -5.7,
+   "what": "The hammer's own force also drives the board (the frame's path): the knock scales with the strike."
+  },
+  "keys-fit-board": {
+   "id": "keys-fit-board",
+   "label": "Fitted + dense board",
+   "kind": "keys",
+   "audio": "audio/keys-fit-board.mp3",
+   "lufs": -29.0,
+   "peak": -9.1,
+   "what": "A shared board of 256 modes in stereo in place of round 1's ten."
+  },
+  "top-fit-board": {
+   "id": "top-fit-board",
+   "label": "Fitted + dense board",
+   "kind": "top",
+   "audio": "audio/top-fit-board.mp3",
+   "lufs": -29.0,
+   "peak": -7.9,
+   "what": "A shared board of 256 modes in stereo in place of round 1's ten."
+  },
+  "alone-fit-board": {
+   "id": "alone-fit-board",
+   "label": "Fitted + dense board",
+   "kind": "alone",
+   "audio": "audio/alone-fit-board.mp3",
+   "lufs": -23.0,
+   "peak": -7.6,
+   "what": "A shared board of 256 modes in stereo in place of round 1's ten."
+  },
+  "keys-fit-toploss": {
+   "id": "keys-fit-toploss",
+   "label": "Fitted + the top dies sooner",
+   "kind": "keys",
+   "audio": "audio/keys-fit-toploss.mp3",
+   "lufs": -29.0,
+   "peak": -7.1,
+   "what": "From C5 up the aftersound shortens to 1.5 s at C7, and the loss filter is fitted to the eighth partial."
+  },
+  "top-fit-toploss": {
+   "id": "top-fit-toploss",
+   "label": "Fitted + the top dies sooner",
+   "kind": "top",
+   "audio": "audio/top-fit-toploss.mp3",
+   "lufs": -29.0,
+   "peak": -7.9,
+   "what": "From C5 up the aftersound shortens to 1.5 s at C7, and the loss filter is fitted to the eighth partial."
+  },
+  "alone-fit-toploss": {
+   "id": "alone-fit-toploss",
+   "label": "Fitted + the top dies sooner",
+   "kind": "alone",
+   "audio": "audio/alone-fit-toploss.mp3",
+   "lufs": -23.0,
+   "peak": -5.6,
+   "what": "From C5 up the aftersound shortens to 1.5 s at C7, and the loss filter is fitted to the eighth partial."
+  },
+  "keys-fit-unison": {
+   "id": "keys-fit-unison",
+   "label": "Fitted + wider unisons",
+   "kind": "keys",
+   "audio": "audio/keys-fit-unison.mp3",
+   "lufs": -29.0,
+   "peak": -7.0,
+   "what": "Each note's strings 0.3 to 2 cents apart, drawn per key (the research), where round 2 had 0.5 to 1."
+  },
+  "top-fit-unison": {
+   "id": "top-fit-unison",
+   "label": "Fitted + wider unisons",
+   "kind": "top",
+   "audio": "audio/top-fit-unison.mp3",
+   "lufs": -29.0,
+   "peak": -9.4,
+   "what": "Each note's strings 0.3 to 2 cents apart, drawn per key (the research), where round 2 had 0.5 to 1."
+  },
+  "alone-fit-unison": {
+   "id": "alone-fit-unison",
+   "label": "Fitted + wider unisons",
+   "kind": "alone",
+   "audio": "audio/alone-fit-unison.mp3",
+   "lufs": -23.0,
+   "peak": -5.6,
+   "what": "Each note's strings 0.3 to 2 cents apart, drawn per key (the research), where round 2 had 0.5 to 1."
+  },
+  "keys-fit-stretch": {
+   "id": "keys-fit-stretch",
+   "label": "Fitted + the top's stretch",
+   "kind": "keys",
+   "audio": "audio/keys-fit-stretch.mp3",
+   "lufs": -29.0,
+   "peak": -7.4,
+   "what": "The inharmonicity from middle C up by Rigaud's law, about twice round 2's at C7."
+  },
+  "top-fit-stretch": {
+   "id": "top-fit-stretch",
+   "label": "Fitted + the top's stretch",
+   "kind": "top",
+   "audio": "audio/top-fit-stretch.mp3",
+   "lufs": -29.0,
+   "peak": -9.2,
+   "what": "The inharmonicity from middle C up by Rigaud's law, about twice round 2's at C7."
+  },
+  "alone-fit-stretch": {
+   "id": "alone-fit-stretch",
+   "label": "Fitted + the top's stretch",
+   "kind": "alone",
+   "audio": "audio/alone-fit-stretch.mp3",
+   "lufs": -23.0,
+   "peak": -5.9,
+   "what": "The inharmonicity from middle C up by Rigaud's law, about twice round 2's at C7."
+  },
+  "keys-fit-voiced": {
+   "id": "keys-fit-voiced",
+   "label": "Fitted + voiced top",
+   "kind": "keys",
+   "audio": "audio/keys-fit-voiced.mp3",
+   "lufs": -29.0,
+   "peak": -7.4,
+   "what": "From C5 up the hammer lighter (towards Chaigne and Askenfelt's masses) and its felt harder."
+  },
+  "top-fit-voiced": {
+   "id": "top-fit-voiced",
+   "label": "Fitted + voiced top",
+   "kind": "top",
+   "audio": "audio/top-fit-voiced.mp3",
+   "lufs": -29.0,
+   "peak": -10.1,
+   "what": "From C5 up the hammer lighter (towards Chaigne and Askenfelt's masses) and its felt harder."
+  },
+  "alone-fit-voiced": {
+   "id": "alone-fit-voiced",
+   "label": "Fitted + voiced top",
+   "kind": "alone",
+   "audio": "audio/alone-fit-voiced.mp3",
+   "lufs": -23.0,
+   "peak": -5.7,
+   "what": "From C5 up the hammer lighter (towards Chaigne and Askenfelt's masses) and its felt harder."
+  },
+  "keys-fit-wide": {
+   "id": "keys-fit-wide",
+   "label": "Fitted + keys across the stereo",
+   "kind": "keys",
+   "audio": "audio/keys-fit-wide.mp3",
+   "lufs": -29.0,
+   "peak": -7.1,
+   "what": "Each key panned by its place along the bridge, A0 left to C8 right."
+  },
+  "top-fit-wide": {
+   "id": "top-fit-wide",
+   "label": "Fitted + keys across the stereo",
+   "kind": "top",
+   "audio": "audio/top-fit-wide.mp3",
+   "lufs": -29.0,
+   "peak": -9.6,
+   "what": "Each key panned by its place along the bridge, A0 left to C8 right."
+  },
+  "alone-fit-wide": {
+   "id": "alone-fit-wide",
+   "label": "Fitted + keys across the stereo",
+   "kind": "alone",
+   "audio": "audio/alone-fit-wide.mp3",
+   "lufs": -23.0,
+   "peak": -5.2,
+   "what": "Each key panned by its place along the bridge, A0 left to C8 right."
+  },
+  "keys-fit-knock-board-toploss-stretch-voiced-wide": {
+   "id": "keys-fit-knock-board-toploss-stretch-voiced-wide",
+   "label": "Round 3's best",
+   "kind": "keys",
+   "audio": "audio/keys-fit-knock-board-toploss-stretch-voiced-wide.mp3",
+   "lufs": -29.0,
+   "peak": -9.2,
+   "what": "Fitted with the force knock, the dense board, the top dying sooner, the top's stretch, the voiced top and the keys across the stereo."
+  },
+  "top-fit-knock-board-toploss-stretch-voiced-wide": {
+   "id": "top-fit-knock-board-toploss-stretch-voiced-wide",
+   "label": "Round 3's best",
+   "kind": "top",
+   "audio": "audio/top-fit-knock-board-toploss-stretch-voiced-wide.mp3",
+   "lufs": -29.0,
+   "peak": -6.7,
+   "what": "Fitted with the force knock, the dense board, the top dying sooner, the top's stretch, the voiced top and the keys across the stereo."
+  },
+  "alone-fit-knock-board-toploss-stretch-voiced-wide": {
+   "id": "alone-fit-knock-board-toploss-stretch-voiced-wide",
+   "label": "Round 3's best",
+   "kind": "alone",
+   "audio": "audio/alone-fit-knock-board-toploss-stretch-voiced-wide.mp3",
+   "lufs": -23.0,
+   "peak": -7.7,
+   "what": "Fitted with the force knock, the dense board, the top dying sooner, the top's stretch, the voiced top and the keys across the stereo."
+  },
+  "bed": {
+   "id": "bed",
+   "label": "Your bed alone",
+   "kind": "bed",
+   "audio": "audio/bed.mp3",
+   "lufs": -27.0,
+   "peak": -12.7,
+   "what": "Your setup code as sent, through the core."
+  },
+  "over-felt": {
+   "id": "over-felt",
+   "label": "Felt piano, today over the bed",
+   "kind": "over",
+   "audio": "audio/over-felt.mp3",
+   "lufs": -22.3,
+   "peak": -9.7,
+   "what": "The bank's piano (the core), for reference."
+  },
+  "over-fit": {
+   "id": "over-fit",
+   "label": "Round 2's Fitted over the bed",
+   "kind": "over",
+   "audio": "audio/over-fit.mp3",
+   "lufs": -22.3,
+   "peak": -6.6,
+   "what": "The base: what you heard as the best yet."
+  },
+  "over-full-fit": {
+   "id": "over-full-fit",
+   "label": "Round 2's Full over the bed",
+   "kind": "over",
+   "audio": "audio/over-full-fit.mp3",
+   "lufs": -22.3,
+   "peak": -6.9,
+   "what": "Fitted and the rest, with the laid-on knock and damper noise you heard as clicks."
+  },
+  "over-full-fit-quiet": {
+   "id": "over-full-fit-quiet",
+   "label": "Full, its noises out over the bed",
+   "kind": "over",
+   "audio": "audio/over-full-fit-quiet.mp3",
+   "lufs": -22.3,
+   "peak": -6.8,
+   "what": "Round 2's Full less only its laid-on knock and damper noise."
+  },
+  "over-fit-knock": {
+   "id": "over-fit-knock",
+   "label": "Fitted + knock from the force over the bed",
+   "kind": "over",
+   "audio": "audio/over-fit-knock.mp3",
+   "lufs": -22.3,
+   "peak": -6.6,
+   "what": "The hammer's own force also drives the board (the frame's path): the knock scales with the strike."
+  },
+  "over-fit-board": {
+   "id": "over-fit-board",
+   "label": "Fitted + dense board over the bed",
+   "kind": "over",
+   "audio": "audio/over-fit-board.mp3",
+   "lufs": -22.1,
+   "peak": -7.4,
+   "what": "A shared board of 256 modes in stereo in place of round 1's ten."
+  },
+  "over-fit-toploss": {
+   "id": "over-fit-toploss",
+   "label": "Fitted + the top dies sooner over the bed",
+   "kind": "over",
+   "audio": "audio/over-fit-toploss.mp3",
+   "lufs": -22.3,
+   "peak": -6.6,
+   "what": "From C5 up the aftersound shortens to 1.5 s at C7, and the loss filter is fitted to the eighth partial."
+  },
+  "over-fit-unison": {
+   "id": "over-fit-unison",
+   "label": "Fitted + wider unisons over the bed",
+   "kind": "over",
+   "audio": "audio/over-fit-unison.mp3",
+   "lufs": -22.3,
+   "peak": -6.5,
+   "what": "Each note's strings 0.3 to 2 cents apart, drawn per key (the research), where round 2 had 0.5 to 1."
+  },
+  "over-fit-stretch": {
+   "id": "over-fit-stretch",
+   "label": "Fitted + the top's stretch over the bed",
+   "kind": "over",
+   "audio": "audio/over-fit-stretch.mp3",
+   "lufs": -22.3,
+   "peak": -6.2,
+   "what": "The inharmonicity from middle C up by Rigaud's law, about twice round 2's at C7."
+  },
+  "over-fit-voiced": {
+   "id": "over-fit-voiced",
+   "label": "Fitted + voiced top over the bed",
+   "kind": "over",
+   "audio": "audio/over-fit-voiced.mp3",
+   "lufs": -22.3,
+   "peak": -6.6,
+   "what": "From C5 up the hammer lighter (towards Chaigne and Askenfelt's masses) and its felt harder."
+  },
+  "over-fit-wide": {
+   "id": "over-fit-wide",
+   "label": "Fitted + keys across the stereo over the bed",
+   "kind": "over",
+   "audio": "audio/over-fit-wide.mp3",
+   "lufs": -22.3,
+   "peak": -6.3,
+   "what": "Each key panned by its place along the bridge, A0 left to C8 right."
+  },
+  "over-fit-knock-board-toploss-stretch-voiced-wide": {
+   "id": "over-fit-knock-board-toploss-stretch-voiced-wide",
+   "label": "Round 3's best over the bed",
+   "kind": "over",
+   "audio": "audio/over-fit-knock-board-toploss-stretch-voiced-wide.mp3",
+   "lufs": -22.1,
+   "peak": -7.3,
+   "what": "Fitted with the force knock, the dense board, the top dying sooner, the top's stretch, the voiced top and the keys across the stereo."
+  },
+  "room-best": {
+   "id": "room-best",
+   "label": "Round 3's best, in the room",
+   "kind": "alone",
+   "audio": "audio/room-best.mp3",
+   "lufs": -23.0,
+   "peak": -6.8,
+   "what": "The same phrase through the instrument's own Reverb at a Mix of 15, its switch's start."
+  },
+  "room-top": {
+   "id": "room-top",
+   "label": "Round 3's best, in the room",
+   "kind": "top",
+   "audio": "audio/room-top.mp3",
+   "lufs": -29.0,
+   "peak": -5.8,
+   "what": "The top alone, the same."
+  }
+ },
+ "cost": {
+  "fit_per_voice": 0.0022718125,
+  "best_per_voice_without_board": 0.002053625,
+  "board_per_second": 0.013052000000000003
+ }
+}

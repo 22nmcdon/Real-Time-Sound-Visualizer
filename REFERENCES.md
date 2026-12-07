@@ -179,6 +179,18 @@ Round 2 (7 Dec; "Round 2 of the piano" in the same doc, `web/docs/listening/lead
   only (no code taken). From them: phantoms below G#3, a felt exponent of 2.85 to 3.7 (tried and
   set aside), one string below MIDI 31 and two below 41, and 2.0 per cent of a core a voice as a
   measured cost to set ours against.
+Round 3 (7 Dec; "Round 3 of the piano" in the same doc, `web/docs/listening/lead-over-bed/piano3/`):
+
+- **François Rigaud, Bertrand David and Laurent Daudet**, "A parametric model of the piano tuning",
+  DAFx-11 (2011): the treble's inharmonicity, B = exp(0.0926 m - 13.64), round 3's *The top's
+  stretch*, and the finding that round 1's law gave half of it at C7.
+- **Julien Bensa, Stefan Bilbao, Richard Kronland-Martinet and Julius O. Smith III** (above), their
+  fitted losses b1 at C2, C4 and C7 (via the research): the fundamental's fall the top was measured
+  against, 80 dB/s at C7.
+- **coopiano** (above): its board of 732 poles in four bridge regions, the cost against which round
+  3's 256-mode board was set, and its treble voicing (felt hardened by 10^4 over the top three
+  octaves), which *Voiced top* follows in kind.
+
 - **Balázs Bank, Stefano Zambon and Federico Fontana**, "A Modal-Based Real-Time Piano
   Synthesizer", *IEEE Transactions on Audio, Speech, and Language Processing* 18(4) (2010): the
   cheaper way to sympathetic resonance, named as the way down if its cost matters.

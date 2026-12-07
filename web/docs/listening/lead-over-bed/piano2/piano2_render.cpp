@@ -78,7 +78,7 @@ int main(int argc, char** argv) {
       Live l; l.idx = static_cast<int>(next);
       const double p = piano::panOf(n.key);
       l.gl = std::cos((p + 1) * piano::kPi / 4); l.gr = std::sin((p + 1) * piano::kPi / 4);
-      l.v = std::make_unique<piano2::Voice>(); l.v->noPhantom = noPhantom; l.v->start(n.key, n.vel / 127.0, fs, law, full);
+      l.v = std::make_unique<piano2::Voice>(); l.v->noPhantom = noPhantom; l.v->quiet = model.find("-quiet") != std::string::npos; l.v->start(n.key, n.vel / 127.0, fs, law, full);
       live.push_back(std::move(l)); next++;
     }
     double L = 0, R = 0, bridge = 0;

@@ -177,15 +177,33 @@ struct Voice {
   Probe* probe = nullptr; bool inContact = false; double contactStart = 0;
 
   bool noPhantom = false;   // the study's switch for measuring the phantoms by what they add
+  // Round 3's options (piano3/), each off by default, so round 2 renders to the bit as it did:
+  double topT60 = 0;        // > 0: the aftersound's T60 falls above C5 to this at C7 (log by key)
+  bool unisonWide = false;  // the unison's mistuning drawn from 0.3 to 2 cents a key (the research)
+  double topLight = 0;      // 0..1: the treble hammer's mass towards Chaigne and Askenfelt's above C5 (round 3)
+  double topHard = 0;       // the top's felt voiced harder: K times 10^(topHard (k - 72) / 36) above C5 (round 3)
+  bool rigaudB = false;     // the top's stretch by Rigaud's law (round 3)
+  bool quiet = false;       // Full without its laid-on knock and damper noise (round 3's first change)
+  double hammerF = 0;       // this sample's force on the strings, for round 3's knock through the board
   double fitOverride = -99;  // fit_hammer.py's: log10 of the felt's factor, in place of the table's
   double tStrike = 0, tKnock = 0;   // when the hammer meets the string and the key the keybed, from the voice's start
   void start(int k, double vel, double rate, Hammer h, bool withRest, Probe* pr = nullptr) {
     key = k; v = vel; fs = rate; law = h; full = withRest; probe = pr;
-    const double f0 = hzOf(k), B = piano::inharmonicity(k), w0 = 2 * kPi * f0 / fs;
+    // Round 3's stretch option: Rigaud, David and Daudet's treble law, B = exp(0.0926 m - 13.64), from
+    // middle C up, where round 1's law gave about half of it at C7.
+    const double f0 = hzOf(k), w0 = 2 * kPi * f0 / fs;
+    const double B = rigaudB && k >= 60 ? std::exp(0.0926 * k - 13.64) : piano::inharmonicity(k);
     strings = stringsOf(k); R = impedanceOf(k);
     // The loss and dispersion filters, designed exactly as round 1's (piano::GuideVoice::start).
-    const double s1 = 6.91 / piano::afterT60(k);
-    const double fHi = std::min(4000.0, 8 * f0), sHi = piano::lossAt(s1, 2 * kPi * fHi, 2 * kPi * f0);
+    // Round 3's top: from C5 (72) the aftersound's T60 falls log-linearly to topT60 at C7 (96), where
+    // round 1's law kept 10 s at C5 and 4.5 s at C7 (Bensa et al.'s C7 is 0.75 s, single-stage).
+    const double t60 = topT60 > 0 && k > 72
+      ? piano::afterT60(72) * std::pow(topT60 / piano::afterT60(72), (k - 72) / 24.0) : piano::afterT60(k);
+    const double s1 = 6.91 / std::min(t60, piano::afterT60(k));
+    // The loss filter is fitted at f0 and at fHi. Round 1 capped fHi at 4 kHz, which above C6 is under
+    // the second partial, so the one-pole fell no further there and the top's upper partials outlived
+    // its fundamental, a tine (round 3, measured). With topT60 on, fHi is the eighth partial or 0.42 fs.
+    const double fHi = topT60 > 0 ? std::min(8 * f0, 0.42 * fs) : std::min(4000.0, 8 * f0), sHi = piano::lossAt(s1, 2 * kPi * fHi, 2 * kPi * f0);
     const double wantFall = std::exp(-(sHi - s1) / f0);
     double lo = 0, hi = 0.99;
     for (int i = 0; i < 50; i++) {
@@ -212,6 +230,12 @@ struct Voice {
     // A lone string's second polarisation: the hammer gives it half the vertical's swing and the bridge
     // feels 0.6 of it, so it is heard 10 dB under and loses a third of the vertical's to the bridge.
     if (strings == 1) specs = { { 0.0, 1.0, 1.0, 0.0 }, { 0.35 + 0.15 * scatter(k, 9), 0.6, 0.5, 0.0 } };
+    else if (unisonWide) {
+      // The research: 0.3 to 2 cents, drawn per key, and each string's share of it drawn too.
+      const double d = 0.3 + 1.7 * std::fabs(scatter(k, 31)), a = 0.4 + 0.6 * std::fabs(scatter(k, 32));
+      if (strings == 2) specs = { { -d / 2, 1, 1, 0.0 }, { d / 2, 1, 1, 3.0e-5 } };
+      else specs = { { 0.0, 1, 1, 0.0 }, { d * a, 1, 1, 3.0e-5 }, { -d * (1 - a), 1, 1, -2.0e-5 } };
+    }
     else if (strings == 2) { const double d = 0.5 + 0.4 * std::fabs(scatter(k, 1));
       specs = { { -d / 2, 1, 1, 0.0 }, { d / 2, 1, 1, 3.0e-5 } }; }
     else { const double d = 0.5 + 0.5 * std::fabs(scatter(k, 1));
@@ -256,6 +280,15 @@ struct Voice {
     // half what Askenfelt and Jansson measured at middle C.
     felt.K = (h == Hammer::Stulov ? feltK(k) / (1 - kStulovEps) : feltK(k)) / std::pow(strings, kSpread);
     if (fit) felt.K *= std::pow(10.0, fitOverride > -90 ? fitOverride : fitLog(k));
+    // Voicing (round 3): a technician hardens the treble's felt, as coopiano's law does (by 10^4 over
+    // its top three octaves); here by topHard decades an octave and a half from C5.
+    if (fit && topHard > 0 && k > 72) felt.K *= std::pow(10.0, topHard * (k - 72) / 36.0);
+    // ... and a lighter treble hammer (round 3): PASP's equivalent mass falls only to 5 g at the top,
+    // two and a half times Chaigne and Askenfelt's 2.2 g at C7; topLight blends towards theirs above C5.
+    if (fit && topLight > 0 && k > 72) {
+      const double x = std::min(1.0, (k - 72) / 24.0) * topLight;
+      felt.M = felt.M * (1 - x) + hammerMass(k) * x;
+    }
     yh = 0; vh = fit ? hammerSpeedFit(v) : hammerSpeed(v); vh0 = vh;
     // The key meets the keybed 12 ms after the hammer meets the string at 1 m/s and 3 ms before it at
     // 5 m/s (Goebl, Bresin and Galembo, via the research), linear in the speed between: so at forte
@@ -353,7 +386,7 @@ struct Voice {
       }
       // The horizontal polarisation of a lone string takes a little of the vertical's force.
       for (std::size_t i = 0; i < u.size(); i++) if (u[i].share < 0.5) Fi[i] = u[i].share * Fi[0];
-      Ftot = Fsum; Fprev = Fsum;
+      Ftot = Fsum; Fprev = Fsum; hammerF = Fsum;
       if (probe) {
         probe->force.push_back(static_cast<float>(Fsum)); probe->peak = std::max(probe->peak, Fsum);
         if (Fsum > 0 && !inContact) { inContact = true; contactStart = t; }
@@ -361,16 +394,16 @@ struct Voice {
       }
       // Done once it is well clear and going away, or after 60 ms whatever it is doing.
       if ((vh < 0 && worst < -2e-3) || t - tStrike > 0.06) {
-        hammerOn = false; Fprev = 0;
+        hammerOn = false; Fprev = 0; hammerF = 0;
         if (probe && inContact) { inContact = false; probe->contacts.push_back({ contactStart, t }); }
         std::fill(Fi.begin(), Fi.end(), 0.0);
       }
     } else if (pAt < pulse.size()) {
       const double F = pulse[pAt++];
       for (std::size_t i = 0; i < u.size(); i++) Fi[i] = F / static_cast<double>(u.size()) * (u[i].share < 0.5 ? u[i].share : 1);
-      Ftot = F;
+      Ftot = F; hammerF = F;
       if (probe) { probe->force.push_back(static_cast<float>(F)); probe->peak = std::max(probe->peak, F); }
-    } else std::fill(Fi.begin(), Fi.end(), 0.0);
+    } else { std::fill(Fi.begin(), Fi.end(), 0.0); hammerF = 0; }
     (void)Ftot;
     // The damper lands over about 40 ms: the loop's gain and its low pass move to the damped ones.
     if (released && piano::damped(key)) {
@@ -398,7 +431,7 @@ struct Voice {
         dcY = q - dcX + 0.9995 * dcY; dcX = q;               // no DC: the tension's mean is not heard
         y += 0.5 * dcY + 0.5 * lres.step(dcY);
       }
-      if (t >= tKnock && t < tKnock + 0.06) {
+      if (!quiet && t >= tKnock && t < tKnock + 0.06) {
         const double tk = t - tKnock;
         // The knock: the key meeting the keybed and the hammer's blow reaching the board through the
         // frame, a short low noise by the hammer's speed, louder in the bass (round 1's B; Askenfelt's
@@ -408,7 +441,7 @@ struct Voice {
         kLp1 = (1 - a) * noise() + a * kLp1; kLp2 = (1 - a) * kLp1 + a * kLp2;
         y += 2.0 * felt.M * 1000 * vh0 * vh0 * env * kLp2 * std::pow(2.0, -(key - 48) / 36.0);
       }
-      if (thud > 1e-6) {                                     // the damper felt landing: a soft low knock
+      if (!quiet && thud > 1e-6) {                                     // the damper felt landing: a soft low knock
         const double a = std::exp(-2 * kPi * 300 / fs);
         thLp = (1 - a) * noise() + a * thLp; y += thud * thLp * 2 * R; thud *= std::exp(-dt / 0.015);
       }
