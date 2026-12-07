@@ -9590,3 +9590,41 @@ with the pull fixed where Pace 44 stood. Three things found on the way:
   testing's page, where Pace was very much there, because the test never turned it. It turns every
   range in What Scan reads now and reads what the instrument heard, which is red on the old page.
   `scanstringtest.py` was run against testing's page (`SCOPE_PAGE`) and every Pace check went red.
+
+## Three playing bugs: velocity steps in Dyad and Mono, a latch under the pedal, one hand's Picture in the other (7 Dec)
+
+The owner's: clicks in Dyad and Mono on Harmonic tone and Round bass but not in Poly; a key held by the
+sustain pedal that could not be struck again; and, from the layering study, the upper hand 1.2 dB quieter
+whenever the lower hand's Picture was above nought. Things a future reader would otherwise find again:
+
+- **A check played at one velocity cannot hear a fault of velocity.** Every passage in `clicks.py` was
+  struck at 100, and Dyad's and Mono's one envelope stepped its level by the change of velocity on every
+  note struck over a running envelope (`Mseg::gate`, a release or a Retrigger). At a player's velocities
+  (`PLAYED`) the plain sine clicked 384 times in Dyad on the old core. Poly never did because each voice
+  starts from nought. When a fault is "in one mode and not another", look for what the other mode starts
+  afresh.
+- **Two ways of smoothing the step clicked in their own ways.** Carrying the level into the new scale
+  left a softer note over the new peak, and its 2 ms attack brought it down: a click. Gliding the scale
+  while the attack restarted made a softer Retrigger rise for 2 ms and fall for 10, a bump. What holds:
+  under the new peak the attack climbs from the level heard; over it the envelope stands at the peak and
+  the scale glides down (`kVelocityGlideMs`). One velocity is untouched to the bit.
+- **The band under the cut is where a bass clicks, and where its notes start.** `low_clicks` reads 4 to
+  15 kHz, where Round bass's velocity steps were twice as loud as above 15 kHz; below 4 kHz a bass's own
+  harmonics and its filter opening are the band. A fast attack's start reads there too (Plucked wire's
+  1 ms, 0.0109 in Poly), so the bank is held to Poly on the same passages - the owner's own reference -
+  and only the two sounds named to a fixed bound.
+- **A routed FM index barks in Dyad and Mono at every note.** Bass under the felt piano's key and
+  Envelope card routes read 0.0031 in the low band at a change of velocity (0.0008 with either alone):
+  the route steps the index of a voice that is still sounding, the Tine pianos' bark at a chord. It is
+  the held routes' walk, not the envelope, and is left as it was; the check holds such a sound with its
+  FM routes out and prints the figure with them.
+- **A note is its key and its strike, not its pitch.** Under the pedal a key comes up and its note stays,
+  so a key struck again was the pitch already held, in the keyboard (`applyNotesTo`) and in the voices
+  (`reconcileVoices`). `Held::strike` counts each key's strikes; Poly strikes the same voice's envelopes
+  again (`Mseg::restrike`) and its Mallet, Dyad and Mono strike theirs whatever Retrigger says. A second
+  voice beside the first was tried first: in step with it, a sustained sound doubled for its release.
+- **A stage switched in for "any route" is switched in for both hands.** The voice's shaper came in on
+  any route to the drive or the fold, and the Picture's Memory pushes the fold, so one hand's Picture
+  ran the other's shaper at nought - not the identity, since it is oversampled. Each route says which
+  hands it can reach (`Route::reachA`, `reachB`), from its depths before the fade, and from the loop's
+  parts each block because a move of the Picture amount rewrites them in place. `handshaper.py`.
