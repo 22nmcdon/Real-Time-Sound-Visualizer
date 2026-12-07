@@ -6,6 +6,7 @@ The listening page and numbers behind "Round 8 of the piano" in `web/docs/lead-o
     python3 web/docs/listening/lead-over-bed/piano8/study8.py         # the clips, the taper's pairs, the measures, the costs: audio/, results8.json
     python3 web/docs/listening/lead-over-bed/piano8/page8.py          # index.html
     python3 web/docs/listening/lead-over-bed/piano8/seeds8.py         # round 7's regions under other phase draws: seeds8.json
+    python3 web/docs/listening/lead-over-bed/piano8/behind8.py        # what regions add behind the top notes: audio/behind-*, behind8.json
     python3 web/docs/listening/lead-over-bed/piano8/zones.py          # which keys drive which of the board's six points
 
 `piano8_render.cpp` is round 7's renderer with one more change, `balanced` (`piano8.h`); the scripts write round 7's best

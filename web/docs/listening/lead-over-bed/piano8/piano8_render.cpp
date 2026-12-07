@@ -9,6 +9,7 @@
 //   regions  each key drives the board at its own point along its bridge (piano7.h's Regions)
 //   balanced with regions: under 300 Hz the base's drive, above it each mode at each point only its sign, each key its
 //            nearest point (piano8.h)
+//   dense=N  the board's modes above 300 Hz N times as dense, at the same power (piano8.h's densify; a question only)
 //   seed=N   with regions: round 7's regions with another phase draw (piano8.h's SeededRegions)
 //   phantom  the bass's phantom partials (piano2.h's phantomOnly)
 //   duplex   the strings' undamped rear lengths (piano7.h's Duplex)
@@ -71,6 +72,7 @@ int main(int argc, char** argv) {
   struct Live { int idx; std::unique_ptr<piano2::Voice> v; double g; };
   std::vector<Live> live;
   piano4::Board4 board(fs, true, true), knockBoard(fs, true, true);
+  { const auto dp = model.find("dense="); if (dp != std::string::npos) piano8::densify(board, std::stoi(model.substr(dp + 6)), fs); }
   piano4::Frame fr(fs); piano4::Halo hl(fs); piano5::HaloKeyed hk(fs);
   hl.gain = 0.005; hk.gain = 0.005;
   HP2 hpDry(fs, bBass ? 60.0 : 90.0);

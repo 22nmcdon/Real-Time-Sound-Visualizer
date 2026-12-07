@@ -37,4 +37,43 @@ struct SeededRegions : piano7::Regions {
   }
 };
 
+// The board with its modes made denser above 300 Hz (the study's "What sits behind the top notes", a question only).
+// DenseBoard spaces its modes about 52 Hz apart above 300 Hz, where their bandwidth eta f is 15 to 35 Hz at 500 Hz to
+// 1 kHz: a modal overlap under one, separate resonances. Here the 32 modes under 300 Hz are kept as drawn, and the 224
+// above are drawn again `density` times as many, with the same loss law and the same weight law over sqrt(density),
+// so the board's white-noise power above 300 Hz is the same; then Board4's radiation, S and levels, as Board4 does them.
+inline void densify(piano4::Board4& bd, int density, double fs) {
+  if (density <= 1) return;
+  piano4::Board4 old = bd;
+  bd.m = piano4::Modes(); bd.gl.clear(); bd.gr.clear(); bd.gm.clear(); bd.gs.clear();
+  uint32_t h = 0x51ed2701u;
+  auto u01 = [&]() { h ^= h << 13; h ^= h >> 17; h ^= h << 5; return (h & 0xffffff) / 16777215.0; };
+  auto addMode = [&](double f, double gl, double gr) {
+    const double eta = 0.015 + 0.02 * std::sqrt(f / 1000);
+    bd.m.add(f, piano::kPi * f * eta, fs);
+    const double s = bd.radiation ? std::sqrt(piano4::Board4::sigmaRad(f)) : 1.0;
+    bd.gl.push_back(gl * s); bd.gr.push_back(gr * s); bd.gm.push_back(gl * s);
+  };
+  for (std::size_t i = 0; i < old.m.size(); i++) if (old.m.f[i] < 300) {
+    bd.m.pr.push_back(old.m.pr[i]); bd.m.pi.push_back(old.m.pi[i]); bd.m.zr.push_back(0); bd.m.zi.push_back(0); bd.m.f.push_back(old.m.f[i]);
+    bd.gl.push_back(old.gl[i]); bd.gr.push_back(old.gr[i]); bd.gm.push_back(old.gm[i]);
+  }
+  const int n = 224 * density;
+  for (int i = 0; i < n; i++) {
+    const double f = 300 + (12000 - 300) * (i + u01()) / n, g = 1 / std::sqrt(f / 300) / std::sqrt(static_cast<double>(density));
+    const double gl = g * (0.5 + 0.5 * u01()) * (u01() < 0.5 ? -1 : 1), gr = g * (0.5 + 0.5 * u01()) * (u01() < 0.5 ? -1 : 1);
+    addMode(f, gl, gr);
+  }
+  uint32_t hs = 0x2545f491u; double sum = 0, cnt = 0;
+  for (std::size_t i = 0; i < bd.m.size(); i++) {
+    hs ^= hs << 13; hs ^= hs >> 17; hs ^= hs << 5;
+    const double ramp = std::clamp((bd.m.f[i] - 150) / 250, 0.0, 1.0);
+    bd.gs.push_back(ramp * std::fabs(bd.gm[i]) * ((hs & 1) ? 1 : -1)); sum += bd.gs.back(); if (ramp > 0) cnt++;
+  }
+  for (std::size_t i = 0; i < bd.m.size(); i++) if (bd.gs[i] != 0) bd.gs[i] -= sum / cnt;
+  double eM = 0, eS = 0;
+  for (std::size_t i = 0; i < bd.m.size(); i++) { eM += bd.m.whiteGain(i, bd.gm[i]); eS += bd.m.whiteGain(i, bd.gs[i]); }
+  bd.scale = 1 / std::sqrt(eM); bd.sScale = piano4::Board4::kSide * 0.5 * std::sqrt(eM / eS) * bd.scale;
+}
+
 }  // namespace piano8

@@ -1352,6 +1352,25 @@ edge in one step, not key by key.
 - **Costs:** a voice is 1.1 per cent of a core. Over the base, the regions cost 3.8 per cent and balanced
   3.5.
 
+### What sits behind the top notes
+
+The owner heard regions as "a big improvement" with "almost like some sort of ambient resonance that sits
+in behind the sound", most in the higher notes. The page plays the exact difference, regions minus base,
+on the top passage, C6 and C7 (`behind8.py`; base minus base is silent to the sample).
+
+- **It is the note's own partials, not anything added.** Nearly all of the difference lies on them. Off
+  them, regions leave the sound as it was or quieter, and the board's modes there die in about 60 ms.
+- **Above C5 a held note is its fundamental after the first second.** So what regions change, heard, is
+  how loud each treble note's sustained fundamental is against its unchanged strike: C5's 8 dB down, C6's
+  9 up, C7's 5 down. Where it is lifted, a pure tone rises behind the strike and lasts (at C6 a T60 of
+  2.0 s against the note's 1.0), and each zone does it to its own notes.
+- **Not mainly the board's sparse modes.** With the board's modes two and four times as dense above
+  300 Hz at the same power, the heard partials' swing falls only from 6.7 dB RMS to 5.7. Two sums of
+  randomly signed modes differ about as much however many modes go into them.
+
+The question for round 9, with the research the owner may send: how far a real board's transfer swings
+from key to key at one frequency, and how much of the sustain the dry string should carry against the board.
+
 ### Questions for the owner
 
 1. **Can you hear the taper now, and is the top's knock right?**

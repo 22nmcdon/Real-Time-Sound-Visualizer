@@ -14,6 +14,7 @@ WHAT = {
 }
 R = json.load(open(os.path.join(HERE, "results8.json")))
 SEEDS = json.load(open(os.path.join(HERE, "seeds8.json")))
+BH = json.load(open(os.path.join(HERE, "behind8.json")))
 M = R["measures"]
 CSS = open(os.path.join(os.path.dirname(HERE), "page_css.txt")).read()
 E = html.escape
@@ -105,6 +106,30 @@ def seed_words():
         far = max(d.items(), key=lambda kv: abs(kv[1]))
         out.append("draw %s, C3 %+.0f dB and furthest %s %+.0f" % (hex(int(s)), d["48"], Z.name(int(far[0])), far[1]))
     return "; ".join(out[1:]) + " (round 7's own draw: C3 %+.0f)" % SEEDS[list(SEEDS)[0]]["48"]
+
+PAIRNAME = {"regions": "Regions", "balanced": "Regions, balanced", "dense2": "Regions, board twice as dense", "dense4": "Regions, board four times as dense"}
+def behind_clips():
+    out = []
+    for what, title in (("top", "The top passage"), ("C6", "C6 alone, at 80"), ("C7", "C7 alone, at 80")):
+        cards = [card(BH["clips"]["behind-%s-regions" % what]["ref"], "ref")]
+        for name in ("regions", "balanced", "dense4"):
+            c = dict(BH["clips"]["behind-%s-%s" % (what, name)]); c["what"] = PAIRNAME[name] + " minus its base"
+            cards.append(card(c, "proto"))
+        out.append('<h3>%s</h3><div class="clips">%s</div>' % (title, "".join(cards)))
+    return "".join(out)
+def behind_table():
+    rows = []
+    for name in ("regions", "balanced"):
+        for nt, m in BH["pairs"][name].items():
+            big = sorted(m["partials"], key=lambda q: -abs(q["change_db"]))[:2]
+            rows.append([E("%s, %s" % (PAIRNAME[name], nt)), "%+.1f" % m["diff_vs_note_db"], "%.1f" % m["diff_on_partials_share_db"],
+                         "%+.1f" % m["off_partials_change_db"], "%.2f / %.2f" % (m["t60_diff"] or 0, m["t60_note"] or 0),
+                         ", ".join("partial %d (%.0f Hz) %+.0f dB" % (q["n"], q["hz"], q["change_db"]) for q in big)])
+    return tab(["Note, held 2 s at 80", "The difference against the note, dB", "Of the difference, on the note's partials, dB",
+                "Off the partials, regions against base, dB", "T60, difference / note, s", "The partials changed most, 1-2 s"], rows)
+def swing_table():
+    return tab(["Every third key C5 to C8, the partials within 40 dB of the strongest, 1-2 s, against its own base", "RMS change, dB", "Furthest", "Over 6 dB"],
+               [[E(PAIRNAME[n]), "%.1f" % v["rms_db"], "%+.1f" % v["worst_db"], "%.0f per cent" % (100 * v["over_6db"])] for n, v in BH["swing"].items()])
 
 def zone_words(runs):
     out = []
@@ -224,7 +249,42 @@ each lower if it would peak over -1 dBFS).</p>
 twin included.</p>
 <h3>Costs</h3><p>A voice: %(v).2f per cent of a core on this machine. Over the base, shared, as timed (the timer's noise here is about 1.5 per cent):</p>%(costs)s
 
-<h2>6. Questions for you</h2>
+<h2>6. What sits behind the top notes</h2>
+<p>The owner heard regions as a big improvement, but with "almost like some sort of ambient resonance that sits in behind the sound", most in the
+higher notes. Here is what regions change there. Each <i>what regions add</i> clip is the regions' render minus the base's, the same notes from the same program,
+subtracted sample for sample under the gain the base's clip gets (beside it). Base minus base is silent, to the sample; regions minus base is not
+(<code>behind8.py</code>'s nulls).</p>
+%(bclips)s
+<div class="box numbers-box">
+<p><b>What the difference is: the treble's sustained fundamentals, louder or softer.</b></p>
+<ul>
+<li><b>It is the note's own partials, not anything added.</b> Nearly all of the difference lies on the note's partials (third column, within
+a dB of all of it from C5 to C7). Off them, regions leave the sound as it was or quieter (fourth column). It is not the board ringing on its own: its
+modes there die in about 60 ms.</li>
+<li><b>Above C5 a held note is its fundamental after the first second</b>, the second partial 30 dB under it and the rest far under. So what
+regions change, heard, is how loud each treble note's sustained fundamental is against its strike: C5's down 8 dB (12 balanced), C6's up 9 (7
+balanced), C7's down 5 (6 balanced).</li>
+<li><b>The strike is unchanged, the sustain is not.</b> The dry string carries the attack the same in both, so where a zone lifts the sustained
+fundamental, a pure tone rises behind the strike and lasts: at C6 the difference has a T60 of 2.0 s against the note's 1.0. Each zone does this
+to its own notes, so in a passage some notes carry a tone behind them and others lose theirs.</li>
+</ul>
+</div>
+%(btable)s
+<p><b>The suspicion: sparse board modes.</b> Above 300 Hz the board's modes are about 52 Hz apart, and at 500 Hz to 1 kHz their bandwidth is
+15 to 35 Hz: a modal overlap under one, separate resonances. Made two and four times as dense at the same power (a question only,
+<code>piano8.h</code>'s <code>densify</code>), the swing of the partials that are heard (within 40 dB of the note's strongest) falls by only about
+a dB:</p>
+%(bswing)s
+<p><b>So it is not mainly the sparseness, and the halo does not go.</b> A partial is one frequency. The board's response there is a sum of the
+modes near it, each with a sign; with regions, each key's sum has other weights. Two such sums differ about as much however many modes go into
+them (a sum of many randomly signed terms has the same spread of sizes as a sum of a few, a Rayleigh spread), so a denser board leaves each partial's
+change from the base nearly as large. A real board does the same: its mobility at a frequency varies from one bridge
+point to the next. What the owner hears in regions is that every key used to share one colouring; with regions each zone has its own,
+and where it lifts a sustained fundamental by 7 to 9 dB, that fundamental is heard as a tone of its own behind the strike. The next step is round 9's, with the research the owner
+may send on how a real board should be modelled: how far a real board's transfer swings from key to key at a single frequency, and whether the
+dry string should carry more of the sustain against the board.</p>
+
+<h2>7. Questions for you</h2>
 <div class="box decide-box"><ol>
 <li><b>Can you hear the taper now, and is the top's knock right?</b> (Too much, too little, or right at C7 and C8?)</li>
 <li><b>Regions, regions balanced, or neither?</b></li>
@@ -233,7 +293,7 @@ twin included.</p>
 </main></body></html>
 """
 open(os.path.join(HERE, "index.html"), "w").write(page % dict(
-    css=CSS, seeds=E(seed_words()), taper="".join(taper_rows), svg=svg_board(), interp=E(zone_words(Z.interpolated())), near=E(zone_words(Z.nearest())),
+    css=CSS, seeds=E(seed_words()), bclips=behind_clips(), btable=behind_table(), bswing=swing_table(), taper="".join(taper_rows), svg=svg_board(), interp=E(zone_words(Z.interpolated())), near=E(zone_words(Z.nearest())),
     ab="".join(ab(m) for m, _ in VARIANTS), bass=bass, even=even, stereo=stereo, clk=clk, costs=costs, v=100 * cost["base_per_voice"],
     g2r7=r7["43"]["upper_fall"], g2r8=b8["43"]["upper_fall"], c2r7=r7["36"]["upper_fall"], c2r8=b8["36"]["upper_fall"],
     c3reg=M["bass"]["r8+regions"]["48"]["l1_less_max_db"], c3bal=M["bass"]["r8+regions+balanced"]["48"]["l1_less_max_db"], c3base=b8["48"]["l1_less_max_db"]))
