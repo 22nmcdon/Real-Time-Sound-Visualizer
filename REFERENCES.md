@@ -296,6 +296,25 @@ Round 10 (7 Dec; "Round 10 of the piano", voicing across touch and the bass):
   response was found to fall about 7 dB an octave (study 2b).
 - **Julien Bensa et al.** (above): the bass's upper partials' losses, the bridge share's target (change 3).
 
+Round 10, the hammer (7 Dec; after the owner's hammer research, `web/docs/listening/lead-over-bed/piano10/research-hammers.md`):
+
+- **Anatoli Stulov**, "Physical modelling of the piano string scale", *Applied Acoustics* 69 (2008): the only A0-C8 hammer
+  set, laws for the mass, the static stiffness Q0, p and the retarded time alpha of his three-parameter felt, the research
+  hammer's backbone; and "Experimental and computational studies of piano hammers", *Acta Acustica united with Acustica*
+  91 (2005): voicing lowers the stiffness and changes p for good, the reason the backbone is refitted to voiced hammers.
+- **Daniel A. Russell and Thomas D. Rossing** (above): their Table I of f_max = a v^b for a voiced Steinway D's hammers,
+  A0 to F7, the research hammer's fit; their "up to 50 partials" at A0, one of the bass's two targets.
+- **Juliette Chabassier, Antoine Chaigne and Patrick Joly** (above), Table III, and **Juliette Chabassier and Marc
+  Duruflé**, "Physical parameters for piano modeling", INRIA RT-0425 (2012): a Steinway D's strike ratios, 0.129 to
+  0.120, the research hammer's strike points with Stulov's Estonia data.
+- **Donald E. Hall**, "Piano string excitation. VI: Nonlinear modeling", *JASA* 92 (1992), via the research, and his KTH
+  lectures: technicians voice stiffness within 5 to 10 per cent, the scatter study; multiple contacts in the bass
+  (**Anders Askenfelt and Erik V. Jansson**, "From touch to string vibrations. III", *JASA* 93 (1993)), the re-contact hold.
+- **Jim Woodhouse**, *Euphonics* (online), section 12.2: Chaigne and Askenfelt's K and p at C2, C4 and C7 as quoted, the
+  check on round 2's values (their masses, which round 1's code carries, are unverified secondhand figures).
+- **The Renner and Baldassin voicing guide** and **US patent 7,196,257**: voicing at two dynamics, pp at the crown and ff
+  at the shoulders, the two-anchor voicing of change 1b.
+
 - **Balázs Bank, Stefano Zambon and Federico Fontana**, "A Modal-Based Real-Time Piano
   Synthesizer", *IEEE Transactions on Audio, Speech, and Language Processing* 18(4) (2010): the
   cheaper way to sympathetic resonance, named as the way down if its cost matters.
