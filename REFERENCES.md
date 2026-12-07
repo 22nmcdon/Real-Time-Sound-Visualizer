@@ -96,6 +96,46 @@ into the code (JUCE, a library, a table) are a separate, legal matter and live w
   equal harmonics, pi k (k - 1) / N, that keep their spectrum and lower their crest: the Mallet's
   eight harmonics (`orbitStrike`), which all in phase, round 1's, rang the bank as a pulse train.
 
+### A modelled piano (5 Dec; the lead-over-bed study, `web/docs/lead-over-bed.md`)
+
+- **Harvey Fletcher, E. Donnell Blackham and Richard Stratton**, "Quality of Piano Tones", *JASA*
+  34(6) (1962). Inharmonicity, f_n = n f0 sqrt(1 + B n^2), and its range up the keyboard: the
+  prototypes' stretch.
+- **Neville H. Fletcher and Thomas D. Rossing**, *The Physics of Musical Instruments*, Springer (2nd
+  ed. 1998), the piano chapter: B by key, the strike point near an eighth, the decay times.
+- **Gabriel Weinreich**, "Coupled piano strings" (above, under Axis): the prompt sound and the
+  aftersound, the prototypes' two components a partial and the waveguide's shared bridge.
+- **Donald E. Hall**, "Piano string excitation in the case of small hammer mass", *JASA* 79(1)
+  (1986), and **Anders Askenfelt and Erik V. Jansson**, "From touch to string vibrations", *JASA*
+  88(1) (1990): the hammer's contact time and how it shortens with velocity, the prototypes' hammer.
+- **Anatoli Stulov**, "Hysteretic model of the grand piano hammer felt", *JASA* 97(4) (1995): the
+  felt stiffening as it is struck harder, why a loud note is brighter.
+- **Antoine Chaigne and Anders Askenfelt** (above, under the Mallet): a partial's loss rising with the
+  square of its frequency.
+- **Balázs Bank**, *Physics-based Sound Synthesis of the Piano*, MSc thesis, Budapest University of
+  Technology and Economics / Helsinki University of Technology (2000): the modal-based string and
+  the loss law b1 + b3 w^2 the prototypes use.
+- **Balázs Bank, Federico Avanzini, Gianpaolo Borin, Giovanni De Poli, Federico Fontana and Davide
+  Rocchesso**, "Physically informed signal processing methods for piano sound synthesis: a research
+  overview", *EURASIP J. Applied Signal Processing* 2003(10): the survey the study's methods follow.
+- **Julius O. Smith III**, "Physical Modeling Using Digital Waveguides", *Computer Music Journal*
+  16(4) (1992): prototype C's strings.
+- **David A. Jaffe and Julius O. Smith III**, "Extensions of the Karplus-Strong Plucked-String
+  Algorithm", *Computer Music Journal* 7(2) (1983): tuning a loop with a fractional allpass.
+- **Scott A. Van Duyne and Julius O. Smith III**, "A Simplified Approach to Modeling Dispersion
+  Caused by Stiffness in Strings and Plates", ICMC 1994: allpasses in the loop for a stiff string.
+- **Jukka Rauhala and Vesa Välimäki**, "Tunable dispersion filter design for piano synthesis", *IEEE
+  Signal Processing Letters* 13(5) (2006): the proper design for C's dispersion, where the study
+  fitted it by search.
+- **Julius O. Smith III and Scott A. Van Duyne**, "Commuted Piano Synthesis", ICMC 1995: the
+  soundboard folded into the excitation; set aside because its response is a recording.
+- **Juliette Chabassier, Antoine Chaigne and Patrick Joly**, "Modeling and simulation of a grand
+  piano", *JASA* 134(1) (2013); **Julien Bensa, Stefan Bilbao, Richard Kronland-Martinet and Julius
+  O. Smith III**, "The simulation of piano string vibration", *JASA* 114(2) (2003); **Stefan
+  Bilbao**, *Numerical Sound Synthesis*, Wiley (2009): finite differences, the ceiling the study
+  measured against and set aside for cost.
+- **ITU-R BS.1770**, the K weighting the listening page's clips are matched by.
+
 ## The screen as memory; scanned synthesis; wave terrain
 
 - **Bill Verplank, Max Mathews and Robert Shaw**, "Scanned Synthesis", ICMC 2000, and **Verplank and
@@ -161,6 +201,8 @@ anything we took from a paper; these are where they began, as far as we know.
 
 ## Products and artists we compared against
 
+- **Modartt Pianoteq**: a physically modelled piano that shows modelling can be good enough to
+  play, the bar the lead-over-bed study's piano is set against (5 Dec).
 - Frequency shifters and shifting delays: Sonic Charge **Echobode**, Valhalla **FreqEcho** (and Sean
   Costello's writing), Xfer **Serum 2**'s Bode, Ableton **Frequency Shifter**, Full Bucket **Frequency
   Shifter**, Polyverse **Filterverse** (BarberPole), Sinevibes **Whirl**, Iron Ether **Arcing Prisms**,

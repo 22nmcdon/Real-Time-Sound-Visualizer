@@ -1,0 +1,192 @@
+{
+ "clips": {
+  "alone-felt": {
+   "id": "alone-felt",
+   "label": "Felt piano, today",
+   "kind": "alone",
+   "audio": "audio/alone-felt.mp3",
+   "lufs": -23.0,
+   "peak": -13.2,
+   "what": "The bank's piano: a triangle through a low pass, chorus and EQ (core)."
+  },
+  "notes-felt": {
+   "id": "notes-felt",
+   "label": "Felt piano, today",
+   "kind": "notes",
+   "audio": "audio/notes-felt.mp3",
+   "lufs": -29.0,
+   "peak": -19.6,
+   "what": "The bank's piano: a triangle through a low pass, chorus and EQ (core)."
+  },
+  "alone-modal": {
+   "id": "alone-modal",
+   "label": "A: Modal strings",
+   "kind": "alone",
+   "audio": "audio/alone-modal.mp3",
+   "lufs": -23.0,
+   "peak": -3.7,
+   "what": "Decaying partials a note, stretched, struck at an eighth, two stages of decay."
+  },
+  "notes-modal": {
+   "id": "notes-modal",
+   "label": "A: Modal strings",
+   "kind": "notes",
+   "audio": "audio/notes-modal.mp3",
+   "lufs": -29.0,
+   "peak": -5.6,
+   "what": "Decaying partials a note, stretched, struck at an eighth, two stages of decay."
+  },
+  "alone-board": {
+   "id": "alone-board",
+   "label": "B: Modal strings and soundboard",
+   "kind": "alone",
+   "audio": "audio/alone-board.mp3",
+   "lufs": -23.0,
+   "peak": -3.0,
+   "what": "A, with a third string above the bass, a soundboard and the hammer's thump."
+  },
+  "notes-board": {
+   "id": "notes-board",
+   "label": "B: Modal strings and soundboard",
+   "kind": "notes",
+   "audio": "audio/notes-board.mp3",
+   "lufs": -29.0,
+   "peak": -4.9,
+   "what": "A, with a third string above the bass, a soundboard and the hammer's thump."
+  },
+  "alone-guide": {
+   "id": "alone-guide",
+   "label": "C: Waveguide strings",
+   "kind": "alone",
+   "audio": "audio/alone-guide.mp3",
+   "lufs": -23.0,
+   "peak": -4.4,
+   "what": "Two coupled delay-loop strings a note, stiff and lossy, through the same soundboard."
+  },
+  "notes-guide": {
+   "id": "notes-guide",
+   "label": "C: Waveguide strings",
+   "kind": "notes",
+   "audio": "audio/notes-guide.mp3",
+   "lufs": -29.0,
+   "peak": -8.1,
+   "what": "Two coupled delay-loop strings a note, stiff and lossy, through the same soundboard."
+  },
+  "bed": {
+   "id": "bed",
+   "label": "The owner's bed alone",
+   "kind": "bed",
+   "audio": "audio/bed.mp3",
+   "lufs": -27.0,
+   "peak": -12.7,
+   "what": "Their setup code as sent, through the core."
+  },
+  "over-felt": {
+   "id": "over-felt",
+   "label": "Felt piano, today over the bed",
+   "kind": "over",
+   "audio": "audio/over-felt.mp3",
+   "lufs": -22.3,
+   "peak": -9.7,
+   "what": "The bank's piano: a triangle through a low pass, chorus and EQ (core)."
+  },
+  "over-modal": {
+   "id": "over-modal",
+   "label": "A: Modal strings over the bed",
+   "kind": "over",
+   "audio": "audio/over-modal.mp3",
+   "lufs": -22.2,
+   "peak": -5.1,
+   "what": "Decaying partials a note, stretched, struck at an eighth, two stages of decay."
+  },
+  "over-board": {
+   "id": "over-board",
+   "label": "B: Modal strings and soundboard over the bed",
+   "kind": "over",
+   "audio": "audio/over-board.mp3",
+   "lufs": -22.2,
+   "peak": -4.4,
+   "what": "A, with a third string above the bass, a soundboard and the hammer's thump."
+  },
+  "over-guide": {
+   "id": "over-guide",
+   "label": "C: Waveguide strings over the bed",
+   "kind": "over",
+   "audio": "audio/over-guide.mp3",
+   "lufs": -22.2,
+   "peak": -5.7,
+   "what": "Two coupled delay-loop strings a note, stiff and lossy, through the same soundboard."
+  },
+  "layer-A": {
+   "id": "layer-A",
+   "label": "Today's Layer: the bed reads its own figure",
+   "kind": "layer",
+   "audio": "audio/layer-A.mp3",
+   "lufs": -22.3,
+   "peak": -13.2,
+   "what": "One setup: lower hand the bed, upper hand Felt piano with Scan and Picture at nought, its ambience off."
+  },
+  "layer-both": {
+   "id": "layer-both",
+   "label": "The same, the bed reading both figures",
+   "kind": "layer",
+   "audio": "audio/layer-both.mp3",
+   "lufs": -22.3,
+   "peak": -13.1,
+   "what": "As before, but the lower hand's Scan reads both hands' figures averaged (scanReadsA both)."
+  }
+ },
+ "reads": {
+  "A": -142.2,
+  "both": -7.4,
+  "B": -4.0
+ },
+ "reads_null": 8.2,
+ "limiter_db": -4.3,
+ "edits_today": [
+  "bAmp",
+  "bAtk",
+  "bDec",
+  "bPictureAmount",
+  "bPlane",
+  "bRel",
+  "bScan",
+  "bScanStrike",
+  "bShape",
+  "bSus",
+  "bVcf",
+  "bVcfAtk",
+  "bVcfCut",
+  "bVcfDec",
+  "bVcfEnv",
+  "bVcfRel",
+  "bVcfSus",
+  "bVcfTrack",
+  "bVcfVel",
+  "ch1.depth.b",
+  "ch1.mix.b",
+  "ch1.rate.b",
+  "dl1.mix.b",
+  "eq1.cutLowFreq.b",
+  "eq1.cutLowOn.b",
+  "eq1.high.b",
+  "eq1.highFreq.b",
+  "eq1.low.b",
+  "eq1.lowFreq.b",
+  "eq1.on.b",
+  "layerPair",
+  "layers",
+  "ph1.mix.b",
+  "rv1.mix.b",
+  "scanReadsA",
+  "sp1.offset.b",
+  "sp1.swing.b",
+  "sp1.turn.b",
+  "sp1.width.b"
+ ],
+ "cost": {
+  "modal": 0.0018497032562507342,
+  "board": 0.004220157999999685,
+  "guide": 0.0014969469312504202
+ }
+}
