@@ -213,6 +213,14 @@ the owner's second research, `piano4/research.md`):
   more loss on it, and the halo driven from the board as their secondary resonators are.
 - **Alan Blumlein** (under stereo, below): mid and side, L = M + S and R = M - S, the stereo of round 4.
 
+Round 5 (7 Dec; "Round 5 of the piano" in the same doc, `web/docs/listening/lead-over-bed/piano5/`):
+
+- **Robert Bristow-Johnson**, "Cookbook formulae for audio EQ biquad filter coefficients" (the Audio EQ
+  Cookbook): the constant-peak band pass, three in series a third of an octave wide, with which the side's bound
+  reads each band of the mid and the side (and the high and low passes of rounds 4 and 5).
+- **Julien Bensa et al.** and **Chris Haigh, John Dunkerley and Mark Rogers** (above, round 4): the losses the top
+  is fitted to key by key, and the undamped strings the halo keeps, less the struck key's own.
+
 - **Balázs Bank, Stefano Zambon and Federico Fontana**, "A Modal-Based Real-Time Piano
   Synthesizer", *IEEE Transactions on Audio, Speech, and Language Processing* 18(4) (2010): the
   cheaper way to sympathetic resonance, named as the way down if its cost matters.
