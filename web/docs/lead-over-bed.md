@@ -330,3 +330,173 @@ piece: with Felt piano in it, it would ship the sound the owner said was worse t
 5. **The shared limiter** ducks the bed under a loud lead by up to 4.3 dB on the study's phrase.
    *Recommended: leave it, and set the preset's levels for headroom*; a limiter per hand only if
    you hear the ducking.
+
+## Round 2 of the piano
+
+7 Dec. A study again: nothing under `core/` moved, no preset changed. The page is
+`web/docs/listening/lead-over-bed/piano2/index.html`; the model is `piano2/piano2.h`, which
+includes round 1's `piano.h` and keeps its laws (stretch, decay, strike point, the loss and
+dispersion fits), so what differs from round 1's C is only what is named here.
+
+### What the owner heard in round 1
+
+None of A, B or C sounds like a real piano; **C, the waveguide strings, had the best sound**, and
+is the one to refine (B's engineering advantage, that a modal bank follows pitch moves for
+nothing, matters less on a piano). Their diagnosis: *"it sounds like it is trying to emulate a
+plucked string not a hammered string, and a piano uses the strings in parallel for each note not
+one or two, it also has all of the other strings in the piano as small quiet harmonics that might
+resonate etc. though that isn't nearly as important as the main sound."* Round 2 takes the three
+in that order.
+
+### 1. Hammered, not plucked
+
+Round 1's C added a fixed raised cosine at an eighth of the string. Whatever the string did, the
+same force went in, which is what a pluck is. Round 2's hammer is a mass on a felt spring: the
+string is split at the strike point into a short stretch to the agraffe and a long one to the
+bridge (two delay lines and a third back from the bridge), and at every sample the force is
+solved from how far the felt is squeezed between the moving hammer and the moving string, the
+string answering the force at once (the hammer stepped by symplectic Euler, each string's force
+by Newton on a convex function, which approaches its root from above in a few steps). So contact
+ends when the string throws the hammer off, the wave back from the agraffe meets the felt while
+it is still on (the strike point's comb is shaped by the contact, not fixed), and the hammer can
+come back for a second contact. Three felts, tried one at a time on the same strings:
+
+- **Power law**, F = K d^p (Chaigne and Askenfelt): hammer mass, K and p through their values for
+  C2, C4 and C7, carried on in log at the ends.
+- **Hunt and Crossley**, F = K d^p (1 + mu d'), mu 0.2 s/m: the felt loses energy as it is
+  squeezed fast.
+- **Stulov's hereditary felt**, F = Q0 [d^p - (eps/tau0) int d^p e^-(t-s)/tau0 ds], eps 0.8,
+  tau0 10 us, Q0 (1 - eps) = K: a slow squeeze meets Chaigne's felt, a fast one a stiffer one,
+  and the felt does not give back what it took (integrated exactly over each sample).
+
+And, to tell the hammer from the strings, **round 1's pulse into round 2's strings**. The hammer's
+speed runs from 0.3 m/s at velocity 0 to 5.4 at 127, a constant ratio a step. K is the felt
+against one string; a unison's strings each meet a strip of the face, a third (or a half) of it.
+(Dividing it by a half power or not at all was tried: the top's darkness, below, is the strings'
+loss, not this.)
+
+| Middle C, struck 30 / 80 / 120 | Round 1's pulse | Power law | Hunt-Crossley | Stulov |
+|---|---|---|---|---|
+| Contact, ms | 1.35 / 0.96 / 0.65 | 1.71 / 1.27 / 1.08 | 1.73 / 1.29 / 1.10 | 1.65 / 1.21 / 1.00 |
+| Force shape, soft against hard (1 is one shape) | 1.000 | 0.934 | 0.934 | 0.954 |
+| Hammer's speed kept on leaving (at 80): C2, C4, C7 | - | 0.36, 0.72, 1.00 | 0.32, 0.69, 0.88 | 0.32, 0.66, 0.72 |
+| Partials 6-12 against 1-3, hard less soft: C2, C4, C6, dB | 4.9, 23.4, 34.8 | 3.4, 9.5, 29.8 | 3.3, 8.0, 30.3 | 3.6, 8.4, 30.1 |
+
+Across the keyboard every hammer's contact shortens with velocity at every key (C2 2.8 to 1.3 ms,
+C7 0.9 to 0.4) and from C3 up the keyboard, and every bass key's is longer than every key's from
+C4 up; at C2 struck hard a second contact follows the first.
+
+What the numbers say, since I cannot listen:
+
+- **The step that matters is from the pulse to any hammer.** The pulse is one shape stretched at
+  every velocity (its correlation 1.000, the measure's null); every hammer's force changes shape,
+  with a notch at middle C where the agraffe's wave arrives.
+- **Round 1's pulse brightened too much at middle C, by fiat.** Its contact law shortened 2.7
+  times from soft to hard; a real hammer on a real string shortens only 1.6 times there, because
+  the string throws it off whatever the felt does, so the hammer brightens middle C by 8 to 10 dB
+  (partials 6-12 against 1-3) where the pulse did by 23. In the treble it is the other way round
+  and both brighten by about 30. This may be part of what sounded plucked: a pluck's brightness
+  follows how hard it is plucked; a hammer's follows the string.
+- **The three felts measure alike**: within a decibel on every partial and 5 per cent on contact.
+  Where they differ is what the felt keeps: the power law gives back all it takes, so a C7 hammer
+  leaves at its full speed; Hunt and Crossley keep a little, Stulov the most (0.72), which is what
+  felt measured does. **Stulov's is the one I would choose**, on that and at the same cost, but
+  the choice is the owner's ear's; *Full* uses it.
+
+### 2. Strings in parallel
+
+**One string a note from A0 to F#1, two from G1 to C3, three from C#3 up** - the ten, eighteen and
+sixty that HyperPhysics gives for a grand (makes differ; an Acoustics Today article describes one
+with ten and fifteen). Each string is a little out of tune with its neighbours (within about a
+cent, a fixed scatter by key), all end on one bridge, and the bridge's admittance is set so the
+unison's in-phase motion loses what round 1's did (three times the aftersound's rate more), now
+shared by however many strings there are. The out-of-phase motion does not move the bridge, so
+it lingers, and the mistuning turns it slowly back into motion the bridge hears: the aftersound
+comes from the coupling (Weinreich). The hammer is never level with all three: each string meets
+the felt a few hundredths of a millimetre apart, which puts energy into the out-of-phase motion
+from the first moment. A lone bass string has two polarisations, the vertical one the hammer
+drives and the bridge loses through, and a horizontal one struck half as hard and heard 10 dB
+under, losing a third as much - a lone string's own double decay (Weinreich again); its vertical
+loses five times the aftersound's rate rather than three, or its knee came after the eighth
+second.
+
+| Key | A0 | C2 | C3 | C4 | C5 | C6 | C7 |
+|---|---|---|---|---|---|---|---|
+| Strings | 1 | 2 | 2 | 3 | 3 | 3 | 3 |
+| Fall in the first second / from 3 to 7.5 s, dB/s | 7.2 / 2.2 | 8.6 / 2.0 | 13.1 / 4.2 | 25.0 / 5.5 | 29.6 / 9.1 | 23.4 / 16.0 | 32.5 / 12.3 |
+
+Two stages at every key but C6, where both stages are steep (struck at 90, Stulov). A three-string
+note also beats - a cent apart is a beat every seven seconds at middle C - which is the shimmer of
+a held unison and is why the measure reads the whole note, not the fundamental's band.
+
+### 3. The rest of the piano (*Full*)
+
+- **Sympathetic strings**: one plain loop a key (its loss and a fractional allpass, no
+  stiffness), driven by the force on the bridge from every voice and heard through it, one-way
+  (back into the voices it would be a few per cent, and one-way cannot run away). Undamped above
+  F6 always, every key with the pedal down, less the keys sounding. After a C major chord struck
+  and damped, the top strings leave a tail 39 dB under the strike where there was none; with the
+  pedal down they add half a decibel to the held notes' own tail. The first coupling tried left
+  the damped chord's tail 29 dB under, too loud for a chord a real piano damps.
+- **Phantom partials** in the bass (Conklin; Bank and Sujbert): the square of the bridge force,
+  without its DC, flat and through a resonance at sixteen times the fundamental, fading out by
+  middle C. At C2 struck hard they are 31 dB under the note, and they grow 32.4 dB from 40 to 120
+  where the note grows 16.3: twice, as a product of the string's motion must (the measure's null,
+  a part linear in the note, grows once and fails).
+- **The knock** of the key meeting the keybed and the blow reaching the board (round 1's B's
+  thump, after Askenfelt's transient components), by the hammer's speed squared, louder low.
+- **The damper landing** over about 40 ms, the felt taking the top first, with a soft low knock.
+  (This ramp is in all the round-2 strings; the knock only in *Full*.)
+- **A board of 32 resonances**, round 1's ten and twenty-two more up to about 4.5 kHz.
+
+### What it costs
+
+Per voice, sixteen notes held ten seconds at 48 kHz, as round 1 measured: **0.26 to 0.32 per cent
+of a core**, against round 1's C at 0.15. The difference is the third string; the hammer costs
+nothing measurable, since it acts for a few milliseconds and is then gone. *Full* is 0.32 a voice
+(the phantoms and the knock). The sympathetic strings are a hand's, not a voice's: **1.1 per cent
+of a core with the pedal up** (the twenty above F6) and **2.6 with it down** (all but the sounding
+ones) - each plain string about two-thirds of a voice's string. If that matters, Bank, Zambon and
+Fontana's modal sympathetic resonance (a few resonators a string, only near the played notes'
+partials) is the way down.
+
+### Pitch moves, for C
+
+A waveguide's pitch is its loop's length, so bends, glide and the picture's pitch push all move
+the loop. Within about a semitone the fractional allpass already in each loop can be retuned
+block by block (its delay moves smoothly between a half and one and a half samples, and the
+integer length steps by one with a short crossfade between the two taps when it has to); the
+dispersion's coefficient is a per-key fit, held in a table by semitone and interpolated. A piano
+does not bend, and a glide on one is not a sound anyone knows: the proposal is that **bends and
+the picture's push move the loop within two semitones, and glide re-strikes** (a legato note
+struck again at its pitch). None of this drove the sound.
+
+### Not done
+
+No recording of a real piano was fetched to hold these against: none freely licensed was
+reachable from the session (round 1's Salamander download was refused; this round's fetch of
+Chaigne and Askenfelt's paper was too). Not tried: a bridge with a reactive admittance (Weinreich's
+real-valued bridge locks or beats; a reactive one shapes how), Rauhala and Välimäki's dispersion
+design in place of the search, a loss filter fitted at more than two points, longitudinal modes
+as their own strings, and the bass's brightness when struck hard (partials 6-12 rise only 3 to 4
+dB at C2, where a real bass clangs; its brightness is in partials 20 and up, which the measure
+does not read).
+
+### Recommendation
+
+**Take round 2's strings struck by Stulov's hammer as the piano's voice**, if the owner hears the
+hammer as what was missing; the three felts are a choice for the ear and cost the same. Keep
+*Full*'s parts one at a time by ear: the knock and the damper are cheap; the sympathetic strings
+are a hand's 1 to 2.6 per cent and only worth it if heard. Next round, if wanted: the bass's
+brightness, a reactive bridge, and a recording to fit against if one can be reached.
+
+### Questions for the owner
+
+1. **Does the hammer stop it sounding plucked?** Round 1's C, the strings with the old pulse and
+   the three hammers are side by side; the second tells you whether it was the strike or the
+   strings.
+2. **Can you hear the three felts apart?** *Recommended: Stulov*, if not.
+3. **Full: a piano in a room, or only busier?** And if better, which part - the halo with the
+   pedal, the knock, the bass?
+4. **Is it a piano yet?** If not, what is most wrong: the attack, the tail, the top, the bass?
+5. **Pitch moves:** is "bends within two semitones, glide re-strikes" right for a piano?

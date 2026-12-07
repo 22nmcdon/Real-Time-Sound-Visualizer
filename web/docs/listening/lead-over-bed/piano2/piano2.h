@@ -1,0 +1,449 @@
+// Round 2 of the lead-over-bed study's piano (7 Dec): round 1's C, the
+// waveguide strings, struck by a hammer rather than a pulse, with the strings a
+// piano has. Study-only, like ../piano.h, whose laws (stretch, decay, strike
+// point, the dispersion fit) it reuses unchanged so that the only differences
+// from round 1 are the ones named here. Nothing under core/ includes it.
+//
+// What changed from round 1, in the owner's order:
+//
+// 1. A hammer, not a pulse. Round 1 added a fixed raised cosine at an eighth
+//    of the string: whatever the string did, the same force went in, which is
+//    what a pluck is. Here the hammer is a mass on a felt spring, moving, and
+//    the force at every sample is solved from how far the felt is squeezed
+//    between the hammer and the string as the string moves under it (Chaigne
+//    and Askenfelt 1994; Van Duyne, Pierce and Smith's wave digital hammer
+//    1994; Bank 2000). So the string pushes back: contact shortens as the
+//    hammer is faster and the felt stiffer, the waves reflected from the
+//    agraffe come back while the felt is still on the string (the comb is
+//    shaped by the contact, not fixed), and the hammer leaves when the string
+//    throws it off - and can come back. Three felt laws, one at a time:
+//      power   F = K d^p                          (Chaigne and Askenfelt)
+//      hc      F = K d^p (1 + mu d')               (Hunt and Crossley 1975)
+//      stulov  F = Q0 [d^p - eps/tau0 int d^p e^-(t-s)/tau0 ds]   (Stulov 1995)
+//    and, to tell the hammer from the strings, "pulse": round 1's pulse into
+//    round 2's strings.
+// 2. Strings as a piano has them: one in the lowest ten notes (A0 to F#1),
+//    two in the next eighteen (G1 to C3), three from C#3 up (the count
+//    HyperPhysics gives for a grand; makes vary). Each a little out of tune
+//    with its neighbours, all ending on one bridge whose motion they share, so
+//    the in-phase motion pushes the bridge and dies fast and the rest lingers
+//    (Weinreich 1977). A single string has two polarisations, the vertical one
+//    the hammer drives and a horizontal one it barely touches, which is a
+//    lone bass string's double decay (Weinreich again). The hammer is never
+//    level with all three strings: each meets the felt a few hundredths of a
+//    millimetre apart, which starts the unison's out-of-phase motion.
+// 3. The rest of the piano ("full", on the hammer chosen): the strings not
+//    damped ring in sympathy with the bridge (above F6 always, all of them
+//    with the pedal down), the bass's longitudinal "phantom" partials, the
+//    damper's landing, and a soundboard of 32 resonances in place of ten.
+#pragma once
+#include "../piano.h"
+#include <array>
+
+namespace piano2 {
+
+using piano::kPi;
+using piano::hzOf;
+
+enum class Hammer { Pulse, Power, HC, Stulov };
+
+// ---------------------------------------------------------------------------
+// The piano's dimensions by key. Speaking lengths after the usual scaling (a
+// shade under an octave's halving per octave in the treble, much slower in the
+// wound bass, where a case limits them); tension about 750 N in the treble,
+// more in the bass. The string's mass follows from its pitch, and its wave
+// impedance R = T / (2 L f0) is what the hammer and the bridge push against.
+inline int stringsOf(int key) { return key <= 30 ? 1 : key <= 48 ? 2 : 3; }
+inline double lengthOf(int key) {
+  const double l48 = 0.62 * std::pow(2.0, 12 * 0.88 / 12.0);
+  return key >= 48 ? 0.62 * std::pow(2.0, -(key - 60) * 0.88 / 12.0) : l48 * std::pow(2.0, (48 - key) * 0.35 / 12.0);
+}
+inline double tensionOf(int key) { return key >= 48 ? 750.0 : 750.0 + 650.0 * (48 - key) / 27.0; }
+inline double impedanceOf(int key) { return tensionOf(key) / (2 * lengthOf(key) * hzOf(key)); }
+
+// The hammer by key: piecewise in log through the values Chaigne and Askenfelt (1994, part II)
+// list for C2, C4 and C7 - mass 4.9, 2.97 and 2.2 g; felt K 4.0e8, 4.5e9 and 1.0e12 N/m^p; p 2.3,
+// 2.5 and 3.0 - carried on at the ends. (Their paper could not be fetched in this session; the
+// values are as Bank's thesis and the waveguide literature quote them.)
+inline double interp(int key, const double* k, const double* v, int n) {
+  if (key <= k[0]) return v[0] + (v[1] - v[0]) * (key - k[0]) / (k[1] - k[0]);
+  for (int i = 1; i < n; i++) if (key <= k[i]) return v[i - 1] + (v[i] - v[i - 1]) * (key - k[i - 1]) / (k[i] - k[i - 1]);
+  return v[n - 1] + (v[n - 1] - v[n - 2]) * (key - k[n - 1]) / (k[n - 1] - k[n - 2]);
+}
+inline double hammerMass(int key) {
+  const double k[] = { 36, 60, 96 }, v[] = { 4.9e-3, 2.97e-3, 2.2e-3 };
+  return std::clamp(interp(key, k, v, 3), 2.0e-3, 7.0e-3);
+}
+inline double feltK(int key) { const double k[] = { 36, 60, 96 }, v[] = { 8.60, 9.653, 12.0 }; return std::pow(10.0, interp(key, k, v, 3)); }
+inline double feltP(int key) { const double k[] = { 36, 60, 96 }, v[] = { 2.3, 2.5, 3.0 }; return std::clamp(interp(key, k, v, 3), 2.2, 3.2); }
+// The hammer's speed at the string from a MIDI velocity: 0.3 m/s at the softest, 5.4 at the
+// hardest, a ratio per step (the range Askenfelt and Jansson measured from pp to ff).
+inline double hammerSpeed(double v01) { return 0.3 * std::pow(18.0, std::clamp(v01, 0.0, 1.0)); }
+// Hunt and Crossley's damping, s/m: enough to lose about a fifth of the hammer's speed to the felt
+// at a mezzo-forte strike (their restitution law, e = 1 - (2/3) mu v).
+constexpr double kHCMu = 0.2;
+// Stulov's hereditary felt: eps of the felt's force relaxes away over tau0. His fits put eps near
+// 0.9 and tau0 at microseconds; we take 0.8 and 10 us, and set Q0 so that the slowly-loaded felt
+// is Chaigne and Askenfelt's (Q0 (1 - eps) = K): a fast strike then meets a stiffer felt.
+inline double kSpread = 1.0;   // how the felt's stiffness divides over the unison (Voice::start); 0.5 and 0 were tried, 7 Dec: the top's darkness is the strings' loss, not this
+constexpr double kStulovEps = 0.8, kStulovTau = 1.0e-5;
+
+// The unison's mistuning, cents, a fixed scatter by key within about a cent (Weinreich's tuners).
+inline double scatter(int key, int i) {
+  uint32_t h = 2166136261u ^ static_cast<uint32_t>(key * 7919 + i * 104729);
+  h ^= h >> 13; h *= 0x5bd1e995u; h ^= h >> 15;
+  return (h & 0xffff) / 65535.0 * 2 - 1;
+}
+
+// ---------------------------------------------------------------------------
+// A delay line read d samples after it was written.
+struct Line {
+  std::vector<double> b; int w = 0;
+  void make(int n) { b.assign(static_cast<std::size_t>(n + 2), 0.0); w = 0; }
+  double read(int d) const { int r = w - d; if (r < 0) r += static_cast<int>(b.size()); return b[static_cast<std::size_t>(r)]; }
+  void write(double x) { b[static_cast<std::size_t>(w)] = x; if (++w == static_cast<int>(b.size())) w = 0; }
+};
+
+// One string, or one polarisation of a lone string: velocity waves on two
+// stretches, the hammer between them. A is the short side, the hammer to the
+// agraffe and back (it reflects inverted); Bf runs from the hammer to the
+// bridge and Bb back. The stiffness, the loss and the fraction of a sample
+// that tunes it all sit where Bf meets the bridge, as in round 1.
+struct Unit {
+  Line A, Bf, Bb; int nA = 1, nBf = 1, nBb = 1;
+  piano::Allpass1 frac, disp[piano::kDisp]; double lpA = 0, lpY = 0, g = 1;
+  double w = 1;          // how much of its motion the bridge feels (1 vertical, less horizontal)
+  double share = 1;      // how much of the hammer it takes (the horizontal polarisation very little)
+  double offset = 0;     // where its top sits against the felt, metres
+  double y = 0;          // its displacement at the hammer
+  double gD = 1, lpD = 0; // the damper's targets once released
+  double vin = 0;        // what arrived at the bridge this sample
+  double G = 0, uPrev = 0, dPrev = 0;   // its felt's memory (Stulov) and last squeeze (Hunt and Crossley)
+  double bridgeIn() {
+    double x = Bf.read(nBf);
+    x = frac.step(x);
+    for (auto& d : disp) x = d.step(x);
+    lpY = (1 - lpA) * x + lpA * lpY;
+    vin = g * lpY;
+    return vin;
+  }
+};
+
+struct Felt {
+  Hammer law = Hammer::Power; double K = 0, p = 2.5, M = 3e-3;
+};
+
+struct Probe {             // what a strike did, for measures.py: contact, force, rebound
+  std::vector<float> force; std::vector<std::pair<double, double>> contacts;
+  double peak = 0, vIn = 0, vOut = 0, maxSqueeze = 0;
+};
+
+struct Voice {
+  int key = 60; double v = 0.5, fs = 48000; Hammer law = Hammer::Power;
+  std::vector<Unit> u; int strings = 3; double R = 2, gB = 0;
+  // the hammer
+  Felt felt; double yh = 0, vh = 0, Fprev = 0, t = 0; bool hammerOn = true; std::vector<double> Fi;
+  // round 1's pulse, for Hammer::Pulse
+  std::vector<double> pulse; std::size_t pAt = 0;
+  // the damper
+  bool released = false, done = false; double relT = 0, peak = 0;
+  // phantom partials (bass), and the damper's thud
+  bool full = false; double phantomK = 0, dcX = 0, dcY = 0; piano::Biquad lres; double thud = 0, thLp = 0; uint32_t seed = 1;
+  double kLp1 = 0, kLp2 = 0, vh0 = 0;   // the knock's filter and the hammer's speed at the string
+  double bridgeForce = 0;   // what this voice pushes the bridge with, for the sympathetic strings
+  Probe* probe = nullptr; bool inContact = false; double contactStart = 0;
+
+  bool noPhantom = false;   // the study's switch for measuring the phantoms by what they add
+  void start(int k, double vel, double rate, Hammer h, bool withRest, Probe* pr = nullptr) {
+    key = k; v = vel; fs = rate; law = h; full = withRest; probe = pr;
+    const double f0 = hzOf(k), B = piano::inharmonicity(k), w0 = 2 * kPi * f0 / fs;
+    strings = stringsOf(k); R = impedanceOf(k);
+    // The loss and dispersion filters, designed exactly as round 1's (piano::GuideVoice::start).
+    const double s1 = 6.91 / piano::afterT60(k);
+    const double fHi = std::min(4000.0, 8 * f0), sHi = piano::lossAt(s1, 2 * kPi * fHi, 2 * kPi * f0);
+    const double wantFall = std::exp(-(sHi - s1) / f0);
+    double lo = 0, hi = 0.99;
+    for (int i = 0; i < 50; i++) {
+      const double a = 0.5 * (lo + hi), fall = piano::lpMag(a, 2 * kPi * fHi / fs) / piano::lpMag(a, w0);
+      (fall < wantFall ? hi : lo) = a;
+    }
+    const double la = 0.5 * (lo + hi);
+    double bestA = 0, bestE = 1e30;
+    for (double da = 0; da >= -0.92; da -= 0.02) {
+      int n; double fa; piano::GuideVoice::tune(f0, fs, da, la, n, fa);
+      if (n < 4) break;
+      double e = 0;
+      for (int m = 2; m <= 6; m++) {
+        const double target = m * f0 * std::sqrt(1 + B * m * m) / std::sqrt(1 + B);
+        if (target > fs * 0.45) break;
+        const double got = piano::GuideVoice::resonance(n, fa, da, la, m, 2 * kPi * target / fs) * fs / (2 * kPi);
+        const double c = 1200 * std::log2(got / target); e += c * c;
+      }
+      if (e < bestE) { bestE = e; bestA = da; }
+    }
+    // The units: a lone string's two polarisations, or two or three strings.
+    struct Spec { double cents, w, share, offset; };
+    std::vector<Spec> specs;
+    // A lone string's second polarisation: the hammer gives it half the vertical's swing and the bridge
+    // feels 0.6 of it, so it is heard 10 dB under and loses a third of the vertical's to the bridge.
+    if (strings == 1) specs = { { 0.0, 1.0, 1.0, 0.0 }, { 0.35 + 0.15 * scatter(k, 9), 0.6, 0.5, 0.0 } };
+    else if (strings == 2) { const double d = 0.5 + 0.4 * std::fabs(scatter(k, 1));
+      specs = { { -d / 2, 1, 1, 0.0 }, { d / 2, 1, 1, 3.0e-5 } }; }
+    else { const double d = 0.5 + 0.5 * std::fabs(scatter(k, 1));
+      specs = { { 0.0, 1, 1, 0.0 }, { d, 1, 1, 3.0e-5 }, { -0.7 * d, 1, 1, -2.0e-5 } }; }
+    u.assign(specs.size(), Unit());
+    int nAcommon = -1; double sumW2 = 0;
+    for (std::size_t i = 0; i < specs.size(); i++) {
+      auto& st = u[i]; const auto& sp = specs[i];
+      const double fi = f0 * std::pow(2.0, sp.cents / 1200.0);
+      int n; double fa; piano::GuideVoice::tune(fi, fs, bestA, la, n, fa);
+      n = std::max(n, 3);
+      if (nAcommon < 0) nAcommon = std::clamp(static_cast<int>(std::lround(piano::strikeAt(k) * n)), 1, n - 2);
+      st.nA = nAcommon; st.nBf = std::max(1, (n - st.nA) / 2); st.nBb = std::max(1, n - st.nA - st.nBf);
+      st.A.make(st.nA); st.Bf.make(st.nBf); st.Bb.make(st.nBb);
+      st.frac.a = fa; for (auto& d : st.disp) d.a = bestA; st.lpA = la;
+      // The loss filter passes more below the fundamental than at it, so the gain that sets the
+      // fundamental's decay would grow a wave at DC: held under one, which costs the lowest keys'
+      // fundamentals a hair of their tail.
+      st.g = std::min(0.99995, std::exp(-s1 / f0) / piano::lpMag(la, w0));
+      st.w = sp.w; st.share = sp.share; st.offset = sp.offset;
+      sumW2 += sp.w * sp.w;
+      // The damper: the loop loses 140 dB in damperT60 and the felt takes the top first.
+      st.gD = st.g * std::exp(-6.91 / piano::damperT60(k) / f0); st.lpD = std::min(0.95, la + 0.5 * (1 - la));
+    }
+    // The bridge: its admittance set so the unison's in-phase motion loses what round 1's did,
+    // three times the aftersound's rate more (its kappa), now shared by however many strings.
+    // A lone string's vertical motion is all the bridge's, so it loses five times the aftersound's
+    // rate more rather than three: with three its knee came after the eighth second (measures2.py),
+    // where Weinreich's lone strings show theirs in the first few.
+    const double c = std::min(0.2, (strings == 1 ? 5.0 : 3.0) * s1 / f0);
+    gB = c / (2 * R * sumW2);
+    // The hammer.
+    felt.law = h; felt.M = hammerMass(k); felt.p = feltP(k);
+    // K is the felt against one string; the hammer's face spreads across the unison, so each string
+    // meets a strip of it, a third (or a half) of the felt's stiffness. Without this the contact was
+    // half what Askenfelt and Jansson measured at middle C.
+    felt.K = (h == Hammer::Stulov ? feltK(k) / (1 - kStulovEps) : feltK(k)) / std::pow(strings, kSpread);
+    yh = 0; vh = hammerSpeed(v); vh0 = vh; Fprev = 0; t = 0; hammerOn = true; Fi.assign(u.size(), 0.0);
+    if (probe) probe->vIn = vh;
+    if (h == Hammer::Pulse) {
+      // Round 1's pulse (a raised cosine 0.8 of round 1's contact time long), scaled so that it
+      // gives the string the momentum a hammer of this mass and speed would, bouncing at 0.6.
+      const double tau = piano::contact(k, v);
+      const int m = std::max(2, static_cast<int>(0.8 * tau * fs));
+      pulse.resize(static_cast<std::size_t>(m));
+      for (int i = 0; i < m; i++) pulse[static_cast<std::size_t>(i)] = 0.5 - 0.5 * std::cos(2 * kPi * (i + 0.5) / m);
+      const double area = 0.5 * m / fs, impulse = 1.6 * felt.M * vh;
+      for (auto& p : pulse) p *= impulse / area;
+      hammerOn = false;
+    }
+    // Phantom partials: the bass only, fading out by middle C, quadratic in the bridge force, so
+    // about 16 dB under it at the hardest strike and 20 dB further under at a mezzo-forte. Through a
+    // resonance at the longitudinal fundamental (about sixteen times the transverse, Conklin) as
+    // well as flat.
+    phantomK = full && !noPhantom ? 0.15 / (2 * R * 4.0) * std::clamp((64 - k) / 16.0, 0.0, 1.0) : 0.0;
+    lres = piano::Biquad::band(fs, std::min(16 * f0, 0.4 * fs), 25.0, 1.0);
+    seed = 2166136261u ^ static_cast<uint32_t>(k * 977 + static_cast<int>(vel * 1000));
+  }
+
+  // The felt's force on one unit given its compression d (metres), the compression a sample ago,
+  // and, for Stulov, the memory; and the solve that makes the force and the string's answer agree.
+  double feltForce(double d, Unit& st, bool commit) {
+    if (d <= 0) {
+      if (commit && felt.law == Hammer::Stulov) stulovAdvance(st, 0);
+      return 0;
+    }
+    const double up = std::pow(d, felt.p);
+    switch (felt.law) {
+      case Hammer::HC: return std::max(0.0, felt.K * up * (1 + kHCMu * (d - st.dPrev) * fs));
+      case Hammer::Stulov: {
+        const double E = std::exp(-1 / (fs * kStulovTau)), I0 = kStulovTau * (1 - E);
+        const double I1 = kStulovTau * (1 - kStulovTau * fs * (1 - E));
+        const double G = E * st.G + st.uPrev * (I0 - I1) + up * I1;
+        const double F = felt.K * (up - kStulovEps / kStulovTau * G);
+        if (commit) { st.G = G; st.uPrev = up; }
+        return std::max(0.0, F);
+      }
+      default: return felt.K * up;
+    }
+  }
+  void stulovAdvance(Unit& st, double up) {
+    const double E = std::exp(-1 / (fs * kStulovTau)), I0 = kStulovTau * (1 - E);
+    const double I1 = kStulovTau * (1 - kStulovTau * fs * (1 - E));
+    st.G = E * st.G + st.uPrev * (I0 - I1) + up * I1; st.uPrev = up;
+  }
+
+  void release() { if (!released) { released = true; relT = t; } }
+
+  double noise() { seed = seed * 1664525u + 1013904223u; return static_cast<int32_t>(seed) / 2147483648.0; }
+
+  // One sample: returns the force on the bridge (newtons, the voice's sound before the board).
+  double step() {
+    const double dt = 1 / fs;
+    // The waves arriving at the hammer's point.
+    double aIn[3 * 2], bIn[3 * 2];
+    for (std::size_t i = 0; i < u.size(); i++) { aIn[i] = -u[i].A.read(u[i].nA); bIn[i] = u[i].Bb.read(u[i].nBb); }
+    double Ftot = 0;
+    if (hammerOn) {
+      // The hammer moves under last sample's force (symplectic Euler); each string's force is then
+      // solved implicitly against that position, since the string answers a force at once.
+      vh -= Fprev / felt.M * dt; yh += vh * dt;
+      double Fsum = 0, worst = -1;
+      for (std::size_t i = 0; i < u.size(); i++) {
+        auto& st = u[i];
+        if (st.share < 0.5) { Fi[i] = 0; continue; }
+        const double c = dt / (2 * R);
+        const double d0 = yh - st.offset - (st.y + (aIn[i] + bIn[i]) * dt);   // the squeeze if no force
+        worst = std::max(worst, d0);
+        double d = d0, F = 0;
+        if (d0 > 0) {
+          // Newton on h(d) = d + c F(d) - d0, from d0 downwards: h is increasing and convex for
+          // every law here, so the iterates approach the root from above and never cross nought.
+          for (int it = 0; it < 12; it++) {
+            const double f = feltForce(d, st, false), h = d + c * f - d0;
+            const double e = std::max(d * 1e-6, 1e-12), f2 = feltForce(d + e, st, false);
+            const double dh = 1 + c * (f2 - f) / e;
+            const double nd = std::max(d * 0.05, d - h / dh);
+            if (std::fabs(nd - d) < 1e-13) { d = nd; break; }
+            d = nd;
+          }
+          F = feltForce(d, st, true);
+        } else feltForce(0, st, true);
+        st.dPrev = d0 > 0 ? d : 0.0;
+        Fi[i] = F; Fsum += F;
+        if (probe) probe->maxSqueeze = std::max(probe->maxSqueeze, d0 > 0 ? d : 0.0);
+      }
+      // The horizontal polarisation of a lone string takes a little of the vertical's force.
+      for (std::size_t i = 0; i < u.size(); i++) if (u[i].share < 0.5) Fi[i] = u[i].share * Fi[0];
+      Ftot = Fsum; Fprev = Fsum;
+      if (probe) {
+        probe->force.push_back(static_cast<float>(Fsum)); probe->peak = std::max(probe->peak, Fsum);
+        if (Fsum > 0 && !inContact) { inContact = true; contactStart = t; }
+        if (Fsum <= 0 && inContact) { inContact = false; probe->contacts.push_back({ contactStart, t }); if (probe->contacts.size() == 1) probe->vOut = vh; }
+      }
+      // Done once it is well clear and going away, or after 60 ms whatever it is doing.
+      if ((vh < 0 && worst < -2e-3) || t > 0.06) {
+        hammerOn = false; Fprev = 0;
+        if (probe && inContact) { inContact = false; probe->contacts.push_back({ contactStart, t }); }
+        std::fill(Fi.begin(), Fi.end(), 0.0);
+      }
+    } else if (pAt < pulse.size()) {
+      const double F = pulse[pAt++];
+      for (std::size_t i = 0; i < u.size(); i++) Fi[i] = F / static_cast<double>(u.size()) * (u[i].share < 0.5 ? u[i].share : 1);
+      Ftot = F;
+      if (probe) { probe->force.push_back(static_cast<float>(F)); probe->peak = std::max(probe->peak, F); }
+    } else std::fill(Fi.begin(), Fi.end(), 0.0);
+    (void)Ftot;
+    // The damper lands over about 40 ms: the loop's gain and its low pass move to the damped ones.
+    if (released && piano::damped(key)) {
+      const double a = std::exp(-dt / 0.012);
+      for (auto& st : u) { st.g = st.gD + (st.g - st.gD) * a; st.lpA = st.lpD + (st.lpA - st.lpD) * a; }
+      if (full && t - relT < dt * 1.5) thud = 0.02 * std::pow(v, 1.2);
+    }
+    // The bridge.
+    double Fb = 0;
+    for (auto& st : u) Fb += 2 * R * st.w * st.bridgeIn();
+    const double vb = gB * Fb;
+    for (auto& st : u) st.Bb.write(st.w * vb - st.vin);
+    // Scatter at the hammer: each way out is what came in from the other side, plus the force's share.
+    // After the bridge has read Bf, so that each stretch is exactly its length (written first, the
+    // read came a sample early and round 2's first renders ran 9.5 cents sharp at middle C).
+    for (std::size_t i = 0; i < u.size(); i++) {
+      auto& st = u[i]; const double add = Fi[i] / (2 * R);
+      st.A.write(bIn[i] + add); st.Bf.write(aIn[i] + add);
+      st.y += (aIn[i] + bIn[i] + add) * dt;
+    }
+    double y = Fb;
+    if (full) {
+      if (phantomK > 0) {
+        const double q = phantomK * Fb * Fb;
+        dcY = q - dcX + 0.9995 * dcY; dcX = q;               // no DC: the tension's mean is not heard
+        y += 0.5 * dcY + 0.5 * lres.step(dcY);
+      }
+      if (t < 0.06) {
+        // The knock: the key meeting the keybed and the hammer's blow reaching the board through the
+        // frame, a short low noise by the hammer's speed, louder in the bass (round 1's B; Askenfelt's
+        // transient components). Scaled to the bridge force a mezzo-forte strike makes.
+        const double env = t < 0.002 ? t / 0.002 : std::exp(-(t - 0.002) / 0.012);
+        const double a = std::exp(-2 * kPi * 420 / fs);
+        kLp1 = (1 - a) * noise() + a * kLp1; kLp2 = (1 - a) * kLp1 + a * kLp2;
+        y += 2.0 * felt.M * 1000 * vh0 * vh0 * env * kLp2 * std::pow(2.0, -(key - 48) / 36.0);
+      }
+      if (thud > 1e-6) {                                     // the damper felt landing: a soft low knock
+        const double a = std::exp(-2 * kPi * 300 / fs);
+        thLp = (1 - a) * noise() + a * thLp; y += thud * thLp * 2 * R; thud *= std::exp(-dt / 0.015);
+      }
+    }
+    bridgeForce = Fb;
+    t += dt;
+    peak = std::max(peak, std::fabs(Fb));
+    if ((static_cast<int>(t * fs) & 1023) == 0) { if (t > 0.1 && peak < 1e-9 && !hammerOn) done = true; peak = 0; }
+    return y;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// The strings nobody is playing. One string a key, a plain loop (its loss and a
+// fractional allpass, no stiffness: they are heard only as a quiet halo), driven
+// by the force on the bridge from every voice and heard through the bridge.
+// One-way: what they ring does not go back into the voices (it would be a few
+// per cent at most, and one-way cannot run away). A string is computed only
+// while it is undamped: above F6 always, and every key with the pedal down,
+// less the keys whose own voice is sounding.
+struct Sympathy {
+  struct S { Line L; int n = 1; piano::Allpass1 frac; double lpA = 0, lpY = 0, g = 1, R = 1, x = 0; double energy = 0; };
+  std::array<S, 88> s; double fs = 48000, couple = 0;
+  void make(double rate) {
+    fs = rate;
+    for (int k = 21; k <= 108; k++) {
+      auto& st = s[static_cast<std::size_t>(k - 21)];
+      const double f0 = hzOf(k), s1 = 6.91 / piano::afterT60(k), w0 = 2 * kPi * f0 / fs;
+      const double la = 0.25;
+      int n; double fa; piano::GuideVoice::tune(f0, fs, 0.0, la, n, fa);
+      st.n = std::max(2, n); st.L.make(st.n); st.frac.a = fa; st.lpA = la;
+      st.g = std::min(0.99995, std::exp(-s1 / f0) / piano::lpMag(la, w0)); st.R = impedanceOf(k);
+    }
+    // Set by ear's proxy: a damped chord's undamped strings ring about 40 dB under its strike (at
+    // 2e-3, the first try, 29 dB under, which a held-and-damped chord does not leave on a real piano).
+    couple = 6.3e-4;
+  }
+  // free[k] says whether key k's sympathetic string is undamped and not already a voice.
+  double step(double bridge, const std::array<bool, 88>& free) {
+    double out = 0;
+    for (std::size_t i = 0; i < 88; i++) {
+      if (!free[i]) continue;
+      auto& st = s[i];
+      double x = st.frac.step(st.L.read(st.n));
+      st.lpY = (1 - st.lpA) * x + st.lpA * st.lpY;
+      // A floor of 1e-18 keeps a string left ringing out of the denormals, where the arithmetic is a
+      // hundred times slower (round 1's lesson; here it made twenty quiet strings cost a whole voice's
+      // worth four times over). The DC it leaves, about 1e-15, is 300 dB under anything heard.
+      const double back = st.g * st.lpY + couple * bridge / (2 * st.R) + 1e-18;
+      st.L.write(back);
+      out += 2 * st.R * st.g * st.lpY;
+    }
+    return out;
+  }
+  void damp(std::size_t i) { auto& st = s[i]; std::fill(st.L.b.begin(), st.L.b.end(), 0.0); st.lpY = 0; st.frac.x1 = st.frac.y1 = 0; }
+};
+
+// A soundboard of 32 resonances, from 70 Hz to about 4.5 kHz, a ratio of about an eighth of an
+// octave apart with a fixed scatter, their Q falling from 12 to 5 and their weight to the top
+// with the board's falling mobility. The low ten sit where round 1's did.
+struct Board {
+  std::vector<piano::Biquad> m;
+  explicit Board(double fs) {
+    const double low[] = { 92, 138, 210, 318, 455, 640, 905, 1290, 1850, 2700 };
+    for (int i = 0; i < 32; i++) {
+      double f = i < 10 ? low[i] * (1 + 0.04 * scatter(500, i)) : 70 * std::pow(2.0, i * 0.19) * (1 + 0.08 * scatter(501, i));
+      if (i >= 10 && f < 300) f *= 1.7;
+      const double q = 12 - 7 * std::min(1.0, std::log2(f / 70) / 6), gain = 0.9 / (1 + f / 1500);
+      m.push_back(piano::Biquad::band(fs, f, q, gain * (i < 10 ? 1.0 : 0.55)));
+    }
+  }
+  // The same floor as the strings': a board left to ring out after the last note otherwise ran thirty
+  // times slower in the denormals.
+  double step(double x) { double y = 0; x += 1e-18; for (auto& b : m) y += b.step(x); return y; }
+};
+
+}  // namespace piano2

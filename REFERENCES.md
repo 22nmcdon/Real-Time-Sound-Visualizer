@@ -136,6 +136,37 @@ into the code (JUCE, a library, a table) are a separate, legal matter and live w
   measured against and set aside for cost.
 - **ITU-R BS.1770**, the K weighting the listening page's clips are matched by.
 
+Round 2 (7 Dec; "Round 2 of the piano" in the same doc, `web/docs/listening/lead-over-bed/piano2/`):
+
+- **Antoine Chaigne and Anders Askenfelt**, "Numerical simulations of piano strings. I. A physical
+  model for a struck string using finite difference methods" and "II. Comparisons with measurements
+  and systematic exploration of some hammer-string parameters", *JASA* 95(2) and 95(3) (1994): the
+  hammer as a mass on a power-law felt, F = K d^p, and its mass, K and p at C2, C4 and C7, round
+  2's hammer and its key-by-key values.
+- **Scott A. Van Duyne, John R. Pierce and Julius O. Smith III**, "Traveling wave implementation of
+  a lossless mode-coupling filter and the wave digital hammer", ICMC 1994: a hammer inside a
+  waveguide, the string split at the strike point and the force solved against the waves.
+- **K. H. Hunt and F. R. E. Crossley**, "Coefficient of Restitution Interpreted as Damping in
+  Vibroimpact", *Journal of Applied Mechanics* 42(2) (1975): F = K d^p (1 + mu d'), round 2's
+  second felt, and its restitution law, which set mu.
+- **Anatoli Stulov** (above): his hereditary law, F = Q0 [d^p - (eps/tau0) int d^p e^-(t-s)/tau0],
+  round 2's third felt and the one recommended.
+- **C. R. Nave**, HyperPhysics, "Piano strings": one string for the lowest ten notes, two for the
+  next eighteen, three for the last sixty, round 2's breakpoints; and an *Acoustics Today* article
+  (Spring 2016) describing a piano with ten and fifteen, which says the count varies by make.
+- **Gabriel Weinreich** (above): a lone string's two polarisations as its own double decay, and the
+  uneven hammer that starts the unison's out-of-phase motion.
+- **Harold A. Conklin Jr.**, "Generation of partials due to nonlinear mixing in a stringed
+  instrument", *JASA* 105(1) (1999), and **Balázs Bank and László Sujbert**, "Generation of
+  longitudinal vibrations in piano strings: From physics to sound synthesis", *JASA* 117(4)
+  (2005): the bass's phantom partials, a product of the string's motion, and the longitudinal
+  resonance near sixteen times the fundamental.
+- **Anders Askenfelt**, "Observations on the transient components of the piano tone", *STL-QPSR*
+  34(4) (1993): the knock of the key and the blow on the frame, *Full*'s knock.
+- **Balázs Bank, Stefano Zambon and Federico Fontana**, "A Modal-Based Real-Time Piano
+  Synthesizer", *IEEE Transactions on Audio, Speech, and Language Processing* 18(4) (2010): the
+  cheaper way to sympathetic resonance, named as the way down if its cost matters.
+
 ## The screen as memory; scanned synthesis; wave terrain
 
 - **Bill Verplank, Max Mathews and Robert Shaw**, "Scanned Synthesis", ICMC 2000, and **Verplank and
