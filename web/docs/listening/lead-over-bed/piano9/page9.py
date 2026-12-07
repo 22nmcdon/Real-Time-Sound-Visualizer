@@ -104,7 +104,8 @@ research is <code>research.md</code> beside this page. The base is round 8's: ro
 %(valid)s
 <h3>Localisation against overlap</h3>%(locwords)s%(loc)s
 
-<h2>4. Is the halo gone?</h2>
+<h2>4. What sits behind the top notes</h2>
+<p class="soft">A finding, not a target: nothing here is tuned to change it. The owner hears it as what a board does, and asked to see what the research's board makes of it.</p>
 %(halowords)s
 %(behind)s
 %(halo)s
@@ -132,7 +133,7 @@ each lower if it would peak over -1 dBFS).</p>
 
 <h2>8. Questions for you</h2>
 <div class="box decide-box"><ol>
-<li><b>Is the halo gone?</b></li>
+<li><b>How does what sits behind the top notes sound now, compared with round 8's regions?</b></li>
 <li><b>Does the rebuilt board keep what regions added?</b></li>
 <li><b>Is the voicing trim needed, or does the plate model alone sound even?</b> (3b is the plate alone, 4 the plate voiced.)</li>
 </ol></div>

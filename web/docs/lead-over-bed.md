@@ -1410,7 +1410,7 @@ Each is held to the base's power in every third of an octave.
 - **The research's checks are met:** a swing of ±7 dB at a key (±12 at its peaks), the bass bridge 10 dB under the long
   (by a fitted factor), neighbours' mobility 0.4 dB apart.
 - **Voiced, neighbouring keys are within 0.5 dB at 80,** but up to 5.5 at 40: the trim is fitted at one touch.
-- **The halo, by the measure, is not gone.** Each treble note's fundamental against its knock runs 5.9 dB rough from key to
+- **What sits behind the top notes, measured** (a finding, not a target: the owner hears it as what a board does). Each treble note's fundamental against its knock runs 5.9 dB rough from key to
   key on the plate board, 6.2 on round 8's regions, 4.6 on the base.
 - **Localisation and overlap conflict at 256 modes:** a key sees an overlap of 0.18 over f_g, under Schroeder's third.
 - **Rank:** at 24 the worst key's drive is only 6 dB clean; 32 would make it 14.
@@ -1425,6 +1425,6 @@ in the first 100 ms); the knock and upper partials stay within 2 dB. Round 8's p
 
 ### Questions for the owner
 
-1. **Is the halo gone?**
+1. **How does what sits behind the top notes sound now, compared with round 8's regions?**
 2. **Does the rebuilt board keep what regions added?**
 3. **Is the voicing trim needed, or does the plate model alone sound even?**

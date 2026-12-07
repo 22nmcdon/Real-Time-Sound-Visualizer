@@ -10,9 +10,9 @@ def words(R, P, M):
     w["intro"] = """<div class="box judgement-box"><p><b>In short.</b> The board is rebuilt as the research says: a loss factor of 2 per cent, its modes
 spaced for an overlap of one, and each key driving it through a ribbed plate's table at rank 24. It meets the research's checks: a swing of ±%.0f dB
 with frequency at a key (±%.0f at its peaks; the base's board, ±%.0f, was the "box"), the bass bridge 10 dB under the long one, neighbours' mobility
-%.1f dB apart. Voiced, neighbouring keys sit %.1f dB apart at most at 80. <b>But by the measure, the halo is not gone:</b> how each treble note's
+%.1f dB apart. Voiced, neighbouring keys sit %.1f dB apart at most at 80. <b>What sits behind the top notes, measured (a finding, not a target; nothing was tuned for it):</b> how each treble note's
 fundamental stands against its knock runs %.1f dB rough from key to key on the plate board, against %.1f on round 8's regions and %.1f on the base's one
-point. Your ear is the judge; the measure says the plate keeps most of what regions did to the top. And it costs %.0f per cent of a core here.</p>
+point. So the plate board keeps most of the character regions gave the top; how it sounds now is your question below. And it costs %.0f per cent of a core here.</p>
 <p><b>A correction to round 8</b> (its page and the doc are corrected): section 6 said that the strike was unchanged and only the sustain lifted. At C6
 regions lift the fundamental 9.8 dB in the first 100 ms and 9.2 held; what stays is the rest of the strike, the knock and upper partials, within 2 dB.
 The halo is each treble note's fundamental, all through the note, louder or softer against its own knock.</p></div>""" % (
@@ -73,7 +73,7 @@ same, by its own draw. The question is how even each board is on its own terms, 
         hl[PLATE]["rms_db"], hl["r9+regions"]["rms_db"], hl["r9+eta2+alloc"]["rms_db"])
     w["balwords"] = """<p><b>On each board's own terms</b>, every key from C5 to C8: the fundamental held against the rest of the strike, and how roughly it
 runs about its own trend. The base %.1f dB; round 8's regions %.1f; the plate %.1f, voiced or not (voicing moves a key's whole level, not this
-balance). By this measure the plate board keeps most of the regions' roughness: the halo is not gone. The board's share of a held treble note
+balance). By this measure the plate board keeps most of the regions' character at the top. The board's share of a held treble note
 (the next table) is why it shows at all: the base's board sits %.1f dB under the string's direct sound at the median key, but key by key it runs from
 %.0f to %+.0f dB, and the plate's from %.0f to %+.0f.</p>""" % (
         bal["r9"]["rough_rms_db"], bal["r9+regions"]["rough_rms_db"], bal[PLATE]["rough_rms_db"], -sh["r9"]["median_db"], sh["r9"]["min_db"], sh["r9"]["max_db"],
