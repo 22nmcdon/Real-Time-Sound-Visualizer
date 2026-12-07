@@ -180,6 +180,8 @@ struct Voice {
   // Round 3's options (piano3/), each off by default, so round 2 renders to the bit as it did:
   double topT60 = 0;        // > 0: the aftersound's T60 falls above C5 to this at C7 (log by key)
   bool unisonWide = false;  // the unison's mistuning drawn from 0.3 to 2 cents a key (the research)
+  bool bensa = false;       // round 4: the top's losses per partial from Bensa et al. (above)
+  double bensaShare = 0.8;  // how much of their loss the string takes; the bridge's prompt stage the rest
   double topLight = 0;      // 0..1: the treble hammer's mass towards Chaigne and Askenfelt's above C5 (round 3)
   double topHard = 0;       // the top's felt voiced harder: K times 10^(topHard (k - 72) / 36) above C5 (round 3)
   bool rigaudB = false;     // the top's stretch by Rigaud's law (round 3)
@@ -199,11 +201,28 @@ struct Voice {
     // round 1's law kept 10 s at C5 and 4.5 s at C7 (Bensa et al.'s C7 is 0.75 s, single-stage).
     const double t60 = topT60 > 0 && k > 72
       ? piano::afterT60(72) * std::pow(topT60 / piano::afterT60(72), (k - 72) / 24.0) : piano::afterT60(k);
-    const double s1 = 6.91 / std::min(t60, piano::afterT60(k));
+    double s1 = 6.91 / std::min(t60, piano::afterT60(k));
     // The loss filter is fitted at f0 and at fHi. Round 1 capped fHi at 4 kHz, which above C6 is under
     // the second partial, so the one-pole fell no further there and the top's upper partials outlived
     // its fundamental, a tine (round 3, measured). With topT60 on, fHi is the eighth partial or 0.42 fs.
-    const double fHi = topT60 > 0 ? std::min(8 * f0, 0.42 * fs) : std::min(4000.0, 8 * f0), sHi = piano::lossAt(s1, 2 * kPi * fHi, 2 * kPi * f0);
+    double fHi = topT60 > 0 ? std::min(8 * f0, 0.42 * fs) : std::min(4000.0, 8 * f0), sHi = piano::lossAt(s1, 2 * kPi * fHi, 2 * kPi * f0);
+    // Round 4's top: each partial's loss from Bensa, Bilbao, Kronland-Martinet and Smith's fit across
+    // the keyboard (their Eq. 37: b1 = 4.4e-3 f0 - 0.04, b2 = 1.0e-6 f0 + 1.1e-5, sigma_n = b1 + b2 (n pi / L)^2,
+    // which gives their Table I's C7, b1 9.17). Theirs are a whole note's equivalent losses, coupling
+    // and all, so the string here is given bensaShare of them and the bridge's prompt stage only a half
+    // of its usual three, which together read as theirs on the fundamental (measures4.py). The loss
+    // filter is fitted at the fundamental and the fourth partial. Blended in from C5 to C6, whole above.
+    double coupleFactor = strings == 1 ? 5.0 : 3.0;
+    if (bensa && k > 72) {
+      const double w = std::min(1.0, (k - 72) / 12.0), Ls = lengthOf(k);
+      const double b1 = 4.4e-3 * f0 - 0.04, b2 = 1.0e-6 * f0 + 1.1e-5;
+      auto sigma = [&](double n) { return b1 + b2 * (n * kPi / Ls) * (n * kPi / Ls); };
+      const double fB = std::min(4 * f0, 0.42 * fs), s1B = bensaShare * sigma(1), sHB = bensaShare * sigma(fB / f0);
+      const double sHold = piano::lossAt(s1, 2 * kPi * fB, 2 * kPi * f0);
+      sHi = std::exp((1 - w) * std::log(sHold) + w * std::log(sHB));
+      s1 = std::exp((1 - w) * std::log(s1) + w * std::log(s1B));
+      fHi = fB; coupleFactor = (1 - w) * coupleFactor + w * 0.5;
+    }
     const double wantFall = std::exp(-(sHi - s1) / f0);
     double lo = 0, hi = 0.99;
     for (int i = 0; i < 50; i++) {
@@ -265,7 +284,7 @@ struct Voice {
     // A lone string's vertical motion is all the bridge's, so it loses five times the aftersound's
     // rate more rather than three: with three its knee came after the eighth second (measures2.py),
     // where Weinreich's lone strings show theirs in the first few.
-    const double c = std::min(0.2, (strings == 1 ? 5.0 : 3.0) * s1 / f0);
+    const double c = std::min(0.2, coupleFactor * s1 / f0);
     gB = c / (2 * R * sumW2);
     // The hammer.
     const bool fit = h == Hammer::Fit;

@@ -627,3 +627,197 @@ notes to measure against.
    get there?
 3. **The room:** does the reverb clip make the "something missing" go, or is it still in the model?
 4. **Keys across the stereo:** wanted, or should a lead stay narrow over the bed?
+
+## Round 4 of the piano
+
+7 Dec. A study again: nothing under `core/` or `web/scope.html` moved, no preset changed. The page is
+`web/docs/listening/lead-over-bed/piano4/index.html`, and the owner's second research, which this
+round follows, is `piano4/research.md`. Its thesis: the model sent the strings' own spectrum
+straight to the output, where a piano's board filters what reaches the listener, and that one
+root is behind the bass, the top and the stereo.
+
+### What the owner heard in round 3
+
+- Full with its noises out has no clicks, so the laid-on knock and damper noise were the clicks.
+- Best's top is "much much better", and the upper middle is now the best part.
+- Still off: the bass, too full and loud ("could be how it's being played"), and the very top,
+  still a little like an electric piano.
+- The Reverb makes it feel in a room, but like added reverb: the "something missing" is in the
+  model.
+- Pan by key is wrong: "a piano doesn't have straight stereo like its being done here", and a
+  piano should sound right in mono.
+
+### The base, and the changes
+
+The base is **Best, centred**: round 3's best less its pan by key. It is round 3's best to the bit
+at middle C (checked), and round 2's Fitted still renders to the bit with round 4's option off.
+Each change goes on the base alone:
+
+| Change | What it is |
+|---|---|
+| a. Bass radiation | Each board mode's output weighted by sqrt(sigma(f)), sigma = 1 / (1 + (150/f)^4), the steep end of the research's range: the board radiates "very little below 80 Hz" (Suzuki). At 120 Hz cubed, a board mode at 54.5 Hz still carried A1's fundamental level with its strongest partial. A 90 Hz second-order high-pass on the strings' own path. A per-key level trim (`fit_trim.py`) so that, at 1 m/s, level rises 2 dB an octave to C5 and is flat above (Goebl and Bresin: higher is louder at the same velocity; they give no slope). No more loss on the strings. |
+| b. The top's decay, per partial | From C5 up, each partial's loss from Bensa et al.'s Eq. 37, σn = b1 + b2 (nπ/L)², which gives their Table I at C7. Theirs are a whole note's equivalent losses, so the string takes 0.8 of them and the bridge's prompt stage half its usual share. The loss filter is fitted at the fundamental and the fourth partial. |
+| c. Knock through the frame | The hammer's force goes into the shared board through a frame share rising from C5 (0.15 more at C8), plus a shared frame and keybed bank at 95, 100 and 330 Hz and five frame modes up to 1.6 kHz, 25 to 80 ms each (Askenfelt 1993). No laid-on noise. |
+| d. The undamped treble's halo | G#6 to C8, the seventeen notes a Steinway D leaves without dampers (Haigh, Dunkerley and Rogers): three partials each, two strings half a cent apart, Bensa's losses, driven by the board. 102 resonators for the instrument. |
+| e. Stereo as mid and side | M is the mono model, the strings' path and the board through one set of weights. S is a second, zero-mean set on the same 256 board modes, nought below 150 Hz and whole from 400, 6 dB under M on white noise. L = M + S and R = M − S, so the mono fold is M exactly. No delays. |
+
+**Round 4's best** is all five. Two were left out:
+
+- **(f), the bass's two-stage decay through secondary resonators**, was not tried; time went to
+  the five above.
+- **Wider S.** At S level with M the phrase's correlation fell to 0.42 and three notes of fifteen
+  went out of phase.
+
+Choices made by measuring:
+
+- The halo's coupling was turned down four times from its first value, because the struck key's
+  own halo strings slowed its fundamental (C7 at 55 dB/s).
+- The frame and the halo needed the board's denormal floor: ringing out between blows they cost
+  five per cent of a core.
+
+### The page
+
+The changes, Felt piano and Fitted are each heard on:
+
+- the three keys at three velocities;
+- the top alone;
+- the phrase, alone and over the bed.
+
+Two things are new:
+
+- **1b.** Bass, middle and top struck at one hammer speed in one clip, matched as a whole, so the
+  bass's level against the middle is heard and not normalised away.
+- **Mono folds**, beside the stereo clip for the centred base, the mid/side change and the best.
+
+The phrase does not strike its bass harder: its bass notes (C2, D2, G2, A2) at 60 to 78, mean 69,
+and everything above at 58 to 88, mean 71.
+
+### What the numbers say
+
+With the research's own measures (its 1.4, 2.4 and 3.5), each first seen to fail on a known-wrong
+input (`measures4.py`).
+
+**The bass was too loud for the model's reasons, not the player's.** At one hammer speed the base's
+bass stood up to 4 dB **over** middle C (-1 to +4 by key), and its top 18 to 23 dB under it. Goebl and Bresin have
+higher notes louder. The trim puts the bass 4 to 9 dB under C4 at every speed in *a* and the
+best, and the top level with C4. The fundamental against the strongest of partials 2 to 10, in
+the first 300 ms at 1 and 4 m/s:
+
+| | A0 | E1 | A1 | E2 | A2 | C3 |
+|---|---|---|---|---|---|---|
+| Fletcher's upright | -23 | | (-26 at G1) | | (0 at G2) | |
+| Best, centred | -16 / -17 | -12 / -14 | -9 / -11 | -6 / -7 | -10 / -11 | 2 / 0 |
+| a. Bass radiation | -14 / -16 | -16 / -18 | -15 / -18 | -7 / -8 | -14 / -15 | -2 / -4 |
+| Round 4's best | -33 / -34 | -29 / -30 | -3 / -8 | 1 / -1 | -6 / -7 | 1 / 0 |
+
+- **A0 and E1 are now too weak in the best.** A0's 27.5 Hz is under the board's lowest mode, and
+  the high-pass takes 20 dB more.
+- **A1 is still too strong.** The board's mode near 54.5 Hz rings it even weighted down 17 dB.
+- **Why the best and *a* differ by key.** *a* is read on L + R through round 3's two independent
+  sets of board weights, whose sum partly cancels; the best's M does not cancel. The next step in
+  the bass is the board's lowest modes themselves.
+
+**The top's early decay was already fast; what it lacked was the knock.** Over the research's 20
+to 300 ms:
+
+- The base's C7 fundamental already fell 143 dB/s: round 3's slow 21 to 30 dB/s was a later window.
+- A spectrum read straight off the audio puts its fundamental 70 dB down by 1.2 s, so the top does
+  not ring on.
+- *b* puts C7 at 167 dB/s and C8 at 395, faster than Bensa's (80 to 100 at C7, extrapolated above).
+- The best, with its halo, reads 60 dB/s. The struck key's own halo strings ring with it even at a
+  quarter of the first coupling.
+
+Bensa's target is met by no single variant. The energy below f0 in C7's first 100 ms, which a
+knock puts there and a tine lacks:
+
+| C7, 100 ms | Under f0, at 1 / 4 m/s | Centroid at 5 ms, at 4 m/s |
+|---|---|---|
+| Best, centred | -10 / -18 dB | 2300 Hz |
+| c. Knock through the frame | +1 / -8 dB | 600 Hz |
+| Round 4's best | -18 / -26 dB | 2090 Hz |
+
+So *c* alone gives the top the low thump a tine lacks, but in the best the trim lifts the top's
+strings 17 dB over their knock, which is not trimmed, and the knock's share falls back. **Whether
+the knock should rise with the trim is the next question for the top, and the ear should answer
+it.** The centroid falls from the knock towards f0 over 100 ms in *c*, as the research expects; it
+starts low, as Askenfelt's thump does, not high.
+
+**Stereo: round 3's board was the fault, and mid/side fixes it.** Round 3's board heard each mode
+with independent signs on the left and the right:
+
+| | Phrase correlation | Mono loss, phrase | Worst note's mono loss | Notes out of phase (of 30) |
+|---|---|---|---|---|
+| Best, centred | -0.26 | 3.9 dB | 11.6 dB | 8 |
+| e. Mid and side | 0.33 | 2.0 dB | 10.0 dB | 7 |
+| Round 4's best | 0.82 | 0.4 dB | 3.4 dB | 1 |
+
+- **The base is the stereo fault the owner heard.** Its L and R anticorrelate over the phrase.
+- **On the base, *e*'s S outweighs M on the top notes,** where the untrimmed knock drives the board
+  more than the strings do.
+- **In the best, the trim restores the balance.** Its one out-of-phase note is the next fix (a
+  per-note bound on S against M).
+- **The third-octave coherence cannot see any of this.** It reads near 1 in most bands for every
+  variant, because two filterings of one source are always fully coherent. A real board's width
+  comes from many sources moving independently; a modal model driven at one point has no such
+  ensemble.
+- **The research's target** (a broadband correlation of 0.3 to 0.7 and a mono fold within 1 to 2 dB
+  everywhere) is met on the phrase's fold but not on its correlation (0.82, a little narrow).
+
+**Clicks**, by the core's own measure (`core/tests/pieces/clicks.py`'s `clicks()`, run
+unchanged), in the top alone at -23 LUFS, every candidate / fast and broadband:
+
+| Clip | Count |
+|---|---|
+| Round 2's Full (the null) | 5 / 0 |
+| Full, its noises out | 0 / 0 |
+| Best, centred | 6 / 2 |
+| c. Knock through the frame | 3 / 2 |
+| Round 4's best | 0 / 0 |
+
+The phrase has none in any of them. **Round 4's best has none by either count.** Two things the
+counts say about the measure itself:
+
+- **Round 2's Full, whose clicks the owner heard, has only bright starts by the core's newer
+  test** (fast and broadband, given the notes). That test was made for synth clicks and does not
+  count this knock; the plain count does.
+- **Round 3's best, which the owner heard as clean, has two fast and broadband ones** at about 1e-3
+  RMS, the core's own "loud", about -60 dB.
+
+### Costs
+
+- **A voice:** 0.35 per cent of a core on this run, round 3's model unchanged (rounds 2 and 3
+  timed 0.2 to 0.3 on the same render; the machine's load moves it).
+- **Shared, once for the instrument, over the base:** each change and all five together time
+  between 0.1 and 1.0 per cent of a core, all five 0.65, inside the timer's noise of about half a
+  per cent. By count:
+  - the halo is 102 resonators, about 40 per cent of the board;
+  - the frame is 8;
+  - mid and side is one more weighted sum over the board's 256;
+  - the radiation weighting and the trim cost nothing at run time.
+
+### Recommendation
+
+**Take a, c and e, and the trim, as the direction:**
+
+- They are what the research says and what the numbers confirm: the bass under the middle at
+  equal touch, a knock that is the hammer's force through the frame with no click by either
+  count, and a stereo that folds to mono within half a decibel on the phrase.
+- Leave the pan by key out for good.
+
+**Take *b* and *d* only if the ear wants them.** By the numbers *b* overshoots Bensa at C7 and C8,
+and *d* slows the struck note.
+
+Next, in order:
+
+1. The board's lowest modes, which carry A1's fundamental (no board radiates there).
+2. Whether the knock rises with the trim, for the top.
+3. A per-note bound on S.
+
+### Questions for the owner
+
+1. **The bass:** in section 1b, is its level against the middle right now? Is *a. Bass
+   radiation* a piano's bass, or now too thin at the very bottom (A0 and E1 measure weak)?
+2. **The top:** which of *b*, *c* and *d* takes the last of the electric piano out? Is the
+   best's top better or worse than *c* alone? In the best the trim lifts the strings over the knock.
+3. **Stereo and mono:** is *e*'s width right in the best (narrow by the research's measure), and
+   do the mono folds sound right to you?

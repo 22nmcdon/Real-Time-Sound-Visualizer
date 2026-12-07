@@ -191,6 +191,28 @@ Round 3 (7 Dec; "Round 3 of the piano" in the same doc, `web/docs/listening/lead
   3's 256-mode board was set, and its treble voicing (felt hardened by 10^4 over the top three
   octaves), which *Voiced top* follows in kind.
 
+Round 4 (7 Dec; "Round 4 of the piano" in the same doc, `web/docs/listening/lead-over-bed/piano4/`, after
+the owner's second research, `piano4/research.md`):
+
+- **Harvey Fletcher, E. Donnell Blackham and Richard Stratton** (above), Tables I to III: A0's and G1's
+  fundamentals 23 and 26 dB under their strongest partials, G2's level with them, round 4's bass targets.
+- **Hideo Suzuki**, "Vibration and sound radiation of a piano soundboard", *JASA* 80(6) (1986): the
+  board's radiation "very low below 80 Hz", the radiation weighting on the board's modes.
+- **Werner Goebl and Roberto Bresin**, "Measurement and reproduction accuracy of computer-controlled
+  grand pianos", *JASA* 114(4) (2003): higher notes louder at the same velocity, the per-key trim.
+- **Julien Bensa, Stefan Bilbao, Richard Kronland-Martinet and Julius O. Smith III** (above), Eq. 37 and
+  Table I: each partial's loss across the keyboard, round 4's top and its halo.
+- **Anders Askenfelt** (above), "Observations on the transient components of the piano tone": the frame
+  and keybed's resonances at 95, 100 and 330 Hz, the frame bank.
+- **Alexander Galembo**, "Quality of treble piano tones", SMAC 03 (2003): treble quality as a knock
+  competing with the tone, why the knock goes to the top.
+- **Chris Haigh, John Dunkerley and Mark Rogers**, *Classical Recording: A Practical Guide in the Decca
+  Tradition*, Routledge/AES (2021), ch. 5: G#6 to C8 undamped (the halo's range), and a grand having "no
+  obviously clear directional source for any range of notes", why the pan by key went.
+- **Balázs Bank, Stefano Zambon and Federico Fontana** (below): radiation as a stage after the string, not
+  more loss on it, and the halo driven from the board as their secondary resonators are.
+- **Alan Blumlein** (under stereo, below): mid and side, L = M + S and R = M - S, the stereo of round 4.
+
 - **Balázs Bank, Stefano Zambon and Federico Fontana**, "A Modal-Based Real-Time Piano
   Synthesizer", *IEEE Transactions on Audio, Speech, and Language Processing* 18(4) (2010): the
   cheaper way to sympathetic resonance, named as the way down if its cost matters.

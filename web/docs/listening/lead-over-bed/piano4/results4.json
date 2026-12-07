@@ -1,0 +1,496 @@
+{
+ "clips": {
+  "keys-felt": {
+   "id": "keys-felt",
+   "label": "Felt piano, today",
+   "kind": "keys",
+   "audio": "audio/keys-felt.mp3",
+   "lufs": -29.0,
+   "peak": -18.7,
+   "what": "The bank's piano (the core), for reference."
+  },
+  "top-felt": {
+   "id": "top-felt",
+   "label": "Felt piano, today",
+   "kind": "top",
+   "audio": "audio/top-felt.mp3",
+   "lufs": -29.0,
+   "peak": -18.5,
+   "what": "The bank's piano (the core), for reference."
+  },
+  "regs-felt": {
+   "id": "regs-felt",
+   "label": "Felt piano, today",
+   "kind": "regs",
+   "audio": "audio/regs-felt.mp3",
+   "lufs": -29.0,
+   "peak": -18.0,
+   "what": "The bank's piano (the core), for reference."
+  },
+  "alone-felt": {
+   "id": "alone-felt",
+   "label": "Felt piano, today",
+   "kind": "alone",
+   "audio": "audio/alone-felt.mp3",
+   "lufs": -23.0,
+   "peak": -13.2,
+   "what": "The bank's piano (the core), for reference."
+  },
+  "keys-fit": {
+   "id": "keys-fit",
+   "label": "Round 2's Fitted",
+   "kind": "keys",
+   "audio": "audio/keys-fit.mp3",
+   "lufs": -29.0,
+   "peak": -7.3,
+   "what": "Round 2's best, for reference."
+  },
+  "top-fit": {
+   "id": "top-fit",
+   "label": "Round 2's Fitted",
+   "kind": "top",
+   "audio": "audio/top-fit.mp3",
+   "lufs": -29.0,
+   "peak": -9.3,
+   "what": "Round 2's best, for reference."
+  },
+  "regs-fit": {
+   "id": "regs-fit",
+   "label": "Round 2's Fitted",
+   "kind": "regs",
+   "audio": "audio/regs-fit.mp3",
+   "lufs": -29.0,
+   "peak": -9.3,
+   "what": "Round 2's best, for reference."
+  },
+  "alone-fit": {
+   "id": "alone-fit",
+   "label": "Round 2's Fitted",
+   "kind": "alone",
+   "audio": "audio/alone-fit.mp3",
+   "lufs": -23.0,
+   "peak": -5.7,
+   "what": "Round 2's best, for reference."
+  },
+  "keys-base": {
+   "id": "keys-base",
+   "label": "Best, centred",
+   "kind": "keys",
+   "audio": "audio/keys-base.mp3",
+   "lufs": -29.0,
+   "peak": -9.2,
+   "what": "Round 3's best less its pan by key: every key in the middle. The base of this round."
+  },
+  "top-base": {
+   "id": "top-base",
+   "label": "Best, centred",
+   "kind": "top",
+   "audio": "audio/top-base.mp3",
+   "lufs": -29.0,
+   "peak": -8.4,
+   "what": "Round 3's best less its pan by key: every key in the middle. The base of this round."
+  },
+  "regs-base": {
+   "id": "regs-base",
+   "label": "Best, centred",
+   "kind": "regs",
+   "audio": "audio/regs-base.mp3",
+   "lufs": -29.0,
+   "peak": -10.8,
+   "what": "Round 3's best less its pan by key: every key in the middle. The base of this round."
+  },
+  "alone-base": {
+   "id": "alone-base",
+   "label": "Best, centred",
+   "kind": "alone",
+   "audio": "audio/alone-base.mp3",
+   "lufs": -23.0,
+   "peak": -7.4,
+   "what": "Round 3's best less its pan by key: every key in the middle. The base of this round."
+  },
+  "mono-base": {
+   "id": "mono-base",
+   "label": "Best, centred, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-base.mp3",
+   "lufs": -23.0,
+   "peak": -8.0,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "keys-base-rad": {
+   "id": "keys-base-rad",
+   "label": "a. Bass radiation",
+   "kind": "keys",
+   "audio": "audio/keys-base-rad.mp3",
+   "lufs": -29.0,
+   "peak": -8.6,
+   "what": "The board's outputs weighted by how well it radiates (very little under 80 Hz), a 90 Hz high pass on the strings' own path, and a per-key trim so higher keys are a little louder at the same touch."
+  },
+  "top-base-rad": {
+   "id": "top-base-rad",
+   "label": "a. Bass radiation",
+   "kind": "top",
+   "audio": "audio/top-base-rad.mp3",
+   "lufs": -29.0,
+   "peak": -8.8,
+   "what": "The board's outputs weighted by how well it radiates (very little under 80 Hz), a 90 Hz high pass on the strings' own path, and a per-key trim so higher keys are a little louder at the same touch."
+  },
+  "regs-base-rad": {
+   "id": "regs-base-rad",
+   "label": "a. Bass radiation",
+   "kind": "regs",
+   "audio": "audio/regs-base-rad.mp3",
+   "lufs": -29.0,
+   "peak": -11.4,
+   "what": "The board's outputs weighted by how well it radiates (very little under 80 Hz), a 90 Hz high pass on the strings' own path, and a per-key trim so higher keys are a little louder at the same touch."
+  },
+  "alone-base-rad": {
+   "id": "alone-base-rad",
+   "label": "a. Bass radiation",
+   "kind": "alone",
+   "audio": "audio/alone-base-rad.mp3",
+   "lufs": -23.0,
+   "peak": -5.9,
+   "what": "The board's outputs weighted by how well it radiates (very little under 80 Hz), a 90 Hz high pass on the strings' own path, and a per-key trim so higher keys are a little louder at the same touch."
+  },
+  "keys-base-bensa": {
+   "id": "keys-base-bensa",
+   "label": "b. The top's decay, per partial",
+   "kind": "keys",
+   "audio": "audio/keys-base-bensa.mp3",
+   "lufs": -29.0,
+   "peak": -9.3,
+   "what": "From C5 up each partial loses as Bensa et al. fitted a real piano's: C7's fundamental about 100 dB/s, its upper partials faster still."
+  },
+  "top-base-bensa": {
+   "id": "top-base-bensa",
+   "label": "b. The top's decay, per partial",
+   "kind": "top",
+   "audio": "audio/top-base-bensa.mp3",
+   "lufs": -29.0,
+   "peak": -9.2,
+   "what": "From C5 up each partial loses as Bensa et al. fitted a real piano's: C7's fundamental about 100 dB/s, its upper partials faster still."
+  },
+  "regs-base-bensa": {
+   "id": "regs-base-bensa",
+   "label": "b. The top's decay, per partial",
+   "kind": "regs",
+   "audio": "audio/regs-base-bensa.mp3",
+   "lufs": -29.0,
+   "peak": -10.8,
+   "what": "From C5 up each partial loses as Bensa et al. fitted a real piano's: C7's fundamental about 100 dB/s, its upper partials faster still."
+  },
+  "alone-base-bensa": {
+   "id": "alone-base-bensa",
+   "label": "b. The top's decay, per partial",
+   "kind": "alone",
+   "audio": "audio/alone-base-bensa.mp3",
+   "lufs": -23.0,
+   "peak": -7.4,
+   "what": "From C5 up each partial loses as Bensa et al. fitted a real piano's: C7's fundamental about 100 dB/s, its upper partials faster still."
+  },
+  "keys-base-frame": {
+   "id": "keys-base-frame",
+   "label": "c. Knock through the frame",
+   "kind": "keys",
+   "audio": "audio/keys-base-frame.mp3",
+   "lufs": -29.0,
+   "peak": -9.4,
+   "what": "The hammer's blow reaches the board through the frame, more of it from C5 up, and rings a small frame and keybed (95, 100 and 330 Hz). No laid-on noise."
+  },
+  "top-base-frame": {
+   "id": "top-base-frame",
+   "label": "c. Knock through the frame",
+   "kind": "top",
+   "audio": "audio/top-base-frame.mp3",
+   "lufs": -29.0,
+   "peak": -0.8,
+   "what": "The hammer's blow reaches the board through the frame, more of it from C5 up, and rings a small frame and keybed (95, 100 and 330 Hz). No laid-on noise."
+  },
+  "regs-base-frame": {
+   "id": "regs-base-frame",
+   "label": "c. Knock through the frame",
+   "kind": "regs",
+   "audio": "audio/regs-base-frame.mp3",
+   "lufs": -29.0,
+   "peak": -10.9,
+   "what": "The hammer's blow reaches the board through the frame, more of it from C5 up, and rings a small frame and keybed (95, 100 and 330 Hz). No laid-on noise."
+  },
+  "alone-base-frame": {
+   "id": "alone-base-frame",
+   "label": "c. Knock through the frame",
+   "kind": "alone",
+   "audio": "audio/alone-base-frame.mp3",
+   "lufs": -23.0,
+   "peak": -5.6,
+   "what": "The hammer's blow reaches the board through the frame, more of it from C5 up, and rings a small frame and keybed (95, 100 and 330 Hz). No laid-on noise."
+  },
+  "keys-base-halo": {
+   "id": "keys-base-halo",
+   "label": "d. The undamped treble's halo",
+   "kind": "keys",
+   "audio": "audio/keys-base-halo.mp3",
+   "lufs": -29.0,
+   "peak": -9.2,
+   "what": "G#6 to C8, which have no dampers, ring faintly in sympathy with the board."
+  },
+  "top-base-halo": {
+   "id": "top-base-halo",
+   "label": "d. The undamped treble's halo",
+   "kind": "top",
+   "audio": "audio/top-base-halo.mp3",
+   "lufs": -29.0,
+   "peak": -7.7,
+   "what": "G#6 to C8, which have no dampers, ring faintly in sympathy with the board."
+  },
+  "regs-base-halo": {
+   "id": "regs-base-halo",
+   "label": "d. The undamped treble's halo",
+   "kind": "regs",
+   "audio": "audio/regs-base-halo.mp3",
+   "lufs": -29.0,
+   "peak": -10.6,
+   "what": "G#6 to C8, which have no dampers, ring faintly in sympathy with the board."
+  },
+  "alone-base-halo": {
+   "id": "alone-base-halo",
+   "label": "d. The undamped treble's halo",
+   "kind": "alone",
+   "audio": "audio/alone-base-halo.mp3",
+   "lufs": -23.0,
+   "peak": -7.6,
+   "what": "G#6 to C8, which have no dampers, ring faintly in sympathy with the board."
+  },
+  "keys-base-ms": {
+   "id": "keys-base-ms",
+   "label": "e. Stereo as mid and side",
+   "kind": "keys",
+   "audio": "audio/keys-base-ms.mp3",
+   "lufs": -29.0,
+   "peak": -11.5,
+   "what": "The board heard twice, as M and as a side S that is nought below 150 Hz and 6 dB under: L = M + S, R = M - S. The mono fold is M exactly."
+  },
+  "top-base-ms": {
+   "id": "top-base-ms",
+   "label": "e. Stereo as mid and side",
+   "kind": "top",
+   "audio": "audio/top-base-ms.mp3",
+   "lufs": -29.0,
+   "peak": -7.9,
+   "what": "The board heard twice, as M and as a side S that is nought below 150 Hz and 6 dB under: L = M + S, R = M - S. The mono fold is M exactly."
+  },
+  "regs-base-ms": {
+   "id": "regs-base-ms",
+   "label": "e. Stereo as mid and side",
+   "kind": "regs",
+   "audio": "audio/regs-base-ms.mp3",
+   "lufs": -29.0,
+   "peak": -11.4,
+   "what": "The board heard twice, as M and as a side S that is nought below 150 Hz and 6 dB under: L = M + S, R = M - S. The mono fold is M exactly."
+  },
+  "alone-base-ms": {
+   "id": "alone-base-ms",
+   "label": "e. Stereo as mid and side",
+   "kind": "alone",
+   "audio": "audio/alone-base-ms.mp3",
+   "lufs": -23.0,
+   "peak": -6.9,
+   "what": "The board heard twice, as M and as a side S that is nought below 150 Hz and 6 dB under: L = M + S, R = M - S. The mono fold is M exactly."
+  },
+  "mono-base-ms": {
+   "id": "mono-base-ms",
+   "label": "e. Stereo as mid and side, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-base-ms.mp3",
+   "lufs": -23.0,
+   "peak": -8.8,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "keys-base-rad-bensa-frame-halo-ms": {
+   "id": "keys-base-rad-bensa-frame-halo-ms",
+   "label": "Round 4's best",
+   "kind": "keys",
+   "audio": "audio/keys-base-rad-bensa-frame-halo-ms.mp3",
+   "lufs": -29.0,
+   "peak": -10.7,
+   "what": "All five: a, b, c, d and e."
+  },
+  "top-base-rad-bensa-frame-halo-ms": {
+   "id": "top-base-rad-bensa-frame-halo-ms",
+   "label": "Round 4's best",
+   "kind": "top",
+   "audio": "audio/top-base-rad-bensa-frame-halo-ms.mp3",
+   "lufs": -29.0,
+   "peak": -10.2,
+   "what": "All five: a, b, c, d and e."
+  },
+  "regs-base-rad-bensa-frame-halo-ms": {
+   "id": "regs-base-rad-bensa-frame-halo-ms",
+   "label": "Round 4's best",
+   "kind": "regs",
+   "audio": "audio/regs-base-rad-bensa-frame-halo-ms.mp3",
+   "lufs": -29.0,
+   "peak": -10.8,
+   "what": "All five: a, b, c, d and e."
+  },
+  "alone-base-rad-bensa-frame-halo-ms": {
+   "id": "alone-base-rad-bensa-frame-halo-ms",
+   "label": "Round 4's best",
+   "kind": "alone",
+   "audio": "audio/alone-base-rad-bensa-frame-halo-ms.mp3",
+   "lufs": -23.0,
+   "peak": -6.3,
+   "what": "All five: a, b, c, d and e."
+  },
+  "mono-base-rad-bensa-frame-halo-ms": {
+   "id": "mono-base-rad-bensa-frame-halo-ms",
+   "label": "Round 4's best, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-base-rad-bensa-frame-halo-ms.mp3",
+   "lufs": -23.0,
+   "peak": -5.9,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "bed": {
+   "id": "bed",
+   "label": "Your bed alone",
+   "kind": "bed",
+   "audio": "audio/bed.mp3",
+   "lufs": -27.0,
+   "peak": -12.7,
+   "what": "Your setup code as sent, through the core."
+  },
+  "over-felt": {
+   "id": "over-felt",
+   "label": "Felt piano, today over the bed",
+   "kind": "over",
+   "audio": "audio/over-felt.mp3",
+   "lufs": -22.3,
+   "peak": -9.7,
+   "what": "The bank's piano (the core), for reference."
+  },
+  "over-fit": {
+   "id": "over-fit",
+   "label": "Round 2's Fitted over the bed",
+   "kind": "over",
+   "audio": "audio/over-fit.mp3",
+   "lufs": -22.3,
+   "peak": -6.6,
+   "what": "Round 2's best, for reference."
+  },
+  "over-base": {
+   "id": "over-base",
+   "label": "Best, centred over the bed",
+   "kind": "over",
+   "audio": "audio/over-base.mp3",
+   "lufs": -22.1,
+   "peak": -7.2,
+   "what": "Round 3's best less its pan by key: every key in the middle. The base of this round."
+  },
+  "over-base-rad": {
+   "id": "over-base-rad",
+   "label": "a. Bass radiation over the bed",
+   "kind": "over",
+   "audio": "audio/over-base-rad.mp3",
+   "lufs": -22.4,
+   "peak": -6.1,
+   "what": "The board's outputs weighted by how well it radiates (very little under 80 Hz), a 90 Hz high pass on the strings' own path, and a per-key trim so higher keys are a little louder at the same touch."
+  },
+  "over-base-bensa": {
+   "id": "over-base-bensa",
+   "label": "b. The top's decay, per partial over the bed",
+   "kind": "over",
+   "audio": "audio/over-base-bensa.mp3",
+   "lufs": -22.1,
+   "peak": -7.2,
+   "what": "From C5 up each partial loses as Bensa et al. fitted a real piano's: C7's fundamental about 100 dB/s, its upper partials faster still."
+  },
+  "over-base-frame": {
+   "id": "over-base-frame",
+   "label": "c. Knock through the frame over the bed",
+   "kind": "over",
+   "audio": "audio/over-base-frame.mp3",
+   "lufs": -22.1,
+   "peak": -5.9,
+   "what": "The hammer's blow reaches the board through the frame, more of it from C5 up, and rings a small frame and keybed (95, 100 and 330 Hz). No laid-on noise."
+  },
+  "over-base-halo": {
+   "id": "over-base-halo",
+   "label": "d. The undamped treble's halo over the bed",
+   "kind": "over",
+   "audio": "audio/over-base-halo.mp3",
+   "lufs": -22.2,
+   "peak": -7.2,
+   "what": "G#6 to C8, which have no dampers, ring faintly in sympathy with the board."
+  },
+  "over-base-ms": {
+   "id": "over-base-ms",
+   "label": "e. Stereo as mid and side over the bed",
+   "kind": "over",
+   "audio": "audio/over-base-ms.mp3",
+   "lufs": -22.4,
+   "peak": -6.3,
+   "what": "The board heard twice, as M and as a side S that is nought below 150 Hz and 6 dB under: L = M + S, R = M - S. The mono fold is M exactly."
+  },
+  "over-base-rad-bensa-frame-halo-ms": {
+   "id": "over-base-rad-bensa-frame-halo-ms",
+   "label": "Round 4's best over the bed",
+   "kind": "over",
+   "audio": "audio/over-base-rad-bensa-frame-halo-ms.mp3",
+   "lufs": -22.5,
+   "peak": -6.0,
+   "what": "All five: a, b, c, d and e."
+  }
+ },
+ "phrase_velocities": {
+  "bass_keys": [
+   36,
+   38,
+   43,
+   45
+  ],
+  "bass": [
+   66,
+   72,
+   60,
+   78
+  ],
+  "rest": [
+   72,
+   68,
+   64,
+   69,
+   70,
+   64,
+   78,
+   74,
+   70,
+   75,
+   80,
+   70,
+   66,
+   62,
+   58,
+   63,
+   60,
+   66,
+   84,
+   80,
+   76,
+   81,
+   88,
+   76
+  ],
+  "bass_mean": 69.0,
+  "rest_mean": 71.41666666666667
+ },
+ "cost": {
+  "base_per_voice": 0.0034625625,
+  "base+rad": 0.001205999999999996,
+  "base+bensa": 0.0006589999999999985,
+  "base+frame": 0.010243000000000002,
+  "base+halo": 0.010387999999999998,
+  "base+ms": 6.899999999999684e-05,
+  "base+rad+bensa+frame+halo+ms": 0.0065429999999999985
+ }
+}
