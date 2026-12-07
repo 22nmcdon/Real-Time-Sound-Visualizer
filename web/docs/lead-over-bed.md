@@ -1361,9 +1361,11 @@ on the top passage, C6 and C7 (`behind8.py`; base minus base is silent to the sa
 - **It is the note's own partials, not anything added.** Nearly all of the difference lies on them. Off
   them, regions leave the sound as it was or quieter, and the board's modes there die in about 60 ms.
 - **Above C5 a held note is its fundamental after the first second.** So what regions change, heard, is
-  how loud each treble note's sustained fundamental is against its unchanged strike: C5's 8 dB down, C6's
-  9 up, C7's 5 down. Where it is lifted, a pure tone rises behind the strike and lasts (at C6 a T60 of
-  2.0 s against the note's 1.0), and each zone does it to its own notes.
+  how loud each treble note's fundamental is: C5's 8 dB down, C6's 9 up, C7's 5 down, through the whole
+  note, against a knock and upper partials that stay within 2 dB. (Round 9 corrected this: it said first
+  that the strike was unchanged and only the sustain lifted.) Where it is lifted, the note is a purer,
+  louder tone over the same knock, held as long as the note (at C6 a T60 of 2.0 s against the note's 1.0),
+  and each zone does it to its own notes.
 - **Not mainly the board's sparse modes.** With the board's modes two and four times as dense above
   300 Hz at the same power, the heard partials' swing falls only from 6.7 dB RMS to 5.7. Two sums of
   randomly signed modes differ about as much however many modes go into them.
@@ -1376,3 +1378,53 @@ from key to key at one frequency, and how much of the sustain the dry string sho
 1. **Can you hear the taper now, and is the top's knock right?**
 2. **Regions, regions balanced, or neither?**
 3. **Did the diagram answer what regions do?**
+
+## Round 9 of the piano
+
+7 Dec. A study again: nothing under `core/` or `web/scope.html` moved, no preset changed. The page is
+`web/docs/listening/lead-over-bed/piano9/index.html`; the owner's soundboard research is `piano9/research.md`.
+
+### What the owner heard in round 8
+
+Board regions are a big improvement, with a halo behind the top notes. The bass hammer moves to round 10.
+
+### What the research says against our board
+
+- **Damping:** ours rose from 2.1 per cent at 100 Hz to 5.5 at 4 kHz; measured boards hold about 2 per cent.
+- **Spacing:** ours was 52 Hz apart above 300 Hz, an overlap of 0.28 at 500 Hz, under Schroeder's third.
+- **Per-key drive:** one point, or round 8's six random points, where the research builds each key's from a ribbed plate.
+- **Evenness:** the base itself steps by a median 2.6 dB between neighbouring keys, up to 9.
+
+### The changes
+
+1. **Damping** flat at 2 per cent, each mode's from 1 to 3.
+2. **Spacing:** 25 modes from 60 to 400 Hz at a plate's density, 161 log-spaced to 10 kHz at an overlap of one, 70 in the knock's band.
+3. **Each key's drive from a ribbed plate** (a Steinway-D-like layout: 17 ribs, f_g 1355 Hz, a rigid bridge under 300 Hz,
+   localised modes above f_g), through 16 or 24 buses.
+4. **Voicing:** each key trimmed to the base's register trend.
+
+Each is held to the base's power in every third of an octave.
+
+### What it gave
+
+- **The research's checks are met:** a swing of ±7 dB at a key (±12 at its peaks), the bass bridge 10 dB under the long
+  (by a fitted factor), neighbours' mobility 0.4 dB apart.
+- **Voiced, neighbouring keys are within 0.5 dB at 80,** but up to 5.5 at 40: the trim is fitted at one touch.
+- **The halo, by the measure, is not gone.** Each treble note's fundamental against its knock runs 5.9 dB rough from key to
+  key on the plate board, 6.2 on round 8's regions, 4.6 on the base.
+- **Localisation and overlap conflict at 256 modes:** a key sees an overlap of 0.18 over f_g, under Schroeder's third.
+- **Rank:** at 24 the worst key's drive is only 6 dB clean; 32 would make it 14.
+- **Cost:** 14 per cent of a core at rank 24 here, in scalar double precision.
+- **The held treble's bare fundamental agrees with Bensa et al.'s losses.** How much of it should come through the board, against
+  the string's direct path, the research does not say; ours is 4 dB under at the median key and is round 10's question.
+
+### A correction to round 8
+
+Section 6 said the strike was unchanged and only the sustain lifted. The fundamental moves through the whole note (at C6 9.8 dB
+in the first 100 ms); the knock and upper partials stay within 2 dB. Round 8's page and section are corrected.
+
+### Questions for the owner
+
+1. **Is the halo gone?**
+2. **Does the rebuilt board keep what regions added?**
+3. **Is the voicing trim needed, or does the plate model alone sound even?**

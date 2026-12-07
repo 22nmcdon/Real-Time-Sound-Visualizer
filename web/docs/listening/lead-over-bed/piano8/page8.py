@@ -264,9 +264,12 @@ modes there die in about 60 ms.</li>
 <li><b>Above C5 a held note is its fundamental after the first second</b>, the second partial 30 dB under it and the rest far under. So what
 regions change, heard, is how loud each treble note's sustained fundamental is against its strike: C5's down 8 dB (12 balanced), C6's up 9 (7
 balanced), C7's down 5 (6 balanced).</li>
-<li><b>The strike is unchanged, the sustain is not.</b> The dry string carries the attack the same in both, so where a zone lifts the sustained
-fundamental, a pure tone rises behind the strike and lasts: at C6 the difference has a T60 of 2.0 s against the note's 1.0. Each zone does this
-to its own notes, so in a passage some notes carry a tone behind them and others lose theirs.</li>
+<li><b>The whole note's fundamental moves, against an unchanged knock.</b> (Corrected in round 9: this said first that the strike was
+unchanged and only the sustain lifted. Measured, at C6 regions lift the fundamental 9.8 dB in the first 100 ms and 9.2 held; what stays is the
+rest of the strike, the knock and the upper partials, within 2 dB.) So where a zone lifts a treble note's fundamental, the note is a purer, louder
+tone over the same knock, held as long as the note is; where it drops it, the knock stands out of a thinner note. At C6 the difference has a T60
+of 2.0 s against the note's 1.0, because it is the fundamental, the note's longest-lived part. Each zone does this to its own notes, so in a
+passage some notes carry a tone over their strike and others lose it.</li>
 </ul>
 </div>
 %(btable)s
@@ -280,7 +283,7 @@ modes near it, each with a sign; with regions, each key's sum has other weights.
 them (a sum of many randomly signed terms has the same spread of sizes as a sum of a few, a Rayleigh spread), so a denser board leaves each partial's
 change from the base nearly as large. A real board does the same: its mobility at a frequency varies from one bridge
 point to the next. What the owner hears in regions is that every key used to share one colouring; with regions each zone has its own,
-and where it lifts a sustained fundamental by 7 to 9 dB, that fundamental is heard as a tone of its own behind the strike. The next step is round 9's, with the research the owner
+and where it lifts a treble note's fundamental by 7 to 9 dB, the note is heard as a louder, purer tone over the same knock. The next step is round 9's, with the research the owner
 may send on how a real board should be modelled: how far a real board's transfer swings from key to key at a single frequency, and whether the
 dry string should carry more of the sustain against the board.</p>
 
