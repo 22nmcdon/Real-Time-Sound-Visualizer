@@ -1,0 +1,533 @@
+{
+ "clips": {
+  "keys-felt": {
+   "id": "keys-felt",
+   "label": "Felt piano, today",
+   "kind": "keys",
+   "audio": "audio/keys-felt.mp3",
+   "lufs": -29.0,
+   "peak": -18.7,
+   "what": "The bank's piano (the core), for reference."
+  },
+  "top-felt": {
+   "id": "top-felt",
+   "label": "Felt piano, today",
+   "kind": "top",
+   "audio": "audio/top-felt.mp3",
+   "lufs": -29.0,
+   "peak": -18.5,
+   "what": "The bank's piano (the core), for reference."
+  },
+  "alone-felt": {
+   "id": "alone-felt",
+   "label": "Felt piano, today",
+   "kind": "alone",
+   "audio": "audio/alone-felt.mp3",
+   "lufs": -23.0,
+   "peak": -13.2,
+   "what": "The bank's piano (the core), for reference."
+  },
+  "mono-felt": {
+   "id": "mono-felt",
+   "label": "Felt piano, today, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-felt.mp3",
+   "lufs": -23.0,
+   "peak": -13.2,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "keys-r5": {
+   "id": "keys-r5",
+   "label": "Round 4's best",
+   "kind": "keys",
+   "audio": "audio/keys-r5.mp3",
+   "lufs": -29.0,
+   "peak": -10.7,
+   "what": "The base of this round, exactly as built: what you heard as much closer."
+  },
+  "top-r5": {
+   "id": "top-r5",
+   "label": "Round 4's best",
+   "kind": "top",
+   "audio": "audio/top-r5.mp3",
+   "lufs": -29.0,
+   "peak": -10.2,
+   "what": "The base of this round, exactly as built: what you heard as much closer."
+  },
+  "alone-r5": {
+   "id": "alone-r5",
+   "label": "Round 4's best",
+   "kind": "alone",
+   "audio": "audio/alone-r5.mp3",
+   "lufs": -23.0,
+   "peak": -6.3,
+   "what": "The base of this round, exactly as built: what you heard as much closer."
+  },
+  "mono-r5": {
+   "id": "mono-r5",
+   "label": "Round 4's best, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r5.mp3",
+   "lufs": -23.0,
+   "peak": -5.9,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "regs-r5": {
+   "id": "regs-r5",
+   "label": "Round 4's best",
+   "kind": "regs",
+   "audio": "audio/regs-r5.mp3",
+   "lufs": -29.0,
+   "peak": -10.8,
+   "what": "The base of this round, exactly as built: what you heard as much closer."
+  },
+  "keys-r5-e1": {
+   "id": "keys-r5-e1",
+   "label": "e1. Side 6 dB under the mid",
+   "kind": "keys",
+   "audio": "audio/keys-r5-e1.mp3",
+   "lufs": -29.0,
+   "peak": -10.7,
+   "what": "In every third octave and on every note the side is held at least 6 dB under the mid. The mono fold is unchanged."
+  },
+  "top-r5-e1": {
+   "id": "top-r5-e1",
+   "label": "e1. Side 6 dB under the mid",
+   "kind": "top",
+   "audio": "audio/top-r5-e1.mp3",
+   "lufs": -29.0,
+   "peak": -9.8,
+   "what": "In every third octave and on every note the side is held at least 6 dB under the mid. The mono fold is unchanged."
+  },
+  "alone-r5-e1": {
+   "id": "alone-r5-e1",
+   "label": "e1. Side 6 dB under the mid",
+   "kind": "alone",
+   "audio": "audio/alone-r5-e1.mp3",
+   "lufs": -23.0,
+   "peak": -5.9,
+   "what": "In every third octave and on every note the side is held at least 6 dB under the mid. The mono fold is unchanged."
+  },
+  "mono-r5-e1": {
+   "id": "mono-r5-e1",
+   "label": "e1. Side 6 dB under the mid, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r5-e1.mp3",
+   "lufs": -23.0,
+   "peak": -5.9,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "keys-r5-e2": {
+   "id": "keys-r5-e2",
+   "label": "e2. Side 10 dB under the mid",
+   "kind": "keys",
+   "audio": "audio/keys-r5-e2.mp3",
+   "lufs": -29.0,
+   "peak": -10.7,
+   "what": "The same, at 10 dB: narrower."
+  },
+  "top-r5-e2": {
+   "id": "top-r5-e2",
+   "label": "e2. Side 10 dB under the mid",
+   "kind": "top",
+   "audio": "audio/top-r5-e2.mp3",
+   "lufs": -29.0,
+   "peak": -9.7,
+   "what": "The same, at 10 dB: narrower."
+  },
+  "alone-r5-e2": {
+   "id": "alone-r5-e2",
+   "label": "e2. Side 10 dB under the mid",
+   "kind": "alone",
+   "audio": "audio/alone-r5-e2.mp3",
+   "lufs": -23.0,
+   "peak": -5.7,
+   "what": "The same, at 10 dB: narrower."
+  },
+  "mono-r5-e2": {
+   "id": "mono-r5-e2",
+   "label": "e2. Side 10 dB under the mid, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r5-e2.mp3",
+   "lufs": -23.0,
+   "peak": -5.9,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "keys-r5-e3": {
+   "id": "keys-r5-e3",
+   "label": "e3. The knock in the middle",
+   "kind": "keys",
+   "audio": "audio/keys-r5-e3.mp3",
+   "lufs": -29.0,
+   "peak": -10.7,
+   "what": "The hammer's blow on the board heard in the mid only (the frame and the halo already were): a thump from the whole structure has no side."
+  },
+  "top-r5-e3": {
+   "id": "top-r5-e3",
+   "label": "e3. The knock in the middle",
+   "kind": "top",
+   "audio": "audio/top-r5-e3.mp3",
+   "lufs": -29.0,
+   "peak": -10.3,
+   "what": "The hammer's blow on the board heard in the mid only (the frame and the halo already were): a thump from the whole structure has no side."
+  },
+  "alone-r5-e3": {
+   "id": "alone-r5-e3",
+   "label": "e3. The knock in the middle",
+   "kind": "alone",
+   "audio": "audio/alone-r5-e3.mp3",
+   "lufs": -23.0,
+   "peak": -6.3,
+   "what": "The hammer's blow on the board heard in the mid only (the frame and the halo already were): a thump from the whole structure has no side."
+  },
+  "mono-r5-e3": {
+   "id": "mono-r5-e3",
+   "label": "e3. The knock in the middle, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r5-e3.mp3",
+   "lufs": -23.0,
+   "peak": -5.9,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "keys-r5-t1": {
+   "id": "keys-r5-t1",
+   "label": "t1. The knock rises with the trim",
+   "kind": "keys",
+   "audio": "audio/keys-r5-t1.mp3",
+   "lufs": -29.0,
+   "peak": -9.5,
+   "what": "The blow is trimmed with its strings, so the top keeps c's knock-to-tone balance (round 4's best lost 17 dB of it)."
+  },
+  "top-r5-t1": {
+   "id": "top-r5-t1",
+   "label": "t1. The knock rises with the trim",
+   "kind": "top",
+   "audio": "audio/top-r5-t1.mp3",
+   "lufs": -29.0,
+   "peak": -4.5,
+   "what": "The blow is trimmed with its strings, so the top keeps c's knock-to-tone balance (round 4's best lost 17 dB of it)."
+  },
+  "alone-r5-t1": {
+   "id": "alone-r5-t1",
+   "label": "t1. The knock rises with the trim",
+   "kind": "alone",
+   "audio": "audio/alone-r5-t1.mp3",
+   "lufs": -23.0,
+   "peak": -6.4,
+   "what": "The blow is trimmed with its strings, so the top keeps c's knock-to-tone balance (round 4's best lost 17 dB of it)."
+  },
+  "mono-r5-t1": {
+   "id": "mono-r5-t1",
+   "label": "t1. The knock rises with the trim, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r5-t1.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "keys-r5-t1-k3": {
+   "id": "keys-r5-t1-k3",
+   "label": "t1 + 3 dB",
+   "kind": "keys",
+   "audio": "audio/keys-r5-t1-k3.mp3",
+   "lufs": -29.0,
+   "peak": -7.0,
+   "what": "The same knock 3 dB louder."
+  },
+  "top-r5-t1-k3": {
+   "id": "top-r5-t1-k3",
+   "label": "t1 + 3 dB",
+   "kind": "top",
+   "audio": "audio/top-r5-t1-k3.mp3",
+   "lufs": -29.0,
+   "peak": -3.2,
+   "what": "The same knock 3 dB louder."
+  },
+  "alone-r5-t1-k3": {
+   "id": "alone-r5-t1-k3",
+   "label": "t1 + 3 dB",
+   "kind": "alone",
+   "audio": "audio/alone-r5-t1-k3.mp3",
+   "lufs": -23.0,
+   "peak": -6.5,
+   "what": "The same knock 3 dB louder."
+  },
+  "mono-r5-t1-k3": {
+   "id": "mono-r5-t1-k3",
+   "label": "t1 + 3 dB, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r5-t1-k3.mp3",
+   "lufs": -23.0,
+   "peak": -6.1,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "keys-r5-t1-k6": {
+   "id": "keys-r5-t1-k6",
+   "label": "t1 + 6 dB",
+   "kind": "keys",
+   "audio": "audio/keys-r5-t1-k6.mp3",
+   "lufs": -29.0,
+   "peak": -4.6,
+   "what": "The same knock 6 dB louder."
+  },
+  "top-r5-t1-k6": {
+   "id": "top-r5-t1-k6",
+   "label": "t1 + 6 dB",
+   "kind": "top",
+   "audio": "audio/top-r5-t1-k6.mp3",
+   "lufs": -29.0,
+   "peak": -2.3,
+   "what": "The same knock 6 dB louder."
+  },
+  "alone-r5-t1-k6": {
+   "id": "alone-r5-t1-k6",
+   "label": "t1 + 6 dB",
+   "kind": "alone",
+   "audio": "audio/alone-r5-t1-k6.mp3",
+   "lufs": -23.0,
+   "peak": -5.3,
+   "what": "The same knock 6 dB louder."
+  },
+  "mono-r5-t1-k6": {
+   "id": "mono-r5-t1-k6",
+   "label": "t1 + 6 dB, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r5-t1-k6.mp3",
+   "lufs": -23.0,
+   "peak": -5.2,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "keys-r5-t2": {
+   "id": "keys-r5-t2",
+   "label": "t2. The halo leaves out the struck key",
+   "kind": "keys",
+   "audio": "audio/keys-r5-t2.mp3",
+   "lufs": -29.0,
+   "peak": -10.7,
+   "what": "A sounding note's own undamped strings, and any within 5 cents of its first three partials, are left out of the halo while it sounds."
+  },
+  "top-r5-t2": {
+   "id": "top-r5-t2",
+   "label": "t2. The halo leaves out the struck key",
+   "kind": "top",
+   "audio": "audio/top-r5-t2.mp3",
+   "lufs": -29.0,
+   "peak": -8.2,
+   "what": "A sounding note's own undamped strings, and any within 5 cents of its first three partials, are left out of the halo while it sounds."
+  },
+  "alone-r5-t2": {
+   "id": "alone-r5-t2",
+   "label": "t2. The halo leaves out the struck key",
+   "kind": "alone",
+   "audio": "audio/alone-r5-t2.mp3",
+   "lufs": -23.0,
+   "peak": -6.3,
+   "what": "A sounding note's own undamped strings, and any within 5 cents of its first three partials, are left out of the halo while it sounds."
+  },
+  "mono-r5-t2": {
+   "id": "mono-r5-t2",
+   "label": "t2. The halo leaves out the struck key, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r5-t2.mp3",
+   "lufs": -23.0,
+   "peak": -5.9,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "keys-r5-t3": {
+   "id": "keys-r5-t3",
+   "label": "t3. Bensa as fitted",
+   "kind": "keys",
+   "audio": "audio/keys-r5-t3.mp3",
+   "lufs": -29.0,
+   "peak": -10.7,
+   "what": "The string's share of Bensa et al.'s losses fitted key by key: C7's fundamental at 90 dB/s, as theirs."
+  },
+  "top-r5-t3": {
+   "id": "top-r5-t3",
+   "label": "t3. Bensa as fitted",
+   "kind": "top",
+   "audio": "audio/top-r5-t3.mp3",
+   "lufs": -29.0,
+   "peak": -13.0,
+   "what": "The string's share of Bensa et al.'s losses fitted key by key: C7's fundamental at 90 dB/s, as theirs."
+  },
+  "alone-r5-t3": {
+   "id": "alone-r5-t3",
+   "label": "t3. Bensa as fitted",
+   "kind": "alone",
+   "audio": "audio/alone-r5-t3.mp3",
+   "lufs": -23.0,
+   "peak": -6.3,
+   "what": "The string's share of Bensa et al.'s losses fitted key by key: C7's fundamental at 90 dB/s, as theirs."
+  },
+  "mono-r5-t3": {
+   "id": "mono-r5-t3",
+   "label": "t3. Bensa as fitted, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r5-t3.mp3",
+   "lufs": -23.0,
+   "peak": -5.9,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "keys-r5-e1-e3-t1-t2-t3": {
+   "id": "keys-r5-e1-e3-t1-t2-t3",
+   "label": "Round 5's best",
+   "kind": "keys",
+   "audio": "audio/keys-r5-e1-e3-t1-t2-t3.mp3",
+   "lufs": -29.0,
+   "peak": -9.4,
+   "what": "e1, e3, t1, t2 and t3."
+  },
+  "top-r5-e1-e3-t1-t2-t3": {
+   "id": "top-r5-e1-e3-t1-t2-t3",
+   "label": "Round 5's best",
+   "kind": "top",
+   "audio": "audio/top-r5-e1-e3-t1-t2-t3.mp3",
+   "lufs": -29.0,
+   "peak": -3.0,
+   "what": "e1, e3, t1, t2 and t3."
+  },
+  "alone-r5-e1-e3-t1-t2-t3": {
+   "id": "alone-r5-e1-e3-t1-t2-t3",
+   "label": "Round 5's best",
+   "kind": "alone",
+   "audio": "audio/alone-r5-e1-e3-t1-t2-t3.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "e1, e3, t1, t2 and t3."
+  },
+  "mono-r5-e1-e3-t1-t2-t3": {
+   "id": "mono-r5-e1-e3-t1-t2-t3",
+   "label": "Round 5's best, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r5-e1-e3-t1-t2-t3.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "regs-r5-e1-e3-t1-t2-t3": {
+   "id": "regs-r5-e1-e3-t1-t2-t3",
+   "label": "Round 5's best",
+   "kind": "regs",
+   "audio": "audio/regs-r5-e1-e3-t1-t2-t3.mp3",
+   "lufs": -29.0,
+   "peak": -9.5,
+   "what": "e1, e3, t1, t2 and t3."
+  },
+  "bed": {
+   "id": "bed",
+   "label": "Your bed alone",
+   "kind": "bed",
+   "audio": "audio/bed.mp3",
+   "lufs": -27.0,
+   "peak": -12.7,
+   "what": "Your setup code as sent, through the core."
+  },
+  "over-felt": {
+   "id": "over-felt",
+   "label": "Felt piano, today over the bed",
+   "kind": "over",
+   "audio": "audio/over-felt.mp3",
+   "lufs": -22.3,
+   "peak": -9.7,
+   "what": "The bank's piano (the core), for reference."
+  },
+  "over-r5": {
+   "id": "over-r5",
+   "label": "Round 4's best over the bed",
+   "kind": "over",
+   "audio": "audio/over-r5.mp3",
+   "lufs": -22.5,
+   "peak": -6.0,
+   "what": "The base of this round, exactly as built: what you heard as much closer."
+  },
+  "over-r5-e1": {
+   "id": "over-r5-e1",
+   "label": "e1. Side 6 dB under the mid over the bed",
+   "kind": "over",
+   "audio": "audio/over-r5-e1.mp3",
+   "lufs": -22.5,
+   "peak": -5.7,
+   "what": "In every third octave and on every note the side is held at least 6 dB under the mid. The mono fold is unchanged."
+  },
+  "over-r5-e2": {
+   "id": "over-r5-e2",
+   "label": "e2. Side 10 dB under the mid over the bed",
+   "kind": "over",
+   "audio": "audio/over-r5-e2.mp3",
+   "lufs": -22.5,
+   "peak": -5.5,
+   "what": "The same, at 10 dB: narrower."
+  },
+  "over-r5-e3": {
+   "id": "over-r5-e3",
+   "label": "e3. The knock in the middle over the bed",
+   "kind": "over",
+   "audio": "audio/over-r5-e3.mp3",
+   "lufs": -22.5,
+   "peak": -6.0,
+   "what": "The hammer's blow on the board heard in the mid only (the frame and the halo already were): a thump from the whole structure has no side."
+  },
+  "over-r5-t1": {
+   "id": "over-r5-t1",
+   "label": "t1. The knock rises with the trim over the bed",
+   "kind": "over",
+   "audio": "audio/over-r5-t1.mp3",
+   "lufs": -22.5,
+   "peak": -6.1,
+   "what": "The blow is trimmed with its strings, so the top keeps c's knock-to-tone balance (round 4's best lost 17 dB of it)."
+  },
+  "over-r5-t1-k3": {
+   "id": "over-r5-t1-k3",
+   "label": "t1 + 3 dB over the bed",
+   "kind": "over",
+   "audio": "audio/over-r5-t1-k3.mp3",
+   "lufs": -22.5,
+   "peak": -6.2,
+   "what": "The same knock 3 dB louder."
+  },
+  "over-r5-t1-k6": {
+   "id": "over-r5-t1-k6",
+   "label": "t1 + 6 dB over the bed",
+   "kind": "over",
+   "audio": "audio/over-r5-t1-k6.mp3",
+   "lufs": -22.5,
+   "peak": -6.4,
+   "what": "The same knock 6 dB louder."
+  },
+  "over-r5-t2": {
+   "id": "over-r5-t2",
+   "label": "t2. The halo leaves out the struck key over the bed",
+   "kind": "over",
+   "audio": "audio/over-r5-t2.mp3",
+   "lufs": -22.5,
+   "peak": -6.0,
+   "what": "A sounding note's own undamped strings, and any within 5 cents of its first three partials, are left out of the halo while it sounds."
+  },
+  "over-r5-t3": {
+   "id": "over-r5-t3",
+   "label": "t3. Bensa as fitted over the bed",
+   "kind": "over",
+   "audio": "audio/over-r5-t3.mp3",
+   "lufs": -22.5,
+   "peak": -6.0,
+   "what": "The string's share of Bensa et al.'s losses fitted key by key: C7's fundamental at 90 dB/s, as theirs."
+  },
+  "over-r5-e1-e3-t1-t2-t3": {
+   "id": "over-r5-e1-e3-t1-t2-t3",
+   "label": "Round 5's best over the bed",
+   "kind": "over",
+   "audio": "audio/over-r5-e1-e3-t1-t2-t3.mp3",
+   "lufs": -22.5,
+   "peak": -5.8,
+   "what": "e1, e3, t1, t2 and t3."
+  }
+ },
+ "cost": {
+  "base_per_voice": 0.0040753125,
+  "base+e1": 0.016083000000000004,
+  "base+e3": 0.018216999999999994,
+  "base+t2": 0.0012800000000000034,
+  "base+e1+e3+t1+t2+t3": 0.037230000000000006
+ }
+}

@@ -821,3 +821,142 @@ Next, in order:
    best's top better or worse than *c* alone? In the best the trim lifts the strings over the knock.
 3. **Stereo and mono:** is *e*'s width right in the best (narrow by the research's measure), and
    do the mono folds sound right to you?
+
+## Round 5 of the piano
+
+7 Dec. A study again: nothing under `core/` or `web/scope.html` moved, no preset changed. The page is
+`web/docs/listening/lead-over-bed/piano5/index.html`. The base is round 4's best, all five of its
+changes, exactly as built: `piano5_render` reproduces it to the bit (checked on two passages).
+Each change goes on the base alone, and every phrase clip has its mono fold beside it.
+
+### What the owner heard in round 4
+
+"This is sounding much much closer." Two things remain:
+
+- **The top** is "still a little tiney" (the closest yet).
+- **The centre:** in round 4's best "it feels like almost all of the sound is coming from the
+  sides". Nothing was said against the bass, which is left as round 4 had it.
+
+### The centre
+
+**Measured first**: S's energy against M's, and L against R's correlation, in each third octave,
+over the phrase and per note (`measures5.py`). The nulls: M alone reads a side ratio under -100 dB
+and a correlation of 1; an S equal to M reads 0 dB.
+
+**Where it lived: 400 to 1250 Hz.** Over the phrase, round 4's best put the side
+
+- 1.6 dB **over** the mid at 400 Hz, and 0.6 dB over at 630 Hz, with L and R anticorrelated
+  there (-0.2 and -0.08);
+- about 3 dB under it from 800 Hz to 1.25 kHz;
+- and on the worst single note, up to 4 dB over it at 630 Hz.
+
+Its phrase correlation of 0.82 was carried by the bass, where S is nought, as the parent session
+suspected. In the band where the body of a piano's middle sits, the sound came as much from the
+sides as from the middle, and the middle partly cancelled.
+
+- **e1, the side at least 6 dB under the mid in every band**, read through 21 sharp third-octave
+  band passes on the mid and the side (5 ms to follow, 1 ms down, 50 ms back), applied as a gain on
+  the board modes in that band, in S's weights.
+  - **The phrase:** -4.5 to -8 dB from 400 Hz to 1.25 kHz, correlation 0.7 to 0.8 there.
+  - **Single notes:** still up to -1.3 dB at 630 Hz. A top note's side lives in the knock's first
+    milliseconds, which the band readers' own delay lets through.
+  - **Mono:** the mid is never touched, so the mono fold is round 4's.
+  - **Three things failed on the way, each found by the measure.**
+    - Bands made as one low pass less the one under it let C7's fundamental, 45 dB over the board's
+      1 kHz, into the mid's 1 kHz reading.
+    - Octave bands hid a third octave's excess beside the mid's power elsewhere in the octave.
+    - Gains applied through a band split broke the split's cancellation between neighbours, and
+      raised the side.
+- **e2, the same at 10 dB:** -8 to -11 dB there, correlation 0.85 to 0.9; narrower.
+- **e3, the knock in the mid only** (a second board pass for the hammer's blow, read as M; the frame
+  bank and the halo already were): C7's 1 kHz side from -4.7 to -6.6 dB. Over the phrase, nothing
+  measurable, since its knock is small there.
+
+### The top
+
+| C7 | Fundamental, dB/s (1 / 4 m/s) | Under f0, first 100 ms, dB | Centroid at 5 / 45 / 95 ms, Hz (1 m/s) |
+|---|---|---|---|
+| Round 4's best | 60 / 60 | -18 / -26 | 1381 / 2079 / 2077 (4 m/s: 2088 / 2095 / 2090) |
+| t1, the knock with the trim | 60 / 60 | -7 / -16 | 282 / 1960 / 1936 |
+| t1 + 3 dB | 60 / 60 | -5 / -13 | 239 / 1866 / 1828 |
+| t1 + 6 dB | 60 / 60 | -2 / -10 | 216 / 1710 / 1654 |
+| t2, the struck key out of the halo | 168 / 169 | -7 / -16 | 1281 / 1981 / 1533 |
+| t3, Bensa as fitted | 25 / 25 | -20 / -28 | 1411 / 2084 / 2086 |
+| Round 5's best | 90 / 92 | -3 / -12 | 265 / 1844 / 1591 |
+
+**t1. The knock rises with the trim.** The blow is trimmed with its strings, so c's knock-to-tone
+balance is kept in the best. With it:
+
+- C7's energy under f0 rises 11 dB, and the off-partial share of the first 50 ms goes from -12 to
+  -3 dB.
+- Its centroid now starts at the thump and moves to the tone, where round 4's best sat at 2090 Hz
+  throughout, the tine's steady signature.
+- +3 and +6 dB are there for the ear: no published radiated ratio exists.
+
+**t2. The halo leaves out the struck key.** Each halo string a sounding note would hold, its own and
+any within 5 cents of its first three partials, fades out of the halo over 4 ms while the note
+sounds, and back after.
+
+- The struck string is then the struck string: C7 falls 168 dB/s, round 4's Bensa share showing
+  through.
+- Cut in one sample, the muting clicked. The fade fixed that, and t2's two remaining counts are
+  something else (below).
+
+**t3. Bensa as fitted.** The string's share of Bensa's losses is bisected at five keys
+(`fit_bensa.py`, fitted with t2 on, so it reads the string and not its halo). The targets, log by key:
+C6 42 dB/s (their Eq. 37), C7 90 and C8 160 (the research's).
+
+- **C6 to C7's neighbours** meet theirs.
+- **C8 does not.** Its fall does not move steadily with the share, because the unison's beats sit
+  inside the window, and it reads 100 to 110 at the share the fit ends on.
+- **Alone over the base**, C7 falls only 25 dB/s: the halo holds the fundamental, which is why t2
+  and t3 go together.
+
+**Not met: the upper partials' decay against the fundamental's.** In the best, C7's partials 2 to 4
+fall 0.4 to 1.3 times as fast as its fundamental, where Bensa's are 1.5, 2.5 and 3.8. The loss filter
+is fitted at the fourth partial with the string's share, and the board and the remaining halo hold
+the upper partials. This is where the top's last tine-likeness most likely is, and it is the next
+step.
+
+**Clicks** (`core/tests/pieces/clicks.py`'s `clicks()`, unchanged, on the phrase and the top alone at
+-23 LUFS):
+
+- **Round 5's best counts none.** Neither do t1 at any level, t3 or the base. Round 2's Full, the
+  null, counts 5.
+- **t2 counts two, at one moment:** the hard C6's own onset above 15 kHz, 6e-4 RMS, just over the
+  count's floor of 5e-4. The base's halo filled the 80 ms around it; with the struck key's halo gone,
+  it stands out.
+
+### Round 5's best
+
+**e1, e3, t1, t2 and t3.**
+
+- **e2** was left out. Its 10 dB is narrower than the research's guidance (a correlation of 0.3 to
+  0.7). e1 already takes every band of the phrase to -4.5 dB or under, from +1.6.
+- **The knock's +3 and +6 dB** were left out: no published ratio exists, so the best keeps t1 at
+  the trimmed balance and leaves the louder knocks to the ear.
+
+### Costs
+
+- **A voice:** 0.41 per cent of a core on this run.
+- **Shared, over the base:**
+  - e1's bound, 1.6 per cent (42 band passes, the band of each mode found once; first written with a
+    logarithm per mode per sample, it cost 13.5);
+  - e3's second board pass, 1.8;
+  - t2, 0.1;
+  - the best's all together, 3.7.
+
+### Recommendation
+
+- **Take e1 and e3 for the centre, and t1, t2 and t3 for the top.** Each moves a number the owner's
+  complaint pointed at, and none brings a click back.
+- **Next for the top:** the upper partials' decay against the fundamental's. Fit the loss filter at
+  more than two points, and keep the board's and halo's modes from holding a struck note's partials.
+- **Next for the centre:** a look-ahead on the bound for single top notes, if the ear still hears
+  their attacks wide.
+
+### Questions for the owner
+
+1. **The centre:** does e1 bring the piano in front of you, or does it want e2's narrower image?
+2. **The knock:** t1 at its level, or 3 or 6 dB more?
+3. **The top:** is the best's top a piano's now, or still a little tine-like?
