@@ -356,23 +356,43 @@ def run(kit):
               "%d clicks, the loudest %.4f; %d without the fixes" % (len(now), loudest, before))
     # And the bank in Dyad and Mono at a player's velocities (7 Dec), so a sound that clicks there fails
     # here, as the owner heard Harmonic tone and Round bass do: released then struck, legato and
-    # overlapping, a line and one key again. The same rule above 15 kHz, and the low band's bound.
+    # overlapping, a line and one key again. Above 15 kHz the bank's rule. In the low band, what a
+    # player's velocities add: its loudest no louder than the same passages at one velocity make, by a
+    # quarter, or LOW_LOUD where they make less. Not LOW_LOUD alone: a sound with a fast attack restarts
+    # it over the last note's release in Mono, which reads in that band at one velocity on the old core
+    # and the new alike (Plucked wire's 1 ms, up to 0.0108), and is the sound, not this fault; a step of
+    # the velocity adds to it (Plucked wire 0.017 on the old core, the plain sine 0.0128 over nought).
     mono_runs = grid([180], [0.5, 1.0, 1.3], ["line", "same"], played=True)
+    def low_band(exe_, setup, runs):
+        out = []
+        for bpm, legato, content, played_ in runs:
+            ev, end = passage(bpm, legato, content, played=played_)
+            out += clicks(render(exe_, setup, version, ev, end, 48000), 48000, cut=LOW[0], top=LOW[1], events=ev)
+        return max((c[2] for c in out), default=0)
+    adds = lambda played_, even: played_ <= max(LOW_LOUD, 1.25 * even)
     for name, setup in sounds:
         for mode in ("dyad", "mono"):
-            now, low = [], []
+            s = dict(setup, midiMode=mode)
+            now = []
             for bpm, legato, content, _ in mono_runs:
                 ev, end = passage(bpm, legato, content, played=True)
-                x = render(exe, dict(setup, midiMode=mode), version, ev, end, 48000)
-                now += clicks(x, 48000, events=ev)
-                low += low_clicks(x, 48000, ev)
-            before, _ = count(unfixed, dict(setup, midiMode=mode), version, mono_runs)
+                now += clicks(render(exe, s, version, ev, end, 48000), 48000, events=ev)
+            before, _ = count(unfixed, s, version, mono_runs)
             loudest = max((c[2] for c in now), default=0)
-            check("%s in %s, %d passages at a player's velocities: nothing over %.0e and a tenth at most of the core without the fixes; none in the low band over %.0e"
-                  % (name, mode.title(), len(mono_runs), LOUD, LOW_LOUD),
-                  loudest <= LOUD and 10 * len(now) <= before and not low,
-                  "%d clicks, the loudest %.4f; %d without the fixes; %d in the low band, the loudest %.4f"
-                  % (len(now), loudest, before, len(low), max((c[2] for c in low), default=0)))
+            lp, le = low_band(exe, s, mono_runs), low_band(exe, s, [r[:3] + (False,) for r in mono_runs])
+            check("%s in %s, %d passages at a player's velocities: nothing over %.0e and a tenth at most of the core without the fixes; in the low band, nothing the velocities add"
+                  % (name, mode.title(), len(mono_runs), LOUD),
+                  loudest <= LOUD and 10 * len(now) <= before and adds(lp, le),
+                  "%d clicks, the loudest %.4f; %d without the fixes; the low band's loudest %.4f played, %.4f at one velocity"
+                  % (len(now), loudest, before, lp, le))
+    # The low band's rule can fail: on the core without the velocity's glide, the plain sine and Plucked wire in Mono.
+    glideless = broken(kit, "velocity-glide-bank", UNFIX["velocity glide"])
+    for name in ("the base (Plain sine)", "Plucked wire"):
+        s = dict(setups[name], midiMode="mono")
+        lp, le = low_band(glideless, s, mono_runs), low_band(glideless, s, [r[:3] + (False,) for r in mono_runs])
+        null("%s in Mono without the velocity's glide: its velocities add to the low band" % name, not adds(lp, le),
+             "%.4f played, %.4f at one velocity" % (lp, le))
+
     # The new test (3 Dec) sets aside only what it is for, and still counts a click wherever one is.
     # A one-sample step and a short broadband burst (three samples of fixed noise), each scaled so its
     # loudest millisecond above 15 kHz is Crossed hands' loudest bright start (0.0043), laid on one
