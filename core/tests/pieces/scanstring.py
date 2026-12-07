@@ -1,18 +1,20 @@
 """Scan String (4 Dec, web/docs/scan-string.md; scope/scanstring.h): a string
-between what Scan reads and the wave it becomes, on two knobs - String, how
-much it moves, and Pace, how fast and how evenly - the law the owner chose by
-ear in round 3, (f) Drift. What would go wrong, and what is checked for it,
+between what Scan reads and the wave it becomes, on one knob, String, how
+much it moves - the law the owner chose by ear in round 3, (f) Drift, with
+the pull it drifts at fixed where round 4's Pace 44 stood (7 Dec: Pace went
+from the face, the owner's, after round 4 found its fast end working against
+String's top). What would go wrong, and what is checked for it,
 each with its null seen red (a copy of the core with one thing changed, as
 clicks.py's nulls are, where the wrong thing is the core's):
 
-- Nought not today. String absent, at nought, and at nought with Pace at its
-  far end, on the four sounds, a sine and every Breathing preset: the same to
+- Nought not today. String absent, and at nought, on the four sounds, a
+  sine and every Breathing preset: the same to
   the bit as a core with the string taken out. Null: the string forced on at
   a ten-thousandth differs, on every one with Scan on (Harmonic tone has none,
   so no reading for a string to move).
 - A dead or uneven step, open loop. Each sound's own readings (the core's own
-  tables at nought, every frame) through the string at every twentieth, at
-  Pace's start: each step moves the tables by at least -40 dB, and on each
+  tables at nought, every frame) through the string at every twentieth: each
+  step moves the tables by at least -40 dB, and on each
   sound the largest within 8 dB of the smallest (round 2's bound, which the
   placement was measured to). Null: the same law placed by u = S^0.3, round
   1's placement, fails the spread.
@@ -22,24 +24,29 @@ clicks.py's nulls are, where the wrong thing is the core's):
   started a few milliseconds apart. Null: a law stopped at 50 renders 55 as 50.
 - The tremolo (round 2). Each sound's chord held 20 s: the tremolo band of the
   tables' harmonic levels (2 to 8 Hz) while held, at every 5%, no more than
-  3 dB over today's, at Pace 44 and at Pace 100. Nulls: round 1's law, the one
-  the owner heard pulse, is over by more on each sound; and at Pace 100 a core
-  without the calm above 1.5 Hz is over on some sound (at Pace 44 it is not:
-  the slow pull keeps every strong mode under 1.5 Hz).
+  3 dB over today's. Null: round 1's law, the one the owner heard pulse, is
+  over by more on each sound. Until 7 Dec this ran at Pace 100 too, where a
+  core without the calm above 1.5 Hz was over; at the fixed pull it is not
+  (the slow pull keeps every strong mode under 1.5 Hz), so the calm is held
+  by its own number instead, below.
 - The wander (round 3). At full, six realisations a sound (three left the
   regularity within its own noise of the bound): motion within
   3 dB of round 1's, at least 85% of it under 2 Hz, and a regularity no more
   than today's plus 0.1. Nulls: round 1's share fails on the saw, and (c),
   round 3's one slow string, fails the regularity on Crossed hands.
-- Pace. At String 50 and 100, every 5% of Pace moves each sound's tables open
-  loop by at least -40 dB, String's own floor (null: a Pace stopped at 50
-  reads its dead stretch; the sine at String 50 sits at the floor, -40.0, the
-  smallest step there is, since the first leg's damping is still 0.6); and at
-  String 100 the slow end is less regular than the fast by more than 0.05,
-  averaged over the sounds and three realisations (null: a Pace that does
-  nothing reads its ends as one. A Pace whose rate does not wander was tried
-  as the null first and still read the slow end less regular, 0.47 against
-  0.60: the slow rate does most of it, the wander the rest).
+- Pace is fixed (7 Dec). The law's pull is round 4's Pace 44, 0.25 Hz times
+  4.8 to the 0.44, to a part in a million million, and its rate wanders an
+  octave either way within a hundredth (null: Pace 49's pull, the other of
+  round 4's tie, is not it); and a code that names scanPace and bScanPace, at
+  either end, plays to the bit as one that does not, at String 100 on Crossed
+  hands (null: String 95 does not play as 100, so the comparison can see one
+  step). Until 7 Dec Pace's own checks stood here: every 5% of it moved the
+  tables, and its slow end was the less regular.
+- The calm (round 2's, a mode faster than 1.5 Hz held at critical). A string
+  at String 10 and 20, where every mode is faster, handed a reading turned
+  (its brightness, so its rate, unchanged) passes its new rest by nothing on
+  any of harmonics 1 to 16 (null: a core without the calm passes it by more
+  than a thousandth).
 - No clicks at full or at 50 beyond today's, on fast chords and lines (clicks.py's
   measure). Null: the voice's crossfade between tables taken out trips it.
 - Seeded at rest at a load: a string sloshing, forgotten and handed a reading
@@ -54,8 +61,8 @@ clicks.py's nulls are, where the wrong thing is the core's):
   moving; a dark that kept the velocity passed on a string that had never
   moved, so it swings first).
 - The wander: on a reading whose brightness drifts, the rate spans at least
-  80% of Pace's octaves either way, most at the slow end (null: a still
-  picture, which must not wander at all).
+  80% of the law's octaves either way (null: a still picture, which must not
+  wander at all).
 - Each hand's own: String on the upper hand alone, split, leaves the lower
   hand's tables as they were to the bit and moves the upper's (null: the
   lower's compared with itself does not read as moved); and the two hands'
@@ -75,7 +82,7 @@ core_tests.py runs them all.
 The study's own measures are round 3's (web/docs/listening/scan-string/round3/
 long3.py), written again here so the piece stands without the study.
 """
-import hashlib, json, math, os, shutil, subprocess
+import hashlib, json, os, shutil, subprocess
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -144,12 +151,12 @@ def tool(root, name):
 LAW_BLOCK = """    double f, z, kc;
     if (u <= law.leg) {
       const double s = law.leg > 0 ? u / law.leg : 1;
-      f = law.pullFrom * std::pow(paceHz / law.pullFrom, s);
+      f = law.pullFrom * std::pow(pullTo / law.pullFrom, s);
       z = law.dampFrom * std::pow(law.dampLeg / law.dampFrom, s);
       kc = law.springsFrom;
     } else {
       const double s = (u - law.leg) / (1 - law.leg);
-      f = paceHz;
+      f = pullTo;
       z = law.dampLeg * std::pow(law.dampTo / law.dampLeg, s);
       kc = law.springsFrom * std::pow(law.springsTo / law.springsFrom, s);
     }"""
@@ -163,13 +170,13 @@ NO_WANDER = ("  double wanderAt = 1, wanderRef = 0.5, wanderSlope = 0.5;", "  do
 # shared by every harmonic, the springs' cutoff the 64th to the 4th, placed u = S^0.3; no calm, spread or wander.
 ROUND1 = [("scanstring.h", LAW_BLOCK, """    const double f = law.pullFrom * std::pow(1.0 / law.pullFrom, u), z = 0.7 * std::pow(0.084 / 0.7, u),
                  kc = 64 * std::pow(4.0 / 64, u);
-    (void)paceHz;"""), ("scanstring.h", DAMPING, "      const double ad = z * w; (void)r;"),
+    (void)pullTo;"""), ("scanstring.h", DAMPING, "      const double ad = z * w; (void)r;"),
           ("scanstring.h", PLACED, S03), ("scanstring.h",) + NO_SPREAD, ("scanstring.h",) + NO_WANDER]
 # Round 3's (c), one slow string: the pull to 0.55 Hz, the cutoff to the 8th, each mode at 0.7 to 0.1 of its own critical,
 # calm above 1.5 Hz, placed u = S^0.3; no spread or wander.
 SLOW = [("scanstring.h", LAW_BLOCK, """    const double f = law.pullFrom * std::pow(0.55 / law.pullFrom, u), z = 0.7 * std::pow(0.1 / 0.7, u),
                  kc = 64 * std::pow(8.0 / 64, u);
-    (void)paceHz;"""), ("scanstring.h", PLACED, S03), ("scanstring.h",) + NO_SPREAD, ("scanstring.h",) + NO_WANDER]
+    (void)pullTo;"""), ("scanstring.h", PLACED, S03), ("scanstring.h",) + NO_SPREAD, ("scanstring.h",) + NO_WANDER]
 STOP50 = [("scanstring.h", "  const double x = std::clamp(amount, 0.0, 1.0) * 20;", "  const double x = std::clamp(amount, 0.0, 0.5) * 20;")]
 
 
@@ -308,15 +315,14 @@ def run(kit):
         def five(case):
             name, setup = case
             want = digest(gone, setup, None)
-            got = [digest(exe, setup, None), digest(exe, dict(setup, scanString=0), None),
-                   digest(exe, dict(setup, scanString=0, scanPace=100), None)]
+            got = [digest(exe, setup, None), digest(exe, dict(setup, scanString=0), None)]
             # The null only where Scan is on: with Scan at nought there is no reading for a string to move (Harmonic tone).
             scanned = (setup.get("oscScan") or 0) > 0 or (setup.get("bScan") or 0) > 0
             return name, all(g == want for g in got), (digest(tiny, setup, None) != want) if scanned else None
         res = list(pool.map(five, cases))
         same = [(nm, ok) for nm, ok, _ in res]
         differ = [(nm, d) for nm, _, d in res if d is not None]
-        check("String absent, at nought, and at nought with Pace at its top is a core without the string, to the bit, on the "
+        check("String absent, and at nought, is a core without the string, to the bit, on the "
               "four sounds, a sine and every Breathing preset", all(ok for _, ok in same),
               ", ".join(n for n, ok in same if not ok) or "%d of %d" % (len(same), len(same)))
         null("the string forced on at a ten-thousandth differs from that core on every one with Scan on", all(ok for _, ok in differ),
@@ -327,8 +333,8 @@ def run(kit):
         fix = {n: frames(exe, S[n]) for n in ["sine", "saw", "pad", "crossed"]}
         xs = ["%.2f" % (k / 20) for k in range(21)]
 
-        def ladder(t, frame, fixed=0.44, cmd="openloop"):
-            return [float(v) for v in subprocess.run([t, cmd, frame, str(fixed)] + xs, check=True, capture_output=True,
+        def ladder(t, frame):
+            return [float(v) for v in subprocess.run([t, "openloop", frame] + xs, check=True, capture_output=True,
                                                      text=True).stdout.split()]
 
         L = {n: ladder(tool_, p) for n, p in fix.items()}
@@ -343,22 +349,20 @@ def run(kit):
         null("the same law placed u = S^0.3 (round 1's placement) spreads its steps by more than 8 dB",
              max(spread03.values()) > 8, ", ".join("%s %.1f" % kv for kv in spread03.items()))
 
-    # ---------------------------------------------------------------- Pace, open loop
-    if part("open"):
-        pxs = ["%.2f" % (k / 20) for k in range(21)]
-
-        def paces(t, frame, at):
-            return [float(v) for v in subprocess.run([t, "openpace", frame, str(at)] + pxs, check=True, capture_output=True,
-                                                     text=True).stdout.split()]
-
-        P = {(n, at): paces(tool_, p, at) for n, p in fix.items() for at in (0.5, 1.0)}
-        check("open loop, every 5% of Pace at String 50 and 100 moves each sound's tables by at least -40 dB",
-              min(min(r) for r in P.values()) >= -40,
-              "; ".join("%s at %d: %.1f to %.1f dB" % (n, at * 100, min(r), max(r)) for (n, at), r in P.items()))
-        stuck = tool(copy_core("pace50", [("scanstring.h", "  const double p = std::clamp(pace, 0.0, 1.0);",
-                                           "  const double p = std::clamp(pace, 0.0, 0.5);")]), "scanstring_cpp")
-        dead = min(min(paces(stuck, fix["sine"], at)) for at in (0.5, 1.0))
-        null("a Pace stopped at 50 reads its dead stretch", dead < -40, "%.1f dB" % dead)
+    # ---------------------------------------------------------------- Pace is fixed (7 Dec)
+    if part("fixed"):
+        pull, octaves = (float(v) for v in kit.run_args("scanstring_cpp", "law").split())
+        pace44, pace49 = 0.25 * (1.2 / 0.25) ** 0.44, 0.25 * (1.2 / 0.25) ** 0.49
+        at44 = lambda hz: abs(hz - pace44) <= 1e-12 * pace44
+        check("the law's pull is round 4's Pace 44, and its rate wanders an octave either way",
+              at44(pull) and abs(octaves - 1) <= 0.01, "%.17g Hz (Pace 44's %.17g), %.4f octaves" % (pull, pace44, octaves))
+        null("Pace 49's pull, the other of round 4's tie, is not it", not at44(pace49), "%.6f Hz" % pace49)
+        crossed = dict(S["crossed"], scanString=100)
+        named = [render(exe, dict(crossed, scanPace=p, bScanPace=p), "short")[1] for p in (0, 100)]
+        plain = render(exe, crossed, "short")[1]
+        check("a code naming scanPace and bScanPace, at either end, plays as one that does not, at String 100",
+              all(d == plain for d in named), " ".join(d[:10] for d in named) + " against " + plain[:10])
+        null("String 95 does not play as 100, so the comparison sees a step", render(exe, dict(crossed, scanString=95), "short")[1] != plain)
 
     # ---------------------------------------------------------------- the travel, closed loop: steps, tremolo, colour
     if part("travel"):
@@ -386,18 +390,6 @@ def run(kit):
         over = {n: max(10 * np.log10(merged(got[(n, s)][0])["trem"]) - today[n]["trem"] for s in STEPS[1:]) for n in four}
         check("held 20 s, the tremolo band at every 5% of String is no more than 3 dB over today's", max(over.values()) <= 3,
               ", ".join("%s %+.1f" % kv for kv in over.items()))
-        # And at Pace's fast end (1.2 Hz), where a tremolo would come back first: the calm above 1.5 Hz is what holds
-        # it there, and at Pace 44 a core without it passed (the mutation pass, 4 Dec).
-        fast = dict(zip([(n, s) for n in four for s in STEPS[1:]],
-                        many([(exe, dict(S[n], scanString=s, scanPace=100), n) for n in four for s in STEPS[1:]])))
-        overf = {n: max(10 * np.log10(merged(fast[(n, s)][0])["trem"]) - today[n]["trem"] for s in STEPS[1:]) for n in four}
-        check("and at Pace 100, at every 5% of String, no more than 3 dB over today's", max(overf.values()) <= 3,
-              ", ".join("%s %+.1f" % kv for kv in overf.items()))
-        calmless = tool(copy_core("calmless", [("scanstring.h", CALM, "      const double r = 0; (void)calm;")]), "render_cpp")
-        loose = {n: max(10 * np.log10(merged(h)["trem"]) - today[n]["trem"]
-                        for h, _ in many([(calmless, dict(S[n], scanString=s, scanPace=100), n) for s in (80, 90, 100)])) for n in four}
-        null("without the calm above 1.5 Hz, Pace 100 is over by more than 3 dB on some sound", max(loose.values()) > 3,
-             ", ".join("%s %+.1f" % kv for kv in loose.items()))
         round1 = tool(copy_core("round1", ROUND1), "render_cpp")
         r1 = {n: many([(round1, dict(S[n], scanString=s), n) for s in (50, 70)]) for n in four}
         r1over = {n: max(10 * np.log10(merged(h)["trem"]) - today[n]["trem"] for h, _ in r1[n]) for n in four}
@@ -424,21 +416,16 @@ def run(kit):
         null("round 3's (c), one slow string, fails the regularity on Crossed hands", c_cross["acf"] > today["crossed"]["acf"] + 0.1,
              "%.2f against today's %.2f" % (c_cross["acf"], today["crossed"]["acf"]))
 
-    # ---------------------------------------------------------------- Pace's ends, closed loop
-    if part("ends"):
-        def ends(e):
-            return {p: np.mean([mean([merged(h) for h, _ in many([(e, dict(S[n], scanString=100, scanPace=p), n, d) for d in NUDGES])])["acf"]
-                                for n in four]) for p in (0, 100)}
-        E = ends(exe)
-        check("at String 100 Pace's slow end is less regular than its fast end, over the four sounds", E[0] < E[100] - 0.05,
-              "%.2f against %.2f" % (E[0], E[100]))
-        # Without the wander the slow end is still the less regular (measured 4 Dec, 0.47 against 0.60): the slow rate
-        # itself does most of it. The null is a Pace that does nothing, which must read its two ends as one.
-        stuck_r = tool(copy_core("pacedead", [("scanstring.h", "  const double p = std::clamp(pace, 0.0, 1.0);",
-                                             "  const double p = std::clamp(pace, 0.5, 0.5);")]), "render_cpp")
-        E0 = ends(stuck_r)
-        null("a Pace that does nothing does not read its slow end as less regular", not (E0[0] < E0[100] - 0.05),
-             "%.2f against %.2f" % (E0[0], E0[100]))
+    # ---------------------------------------------------------------- the calm, by its own number
+    if part("calm"):
+        over = {s: float(kit.run_args("scanstring_cpp", "calm", str(s)).split()[0]) for s in (0.1, 0.2)}
+        check("at String 10 and 20 every mode is held at critical: a turned reading is not overshot on harmonics 1 to 16",
+              all(v < 1e-9 for v in over.values()), ", ".join("String %d: %.3g" % (s * 100, v) for s, v in over.items()))
+        calmless = tool(copy_core("calmless", [("scanstring.h", CALM, "      const double r = 0; (void)calm;")]), "scanstring_cpp")
+        loose = {s: float(subprocess.run([calmless, "calm", str(s)], check=True, capture_output=True, text=True).stdout.split()[0])
+                 for s in (0.1, 0.2)}
+        null("without the calm above 1.5 Hz, the modes overshoot by more than a thousandth", min(loose.values()) > 1e-3,
+             ", ".join("String %d: %.3g" % (s * 100, v) for s, v in loose.items()))
 
     # ---------------------------------------------------------------- clicks
     if part("clicks"):
@@ -455,14 +442,14 @@ def run(kit):
 
     # ---------------------------------------------------------------- seeded at rest, held in the dark, the freeze
     if part("unit"):
-        w = [float(v) for v in kit.run_args("scanstring_cpp", "seed", "1", "0.44").split()]
+        w = [float(v) for v in kit.run_args("scanstring_cpp", "seed", "1").split()]
         check("a string forgotten and handed a reading leaves it at rest, to the bit", w[0] < -200 and w[1] < -200,
               "%.0f dB from the reading at rest, %.0f from a fresh string's" % (w[0], w[1]))
         null("the reading itself, as the prototype seeded, is not at rest", w[2] > -60, "%.1f dB away" % w[2])
-        w0 = [float(v) for v in kit.run_args("scanstring_cpp", "seed", "1", "0.44", "nought").split()]
+        w0 = [float(v) for v in kit.run_args("scanstring_cpp", "seed", "1", "nought").split()]
         check("and so does String turned to nought and up again", w0[0] < -200, "%.0f dB from the reading at rest" % w0[0])
-        held, still, swinging = [float(v) for v in kit.run_args("scanstring_cpp", "dark", "1", "0.44").split()]
-        stepped, moving, _ = [float(v) for v in kit.run_args("scanstring_cpp", "dark", "1", "0.44", "step").split()]
+        held, still, swinging = [float(v) for v in kit.run_args("scanstring_cpp", "dark", "1").split()]
+        stepped, moving, _ = [float(v) for v in kit.run_args("scanstring_cpp", "dark", "1", "step").split()]
         check("two seconds of dark readings leave the string's shape where it was, to the bit", held < -200, "%.0f dB" % held)
         null("stepping on the dark, as the prototype did, moves it", stepped > -20, "%.1f dB" % stepped)
         # Its velocity too (the mutation pass, 4 Dec: a dark that kept the velocity left the level alone and passed).
@@ -470,13 +457,11 @@ def run(kit):
               "%.3g after, %.3g before" % (still, swinging))
         null("stepped on the dark, the modes are still moving", moving > 1e-6, "%.3g" % moving)
         # The wander itself (the mutation pass: a core without it met every bound above, the spread alone being enough).
-        spans = {p: [float(v) for v in kit.run_args("scanstring_cpp", "wander", "1", str(p)).split()] for p in (0, 0.44, 1)}
-        law = {0: 1.5, 0.44: 1.0, 1: 1 + 0.5 * math.log2(0.5 / 1.2)}
-        check("the rate wanders with the picture's brightness, by at least 80% of Pace's octaves either way, most at the slow end",
-              all(spans[p][0] >= 0.8 * 2 * law[p] for p in spans) and spans[0][0] > spans[0.44][0] > spans[1][0],
-              "; ".join("Pace %d: %.2f octaves (the law's %.2f)" % (p * 100, spans[p][0], 2 * law[p]) for p in spans))
-        null("on a still picture it does not wander", all(spans[p][1] < 0.01 for p in spans),
-             ", ".join("%.3f" % spans[p][1] for p in spans))
+        drifting, still = (float(v) for v in kit.run_args("scanstring_cpp", "wander", "1").split())
+        octaves = float(kit.run_args("scanstring_cpp", "law").split()[1])
+        check("the rate wanders with the picture's brightness, by at least 80% of the law's octaves either way",
+              drifting >= 0.8 * 2 * octaves, "%.2f octaves (the law's %.2f)" % (drifting, 2 * octaves))
+        null("on a still picture it does not wander", still < 0.01, "%.3f" % still)
         seeds, steps, during, seeds2, steps2 = [int(v) for v in kit.run_args("scanstring_cpp", "freeze", "100").split()]
         check("a load forgets the string and steps nothing while frozen; the first reading after seeds it",
               during == steps and seeds2 == seeds + 1 and steps2 > steps, "seeds %d to %d, steps %d, %d frozen, %d" % (seeds, seeds2, steps, during, steps2))

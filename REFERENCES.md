@@ -104,7 +104,7 @@ into the code (JUCE, a library, a table) are a separate, legal matter and live w
   and joined to its neighbours, whose shape is the wave, its upper modes moving faster than its lowest.
   Csound's `scanu` and `scans`. Scan String solves its ring as independent spatial harmonics, the
   textbook diagonalisation of a circulant (shift-invariant) system, each a damped oscillator stepped by
-  its exact solution. Built on 4 Dec as round 3's law (f), Drift, on two knobs, String and Pace.
+  its exact solution. Built on 4 Dec as round 3's law (f), Drift, on two knobs, String and Pace; on one, String, since 7 Dec.
 - **Hermann Weyl**, "Über die Gleichverteilung von Zahlen mod. Eins", *Mathematische Annalen* 77
   (1916): the fractional parts of *k* times an irrational fill the unit interval evenly, and the golden
   ratio's do so most evenly of all (the additive recurrence, or Kronecker sequence, of low-discrepancy

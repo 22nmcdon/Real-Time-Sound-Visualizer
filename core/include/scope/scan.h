@@ -245,12 +245,12 @@ inline CycleTables scanTableSet() {
   return t;
 }
 
-/* What a reading's string is (scanstring.h): the string, String and Pace as
-   fractions, the frame's length in seconds and the hand. No string, or a
+/* What a reading's string is (scanstring.h): the string, String as a
+   fraction, the frame's length in seconds and the hand. No string, or a
    String at nought, is today's Scan to the bit, the engine not run. */
 struct ScanStringIn {
   ScanString* string = nullptr;
-  double amount = 0, pace = 0, dt = 0;
+  double amount = 0, dt = 0;
   int hand = 0;
 };
 
@@ -290,7 +290,7 @@ inline bool scanTables(const std::array<double, kScanPoints>& points, CycleTable
     a[k] = 2 * sa / n; b[k] = 2 * sb / n;
   }
   static_assert(top == ScanString::kTop, "the string has a mode for every harmonic a table keeps");
-  if (strung) string.string->step(a, b, string.amount, string.pace, string.dt, string.hand);
+  if (strung) string.string->step(a, b, string.amount, string.dt, string.hand);
   constexpr std::size_t T = kScanTable, qt = 3 * T / 4;
   const auto& ct = scanCosine<T>();
   /* Each level is the sum of the harmonics up to its limit - 64, 32, ... 1 -
@@ -361,8 +361,8 @@ struct ScanInput {
   std::array<double, 2> depth { { 0, 0 } };
   std::array<std::string, 2> reads { { "A", "B" } };
   std::array<ScanPicture<Cell>, 2> pictures {};
-  // Each layer's Scan String and Pace, fractions (scanstring.h): at nought, no string.
-  std::array<double, 2> string { { 0, 0 } }, pace { { 0, 0 } };
+  // Each layer's Scan String, a fraction (scanstring.h): at nought, no string.
+  std::array<double, 2> string { { 0, 0 } };
 };
 
 template <typename Cell>
@@ -528,7 +528,7 @@ class ScanReader {
         points = &averaged_;
       }
       CycleTables* into = tables_[l].fresh(core.scanTable(layer), core.scanPrev(layer), core.scanNext(layer));
-      const ScanStringIn string { &strings_[l], in.string[l], in.pace[l], elapsedMs / 1000, layer };
+      const ScanStringIn string { &strings_[l], in.string[l], elapsedMs / 1000, layer };
       if (into && scanTables(*points, *into, string)) core.setScanTable(into, layer);
     }
   }

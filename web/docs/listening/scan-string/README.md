@@ -79,3 +79,9 @@ the phrase a few milliseconds later, since a knob on a step of one cannot be nud
 along the way; the core's law has since dropped the fields they named for the springs (`springsU0`, `springsU1`)
 and kept the springs on the second leg. The checks are `core/tests/pieces/scanstring.py` and
 `web/tests/scanstringtest.py`.
+
+**One knob, 7 Dec.** The owner chose String alone, with Pace fixed at 44 (`web/docs/scan-string.md`, *One
+knob*). The core no longer has Pace, so round 4's tools that set it (`build4.py`'s `SL_paceSlow` and
+`SL_paceFast`, `openloop4.cpp`'s and `pace4.py`'s Pace, `travel4.py`'s argument) build against the core as it
+was at `14e0023` (`git worktree add ... 14e0023`), where they were run; `round4.html` and its numbers are that
+core's, and String at Pace 44 there is today's String to the bit.

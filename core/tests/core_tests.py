@@ -2914,9 +2914,10 @@ _MORPH17 = dict({k: v for k, v in RACK_BINDINGS_PAGE.items() if not v.endswith("
 # reads it at its default. The map lays each into the recorded defaults and
 # table where the page has it now, with the page's row - only these, named
 # here, so a field added without being named still fails, and nothing the
-# recording holds is ever taken from the page. Scan String's four came first
-# (4 Dec): the B twins default to null, so the defaults gain only the two.
-BORN_AFTER_17 = ("scanString", "scanPace", "bScanString", "bScanPace")
+# recording holds is ever taken from the page. Scan String's came first
+# (4 Dec, four with its Pace, two since 7 Dec when Pace went): the B twin
+# defaults to null, so the defaults gain only the one.
+BORN_AFTER_17 = ("scanString", "bScanString")
 _FIELDS_NOW = _json.loads(subprocess.run(["node", os.path.join(HERE, "tools", "setup_page.mjs"), _one("fields")],
                                          check=True, capture_output=True, text=True).stdout.strip(),
                           object_pairs_hook=collections.OrderedDict)

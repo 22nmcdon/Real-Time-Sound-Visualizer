@@ -344,10 +344,11 @@ struct Brain {
     int feel = 1;           // 0 Snappy, 1 Smooth, 2 Slow, 3 Custom: the Rise and Fall menu
     double rise = 80, fall = 800;  // Custom's two knobs, in milliseconds
     bool swell = false;
-    /* Scan String (4 Dec, scanstring.h), the knobs' percent: how much the
-       wave hangs from the reading and moves, and its pace. String nought is
-       today's Scan. */
-    double string = 0, pace = 44;
+    /* Scan String (4 Dec, scanstring.h), the knob's percent: how much the
+       wave hangs from the reading and moves. String nought is today's Scan.
+       One knob since 7 Dec: its Pace went from the face and the setup, fixed
+       in the law. */
+    double string = 0;
   };
   std::array<PictureHand, 2> pictureHands {};
   // What each layer's Scan reads (P7b, cross-scan): the page's `scan.reads`, "A", "B" or "both".
@@ -719,9 +720,9 @@ inline const std::array<HandSectionSpec, kHandSections>& handSections() {
     { "shp", "linkShp", { "shpDrive", "shpFold", "shpBits", "shpRate" }, { "bDrive", "bFold", "bBits", "bRate" },
       { "gen.drive", "gen.fold" }, 0 },
     { "picture", "linkPicture", { "pictureAmount", "oscScan", "scanStrike", "pictureResponds", "pictureSwell", "pictureFeel", "pictureRise",
-                                  "pictureFall", "scanString", "scanPace" },
+                                  "pictureFall", "scanString" },
       { "bPictureAmount", "bScan", "bScanStrike", "bPictureResponds", "bPictureSwell", "bPictureFeel", "bPictureRise", "bPictureFall",
-        "bScanString", "bScanPace" },
+        "bScanString" },
       {}, 0 },
     { "plane", "pl1-link", { "pl1-mirror", "pl1-limit", "pl1-radius", "pl1-twist", "pl1-snap", "pl1-scaleX", "pl1-scaleY",
                               "pl1-shear", "pl1-turn", "pl1-mode", "pl1-soft", "pl1-type", "pl1-spinMix", "pl1-spinIn", "pl1-spinRatio",
@@ -947,7 +948,6 @@ inline void syncPictureHand(Brain& b, const Keyboard& keys) {
   b.panel.setRangeNumber("pictureRise", hand.rise);
   b.panel.setRangeNumber("pictureFall", hand.fall);
   b.panel.setRangeNumber("scanString", hand.string);
-  b.panel.setRangeNumber("scanPace", hand.pace);
   b.panel.setSelect("pictureResponds", pictureRespondsName(hand.responds));
   b.panel.setSelect("pictureFeel", pictureFeelName(hand.feel));
   b.scanStrike = b.pictureHands[0].strike / 100;
@@ -3203,14 +3203,13 @@ inline void restoreSetup(const Json& partialIn, Brain& brain, Generator& gen, Ke
         h.feel = feel ? pictureFeelOf(feel->s) : a.feel;
         h.rise = rise ? rangeSanitiseNumber(*rangeSpec("pictureRise"), rise->n) : a.rise;
         h.fall = fall ? rangeSanitiseNumber(*rangeSpec("pictureFall"), fall->n) : a.fall;
-        // Scan String and its Pace (4 Dec), additive: an older setup has neither, and loads at nought.
+        /* Scan String (4 Dec), additive: an older setup has none, and loads at nought.
+           A code that names scanPace or bScanPace (testing's, 4 to 7 Dec) is read
+           without them: the pace is the law's, where Pace 44 stood. */
         panel.setRange("scanString", fieldText("scanString"));
-        panel.setRange("scanPace", fieldText("scanPace"));
         a.string = panel.range("scanString");
-        a.pace = panel.range("scanPace");
-        const auto string = ownOf("bScanString"), pace = ownOf("bScanPace");
+        const auto string = ownOf("bScanString");
         h.string = string ? rangeSanitiseNumber(*rangeSpec("scanString"), string->n) : a.string;
-        h.pace = pace ? rangeSanitiseNumber(*rangeSpec("scanPace"), pace->n) : a.pace;
         panel.setSelect("pictureResponds", pictureRespondsName(a.responds));
         panel.setSelect("pictureFeel", pictureFeelName(a.feel));
       }
@@ -3294,9 +3293,8 @@ inline void sliderInput(const std::string& id, Brain& b, Generator& gen, Keyboar
   // How the picture responds (11 Nov): Custom's Rise and Fall.
   else if (id == "pictureRise") pictureWriteWith(b, keys, [v](Brain::PictureHand& h) { h.rise = v; });
   else if (id == "pictureFall") pictureWriteWith(b, keys, [v](Brain::PictureHand& h) { h.fall = v; });
-  // Scan String and its Pace (4 Dec), each hand's own under the Picture's link.
+  // Scan String (4 Dec), each hand's own under the Picture's link.
   else if (id == "scanString") pictureWriteWith(b, keys, [v](Brain::PictureHand& h) { h.string = v; });
-  else if (id == "scanPace") pictureWriteWith(b, keys, [v](Brain::PictureHand& h) { h.pace = v; });
   // The one knob, the Persistence of whichever the screen draws (painting, step 2).
   else if (id == "scanMemory") { if (b.draws == "paint") setPaintPersistence(b, paintOfSlider(v)); else setPersistence(b, memoryOfSlider(v)); }
   else if (id == "morphPos") b.morphPos = v / 100;
@@ -3695,7 +3693,7 @@ inline bool handsEqual(const Brain& b, const Generator& gen, int sec) {
   if (sec == kHandPicture) {
     const Brain::PictureHand &p = b.pictureHands[0], &q = b.pictureHands[1];
     if (p.amount != q.amount || p.strike != q.strike || p.responds != q.responds || p.feel != q.feel || p.rise != q.rise
-        || p.fall != q.fall || p.swell != q.swell || p.string != q.string || p.pace != q.pace) return false;
+        || p.fall != q.fall || p.swell != q.swell || p.string != q.string) return false;
   }
   const LayerSettings &a = gen.tone(), &t = gen.toneB();
   for (const auto& row : layerControls()) {

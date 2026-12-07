@@ -14,13 +14,14 @@
 // which matched the loop study's 256-mass ring to -50 dB at a 130th of its
 // cost).
 //
-// The law is round 3's (f), Drift, which the owner chose on 4 Dec, on two
-// knobs (the design's *Round 3*, *Recommendation*):
+// The law is round 3's (f), Drift, which the owner chose on 4 Dec, on one
+// knob since 7 Dec (the owner's, after round 4; the design's *One knob*):
 //
 //   String  how much it moves. Its path has two legs. On the first, String's
 //           first half, the pull slows from 60 Hz (a frame: the reading
-//           within a per cent of itself) to Pace's rate while each mode's
-//           damping loosens from critical to 0.6 of it: a firm lag, slowing.
+//           within a per cent of itself) to the law's `pull`, half a hertz,
+//           while each mode's damping loosens from critical to 0.6 of it: a
+//           firm lag, slowing.
 //           On the second the neighbours' springs stiffen from nothing to a
 //           cutoff at the 4th harmonic and the damping loosens on to a tenth,
 //           so the string drifts. Each leg's twentieths are placed along it
@@ -30,10 +31,15 @@
 //           would take (about two thirds), so the drift starts sooner; half is
 //           as short as it goes with every step still within 8 dB of the
 //           smallest, the bound the evenness was built for (round4.html).
-//   Pace    the pull's rate at the end of the first leg, 0.25 to 1.2 Hz on a
-//           log scale, and with it how far the rate wanders: an octave and a
-//           half either way at the slow end, a third of one at the fast, so
-//           the slow end is also the least regular.
+//
+// The pull where the first leg ends was a second knob, Pace, from 4 to 7 Dec:
+// 0.25 to 1.2 Hz on a log scale, with the wander an octave and a half either
+// way at the slow end and a third of one at the fast. Round 4 found its fast
+// end made String's top stiller and more regular than today's, one knob
+// working against the other, so the owner took it off the face. It is fixed
+// where its default stood, Pace 44, where String 100 is round 3's (f) at full:
+// 0.4985 Hz, written out to the bit the knob gave so nothing heard moved, and
+// the rate wanders about an octave either way.
 //
 // What keeps the drift from pulsing, each from a round that failed without
 // it: every mode damped at its own critical's fraction (a constant Q, so no
@@ -58,7 +64,8 @@ namespace scope {
 
 struct ScanStringLaw {
   double pullFrom = 60;                 // the pull at nought, Hz
-  double paceSlow = 0.25, paceFast = 1.2;  // the pull where the first leg ends, by Pace, Hz
+  // The pull where the first leg ends, Hz: round 4's Pace 44, 0.25 * (1.2 / 0.25)^0.44, as that knob gave it.
+  double pull = 0.49852409425497018;
   double wanderAt = 1, wanderRef = 0.5, wanderSlope = 0.5;  // octaves of wander: wanderAt at wanderRef Hz, more slower
   double springsFrom = 64, springsTo = 4;  // the springs' cutoff harmonic, 1 / sqrt(T), over the second leg
   double dampFrom = 1, dampLeg = 0.6, dampTo = 0.1;  // of each mode's own critical: at nought, the legs' meeting, full
@@ -76,12 +83,7 @@ inline const ScanStringLaw& scanStringLaw() {
   return law;
 }
 
-// Pace's rate, Hz, from the knob's fraction.
-inline double scanStringPaceHz(double pace, const ScanStringLaw& law = scanStringLaw()) {
-  const double p = std::clamp(pace, 0.0, 1.0);
-  return law.paceSlow * std::pow(law.paceFast / law.paceSlow, p);
-}
-// How far the rate wanders at that pace, octaves either way.
+// How far the rate wanders at a pull, octaves either way: about one at the law's.
 inline double scanStringWander(double hz, const ScanStringLaw& law = scanStringLaw()) {
   return std::max(0.0, law.wanderAt + law.wanderSlope * std::log2(law.wanderRef / hz));
 }
@@ -114,14 +116,14 @@ class ScanString {
   void dark() { va_.fill(0); vb_.fill(0); }
 
   /* The reading's harmonics a, b (1 to kTop) moved to the string's over dt
-     seconds, at String `amount` and `pace` (fractions). `hand` (0 or 1) sets
-     the harmonics' spread, so the two hands' strings never swing alike. */
-  void step(Harmonics& a, Harmonics& b, double amount, double pace, double dt, int hand,
+     seconds, at String `amount` (a fraction). `hand` (0 or 1) sets the
+     harmonics' spread, so the two hands' strings never swing alike. */
+  void step(Harmonics& a, Harmonics& b, double amount, double dt, int hand,
             const ScanStringLaw& law = scanStringLaw()) {
     constexpr double tau = 6.283185307179586;
     dt = std::max(0.0, dt);
     const double u = scanStringPath(amount, law);
-    const double paceHz = scanStringPaceHz(pace, law);
+    const double pullTo = law.pull;
     // The picture's brightness: harmonics 1 to 16's centroid by power, and how it drifts.
     double num = 0, den = 0;
     for (std::size_t h = 1; h <= 16; h++) {
@@ -136,18 +138,18 @@ class ScanString {
     const double dev = cFast_ - cSlow_;
     cSize_ += (1 - std::exp(-dt / (8 * law.wanderTau))) * (dev * dev - cSize_);
     const double drift = std::tanh(dev / std::sqrt(std::max(cSize_, 1e-6)));
-    const double rate = std::exp2(scanStringWander(paceHz, law) * drift);
+    const double rate = std::exp2(scanStringWander(pullTo, law) * drift);
     rate_ = rate;
     // The path's two legs.
     double f, z, kc;
     if (u <= law.leg) {
       const double s = law.leg > 0 ? u / law.leg : 1;
-      f = law.pullFrom * std::pow(paceHz / law.pullFrom, s);
+      f = law.pullFrom * std::pow(pullTo / law.pullFrom, s);
       z = law.dampFrom * std::pow(law.dampLeg / law.dampFrom, s);
       kc = law.springsFrom;
     } else {
       const double s = (u - law.leg) / (1 - law.leg);
-      f = paceHz;
+      f = pullTo;
       z = law.dampLeg * std::pow(law.dampTo / law.dampLeg, s);
       kc = law.springsFrom * std::pow(law.springsTo / law.springsFrom, s);
     }
