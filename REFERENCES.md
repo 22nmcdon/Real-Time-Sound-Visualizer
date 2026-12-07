@@ -250,6 +250,39 @@ Round 7 (7 Dec; "Round 7 of the piano", the bass):
 - **Harvey Fletcher, E. Donnell Blackham and Richard Stratton** and **Julien Bensa et al.** (above): the bass's
   fundamental against its partials and its losses per partial, the diagnostic's other targets.
 
+Round 9 (7 Dec; "Round 9 of the piano", the board rebuilt, after the owner's fourth research,
+`web/docs/listening/lead-over-bed/piano9/research.md`):
+
+- **Kerem Ege, Xavier Boutillon and Marc Rébillat**, "Vibroacoustics of the piano
+  soundboard: (Non)linearity and modal properties in the low- and mid-frequency ranges", *J. Sound Vib.* 332(5) (2013):
+  the board's loss factor, 1 to 3 per cent with no trend, the flat 2 per cent of change 1; its modal density and overlap.
+- **Kerem Ege and Xavier Boutillon**, "Vibrational and acoustical characteristics of the piano soundboard", ICA 2010, and
+  "Synthetic description of the piano soundboard mechanical mobility", ISMA 2010: the rib waveguides above 1.1 kHz, and
+  the mean bridge impedance of about 10^3 kg/s with its ±10-15 dB, the board's validation.
+- **Xavier Boutillon and Kerem Ege**, "Vibroacoustics of the piano soundboard: Reduced models, mobility synthesis, and
+  acoustical radiation regime", *J. Sound Vib.* (2013): a localised mode over the inter-rib region of the drive point and
+  its two neighbours, the plate drive above f_g.
+- **Xavier Boutillon, Kerem Ege and Stephan Paulello**, "Comparison of the vibroacoustical characteristics of different
+  pianos" (2012): the Steinway D's 17 ribs at 12.7 cm and f_g of 1355 Hz, the plate drive's layout.
+- **Antoine Chaigne, Benjamin Cotté and Roberto Viggiano**, "Dynamical properties of piano soundboards", *JASA* 133(4)
+  (2013): the treble bridge rigid below 300 Hz, localisation above 1.0-1.2 kHz, rib spacing's scatter.
+- **Benjamin Elie, Benjamin Cotté and Xavier Boutillon**, *Acta Acustica* 6:30 (2022), doi:10.1051/aacus/2022024 (an
+  FEM of a Steinway-D-like board): the bass bridge's keys about 10 dB lower in mobility, and lower mobility
+  where a string sits on a rib, the plate drive's map.
+- **Robert J. Conklin**, "Design and tone in the mechanoacoustic piano, Part II", *JASA* 100(2) (1996): a concert grand's
+  first board modes, about 60 Hz assembled, the allocation's floor.
+- **Nicholas Giordano**, "Mechanical impedance of a piano soundboard", *JASA* 103(4) (1998), and **Klaus Wogram**,
+  "Acoustical research on pianos, Part I", *Das Musikinstrument* 24 (1980): the measured bridge impedances the
+  validation is set against.
+- **Juliette Chabassier, Antoine Chaigne and Patrick Joly**, "Modeling and simulation of a grand piano", *JASA* 134(1)
+  (2013): 2400 modes for a Steinway D's board, against which 256 is a budget.
+- **Manfred R. Schroeder and B. F. Logan**, "'Colorless' artificial reverberation" (1961), via **Julius O. Smith III**'s
+  CCRMA notes: the modal overlap under which single modes stand out, the allocation's µ of one.
+- **Balázs Bank, Stefano Zambon and Federico Fontana** (below) and **Stefano Zambon**, SMAC 2013: the per-region and
+  common-pole alternatives the rank-K drive was chosen over.
+- **Werner Goebl et al.** (above), **Slade et al.**, *Psychology of Music* (2023), and **Goncalves**, LSU (2014):
+  a key's loudness repeatable to half a dB and the piano's loudness JND of 0.7-1.2 dB, the voicing trim's 1 dB target.
+
 - **Balázs Bank, Stefano Zambon and Federico Fontana**, "A Modal-Based Real-Time Piano
   Synthesizer", *IEEE Transactions on Audio, Speech, and Language Processing* 18(4) (2010): the
   cheaper way to sympathetic resonance, named as the way down if its cost matters.
