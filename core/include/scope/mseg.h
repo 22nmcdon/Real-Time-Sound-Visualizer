@@ -61,11 +61,10 @@ inline double msegStretchMs(const EnvelopeTone& t, int s) {
        : s == kMsegDecay ? t.decayMs : t.releaseMs;
 }
 
-/* How long a note struck over a running envelope takes to bring the level to
-   its own velocity's (Mseg::gate says why): the length of the note's pitch
-   slide, kNoteSlewMs, would do for the slope but not for the level, so it is
-   the length of the switches' crossfade (kSwitchMs), measured by
-   core/tests/pieces/clicks.py. */
+/* How long a note struck softer over a running envelope takes to bring the
+   level down to its own peak (Mseg::gate says why): the switches' crossfade's
+   length (kSwitchMs). clicks.py read nought above 15 kHz at 2, 5 and 10 ms;
+   it is not shorter so a bass's level is not walked in a few of its cycles. */
 inline constexpr double kVelocityGlideMs = 10;
 
 class Mseg {
@@ -122,26 +121,35 @@ class Mseg {
       const double share = tone_->velAmount;
       scale_ = share == 1 ? velocity_ : 1 - share * (1 - velocity_);
       /* Struck over a running envelope - a release, a restrike, a one-shot
-         again - the new velocity's scale is glided to from the one the level
-         was heard at, over kVelocityGlideMs, and the level is left where it
-         was (7 Dec, the owner's clicks in Dyad and Mono on Harmonic tone and
-         Round bass). Until then the new scale took the level at once, a step
-         of the level times the change of velocity, on every note played at a
-         velocity other than the last's in Dyad and Mono, whose one envelope
-         carries every note; Poly's voices start from nought, so it never
-         clicked, and the clicks check played every note at 100, so it never
-         heard it. Carrying the level into the new scale instead (the level
-         over the new peak, the attack bringing it down) still clicked: a
-         softer note fell to its level in the attack's 2 ms. Nothing glides
-         at an unchanged scale, so a phrase at one velocity is the same to the
-         bit, and nothing from silence, where the level is nought. */
+         again - the level heard goes on from where it was into the new
+         velocity's scale: climbed from where it is, under the new peak, or
+         glided down to the peak over kVelocityGlideMs from over it (7 Dec, the
+         owner's clicks in Dyad and Mono on Harmonic tone and Round bass).
+         Until then the new scale took the level at once, a step of the level
+         times the change of velocity, on every note played at a velocity
+         other than the last's in Dyad and Mono, whose one envelope carries
+         every note; Poly's voices start from nought, so it never clicked, and
+         the clicks check played every note at 100, so it never heard it.
+         Nothing changes at an unchanged scale, so a phrase at one velocity is
+         the same to the bit, and nothing from silence, where the level is
+         nought. */
       scaleLeft_ = 0;
       if (heardAt > 0 && heardAt != scale_ && value_ != 0) {
-        const int n = std::max(1, static_cast<int>(std::lround(kVelocityGlideMs * rate_ / 1000)));
-        scaleTo_ = scale_;
-        scaleStep_ = (scaleTo_ - heardAt) / n;
-        scale_ = heardAt;
-        scaleLeft_ = n;
+        const double heard = value_ * heardAt;
+        if (heard <= scale_) {
+          // Under the new peak: the attack climbs from the level heard, in the new scale.
+          value_ = heard / scale_;
+        } else {
+          /* Over it: at the peak, the scale glided down from the level heard. A climb in the
+             new scale would have fallen to the peak in the attack's 2 ms (a click); a climb in
+             the old with the scale gliding down rose and fell, a bump at every softer Retrigger. */
+          const int n = std::max(1, static_cast<int>(std::lround(kVelocityGlideMs * rate_ / 1000)));
+          value_ = 1;
+          scaleTo_ = scale_;
+          scaleStep_ = (scaleTo_ - heard) / n;
+          scale_ = heard;
+          scaleLeft_ = n;
+        }
       }
       idle_ = false; holding_ = false;
       starts_++;
