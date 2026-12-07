@@ -1,0 +1,1154 @@
+{
+ "clips": {
+  "keys-r6": {
+   "id": "keys-r6",
+   "label": "Round 5's best",
+   "kind": "keys",
+   "audio": "audio/keys-r6.mp3",
+   "lufs": -29.0,
+   "peak": -9.4,
+   "what": "The base, exactly as built: what you heard as the strongest yet."
+  },
+  "top-r6": {
+   "id": "top-r6",
+   "label": "Round 5's best",
+   "kind": "top",
+   "audio": "audio/top-r6.mp3",
+   "lufs": -29.0,
+   "peak": -3.0,
+   "what": "The base, exactly as built: what you heard as the strongest yet."
+  },
+  "alone-r6": {
+   "id": "alone-r6",
+   "label": "Round 5's best",
+   "kind": "alone",
+   "audio": "audio/alone-r6.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "The base, exactly as built: what you heard as the strongest yet."
+  },
+  "mono-r6": {
+   "id": "mono-r6",
+   "label": "Round 5's best, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r6.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "keys-r6-k1": {
+   "id": "keys-r6-k1",
+   "label": "k1. Knock 2 dB quieter",
+   "kind": "keys",
+   "audio": "audio/keys-r6-k1.mp3",
+   "lufs": -29.0,
+   "peak": -10.7,
+   "what": "The hammer's knock 2 dB under t1's level."
+  },
+  "top-r6-k1": {
+   "id": "top-r6-k1",
+   "label": "k1. Knock 2 dB quieter",
+   "kind": "top",
+   "audio": "audio/top-r6-k1.mp3",
+   "lufs": -29.0,
+   "peak": -3.8,
+   "what": "The hammer's knock 2 dB under t1's level."
+  },
+  "alone-r6-k1": {
+   "id": "alone-r6-k1",
+   "label": "k1. Knock 2 dB quieter",
+   "kind": "alone",
+   "audio": "audio/alone-r6-k1.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "The hammer's knock 2 dB under t1's level."
+  },
+  "mono-r6-k1": {
+   "id": "mono-r6-k1",
+   "label": "k1. Knock 2 dB quieter, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r6-k1.mp3",
+   "lufs": -23.0,
+   "peak": -5.9,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "keys-r6-k2": {
+   "id": "keys-r6-k2",
+   "label": "k2. Knock 4 dB quieter",
+   "kind": "keys",
+   "audio": "audio/keys-r6-k2.mp3",
+   "lufs": -29.0,
+   "peak": -10.7,
+   "what": "The hammer's knock 4 dB under t1's level."
+  },
+  "top-r6-k2": {
+   "id": "top-r6-k2",
+   "label": "k2. Knock 4 dB quieter",
+   "kind": "top",
+   "audio": "audio/top-r6-k2.mp3",
+   "lufs": -29.0,
+   "peak": -4.7,
+   "what": "The hammer's knock 4 dB under t1's level."
+  },
+  "alone-r6-k2": {
+   "id": "alone-r6-k2",
+   "label": "k2. Knock 4 dB quieter",
+   "kind": "alone",
+   "audio": "audio/alone-r6-k2.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "The hammer's knock 4 dB under t1's level."
+  },
+  "mono-r6-k2": {
+   "id": "mono-r6-k2",
+   "label": "k2. Knock 4 dB quieter, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r6-k2.mp3",
+   "lufs": -23.0,
+   "peak": -5.9,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "keys-r6-p": {
+   "id": "keys-r6-p",
+   "label": "p. The top's partials die faster",
+   "kind": "keys",
+   "audio": "audio/keys-r6-p.mp3",
+   "lufs": -29.0,
+   "peak": -9.4,
+   "what": "From C5 up each upper partial falls against its fundamental at Bensa et al.'s ratios (at C7 about 1.5, 2.5 and 3.8 times)."
+  },
+  "top-r6-p": {
+   "id": "top-r6-p",
+   "label": "p. The top's partials die faster",
+   "kind": "top",
+   "audio": "audio/top-r6-p.mp3",
+   "lufs": -29.0,
+   "peak": -3.0,
+   "what": "From C5 up each upper partial falls against its fundamental at Bensa et al.'s ratios (at C7 about 1.5, 2.5 and 3.8 times)."
+  },
+  "alone-r6-p": {
+   "id": "alone-r6-p",
+   "label": "p. The top's partials die faster",
+   "kind": "alone",
+   "audio": "audio/alone-r6-p.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "From C5 up each upper partial falls against its fundamental at Bensa et al.'s ratios (at C7 about 1.5, 2.5 and 3.8 times)."
+  },
+  "mono-r6-p": {
+   "id": "mono-r6-p",
+   "label": "p. The top's partials die faster, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r6-p.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "keys-r6-b": {
+   "id": "keys-r6-b",
+   "label": "b. The bass's fundamentals",
+   "kind": "keys",
+   "audio": "audio/keys-r6-b.mp3",
+   "lufs": -29.0,
+   "peak": -9.4,
+   "what": "The strings' own path high-passed at 60 Hz rather than 90, and the board's modes under 70 Hz turned down: towards Fletcher's A0 to G2."
+  },
+  "top-r6-b": {
+   "id": "top-r6-b",
+   "label": "b. The bass's fundamentals",
+   "kind": "top",
+   "audio": "audio/top-r6-b.mp3",
+   "lufs": -29.0,
+   "peak": -2.9,
+   "what": "The strings' own path high-passed at 60 Hz rather than 90, and the board's modes under 70 Hz turned down: towards Fletcher's A0 to G2."
+  },
+  "alone-r6-b": {
+   "id": "alone-r6-b",
+   "label": "b. The bass's fundamentals",
+   "kind": "alone",
+   "audio": "audio/alone-r6-b.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "The strings' own path high-passed at 60 Hz rather than 90, and the board's modes under 70 Hz turned down: towards Fletcher's A0 to G2."
+  },
+  "mono-r6-b": {
+   "id": "mono-r6-b",
+   "label": "b. The bass's fundamentals, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r6-b.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "keys-r6-k1-p": {
+   "id": "keys-r6-k1-p",
+   "label": "Round 6's best",
+   "kind": "keys",
+   "audio": "audio/keys-r6-k1-p.mp3",
+   "lufs": -29.0,
+   "peak": -10.7,
+   "what": "k1 and p."
+  },
+  "top-r6-k1-p": {
+   "id": "top-r6-k1-p",
+   "label": "Round 6's best",
+   "kind": "top",
+   "audio": "audio/top-r6-k1-p.mp3",
+   "lufs": -29.0,
+   "peak": -3.8,
+   "what": "k1 and p."
+  },
+  "alone-r6-k1-p": {
+   "id": "alone-r6-k1-p",
+   "label": "Round 6's best",
+   "kind": "alone",
+   "audio": "audio/alone-r6-k1-p.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "k1 and p."
+  },
+  "mono-r6-k1-p": {
+   "id": "mono-r6-k1-p",
+   "label": "Round 6's best, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r6-k1-p.mp3",
+   "lufs": -23.0,
+   "peak": -5.9,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "bed": {
+   "id": "bed",
+   "label": "Your bed alone",
+   "kind": "bed",
+   "audio": "audio/bed.mp3",
+   "lufs": -27.0,
+   "peak": -12.7,
+   "what": "Your setup code as sent, through the core."
+  },
+  "over-r6": {
+   "id": "over-r6",
+   "label": "Round 5's best over the bed",
+   "kind": "over",
+   "audio": "audio/over-r6.mp3",
+   "lufs": -22.5,
+   "peak": -5.8,
+   "what": "The base, exactly as built: what you heard as the strongest yet."
+  },
+  "over-r6-k1": {
+   "id": "over-r6-k1",
+   "label": "k1. Knock 2 dB quieter over the bed",
+   "kind": "over",
+   "audio": "audio/over-r6-k1.mp3",
+   "lufs": -22.5,
+   "peak": -5.8,
+   "what": "The hammer's knock 2 dB under t1's level."
+  },
+  "over-r6-k2": {
+   "id": "over-r6-k2",
+   "label": "k2. Knock 4 dB quieter over the bed",
+   "kind": "over",
+   "audio": "audio/over-r6-k2.mp3",
+   "lufs": -22.5,
+   "peak": -5.7,
+   "what": "The hammer's knock 4 dB under t1's level."
+  },
+  "over-r6-p": {
+   "id": "over-r6-p",
+   "label": "p. The top's partials die faster over the bed",
+   "kind": "over",
+   "audio": "audio/over-r6-p.mp3",
+   "lufs": -22.5,
+   "peak": -5.8,
+   "what": "From C5 up each upper partial falls against its fundamental at Bensa et al.'s ratios (at C7 about 1.5, 2.5 and 3.8 times)."
+  },
+  "over-r6-b": {
+   "id": "over-r6-b",
+   "label": "b. The bass's fundamentals over the bed",
+   "kind": "over",
+   "audio": "audio/over-r6-b.mp3",
+   "lufs": -22.5,
+   "peak": -5.8,
+   "what": "The strings' own path high-passed at 60 Hz rather than 90, and the board's modes under 70 Hz turned down: towards Fletcher's A0 to G2."
+  },
+  "over-r6-k1-p": {
+   "id": "over-r6-k1-p",
+   "label": "Round 6's best over the bed",
+   "kind": "over",
+   "audio": "audio/over-r6-k1-p.mp3",
+   "lufs": -22.5,
+   "peak": -5.8,
+   "what": "k1 and p."
+  }
+ },
+ "diag": {
+  "slices": [
+   {
+    "id": "diag-bass",
+    "label": "The phrase's bass notes alone",
+    "kind": "slices",
+    "audio": "audio/diag-bass.mp3",
+    "lufs": -26.0,
+    "peak": -14.7,
+    "what": "C2, D2, G2 and A2: listen for the low end's weight and its decay."
+   },
+   {
+    "id": "diag-middle",
+    "label": "Its middle alone",
+    "kind": "slices",
+    "audio": "audio/diag-middle.mp3",
+    "lufs": -26.0,
+    "peak": -9.8,
+    "what": "Everything from C3 to B4: the chords' body, where most of a piano's sound is."
+   },
+   {
+    "id": "diag-top",
+    "label": "Its top alone",
+    "kind": "slices",
+    "audio": "audio/diag-top.mp3",
+    "lufs": -26.0,
+    "peak": -1.6,
+    "what": "C5 and up, the line over the chords: the attack and how each note ends."
+   }
+  ],
+  "gates": [
+   {
+    "id": "diag-attack",
+    "label": "Every note's first 80 ms",
+    "kind": "gates",
+    "audio": "audio/diag-attack.mp3",
+    "lufs": -26.0,
+    "peak": -2.9,
+    "what": "The strikes alone: the hammer, the knock and the first bloom of the board."
+   },
+   {
+    "id": "diag-sustain",
+    "label": "Every note after its first 80 ms",
+    "kind": "gates",
+    "audio": "audio/diag-sustain.mp3",
+    "lufs": -26.0,
+    "peak": -8.1,
+    "what": "The same notes without their strikes: the ring, the beating and the ends."
+   }
+  ],
+  "parts": [
+   {
+    "id": "diag-dry",
+    "label": "The strings alone",
+    "kind": "parts",
+    "audio": "audio/diag-dry.mp3",
+    "lufs": -23.0,
+    "peak": -7.8,
+    "what": "The strings' own sound at the bridge, through the bass's high pass: no board, knock or halo."
+   },
+   {
+    "id": "diag-board",
+    "label": "The board alone, with its knock",
+    "kind": "parts",
+    "audio": "audio/diag-board.mp3",
+    "lufs": -23.0,
+    "peak": -5.9,
+    "what": "The 256 board modes (mid and side) driven by the strings and the hammer's blow, and the frame and keybed."
+   },
+   {
+    "id": "diag-halo",
+    "label": "The halo alone",
+    "kind": "parts",
+    "audio": "audio/diag-halo.mp3",
+    "lufs": -23.0,
+    "peak": -5.7,
+    "what": "The undamped treble strings, G#6 to C8, ringing from the board, less any note being played."
+   }
+  ],
+  "long": [
+   {
+    "id": "diag-long-36",
+    "label": "C2 held 5 s",
+    "kind": "long",
+    "audio": "audio/diag-long-36.mp3",
+    "lufs": -32.5,
+    "peak": -18.9,
+    "what": "Struck at 80 and held: the whole decay, the beating of its strings and the aftersound."
+   },
+   {
+    "id": "diag-long-60",
+    "label": "C4 held 5 s",
+    "kind": "long",
+    "audio": "audio/diag-long-60.mp3",
+    "lufs": -32.5,
+    "peak": -15.7,
+    "what": "Struck at 80 and held: the whole decay, the beating of its strings and the aftersound."
+   },
+   {
+    "id": "diag-long-84",
+    "label": "C6 held 5 s",
+    "kind": "long",
+    "audio": "audio/diag-long-84.mp3",
+    "lufs": -32.5,
+    "peak": -1.0,
+    "what": "Struck at 80 and held: the whole decay, the beating of its strings and the aftersound."
+   }
+  ],
+  "chord": [
+   {
+    "id": "diag-held",
+    "label": "A chord held 4 s",
+    "kind": "chord",
+    "audio": "audio/diag-held.mp3",
+    "lufs": -26.0,
+    "peak": -4.0,
+    "what": "C4, E4, G4 and C5 struck once at 80 and held: how the notes blend as they ring."
+   },
+   {
+    "id": "diag-restruck",
+    "label": "The same chord struck four times",
+    "kind": "chord",
+    "audio": "audio/diag-restruck.mp3",
+    "lufs": -26.0,
+    "peak": -10.0,
+    "what": "Struck at 0, 1, 2 and 3 s, each let go as the next comes: how the strikes stack."
+   }
+  ]
+ },
+ "gate_clicks": {
+  "attack": {
+   "every": 0,
+   "fast_broadband": 0
+  },
+  "sustain": {
+   "every": 0,
+   "fast_broadband": 0
+  }
+ },
+ "measures": {
+  "top": {
+   "r6": {
+    "84": {
+     "fund_db_per_s": 42.072541964536086,
+     "ratios": [
+      2.685676176433842,
+      2.091295556335328,
+      1.798123078013887
+     ],
+     "bensa": [
+      1.1916342994831204,
+      1.5110247986216545,
+      1.9581714974156021
+     ],
+     "below_f0_db": -2.426673931561703,
+     "centroid_path_hz": [
+      211.81644065504324,
+      1072.196748558252,
+      919.959383635496
+     ],
+     "residual_db": [
+      -1.438184429327754,
+      -6.839236116553508
+     ]
+    },
+    "90": {
+     "fund_db_per_s": 61.5045427896485,
+     "ratios": [
+      1.6775285949049588,
+      1.8349008215835851,
+      1.9505644428408695
+     ],
+     "bensa": [
+      1.3330452323070539,
+      1.888120619485477,
+      2.6652261615352693
+     ],
+     "below_f0_db": -3.8537116589145244,
+     "centroid_path_hz": [
+      242.3999234409946,
+      1354.6976320230617,
+      1208.910725691422
+     ],
+     "residual_db": [
+      -2.1953109294293727,
+      -5.8348890026095255
+     ]
+    },
+    "96": {
+     "fund_db_per_s": 91.6511013838867,
+     "ratios": [
+      0.9138224644941574,
+      0.9739504028954714,
+      1.346187914165567
+     ],
+     "bensa": [
+      1.5588167400142257,
+      2.4901779733712686,
+      3.7940837000711287
+     ],
+     "below_f0_db": -11.923934374337712,
+     "centroid_path_hz": [
+      739.607192288275,
+      2116.0202265288876,
+      2019.8416099575422
+     ],
+     "residual_db": [
+      -7.393183284335539,
+      -11.43070968019165
+     ]
+    },
+    "102": {
+     "fund_db_per_s": 119.14534707290845,
+     "ratios": [
+      1.123518258917607,
+      1.9478111080930216,
+      0.8709251214424526
+     ],
+     "bensa": [
+      1.8874765229187067,
+      3.36660406111655,
+      5.437382614593533
+     ],
+     "below_f0_db": -8.44819428100257,
+     "centroid_path_hz": [
+      884.7998594010263,
+      2847.354372082184,
+      2615.2514057753037
+     ],
+     "residual_db": [
+      -5.343410016171582,
+      -6.104342398678209
+     ]
+    },
+    "108": {
+     "fund_db_per_s": 106.6362544739832,
+     "ratios": [
+      0.6015829393226001,
+      null,
+      null
+     ],
+     "bensa": [
+      2.3066266666697697,
+      4.484337777786052,
+      7.533133333348847
+     ],
+     "below_f0_db": -5.2407619991012755,
+     "centroid_path_hz": [
+      1529.2769309515377,
+      3794.1309962113223,
+      1697.9517891926623
+     ],
+     "residual_db": [
+      -4.638300553902098,
+      -0.5586780363633218
+     ]
+    }
+   },
+   "r6+k1": {
+    "84": {
+     "fund_db_per_s": 42.07984756107075,
+     "ratios": [
+      2.685312266049109,
+      2.0909342354122615,
+      1.7978115368944028
+     ],
+     "bensa": [
+      1.1916342994831204,
+      1.5110247986216545,
+      1.9581714974156021
+     ],
+     "below_f0_db": -3.527687687940774,
+     "centroid_path_hz": [
+      234.67060130108857,
+      1099.726043765244,
+      952.196334121293
+     ],
+     "residual_db": [
+      -1.883634720929155,
+      -7.556945659549119
+     ]
+    },
+    "90": {
+     "fund_db_per_s": 61.504111888232735,
+     "ratios": [
+      1.6775296538409026,
+      1.8349153639665823,
+      1.950573848266732
+     ],
+     "bensa": [
+      1.3330452323070539,
+      1.888120619485477,
+      2.6652261615352693
+     ],
+     "below_f0_db": -5.067041418458652,
+     "centroid_path_hz": [
+      272.2229888012293,
+      1389.9263076889617,
+      1261.5160339137215
+     ],
+     "residual_db": [
+      -2.8271644848999955,
+      -6.617256485237235
+     ]
+    },
+    "96": {
+     "fund_db_per_s": 91.65178847660769,
+     "ratios": [
+      0.9138151278758926,
+      0.973942980614362,
+      1.3461775401311922
+     ],
+     "bensa": [
+      1.5588167400142257,
+      2.4901779733712686,
+      3.7940837000711287
+     ],
+     "below_f0_db": -13.370553811150403,
+     "centroid_path_hz": [
+      938.4501747092688,
+      2128.043278474402,
+      2044.223252936152
+     ],
+     "residual_db": [
+      -8.739029046911423,
+      -12.66568745186763
+     ]
+    },
+    "102": {
+     "fund_db_per_s": 119.14516082131738,
+     "ratios": [
+      1.1235223392143798,
+      1.9478252686209685,
+      0.870919857310558
+     ],
+     "bensa": [
+      1.8874765229187067,
+      3.36660406111655,
+      5.437382614593533
+     ],
+     "below_f0_db": -9.770216144622669,
+     "centroid_path_hz": [
+      1139.2624506232578,
+      2885.1207472557808,
+      2695.7205002870824
+     ],
+     "residual_db": [
+      -6.4295568819300986,
+      -7.077284161246874
+     ]
+    },
+    "108": {
+     "fund_db_per_s": 106.63650728055678,
+     "ratios": [
+      0.6015813679116995,
+      null,
+      null
+     ],
+     "bensa": [
+      2.3066266666697697,
+      4.484337777786052,
+      7.533133333348847
+     ],
+     "below_f0_db": -6.4502511320544285,
+     "centroid_path_hz": [
+      1943.0512432105015,
+      3882.592921300503,
+      1961.9097678569733
+     ],
+     "residual_db": [
+      -5.5732755362535915,
+      -0.7161382918859776
+     ]
+    }
+   },
+   "r6+k2": {
+    "84": {
+     "fund_db_per_s": 42.085668273390695,
+     "ratios": [
+      2.685022030429346,
+      2.0906464572429333,
+      1.797563375471633
+     ],
+     "bensa": [
+      1.1916342994831204,
+      1.5110247986216545,
+      1.9581714974156021
+     ],
+     "below_f0_db": -4.488323764228045,
+     "centroid_path_hz": [
+      267.62544124291065,
+      1119.9779231416283,
+      977.1134828304417
+     ],
+     "residual_db": [
+      -2.3796840496889162,
+      -8.205594639837578
+     ]
+    },
+    "90": {
+     "fund_db_per_s": 61.50377021798097,
+     "ratios": [
+      1.6775304513988403,
+      1.834926848403803,
+      1.9505812607313815
+     ],
+     "bensa": [
+      1.3330452323070539,
+      1.888120619485477,
+      2.6652261615352693
+     ],
+     "below_f0_db": -6.151478474681104,
+     "centroid_path_hz": [
+      314.833721253818,
+      1415.5822617886242,
+      1301.9002477345027
+     ],
+     "residual_db": [
+      -3.5123803389779367,
+      -7.344110504562734
+     ]
+    },
+    "96": {
+     "fund_db_per_s": 91.65233473815437,
+     "ratios": [
+      0.9138092917016594,
+      0.973937088472754,
+      1.3461692733682182
+     ],
+     "bensa": [
+      1.5588167400142257,
+      2.4901779733712686,
+      3.7940837000711287
+     ],
+     "below_f0_db": -14.709406944416157,
+     "centroid_path_hz": [
+      1162.2468430407425,
+      2136.255180601947,
+      2061.25847124613
+     ],
+     "residual_db": [
+      -10.065934869855596,
+      -13.81431675363383
+     ]
+    },
+    "102": {
+     "fund_db_per_s": 119.14500763082847,
+     "ratios": [
+      1.1235256353882626,
+      1.9478364453450787,
+      0.8709157357364308
+     ],
+     "bensa": [
+      1.8874765229187067,
+      3.36660406111655,
+      5.437382614593533
+     ],
+     "below_f0_db": -10.973708890781573,
+     "centroid_path_hz": [
+      1431.3018801795774,
+      2911.5656578938388,
+      2754.3653550891986
+     ],
+     "residual_db": [
+      -7.5072749844135425,
+      -8.010965920834971
+     ]
+    },
+    "108": {
+     "fund_db_per_s": 106.63670789800045,
+     "ratios": [
+      0.6015801789932156,
+      null,
+      null
+     ],
+     "bensa": [
+      2.3066266666697697,
+      4.484337777786052,
+      7.533133333348847
+     ],
+     "below_f0_db": -7.53867143809517,
+     "centroid_path_hz": [
+      2378.2274290353585,
+      3946.515263151973,
+      2205.9514419298307
+     ],
+     "residual_db": [
+      -6.498156960163154,
+      -0.8920155783039686
+     ]
+    }
+   },
+   "r6+p": {
+    "84": {
+     "fund_db_per_s": 42.072763422514946,
+     "ratios": [
+      2.647326708439415,
+      2.517720329792303,
+      2.645984472798118
+     ],
+     "bensa": [
+      1.1916342994831204,
+      1.5110247986216545,
+      1.9581714974156021
+     ],
+     "below_f0_db": -2.4261947949761895,
+     "centroid_path_hz": [
+      211.44009023140768,
+      1049.36266073943,
+      906.3172317951359
+     ],
+     "residual_db": [
+      -1.421869750919313,
+      -6.827427410509735
+     ]
+    },
+    "90": {
+     "fund_db_per_s": 61.504424746876055,
+     "ratios": [
+      1.9774729396125295,
+      2.8022869514249242,
+      6.0404309298914525
+     ],
+     "bensa": [
+      1.3330452323070539,
+      1.888120619485477,
+      2.6652261615352693
+     ],
+     "below_f0_db": -3.853054849842681,
+     "centroid_path_hz": [
+      241.5676313195789,
+      1343.135046265381,
+      1202.7208517096926
+     ],
+     "residual_db": [
+      -2.1881164035220433,
+      -5.827899965286121
+     ]
+    },
+    "96": {
+     "fund_db_per_s": 91.6326534089356,
+     "ratios": [
+      1.239947320373682,
+      2.3044645435987112,
+      3.9743497974673763
+     ],
+     "bensa": [
+      1.5588167400142257,
+      2.4901779733712686,
+      3.7940837000711287
+     ],
+     "below_f0_db": -11.923373573646955,
+     "centroid_path_hz": [
+      733.4762973468002,
+      2092.3879402760012,
+      2007.7621845259796
+     ],
+     "residual_db": [
+      -7.363834126666083,
+      -11.42484748325299
+     ]
+    },
+    "102": {
+     "fund_db_per_s": 119.08425010350363,
+     "ratios": [
+      1.8774373539088527,
+      1.268908127202615,
+      null
+     ],
+     "bensa": [
+      1.8874765229187067,
+      3.36660406111655,
+      5.437382614593533
+     ],
+     "below_f0_db": -8.44600522325393,
+     "centroid_path_hz": [
+      877.0271068053845,
+      2825.0540200426326,
+      2606.8752570575493
+     ],
+     "residual_db": [
+      -5.320186728586981,
+      -6.099033297059069
+     ]
+    },
+    "108": {
+     "fund_db_per_s": 163.38319222125614,
+     "ratios": [
+      0.3929136574827045,
+      null,
+      null
+     ],
+     "bensa": [
+      2.3066266666697697,
+      4.484337777786052,
+      7.533133333348847
+     ],
+     "below_f0_db": -3.004705434632945,
+     "centroid_path_hz": [
+      1443.8007068313862,
+      3558.962205113615,
+      784.2795667829931
+     ],
+     "residual_db": [
+      -3.8642400829140473,
+      -0.0703971092565561
+     ]
+    }
+   },
+   "r6+k1+p": {
+    "84": {
+     "fund_db_per_s": 42.08006810543907,
+     "ratios": [
+      2.6469230517037694,
+      2.517287807655388,
+      2.6455246760341735
+     ],
+     "bensa": [
+      1.1916342994831204,
+      1.5110247986216545,
+      1.9581714974156021
+     ],
+     "below_f0_db": -3.527141807361529,
+     "centroid_path_hz": [
+      234.10019037487342,
+      1076.4895947286084,
+      938.2157196805625
+     ],
+     "residual_db": [
+      -1.8632447704525255,
+      -7.544619325302129
+     ]
+    },
+    "90": {
+     "fund_db_per_s": 61.50399433177506,
+     "ratios": [
+      1.9774517558211295,
+      2.8023332292226093,
+      6.040446281270926
+     ],
+     "bensa": [
+      1.3330452323070539,
+      1.888120619485477,
+      2.6652261615352693
+     ],
+     "below_f0_db": -5.0662648871601,
+     "centroid_path_hz": [
+      270.9600893537964,
+      1378.1349607614939,
+      1255.1638118676015
+     ],
+     "residual_db": [
+      -2.818473412926004,
+      -6.609781713680425
+     ]
+    },
+    "96": {
+     "fund_db_per_s": 91.63334032865174,
+     "ratios": [
+      1.239937367674601,
+      2.304452080518973,
+      3.974307042302762
+     ],
+     "bensa": [
+      1.5588167400142257,
+      2.4901779733712686,
+      3.7940837000711287
+     ],
+     "below_f0_db": -13.369879425913505,
+     "centroid_path_hz": [
+      930.3610671597746,
+      2104.3631563217505,
+      2032.120436169988
+     ],
+     "residual_db": [
+      -8.708033791546349,
+      -12.659620518473949
+     ]
+    },
+    "102": {
+     "fund_db_per_s": 119.08406369243313,
+     "ratios": [
+      1.8774457903748174,
+      1.2689462739028463,
+      null
+     ],
+     "bensa": [
+      1.8874765229187067,
+      3.36660406111655,
+      5.437382614593533
+     ],
+     "below_f0_db": -9.767818775908303,
+     "centroid_path_hz": [
+      1128.9344893051955,
+      2862.699540938649,
+      2687.2985865365727
+     ],
+     "residual_db": [
+      -6.404022890158679,
+      -7.0714749312601874
+     ]
+    },
+    "108": {
+     "fund_db_per_s": 163.38123540463934,
+     "ratios": [
+      0.3929183828638411,
+      null,
+      null
+     ],
+     "bensa": [
+      2.3066266666697697,
+      4.484337777786052,
+      7.533133333348847
+     ],
+     "below_f0_db": -4.213755202872872,
+     "centroid_path_hz": [
+      1841.5358397571283,
+      3691.325841280909,
+      944.8579773411707
+     ],
+     "residual_db": [
+      -4.722815134510592,
+      -0.09169573031781914
+     ]
+    }
+   }
+  },
+  "bass": {
+   "r6": {
+    "21": -33.7047430911667,
+    "28": -29.022237193340928,
+    "33": -6.330149257715547,
+    "40": -0.290055945150236,
+    "45": -6.66080288217708,
+    "48": 0.31101960477123214
+   },
+   "r6+b": {
+    "21": -32.47925505948919,
+    "28": -33.632211686783684,
+    "33": -14.412824320762233,
+    "40": -0.292333930864892,
+    "45": -6.5639548135646635,
+    "48": 0.3521644509304167
+   },
+   "c4_change_db": -39.234502718428985
+  },
+  "clicks": {
+   "r6": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "top": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "r6+k1": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "top": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "r6+k2": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "top": {
+     "every": 2,
+     "fast_broadband": 2
+    }
+   },
+   "r6+p": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "top": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "r6+b": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "top": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "r6+k1+p": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "top": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   }
+  },
+  "stereo": {
+   "r6": {
+    "side_ratio": {
+     "125": -44.28564575499216,
+     "157": -21.336890430370126,
+     "198": -16.001526604809968,
+     "250": -11.010707157774162,
+     "315": -7.2243541239201665,
+     "397": -4.5959654050923495,
+     "500": -8.071214595750204,
+     "630": -6.274597657445686,
+     "794": -7.760014746407954,
+     "1000": -7.552746567566806,
+     "1260": -5.439892475370492,
+     "1587": -16.963118361906815,
+     "2000": -8.349944248202299,
+     "2520": -14.301703262430046,
+     "3175": -12.616668214039796,
+     "4000": -17.57809262905014,
+     "5040": -20.081245704470195,
+     "6350": -21.463883328014145,
+     "8000": -24.505696303685642,
+     "10079": -24.638606952340503,
+     "12699": -31.454872450824418,
+     "16000": -31.05902880798569
+    },
+    "corr": 0.8840847032719474,
+    "mono_loss_db": 0.2717099422573632
+   },
+   "r6+k1+p": {
+    "side_ratio": {
+     "125": -43.89736817896485,
+     "157": -21.334066565457604,
+     "198": -16.00211648988607,
+     "250": -11.011362453937839,
+     "315": -7.1129944852186835,
+     "397": -4.579653250727169,
+     "500": -8.100901192912216,
+     "630": -6.261905883860097,
+     "794": -7.701951501900409,
+     "1000": -7.538318747105467,
+     "1260": -5.434136615441015,
+     "1587": -16.984955023382714,
+     "2000": -8.351880085561397,
+     "2520": -14.347499134170462,
+     "3175": -12.48522902209279,
+     "4000": -17.59911918932051,
+     "5040": -20.327693705789997,
+     "6350": -21.537234640895907,
+     "8000": -24.50928712143749,
+     "10079": -24.60990050844527,
+     "12699": -31.36123049475311,
+     "16000": -30.72983161517552
+    },
+    "corr": 0.8825105531394634,
+    "mono_loss_db": 0.27408780493573204
+   }
+  }
+ },
+ "cost": {
+  "base_per_voice": 0.0097035,
+  "best_over_base": -0.023756999999999983
+ }
+}

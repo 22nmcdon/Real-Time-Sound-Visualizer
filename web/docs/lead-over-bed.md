@@ -960,3 +960,109 @@ step.
 1. **The centre:** does e1 bring the piano in front of you, or does it want e2's narrower image?
 2. **The knock:** t1 at its level, or 3 or 6 dB more?
 3. **The top:** is the best's top a piano's now, or still a little tine-like?
+
+## Round 6 of the piano
+
+7 Dec. A study again: nothing under `core/` or `web/scope.html` moved, no preset changed. The page is
+`web/docs/listening/lead-over-bed/piano6/index.html`. The base is round 5's best exactly as built:
+`piano6_render` reproduces it to the bit (checked on two passages).
+
+### What the owner heard in round 5
+
+"e1 for sure. Definitely not louder [knock], maybe actually a little quieter than t1 is. It is
+definitely getting more and more like a piano, it still feels slightly off and I don't know quite
+what it is, but this is the strongest version yet and is very very good, it's only the small
+things now." So this round is smaller:
+
+- **A:** three corrections, one at a time;
+- **B:** clips to help find the thing the owner cannot name.
+
+### A. Corrections
+
+- **k1 and k2, the knock 2 and 4 dB under t1's.**
+  - Under-f0 energy at C7 falls from -12 dB to -13 and -15; the centroid starts higher (at 5 ms,
+    740 Hz becomes 940 and 1160).
+  - **k2 counts two clicks** in the top alone. They are the hard C6's own onset above 15 kHz, at the
+    count's floor, standing out once less knock fills the 80 ms around it (round 5's t2 showed the
+    same).
+- **p, the top's partials die faster.**
+  - **The cause:** the bridge's prompt stage adds the same loss per pass to every partial, which
+    flattened the heard ratios.
+  - **The fix:** the fourth partial's string loss is set so that, with the stage added, the heard
+    ratio is Bensa's. The stage is counted as 1.5 of the string's fundamental rate, measured: 0.5
+    left C7 at 1.0 / 1.3 / 2.7, and 3.0 overshot.
+  - **Where it lands:**
+    - C7's partials 2 to 4 now fall 1.2, 2.3 and 4.0 times as fast as its fundamental (Bensa's
+      1.6, 2.5 and 3.8).
+    - C8's fundamental falls at 163 dB/s, the research's 160.
+    - But C6 and F#6, whose upper partials already fell faster than Bensa's, go further over: C6
+      reads 2.6 / 2.5 / 2.6 against 1.2 / 1.5 / 2.0.
+  - **What it would take:** one fit across the top would need a loss filter with more than one bend.
+- **b, the bass's fundamentals:** a 60 Hz high-pass on the strings' own path, not 90, and the board's
+  modes under 70 Hz turned down to 0.3.
+  - **The middle is untouched** (middle C changes by a difference 39 dB down).
+  - **But it does not move the bass towards Fletcher's.** A1 comes 8 dB nearer (-6 to -14), E1 goes
+    5 dB further away (-29 to -34), and A0 barely moves (-34 to -32). A0's fundamental is under the
+    board's lowest mode, so turning the dry path's high-pass down returns little.
+  - Not in the best.
+
+**Round 6's best is k1 and p.**
+
+- **k1** because the owner leaned "a little quieter", and k2 lets a strike's own onset show.
+- **p** because it brings C7 and C8 to the research's figures; its overshoot at C6 is said on the
+  page.
+
+The best counts no clicks on the phrase or the top alone. Its stereo is round 5's: correlation
+0.88, mono loss 0.27 dB.
+
+### B. Finding "slightly off"
+
+All from the base, each set matched for loudness as a set (lowered as a set where a clip would
+otherwise peak over -1 dBFS):
+
+1. **The phrase by register:** its bass notes alone, its middle alone, its top alone.
+2. **The strikes against the rest:** each note rendered alone, then its first 80 ms or everything
+   after, joined by a 10 ms raised cosine.
+   - The click count reads the gates as adding nothing.
+   - Each note is bounded by itself in the side's bound; the rest of the model is linear.
+3. **The parts:**
+   - the strings alone (the bridge force through the bass's high-pass);
+   - the board alone, with its knock and the frame;
+   - the halo alone.
+4. **Long notes**, C2, C4 and C6 held 5 s.
+5. **A chord held 4 s, against the same chord struck four times.**
+
+**The question for the owner**, on the page: which one slice sounds most off, and is the wrong thing
+at the start of the notes, in the middle, or at the end?
+
+### What the model does not do yet
+
+On the page as a list, in case one of them is the missing thing:
+
+- **No sustain pedal** since round 3, so no sympathetic ring of the whole string set (round 2's Full
+  had one).
+- **No re-striking of a sounding string:** every strike is a fresh voice.
+- **Velocity's range:** 0.5 to 6 m/s, and its timbre checked only at 1 and 4.
+- **No stretch tuning:** each note is tuned to equal temperament at its fundamental. A piano's
+  octaves are tuned wide to match its own partials, which against the bed's pure sines would sit
+  slightly sharp up top.
+- **No lid, rim or floor reflections.**
+- **No key, action or pedal noise:** taken out in round 3 as clicks.
+- **No phantom partials:** they were in round 2's Full only.
+- **No duplex scale and no una corda.**
+- **One drive point on the board for every key.**
+
+### Costs
+
+- **A voice:** 0.97 per cent of a core on this run's machine. Round 5's 0.41 was another machine;
+  the code is the same.
+- **The best's changes:** nothing the timer can see. They set filters and the knock's gain.
+
+### Questions for the owner
+
+1. **Knock:** k1 (2 dB quieter) or k2 (4 dB)?
+2. **The top:** does p make each top note end as a struck string?
+3. **Finding it:** in part B, which slice sounds most off, and is it the start of the notes, the
+   middle, or the end?
+4. **Is it on the list of what the model does not do yet?** The pedal and stretch tuning are the two
+   most likely to be heard as "slightly off" against the bed.

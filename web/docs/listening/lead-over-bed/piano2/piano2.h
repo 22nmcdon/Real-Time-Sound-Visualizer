@@ -180,6 +180,7 @@ struct Voice {
   // Round 3's options (piano3/), each off by default, so round 2 renders to the bit as it did:
   double topT60 = 0;        // > 0: the aftersound's T60 falls above C5 to this at C7 (log by key)
   bool unisonWide = false;  // the unison's mistuning drawn from 0.3 to 2 cents a key (the research)
+  bool bensaHeard = false; // round 6's p (above)
   bool bensa = false;       // round 4: the top's losses per partial from Bensa et al. (above)
   double bensaShare = 0.8;  // how much of their loss the string takes; the bridge's prompt stage the rest
   double topLight = 0;      // 0..1: the treble hammer's mass towards Chaigne and Askenfelt's above C5 (round 3)
@@ -217,7 +218,15 @@ struct Voice {
       const double w = std::min(1.0, (k - 72) / 12.0), Ls = lengthOf(k);
       const double b1 = 4.4e-3 * f0 - 0.04, b2 = 1.0e-6 * f0 + 1.1e-5;
       auto sigma = [&](double n) { return b1 + b2 * (n * kPi / Ls) * (n * kPi / Ls); };
-      const double fB = std::min(4 * f0, 0.42 * fs), s1B = bensaShare * sigma(1), sHB = bensaShare * sigma(fB / f0);
+      const double fB = std::min(4 * f0, 0.42 * fs), s1B = bensaShare * sigma(1);
+      double sHB = bensaShare * sigma(fB / f0);
+      // Round 6's p: the bridge's prompt stage adds the same loss a pass to every partial (about half the
+      // string's fundamental rate here), which pulled the heard ratios of partials 2-4 to the fundamental
+      // down to 0.4-1.3 at C7 where Bensa's are 1.5, 2.5 and 3.8. With bensaHeard the fourth partial's
+      // string loss is set so that, with that stage added, the heard ratio is Bensa's. The stage is counted as 1.5
+      // of the string's fundamental rate, not its nominal 0.5: measured, 0.5 left C7 at 1.0 / 1.3 / 2.7, 1.5 reads
+      // 1.2 / 2.3 / 4.0 and 3.0 overshoots (3.0 / 3.8 / 3.5).
+      if (bensaHeard) sHB = s1B * ((sigma(fB / f0) / sigma(1)) * (1 + 1.5) - 1.5);
       const double sHold = piano::lossAt(s1, 2 * kPi * fB, 2 * kPi * f0);
       sHi = std::exp((1 - w) * std::log(sHold) + w * std::log(sHB));
       s1 = std::exp((1 - w) * std::log(s1) + w * std::log(s1B));
