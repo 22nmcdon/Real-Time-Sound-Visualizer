@@ -307,8 +307,8 @@ Round 10, the hammer (7 Dec; after the owner's hammer research, `web/docs/listen
 - **Juliette Chabassier, Antoine Chaigne and Patrick Joly** (above), Table III, and **Juliette Chabassier and Marc
   Duruflé**, "Physical parameters for piano modeling", INRIA RT-0425 (2012): a Steinway D's strike ratios, 0.129 to
   0.120, the research hammer's strike points with Stulov's Estonia data.
-- **Donald E. Hall**, "Piano string excitation. VI: Nonlinear modeling", *JASA* 92 (1992), via the research, and his KTH
-  lectures: technicians voice stiffness within 5 to 10 per cent, the scatter study; multiple contacts in the bass
+- **Donald E. Hall**, as the research quotes him (no paper named): technicians voice stiffness within 5 to 10 per cent,
+  the scatter study; and multiple contacts in the bass
   (**Anders Askenfelt and Erik V. Jansson**, "From touch to string vibrations. III", *JASA* 93 (1993)), the re-contact hold.
 - **Jim Woodhouse**, *Euphonics* (online), section 12.2: Chaigne and Askenfelt's K and p at C2, C4 and C7 as quoted, the
   check on round 2's values (their masses, which round 1's code carries, are unverified secondhand figures).

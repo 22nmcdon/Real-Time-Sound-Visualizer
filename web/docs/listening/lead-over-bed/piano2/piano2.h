@@ -201,6 +201,12 @@ struct Voice {
   double hEps = -1, hTau = -1;   // >= 0 / > 0: Stulov's eps and tau0, in place of kStulovEps and kStulovTau
   double coupleScale = 1;   // the bridge's prompt stage, as a factor on its usual coupling (round 10's fitted bass share)
   double epsS = kStulovEps, tauS = kStulovTau;   // what the felt uses, set in start()
+  // Round 10's research hammer (piano10/research-hammers.md), inert unless hK3 > 0: Stulov's three-parameter felt,
+  // F = K (u^p + alpha d(u^p)/dt), its K (N/m^p, against each string: the hammer's mass is whole and drives every string,
+  // which is Stulov's mass divided by the strings with each string's own felt), p (hP), alpha (s) and mass (kg); the strike
+  // ratio; and contact kept live for two round trips to the agraffe after a separation, so the bass can strike again.
+  double hK3 = 0, hAlpha3 = 0, hMass = 0, strikeOverride = -1; bool recontactHold = false;
+  double lastSep = -1; bool wasOn = false;
   double tStrike = 0, tKnock = 0;   // when the hammer meets the string and the key the keybed, from the voice's start
   void start(int k, double vel, double rate, Hammer h, bool withRest, Probe* pr = nullptr) {
     key = k; v = vel; fs = rate; law = h; full = withRest; probe = pr;
@@ -301,7 +307,7 @@ struct Voice {
       const double fi = f0 * std::pow(2.0, sp.cents / 1200.0);
       int n; double fa; piano::GuideVoice::tune(fi, fs, bestA, la, n, fa);
       n = std::max(n, 3);
-      if (nAcommon < 0) nAcommon = std::clamp(static_cast<int>(std::lround(piano::strikeAt(k) * n)), 1, n - 2);
+      if (nAcommon < 0) nAcommon = std::clamp(static_cast<int>(std::lround((strikeOverride > 0 ? strikeOverride : piano::strikeAt(k)) * n)), 1, n - 2);
       st.nA = nAcommon; st.nBf = std::max(1, (n - st.nA) / 2); st.nBb = std::max(1, n - st.nA - st.nBf);
       st.A.make(st.nA); st.Bf.make(st.nBf); st.Bb.make(st.nBb);
       st.frac.a = fa; for (auto& d : st.disp) d.a = bestA; st.lpA = la;
@@ -336,6 +342,7 @@ struct Voice {
     // half what Askenfelt and Jansson measured at middle C.
     felt.K = (h == Hammer::Stulov ? feltK(k) / (1 - epsS) : feltK(k)) / std::pow(strings, kSpread);
     if (fit) felt.K *= std::pow(10.0, fitOverride > -90 ? fitOverride : fitLog(k));
+    if (hK3 > 0) { felt.K = hK3; if (hMass > 0) felt.M = hMass; }
     // Voicing (round 3): a technician hardens the treble's felt, as coopiano's law does (by 10^4 over
     // its top three octaves); here by topHard decades an octave and a half from C5.
     if (fit && topHard > 0 && k > 72) felt.K *= std::pow(10.0, topHard * (k - 72) / 36.0);
@@ -377,10 +384,16 @@ struct Voice {
   // and, for Stulov, the memory; and the solve that makes the force and the string's answer agree.
   double feltForce(double d, Unit& st, bool commit) {
     if (d <= 0) {
-      if (commit && felt.law == Hammer::Stulov) stulovAdvance(st, 0);
+      if (commit && hK3 > 0) st.uPrev = 0;
+      else if (commit && felt.law == Hammer::Stulov) stulovAdvance(st, 0);
       return 0;
     }
     const double up = std::pow(d, felt.p);
+    if (hK3 > 0) {   // round 10's three-parameter felt
+      const double F = felt.K * (up + hAlpha3 * (up - st.uPrev) * fs);
+      if (commit) st.uPrev = up;
+      return std::max(0.0, F);
+    }
     switch (felt.law) {
       case Hammer::HC: return std::max(0.0, felt.K * up * (1 + kHCMu * (d - st.dPrev) * fs));
       case Hammer::Stulov: {
@@ -462,7 +475,9 @@ struct Voice {
         if (Fsum <= 0 && inContact) { inContact = false; probe->contacts.push_back({ contactStart, t }); if (probe->contacts.size() == 1) probe->vOut = vh; }
       }
       // Done once it is well clear and going away, or after 60 ms whatever it is doing.
-      if ((vh < 0 && worst < -2e-3) || t - tStrike > 0.06) {
+      if (recontactHold) { if (Fsum > 0) wasOn = true; else if (wasOn) { wasOn = false; lastSep = t; } }
+      const double twoTrips = 2 * (strikeOverride > 0 ? strikeOverride : piano::strikeAt(key)) / hzOf(key);   // a round trip is beta / f0
+      if ((vh < 0 && worst < -2e-3 && (!recontactHold || (lastSep >= 0 && t - lastSep > twoTrips))) || t - tStrike > 0.06) {
         hammerOn = false; Fprev = 0; hammerF = 0;
         if (probe && inContact) { inContact = false; probe->contacts.push_back({ contactStart, t }); }
         std::fill(Fi.begin(), Fi.end(), 0.0);

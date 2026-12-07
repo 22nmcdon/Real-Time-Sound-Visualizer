@@ -1446,12 +1446,23 @@ Round 9's change 4: the plate board at rank 24, voiced at 80. Every change carri
 ### The changes
 
 1. **Voicing across touch.** Trims fitted at 40, 80 and 110 to a cubic of round 8's loudness at each touch, linear in the
-   velocity between. The worst neighbouring step at 40 falls from 5.5 dB to 0.7, at 110 from 2.1 to 0.5; in the middle (A3
+   velocity between. 1b, each felt also set at pp and ff as the research recommends, is as even in loudness; brightness
+   between neighbours is set by the board's per-key response, not the felt, so neither evens it. The worst neighbouring step at 40 falls from 5.5 dB to 0.7, at 110 from 2.1 to 0.5; in the middle (A3
    to E4) at 40 from 2.3 to 0.3. It costs nothing a sample.
-2. **The bass hammer, refitted to the published felt** (Stulov's eps 0.9, Chaigne and Askenfelt's exponent, Askenfelt and
-   Jansson's contact times). Little changes, because the hammer was already right: its force's bandwidth rises 2.7 to 3.4 times
-   from 0.5 to 7 m/s, as Russell and Rossing's law has it. The bass stays narrow (6 to 14 partials within 40 dB) for reasons
-   downstream of the hammer, not yet found.
+2. **The bass hammer.** Refitted first to the published felt but kept at round 2's 4 ms contact, it changed nothing, and
+   this round first read the hammer as already right: it brightened by Russell and Rossing's ratio. **That was wrong.** The
+   4 ms fit keeps the felt two to three times too dark against their f_max.
+   - **2R and 2R0, from the owner's hammer research** (`piano10/research-hammers.md`): Stulov's masses and retarded times,
+     each key's felt refitted to Russell and Rossing's f_max at 1 and 4 m/s, interpolated as force at 0.5 and 1 mm, the
+     research's strike ratios, re-contact live. A0 then has 54 partials within 40 dB at pp and 115 at ff, to 3.1 kHz (round 2's
+     felt: 9 and 18; Russell and Rossing: up to 50 to about 3 kHz; Galembo: over 100 to 4-5 kHz). A0 to E1 widen most;
+     C2 to C3 little. It touches A0 for 1.1 ms, where Askenfelt and Jansson measured about 4: the two published targets
+     disagree, and the fit follows the research. The bass strikes twice at ff by itself.
+   - **Stulov's hysteresis and Russell and Rossing's exponents cannot both hold.** With his alpha the refitted p falls under
+     2 and the onsets step, so the core's click rule finds clicks (4 in the phrase; 34 in the top passage over the whole
+     keyboard). As a plain power law (2R0) p lands on their p_eff (2.2 in the bass) and on (p - 1) / (p + 1), and it is
+     clean. 2R0 is the research hammer used; above B5 round 3's voiced treble hammer stays.
+   - **2S:** 2R0 with the voicer's 7.5 per cent scatter, as a separate change.
    - **2b, a study:** the board's mean response falls about 7 dB an octave, where a point-driven plate's radiation is flat.
      Flattening it brightens the whole instrument and barely widens the bass.
 3. **The bass's bridge share:** the prompt stage turned down to 5 per cent at A0 to G2, so the upper partials fall 1.0 to 1.8
@@ -1460,11 +1471,11 @@ Round 9's change 4: the plate board at rank 24, voiced at 80. Every change carri
 5. **A study, less direct sound:** 6 and 12 dB down, the board needs no make-up for the phrase; held treble notes go from the
    board 5.4 dB under the direct sound to 0.6 and 6.6 over. Each key's own board shows (unvoiced, a worst step of 3.5 and 6.2
    dB at 80), and what sits behind the top notes runs a little smoother.
-6. **The best is 1 to 4 together.**
+6. **The best is 6R:** 1, the research's hammer (2R0), 3 and 4. 6, with the first hammer, is beside it.
 
 ### Questions for the owner
 
-1. **Is the middle even now at every touch?**
-2. **Does the bass stop sounding synthesized?**
+1. **Is the middle even now at every touch?** And 1 or 1b?
+2. **Does the bass stop sounding synthesized?** With 2 or 2R? With hysteresis or without (2R0)?
 3. **Rank 32 or 24?**
 4. **Does less direct sound make the piano truer or duller?**

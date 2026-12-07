@@ -21,6 +21,7 @@
 //   voiced   each key trimmed by voicing9.h, fitted so that it sounds as loud as the base's (change 4)
 //   vt=NAME  each key trimmed by tables/vt_NAME.txt, at 40, 80 and 110, linear in the velocity between (round 10, 1)
 //   hm=NAME  the bass hammer by tables/hm_NAME.txt: per key its exponent, Stulov's eps and tau0, its felt's log factor (2)
+//   hr=NAME  the research's hammer by tables/hr_NAME.txt: per key K (N/m^p), p, alpha (s), mass (kg), strike ratio (round 10's 1b, 2R)
 //   cs=NAME  the bridge's prompt stage by tables/cs_NAME.txt, a factor per key (3)
 //   plate=32 the plate's table at rank 32 (4)
 //   flat=X   X of the board's mean response slope taken out above 300 Hz (2b, found while fitting the hammer)
@@ -129,7 +130,7 @@ int main(int argc, char** argv) {
     if (!in) { std::fprintf(stderr, "no table %s%s\n", prefix, name.c_str()); std::exit(2); }
     std::string line; while (std::getline(in, line)) { std::istringstream ls(line); int k; if (!(ls >> k)) continue; double x; while (ls >> x) t[k].push_back(x); }
     return t; };
-  const auto vt = table("vt_", named("vt=")), hm = table("hm_", named("hm=")), cs = table("cs_", named("cs="));
+  const auto vt = table("vt_", named("vt=")), hm = table("hm_", named("hm=")), cs = table("cs_", named("cs=")), hr = table("hr_", named("hr="));
   // The trim at a velocity: linear between 40, 80 and 110, held beyond them.
   auto trimAt = [&](int key, int vel) {
     const auto it = vt.find(key); if (it == vt.end()) return 0.0; const auto& t = it->second;
@@ -149,6 +150,8 @@ int main(int argc, char** argv) {
     if (stretch) v.tuneCents = piano6::stretchCents(key);
     { const auto h = hm.find(key); if (h != hm.end()) { v.hP = h->second[0]; v.hEps = h->second[1]; v.hTau = h->second[2]; v.fitOverride = h->second[3]; } }
     { const auto c = cs.find(key); if (c != cs.end()) v.coupleScale = c->second[0]; }
+    { const auto h = hr.find(key); if (h != hr.end()) { v.hK3 = h->second[0]; v.hP = h->second[1]; v.hAlpha3 = h->second[2]; v.hMass = h->second[3];
+                                                       v.strikeOverride = h->second[4]; v.recontactHold = true; } }
   };
   if (verb == "probe") {
     const int key = std::atoi(argv[4]), vel = std::atoi(argv[5]);

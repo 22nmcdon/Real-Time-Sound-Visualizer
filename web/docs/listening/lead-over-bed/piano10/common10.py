@@ -1,7 +1,7 @@
 """Round 10's share: round 9's common9.py (and through it rounds 1 to 8), and piano10_render.
 
 Models are written "r10+...", on round 9's change 4 (the plate board at rank 24, voiced). A table named in a model
-("vt=v1", "hm=h1", "cs=s1") is read by the renderer from tables/ at run time, and its contents are part of the cache's
+("vt=v1", "hm=h1", "cs=s1", "hr=rr") is read by the renderer from tables/ at run time, and its contents are part of the cache's
 key, so a refitted table renders afresh without rebuilding the renderer or losing any other render.
 """
 import hashlib, json, os, re, subprocess, sys
@@ -44,7 +44,7 @@ def full(model):
 def tables_of(m):
     """The contents of the tables a model names, for the cache's key."""
     out = []
-    for tag, pre in (("vt=", "vt_"), ("hm=", "hm_"), ("cs=", "cs_")):
+    for tag, pre in (("vt=", "vt_"), ("hm=", "hm_"), ("cs=", "cs_"), ("hr=", "hr_")):
         g = re.search(re.escape(tag) + r"([^+]+)", m)
         if g: out.append(open(os.path.join(TABLES, pre + g.group(1) + ".txt")).read())
     return out

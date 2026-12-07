@@ -9,7 +9,9 @@ R = json.load(open(os.path.join(HERE, "results10.json")))
 M = R["measures"]
 CSS = open(os.path.join(os.path.dirname(HERE), "page_css.txt")).read()
 E = html.escape
-from study10 import VARIANTS, BEST, TREBLE, slug
+from study10 import VARIANTS as V1, BEST, TREBLE, slug
+from study10b import R_VARIANTS, BEST_R
+VARIANTS = V1[:2] + R_VARIANTS[:1] + V1[2:3] + R_VARIANTS[1:4] + V1[3:] + R_VARIANTS[4:]
 import words10
 W = words10.words(R)
 LABEL = {m: l for m, l, _ in VARIANTS}; WHAT = {m: w for m, _, w in VARIANTS}
@@ -18,7 +20,7 @@ def card(c, cls, what=None, label=None):
     return ('<div class="clip %s"><div class="name">%s</div><div class="soft">%s</div>'
             '<audio controls preload="none" src="%s"></audio><div class="lvl">%.1f LUFS, peak %.1f dBFS</div></div>'
             % (cls, E(label or c["label"]), E(what if what is not None else c.get("what", "")), c["audio"], c["lufs"], c["peak"]))
-def cls(m): return "ref" if m == "r10" else "wet" if m == BEST else "proto"
+def cls(m): return "ref" if m == "r10" else "wet" if m in (BEST, BEST_R) else "proto"
 def tab(head, rows):
     return '<div class="scroll"><table><tr>%s</tr>%s</table></div>' % ("".join("<th>%s</th>" % h for h in head),
            "".join("<tr>%s</tr>" % "".join(("<th>%s</th>" if i == 0 else '<td class="n">%s</td>') % c for i, c in enumerate(r)) for r in rows))
@@ -49,6 +51,17 @@ touch = tab(["The strike by touch, 0.5 to 7 m/s: the hammer's force bandwidth (4
 FF = M["fund_fall"]
 twostage = tab(["The fundamental's own fall at 80, dB a second: 0.1-0.8 s / 2-5 s (a rise reads negative)", "C1", "C2", "G2", "C3"],
                [[E(LABEL[m])] + ["%.1f / %.1f" % (d[k]["early"], d[k]["late"]) for k in ("24", "36", "43", "48")] for m, d in FF.items()])
+HF = M["hammer_fit"]
+hfit = tab(["Russell and Rossing's keys", "f_max at 1 / 4 m/s, Hz: theirs", "2R (hysteresis)", "p, b, (p-1)/(p+1)", "2R0 (power law)", "p, b, (p-1)/(p+1)"],
+           [[a["note"], "%.0f / %.0f" % (a["a"], a["a"] * 4 ** a["b"]), "%.0f / %.0f" % (a["f1"], a["f4"]), "%.2f, %.2f, %.2f" % (a["p"], a["b_got"], a["b_power_law"]),
+             "%.0f / %.0f" % (b["f1"], b["f4"]), "%.2f, %.2f, %.2f" % (b["p"], b["b_got"], b["b_power_law"])] for a, b in zip(HF["rr"]["fit"], HF["rr0"]["fit"])])
+CT = M["contacts"]; HN = {"r10": "Base (round 2's felt)", "r10+hm=pub": "2 (published felt, round 2's fit)", "r10+hr=rrb": "2R", "r10+hr=rr0b": "2R0", "r10+hr=rr0sb": "2S"}
+contacts = tab(["On the strings, struck at 100: first contact, ms; contacts at 127"] + ["A0", "C1", "E1", "C2", "G2", "C3", "C4"],
+               [[E(HN[m])] + ["%.2f; %d" % (d[k]["first_ms"], d[k]["ff_contacts"]) for k in ("21", "24", "28", "36", "43", "48", "60")] for m, d in CT.items()])
+PP = M["partials_pp_ff"]
+ppff = tab(["Partials within 40 dB, first 100 ms, to Hz; L1 - max", "A0 pp (0.5 m/s)", "A0 ff (5 m/s)", "C1 pp", "C1 ff"],
+           [[E(HN[m])] + ["%d to %.0f; %.0f" % (d[k]["partials_40db"], d[k]["highest_hz"], d[k]["l1_less_max_db"]) for k in ("21-pp", "21-ff", "24-pp", "24-ff")] for m, d in PP.items()]
+           + [["Russell and Rossing (A0, dynamic not given)", "up to 50, to about 3 kHz; to -25", "", "", ""], ["Galembo et al. (A0)", "over 100, to 4-5 kHz", "", "", ""]])
 bal = tab(["What sits behind the top notes (round 9's measure), every key C5 to C8", "Roughness about its trend, RMS dB", "Mean, fundamental held against the strike's rest, dB"],
           [[E(LABEL[m]), "%.1f" % x["rough_rms_db"], "%+.1f" % x["mean_db"]] for m, x in M["balance"].items()])
 share = tab(["Held treble note, 0.1-1 s", "The board against the direct sound, median dB"], [[E(LABEL[m]), "%+.1f" % x] for m, x in M["board_share"].items()])
@@ -58,7 +71,7 @@ stereo = tab(["", "Phrase: worst side band dB / corr. / mono loss dB", "Left han
 clk = tab(["Clicks, every / fast and broadband", "Phrase", "Low notes", "Top passage"],
           [[E(LABEL[m])] + ["%d / %d" % (c[x]["every"], c[x]["fast_broadband"]) for x in ("phrase", "lows", "top")] for m, c in M["clicks"].items()])
 cost = M["cost"]
-costs = tab(["Change", "Per cent of a core, over the base"], [[E(LABEL[m]), "%.1f" % (100 * x)] for m, x in cost.items() if m != "base_per_voice"])
+costs = tab(["Change", "Per cent of a core, over the base"], [[E(LABEL[m]), "%.1f" % (100 * x)] for m, x in list(cost.items()) + list(M["cost_r"].items()) if m != "base_per_voice"])
 
 page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Piano round ten</title><style>%(css)s</style></head><body><main>
@@ -74,10 +87,12 @@ be made.</p>
 %(even)s
 %(mid)s
 
-<h2>2. The bass hammer, and what it found</h2>
+<h2>2. The bass hammer</h2>
 %(w2)s
 %(lows_clips)s
-%(touch)s
+<h3>The research's hammer, fitted</h3>%(w2r)s%(hfit)s
+<h3>On the strings</h3>%(contacts)s%(ppff)s
+<h3>Brightness by touch</h3>%(touch)s
 
 <h2>3. The bass's bridge share</h2>
 %(w3)s
@@ -107,18 +122,19 @@ at -29 LUFS, the rest at -23, each lower if it would peak over -1 dBFS).</p>
 
 <h2>8. Questions for you</h2>
 <div class="box decide-box"><ol>
-<li><b>Is the middle even now at every touch?</b></li>
-<li><b>Does the bass stop sounding synthesized?</b></li>
+<li><b>Is the middle even now at every touch?</b> And 1, a trim alone, or 1b, the felt set at pp and ff and a trim?</li>
+<li><b>Does the bass stop sounding synthesized?</b> With 2 (the first fit) or 2R (the research's hammer)? With hysteresis or without (2R0)?</li>
 <li><b>Rank 32 or 24?</b></li>
 <li><b>Does less direct sound make the piano truer or duller?</b></li>
 </ol></div>
 </main></body></html>
 """
+LOWM = ["r10", "r10+hm=pub+vt=h80", "r10+hr=rrb+vt=r80", "r10+hr=rr0b+vt=r080", "r10+hr=rr0sb+vt=rs80", "r10+flat=1+vt=f80", "r10+cs=s1+vt=s80", BEST, BEST_R]
 fill = dict(W)
 fill.update(css=CSS, even=even, mid=mid, even80=even80, bass=bass, touch=touch, twostage=twostage, bal=bal, share=share, stereo=stereo, clk=clk, costs=costs,
             v=100 * cost["base_per_voice"], ab="".join(ab(m) for m, _, _ in VARIANTS),
-            mid_clips="".join(group("The middle, A3 to E4 and back, " + d, ["mid" + d], ["r10", "r10+vt=v1", BEST], "Chromatic, 0.45 s a note") for d in ("pp", "mf", "ff")),
-            lows_clips="".join(group("The low notes, " + d, ["lows" + d], ["r10", "r10+hm=pub+vt=h80", "r10+flat=1+vt=f80", "r10+cs=s1+vt=s80", BEST], "A0, C1, E1, C2, G2, C3")
-                               for d in ("pp", "ff")) + group("The octave, pp then ff", ["oct"], ["r10", "r10+hm=pub+vt=h80", "r10+flat=1+vt=f80", "r10+cs=s1+vt=s80", BEST], "C1 and C2"))
+            hfit=hfit, contacts=contacts, ppff=ppff,
+            mid_clips="".join(group("The middle, A3 to E4 and back, " + d, ["mid" + d], ["r10", "r10+vt=v1", "r10+hr=rr0b+vt=r1", BEST, BEST_R], "Chromatic, 0.45 s a note") for d in ("pp", "mf", "ff")),
+            lows_clips="".join(group("The low notes, " + d, ["lows" + d], LOWM, "A0, C1, E1, C2, G2, C3") for d in ("pp", "ff")) + group("The octave, pp then ff", ["oct"], LOWM, "C1 and C2"))
 open(os.path.join(HERE, "index.html"), "w").write(page % fill)
 print("index.html")
