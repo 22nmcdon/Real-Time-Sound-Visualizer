@@ -239,6 +239,17 @@ Round 6 (7 Dec; "Round 6 of the piano", section C, after the owner's third resea
   and estimation techniques for the inharmonicity and tuning of the piano", *JASA* (2013): the stretch curve's size
   (about -30 to +30 cents), against which the model's own 2:1 stretch is set.
 
+Round 7 (7 Dec; "Round 7 of the piano", the bass):
+
+- **Daniel A. Russell and Thomas D. Rossing**, "Testing the nonlinearity of piano hammers using residual shock
+  spectra", *Acustica* 84 (1998), via the owner's second research: the bass hammer's bandwidth law, 763 v^0.41 Hz,
+  against which our bass's brightness by touch is measured.
+- **Alexander Galembo, Anders Askenfelt, Lola L. Cuddy and Frank A. Russo**, "Effects of relative phases on pitch and
+  timbre in the piano bass range", *JASA* 110 (2001): a grand's A0 with over a hundred partials to 4-5 kHz, the bass
+  diagnostic's strike measure; and Galembo and Askenfelt's A0 inharmonicity of 1.6e-4 on a concert grand, change i.
+- **Harvey Fletcher, E. Donnell Blackham and Richard Stratton** and **Julien Bensa et al.** (above): the bass's
+  fundamental against its partials and its losses per partial, the diagnostic's other targets.
+
 - **Balázs Bank, Stefano Zambon and Federico Fontana**, "A Modal-Based Real-Time Piano
   Synthesizer", *IEEE Transactions on Audio, Speech, and Language Processing* 18(4) (2010): the
   cheaper way to sympathetic resonance, named as the way down if its cost matters.

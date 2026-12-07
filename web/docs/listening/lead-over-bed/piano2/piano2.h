@@ -182,6 +182,10 @@ struct Voice {
   double topT60 = 0;        // > 0: the aftersound's T60 falls above C5 to this at C7 (log by key)
   bool unisonWide = false;  // the unison's mistuning drawn from 0.3 to 2 cents a key (the research)
   bool bensaHeard = false; // round 6's p (above)
+  bool phantomOnly = false; // round 7: the bass's phantom partials without the rest of round 2's Full
+  double noiseScale = 1;    // round 7: Full's key and damper noise, scaled (the optional noise study)
+  bool bassB = false;       // round 7: the bass's B as published, the dispersion fitted over 20 partials (above)
+  bool bassBensa = false;   // round 7: the bass's upper partials lose as Bensa's do (below)
   double speedOverride = -1; // round 6's v: the hammer's speed, m/s, given by the renderer (the SE map)
   double tuneCents = 0;      // round 6's tuning: the fundamental this many cents off equal temperament
   bool bensa = false;       // round 4: the top's losses per partial from Bensa et al. (above)
@@ -198,7 +202,13 @@ struct Voice {
     // Round 3's stretch option: Rigaud, David and Daudet's treble law, B = exp(0.0926 m - 13.64), from
     // middle C up, where round 1's law gave about half of it at C7.
     const double f0 = hzOf(k) * std::pow(2.0, tuneCents / 1200), w0 = 2 * kPi * f0 / fs;
-    const double B = rigaudB && k >= 60 ? std::exp(0.0926 * k - 13.64) : piano::inharmonicity(k);
+    // Round 7's i: the bass's B as published for a concert grand - 1.6e-4 at A0 (Galembo and Askenfelt, via the
+    // research), falling to the minimum of about 1e-4 at the wound-to-plain break near C3 - where round 1's law held
+    // 1e-4 flat; and the dispersion fitted over the first twenty partials, not six, which left the measured B at a
+    // half to a third of even the law's.
+    const double Bbass = 1.6e-4 * std::pow(1.0e-4 / 1.6e-4, std::clamp((k - 21) / 27.0, 0.0, 1.0));
+    const double B = rigaudB && k >= 60 ? std::exp(0.0926 * k - 13.64) : bassB && k < 48 ? std::max(Bbass, piano::inharmonicity(k)) : piano::inharmonicity(k);
+    const int fitTo = bassB && k < 60 ? 20 : 6;
     strings = stringsOf(k); R = impedanceOf(k);
     // The loss and dispersion filters, designed exactly as round 1's (piano::GuideVoice::start).
     // Round 3's top: from C5 (72) the aftersound's T60 falls log-linearly to topT60 at C7 (96), where
@@ -210,6 +220,14 @@ struct Voice {
     // the second partial, so the one-pole fell no further there and the top's upper partials outlived
     // its fundamental, a tine (round 3, measured). With topT60 on, fHi is the eighth partial or 0.42 fs.
     double fHi = topT60 > 0 ? std::min(8 * f0, 0.42 * fs) : std::min(4000.0, 8 * f0), sHi = piano::lossAt(s1, 2 * kPi * fHi, 2 * kPi * f0);
+    // Round 7's d: under middle C, the loss filter's upper point from Bensa et al.'s Eq. 37 in proportion to the
+    // fundamental's, sigma_n / sigma_1 = (b1 + b2 (n pi / L)^2) / (b1 + b2 (pi / L)^2). Round 1's b3 w^2 lost a C2's
+    // tenth partial about twice as fast as Bensa's string and its twentieth three times, so the bass went pure.
+    if (bassBensa && k < 60) {
+      const double Ls = lengthOf(k), b1 = std::max(0.05, 4.4e-3 * f0 - 0.04), b2 = 1.0e-6 * f0 + 1.1e-5;
+      auto sg = [&](double n) { return b1 + b2 * (n * kPi / Ls) * (n * kPi / Ls); };
+      sHi = s1 * sg(fHi / f0) / sg(1);
+    }
     // Round 4's top: each partial's loss from Bensa, Bilbao, Kronland-Martinet and Smith's fit across
     // the keyboard (their Eq. 37: b1 = 4.4e-3 f0 - 0.04, b2 = 1.0e-6 f0 + 1.1e-5, sigma_n = b1 + b2 (n pi / L)^2,
     // which gives their Table I's C7, b1 9.17). Theirs are a whole note's equivalent losses, coupling
@@ -247,7 +265,7 @@ struct Voice {
       int n; double fa; piano::GuideVoice::tune(f0, fs, da, la, n, fa);
       if (n < 4) break;
       double e = 0;
-      for (int m = 2; m <= 6; m++) {
+      for (int m = 2; m <= fitTo; m++) {
         const double target = m * f0 * std::sqrt(1 + B * m * m) / std::sqrt(1 + B);
         if (target > fs * 0.45) break;
         const double got = piano::GuideVoice::resonance(n, fa, da, la, m, 2 * kPi * target / fs) * fs / (2 * kPi);
@@ -344,7 +362,7 @@ struct Voice {
     // resonance at the longitudinal fundamental (about sixteen times the transverse, Conklin) as
     // well as flat.
     // Below G#3 only, as coopiano runs them (the research), fading in over the octave under it.
-    phantomK = full && !noPhantom ? 0.15 / (2 * R * 4.0) * std::clamp((56 - k) / 12.0, 0.0, 1.0) : 0.0;
+    phantomK = (full || phantomOnly) && !noPhantom ? 0.15 / (2 * R * 4.0) * std::clamp((56 - k) / 12.0, 0.0, 1.0) : 0.0;
     lres = piano::Biquad::band(fs, std::min(16 * f0, 0.4 * fs), 25.0, 1.0);
     seed = 2166136261u ^ static_cast<uint32_t>(k * 977 + static_cast<int>(vel * 1000));
   }
@@ -470,13 +488,13 @@ struct Voice {
       st.y += (aIn[i] + bIn[i] + add) * dt;
     }
     double y = Fb;
-    if (full) {
+    if (full || phantomOnly) {
       if (phantomK > 0) {
         const double q = phantomK * Fb * Fb;
         dcY = q - dcX + 0.9995 * dcY; dcX = q;               // no DC: the tension's mean is not heard
         y += 0.5 * dcY + 0.5 * lres.step(dcY);
       }
-      if (!quiet && t >= tKnock && t < tKnock + 0.06) {
+      if (full && !quiet && t >= tKnock && t < tKnock + 0.06) {
         const double tk = t - tKnock;
         // The knock: the key meeting the keybed and the hammer's blow reaching the board through the
         // frame, a short low noise by the hammer's speed, louder in the bass (round 1's B; Askenfelt's
@@ -484,11 +502,11 @@ struct Voice {
         const double env = tk < 0.002 ? tk / 0.002 : std::exp(-(tk - 0.002) / 0.012);
         const double a = std::exp(-2 * kPi * 420 / fs);
         kLp1 = (1 - a) * noise() + a * kLp1; kLp2 = (1 - a) * kLp1 + a * kLp2;
-        y += 2.0 * felt.M * 1000 * vh0 * vh0 * env * kLp2 * std::pow(2.0, -(key - 48) / 36.0);
+        y += noiseScale * 2.0 * felt.M * 1000 * vh0 * vh0 * env * kLp2 * std::pow(2.0, -(key - 48) / 36.0);
       }
-      if (!quiet && thud > 1e-6) {                                     // the damper felt landing: a soft low knock
+      if (full && !quiet && thud > 1e-6) {                                     // the damper felt landing: a soft low knock
         const double a = std::exp(-2 * kPi * 300 / fs);
-        thLp = (1 - a) * noise() + a * thLp; y += thud * thLp * 2 * R; thud *= std::exp(-dt / 0.015);
+        thLp = (1 - a) * noise() + a * thLp; y += noiseScale * thud * thLp * 2 * R; thud *= std::exp(-dt / 0.015);
       }
     }
     bridgeForce = Fb;

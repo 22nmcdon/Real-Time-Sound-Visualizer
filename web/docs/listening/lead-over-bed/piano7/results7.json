@@ -1,0 +1,3888 @@
+{
+ "clips": {
+  "lows-r7": {
+   "id": "lows-r7",
+   "label": "Base",
+   "kind": "lows",
+   "audio": "audio/lows-r7.mp3",
+   "lufs": -29.0,
+   "peak": -17.1,
+   "what": "Round 6's p, the same strings struck again, and the knock at its first level tapered above middle C."
+  },
+  "oct-r7": {
+   "id": "oct-r7",
+   "label": "Base",
+   "kind": "oct",
+   "audio": "audio/oct-r7.mp3",
+   "lufs": -29.0,
+   "peak": -12.3,
+   "what": "Round 6's p, the same strings struck again, and the knock at its first level tapered above middle C."
+  },
+  "lh-r7": {
+   "id": "lh-r7",
+   "label": "Base",
+   "kind": "lh",
+   "audio": "audio/lh-r7.mp3",
+   "lufs": -23.0,
+   "peak": -12.5,
+   "what": "Round 6's p, the same strings struck again, and the knock at its first level tapered above middle C."
+  },
+  "alone-r7": {
+   "id": "alone-r7",
+   "label": "Base",
+   "kind": "alone",
+   "audio": "audio/alone-r7.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "Round 6's p, the same strings struck again, and the knock at its first level tapered above middle C."
+  },
+  "mono-r7": {
+   "id": "mono-r7",
+   "label": "Base, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r7.mp3",
+   "lufs": -23.0,
+   "peak": -5.9,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "lows-r7-notaper": {
+   "id": "lows-r7-notaper",
+   "label": "1. No taper",
+   "kind": "lows",
+   "audio": "audio/lows-r7-notaper.mp3",
+   "lufs": -29.0,
+   "peak": -17.1,
+   "what": "The knock at its first level on every key: the base less its taper, to hear what the taper does."
+  },
+  "oct-r7-notaper": {
+   "id": "oct-r7-notaper",
+   "label": "1. No taper",
+   "kind": "oct",
+   "audio": "audio/oct-r7-notaper.mp3",
+   "lufs": -29.0,
+   "peak": -12.3,
+   "what": "The knock at its first level on every key: the base less its taper, to hear what the taper does."
+  },
+  "lh-r7-notaper": {
+   "id": "lh-r7-notaper",
+   "label": "1. No taper",
+   "kind": "lh",
+   "audio": "audio/lh-r7-notaper.mp3",
+   "lufs": -23.0,
+   "peak": -12.5,
+   "what": "The knock at its first level on every key: the base less its taper, to hear what the taper does."
+  },
+  "alone-r7-notaper": {
+   "id": "alone-r7-notaper",
+   "label": "1. No taper",
+   "kind": "alone",
+   "audio": "audio/alone-r7-notaper.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "The knock at its first level on every key: the base less its taper, to hear what the taper does."
+  },
+  "mono-r7-notaper": {
+   "id": "mono-r7-notaper",
+   "label": "1. No taper, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r7-notaper.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "lows-r7-i": {
+   "id": "lows-r7-i",
+   "label": "i. The bass's inharmonicity",
+   "kind": "lows",
+   "audio": "audio/lows-r7-i.mp3",
+   "lufs": -29.0,
+   "peak": -17.2,
+   "what": "From the diagnostic: the bass's B as published for a concert grand, its dispersion fitted over 20 partials, not 6."
+  },
+  "oct-r7-i": {
+   "id": "oct-r7-i",
+   "label": "i. The bass's inharmonicity",
+   "kind": "oct",
+   "audio": "audio/oct-r7-i.mp3",
+   "lufs": -29.0,
+   "peak": -12.5,
+   "what": "From the diagnostic: the bass's B as published for a concert grand, its dispersion fitted over 20 partials, not 6."
+  },
+  "lh-r7-i": {
+   "id": "lh-r7-i",
+   "label": "i. The bass's inharmonicity",
+   "kind": "lh",
+   "audio": "audio/lh-r7-i.mp3",
+   "lufs": -23.0,
+   "peak": -12.9,
+   "what": "From the diagnostic: the bass's B as published for a concert grand, its dispersion fitted over 20 partials, not 6."
+  },
+  "alone-r7-i": {
+   "id": "alone-r7-i",
+   "label": "i. The bass's inharmonicity",
+   "kind": "alone",
+   "audio": "audio/alone-r7-i.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "From the diagnostic: the bass's B as published for a concert grand, its dispersion fitted over 20 partials, not 6."
+  },
+  "mono-r7-i": {
+   "id": "mono-r7-i",
+   "label": "i. The bass's inharmonicity, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r7-i.mp3",
+   "lufs": -23.0,
+   "peak": -5.9,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "lows-r7-d": {
+   "id": "lows-r7-d",
+   "label": "d. The bass's partials ring on",
+   "kind": "lows",
+   "audio": "audio/lows-r7-d.mp3",
+   "lufs": -29.0,
+   "peak": -17.2,
+   "what": "From the diagnostic: the bass's upper partials lose as Bensa et al.'s strings do, not twice to three times faster."
+  },
+  "oct-r7-d": {
+   "id": "oct-r7-d",
+   "label": "d. The bass's partials ring on",
+   "kind": "oct",
+   "audio": "audio/oct-r7-d.mp3",
+   "lufs": -29.0,
+   "peak": -12.4,
+   "what": "From the diagnostic: the bass's upper partials lose as Bensa et al.'s strings do, not twice to three times faster."
+  },
+  "lh-r7-d": {
+   "id": "lh-r7-d",
+   "label": "d. The bass's partials ring on",
+   "kind": "lh",
+   "audio": "audio/lh-r7-d.mp3",
+   "lufs": -23.0,
+   "peak": -12.6,
+   "what": "From the diagnostic: the bass's upper partials lose as Bensa et al.'s strings do, not twice to three times faster."
+  },
+  "alone-r7-d": {
+   "id": "alone-r7-d",
+   "label": "d. The bass's partials ring on",
+   "kind": "alone",
+   "audio": "audio/alone-r7-d.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "From the diagnostic: the bass's upper partials lose as Bensa et al.'s strings do, not twice to three times faster."
+  },
+  "mono-r7-d": {
+   "id": "mono-r7-d",
+   "label": "d. The bass's partials ring on, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r7-d.mp3",
+   "lufs": -23.0,
+   "peak": -5.9,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "lows-r7-phantom": {
+   "id": "lows-r7-phantom",
+   "label": "3. Phantom partials",
+   "kind": "lows",
+   "audio": "audio/lows-r7-phantom.mp3",
+   "lufs": -29.0,
+   "peak": -17.1,
+   "what": "The bass's longitudinal partials, at sums of its own: quadratic in the string's motion, so mostly when struck hard."
+  },
+  "oct-r7-phantom": {
+   "id": "oct-r7-phantom",
+   "label": "3. Phantom partials",
+   "kind": "oct",
+   "audio": "audio/oct-r7-phantom.mp3",
+   "lufs": -29.0,
+   "peak": -12.3,
+   "what": "The bass's longitudinal partials, at sums of its own: quadratic in the string's motion, so mostly when struck hard."
+  },
+  "lh-r7-phantom": {
+   "id": "lh-r7-phantom",
+   "label": "3. Phantom partials",
+   "kind": "lh",
+   "audio": "audio/lh-r7-phantom.mp3",
+   "lufs": -23.0,
+   "peak": -12.6,
+   "what": "The bass's longitudinal partials, at sums of its own: quadratic in the string's motion, so mostly when struck hard."
+  },
+  "alone-r7-phantom": {
+   "id": "alone-r7-phantom",
+   "label": "3. Phantom partials",
+   "kind": "alone",
+   "audio": "audio/alone-r7-phantom.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "The bass's longitudinal partials, at sums of its own: quadratic in the string's motion, so mostly when struck hard."
+  },
+  "mono-r7-phantom": {
+   "id": "mono-r7-phantom",
+   "label": "3. Phantom partials, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r7-phantom.mp3",
+   "lufs": -23.0,
+   "peak": -5.9,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "lows-r7-duplex": {
+   "id": "lows-r7-duplex",
+   "label": "4. Duplex and aliquot",
+   "kind": "lows",
+   "audio": "audio/lows-r7-duplex.mp3",
+   "lufs": -29.0,
+   "peak": -17.2,
+   "what": "The strings' undamped lengths behind the bridges, ringing faintly from the board."
+  },
+  "oct-r7-duplex": {
+   "id": "oct-r7-duplex",
+   "label": "4. Duplex and aliquot",
+   "kind": "oct",
+   "audio": "audio/oct-r7-duplex.mp3",
+   "lufs": -29.0,
+   "peak": -12.2,
+   "what": "The strings' undamped lengths behind the bridges, ringing faintly from the board."
+  },
+  "lh-r7-duplex": {
+   "id": "lh-r7-duplex",
+   "label": "4. Duplex and aliquot",
+   "kind": "lh",
+   "audio": "audio/lh-r7-duplex.mp3",
+   "lufs": -23.0,
+   "peak": -12.7,
+   "what": "The strings' undamped lengths behind the bridges, ringing faintly from the board."
+  },
+  "alone-r7-duplex": {
+   "id": "alone-r7-duplex",
+   "label": "4. Duplex and aliquot",
+   "kind": "alone",
+   "audio": "audio/alone-r7-duplex.mp3",
+   "lufs": -23.0,
+   "peak": -5.9,
+   "what": "The strings' undamped lengths behind the bridges, ringing faintly from the board."
+  },
+  "mono-r7-duplex": {
+   "id": "mono-r7-duplex",
+   "label": "4. Duplex and aliquot, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r7-duplex.mp3",
+   "lufs": -23.0,
+   "peak": -5.8,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "lows-r7-regions": {
+   "id": "lows-r7-regions",
+   "label": "2. Board regions",
+   "kind": "lows",
+   "audio": "audio/lows-r7-regions.mp3",
+   "lufs": -29.0,
+   "peak": -17.1,
+   "what": "Each key drives the board at its own place along its bridge, bass bridge or long bridge."
+  },
+  "oct-r7-regions": {
+   "id": "oct-r7-regions",
+   "label": "2. Board regions",
+   "kind": "oct",
+   "audio": "audio/oct-r7-regions.mp3",
+   "lufs": -29.0,
+   "peak": -13.2,
+   "what": "Each key drives the board at its own place along its bridge, bass bridge or long bridge."
+  },
+  "lh-r7-regions": {
+   "id": "lh-r7-regions",
+   "label": "2. Board regions",
+   "kind": "lh",
+   "audio": "audio/lh-r7-regions.mp3",
+   "lufs": -23.0,
+   "peak": -12.4,
+   "what": "Each key drives the board at its own place along its bridge, bass bridge or long bridge."
+  },
+  "alone-r7-regions": {
+   "id": "alone-r7-regions",
+   "label": "2. Board regions",
+   "kind": "alone",
+   "audio": "audio/alone-r7-regions.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "Each key drives the board at its own place along its bridge, bass bridge or long bridge."
+  },
+  "mono-r7-regions": {
+   "id": "mono-r7-regions",
+   "label": "2. Board regions, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r7-regions.mp3",
+   "lufs": -23.0,
+   "peak": -6.4,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "lows-r7-refl": {
+   "id": "lows-r7-refl",
+   "label": "5. Lid, rim and floor",
+   "kind": "lows",
+   "audio": "audio/lows-r7-refl.mp3",
+   "lufs": -29.0,
+   "peak": -17.4,
+   "what": "The instrument's own early reflections, 1.6 to 4.7 ms, before any room."
+  },
+  "oct-r7-refl": {
+   "id": "oct-r7-refl",
+   "label": "5. Lid, rim and floor",
+   "kind": "oct",
+   "audio": "audio/oct-r7-refl.mp3",
+   "lufs": -29.0,
+   "peak": -12.0,
+   "what": "The instrument's own early reflections, 1.6 to 4.7 ms, before any room."
+  },
+  "lh-r7-refl": {
+   "id": "lh-r7-refl",
+   "label": "5. Lid, rim and floor",
+   "kind": "lh",
+   "audio": "audio/lh-r7-refl.mp3",
+   "lufs": -23.0,
+   "peak": -11.9,
+   "what": "The instrument's own early reflections, 1.6 to 4.7 ms, before any room."
+  },
+  "alone-r7-refl": {
+   "id": "alone-r7-refl",
+   "label": "5. Lid, rim and floor",
+   "kind": "alone",
+   "audio": "audio/alone-r7-refl.mp3",
+   "lufs": -23.0,
+   "peak": -6.7,
+   "what": "The instrument's own early reflections, 1.6 to 4.7 ms, before any room."
+  },
+  "mono-r7-refl": {
+   "id": "mono-r7-refl",
+   "label": "5. Lid, rim and floor, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r7-refl.mp3",
+   "lufs": -23.0,
+   "peak": -6.5,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "lows-r7-vrange": {
+   "id": "lows-r7-vrange",
+   "label": "6. Touch's full range",
+   "kind": "lows",
+   "audio": "audio/lows-r7-vrange.mp3",
+   "lufs": -29.0,
+   "peak": -17.1,
+   "what": "Hammer speeds from 0.25 to 7 m/s, where the base runs 0.5 to 6."
+  },
+  "oct-r7-vrange": {
+   "id": "oct-r7-vrange",
+   "label": "6. Touch's full range",
+   "kind": "oct",
+   "audio": "audio/oct-r7-vrange.mp3",
+   "lufs": -29.0,
+   "peak": -12.2,
+   "what": "Hammer speeds from 0.25 to 7 m/s, where the base runs 0.5 to 6."
+  },
+  "lh-r7-vrange": {
+   "id": "lh-r7-vrange",
+   "label": "6. Touch's full range",
+   "kind": "lh",
+   "audio": "audio/lh-r7-vrange.mp3",
+   "lufs": -23.0,
+   "peak": -12.6,
+   "what": "Hammer speeds from 0.25 to 7 m/s, where the base runs 0.5 to 6."
+  },
+  "alone-r7-vrange": {
+   "id": "alone-r7-vrange",
+   "label": "6. Touch's full range",
+   "kind": "alone",
+   "audio": "audio/alone-r7-vrange.mp3",
+   "lufs": -23.0,
+   "peak": -5.6,
+   "what": "Hammer speeds from 0.25 to 7 m/s, where the base runs 0.5 to 6."
+  },
+  "mono-r7-vrange": {
+   "id": "mono-r7-vrange",
+   "label": "6. Touch's full range, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r7-vrange.mp3",
+   "lufs": -23.0,
+   "peak": -5.6,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "lows-r7-noise": {
+   "id": "lows-r7-noise",
+   "label": "7. Key and action noise (optional)",
+   "kind": "lows",
+   "audio": "audio/lows-r7-noise.mp3",
+   "lufs": -29.0,
+   "peak": -17.1,
+   "what": "The key bottoming and the damper's return at a quarter of round 2's level, timed by touch: a study for an editor toggle, not a base change."
+  },
+  "oct-r7-noise": {
+   "id": "oct-r7-noise",
+   "label": "7. Key and action noise (optional)",
+   "kind": "oct",
+   "audio": "audio/oct-r7-noise.mp3",
+   "lufs": -29.0,
+   "peak": -12.3,
+   "what": "The key bottoming and the damper's return at a quarter of round 2's level, timed by touch: a study for an editor toggle, not a base change."
+  },
+  "lh-r7-noise": {
+   "id": "lh-r7-noise",
+   "label": "7. Key and action noise (optional)",
+   "kind": "lh",
+   "audio": "audio/lh-r7-noise.mp3",
+   "lufs": -23.0,
+   "peak": -12.6,
+   "what": "The key bottoming and the damper's return at a quarter of round 2's level, timed by touch: a study for an editor toggle, not a base change."
+  },
+  "alone-r7-noise": {
+   "id": "alone-r7-noise",
+   "label": "7. Key and action noise (optional)",
+   "kind": "alone",
+   "audio": "audio/alone-r7-noise.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "The key bottoming and the damper's return at a quarter of round 2's level, timed by touch: a study for an editor toggle, not a base change."
+  },
+  "mono-r7-noise": {
+   "id": "mono-r7-noise",
+   "label": "7. Key and action noise (optional), in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r7-noise.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "(L + R) / 2 of the clip beside it."
+  },
+  "lows-r7-phantom-duplex-refl-vrange-d-i": {
+   "id": "lows-r7-phantom-duplex-refl-vrange-d-i",
+   "label": "Round 7's best",
+   "kind": "lows",
+   "audio": "audio/lows-r7-phantom-duplex-refl-vrange-d-i.mp3",
+   "lufs": -29.0,
+   "peak": -17.2,
+   "what": "i, d, phantom partials, duplex, lid, rim and floor, and touch's full range. Not the board regions (the page says why)."
+  },
+  "oct-r7-phantom-duplex-refl-vrange-d-i": {
+   "id": "oct-r7-phantom-duplex-refl-vrange-d-i",
+   "label": "Round 7's best",
+   "kind": "oct",
+   "audio": "audio/oct-r7-phantom-duplex-refl-vrange-d-i.mp3",
+   "lufs": -29.0,
+   "peak": -12.1,
+   "what": "i, d, phantom partials, duplex, lid, rim and floor, and touch's full range. Not the board regions (the page says why)."
+  },
+  "lh-r7-phantom-duplex-refl-vrange-d-i": {
+   "id": "lh-r7-phantom-duplex-refl-vrange-d-i",
+   "label": "Round 7's best",
+   "kind": "lh",
+   "audio": "audio/lh-r7-phantom-duplex-refl-vrange-d-i.mp3",
+   "lufs": -23.0,
+   "peak": -12.4,
+   "what": "i, d, phantom partials, duplex, lid, rim and floor, and touch's full range. Not the board regions (the page says why)."
+  },
+  "alone-r7-phantom-duplex-refl-vrange-d-i": {
+   "id": "alone-r7-phantom-duplex-refl-vrange-d-i",
+   "label": "Round 7's best",
+   "kind": "alone",
+   "audio": "audio/alone-r7-phantom-duplex-refl-vrange-d-i.mp3",
+   "lufs": -23.0,
+   "peak": -6.3,
+   "what": "i, d, phantom partials, duplex, lid, rim and floor, and touch's full range. Not the board regions (the page says why)."
+  },
+  "mono-r7-phantom-duplex-refl-vrange-d-i": {
+   "id": "mono-r7-phantom-duplex-refl-vrange-d-i",
+   "label": "Round 7's best, in mono",
+   "kind": "mono",
+   "audio": "audio/mono-r7-phantom-duplex-refl-vrange-d-i.mp3",
+   "lufs": -23.0,
+   "peak": -6.1,
+   "what": "(L + R) / 2 of the clip beside it."
+  }
+ },
+ "measures": {
+  "bass": {
+   "r7": {
+    "21": {
+     "B": 4.409114877164971e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      0.006466933587288969,
+      3.8470624348644096,
+      6.698352858339101,
+      6.506445442920751,
+      7.617504075309968,
+      5.991959888407538,
+      6.623840423943759,
+      7.272745350828022,
+      7.308201711045505,
+      7.611108468694012,
+      8.202125302354268,
+      10.061690387615533,
+      9.414615997158363,
+      10.372212640217374,
+      12.311533938434398,
+      12.683299310743315
+     ],
+     "bensa_db_per_s": [
+      0.7044168674017676,
+      0.7069694696070702,
+      0.7112238066159078,
+      0.7171798784282805,
+      0.724837685044188,
+      0.7341972264636306,
+      0.7452585026866083,
+      0.7580215137131211,
+      0.7724862595431689,
+      0.7886527401767517,
+      0.8065209556138694,
+      0.8260909058545223,
+      0.8473625908987101,
+      0.8703360107464331,
+      0.8950111653976909,
+      0.9213880548524839
+     ],
+     "rate_ratio_n10": 9.650772869930334,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.44750217556546473,
+     "partials_within_40db": 15,
+     "highest_hz": 415.2203651224968,
+     "low_share_db": -2.3462015968933434,
+     "l1_less_max_db": -33.742561595486066,
+     "centroid_hz": [
+      96.02923917382392,
+      103.41503132674559,
+      110.02628808599351,
+      114.34994460046916
+     ]
+    },
+    "24": {
+     "B": 6.94682878239431e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      0.016231953249044008,
+      7.736849692792584,
+      5.812356172477527,
+      7.358997227109871,
+      8.053309053582296,
+      7.247534467739628,
+      7.832283691781976,
+      7.9939124789660525,
+      5.216999282909288,
+      9.156326111567688,
+      11.400173994200912,
+      11.246373746988587,
+      12.2579103662142,
+      13.830449758548125,
+      14.923286934422062,
+      16.390583964273315
+     ],
+     "bensa_db_per_s": [
+      0.9035142350970121,
+      0.9067855010563992,
+      0.912237610988711,
+      0.9198705648939477,
+      0.929684362772109,
+      0.941679004623195,
+      0.9558544904472057,
+      0.9722108202441412,
+      0.9907479940140014,
+      1.0114660117567864,
+      1.0343648734724962,
+      1.0594445791611304,
+      1.0867051288226899,
+      1.1161465224571736,
+      1.1477687600645823,
+      1.1815718416449157
+     ],
+     "rate_ratio_n10": 9.052529699603378,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.3061864854362311,
+     "partials_within_40db": 14,
+     "highest_hz": 494.72059395539895,
+     "low_share_db": -6.846493625965573,
+     "l1_less_max_db": -34.19894671954434,
+     "centroid_hz": [
+      127.89731696346152,
+      139.3619892829137,
+      147.59668947692765,
+      152.6894971756918
+     ]
+    },
+    "28": {
+     "B": 7.907307869150526e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      7.810333594996364,
+      9.542554092369393,
+      11.79931120428376,
+      7.224279550131093,
+      7.763818120996734,
+      7.920753469307262,
+      8.615785809417057,
+      8.58855541947158,
+      8.956548677929169,
+      9.792404747611458,
+      10.712536709564894,
+      10.686962638847566,
+      11.107862921903113,
+      11.957929980534033,
+      12.496207991547855,
+      12.825887779250403
+     ],
+     "bensa_db_per_s": [
+      1.2288208887785634,
+      1.2334143721946926,
+      1.2410701778882416,
+      1.25178830585921,
+      1.265568756107598,
+      1.2824115286334055,
+      1.3023166234366323,
+      1.325284040517279,
+      1.351313779875345,
+      1.3804058415108307,
+      1.412560225423736,
+      1.4477769316140603,
+      1.4860559600818048,
+      1.5273973108269685,
+      1.5718009838495517,
+      1.6192669791495546
+     ],
+     "rate_ratio_n10": 7.0938592500404365,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.12927960382896017,
+     "partials_within_40db": 12,
+     "highest_hz": 539.7156729067888,
+     "low_share_db": -2.933674231045649,
+     "l1_less_max_db": -29.052850919273798,
+     "centroid_hz": [
+      110.25338351995059,
+      128.42019527187588,
+      144.91361398655945,
+      153.84610013387933
+     ]
+    },
+    "36": {
+     "B": 8.334113726849067e-05,
+     "B_law": 0.00012022644346174131,
+     "rates_db_per_s": [
+      7.31552479913743,
+      6.118981440709651,
+      8.528471308936853,
+      11.509820752956944,
+      11.847346290816033,
+      15.369573643480205,
+      16.46884462920632,
+      14.778619937574412,
+      10.928234645710717,
+      8.404113526473731,
+      7.5106325772376925,
+      5.24930351365471,
+      4.119985732303616,
+      4.072327377388501,
+      4.081364676158223,
+      4.251281075774258
+     ],
+     "bensa_db_per_s": [
+      2.1553845612229017,
+      2.164675366228307,
+      2.1801600412373165,
+      2.201838586249929,
+      2.229711001266146,
+      2.2637772862859658,
+      2.30403744130939,
+      2.3504914663364174,
+      2.4031393613670486,
+      2.4619811264012834,
+      2.527016761439122,
+      2.598246266480565,
+      2.675669641525611,
+      2.7592868865742606,
+      2.8490980016265137,
+      2.9451029866823712
+     ],
+     "rate_ratio_n10": 3.4135572512524317,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.17286453942526522,
+     "partials_within_40db": 8,
+     "highest_hz": 525.0133431198777,
+     "low_share_db": -12.413156601267492,
+     "l1_less_max_db": -10.757914930695314,
+     "centroid_hz": [
+      167.69717742255688,
+      177.37423402522458,
+      183.83471266480836,
+      186.86079074295694
+     ]
+    },
+    "43": {
+     "B": 0.00013414726622774334,
+     "B_law": 0.00018478497974222906,
+     "rates_db_per_s": [
+      11.81240105586435,
+      9.84816579144904,
+      13.688159121019778,
+      15.721663691985786,
+      16.516014939596854,
+      14.47665721532991,
+      12.463498093724384,
+      9.432214620412973,
+      7.273904504652732,
+      6.219987616089565,
+      6.273934588732003,
+      7.0435751913861155,
+      8.143200732095123,
+      8.803358237212954,
+      9.187521130086935,
+      8.935850123682497
+     ],
+     "bensa_db_per_s": [
+      3.403782930698776,
+      3.4213729449014347,
+      3.4506896352391996,
+      3.491733001712071,
+      3.544503044320048,
+      3.6089997630631308,
+      3.6852231579413197,
+      3.7731732289546147,
+      3.8728499761030157,
+      3.984253399386523,
+      4.107383498805135,
+      4.2422402743588545,
+      4.388823726047679,
+      4.54713385387161,
+      4.717170657830647,
+      4.89893413792479
+     ],
+     "rate_ratio_n10": 1.5611425761843587,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.06933851530729912,
+     "partials_within_40db": 8,
+     "highest_hz": 788.157217561725,
+     "low_share_db": -10.990585396312579,
+     "l1_less_max_db": -8.038399519938835,
+     "centroid_hz": [
+      183.28152574737754,
+      186.34375586420808,
+      188.51055636241242,
+      189.67314693736571
+     ]
+    },
+    "48": {
+     "B": 0.00017270139057843145,
+     "B_law": 0.00025118864315095795,
+     "rates_db_per_s": [
+      8.302682928815004,
+      13.592780810516683,
+      15.92307802456953,
+      11.124571958291183,
+      6.019978346117127,
+      4.641870019629561,
+      4.024372804737037,
+      5.3031033714676505,
+      6.769245992751251,
+      7.810727881277278,
+      9.576115750998547,
+      9.996361154055423,
+      9.37614205075184,
+      11.950860962895776,
+      6.517913836627002,
+      7.112508334616392
+     ],
+     "bensa_db_per_s": [
+      4.661352927952766,
+      4.689365954484468,
+      4.736054332037303,
+      4.801418060611273,
+      4.885457140206378,
+      4.988171570822616,
+      5.109561352459989,
+      5.249626485118496,
+      5.408366968798138,
+      5.585782803498913,
+      5.7818739892208235,
+      5.996640525963868,
+      6.230082413728047,
+      6.482199652513359,
+      6.752992242319805,
+      7.042460183147388
+     ],
+     "rate_ratio_n10": 1.3983228772133187,
+     "early_db_per_s": 10.526315789473683,
+     "late_db_per_s": 13.333333333333334,
+     "shimmer_db": 0.1586042696700108,
+     "partials_within_40db": 6,
+     "highest_hz": 788.0873129431985,
+     "low_share_db": -31.952231164678345,
+     "l1_less_max_db": 0.23037600894198107,
+     "centroid_hz": [
+      181.15734076206653,
+      189.60303016663806,
+      195.20589458453705,
+      198.05904081933502
+     ]
+    }
+   },
+   "r7+i": {
+    "21": {
+     "B": 4.409114877164971e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      0.006466933587288969,
+      3.8470624348644096,
+      6.698352858339101,
+      6.506445442920751,
+      7.617504075309968,
+      5.991959888407538,
+      6.623840423943759,
+      7.272745350828022,
+      7.308201711045505,
+      7.611108468694012,
+      8.202125302354268,
+      10.061690387615533,
+      9.414615997158363,
+      10.372212640217374,
+      12.311533938434398,
+      12.683299310743315
+     ],
+     "bensa_db_per_s": [
+      0.7044168674017676,
+      0.7069694696070702,
+      0.7112238066159078,
+      0.7171798784282805,
+      0.724837685044188,
+      0.7341972264636306,
+      0.7452585026866083,
+      0.7580215137131211,
+      0.7724862595431689,
+      0.7886527401767517,
+      0.8065209556138694,
+      0.8260909058545223,
+      0.8473625908987101,
+      0.8703360107464331,
+      0.8950111653976909,
+      0.9213880548524839
+     ],
+     "rate_ratio_n10": 9.650772869930334,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.44750217556546473,
+     "partials_within_40db": 15,
+     "highest_hz": 415.2203651224968,
+     "low_share_db": -2.3462015968933434,
+     "l1_less_max_db": -33.742561595486066,
+     "centroid_hz": [
+      96.02923917382392,
+      103.41503132674559,
+      110.02628808599351,
+      114.34994460046916
+     ]
+    },
+    "24": {
+     "B": 6.94682878239431e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      0.016231953249044008,
+      7.736849692792584,
+      5.812356172477527,
+      7.358997227109871,
+      8.053309053582296,
+      7.247534467739628,
+      7.832283691781976,
+      7.9939124789660525,
+      5.216999282909288,
+      9.156326111567688,
+      11.400173994200912,
+      11.246373746988587,
+      12.2579103662142,
+      13.830449758548125,
+      14.923286934422062,
+      16.390583964273315
+     ],
+     "bensa_db_per_s": [
+      0.9035142350970121,
+      0.9067855010563992,
+      0.912237610988711,
+      0.9198705648939477,
+      0.929684362772109,
+      0.941679004623195,
+      0.9558544904472057,
+      0.9722108202441412,
+      0.9907479940140014,
+      1.0114660117567864,
+      1.0343648734724962,
+      1.0594445791611304,
+      1.0867051288226899,
+      1.1161465224571736,
+      1.1477687600645823,
+      1.1815718416449157
+     ],
+     "rate_ratio_n10": 9.052529699603378,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.3061864854362311,
+     "partials_within_40db": 14,
+     "highest_hz": 494.72059395539895,
+     "low_share_db": -6.846493625965573,
+     "l1_less_max_db": -34.19894671954434,
+     "centroid_hz": [
+      127.89731696346152,
+      139.3619892829137,
+      147.59668947692765,
+      152.6894971756918
+     ]
+    },
+    "28": {
+     "B": 0.0001312796804649321,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      7.321546124646197,
+      9.654689769881976,
+      9.577702808012777,
+      8.625807996374295,
+      8.281410981396432,
+      7.910192618493985,
+      9.024735557068517,
+      8.465514031209349,
+      9.24035355086499,
+      10.017829370834464,
+      10.897684894950018,
+      10.753731247667147,
+      12.889723693339219,
+      11.838939998192254,
+      12.833519988224802,
+      14.608337457180562
+     ],
+     "bensa_db_per_s": [
+      1.2288208887785634,
+      1.2334143721946926,
+      1.2410701778882416,
+      1.25178830585921,
+      1.265568756107598,
+      1.2824115286334055,
+      1.3023166234366323,
+      1.325284040517279,
+      1.351313779875345,
+      1.3804058415108307,
+      1.412560225423736,
+      1.4477769316140603,
+      1.4860559600818048,
+      1.5273973108269685,
+      1.5718009838495517,
+      1.6192669791495546
+     ],
+     "rate_ratio_n10": 7.2571624007836135,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.1435761520430507,
+     "partials_within_40db": 13,
+     "highest_hz": 542.0147927969123,
+     "low_share_db": -2.9516001629203013,
+     "l1_less_max_db": -29.064505253644946,
+     "centroid_hz": [
+      110.25384538894507,
+      128.61853350511248,
+      145.54236962472817,
+      154.80722525508335
+     ]
+    },
+    "36": {
+     "B": 0.00011735552751350212,
+     "B_law": 0.00012022644346174131,
+     "rates_db_per_s": [
+      7.311316887124639,
+      6.133429150919113,
+      9.10606488890714,
+      9.401369034613689,
+      11.77890827097194,
+      15.34158713003482,
+      16.42202934552573,
+      13.83804832046029,
+      10.911254722612988,
+      8.456151049212176,
+      7.411671047181451,
+      5.173474289275823,
+      4.1976084400052285,
+      4.143729119650234,
+      4.056904699539654,
+      4.4372853791231455
+     ],
+     "bensa_db_per_s": [
+      2.1553845612229017,
+      2.164675366228307,
+      2.1801600412373165,
+      2.201838586249929,
+      2.229711001266146,
+      2.2637772862859658,
+      2.30403744130939,
+      2.3504914663364174,
+      2.4031393613670486,
+      2.4619811264012834,
+      2.527016761439122,
+      2.598246266480565,
+      2.675669641525611,
+      2.7592868865742606,
+      2.8490980016265137,
+      2.9451029866823712
+     ],
+     "rate_ratio_n10": 3.434693693843488,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.1616904924063131,
+     "partials_within_40db": 8,
+     "highest_hz": 525.722295038867,
+     "low_share_db": -12.456536321208967,
+     "l1_less_max_db": -10.811211325183336,
+     "centroid_hz": [
+      167.9938669208976,
+      177.66874257154842,
+      184.14270605570715,
+      187.20798414443576
+     ]
+    },
+    "43": {
+     "B": 0.00017649118019043655,
+     "B_law": 0.00018478497974222906,
+     "rates_db_per_s": [
+      11.81474807310539,
+      9.477458092970188,
+      11.348104384460566,
+      15.657875582840624,
+      16.441164102442052,
+      15.226329532905003,
+      12.62325890750522,
+      9.353878513007702,
+      7.425268659385055,
+      6.334777328370836,
+      6.32016873609159,
+      7.061499851331701,
+      7.675255833139338,
+      8.694759796382977,
+      9.000055849940509,
+      8.783214227945608
+     ],
+     "bensa_db_per_s": [
+      3.403782930698776,
+      3.4213729449014347,
+      3.4506896352391996,
+      3.491733001712071,
+      3.544503044320048,
+      3.6089997630631308,
+      3.6852231579413197,
+      3.7731732289546147,
+      3.8728499761030157,
+      3.984253399386523,
+      4.107383498805135,
+      4.2422402743588545,
+      4.388823726047679,
+      4.54713385387161,
+      4.717170657830647,
+      4.89893413792479
+     ],
+     "rate_ratio_n10": 1.5899534224771539,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.07190299721400344,
+     "partials_within_40db": 8,
+     "highest_hz": 789.5644283983919,
+     "low_share_db": -11.043815072048455,
+     "l1_less_max_db": -8.095864570491138,
+     "centroid_hz": [
+      183.55176508583892,
+      186.61790928568294,
+      188.79484632242875,
+      189.9581318340557
+     ]
+    },
+    "48": {
+     "B": 0.0002757217374543294,
+     "B_law": 0.00025118864315095795,
+     "rates_db_per_s": [
+      8.303344632441867,
+      14.038421458544715,
+      14.893246371742617,
+      12.20260109365184,
+      5.719074743067083,
+      4.8005436986060905,
+      3.9889213578865497,
+      5.645763579759264,
+      7.7571684397075495,
+      7.580406814102812,
+      9.2823256948174,
+      10.030265797181558,
+      5.503866389388013,
+      9.465633167120304,
+      7.1398296039596865,
+      6.973914639856188
+     ],
+     "bensa_db_per_s": [
+      4.661352927952766,
+      4.689365954484468,
+      4.736054332037303,
+      4.801418060611273,
+      4.885457140206378,
+      4.988171570822616,
+      5.109561352459989,
+      5.249626485118496,
+      5.408366968798138,
+      5.585782803498913,
+      5.7818739892208235,
+      5.996640525963868,
+      6.230082413728047,
+      6.482199652513359,
+      6.752992242319805,
+      7.042460183147388
+     ],
+     "rate_ratio_n10": 1.3570894323629044,
+     "early_db_per_s": 10.526315789473683,
+     "late_db_per_s": 13.333333333333334,
+     "shimmer_db": 0.15932367430121885,
+     "partials_within_40db": 6,
+     "highest_hz": 790.3050384395946,
+     "low_share_db": -32.018490225108266,
+     "l1_less_max_db": 0.09387608795639579,
+     "centroid_hz": [
+      182.23113869307176,
+      190.6769849630019,
+      196.28144829728677,
+      199.13539528592554
+     ]
+    }
+   },
+   "r7+d": {
+    "21": {
+     "B": 4.406929088468878e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      0.006449312578734513,
+      3.8388518362683377,
+      6.664097059050941,
+      6.438892574134917,
+      7.469861285336613,
+      5.845615487823205,
+      6.414200952180661,
+      6.957987457519675,
+      6.923825500462715,
+      7.160880480495179,
+      7.642190140905079,
+      9.057828180227903,
+      8.609050711844981,
+      9.387903727731436,
+      10.830164977949423,
+      11.418861643680401
+     ],
+     "bensa_db_per_s": [
+      0.7044168674017676,
+      0.7069694696070702,
+      0.7112238066159078,
+      0.7171798784282805,
+      0.724837685044188,
+      0.7341972264636306,
+      0.7452585026866083,
+      0.7580215137131211,
+      0.7724862595431689,
+      0.7886527401767517,
+      0.8065209556138694,
+      0.8260909058545223,
+      0.8473625908987101,
+      0.8703360107464331,
+      0.8950111653976909,
+      0.9213880548524839
+     ],
+     "rate_ratio_n10": 9.079890445686264,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.4500261997121942,
+     "partials_within_40db": 15,
+     "highest_hz": 415.21570023678163,
+     "low_share_db": -2.351424830967978,
+     "l1_less_max_db": -33.746899036469785,
+     "centroid_hz": [
+      96.07500351380745,
+      103.48700934577454,
+      110.13537525917249,
+      114.49885845040465
+     ]
+    },
+    "24": {
+     "B": 6.94291985977423e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      0.01615882177653471,
+      7.726118460133662,
+      5.787806071464019,
+      7.294920015274191,
+      7.94976580465478,
+      7.116612781383857,
+      7.640056222426916,
+      7.751539853015889,
+      5.22076165391543,
+      8.81807926082714,
+      11.015742283921943,
+      10.881906487242844,
+      11.88523592760217,
+      13.59557867051383,
+      15.427579387688635,
+      16.744507575193882
+     ],
+     "bensa_db_per_s": [
+      0.9035142350970121,
+      0.9067855010563992,
+      0.912237610988711,
+      0.9198705648939477,
+      0.929684362772109,
+      0.941679004623195,
+      0.9558544904472057,
+      0.9722108202441412,
+      0.9907479940140014,
+      1.0114660117567864,
+      1.0343648734724962,
+      1.0594445791611304,
+      1.0867051288226899,
+      1.1161465224571736,
+      1.1477687600645823,
+      1.1815718416449157
+     ],
+     "rate_ratio_n10": 8.718117226214325,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.30744635762494665,
+     "partials_within_40db": 14,
+     "highest_hz": 494.71785576242416,
+     "low_share_db": -6.856548400658625,
+     "l1_less_max_db": -34.22386485333641,
+     "centroid_hz": [
+      127.97870518709712,
+      139.46437925356835,
+      147.73100464162675,
+      152.87530014863194
+     ]
+    },
+    "28": {
+     "B": 7.901531276296853e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      7.819287373496017,
+      9.514506615441174,
+      11.567673891524075,
+      7.122289776224938,
+      7.569670953812004,
+      7.599196524280081,
+      8.160308627118862,
+      8.068806000812483,
+      8.394389087384363,
+      8.82672020292513,
+      9.377355487642316,
+      9.260468667800813,
+      9.611901972359316,
+      10.176187699394848,
+      10.533287777824107,
+      11.385648356399551
+     ],
+     "bensa_db_per_s": [
+      1.2288208887785634,
+      1.2334143721946926,
+      1.2410701778882416,
+      1.25178830585921,
+      1.265568756107598,
+      1.2824115286334055,
+      1.3023166234366323,
+      1.325284040517279,
+      1.351313779875345,
+      1.3804058415108307,
+      1.412560225423736,
+      1.4477769316140603,
+      1.4860559600818048,
+      1.5273973108269685,
+      1.5718009838495517,
+      1.6192669791495546
+     ],
+     "rate_ratio_n10": 6.394293574753665,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.13050340893106027,
+     "partials_within_40db": 12,
+     "highest_hz": 539.7108521760896,
+     "low_share_db": -2.9471134614429886,
+     "l1_less_max_db": -29.05637613146795,
+     "centroid_hz": [
+      110.39222131407624,
+      128.66160713818084,
+      145.23912569079653,
+      154.2404981284318
+     ]
+    },
+    "36": {
+     "B": 8.322438039687315e-05,
+     "B_law": 0.00012022644346174131,
+     "rates_db_per_s": [
+      7.315664774530073,
+      6.063686969294785,
+      8.304471723334183,
+      10.847710798113592,
+      11.473879520165191,
+      15.001772379939439,
+      15.943868904629856,
+      12.975711398569922,
+      9.10530556650829,
+      6.0033339345246715,
+      4.593629693010701,
+      1.4348402950406285,
+      -0.341233529632505,
+      -1.1783293906712773,
+      -2.2026636468224856,
+      -2.726477221357223
+     ],
+     "bensa_db_per_s": [
+      2.1553845612229017,
+      2.164675366228307,
+      2.1801600412373165,
+      2.201838586249929,
+      2.229711001266146,
+      2.2637772862859658,
+      2.30403744130939,
+      2.3504914663364174,
+      2.4031393613670486,
+      2.4619811264012834,
+      2.527016761439122,
+      2.598246266480565,
+      2.675669641525611,
+      2.7592868865742606,
+      2.8490980016265137,
+      2.9451029866823712
+     ],
+     "rate_ratio_n10": 2.438415904227438,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.17434268209988837,
+     "partials_within_40db": 8,
+     "highest_hz": 525.0097549599861,
+     "low_share_db": -12.436028399359227,
+     "l1_less_max_db": -10.783493796441398,
+     "centroid_hz": [
+      167.83939945415497,
+      177.54022166051232,
+      184.03811686816383,
+      187.1047371666543
+     ]
+    },
+    "43": {
+     "B": 0.00013398448154942433,
+     "B_law": 0.00018478497974222906,
+     "rates_db_per_s": [
+      11.812212189445145,
+      9.702031820481974,
+      13.29548125695919,
+      14.966409078178245,
+      16.817720032371426,
+      12.723533278197428,
+      9.35831263700424,
+      5.525405805664335,
+      2.330282751554737,
+      0.36719918818690434,
+      -1.0467024071701791,
+      -1.8510178745049817,
+      -2.2131113376530016,
+      -1.7792046107128625,
+      -0.9367299871337321,
+      0.6332476173646383
+     ],
+     "bensa_db_per_s": [
+      3.403782930698776,
+      3.4213729449014347,
+      3.4506896352391996,
+      3.491733001712071,
+      3.544503044320048,
+      3.6089997630631308,
+      3.6852231579413197,
+      3.7731732289546147,
+      3.8728499761030157,
+      3.984253399386523,
+      4.107383498805135,
+      4.2422402743588545,
+      4.388823726047679,
+      4.54713385387161,
+      4.717170657830647,
+      4.89893413792479
+     ],
+     "rate_ratio_n10": 0.09216260899556339,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.06931246251790946,
+     "partials_within_40db": 8,
+     "highest_hz": 788.1496011900758,
+     "low_share_db": -11.011046985817911,
+     "l1_less_max_db": -8.060084080717424,
+     "centroid_hz": [
+      183.396197747003,
+      186.47746643847324,
+      188.6768183987991,
+      189.8743261020603
+     ]
+    },
+    "48": {
+     "B": 0.0001712670090802746,
+     "B_law": 0.00025118864315095795,
+     "rates_db_per_s": [
+      8.302827252036318,
+      13.480677888149604,
+      15.6226006884744,
+      9.498628142466414,
+      3.245343237803428,
+      0.533081081070982,
+      -1.6124937999894329,
+      -1.8607075091170062,
+      -0.760526620357343,
+      2.895595370302689,
+      6.519720873172142,
+      6.53421250185368,
+      5.365253396007797,
+      4.306995481882002,
+      4.465100615049929,
+      6.571642579887769
+     ],
+     "bensa_db_per_s": [
+      4.661352927952766,
+      4.689365954484468,
+      4.736054332037303,
+      4.801418060611273,
+      4.885457140206378,
+      4.988171570822616,
+      5.109561352459989,
+      5.249626485118496,
+      5.408366968798138,
+      5.585782803498913,
+      5.7818739892208235,
+      5.996640525963868,
+      6.230082413728047,
+      6.482199652513359,
+      6.752992242319805,
+      7.042460183147388
+     ],
+     "rate_ratio_n10": 0.5183866741988069,
+     "early_db_per_s": 10.526315789473683,
+     "late_db_per_s": 13.333333333333334,
+     "shimmer_db": 0.16357013329259296,
+     "partials_within_40db": 6,
+     "highest_hz": 788.0752548019574,
+     "low_share_db": -31.97149399363257,
+     "l1_less_max_db": 0.18914134560345985,
+     "centroid_hz": [
+      181.47995130160336,
+      189.95686140494868,
+      195.58823418460128,
+      198.4714613644233
+     ]
+    }
+   },
+   "r7+phantom": {
+    "21": {
+     "B": 4.426852736644407e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      0.00655543172530444,
+      3.869420766301984,
+      6.703506657051201,
+      6.506126537583394,
+      7.614846719578771,
+      5.997031984796019,
+      6.644725061288581,
+      7.35064161748206,
+      6.852654384089396,
+      7.567042230372582,
+      8.217789563090804,
+      10.08272610418429,
+      9.43049311817092,
+      10.366666183968132,
+      12.256188665728715,
+      12.559172662412232
+     ],
+     "bensa_db_per_s": [
+      0.7044168674017676,
+      0.7069694696070702,
+      0.7112238066159078,
+      0.7171798784282805,
+      0.724837685044188,
+      0.7341972264636306,
+      0.7452585026866083,
+      0.7580215137131211,
+      0.7724862595431689,
+      0.7886527401767517,
+      0.8065209556138694,
+      0.8260909058545223,
+      0.8473625908987101,
+      0.8703360107464331,
+      0.8950111653976909,
+      0.9213880548524839
+     ],
+     "rate_ratio_n10": 9.594897532057859,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.446835849813686,
+     "partials_within_40db": 15,
+     "highest_hz": 415.19030896475164,
+     "low_share_db": -2.3403033486763034,
+     "l1_less_max_db": -33.71248252607254,
+     "centroid_hz": [
+      96.02501533166802,
+      103.37462361575955,
+      109.85465288932907,
+      113.94441532469509
+     ]
+    },
+    "24": {
+     "B": 7.070732274144949e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      0.016829417616280134,
+      7.806228988883422,
+      5.822744618108521,
+      7.373174324875074,
+      8.064702504088729,
+      7.2677367104678785,
+      7.883077887038981,
+      8.080037496914956,
+      7.1339512143870705,
+      9.220564982467732,
+      11.457618043678975,
+      11.248663763199506,
+      12.242042943224615,
+      13.838991501906115,
+      14.835909932962155,
+      15.5154308863308
+     ],
+     "bensa_db_per_s": [
+      0.9035142350970121,
+      0.9067855010563992,
+      0.912237610988711,
+      0.9198705648939477,
+      0.929684362772109,
+      0.941679004623195,
+      0.9558544904472057,
+      0.9722108202441412,
+      0.9907479940140014,
+      1.0114660117567864,
+      1.0343648734724962,
+      1.0594445791611304,
+      1.0867051288226899,
+      1.1161465224571736,
+      1.1477687600645823,
+      1.1815718416449157
+     ],
+     "rate_ratio_n10": 9.11604035656403,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.30538914900001923,
+     "partials_within_40db": 14,
+     "highest_hz": 494.6578237871222,
+     "low_share_db": -6.837436838917555,
+     "l1_less_max_db": -34.14927133589774,
+     "centroid_hz": [
+      127.90599517178198,
+      139.33847282537806,
+      147.41936493373632,
+      152.2269302352039
+     ]
+    },
+    "28": {
+     "B": 7.901535166525805e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      7.9211046192829055,
+      9.590447002594532,
+      11.828541244749319,
+      7.235966906034952,
+      7.77499601685895,
+      7.956345037252224,
+      8.65460033553218,
+      8.619444251548572,
+      8.37825254263513,
+      9.744181580702808,
+      10.278338147037363,
+      10.674896523432679,
+      11.143454076625417,
+      11.929313670363777,
+      12.373226058139304,
+      12.977379122375224
+     ],
+     "bensa_db_per_s": [
+      1.2288208887785634,
+      1.2334143721946926,
+      1.2410701778882416,
+      1.25178830585921,
+      1.265568756107598,
+      1.2824115286334055,
+      1.3023166234366323,
+      1.325284040517279,
+      1.351313779875345,
+      1.3804058415108307,
+      1.412560225423736,
+      1.4477769316140603,
+      1.4860559600818048,
+      1.5273973108269685,
+      1.5718009838495517,
+      1.6192669791495546
+     ],
+     "rate_ratio_n10": 7.058925199880324,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.12977505516555904,
+     "partials_within_40db": 12,
+     "highest_hz": 539.769753505814,
+     "low_share_db": -2.9290670136057306,
+     "l1_less_max_db": -29.011466924562647,
+     "centroid_hz": [
+      110.28346490089821,
+      128.42757770693174,
+      144.70616002424816,
+      153.1121165913106
+     ]
+    },
+    "36": {
+     "B": 8.329052102088202e-05,
+     "B_law": 0.00012022644346174131,
+     "rates_db_per_s": [
+      7.4989734640573715,
+      6.140194102604851,
+      8.55294086968701,
+      11.550205724786425,
+      11.899513653712209,
+      15.270384119214354,
+      16.253264094502885,
+      14.011225510910645,
+      10.904966324106397,
+      8.417702627570813,
+      7.637881979779995,
+      5.2351140019618745,
+      4.170202383672895,
+      4.0737591391393995,
+      4.041155136015928,
+      4.242354591254084
+     ],
+     "bensa_db_per_s": [
+      2.1553845612229017,
+      2.164675366228307,
+      2.1801600412373165,
+      2.201838586249929,
+      2.229711001266146,
+      2.2637772862859658,
+      2.30403744130939,
+      2.3504914663364174,
+      2.4031393613670486,
+      2.4619811264012834,
+      2.527016761439122,
+      2.598246266480565,
+      2.675669641525611,
+      2.7592868865742606,
+      2.8490980016265137,
+      2.9451029866823712
+     ],
+     "rate_ratio_n10": 3.4190768309727466,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.17324724408727857,
+     "partials_within_40db": 8,
+     "highest_hz": 524.9247740713923,
+     "low_share_db": -12.388617487760158,
+     "l1_less_max_db": -10.722556187847495,
+     "centroid_hz": [
+      167.71966528596937,
+      177.4177009581332,
+      183.90380151393595,
+      186.8798681129073
+     ]
+    },
+    "43": {
+     "B": 0.00013414301411394055,
+     "B_law": 0.00018478497974222906,
+     "rates_db_per_s": [
+      11.929898415945825,
+      9.851750766440825,
+      13.78647967680033,
+      15.814087352573404,
+      15.979234149932402,
+      14.360876300854915,
+      12.438793257556313,
+      9.433039489565024,
+      7.369365633175234,
+      5.032186847004862,
+      6.505068842683243,
+      6.995746390381888,
+      7.888683603420032,
+      8.710154794616065,
+      9.045997447333589,
+      8.721510098291397
+     ],
+     "bensa_db_per_s": [
+      3.403782930698776,
+      3.4213729449014347,
+      3.4506896352391996,
+      3.491733001712071,
+      3.544503044320048,
+      3.6089997630631308,
+      3.6852231579413197,
+      3.7731732289546147,
+      3.8728499761030157,
+      3.984253399386523,
+      4.107383498805135,
+      4.2422402743588545,
+      4.388823726047679,
+      4.54713385387161,
+      4.717170657830647,
+      4.89893413792479
+     ],
+     "rate_ratio_n10": 1.263018774804759,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.06901766572874982,
+     "partials_within_40db": 8,
+     "highest_hz": 788.0923530716333,
+     "low_share_db": -10.970392878685608,
+     "l1_less_max_db": -7.9855611770230155,
+     "centroid_hz": [
+      183.2644036798092,
+      186.26973040840448,
+      188.23911760100216,
+      189.0426404702616
+     ]
+    },
+    "48": {
+     "B": 0.00017268893450683536,
+     "B_law": 0.00025118864315095795,
+     "rates_db_per_s": [
+      8.310210730731908,
+      13.597576474753504,
+      15.872430847375712,
+      12.277191676448727,
+      6.038246594826117,
+      4.641592836299872,
+      4.045366419951067,
+      5.236103585298249,
+      6.655674875228828,
+      6.841605857162384,
+      8.524093518625692,
+      9.810201910886654,
+      9.15169159480838,
+      12.261058942087189,
+      6.959958750540702,
+      7.307445457197586
+     ],
+     "bensa_db_per_s": [
+      4.661352927952766,
+      4.689365954484468,
+      4.736054332037303,
+      4.801418060611273,
+      4.885457140206378,
+      4.988171570822616,
+      5.109561352459989,
+      5.249626485118496,
+      5.408366968798138,
+      5.585782803498913,
+      5.7818739892208235,
+      5.996640525963868,
+      6.230082413728047,
+      6.482199652513359,
+      6.752992242319805,
+      7.042460183147388
+     ],
+     "rate_ratio_n10": 1.2248248988265045,
+     "early_db_per_s": 10.526315789473683,
+     "late_db_per_s": 13.333333333333334,
+     "shimmer_db": 0.1582151155510509,
+     "partials_within_40db": 6,
+     "highest_hz": 788.078989846519,
+     "low_share_db": -31.93669711136731,
+     "l1_less_max_db": 0.2606052486064101,
+     "centroid_hz": [
+      181.13162448443094,
+      189.49214566489164,
+      194.84745337113955,
+      197.29238844495708
+     ]
+    }
+   },
+   "r7+duplex": {
+    "21": {
+     "B": 4.391116819577968e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      0.006387557479948436,
+      3.8448547586685984,
+      6.6608348641076836,
+      6.438506663512186,
+      7.469868552233359,
+      5.841323486364136,
+      6.412105573347845,
+      6.957683358977546,
+      6.920025869351888,
+      7.239274190962049,
+      7.562066212145186,
+      9.173316672033424,
+      8.582142303269494,
+      9.409311885868096,
+      10.336854231542365,
+      11.49043699541172
+     ],
+     "bensa_db_per_s": [
+      0.7044168674017676,
+      0.7069694696070702,
+      0.7112238066159078,
+      0.7171798784282805,
+      0.724837685044188,
+      0.7341972264636306,
+      0.7452585026866083,
+      0.7580215137131211,
+      0.7724862595431689,
+      0.7886527401767517,
+      0.8065209556138694,
+      0.8260909058545223,
+      0.8473625908987101,
+      0.8703360107464331,
+      0.8950111653976909,
+      0.9213880548524839
+     ],
+     "rate_ratio_n10": 9.179292510084467,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.4512689132486904,
+     "partials_within_40db": 15,
+     "highest_hz": 415.2014404645593,
+     "low_share_db": -2.3802778629004453,
+     "l1_less_max_db": -33.78482178198405,
+     "centroid_hz": [
+      96.30401205433743,
+      103.80269581825338,
+      110.50458457698176,
+      114.8703539197871
+     ]
+    },
+    "24": {
+     "B": 6.930702705132105e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      0.015341124517540383,
+      7.739772629553136,
+      5.786883732356498,
+      7.2954551053478935,
+      7.951569993974523,
+      7.116974670841358,
+      7.640552987466046,
+      7.6806050751135055,
+      5.237701607498981,
+      8.857103045158546,
+      11.11971125370157,
+      10.86128980675905,
+      11.93515321892956,
+      13.57319956544975,
+      15.191616644431292,
+      16.83169109457855
+     ],
+     "bensa_db_per_s": [
+      0.9035142350970121,
+      0.9067855010563992,
+      0.912237610988711,
+      0.9198705648939477,
+      0.929684362772109,
+      0.941679004623195,
+      0.9558544904472057,
+      0.9722108202441412,
+      0.9907479940140014,
+      1.0114660117567864,
+      1.0343648734724962,
+      1.0594445791611304,
+      1.0867051288226899,
+      1.1161465224571736,
+      1.1477687600645823,
+      1.1815718416449157
+     ],
+     "rate_ratio_n10": 8.75669863565153,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.30773833583618804,
+     "partials_within_40db": 14,
+     "highest_hz": 494.66840057065906,
+     "low_share_db": -6.9088141890694015,
+     "l1_less_max_db": -34.396044508067604,
+     "centroid_hz": [
+      128.38937345723966,
+      139.9486604835794,
+      148.21985309276752,
+      153.32153650649676
+     ]
+    },
+    "28": {
+     "B": 7.898928502816787e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      8.36860131196335,
+      9.507216152540693,
+      11.567648014545172,
+      7.116341173211657,
+      7.56971560118999,
+      7.599062010357562,
+      8.160523561657103,
+      8.019566600186941,
+      8.437513108527446,
+      8.665414925169161,
+      9.424248199451617,
+      9.255324252759248,
+      9.831355936724266,
+      10.150911620693508,
+      10.44524677204889,
+      11.317169790370453
+     ],
+     "bensa_db_per_s": [
+      1.2288208887785634,
+      1.2334143721946926,
+      1.2410701778882416,
+      1.25178830585921,
+      1.265568756107598,
+      1.2824115286334055,
+      1.3023166234366323,
+      1.325284040517279,
+      1.351313779875345,
+      1.3804058415108307,
+      1.412560225423736,
+      1.4477769316140603,
+      1.4860559600818048,
+      1.5273973108269685,
+      1.5718009838495517,
+      1.6192669791495546
+     ],
+     "rate_ratio_n10": 6.277440057544969,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.13118090298630689,
+     "partials_within_40db": 12,
+     "highest_hz": 539.6597794132035,
+     "low_share_db": -3.0259510096486943,
+     "l1_less_max_db": -29.00742259419939,
+     "centroid_hz": [
+      111.20884229808047,
+      130.18583409867628,
+      147.21153249758476,
+      156.26835714409532
+     ]
+    },
+    "36": {
+     "B": 8.33463976981323e-05,
+     "B_law": 0.00012022644346174131,
+     "rates_db_per_s": [
+      7.308700331820237,
+      6.06375440481722,
+      8.306125378894823,
+      11.32366141682307,
+      11.569722432824566,
+      14.712084069030832,
+      15.985896677838323,
+      12.829876232990085,
+      9.281209308436289,
+      6.679205680981366,
+      4.472763040618411,
+      1.4373111159626426,
+      -0.3736539383401764,
+      -1.1709139574519027,
+      -2.0829267719404734,
+      -2.7308137930289305
+     ],
+     "bensa_db_per_s": [
+      2.1553845612229017,
+      2.164675366228307,
+      2.1801600412373165,
+      2.201838586249929,
+      2.229711001266146,
+      2.2637772862859658,
+      2.30403744130939,
+      2.3504914663364174,
+      2.4031393613670486,
+      2.4619811264012834,
+      2.527016761439122,
+      2.598246266480565,
+      2.675669641525611,
+      2.7592868865742606,
+      2.8490980016265137,
+      2.9451029866823712
+     ],
+     "rate_ratio_n10": 2.7129394329453964,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.1851158508989683,
+     "partials_within_40db": 8,
+     "highest_hz": 524.8406414941502,
+     "low_share_db": -12.53109004404756,
+     "l1_less_max_db": -10.906011265693046,
+     "centroid_hz": [
+      168.31988739194892,
+      177.95494127248898,
+      184.33779350157474,
+      187.28280111167825
+     ]
+    },
+    "43": {
+     "B": 0.00013376541300014961,
+     "B_law": 0.00018478497974222906,
+     "rates_db_per_s": [
+      11.822171340009854,
+      9.700695683232519,
+      13.223468659982618,
+      14.951186770326457,
+      17.227081177638816,
+      12.66012331021384,
+      9.363274243354347,
+      5.497215751612678,
+      2.3519699495169273,
+      1.4196864742697304,
+      -1.045443680248445,
+      -1.853357801597774,
+      -2.2099247154969666,
+      -1.777932843526783,
+      -0.9425283542761135,
+      0.6343255410300814
+     ],
+     "bensa_db_per_s": [
+      3.403782930698776,
+      3.4213729449014347,
+      3.4506896352391996,
+      3.491733001712071,
+      3.544503044320048,
+      3.6089997630631308,
+      3.6852231579413197,
+      3.7731732289546147,
+      3.8728499761030157,
+      3.984253399386523,
+      4.107383498805135,
+      4.2422402743588545,
+      4.388823726047679,
+      4.54713385387161,
+      4.717170657830647,
+      4.89893413792479
+     ],
+     "rate_ratio_n10": 0.3563243428463479,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.06861879225524577,
+     "partials_within_40db": 8,
+     "highest_hz": 788.0572493604587,
+     "low_share_db": -11.101343942176317,
+     "l1_less_max_db": -8.160252929762535,
+     "centroid_hz": [
+      183.79768312880464,
+      186.84087423377142,
+      188.97376812014232,
+      190.10992763401623
+     ]
+    },
+    "48": {
+     "B": 0.00017122155696036224,
+     "B_law": 0.00025118864315095795,
+     "rates_db_per_s": [
+      8.30208864512999,
+      13.59357706633567,
+      14.902066198341661,
+      9.281935627455455,
+      3.4692705277910747,
+      0.5146099206675253,
+      -1.6080040032731866,
+      -1.8565820223156453,
+      -0.7590201047968049,
+      3.459119312080438,
+      6.658630675385665,
+      6.537050592998488,
+      5.3822701058837845,
+      4.310143753675549,
+      4.469677881711148,
+      6.570397551286911
+     ],
+     "bensa_db_per_s": [
+      4.661352927952766,
+      4.689365954484468,
+      4.736054332037303,
+      4.801418060611273,
+      4.885457140206378,
+      4.988171570822616,
+      5.109561352459989,
+      5.249626485118496,
+      5.408366968798138,
+      5.585782803498913,
+      5.7818739892208235,
+      5.996640525963868,
+      6.230082413728047,
+      6.482199652513359,
+      6.752992242319805,
+      7.042460183147388
+     ],
+     "rate_ratio_n10": 0.6192720758697705,
+     "early_db_per_s": 11.11111111111111,
+     "late_db_per_s": 12.903225806451612,
+     "shimmer_db": 0.17006025213020085,
+     "partials_within_40db": 6,
+     "highest_hz": 787.9830366515554,
+     "low_share_db": -32.108863387852196,
+     "l1_less_max_db": 0.06883584188121716,
+     "centroid_hz": [
+      182.22360492560165,
+      190.65747674763935,
+      196.22555579523663,
+      199.05136449305544
+     ]
+    }
+   },
+   "r7+regions": {
+    "21": {
+     "B": 5.119930121925288e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      0.006224696746190908,
+      3.6706592068435437,
+      6.695459760755677,
+      6.413798400737533,
+      7.282966065396296,
+      6.0911409179474285,
+      6.55307244421185,
+      7.02386722678123,
+      7.199582574438207,
+      7.6724915958709765,
+      6.1742567286196905,
+      9.886257831685224,
+      9.876678842495496,
+      10.223121049430219,
+      12.672105395910128,
+      12.577346082595112
+     ],
+     "bensa_db_per_s": [
+      0.7044168674017676,
+      0.7069694696070702,
+      0.7112238066159078,
+      0.7171798784282805,
+      0.724837685044188,
+      0.7341972264636306,
+      0.7452585026866083,
+      0.7580215137131211,
+      0.7724862595431689,
+      0.7886527401767517,
+      0.8065209556138694,
+      0.8260909058545223,
+      0.8473625908987101,
+      0.8703360107464331,
+      0.8950111653976909,
+      0.9213880548524839
+     ],
+     "rate_ratio_n10": 9.72860576652714,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.5531089459262558,
+     "partials_within_40db": 12,
+     "highest_hz": 356.7258337402184,
+     "low_share_db": -4.4834061912415715,
+     "l1_less_max_db": -33.134118077301906,
+     "centroid_hz": [
+      106.98754739949506,
+      110.50316962415923,
+      113.0136531949909,
+      114.37777854500105
+     ]
+    },
+    "24": {
+     "B": 7.038429040566364e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      0.01079336224164798,
+      7.7413032863466364,
+      5.832835261254947,
+      7.154975004976354,
+      7.645645502115382,
+      7.263904244637809,
+      8.024612069571953,
+      7.872689205376312,
+      0.6876689015100539,
+      9.02484114531135,
+      10.145858077619614,
+      10.898080801206593,
+      12.275268631409563,
+      13.800648969666895,
+      14.858267183387653,
+      15.61142708427642
+     ],
+     "bensa_db_per_s": [
+      0.9035142350970121,
+      0.9067855010563992,
+      0.912237610988711,
+      0.9198705648939477,
+      0.929684362772109,
+      0.941679004623195,
+      0.9558544904472057,
+      0.9722108202441412,
+      0.9907479940140014,
+      1.0114660117567864,
+      1.0343648734724962,
+      1.0594445791611304,
+      1.0867051288226899,
+      1.1161465224571736,
+      1.1477687600645823,
+      1.1815718416449157
+     ],
+     "rate_ratio_n10": 8.922535251220514,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.6500288029911656,
+     "partials_within_40db": 10,
+     "highest_hz": 460.44575876002176,
+     "low_share_db": -9.657769770943025,
+     "l1_less_max_db": -29.724812982409265,
+     "centroid_hz": [
+      140.39995495851664,
+      150.83605002343774,
+      157.97537401477504,
+      162.07636001652162
+     ]
+    },
+    "28": {
+     "B": 7.925754555625806e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      5.751726356482016e-05,
+      9.524152594241135,
+      13.958553019328743,
+      7.664193010947833,
+      7.700830470991725,
+      7.816086998497051,
+      8.578733752680511,
+      8.112493667736395,
+      8.686963419880243,
+      9.815458874295247,
+      10.687810416011482,
+      10.72326846394105,
+      10.933237611747574,
+      11.995638741873947,
+      12.557969303877888,
+      14.7372272149374
+     ],
+     "bensa_db_per_s": [
+      1.2288208887785634,
+      1.2334143721946926,
+      1.2410701778882416,
+      1.25178830585921,
+      1.265568756107598,
+      1.2824115286334055,
+      1.3023166234366323,
+      1.325284040517279,
+      1.351313779875345,
+      1.3804058415108307,
+      1.412560225423736,
+      1.4477769316140603,
+      1.4860559600818048,
+      1.5273973108269685,
+      1.5718009838495517,
+      1.6192669791495546
+     ],
+     "rate_ratio_n10": 7.11056022738385,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.14099384519879557,
+     "partials_within_40db": 9,
+     "highest_hz": 456.26818185231633,
+     "low_share_db": -1.3052236112475795,
+     "l1_less_max_db": -34.4030127385426,
+     "centroid_hz": [
+      95.20403840634638,
+      102.08267463206995,
+      109.16689781486771,
+      113.81786558028726
+     ]
+    },
+    "36": {
+     "B": 8.353426703357502e-05,
+     "B_law": 0.00012022644346174131,
+     "rates_db_per_s": [
+      7.237264985151357,
+      6.082478692583091,
+      8.52617426757591,
+      11.727100616412724,
+      12.159645117588031,
+      15.302550848737438,
+      16.409219330364397,
+      14.463801409200842,
+      11.150865584867596,
+      8.7952827051887,
+      6.866843577621856,
+      5.101723317856817,
+      4.267238465051744,
+      4.088043512187558,
+      3.816178000353398,
+      4.359427366844665
+     ],
+     "bensa_db_per_s": [
+      2.1553845612229017,
+      2.164675366228307,
+      2.1801600412373165,
+      2.201838586249929,
+      2.229711001266146,
+      2.2637772862859658,
+      2.30403744130939,
+      2.3504914663364174,
+      2.4031393613670486,
+      2.4619811264012834,
+      2.527016761439122,
+      2.598246266480565,
+      2.675669641525611,
+      2.7592868865742606,
+      2.8490980016265137,
+      2.9451029866823712
+     ],
+     "rate_ratio_n10": 3.5724411575993287,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.21880458500764743,
+     "partials_within_40db": 7,
+     "highest_hz": 459.39469926419946,
+     "low_share_db": -9.636635985286166,
+     "l1_less_max_db": -7.227237600850941,
+     "centroid_hz": [
+      155.86835884019945,
+      163.84068172658954,
+      168.91332246222905,
+      171.32246441106196
+     ]
+    },
+    "43": {
+     "B": 0.00013402970829526714,
+     "B_law": 0.00018478497974222906,
+     "rates_db_per_s": [
+      12.277398177499895,
+      9.488484117304266,
+      13.66179894098727,
+      15.745399706988195,
+      16.434450139239736,
+      15.024379012819471,
+      12.515355901583677,
+      9.365993920910773,
+      7.448826612101564,
+      6.541497201046172,
+      6.2905915713016896,
+      7.155490191474242,
+      8.373963447751278,
+      8.61833925890409,
+      9.46479479983687,
+      9.046183503727592
+     ],
+     "bensa_db_per_s": [
+      3.403782930698776,
+      3.4213729449014347,
+      3.4506896352391996,
+      3.491733001712071,
+      3.544503044320048,
+      3.6089997630631308,
+      3.6852231579413197,
+      3.7731732289546147,
+      3.8728499761030157,
+      3.984253399386523,
+      4.107383498805135,
+      4.2422402743588545,
+      4.388823726047679,
+      4.54713385387161,
+      4.717170657830647,
+      4.89893413792479
+     ],
+     "rate_ratio_n10": 1.6418376406614605,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.0743729393310266,
+     "partials_within_40db": 8,
+     "highest_hz": 788.4642352197071,
+     "low_share_db": -22.840601121718738,
+     "l1_less_max_db": -18.249238051446476,
+     "centroid_hz": [
+      210.48173779859064,
+      214.66479958050817,
+      217.67450145060243,
+      219.2685519775924
+     ]
+    },
+    "48": {
+     "B": 0.0001728596290625189,
+     "B_law": 0.00025118864315095795,
+     "rates_db_per_s": [
+      8.243436704869989,
+      12.89392870401043,
+      15.787548994325826,
+      12.23859774341145,
+      6.388858729271312,
+      4.653936271281161,
+      4.094177497348453,
+      5.180563843154812,
+      6.93048978832093,
+      6.34672343295043,
+      9.628798007266868,
+      10.023434009266229,
+      9.446571748752852,
+      19.956761505788666,
+      7.560670789983389,
+      6.613504061552783
+     ],
+     "bensa_db_per_s": [
+      4.661352927952766,
+      4.689365954484468,
+      4.736054332037303,
+      4.801418060611273,
+      4.885457140206378,
+      4.988171570822616,
+      5.109561352459989,
+      5.249626485118496,
+      5.408366968798138,
+      5.585782803498913,
+      5.7818739892208235,
+      5.996640525963868,
+      6.230082413728047,
+      6.482199652513359,
+      6.752992242319805,
+      7.042460183147388
+     ],
+     "rate_ratio_n10": 1.1362281091514814,
+     "early_db_per_s": 10.526315789473683,
+     "late_db_per_s": 12.121212121212121,
+     "shimmer_db": 0.11479976680445172,
+     "partials_within_40db": 7,
+     "highest_hz": 1053.3852906716586,
+     "low_share_db": -35.371144157323336,
+     "l1_less_max_db": 14.816553877885397,
+     "centroid_hz": [
+      134.32470683334083,
+      135.5458337809913,
+      136.78144273006865,
+      137.72591271193934
+     ]
+    }
+   },
+   "r7+refl": {
+    "21": {
+     "B": 4.404692106179597e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      0.008092151480623994,
+      3.8405392320796228,
+      6.722623208434745,
+      6.5075790493774655,
+      7.616853709025701,
+      5.984638281295931,
+      6.620419308852975,
+      7.273976265559683,
+      7.310661973425688,
+      7.615871136985851,
+      8.206119309288747,
+      10.105781842751506,
+      9.42129580172818,
+      10.367285869598506,
+      12.335860665730383,
+      12.574648150193314
+     ],
+     "bensa_db_per_s": [
+      0.7044168674017676,
+      0.7069694696070702,
+      0.7112238066159078,
+      0.7171798784282805,
+      0.724837685044188,
+      0.7341972264636306,
+      0.7452585026866083,
+      0.7580215137131211,
+      0.7724862595431689,
+      0.7886527401767517,
+      0.8065209556138694,
+      0.8260909058545223,
+      0.8473625908987101,
+      0.8703360107464331,
+      0.8950111653976909,
+      0.9213880548524839
+     ],
+     "rate_ratio_n10": 9.656811862821897,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.32359888745969906,
+     "partials_within_40db": 15,
+     "highest_hz": 415.20279076999225,
+     "low_share_db": -1.344862697603477,
+     "l1_less_max_db": -30.71100609450165,
+     "centroid_hz": [
+      86.45887994594541,
+      92.19066675882725,
+      97.48491381077531,
+      101.06096890462172
+     ]
+    },
+    "24": {
+     "B": 6.945611115147564e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      0.026143839950286095,
+      7.715052124056067,
+      5.814674250606331,
+      7.358223881922052,
+      8.04690262881214,
+      7.250826735598622,
+      7.838817335141543,
+      7.9920997078907945,
+      5.371041831221921,
+      9.157615438798688,
+      11.430555145687894,
+      11.244566815986959,
+      12.24968765916324,
+      13.82771403565366,
+      14.931799083561682,
+      16.28061496713049
+     ],
+     "bensa_db_per_s": [
+      0.9035142350970121,
+      0.9067855010563992,
+      0.912237610988711,
+      0.9198705648939477,
+      0.929684362772109,
+      0.941679004623195,
+      0.9558544904472057,
+      0.9722108202441412,
+      0.9907479940140014,
+      1.0114660117567864,
+      1.0343648734724962,
+      1.0594445791611304,
+      1.0867051288226899,
+      1.1161465224571736,
+      1.1477687600645823,
+      1.1815718416449157
+     ],
+     "rate_ratio_n10": 9.053804410978762,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.3076241103025524,
+     "partials_within_40db": 14,
+     "highest_hz": 494.81728822065924,
+     "low_share_db": -5.04510356492076,
+     "l1_less_max_db": -29.521557243140737,
+     "centroid_hz": [
+      117.81147272362523,
+      130.7097169482245,
+      140.24795057027333,
+      146.2612357192943
+     ]
+    },
+    "28": {
+     "B": 7.903250031299464e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      7.589428356749048,
+      9.521370945705767,
+      11.801137000024763,
+      7.229481671114912,
+      7.765686764465149,
+      7.915793250910673,
+      8.61772392687254,
+      8.600294395374503,
+      9.21018155941061,
+      9.790897888782704,
+      10.712528406791222,
+      10.679852140900673,
+      11.077390052757258,
+      12.066000908998342,
+      12.59220658848084,
+      13.66381686479522
+     ],
+     "bensa_db_per_s": [
+      1.2288208887785634,
+      1.2334143721946926,
+      1.2410701778882416,
+      1.25178830585921,
+      1.265568756107598,
+      1.2824115286334055,
+      1.3023166234366323,
+      1.325284040517279,
+      1.351313779875345,
+      1.3804058415108307,
+      1.412560225423736,
+      1.4477769316140603,
+      1.4860559600818048,
+      1.5273973108269685,
+      1.5718009838495517,
+      1.6192669791495546
+     ],
+     "rate_ratio_n10": 7.092767644381114,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.1155584230561491,
+     "partials_within_40db": 12,
+     "highest_hz": 539.7044961157573,
+     "low_share_db": -1.897460309201713,
+     "l1_less_max_db": -26.58251870199629,
+     "centroid_hz": [
+      101.19764405576078,
+      115.50972797893309,
+      129.46255198211153,
+      137.40504343828087
+     ]
+    },
+    "36": {
+     "B": 8.334696111241934e-05,
+     "B_law": 0.00012022644346174131,
+     "rates_db_per_s": [
+      7.292759685751044,
+      6.1191570232158625,
+      8.529355968081886,
+      11.509848811526926,
+      11.866026449343616,
+      15.373403470175928,
+      16.458178425451937,
+      14.744175721854168,
+      10.944874156699436,
+      8.44550393964379,
+      7.610508375275141,
+      5.256715261792769,
+      4.11133280532442,
+      3.6490124447388683,
+      3.796971679242335,
+      4.097392884563306
+     ],
+     "bensa_db_per_s": [
+      2.1553845612229017,
+      2.164675366228307,
+      2.1801600412373165,
+      2.201838586249929,
+      2.229711001266146,
+      2.2637772862859658,
+      2.30403744130939,
+      2.3504914663364174,
+      2.4031393613670486,
+      2.4619811264012834,
+      2.527016761439122,
+      2.598246266480565,
+      2.675669641525611,
+      2.7592868865742606,
+      2.8490980016265137,
+      2.9451029866823712
+     ],
+     "rate_ratio_n10": 3.430369083287294,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.18226154037316628,
+     "partials_within_40db": 8,
+     "highest_hz": 524.9315401872376,
+     "low_share_db": -9.21529050161093,
+     "l1_less_max_db": -7.758745974299501,
+     "centroid_hz": [
+      160.47830706585103,
+      171.1296744707425,
+      178.0140674370655,
+      181.234347369609
+     ]
+    },
+    "43": {
+     "B": 0.00013416160090775912,
+     "B_law": 0.00018478497974222906,
+     "rates_db_per_s": [
+      11.817551836813402,
+      9.841011403442637,
+      13.696073639992354,
+      15.757245946089244,
+      16.48497220575298,
+      14.507963862191712,
+      12.480165135909807,
+      9.4240525237436,
+      7.291605645782565,
+      6.3903197441226505,
+      6.280903613340559,
+      7.0146454541410606,
+      8.155088229925449,
+      8.828961959342914,
+      9.2992144792678,
+      8.50809266692625
+     ],
+     "bensa_db_per_s": [
+      3.403782930698776,
+      3.4213729449014347,
+      3.4506896352391996,
+      3.491733001712071,
+      3.544503044320048,
+      3.6089997630631308,
+      3.6852231579413197,
+      3.7731732289546147,
+      3.8728499761030157,
+      3.984253399386523,
+      4.107383498805135,
+      4.2422402743588545,
+      4.388823726047679,
+      4.54713385387161,
+      4.717170657830647,
+      4.89893413792479
+     ],
+     "rate_ratio_n10": 1.6038939052186296,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.06791310881210802,
+     "partials_within_40db": 8,
+     "highest_hz": 788.1597621913568,
+     "low_share_db": -10.337838849715963,
+     "l1_less_max_db": -7.474954327390996,
+     "centroid_hz": [
+      179.35475723885548,
+      182.07681189850504,
+      184.0204317904507,
+      185.0681511488811
+     ]
+    },
+    "48": {
+     "B": 0.00017275842923775522,
+     "B_law": 0.00025118864315095795,
+     "rates_db_per_s": [
+      8.302943125298984,
+      13.607644116733086,
+      15.944018315214914,
+      11.100890378859805,
+      6.042854135348049,
+      4.634143104413458,
+      3.9694090429842945,
+      5.333686426642448,
+      6.772508270202361,
+      7.730016345796316,
+      9.570571918079235,
+      9.51797798768367,
+      9.401417776967282,
+      12.014099611610174,
+      6.294475480891968,
+      7.206705177810548
+     ],
+     "bensa_db_per_s": [
+      4.661352927952766,
+      4.689365954484468,
+      4.736054332037303,
+      4.801418060611273,
+      4.885457140206378,
+      4.988171570822616,
+      5.109561352459989,
+      5.249626485118496,
+      5.408366968798138,
+      5.585782803498913,
+      5.7818739892208235,
+      5.996640525963868,
+      6.230082413728047,
+      6.482199652513359,
+      6.752992242319805,
+      7.042460183147388
+     ],
+     "rate_ratio_n10": 1.3838734189511028,
+     "early_db_per_s": 10.526315789473683,
+     "late_db_per_s": 13.333333333333334,
+     "shimmer_db": 0.16123279227822201,
+     "partials_within_40db": 6,
+     "highest_hz": 788.0895316927567,
+     "low_share_db": -28.225512617770438,
+     "l1_less_max_db": 0.2805014529415786,
+     "centroid_hz": [
+      180.86905008786186,
+      189.5975358191574,
+      195.5316819725722,
+      198.6155316025207
+     ]
+    }
+   },
+   "r7+vrange": {
+    "21": {
+     "B": 4.408523441237452e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      0.006697478565312312,
+      3.847035027821479,
+      6.700006600499073,
+      6.507089670540156,
+      7.61835965686865,
+      5.9932513914303875,
+      6.624582590086693,
+      7.275176789393797,
+      7.305321724390471,
+      7.611611590671434,
+      8.203770777978537,
+      10.058626229214093,
+      9.407160916663603,
+      10.378618708211935,
+      12.360271577394295,
+      12.513607391918416
+     ],
+     "bensa_db_per_s": [
+      0.7044168674017676,
+      0.7069694696070702,
+      0.7112238066159078,
+      0.7171798784282805,
+      0.724837685044188,
+      0.7341972264636306,
+      0.7452585026866083,
+      0.7580215137131211,
+      0.7724862595431689,
+      0.7886527401767517,
+      0.8065209556138694,
+      0.8260909058545223,
+      0.8473625908987101,
+      0.8703360107464331,
+      0.8950111653976909,
+      0.9213880548524839
+     ],
+     "rate_ratio_n10": 9.651410821149916,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.44630063560698174,
+     "partials_within_40db": 15,
+     "highest_hz": 415.1889541211243,
+     "low_share_db": -2.252278926564744,
+     "l1_less_max_db": -33.66306987059526,
+     "centroid_hz": [
+      90.12228780003528,
+      100.59855416781278,
+      109.80075903119254,
+      115.52534198123578
+     ]
+    },
+    "24": {
+     "B": 6.946438326791076e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      0.01745230134096875,
+      7.735844976056843,
+      5.812183564091582,
+      7.359038860077924,
+      8.053810169224922,
+      7.247890286565526,
+      7.834187692438943,
+      7.993234221865252,
+      5.234581632457793,
+      9.155077551902144,
+      11.408530661042999,
+      11.245870313389005,
+      12.258810194924308,
+      13.833962675488346,
+      14.928897201446723,
+      16.383471769701746
+     ],
+     "bensa_db_per_s": [
+      0.9035142350970121,
+      0.9067855010563992,
+      0.912237610988711,
+      0.9198705648939477,
+      0.929684362772109,
+      0.941679004623195,
+      0.9558544904472057,
+      0.9722108202441412,
+      0.9907479940140014,
+      1.0114660117567864,
+      1.0343648734724962,
+      1.0594445791611304,
+      1.0867051288226899,
+      1.1161465224571736,
+      1.1477687600645823,
+      1.1815718416449157
+     ],
+     "rate_ratio_n10": 9.051295293650996,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.3066531667814674,
+     "partials_within_40db": 13,
+     "highest_hz": 461.07140667670603,
+     "low_share_db": -6.659883005659273,
+     "l1_less_max_db": -33.78970231919639,
+     "centroid_hz": [
+      116.9086369859474,
+      135.3041032129766,
+      147.33244358671956,
+      154.10091647163236
+     ]
+    },
+    "28": {
+     "B": 7.90686155414981e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      7.770450472311218,
+      9.54343704569895,
+      11.799975834563089,
+      7.2235416838074915,
+      7.762749927852034,
+      7.920436630631664,
+      8.615948813007586,
+      8.588159201045185,
+      8.885977793524884,
+      9.770752068082475,
+      10.709093381038173,
+      10.695261670952192,
+      11.10384597591843,
+      11.874219054563442,
+      12.403463292119119,
+      11.656167065100187
+     ],
+     "bensa_db_per_s": [
+      1.2288208887785634,
+      1.2334143721946926,
+      1.2410701778882416,
+      1.25178830585921,
+      1.265568756107598,
+      1.2824115286334055,
+      1.3023166234366323,
+      1.325284040517279,
+      1.351313779875345,
+      1.3804058415108307,
+      1.412560225423736,
+      1.4477769316140603,
+      1.4860559600818048,
+      1.5273973108269685,
+      1.5718009838495517,
+      1.6192669791495546
+     ],
+     "rate_ratio_n10": 7.078173515542757,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.12427631435709956,
+     "partials_within_40db": 12,
+     "highest_hz": 539.7198079749105,
+     "low_share_db": -2.7401095803110325,
+     "l1_less_max_db": -28.98870377705977,
+     "centroid_hz": [
+      98.80061579992201,
+      121.1580913001516,
+      144.40009983827585,
+      156.02425673563118
+     ]
+    },
+    "36": {
+     "B": 8.336611837224377e-05,
+     "B_law": 0.00012022644346174131,
+     "rates_db_per_s": [
+      7.313339996844034,
+      6.118608408544435,
+      8.524180024242504,
+      11.498072255466875,
+      11.822345370110357,
+      15.309659331310508,
+      16.496492549799367,
+      14.842220284646181,
+      11.009017099720324,
+      8.425369866732918,
+      7.615427066520696,
+      5.273226517713668,
+      4.369182501217951,
+      4.232534457306925,
+      4.03059564533746,
+      4.297665143884144
+     ],
+     "bensa_db_per_s": [
+      2.1553845612229017,
+      2.164675366228307,
+      2.1801600412373165,
+      2.201838586249929,
+      2.229711001266146,
+      2.2637772862859658,
+      2.30403744130939,
+      2.3504914663364174,
+      2.4031393613670486,
+      2.4619811264012834,
+      2.527016761439122,
+      2.598246266480565,
+      2.675669641525611,
+      2.7592868865742606,
+      2.8490980016265137,
+      2.9451029866823712
+     ],
+     "rate_ratio_n10": 3.422191086837621,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.17345321881754083,
+     "partials_within_40db": 8,
+     "highest_hz": 525.0141712532968,
+     "low_share_db": -12.20034952077051,
+     "l1_less_max_db": -10.525135847709336,
+     "centroid_hz": [
+      157.08384679362143,
+      174.01741996503767,
+      183.64850085172128,
+      187.47803936543508
+     ]
+    },
+    "43": {
+     "B": 0.00013417649314709373,
+     "B_law": 0.00018478497974222906,
+     "rates_db_per_s": [
+      11.813407538813005,
+      9.85115685457244,
+      13.687033377589582,
+      15.646661800128948,
+      16.51104087899728,
+      14.532727557892608,
+      12.628015986969052,
+      9.561284472655645,
+      7.350045234828694,
+      6.2976861721726545,
+      6.4316636447911995,
+      7.082631352294028,
+      8.208158756816362,
+      8.841457577050106,
+      9.184784467622976,
+      9.001239780525426
+     ],
+     "bensa_db_per_s": [
+      3.403782930698776,
+      3.4213729449014347,
+      3.4506896352391996,
+      3.491733001712071,
+      3.544503044320048,
+      3.6089997630631308,
+      3.6852231579413197,
+      3.7731732289546147,
+      3.8728499761030157,
+      3.984253399386523,
+      4.107383498805135,
+      4.2422402743588545,
+      4.388823726047679,
+      4.54713385387161,
+      4.717170657830647,
+      4.89893413792479
+     ],
+     "rate_ratio_n10": 1.580643985430832,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.06947278166676343,
+     "partials_within_40db": 8,
+     "highest_hz": 788.1566659974113,
+     "low_share_db": -10.906558699305165,
+     "l1_less_max_db": -7.950841470058343,
+     "centroid_hz": [
+      179.9223740351552,
+      185.27170477525132,
+      188.44418092299736,
+      189.9469229290354
+     ]
+    },
+    "48": {
+     "B": 0.00017274337036441228,
+     "B_law": 0.00025118864315095795,
+     "rates_db_per_s": [
+      8.303099154767812,
+      13.595301650519174,
+      15.922066804810855,
+      11.157968840358608,
+      6.111699086777902,
+      4.757569118533415,
+      4.068352469568537,
+      5.259692658850154,
+      6.7528358483538,
+      7.958161788953009,
+      9.241613239506004,
+      10.027965906627308,
+      9.560527642874744,
+      12.02301818292181,
+      6.308374931434994,
+      7.016233404389076
+     ],
+     "bensa_db_per_s": [
+      4.661352927952766,
+      4.689365954484468,
+      4.736054332037303,
+      4.801418060611273,
+      4.885457140206378,
+      4.988171570822616,
+      5.109561352459989,
+      5.249626485118496,
+      5.408366968798138,
+      5.585782803498913,
+      5.7818739892208235,
+      5.996640525963868,
+      6.230082413728047,
+      6.482199652513359,
+      6.752992242319805,
+      7.042460183147388
+     ],
+     "rate_ratio_n10": 1.4247173706732827,
+     "early_db_per_s": 10.526315789473683,
+     "late_db_per_s": 13.333333333333334,
+     "shimmer_db": 0.15743442309070926,
+     "partials_within_40db": 6,
+     "highest_hz": 788.0918349808011,
+     "low_share_db": -31.8388134549749,
+     "l1_less_max_db": 0.39967084024062416,
+     "centroid_hz": [
+      171.90972868420903,
+      186.68660927694376,
+      195.0411864805221,
+      198.74381369186514
+     ]
+    }
+   },
+   "r7+phantom+duplex+refl+vrange+d+i": {
+    "21": {
+     "B": 4.400091629604766e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      0.008190181053945747,
+      3.8565602330075226,
+      6.689844582871503,
+      6.440152522442677,
+      7.467688002313618,
+      5.8392836346351835,
+      6.42650950791287,
+      7.029008308389454,
+      6.519851564059742,
+      7.206005270216263,
+      7.584420025164087,
+      9.22241963068499,
+      8.584338208647017,
+      9.401178606546932,
+      10.351151325718815,
+      11.192595134721563
+     ],
+     "bensa_db_per_s": [
+      0.7044168674017676,
+      0.7069694696070702,
+      0.7112238066159078,
+      0.7171798784282805,
+      0.724837685044188,
+      0.7341972264636306,
+      0.7452585026866083,
+      0.7580215137131211,
+      0.7724862595431689,
+      0.7886527401767517,
+      0.8065209556138694,
+      0.8260909058545223,
+      0.8473625908987101,
+      0.8703360107464331,
+      0.8950111653976909,
+      0.9213880548524839
+     ],
+     "rate_ratio_n10": 9.137108011063606,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.32293017874005236,
+     "partials_within_40db": 14,
+     "highest_hz": 415.1191863831842,
+     "low_share_db": -1.3011945423246294,
+     "l1_less_max_db": -30.649397826576646,
+     "centroid_hz": [
+      82.23058634481812,
+      90.23615791147125,
+      97.56021111672166,
+      102.04006565639034
+     ]
+    },
+    "24": {
+     "B": 7.037425177530732e-05,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      0.0266238740252235,
+      7.774468064921814,
+      5.798116615417245,
+      7.306532317843184,
+      7.955183302576383,
+      7.137966655239238,
+      7.691897266276937,
+      7.739896181360214,
+      6.846587346426619,
+      8.910751346234724,
+      11.237395408110809,
+      10.856905539641414,
+      11.912737060189643,
+      13.585279704876204,
+      15.095919704646363,
+      16.077483659615922
+     ],
+     "bensa_db_per_s": [
+      0.9035142350970121,
+      0.9067855010563992,
+      0.912237610988711,
+      0.9198705648939477,
+      0.929684362772109,
+      0.941679004623195,
+      0.9558544904472057,
+      0.9722108202441412,
+      0.9907479940140014,
+      1.0114660117567864,
+      1.0343648734724962,
+      1.0594445791611304,
+      1.0867051288226899,
+      1.1161465224571736,
+      1.1477687600645823,
+      1.1815718416449157
+     ],
+     "rate_ratio_n10": 8.809738777833864,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.3074886264687308,
+     "partials_within_40db": 13,
+     "highest_hz": 461.040428434717,
+     "low_share_db": -4.923123713763929,
+     "l1_less_max_db": -29.231542645933587,
+     "centroid_hz": [
+      106.43742496982739,
+      126.72999202974613,
+      140.46503583070668,
+      147.9605417043969
+     ]
+    },
+    "28": {
+     "B": 0.0001310648349514472,
+     "B_law": 0.0001,
+     "rates_db_per_s": [
+      7.825230004290018,
+      9.642764027785816,
+      9.47945512731044,
+      8.491650106468521,
+      8.060871953407768,
+      7.613715474039568,
+      8.536508405170752,
+      7.878909132987264,
+      8.431508021849476,
+      9.26725669872637,
+      9.45463653268687,
+      9.399863861759446,
+      10.454565743556575,
+      10.171275620381838,
+      10.682007334260584,
+      12.008921532695197
+     ],
+     "bensa_db_per_s": [
+      1.2288208887785634,
+      1.2334143721946926,
+      1.2410701778882416,
+      1.25178830585921,
+      1.265568756107598,
+      1.2824115286334055,
+      1.3023166234366323,
+      1.325284040517279,
+      1.351313779875345,
+      1.3804058415108307,
+      1.412560225423736,
+      1.4477769316140603,
+      1.4860559600818048,
+      1.5273973108269685,
+      1.5718009838495517,
+      1.6192669791495546
+     ],
+     "rate_ratio_n10": 6.7134290656025595,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.12693289581580972,
+     "partials_within_40db": 12,
+     "highest_hz": 542.0505836329331,
+     "low_share_db": -1.8225230363542346,
+     "l1_less_max_db": -26.451126466642172,
+     "centroid_hz": [
+      93.03200026325426,
+      110.85488815632294,
+      131.19373934608046,
+      141.5589532638184
+     ]
+    },
+    "36": {
+     "B": 0.0001172155069042717,
+     "B_law": 0.00012022644346174131,
+     "rates_db_per_s": [
+      7.436294900427312,
+      6.09499014803504,
+      8.807107091887389,
+      9.042445246314605,
+      11.482365454680009,
+      14.59339090725177,
+      15.789459944046941,
+      12.251467759561894,
+      8.951927542407004,
+      5.631648264056747,
+      4.055162563562208,
+      1.197977130504333,
+      -0.22749807514345738,
+      -1.1140955965118684,
+      -2.5065467185652492,
+      -2.4543588311658087
+     ],
+     "bensa_db_per_s": [
+      2.1553845612229017,
+      2.164675366228307,
+      2.1801600412373165,
+      2.201838586249929,
+      2.229711001266146,
+      2.2637772862859658,
+      2.30403744130939,
+      2.3504914663364174,
+      2.4031393613670486,
+      2.4619811264012834,
+      2.527016761439122,
+      2.598246266480565,
+      2.675669641525611,
+      2.7592868865742606,
+      2.8490980016265137,
+      2.9451029866823712
+     ],
+     "rate_ratio_n10": 2.2874457499552876,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.1832910619178584,
+     "partials_within_40db": 8,
+     "highest_hz": 525.4127389260298,
+     "low_share_db": -9.145705444211975,
+     "l1_less_max_db": -7.6950967008643545,
+     "centroid_hz": [
+      149.35956540550322,
+      168.5046918651921,
+      178.62174177889443,
+      182.31653965758917
+     ]
+    },
+    "43": {
+     "B": 0.00017599824832119866,
+     "B_law": 0.00018478497974222906,
+     "rates_db_per_s": [
+      11.943410427197032,
+      9.342181687309616,
+      10.861814267140812,
+      13.873671422651116,
+      16.569013767336173,
+      12.829386903321895,
+      9.376977891690874,
+      5.404322569486454,
+      2.1112648371398754,
+      0.7546503270827598,
+      -1.059076491464958,
+      -1.9649115020244732,
+      -2.113575098503505,
+      -1.597865962585687,
+      -0.5734508798645184,
+      1.8369148643878435
+     ],
+     "bensa_db_per_s": [
+      3.403782930698776,
+      3.4213729449014347,
+      3.4506896352391996,
+      3.491733001712071,
+      3.544503044320048,
+      3.6089997630631308,
+      3.6852231579413197,
+      3.7731732289546147,
+      3.8728499761030157,
+      3.984253399386523,
+      4.107383498805135,
+      4.2422402743588545,
+      4.388823726047679,
+      4.54713385387161,
+      4.717170657830647,
+      4.89893413792479
+     ],
+     "rate_ratio_n10": 0.18940821565188534,
+     "early_db_per_s": null,
+     "late_db_per_s": null,
+     "shimmer_db": 0.06995465955953081,
+     "partials_within_40db": 8,
+     "highest_hz": 789.5412763282485,
+     "low_share_db": -10.343282645660764,
+     "l1_less_max_db": -7.458856743990893,
+     "centroid_hz": [
+      176.82302830421298,
+      181.48925338595635,
+      183.98242720747584,
+      184.69417501311523
+     ]
+    },
+    "48": {
+     "B": 0.00027668397664416854,
+     "B_law": 0.00025118864315095795,
+     "rates_db_per_s": [
+      8.310736335736966,
+      13.144823001743799,
+      14.098503371142902,
+      9.83498206175357,
+      3.6924442343726267,
+      0.40130244298712126,
+      -1.7532089693137203,
+      -1.602299867300059,
+      0.3288086864173168,
+      6.173115383157507,
+      6.432823757960564,
+      5.55129157481827,
+      4.615157365558149,
+      4.600780185384247,
+      7.032296727219414,
+      10.808801398851433
+     ],
+     "bensa_db_per_s": [
+      4.661352927952766,
+      4.689365954484468,
+      4.736054332037303,
+      4.801418060611273,
+      4.885457140206378,
+      4.988171570822616,
+      5.109561352459989,
+      5.249626485118496,
+      5.408366968798138,
+      5.585782803498913,
+      5.7818739892208235,
+      5.996640525963868,
+      6.230082413728047,
+      6.482199652513359,
+      6.752992242319805,
+      7.042460183147388
+     ],
+     "rate_ratio_n10": 1.1051477653751038,
+     "early_db_per_s": 11.764705882352942,
+     "late_db_per_s": 12.5,
+     "shimmer_db": 0.17106529469575965,
+     "partials_within_40db": 6,
+     "highest_hz": 790.4192964453334,
+     "low_share_db": -28.316085413843915,
+     "l1_less_max_db": 0.19778309245009495,
+     "centroid_hz": [
+      173.44287409871447,
+      188.43998439297508,
+      196.8064131215192,
+      200.07344987579293
+     ]
+    }
+   }
+  },
+  "knock": {
+   "r7": {
+    "60": {
+     "below_f0_db": -20.204726601552963,
+     "centroid_path_hz": [
+      172.44827772003904,
+      280.75134831938357,
+      270.5394696453206
+     ]
+    },
+    "72": {
+     "below_f0_db": -17.155590590702904,
+     "centroid_path_hz": [
+      313.6473891505633,
+      524.4689639198308,
+      522.9466337804122
+     ]
+    },
+    "84": {
+     "below_f0_db": -4.915670102092102,
+     "centroid_path_hz": [
+      287.7841184189121,
+      1104.3552322301903,
+      972.9965644589502
+     ]
+    },
+    "96": {
+     "below_f0_db": -16.762100173518593,
+     "centroid_path_hz": [
+      1539.5086814330593,
+      2121.2419050533713,
+      2067.7245022961015
+     ]
+    }
+   },
+   "r7+notaper": {
+    "60": {
+     "below_f0_db": -20.204726601552963,
+     "centroid_path_hz": [
+      172.44827772003904,
+      280.75134831938357,
+      270.5394696453206
+     ]
+    },
+    "72": {
+     "below_f0_db": -16.239703291680726,
+     "centroid_path_hz": [
+      266.469137688485,
+      524.0914067966766,
+      522.626567417858
+     ]
+    },
+    "84": {
+     "below_f0_db": -2.4261947949761895,
+     "centroid_path_hz": [
+      211.44009023140768,
+      1049.36266073943,
+      906.3172317951359
+     ]
+    },
+    "96": {
+     "below_f0_db": -11.923373573646955,
+     "centroid_path_hz": [
+      733.4762973468002,
+      2092.3879402760012,
+      2007.7621845259796
+     ]
+    }
+   }
+  },
+  "touch": {
+   "r7": {
+    "24": [
+     {
+      "speed": 0.25,
+      "velocity": 1,
+      "centroid_hz": 115.15105756076365,
+      "peak_db": -27.38364493091337
+     },
+     {
+      "speed": 0.5,
+      "velocity": 1,
+      "centroid_hz": 115.15105756076365,
+      "peak_db": -27.38364493091337
+     },
+     {
+      "speed": 1.0,
+      "velocity": 35,
+      "centroid_hz": 129.85820696503941,
+      "peak_db": -20.248115590378166
+     },
+     {
+      "speed": 2.0,
+      "velocity": 71,
+      "centroid_hz": 141.20172625499814,
+      "peak_db": -13.629379543318523
+     },
+     {
+      "speed": 4.0,
+      "velocity": 106,
+      "centroid_hz": 148.7704035294744,
+      "peak_db": -7.549451384561371
+     },
+     {
+      "speed": 7.0,
+      "velocity": 127,
+      "centroid_hz": 152.6894971756918,
+      "peak_db": -3.977573438636303
+     }
+    ],
+    "36": [
+     {
+      "speed": 0.25,
+      "velocity": 1,
+      "centroid_hz": 155.15301298797803,
+      "peak_db": -24.95854700856769
+     },
+     {
+      "speed": 0.5,
+      "velocity": 1,
+      "centroid_hz": 155.15301298797803,
+      "peak_db": -24.95854700856769
+     },
+     {
+      "speed": 1.0,
+      "velocity": 35,
+      "centroid_hz": 169.41003820969675,
+      "peak_db": -17.67014826135284
+     },
+     {
+      "speed": 2.0,
+      "velocity": 71,
+      "centroid_hz": 178.88215504325854,
+      "peak_db": -10.756793716223145
+     },
+     {
+      "speed": 4.0,
+      "velocity": 106,
+      "centroid_hz": 184.63134554591974,
+      "peak_db": -4.400853273638453
+     },
+     {
+      "speed": 7.0,
+      "velocity": 127,
+      "centroid_hz": 186.86079074295694,
+      "peak_db": -0.7803952280395109
+     }
+    ],
+    "60": [
+     {
+      "speed": 0.25,
+      "velocity": 1,
+      "centroid_hz": 262.29701039255326,
+      "peak_db": -20.699420376864317
+     },
+     {
+      "speed": 0.5,
+      "velocity": 1,
+      "centroid_hz": 262.29701039255326,
+      "peak_db": -20.699420376864317
+     },
+     {
+      "speed": 1.0,
+      "velocity": 35,
+      "centroid_hz": 264.81639718798164,
+      "peak_db": -13.888286167230351
+     },
+     {
+      "speed": 2.0,
+      "velocity": 71,
+      "centroid_hz": 268.26235416912056,
+      "peak_db": -7.096375240778817
+     },
+     {
+      "speed": 4.0,
+      "velocity": 106,
+      "centroid_hz": 271.7396971442077,
+      "peak_db": -0.8005304603337362
+     },
+     {
+      "speed": 7.0,
+      "velocity": 127,
+      "centroid_hz": 273.71856545723665,
+      "peak_db": 2.860387651257455
+     }
+    ]
+   },
+   "r7+vrange": {
+    "24": [
+     {
+      "speed": 0.25,
+      "velocity": 1,
+      "centroid_hz": 99.67291268473097,
+      "peak_db": -36.5274927592835
+     },
+     {
+      "speed": 0.5,
+      "velocity": 26,
+      "centroid_hz": 114.427957001163,
+      "peak_db": -27.74438912031726
+     },
+     {
+      "speed": 1.0,
+      "velocity": 53,
+      "centroid_hz": 130.1049658463769,
+      "peak_db": -20.123197592777032
+     },
+     {
+      "speed": 2.0,
+      "velocity": 79,
+      "centroid_hz": 141.07819431496767,
+      "peak_db": -13.715888230362118
+     },
+     {
+      "speed": 4.0,
+      "velocity": 106,
+      "centroid_hz": 148.90884566732288,
+      "peak_db": -7.426558944483208
+     },
+     {
+      "speed": 7.0,
+      "velocity": 127,
+      "centroid_hz": 154.10091647163236,
+      "peak_db": -2.650508478647789
+     }
+    ],
+    "36": [
+     {
+      "speed": 0.25,
+      "velocity": 1,
+      "centroid_hz": 132.52708831656443,
+      "peak_db": -34.242672642828154
+     },
+     {
+      "speed": 0.5,
+      "velocity": 26,
+      "centroid_hz": 154.33320730878407,
+      "peak_db": -25.328654438811462
+     },
+     {
+      "speed": 1.0,
+      "velocity": 53,
+      "centroid_hz": 169.6230744354136,
+      "peak_db": -17.54296230795517
+     },
+     {
+      "speed": 2.0,
+      "velocity": 79,
+      "centroid_hz": 178.78133081125767,
+      "peak_db": -10.845663292982223
+     },
+     {
+      "speed": 4.0,
+      "velocity": 106,
+      "centroid_hz": 184.72181486986162,
+      "peak_db": -4.273766458264024
+     },
+     {
+      "speed": 7.0,
+      "velocity": 127,
+      "centroid_hz": 187.47803936543508,
+      "peak_db": 0.5352754859749232
+     }
+    ],
+    "60": [
+     {
+      "speed": 0.25,
+      "velocity": 1,
+      "centroid_hz": 261.4439559252528,
+      "peak_db": -28.87688448791218
+     },
+     {
+      "speed": 0.5,
+      "velocity": 26,
+      "centroid_hz": 262.2178827441172,
+      "peak_db": -21.029604351127254
+     },
+     {
+      "speed": 1.0,
+      "velocity": 53,
+      "centroid_hz": 264.8741976106493,
+      "peak_db": -13.76419714440164
+     },
+     {
+      "speed": 2.0,
+      "velocity": 79,
+      "centroid_hz": 268.21370138604715,
+      "peak_db": -7.18667140735151
+     },
+     {
+      "speed": 4.0,
+      "velocity": 106,
+      "centroid_hz": 271.8094556933014,
+      "peak_db": -0.674264098830784
+     },
+     {
+      "speed": 7.0,
+      "velocity": 127,
+      "centroid_hz": 274.4199885375514,
+      "peak_db": 4.219235935454831
+     }
+    ]
+   }
+  },
+  "stereo": {
+   "r7": {
+    "worst_side_db_250_5k": -4.549422908813902,
+    "corr": 0.88259268048171,
+    "mono_loss_db": 0.27400625972045134
+   },
+   "r7+refl": {
+    "worst_side_db_250_5k": -3.974991474135732,
+    "corr": 0.8609582006505514,
+    "mono_loss_db": 0.33120022348545675
+   },
+   "r7+regions": {
+    "worst_side_db_250_5k": -6.578784080503577,
+    "corr": 0.900163695180555,
+    "mono_loss_db": 0.23724594096436036
+   },
+   "r7+phantom+duplex+refl+vrange+d+i": {
+    "worst_side_db_250_5k": -3.8712187605021997,
+    "corr": 0.8736839601441351,
+    "mono_loss_db": 0.3000458920980691
+   }
+  },
+  "clicks": {
+   "r7": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "lows": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "r7+notaper": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "lows": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "r7+i": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "lows": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "r7+d": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "lows": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "r7+phantom": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "lows": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "r7+duplex": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "lows": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "r7+regions": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "lows": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "r7+refl": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "lows": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "r7+vrange": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "lows": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "r7+noise": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "lows": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "r7+phantom+duplex+refl+vrange+d+i": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "lows": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   }
+  },
+  "cost": {
+   "base_per_voice": 0.009969437500000001,
+   "r7+notaper": -0.01410800000000001,
+   "r7+i": 0.017382999999999992,
+   "r7+d": 0.012022,
+   "r7+phantom": 0.01478299999999999,
+   "r7+duplex": -0.004774999999999996,
+   "r7+regions": 0.03655200000000001,
+   "r7+refl": -0.0038429999999999966,
+   "r7+vrange": 0.01481999999999999,
+   "r7+noise": -0.0071730000000000075,
+   "r7+phantom+duplex+refl+vrange+d+i": 0.04515899999999999
+  }
+ }
+}

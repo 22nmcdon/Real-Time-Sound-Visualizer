@@ -1148,3 +1148,103 @@ The page pairs it against flat over the bed.
    middle, or the end?
 4. **Is it on the list of what the model does not do yet?** The pedal and stretch tuning are the two
    most likely to be heard as "slightly off" against the bed.
+
+## Round 7 of the piano
+
+7 Dec. A study again: nothing under `core/` or `web/scope.html` moved, no preset changed. The page is
+`web/docs/listening/lead-over-bed/piano7/index.html`.
+
+### What the owner heard in round 6
+
+- **The knock:** the first level (k0) may be fine overall, but it is too loud in the upper registers.
+- **Re-striking** the key's own strings "definitely adds a real factor", so it is kept.
+- **Stretch tuning:** a toggle in the future editor, not the default.
+- **Una corda:** later.
+- **The main "slightly off" is now the bass:** the middle and top sound like a piano, the bass
+  noticeably more synthesized.
+
+### The base
+
+- **Round 6's p.**
+- **The same strings struck again on a repeated key.**
+- **The knock at its first level, tapered above middle C by 2.5 dB an octave** (5 dB down at C6, 10 at
+  C8). The slope is taken between round 6's k1 and k2 at C6, where the frame's share of the knock starts
+  rising. It puts the energy under the fundamental in C6's and C7's first 100 ms 3 and 5 dB under the
+  untapered knock's.
+- **No stretch, no SE map.**
+- **With the taper off**, the base renders round 6's base with p and re-strike to the bit.
+
+### The bass diagnostic
+
+Measured on the base against the figures already credited (`bass7.py`, each measure first seen to
+fail on a known-wrong input), furthest off first:
+
+1. **The strike is narrow and barely changes with touch.**
+   - Twelve to fifteen partials within 40 dB in A0 to E1's first 100 ms, to about 500 Hz. Galembo et
+     al.'s grand A0 has over a hundred, to 4-5 kHz.
+   - C1's brightness rises only from 115 to 153 Hz between 0.5 and 7 m/s, where Russell and Rossing's
+     hammer law, v^0.41, has it nearly triple.
+   - This is the bass hammer: round 2's fitted one, about 10 g with a 4 ms contact.
+   - **None of the listed changes reaches it.** It is the next round's first lever.
+2. **The partials die too fast.** A tenth partial falls 10, 7 and 3.4 times faster than Bensa's
+   strings at A0, E1 and C2. Some of it is the loss filter (change d); most is the bridge's prompt
+   stage.
+3. **The bass is too harmonic.** B measured from the output is a third to a half of the published:
+   A0 4.4e-5, against Galembo and Askenfelt's 1.6e-4 on a concert grand.
+
+**Of the listed candidates, the diagnostic predicts that phantom partials and the duplex lengths matter
+most**, since they add energy above the narrow strike. The board regions and the reflections matter
+least. Two changes are added from the diagnostic:
+
+- **i:** the bass's B as published (1.6e-4 at A0, falling to about 1e-4 at C3), its dispersion fitted
+  over 20 partials, not 6.
+- **d:** the bass's upper partials losing as Bensa's do.
+
+### The changes
+
+Each heard against the base on the low notes alone, a bass octave pp then ff, a pedalled left-hand
+pattern, and the phrase with its mono fold:
+
+- **i** brings B to the published values from E1 to C3. At A0 and C1, six first-order allpasses cannot
+  make that much dispersion at 27 to 33 Hz.
+- **d** moves C2's tenth partial from 3.4 to 2.4 times Bensa's fall.
+- **Phantom partials** are quadratic, so they show at ff and barely at 80.
+- **Duplex** brings the tenth partials' fall nearer Bensa's: C2 from 3.4 to 2.7 times.
+- **Board regions** (six drive points along the bass bridge and the long bridge) lower the side, but
+  unevenly change each key's balance. C3's fundamental stood 15 dB over its strongest partial, where
+  Fletcher's G2 is about level. They are also the dearest change.
+- **The lid, rim and floor**, at 1.6, 2.9 and 4.7 ms and -10, -15 and -12 dB, bring A0's and E1's
+  fundamentals nearer Fletcher's. At -5 dB their comb notched the mid until the side stood 1.8 dB under
+  it in one band; at these levels the phrase's worst band is -4.0 dB against the base's -4.5.
+- **Touch's full range** (0.25 to 7 m/s) reaches a softer pp and a louder ff, but the brightness by touch
+  is unchanged.
+- **Key and action noise**, at a quarter of round 2's level and timed by touch, is offered as an
+  optional study for an editor toggle.
+
+**Round 7's best is i, d, phantom partials, duplex, the reflections and touch's full range. The board
+regions are left out.**
+
+- In the best, A0's fundamental is -31 dB under its strongest partial and E1's -26 (Fletcher: -23 at
+  A0, -26 at G1).
+- Stereo correlation 0.87, mono loss 0.30 dB.
+- No clicks in any variant, by the core's count.
+
+### Costs
+
+- **A voice:** about 1 per cent of a core on this machine (the same code timed 0.41 in round 5 on
+  another).
+- **Over the base, as timed:** the board regions 4 to 5 per cent, the best 4.5, each other change under
+  the timer's noise of about 1.5 per cent.
+
+### Next
+
+**The bass hammer.** Its contact, its felt's exponent and its mass in the bass, held to Russell and
+Rossing's bandwidth law and Galembo's partial count. Then the bridge's prompt-stage share in the bass,
+held to Bensa's decays.
+
+### Questions for the owner
+
+1. **Does the taper fix the top's knock?**
+2. **Which change makes the bass stop sounding synthesized?** Or none of them: the diagnostic's first
+   finding, the hammer, is not among them.
+3. **Should key noise be a toggle?**
