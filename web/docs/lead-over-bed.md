@@ -1058,6 +1058,88 @@ On the page as a list, in case one of them is the missing thing:
   the code is the same.
 - **The best's changes:** nothing the timer can see. They set filters and the knock's gain.
 
+### C. The pedal, touch, re-striking and tuning (round 6's addition)
+
+After round 6 was first pushed, the owner's third research arrived (`piano6/research.md`: the pedal, the
+dampers, re-striking, touch and stretch tuning). Four studies were added over round 6's best, in the
+parent session's order, with clips in section C of the page (`study6b.py`). Each measure was first
+seen to fail on a known-wrong input. One null caught a broken measure: the residual read a pure tone as
+-12 dB until it was windowed and its bands followed the model's stretch.
+
+**1. The sustain pedal.** The base has had no pedal since round 3, and every clip so far has been dry.
+Here the phrase is played pedalled as a pianist would, the pedal changing at each chord. While the
+pedal is down, a string register rings in sympathy. It is the research's gated modal design:
+
+- **What it holds:** A0 to F#6, each string's partials under 4 kHz, about 450 resonators at their own
+  stretched frequencies with Bensa's losses. G#6 and up is round 4's halo.
+- **When it is open:** while the pedal is down and its key is not sounding, through a 15 ms damper lag.
+  Once its damper is down it dies at a 0.5 s T60.
+- **What drives it:** the board and the hammer's blow. It is heard in the mid.
+- **Two fixes on the way.** Each resonator's input is scaled by 1 - r: unscaled, a bass partial's gain
+  of about 1e5 buried every note under the register's own decay. And the deep bass strings' loss is
+  floored at C2's.
+
+Held 8 s at 80, pedal up against down:
+
+| | C2 | C3 | C4 | A4 | C6 |
+|---|---|---|---|---|---|
+| T60 change | +1.7 s (+22%) | +5.1 s (+99%) | +1.7 s (+28%) | +0.3 s (+11%) | +0.1 s (+5%) |
+| Residual, no pedal / pedal, dB | -40.6 / -37.8 | -41.5 / -37.0 | -43.7 / -39.1 | -27.0 / -25.4 | -5.9 / -2.4 |
+
+- **The residual rises with the pedal at every key** (+1.6 to +4.6 dB), in the research's direction.
+- **The T60s do not follow the research's register profile.** The middle should gain 2 to 5 s with the
+  bass and the treble under 10 per cent. Here C3 gains 5 s and C4 1.7, C6 is right, and C2 overshoots
+  by 22 per cent.
+- **The pedalled phrase against the dry one is also a slice for part B.** Real pianos are nearly always
+  heard pedalled, so it is the likeliest candidate for "slightly off".
+- **It costs 7.5 per cent of a core**, scalar at the full rate. The research's estimate, with SIMD and
+  the bass at a lower rate, is 0.5 to 2.
+
+**2. The velocity map.** Today the study strikes at 0.5 x 12^(v/127) m/s: 0.51 m/s at v 1, 1.38 at 52,
+3.68 at 102, 6.0 at 127. That is not the SE map. Variant v is the SE map, 2^((v - 52)/25) m/s, capped by
+register at 6.25 m/s to C2, rising to 7.75 above C6.
+
+- **Span:** v widens each key's level from soft to hard from 22 to 25 dB to 31 to 35 dB.
+- **Monotonic:** level rises at every velocity step on every key measured, until A0 and C2 reach
+  their cap, where it goes flat. Today's map rises at every step everywhere.
+
+**3. Re-striking.** The study's renderer has started a fresh set of strings at every strike. A key
+struck while it rings sounds as two unisons, "the classic tell". It now also strikes the same strings
+again (`restrike` in `piano2.h`): the hammer is put back just under the strings where they are, and
+their motion is kept, as Chaigne and Askenfelt do. A repeated middle C, both ways, measured as the
+research asks: the second strike's partials 1 to 8 against a strike from rest.
+
+- **Fresh strings** reproduce a strike from rest exactly (a spread of 0 dB, the null).
+- **The same strings** spread the partials by 19, 15, 7, 5 dB at 30, 100, 250 and 500 ms apart: each partial
+  gains or cancels by where the strings were in their swing.
+
+The build allocates by key whatever the ear says.
+
+**4. Tuning against the bed.** The study's fundamentals are equal-tempered. Concert stretch from the
+model's own B by 2:1 octave matching is A0 -2.2, C2 -1.0, C4 +0.0, C6 +3.2, C7 +10.6, C8 +32.6 cents. The bass stretch is far under the Railsback curve's -30
+cents: round 1's bass B is the low end of the published range, so this is mostly the treble's share.
+The page pairs it against flat over the bed.
+
+**No clicks** in any clip of section C, by the core's count.
+
+**For the port, not built** (from the research):
+
+- **Allocate by key**, not by note-on: each key keeps its strings while they ring, and a re-strike hits
+  them with relative-velocity contact.
+- **Dampers** as a 10 to 20 ms lag with a bounce, a frequency-dependent loss ramped in over 10 to 30 ms,
+  and an amplitude limiter at the damper's gap. Map the pedal (CC64) to that gap for part-pedalling,
+  with post-release T60s scattered around 0.5 s and a longer bass tail.
+- **Una corda:** weight the hammer on the strings at about 0.1, 1 and 1, and soften the felt a little.
+- **The key-bottom knock** timed against hammer contact: up to 35 ms after it when soft, 4 ms before it
+  when loud (round 2's Full had a version, taken out in round 3).
+- **The velocity map** as the SE's, with high-resolution velocity accepted.
+- **No action delay** in live play, under 10 ms of latency and 1 ms of jitter.
+- **Tuning:** ship Concert, Flat and a half-way Match, and export the tuning as MTS or Scala so a
+  layered synth can follow.
+- **A haptic channel:** a low-passed copy of the keybed's signal.
+
+**Further question for the owner:** is the pedalled phrase what was missing?
+
 ### Questions for the owner
 
 1. **Knock:** k1 (2 dB quieter) or k2 (4 dB)?

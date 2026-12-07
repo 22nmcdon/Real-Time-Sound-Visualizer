@@ -221,6 +221,24 @@ Round 5 (7 Dec; "Round 5 of the piano" in the same doc, `web/docs/listening/lead
 - **Julien Bensa et al.** and **Chris Haigh, John Dunkerley and Mark Rogers** (above, round 4): the losses the top
   is fitted to key by key, and the undamped strings the halo keeps, less the struck key's own.
 
+Round 6 (7 Dec; "Round 6 of the piano", section C, after the owner's third research, `piano6/research.md`):
+
+- **Heidi-Maria Lehtonen, Henri Penttinen, Jukka Rauhala and Vesa Välimäki**, "Analysis and modeling of piano
+  sustain-pedal effects", *JASA* 122(3) (2007), and **Richard Parncutt and Werner Goebl**'s summary of it in the
+  *Oxford Handbook of Music Performance* (2022): the pedal lengthens the middle register's decay by 2 to 5 s and
+  barely the bass's or treble's, and raises the residual; the pedal study's targets.
+- **Stefano Zambon, Heidi-Maria Lehtonen and Balázs Bank**, "Simulation of piano sustain-pedal effect by parallel
+  second-order filters", DAFx-08: the string register as a bank of resonators, the design of the pedal's bank.
+- **Bruno H. Repp**, "Acoustics, perception, and production of legato articulation on a computer-controlled grand
+  piano", *JASA* 102(3) (1997): post-release decay about half a second, the bank's damped T60.
+- **Werner Goebl and Roberto Bresin** (above, round 4): the Bösendorfer SE map, MIDI = 52 + 25 log2(FHV), variant v;
+  and **Werner Goebl, Roberto Bresin and Alexander Galembo** (above): the register maxima that cap it.
+- **Antoine Chaigne and Anders Askenfelt** (above): repeated notes by putting the hammer back and keeping the string,
+  the re-strike.
+- **O. L. Railsback**, *JASA* (1938), and **François Rigaud, Bertrand David and Laurent Daudet**, "A parametric model
+  and estimation techniques for the inharmonicity and tuning of the piano", *JASA* (2013): the stretch curve's size
+  (about -30 to +30 cents), against which the model's own 2:1 stretch is set.
+
 - **Balázs Bank, Stefano Zambon and Federico Fontana**, "A Modal-Based Real-Time Piano
   Synthesizer", *IEEE Transactions on Audio, Speech, and Language Processing* 18(4) (2010): the
   cheaper way to sympathetic resonance, named as the way down if its cost matters.

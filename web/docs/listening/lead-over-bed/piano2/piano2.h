@@ -140,6 +140,7 @@ struct Unit {
   double offset = 0;     // where its top sits against the felt, metres
   double y = 0;          // its displacement at the hammer
   double gD = 1, lpD = 0; // the damper's targets once released
+  double g0 = 1, lp0 = 0;  // its undamped loop gain and low pass, for a re-strike after the damper began
   double vin = 0;        // what arrived at the bridge this sample
   double G = 0, uPrev = 0, dPrev = 0;   // its felt's memory (Stulov) and last squeeze (Hunt and Crossley)
   double bridgeIn() {
@@ -181,6 +182,8 @@ struct Voice {
   double topT60 = 0;        // > 0: the aftersound's T60 falls above C5 to this at C7 (log by key)
   bool unisonWide = false;  // the unison's mistuning drawn from 0.3 to 2 cents a key (the research)
   bool bensaHeard = false; // round 6's p (above)
+  double speedOverride = -1; // round 6's v: the hammer's speed, m/s, given by the renderer (the SE map)
+  double tuneCents = 0;      // round 6's tuning: the fundamental this many cents off equal temperament
   bool bensa = false;       // round 4: the top's losses per partial from Bensa et al. (above)
   double bensaShare = 0.8;  // how much of their loss the string takes; the bridge's prompt stage the rest
   double topLight = 0;      // 0..1: the treble hammer's mass towards Chaigne and Askenfelt's above C5 (round 3)
@@ -194,7 +197,7 @@ struct Voice {
     key = k; v = vel; fs = rate; law = h; full = withRest; probe = pr;
     // Round 3's stretch option: Rigaud, David and Daudet's treble law, B = exp(0.0926 m - 13.64), from
     // middle C up, where round 1's law gave about half of it at C7.
-    const double f0 = hzOf(k), w0 = 2 * kPi * f0 / fs;
+    const double f0 = hzOf(k) * std::pow(2.0, tuneCents / 1200), w0 = 2 * kPi * f0 / fs;
     const double B = rigaudB && k >= 60 ? std::exp(0.0926 * k - 13.64) : piano::inharmonicity(k);
     strings = stringsOf(k); R = impedanceOf(k);
     // The loss and dispersion filters, designed exactly as round 1's (piano::GuideVoice::start).
@@ -287,6 +290,7 @@ struct Voice {
       sumW2 += sp.w * sp.w;
       // The damper: the loop loses 140 dB in damperT60 and the felt takes the top first.
       st.gD = st.g * std::exp(-6.91 / piano::damperT60(k) / f0); st.lpD = std::min(0.95, la + 0.5 * (1 - la));
+      st.g0 = st.g; st.lp0 = st.lpA;
     }
     // The bridge: its admittance set so the unison's in-phase motion loses what round 1's did,
     // three times the aftersound's rate more (its kappa), now shared by however many strings.
@@ -317,7 +321,7 @@ struct Voice {
       const double x = std::min(1.0, (k - 72) / 24.0) * topLight;
       felt.M = felt.M * (1 - x) + hammerMass(k) * x;
     }
-    yh = 0; vh = fit ? hammerSpeedFit(v) : hammerSpeed(v); vh0 = vh;
+    yh = 0; vh = speedOverride > 0 ? speedOverride : fit ? hammerSpeedFit(v) : hammerSpeed(v); vh0 = vh;
     // The key meets the keybed 12 ms after the hammer meets the string at 1 m/s and 3 ms before it at
     // 5 m/s (Goebl, Bresin and Galembo, via the research), linear in the speed between: so at forte
     // the knock comes first, and the voice holds the strike back by as much.
@@ -373,6 +377,19 @@ struct Voice {
   }
 
   void release() { if (!released) { released = true; relT = t; } }
+
+  // Round 6's re-strike: the hammer again on the strings already moving, as Chaigne and Askenfelt do (the
+  // hammer put back at rest, the strings kept), so the contact is with the strings' own motion and the unison's
+  // beating carries on. The damper lifts again if it had begun to fall; the felt's memory starts afresh.
+  void restrike(double vel, double speed) {
+    // The hammer starts just under where the strings now are: their displacement at the strike point is
+    // integrated from velocity waves and can carry a small offset, against which a hammer put back at nought
+    // could start in contact or far off.
+    double lowest = 1e30; for (auto& st : u) if (st.share >= 0.5) lowest = std::min(lowest, st.y - st.offset);
+    v = vel; yh = lowest - 1e-7; vh = speed; vh0 = vh; Fprev = 0; hammerOn = true; tStrike = t; released = false; done = false;
+    for (auto& st : u) { st.g = st.g0; st.lpA = st.lp0; st.G = st.uPrev = st.dPrev = 0; }
+    std::fill(Fi.begin(), Fi.end(), 0.0);
+  }
 
   double noise() { seed = seed * 1664525u + 1013904223u; return static_cast<int32_t>(seed) / 2147483648.0; }
 

@@ -11,6 +11,8 @@ CSS = open(os.path.join(os.path.dirname(HERE), "page_css.txt")).read()
 E = html.escape
 LABEL = {m: l for m, l, _ in VARIANTS}
 M = R["measures"]
+RB = json.load(open(os.path.join(HERE, "results6b.json")))
+MB = RB["measures"]
 
 def card(c, cls):
     return ('<div class="clip %s"><div class="name">%s</div><div class="soft">%s</div>'
@@ -39,9 +41,12 @@ clk = tab(["Clicks, every / fast and broadband", "Phrase", "Top alone"],
           + [["The attack and sustain gates", "%d / %d and %d / %d" % (R["gate_clicks"]["attack"]["every"], R["gate_clicks"]["attack"]["fast_broadband"],
               R["gate_clicks"]["sustain"]["every"], R["gate_clicks"]["sustain"]["fast_broadband"]), ""]])
 
+NAMES2 = {"21": "A0", "36": "C2", "60": "C4", "84": "C6", "96": "C7", "108": "C8"}
 MISSING = [
-    ("The sustain pedal", "No pedal at all in this model since round 3: no notes held on by it, and no sympathetic ring of the whole string set when it is down (round 2's Full had one; it went with Full's noises). A piano played with the pedal sounds very different."),
-    ("Re-striking a sounding string", "Every strike is a fresh voice with fresh strings; a key struck again while its note rings does not hit the string that is already moving, so repeated notes do not interact as a piano's do (the chord re-struck clip, below, is this)."),
+    ("The sustain pedal", "No pedal in the base since round 3 (round 2's Full had one). Section C adds it as a study, with the string register's sympathetic ring; every other clip on this page is dry."),
+    ("Dampers as the research describes them", "Ours ramp a loss in over about 40 ms. A real damper lags the key by 10 to 20 ms, bounces, and limits the string's amplitude as it lands, which in the bass re-excites partials the strike point left out; post-release T60s scatter around 0.5 s note to note. Not built."),
+    ("Re-striking a sounding string", "The base starts a fresh voice with fresh strings at every strike, so a key struck again while it rings sounds as two unisons. Section C hears the same strings struck again; the build allocates by key."),
+    ("Una corda", "No soft pedal: a trichord struck on two strings, on softer felt, with a larger aftersound and less beating."),
     ("Velocity's full range", "The hammer runs 0.5 to 6 m/s over the MIDI range; a real pianissimo goes lower and a real fortissimo a little higher, and the timbre's change with touch has been checked only at 1 and 4 m/s."),
     ("Stretch tuning", "Each note is tuned to equal temperament at its fundamental. A piano is tuned stretched (octaves a little wide, growing towards the ends) to match its own inharmonic partials; against your bed's pure sines, a real piano's upper notes would sit slightly sharp, and ours do not."),
     ("The instrument's own early reflections", "No lid, rim or floor: the board radiates straight to the microphone. A grand's lid and rim reflect within a few milliseconds, which colours and widens the sound before any room."),
@@ -95,8 +100,34 @@ reads as adding nothing). Rendering each note alone means the side's bound reads
 <h3>5. A chord held, and re-struck</h3><div class="clips">%(chord)s</div>
 
 <div class="box decide-box"><b>The question.</b> Of the sets in B: <b>which one slice sounds most off</b> - the bass, the middle or the top; the
-strikes or the rest; the strings, the board or the halo; one of the long notes; the held or the re-struck chord? And in it, <b>is the wrong
+strikes or the rest; the strings, the board or the halo; one of the long notes; the held or the re-struck chord; or, in section C, the dry phrase against the pedalled one? And in it, <b>is the wrong
 thing at the start of the notes, in the middle of them, or at the end</b>?</div>
+
+<h2>C. The pedal, touch, re-striking and tuning (your third research)</h2>
+<p>Added to this round after the owner's third research (<code>research.md</code>), each over round 6's best.</p>
+<h3>1. The sustain pedal</h3>
+<p>Every clip before this one was dry. Here the phrase is pedalled as a pianist would, the pedal changed at each chord, and while it is down
+the strings the dampers hold - A0 to F#6, each partial under 4 kHz, about 450 resonators at their own stretched frequencies and Bensa's
+losses - ring in sympathy with the board and the blow, each through a 15 ms damper lag. <b>This is also a slice for part B: pedalled
+against dry.</b></p>
+<div class="clips">%(pedal)s</div>
+%(pedal_t)s
+<h3>2. Touch: the velocity map</h3>
+<p>Today the study strikes at 0.5 &times; 12^(v/127) m/s (0.51 at v 1, 1.38 at 52, 2.26 at 77, 3.68 at 102, 6.0 at 127). The research's map is the
+Bosendorfer SE's, 2^((v - 52)/25) m/s (0.24, 1.0, 2.0, 4.0, 8.0), capped by register at 6.25 m/s to C2 rising to 7.75 above C6. Level by velocity,
+peak 10 ms RMS, v 1 to 127 in steps of 6:</p>
+%(vel_t)s
+<h3>3. Re-striking</h3>
+<p>The study's renderer has started a fresh set of strings at every strike: a key struck while it rings sounds twice, two unisons side by side,
+"the classic tell" by the research. Here middle C struck twice, 30, 100, 250 and 500 ms apart, both ways.</p>
+<div class="clips">%(restrike)s</div>
+%(re_t)s
+<h3>4. Tuning against your bed</h3>
+<p>The study's fundamentals are equal-tempered. Concert stretch from the model's own B by 2:1 octave matching: %(st)s. Round 1's law gives less
+bass stretch than a real piano's Railsback curve (about -30 cents in the low bass), so this is the physics' share, mostly in the treble.</p>
+<div class="clips">%(tune)s</div>
+<p>Clicks, <code>core/tests/pieces/clicks.py</code>'s count: none in any clip of this section. The pedal's bank costs %(bank).1f per cent of a core for
+the instrument, scalar at the full rate (the research's estimate with SIMD and the bass at a lower rate is 0.5 to 2).</p>
 
 <h2>What the model does not do yet</h2>
 <p>If one of these is the missing thing, it would explain why nothing above quite finds it.</p>
@@ -107,5 +138,20 @@ open(os.path.join(HERE, "index.html"), "w").write(page % dict(
     css=CSS, keys=row("keys"), top_c=row("top"), alone=alone(), bed=clip("bed", "ref"), over=row("over"),
     top=top, knock=knock, bass=bass, clk=clk, v=100 * c["base_per_voice"],
     slices=diag("slices"), gates=diag("gates"), parts=diag("parts"), long=diag("long"), chord=diag("chord"),
+    pedal="".join(card(RB["clips"][c], "wet" if "pedal" in c else "ref") for c in ("c-dry", "c-dry-mono", "c-pedal", "c-pedal-mono", "c-dry-over", "c-pedal-over")),
+    pedal_t=tab(["Held 8 s, struck at 80", "T60 no pedal, s", "T60 pedal down, s", "Change", "Residual off the note's partials, 0-2 s, no pedal / pedal, dB"],
+                [[name, "%.1f" % MB["pedal"][k]["t60_off"], "%.1f" % MB["pedal"][k]["t60_on"],
+                  "%+.1f s (%+.0f%%)" % (MB["pedal"][k]["t60_on"] - MB["pedal"][k]["t60_off"], 100 * (MB["pedal"][k]["t60_on"] / MB["pedal"][k]["t60_off"] - 1)),
+                  "%.1f / %.1f" % (MB["pedal"][k]["residual_off_db"], MB["pedal"][k]["residual_on_db"])] for k, name in (("36", "C2"), ("48", "C3"), ("60", "C4"), ("69", "A4"), ("84", "C6"))]),
+    vel_t=tab(["Map", "Key", "Lowest / highest level, dB", "Span, dB", "Rises at every step"],
+              [[("Today" if mod == "base+k1+p" else "SE map (v)"), NAMES2[k], "%.1f / %.1f" % (v["levels"][0], v["levels"][-1]), "%.1f" % v["span_db"],
+                "yes" if v["monotone"] else "no: flat at the register's cap"] for mod, row in MB["velocity"].items() for k, v in row.items()]),
+    restrike="".join(card(RB["clips"][c], "ref" if c == "c-fresh" else "wet") for c in ("c-fresh", "c-same")),
+    re_t=tab(["Apart, ms", "Second strike's partials 1-8 against a strike from rest, fresh strings (dB)", "The same strings (dB)", "Spread, fresh / same, dB"],
+             [[k, " ".join("%+.0f" % x for x in v["fresh_db"]), " ".join("%+.0f" % x for x in v["same_db"]), "%.1f / %.1f" % (v["fresh_spread_db"], v["same_spread_db"])]
+              for k, v in MB["restrike"].items()]),
+    st=", ".join("%s %+.1f" % (n, MB["stretch_cents"][k]) for k, n in (("21", "A0"), ("36", "C2"), ("60", "C4"), ("84", "C6"), ("96", "C7"), ("108", "C8"))) + " cents",
+    tune="".join(card(RB["clips"][c], "ref" if "flat" in c else "wet") for c in ("c-flat-over", "c-stretch-over")),
+    bank=100 * MB["cost"]["bank_per_second"],
     missing="".join("<li><b>%s.</b> %s</li>" % (E(a), E(b)) for a, b in MISSING)))
 print("index.html")

@@ -16,7 +16,7 @@ R5BEST = "base+e1+e3+t1+t2+t3"
 
 def build():
     src = os.path.join(HERE, "piano6_render.cpp")
-    deps = [src, os.path.join(LOB, "piano5", "piano5.h"), os.path.join(LOB, "piano5", "bensa_table.h"), os.path.join(LOB, "piano4", "piano4.h"),
+    deps = [src, os.path.join(HERE, "piano6.h"), os.path.join(LOB, "piano5", "piano5.h"), os.path.join(LOB, "piano5", "bensa_table.h"), os.path.join(LOB, "piano4", "piano4.h"),
             os.path.join(LOB, "piano4", "trim_table.h"), os.path.join(LOB, "piano3", "piano3.h"), os.path.join(LOB, "piano2", "piano2.h"),
             os.path.join(LOB, "piano2", "fit_table.h"), os.path.join(LOB, "piano.h")]
     out = os.path.join(BUILD, "piano6_render")
@@ -25,9 +25,10 @@ def build():
                         "-I", os.path.join(LOB, "piano3"), "-I", os.path.join(LOB, "piano2"), src, "-o", out], check=True)
     return out
 
-def piano6(model, notes, seconds=C.PHRASE_S):
+def piano6(model, notes, seconds=C.PHRASE_S, pedals=()):
+    """A round-6 variant playing `notes` and the sustain pedal's (time, 0|1) events: float64 (n, 2)."""
     exe = build()
-    src = "\n".join("%r %r %d %d" % n for n in notes) + "\n"
+    src = "\n".join(["%r %r %d %d" % n for n in notes] + ["pedal %r %d" % p for p in pedals]) + "\n"
     tag = hashlib.sha1(json.dumps([os.path.getmtime(exe), model, src, seconds]).encode()).hexdigest()[:20]
     cached = os.path.join(CACHE, tag + ".npy")
     if os.path.exists(cached): return np.load(cached)
