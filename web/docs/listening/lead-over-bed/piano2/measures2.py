@@ -35,7 +35,7 @@ import common2 as C2
 import measures as M     # round 1's, its nulls run on import
 
 FS = C2.FS
-HAMMERS = ["pulse", "power", "hc", "stulov"]
+HAMMERS = ["pulse", "power", "hc", "stulov", "fit"]
 KEYS = [21, 36, 48, 60, 72, 84, 96]
 VELS = [30, 80, 120]
 
@@ -166,32 +166,32 @@ def sympathy_measures(model):
 
 def measure():
     res = {"laws": {}, "contact": {}}
-    for model in ["felt", "guide"] + HAMMERS + ["full-power", "full-stulov"]:
+    for model in ["felt", "guide"] + HAMMERS + ["full-fit"]:
         res["laws"][model] = law_measures(model)
         print(model, "C4 levels", res["laws"][model]["60"]["levels_db"], "bright C4 rise %.1f" % res["laws"][model]["bright"]["60"]["rise"], flush=True)
     for model in HAMMERS:
         res["contact"][model] = contact_measures(model)
         c = res["contact"][model]
         print(model, "contact C4", [round(c["60"][str(v)]["contact_ms"], 2) for v in VELS], {k: v for k, v in c.items() if not k[0].isdigit()}, flush=True)
-    for model in ("full-power", "full-stulov"):
+    for model in ("full-fit",):
         res.setdefault("phantoms", {})[model] = phantom_measures(model)
         res.setdefault("sympathy", {})[model] = sympathy_measures(model)
         print(model, res["phantoms"][model], res["sympathy"][model], flush=True)
     # The phantom check's null: a part linear in the note grows by once its growth and must fail.
-    p = res["phantoms"]["full-power"]
+    p = res["phantoms"]["full-fit"]
     assert not (abs(p["note_growth_db"] - 2 * p["note_growth_db"]) < 0.25 * p["note_growth_db"]), "phantom's null"
     # The sympathy check: the undamped strings must lengthen the tail by a decibel or more. Its null:
     # the model without them against itself, which adds nothing and must fail.
-    s = res["sympathy"]["full-power"]
+    s = res["sympathy"]["full-fit"]
     assert not (s["damped_tail_without_db"] - s["damped_tail_without_db"] > 1.0), "sympathy's null"
     for m in res["sympathy"]: res["sympathy"][m]["rings"] = res["sympathy"][m]["undamped_adds_db"] > 1.0
-    # Strings a note, and whether each key's note decays in two stages, on the hammer chosen.
+    # Strings a note, and whether each key's note decays in two stages, on the fitted hammer.
     res["strings"] = {}
     for k in KEYS:
-        y = mono(C2.piano2("stulov", [(0.0, 8.0, k, 90)], 8.0))
+        y = mono(C2.piano2("fit", [(0.0, 8.0, k, 90)], 8.0))
         early, late = stages(env_db(y))
-        res["strings"][str(k)] = {"strings": res["contact"]["stulov"][str(k)]["80"]["strings"],
-                                  "units": res["contact"]["stulov"][str(k)]["80"]["units"],
+        res["strings"][str(k)] = {"strings": res["contact"]["fit"][str(k)]["80"]["strings"],
+                                  "units": res["contact"]["fit"][str(k)]["80"]["units"],
                                   "early_db_per_s": early, "late_db_per_s": late, "two_stage": two_stage(early, late)}
     print("strings", {k: (v["strings"], round(v["early_db_per_s"], 1), round(v["late_db_per_s"], 1), v["two_stage"]) for k, v in res["strings"].items()})
     want = lambda k: 1 if k <= 30 else 2 if k <= 48 else 3

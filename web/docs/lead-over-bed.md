@@ -400,14 +400,42 @@ What the numbers say, since I cannot listen:
 - **The three felts measure alike**: within a decibel on every partial and 5 per cent on contact.
   Where they differ is what the felt keeps: the power law gives back all it takes, so a C7 hammer
   leaves at its full speed; Hunt and Crossley keep a little, Stulov the most (0.72), which is what
-  felt measured does. **Stulov's is the one I would choose**, on that and at the same cost, but
-  the choice is the owner's ear's; *Full* uses it.
+  felt measured does. Of the three, Stulov's is the one I would choose, on that and at the
+  same cost.
+
+**A fourth, fitted to the owner's research** (`piano2/research.md`, which arrived during the
+round). It says to choose one hammer-mass source and fit the felt to measured contact times:
+about 4 ms in the bass, 2 ms at middle C forte and under 1 ms at the top, varying about 20 per
+cent either way from piano to fortissimo at middle C (Askenfelt and Jansson). The three above
+touch for about half that. *Fitted* is Stulov's law on PASP's hammer masses (about 11 g in the
+bass to 5 g at the top, two to three times Chaigne and Askenfelt's: an equivalent mass against a
+weighed head), a speed of 0.5 to 6 m/s, and the felt's stiffness bisected key by key until a
+strike at 100 touches for the target (`fit_hammer.py`, `fit_table.h`; all thirteen keys within 2
+per cent).
+
+| Struck 30 / 80 / 120 | C2 | C4 | C6 | C7 |
+|---|---|---|---|---|
+| Contact, ms | 5.5 / 4.3 / 3.8 | 2.85 / 2.19 / 1.85 | 1.98 / 1.33 / 1.04 | 1.79 / 1.08 / 0.75 |
+
+Middle C's contact moves +30 and -16 per cent around mezzo, near the measured 20. Partials 6-12
+against 1-3 now rise 12 dB at C2 and 13 at C4 from soft to hard (the literature felts: 3 and 8 to
+10), so the bass brightens with force as a real one does. The cost is that it is darker: middle
+C's centroid is 330 Hz soft and 430 hard, against 540 and 700 for Stulov's on the lighter hammer
+and 530 and 690 for round 1's C, and its third partial sits 19 dB under the first. A 2 ms contact
+on a 3.8 ms period low-passes hard, which the research itself predicts. coopiano's steeper felt
+(p from 2.85 to 3.7), refitted to the same contacts, was tried: middle C's third partial came up
+7 dB, but its contact then swung +39 and -18 per cent, and C6 went darker, so the fit keeps
+Chaigne and Askenfelt's exponents. **Fitted is the one I would choose**, because it is held to
+measurement rather than to a guess. If it sounds dull to the owner, Stulov's on the lighter
+hammer is the brighter answer. *Full* is built on Fitted.
 
 ### 2. Strings in parallel
 
 **One string a note from A0 to F#1, two from G1 to C3, three from C#3 up** - the ten, eighteen and
-sixty that HyperPhysics gives for a grand (makes differ; an Acoustics Today article describes one
-with ten and fifteen). Each string is a little out of tune with its neighbours (within about a
+sixty that HyperPhysics gives for a grand. Makes differ. An Acoustics Today article describes one
+with ten and fifteen. coopiano uses one below MIDI 31 and two below 41. The research's Steinway D
+figure is 8 single, 5 double and 7 wound triple; it comes from a forum post, is unverified, and
+could not be checked against Conklin (1996) here. Each string is a little out of tune with its neighbours (within about a
 cent, a fixed scatter by key), all end on one bridge, and the bridge's admittance is set so the
 unison's in-phase motion loses what round 1's did (three times the aftersound's rate more), now
 shared by however many strings there are. The out-of-phase motion does not move the bridge, so
@@ -423,9 +451,9 @@ second.
 | Key | A0 | C2 | C3 | C4 | C5 | C6 | C7 |
 |---|---|---|---|---|---|---|---|
 | Strings | 1 | 2 | 2 | 3 | 3 | 3 | 3 |
-| Fall in the first second / from 3 to 7.5 s, dB/s | 7.2 / 2.2 | 8.6 / 2.0 | 13.1 / 4.2 | 25.0 / 5.5 | 29.6 / 9.1 | 23.4 / 16.0 | 32.5 / 12.3 |
+| Fall in the first second / from 3 to 7.5 s, dB/s | 5.8 / 3.4 | 7.6 / 1.7 | 11.4 / 2.9 | 22.1 / 4.2 | 39.1 / 9.1 | 21.4 / 16.0 | 29.7 / 7.5 |
 
-Two stages at every key but C6, where both stages are steep (struck at 90, Stulov). A three-string
+Two stages at every key but C6, where both stages are steep (struck at 90, the fitted hammer). A three-string
 note also beats - a cent apart is a beat every seven seconds at middle C - which is the shimmer of
 a held unison and is why the measure reads the whole note, not the fundamental's band.
 
@@ -435,30 +463,37 @@ a held unison and is why the measure reads the whole note, not the fundamental's
   stiffness), driven by the force on the bridge from every voice and heard through it, one-way
   (back into the voices it would be a few per cent, and one-way cannot run away). Undamped above
   F6 always, every key with the pedal down, less the keys sounding. After a C major chord struck
-  and damped, the top strings leave a tail 39 dB under the strike where there was none; with the
-  pedal down they add half a decibel to the held notes' own tail. The first coupling tried left
-  the damped chord's tail 29 dB under, too loud for a chord a real piano damps.
+  and damped, the top strings leave a tail 31 dB under the strike where there was none. With the
+  pedal down they add a tenth of a decibel to the held notes' own tail, a halo far quieter than the
+  research's coopiano-against-Pianoteq comparison suggests a piano has. The coupling was set on the
+  literature hammers, where the tail sat 39 dB under. A first try left it 29 dB under, too loud for
+  a chord a real piano damps. The research recommends a shared bank of 8 to 16 partials a key, which
+  is the next form of this.
 - **Phantom partials** in the bass (Conklin; Bank and Sujbert): the square of the bridge force,
   without its DC, flat and through a resonance at sixteen times the fundamental, fading out by
-  middle C. At C2 struck hard they are 31 dB under the note, and they grow 32.4 dB from 40 to 120
-  where the note grows 16.3: twice, as a product of the string's motion must (the measure's null,
-  a part linear in the note, grows once and fails).
+  G#3 as coopiano's do (the research). At C2 struck hard they are 27 dB under the note, and they
+  grow 32.9 dB from 40 to 120 where the note grows 16.0: twice, as a product of the string's motion
+  must (the measure's null, a part linear in the note, grows once and fails).
 - **The knock** of the key meeting the keybed and the blow reaching the board (round 1's B's
-  thump, after Askenfelt's transient components), by the hammer's speed squared, louder low.
+  thump, after Askenfelt's transient components), by the hammer's speed squared, louder low,
+  **timed by velocity** (Goebl, Bresin and Galembo, via the research). It comes 12 ms after the
+  hammer meets the string at 1 m/s and 3 ms before it at 5 m/s, so at forte the voice holds its
+  strike back by as much.
 - **The damper landing** over about 40 ms, the felt taking the top first, with a soft low knock.
   (This ramp is in all the round-2 strings; the knock only in *Full*.)
 - **A board of 32 resonances**, round 1's ten and twenty-two more up to about 4.5 kHz.
 
 ### What it costs
 
-Per voice, sixteen notes held ten seconds at 48 kHz, as round 1 measured: **0.26 to 0.32 per cent
-of a core**, against round 1's C at 0.15. The difference is the third string; the hammer costs
-nothing measurable, since it acts for a few milliseconds and is then gone. *Full* is 0.32 a voice
-(the phantoms and the knock). The sympathetic strings are a hand's, not a voice's: **1.1 per cent
-of a core with the pedal up** (the twenty above F6) and **2.6 with it down** (all but the sounding
-ones) - each plain string about two-thirds of a voice's string. If that matters, Bank, Zambon and
-Fontana's modal sympathetic resonance (a few resonators a string, only near the played notes'
-partials) is the way down.
+Per voice, sixteen notes held ten seconds at 48 kHz, as round 1 measured: **0.27 to 0.31 per cent
+of a core** for every hammer, against round 1's C at 0.15. The difference is the third string. The
+hammer costs nothing measurable, since it acts for a few milliseconds and is then gone, as the
+research predicted. *Full* is 0.31 a voice (the phantoms and the knock). The sympathetic strings
+are a hand's, not a voice's: **0.75 per cent of a core with the pedal up** (the twenty above F6)
+and **2.5 with it down** (all but the sounding ones). Each plain string costs about two-thirds of
+a voice's string. For scale, faust-coopiano reports 2.0 per cent a voice natively and 10 to 38 for
+its shared body. If the sympathetic cost matters, Bank, Zambon and Fontana's modal bank (a few
+resonators a string) is the way down.
 
 ### Pitch moves, for C
 
@@ -475,27 +510,33 @@ struck again at its pitch). None of this drove the sound.
 
 No recording of a real piano was fetched to hold these against: none freely licensed was
 reachable from the session (round 1's Salamander download was refused; this round's fetch of
-Chaigne and Askenfelt's paper was too). Not tried: a bridge with a reactive admittance (Weinreich's
+Chaigne and Askenfelt's paper was too). coopiano and faust-coopiano (MIT) were read for method,
+their READMEs and part of `piano.hpp`; no code was taken. Not taken from the research yet: the loss
+filter fitted per partial, Rauhala's closed-form dispersion, a soundboard in regions, and
+oversampling the contact above C6. Not tried: a bridge with a reactive admittance (Weinreich's
 real-valued bridge locks or beats; a reactive one shapes how), Rauhala and Välimäki's dispersion
 design in place of the search, a loss filter fitted at more than two points, longitudinal modes
-as their own strings, and the bass's brightness when struck hard (partials 6-12 rise only 3 to 4
-dB at C2, where a real bass clangs; its brightness is in partials 20 and up, which the measure
-does not read).
+as their own strings, and the bass's brightness when struck hard on the literature felts (partials 6-12
+rise only 3 to 4 dB at C2). The fitted hammer answers that one, by 12 dB.
 
 ### Recommendation
 
-**Take round 2's strings struck by Stulov's hammer as the piano's voice**, if the owner hears the
-hammer as what was missing; the three felts are a choice for the ear and cost the same. Keep
+**Take round 2's strings struck by the fitted hammer as the piano's voice**, if the owner hears
+the hammer as what was missing. If it sounds dull, take Stulov's law on the lighter hammer. Every
+felt costs the same. Keep
 *Full*'s parts one at a time by ear: the knock and the damper are cheap; the sympathetic strings
-are a hand's 1 to 2.6 per cent and only worth it if heard. Next round, if wanted: the bass's
-brightness, a reactive bridge, and a recording to fit against if one can be reached.
+are a hand's 0.75 to 2.5 per cent and only worth it if heard. Next round, if wanted: the
+research's ranks 4, 5 and 8 (the loss fitted per partial, Rauhala's dispersion, a board in
+regions), a reactive bridge, and a recording to fit against if one can be reached.
 
 ### Questions for the owner
 
 1. **Does the hammer stop it sounding plucked?** Round 1's C, the strings with the old pulse and
    the three hammers are side by side; the second tells you whether it was the strike or the
    strings.
-2. **Can you hear the three felts apart?** *Recommended: Stulov*, if not.
+2. **Fitted, or the literature's felts?** Fitted is held to the measured contact times and is
+   darker; the three literature felts are brighter and sound alike to the measures.
+   *Recommended: Fitted*, unless it is dull to you.
 3. **Full: a piano in a room, or only busier?** And if better, which part - the halo with the
    pedal, the knock, the bass?
 4. **Is it a piano yet?** If not, what is most wrong: the attack, the tail, the top, the bass?

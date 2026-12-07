@@ -22,7 +22,8 @@ VARIANTS = [
     ("power", "Round 2 hammer: power law", "The strings, struck by a felt hammer that interacts with them: F = K d^p (Chaigne and Askenfelt)."),
     ("hc", "Round 2 hammer: Hunt-Crossley", "The same, the felt losing energy as it is squeezed fast (Hunt and Crossley)."),
     ("stulov", "Round 2 hammer: Stulov", "The same, the felt with a memory, stiffer to a fast blow (Stulov)."),
-    ("full-stulov", "Round 2 full: Stulov and the rest", "Stulov's hammer, sympathetic strings, the bass's phantom partials, the knock, the damper landing, a 32-resonance board."),
+    ("fit", "Round 2 hammer: fitted", "Stulov's felt on the research's hammer masses, its stiffness fitted key by key to Askenfelt and Jansson's contact times (4 ms bass, 2 ms middle C, under 1 ms top)."),
+    ("full-fit", "Round 2 full: fitted and the rest", "The fitted hammer, sympathetic strings, the bass's phantom partials, the knock, the damper landing, a 32-resonance board."),
 ]
 PEDALS = [(0.1, 1), (1.98, 0), (2.1, 1), (3.98, 0), (4.1, 1), (5.98, 0), (6.1, 1), (9.0, 0)]
 
@@ -55,9 +56,9 @@ def cost():
         open(path, "w").write(C2.notes_text(ns, [(0.0, 1)] if pedal else []))
         return min(json.loads(subprocess.run([C2.PIANO2, "cost", model, str(C2.FS), "10", path], check=True,
                                              capture_output=True, text=True).stdout)["work"] for _ in range(5))
-    out = {m: run(m, 0) / 160.0 for m in ("pulse", "power", "hc", "stulov", "full-stulov-nos")}
-    out["sympathy_up_per_second"] = (run("full-stulov", 0) - run("full-stulov-nos", 0)) / 10.0
-    out["sympathy_down_per_second"] = (run("full-stulov", 1) - run("full-stulov-nos", 1)) / 10.0
+    out = {m: run(m, 0) / 160.0 for m in ("pulse", "power", "hc", "stulov", "fit", "full-fit-nos")}
+    out["sympathy_up_per_second"] = (run("full-fit", 0) - run("full-fit-nos", 0)) / 10.0
+    out["sympathy_down_per_second"] = (run("full-fit", 1) - run("full-fit-nos", 1)) / 10.0
     print(out, flush=True)
     return out
 
@@ -75,12 +76,12 @@ def main():
         res["clips"]["over-" + model] = clip("over-" + model, mix, label + " over the bed", "over", what=what)
     lab = "Round 2 full, with the pedal"
     what = "As Round 2 full, the sustain pedal changed at each chord (down 0.1 s after it, up just before the next)."
-    x = C.match(C2.piano2("full-stulov", phrase, C.PHRASE_S, PEDALS), -23)
+    x = C.match(C2.piano2("full-fit", phrase, C.PHRASE_S, PEDALS), -23)
     res["clips"]["alone-pedal"] = clip("alone-pedal", x, lab, "alone", what=what)
-    res["clips"]["over-pedal"] = clip("over-pedal", bed + C.match(C2.piano2("full-stulov", phrase, C.PHRASE_S, PEDALS), -24), lab + " over the bed", "over", what=what)
+    res["clips"]["over-pedal"] = clip("over-pedal", bed + C.match(C2.piano2("full-fit", phrase, C.PHRASE_S, PEDALS), -24), lab + " over the bed", "over", what=what)
     # The force each hammer puts into middle C and C2, for the page's drawing.
     res["forces"] = {}
-    for model in ("pulse", "power", "hc", "stulov"):
+    for model in ("pulse", "power", "hc", "stulov", "fit"):
         for key in (36, 60, 84):
             for v in (30, 80, 120):
                 f = C2.probe(model, key, v)["force"]

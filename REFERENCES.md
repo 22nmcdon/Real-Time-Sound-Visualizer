@@ -163,6 +163,22 @@ Round 2 (7 Dec; "Round 2 of the piano" in the same doc, `web/docs/listening/lead
   resonance near sixteen times the fundamental.
 - **Anders Askenfelt**, "Observations on the transient components of the piano tone", *STL-QPSR*
   34(4) (1993): the knock of the key and the blow on the frame, *Full*'s knock.
+- **The owner's research**, 7 Dec (`web/docs/listening/lead-over-bed/piano2/research.md`): the rank
+  of what to build by what it gives for its cost, and the case for fitting the felt to contact times.
+- **Anders Askenfelt and Erik V. Jansson** (above), as given in Askenfelt's *Five Lectures on the
+  Acoustics of the Piano* (KTH): contact times of about 4 ms in the bass, 2 at middle C forte and
+  under 1 at the top, varying about 20 per cent from p to ff, the fitted hammer's targets.
+- **Julius O. Smith III**, *Physical Audio Signal Processing* (online book), "Piano Hammer
+  Modeling": the hammer mass by key, after Stulov, m = 11.074 - 0.074 n + 0.0001 n^2 g, the fitted
+  hammer's masses.
+- **Werner Goebl, Roberto Bresin and Alexander Galembo**, "Touch and temporal behavior of grand
+  piano actions", *JASA* 118(2) (2005): the key reaches the keybed 12 ms after the hammer meets the
+  string at 1 m/s and 3 ms before it at 5 m/s, the timing of *Full*'s knock.
+- **coopiano** (C++17, MIT, github.com/peterc/coopiano) and its Faust port **faust-coopiano**
+  (github.com/sletz/faust-coopiano), by their GitHub owners `peterc` and `sletz`: the closest open analogues, read for method
+  only (no code taken). From them: phantoms below G#3, a felt exponent of 2.85 to 3.7 (tried and
+  set aside), one string below MIDI 31 and two below 41, and 2.0 per cent of a core a voice as a
+  measured cost to set ours against.
 - **Balázs Bank, Stefano Zambon and Federico Fontana**, "A Modal-Based Real-Time Piano
   Synthesizer", *IEEE Transactions on Audio, Speech, and Language Processing* 18(4) (2010): the
   cheaper way to sympathetic resonance, named as the way down if its cost matters.

@@ -1,11 +1,11 @@
 // Round 2's pianos rendered offline (piano2.h). Study-only.
 //
 //   piano2_render render MODEL RATE SECONDS NOTES OUT
-//   piano2_render probe  MODEL RATE KEY VELOCITY FORCE_OUT     prints one line of JSON
+//   piano2_render probe  MODEL RATE KEY VELOCITY FORCE_OUT [LOG10K]   prints one line of JSON
 //   piano2_render cost   MODEL RATE SECONDS NOTES               prints seconds of work, the voices, the rest
 //
-// MODEL is pulse, power, hc or stulov (the strings and that hammer), or full-power, full-hc or
-// full-stulov (that hammer and the rest of the piano: sympathetic strings, phantoms, the damper's
+// MODEL is pulse, power, hc, stulov or fit (the strings and that hammer), or full-power, full-hc,
+// full-stulov or full-fit (that hammer and the rest of the piano: sympathetic strings, phantoms, the damper's
 // landing, the 32-resonance board). The first four are heard through round 1's ten-resonance
 // board, so the hammers differ from each other and from round 1's C only in hammer and strings.
 // NOTES is a line a note, "onset length key velocity", or "pedal time 0|1" for the sustain pedal.
@@ -23,6 +23,7 @@ struct Pedal { double t; bool down; };
 
 static piano2::Hammer lawOf(const std::string& m) {
   if (m.find("pulse") != std::string::npos) return piano2::Hammer::Pulse;
+  if (m.find("fit") != std::string::npos) return piano2::Hammer::Fit;
   if (m.find("stulov") != std::string::npos) return piano2::Hammer::Stulov;
   if (m.find("hc") != std::string::npos) return piano2::Hammer::HC;
   return piano2::Hammer::Power;
@@ -39,6 +40,7 @@ int main(int argc, char** argv) {
 
   if (verb == "probe") {
     piano2::Probe pr; piano2::Voice v;
+    if (argc > 7) v.fitOverride = std::atof(argv[7]);   // fit_hammer.py's trial felt
     v.start(std::atoi(argv[4]), std::atof(argv[5]) / 127.0, fs, law, full, &pr);
     for (int i = 0; i < static_cast<int>(0.08 * fs); i++) v.step();
     std::FILE* f = std::fopen(argv[6], "wb"); std::fwrite(pr.force.data(), sizeof(float), pr.force.size(), f); std::fclose(f);

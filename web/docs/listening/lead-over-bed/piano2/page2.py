@@ -9,8 +9,8 @@ M = json.load(open(os.path.join(HERE, "measures2.json")))
 CSS = open(os.path.join(os.path.dirname(HERE), "page_css.txt")).read()
 E = html.escape
 COLS = [("felt", "Felt piano"), ("guide", "Round 1's C"), ("pulse", "Strings, old pulse"), ("power", "Power law"),
-        ("hc", "Hunt-Crossley"), ("stulov", "Stulov"), ("full-stulov", "Full")]
-HAM = ["pulse", "power", "hc", "stulov"]
+        ("hc", "Hunt-Crossley"), ("stulov", "Stulov"), ("fit", "Fitted"), ("full-fit", "Full")]
+HAM = ["pulse", "power", "hc", "stulov", "fit"]
 
 def clip(cid, cls="proto"):
     c = R["clips"][cid]
@@ -47,7 +47,7 @@ def table(rows, cols=COLS):
 
 L = M["laws"]; K = M["contact"]; cost = R["cost"]
 def cpct(m):
-    if m == "full-stulov": return 100 * cost["full-stulov-nos"]
+    if m == "full-fit": return 100 * cost["full-fit-nos"]
     if m == "guide": return 0.15
     return 100 * cost[m] if m in cost else None
 laws = table([
@@ -68,7 +68,7 @@ S = M["strings"]
 strings = '<div class="scroll"><table><tr><th>Key</th><th>Strings</th><th>Units</th><th>Fall, first second, dB/s</th><th>Fall, 3 to 7.5 s, dB/s</th><th>Two stages</th></tr>%s</table></div>' % "".join(
     "<tr><th>%s</th><td class=\"n\">%d</td><td class=\"n\">%d</td><td class=\"n\">%.1f</td><td class=\"n\">%.1f</td><td>%s</td></tr>"
     % (k, v["strings"], v["units"], v["early_db_per_s"], v["late_db_per_s"], "yes" if v["two_stage"] else "no") for k, v in S.items())
-ph = M["phantoms"]["full-stulov"]; sy = M["sympathy"]["full-stulov"]
+ph = M["phantoms"]["full-fit"]; sy = M["sympathy"]["full-fit"]
 contacts = "".join('<div class="panel"><b>%s, %s</b>%s</div>' % (E(dict(COLS)[m]), n, force_svg(m, k))
                    for m in HAM for k, n in ((36, "C2"), (60, "C4"), (84, "C6")))
 
@@ -79,10 +79,12 @@ page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 built and no preset changed. Round 2 refines C, the waveguide strings, in the order you gave: a hammer instead of a pluck, the strings
 a piano has, then the rest of the piano.</p>
 
-<div class="box judgement-box"><b>What to listen for.</b> First, <i>Round 1's C</i> against <i>Strings, old pulse</i> against the three
-hammers: does the hammer stop it sounding plucked, and is that the hammer or the strings? Then whether the three felts differ to your ear at
-all (they measure within a decibel of each other), and last whether <i>Full</i>, with the sympathetic strings and the pedal, sounds more like
-a piano in a room or only busier.</div>
+<div class="box judgement-box"><b>What to listen for.</b> First, <i>Round 1's C</i> against <i>Strings, old pulse</i> against the
+hammers: does the hammer stop it sounding plucked, and is that the hammer or the strings? Then the three literature felts against each
+other (they measure within a decibel) and against <i>Fitted</i>, the same felt law on your research's heavier hammers, its stiffness fitted
+key by key to the contact times Askenfelt and Jansson measured: longer contacts, so darker, but brightening more with force in the bass
+and middle. Last, whether <i>Full</i> (built on <i>Fitted</i>), with the sympathetic strings and the pedal, sounds more like a piano in a
+room or only busier.</div>
 
 <div class="box numbers-box"><b>How the clips were made and matched.</b>
 <ul>
@@ -118,7 +120,7 @@ second contact follows the first.</p>
 %(laws)s
 <h3>Strings a note, and the two-stage decay</h3>
 <p>One string from A0 to F#1, two from G1 to C3, three from C#3 up (the count HyperPhysics gives for a grand). A lone string decays in two
-stages through its two polarisations; a unison through its coupling at the bridge. Struck at 90, Stulov's hammer.</p>
+stages through its two polarisations; a unison through its coupling at the bridge. Struck at 90, the fitted hammer.</p>
 %(strings)s
 <div class="box numbers-box"><b>The rest of the piano, in Full.</b> The bass's phantom partials at C2 are %(ph).0f dB under the note
 struck hard, and grow %(phg).1f dB from 40 to 120 where the note grows %(ng).1f (twice, as a product of the string's motion should).
@@ -129,7 +131,8 @@ there was none; with the pedal down the other strings add %(sp).1f dB to the tai
 <h2>6. Questions for you</h2>
 <div class="box decide-box"><ol>
 <li><b>Does the hammer stop it sounding plucked?</b> Compare round 1's C, the strings with the old pulse and the three hammers.</li>
-<li><b>Can you hear the three felts apart?</b> If not, recommended: Stulov's (the felt as it was measured, the same cost).</li>
+<li><b>Fitted or the literature's felts?</b> Fitted matches the measured contact times and is darker; the three literature felts are
+brighter and measure alike. Recommended: Fitted, unless it sounds dull to you, in which case Stulov's.</li>
 <li><b>Full: better, or only busier?</b> If better, which part (the halo with the pedal, the knock, the bass)?</li>
 <li><b>Is it a piano yet?</b> If not, what is most wrong: the attack, the tail, the brightness of the top, the bass?</li>
 </ol></div>

@@ -16,7 +16,7 @@ for d in (BUILD, CACHE, AUDIO): os.makedirs(d, exist_ok=True)
 
 def _build():
     out, src = os.path.join(BUILD, "piano2_render"), os.path.join(HERE, "piano2_render.cpp")
-    deps = [src, os.path.join(HERE, "piano2.h"), os.path.join(C.HERE, "piano.h")]
+    deps = [src, os.path.join(HERE, "piano2.h"), os.path.join(HERE, "fit_table.h"), os.path.join(C.HERE, "piano.h")]
     if not os.path.exists(out) or os.path.getmtime(out) < max(map(os.path.getmtime, deps)):
         subprocess.run(["g++", "-std=c++17", "-O2", "-I", HERE, src, "-o", out], check=True)
     return out

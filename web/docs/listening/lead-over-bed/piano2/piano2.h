@@ -39,13 +39,17 @@
 #pragma once
 #include "../piano.h"
 #include <array>
+#include "fit_table.h"
 
 namespace piano2 {
 
 using piano::kPi;
 using piano::hzOf;
 
-enum class Hammer { Pulse, Power, HC, Stulov };
+// Fit is Stulov's law on the owner's research's numbers (piano2/research.md, 7 Dec): the hammer
+// masses PASP quotes from Stulov, a speed range of 0.5 to 6 m/s, and the felt's stiffness fitted
+// key by key (fit_table.h, fit_hammer.py) to Askenfelt and Jansson's contact times.
+enum class Hammer { Pulse, Power, HC, Stulov, Fit };
 
 // ---------------------------------------------------------------------------
 // The piano's dimensions by key. Speaking lengths after the usual scaling (a
@@ -79,6 +83,25 @@ inline double feltP(int key) { const double k[] = { 36, 60, 96 }, v[] = { 2.3, 2
 // The hammer's speed at the string from a MIDI velocity: 0.3 m/s at the softest, 5.4 at the
 // hardest, a ratio per step (the range Askenfelt and Jansson measured from pp to ff).
 inline double hammerSpeed(double v01) { return 0.3 * std::pow(18.0, std::clamp(v01, 0.0, 1.0)); }
+// The fitted hammer's: 0.5 to 6 m/s, as the research advises.
+inline double hammerSpeedFit(double v01) { return 0.5 * std::pow(12.0, std::clamp(v01, 0.0, 1.0)); }
+// PASP's hammer mass by key number n (1 to 88), after Stulov: about 11 g in the bass and 5 at the top.
+// Two to three times Chaigne and Askenfelt's at C4: a head's equivalent mass against its weighed one.
+inline double hammerMassFit(int key) { const double n = key - 20; return (11.074 - 0.074 * n + 0.0001 * n * n) * 1e-3; }
+// The contact times the fit aims at, struck at 100: about 4 ms in the bass, 2 at middle C forte and
+// 0.7 at the top (Askenfelt and Jansson: "from about 4 ms in the bass to less than 1 ms in the highest
+// treble"), log-linear by key between.
+inline double contactTarget(int key) {
+  if (key <= 36) return 4.0;
+  return key <= 60 ? 4.0 * std::pow(0.5, (key - 36) / 24.0) : 2.0 * std::pow(0.35, (key - 60) / 48.0);
+}
+inline double fitLog(int key) {
+  if (kFitN == 1) return kFitLog[0];
+  if (key <= kFitKeys[0]) return kFitLog[0];
+  for (int i = 1; i < kFitN; i++) if (key <= kFitKeys[i])
+    return kFitLog[i - 1] + (kFitLog[i] - kFitLog[i - 1]) * (key - kFitKeys[i - 1]) / (kFitKeys[i] - kFitKeys[i - 1]);
+  return kFitLog[kFitN - 1];
+}
 // Hunt and Crossley's damping, s/m: enough to lose about a fifth of the hammer's speed to the felt
 // at a mezzo-forte strike (their restitution law, e = 1 - (2/3) mu v).
 constexpr double kHCMu = 0.2;
@@ -154,6 +177,8 @@ struct Voice {
   Probe* probe = nullptr; bool inContact = false; double contactStart = 0;
 
   bool noPhantom = false;   // the study's switch for measuring the phantoms by what they add
+  double fitOverride = -99;  // fit_hammer.py's: log10 of the felt's factor, in place of the table's
+  double tStrike = 0, tKnock = 0;   // when the hammer meets the string and the key the keybed, from the voice's start
   void start(int k, double vel, double rate, Hammer h, bool withRest, Probe* pr = nullptr) {
     key = k; v = vel; fs = rate; law = h; full = withRest; probe = pr;
     const double f0 = hzOf(k), B = piano::inharmonicity(k), w0 = 2 * kPi * f0 / fs;
@@ -219,12 +244,24 @@ struct Voice {
     const double c = std::min(0.2, (strings == 1 ? 5.0 : 3.0) * s1 / f0);
     gB = c / (2 * R * sumW2);
     // The hammer.
-    felt.law = h; felt.M = hammerMass(k); felt.p = feltP(k);
+    const bool fit = h == Hammer::Fit;
+    if (fit) h = Hammer::Stulov;
+    felt.law = h; felt.M = fit ? hammerMassFit(k) : hammerMass(k); felt.p = feltP(k);
+    // The fitted felt keeps Chaigne and Askenfelt's exponents. coopiano's steeper ones (2.85 at A0 to
+    // 3.7 at C8), refitted to the same contact times, were tried on 7 Dec: middle C's third partial
+    // came up 7 dB, but its contact swung +39 / -18 per cent around mezzo, past Askenfelt and
+    // Jansson's +/-20, and C6 went darker.
     // K is the felt against one string; the hammer's face spreads across the unison, so each string
     // meets a strip of it, a third (or a half) of the felt's stiffness. Without this the contact was
     // half what Askenfelt and Jansson measured at middle C.
     felt.K = (h == Hammer::Stulov ? feltK(k) / (1 - kStulovEps) : feltK(k)) / std::pow(strings, kSpread);
-    yh = 0; vh = hammerSpeed(v); vh0 = vh; Fprev = 0; t = 0; hammerOn = true; Fi.assign(u.size(), 0.0);
+    if (fit) felt.K *= std::pow(10.0, fitOverride > -90 ? fitOverride : fitLog(k));
+    yh = 0; vh = fit ? hammerSpeedFit(v) : hammerSpeed(v); vh0 = vh;
+    // The key meets the keybed 12 ms after the hammer meets the string at 1 m/s and 3 ms before it at
+    // 5 m/s (Goebl, Bresin and Galembo, via the research), linear in the speed between: so at forte
+    // the knock comes first, and the voice holds the strike back by as much.
+    { const double off = std::clamp(12.0 - 15.0 * (vh - 1.0) / 4.0, -3.0, 14.0) * 1e-3;
+      tStrike = full && off < 0 ? -off : 0; tKnock = full ? std::max(0.0, off) : 0; } Fprev = 0; t = 0; hammerOn = true; Fi.assign(u.size(), 0.0);
     if (probe) probe->vIn = vh;
     if (h == Hammer::Pulse) {
       // Round 1's pulse (a raised cosine 0.8 of round 1's contact time long), scaled so that it
@@ -241,7 +278,8 @@ struct Voice {
     // about 16 dB under it at the hardest strike and 20 dB further under at a mezzo-forte. Through a
     // resonance at the longitudinal fundamental (about sixteen times the transverse, Conklin) as
     // well as flat.
-    phantomK = full && !noPhantom ? 0.15 / (2 * R * 4.0) * std::clamp((64 - k) / 16.0, 0.0, 1.0) : 0.0;
+    // Below G#3 only, as coopiano runs them (the research), fading in over the octave under it.
+    phantomK = full && !noPhantom ? 0.15 / (2 * R * 4.0) * std::clamp((56 - k) / 12.0, 0.0, 1.0) : 0.0;
     lres = piano::Biquad::band(fs, std::min(16 * f0, 0.4 * fs), 25.0, 1.0);
     seed = 2166136261u ^ static_cast<uint32_t>(k * 977 + static_cast<int>(vel * 1000));
   }
@@ -284,7 +322,7 @@ struct Voice {
     double aIn[3 * 2], bIn[3 * 2];
     for (std::size_t i = 0; i < u.size(); i++) { aIn[i] = -u[i].A.read(u[i].nA); bIn[i] = u[i].Bb.read(u[i].nBb); }
     double Ftot = 0;
-    if (hammerOn) {
+    if (hammerOn && t >= tStrike) {
       // The hammer moves under last sample's force (symplectic Euler); each string's force is then
       // solved implicitly against that position, since the string answers a force at once.
       vh -= Fprev / felt.M * dt; yh += vh * dt;
@@ -322,7 +360,7 @@ struct Voice {
         if (Fsum <= 0 && inContact) { inContact = false; probe->contacts.push_back({ contactStart, t }); if (probe->contacts.size() == 1) probe->vOut = vh; }
       }
       // Done once it is well clear and going away, or after 60 ms whatever it is doing.
-      if ((vh < 0 && worst < -2e-3) || t > 0.06) {
+      if ((vh < 0 && worst < -2e-3) || t - tStrike > 0.06) {
         hammerOn = false; Fprev = 0;
         if (probe && inContact) { inContact = false; probe->contacts.push_back({ contactStart, t }); }
         std::fill(Fi.begin(), Fi.end(), 0.0);
@@ -360,11 +398,12 @@ struct Voice {
         dcY = q - dcX + 0.9995 * dcY; dcX = q;               // no DC: the tension's mean is not heard
         y += 0.5 * dcY + 0.5 * lres.step(dcY);
       }
-      if (t < 0.06) {
+      if (t >= tKnock && t < tKnock + 0.06) {
+        const double tk = t - tKnock;
         // The knock: the key meeting the keybed and the hammer's blow reaching the board through the
         // frame, a short low noise by the hammer's speed, louder in the bass (round 1's B; Askenfelt's
         // transient components). Scaled to the bridge force a mezzo-forte strike makes.
-        const double env = t < 0.002 ? t / 0.002 : std::exp(-(t - 0.002) / 0.012);
+        const double env = tk < 0.002 ? tk / 0.002 : std::exp(-(tk - 0.002) / 0.012);
         const double a = std::exp(-2 * kPi * 420 / fs);
         kLp1 = (1 - a) * noise() + a * kLp1; kLp2 = (1 - a) * kLp1 + a * kLp2;
         y += 2.0 * felt.M * 1000 * vh0 * vh0 * env * kLp2 * std::pow(2.0, -(key - 48) / 36.0);
