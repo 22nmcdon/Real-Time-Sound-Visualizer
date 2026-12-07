@@ -1425,6 +1425,6 @@ in the first 100 ms); the knock and upper partials stay within 2 dB. Round 8's p
 
 ### Questions for the owner
 
-1. **How does what sits behind the top notes sound now, compared with round 8's regions?**
+1. **How does what sits behind the top notes sound now, against round 8's regions?**
 2. **Does the rebuilt board keep what regions added?**
 3. **Is the voicing trim needed, or does the plate model alone sound even?**
