@@ -305,8 +305,8 @@ def run(kit):
         cases = [(n, S[n]) for n in four + ["sine"]] + [(e[0], dict(base, **e[1])) for e in breathing]
         gone = tool(copy_core("gone", [("scan.h", "  const bool strung = string.string && string.amount > 0;",
                                         "  const bool strung = false;")]), "render_cpp")
-        tiny = tool(copy_core("tiny", [("instrument.h", "      in.string[l] = brain_->pictureHands[l].string / 100;",
-                                        "      in.string[l] = brain_->pictureHands[l].string / 100 + 1e-4;")]), "render_cpp")
+        tiny = tool(copy_core("tiny", [("instrument.h", "l++) in.string[l] = brain_->pictureHands[l].string / 100;",
+                                        "l++) in.string[l] = brain_->pictureHands[l].string / 100 + 1e-4;")]), "render_cpp")
 
         def digest(e, setup, snd):
             # The short phrase, the audio's digest.
