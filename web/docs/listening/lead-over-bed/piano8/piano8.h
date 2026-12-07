@@ -23,4 +23,18 @@ struct BalancedRegions : piano7::Regions {
   static void place(int k, int& a, int& b, double& t) { piano7::Regions::place(k, a, b, t); t = t < 0.5 ? 0.0 : 1.0; }
 };
 
+// Round 7's regions with another phase draw (the seed), to see whether C3's bump is the draw's or the regions'.
+struct SeededRegions : piano7::Regions {
+  SeededRegions(const piano4::Board4& bd, uint32_t seed) : piano7::Regions(bd) {
+    uint32_t h = seed;
+    auto u01 = [&]() { h ^= h << 13; h ^= h >> 17; h ^= h << 5; return (h & 0xffffff) / 16777215.0; };
+    const double pos[kPoints] = { 0.2, 0.8, 0.1, 0.37, 0.63, 0.9 };
+    std::vector<double> sk, phB, phL;
+    for (double f : bd.m.f) { sk.push_back(0.6 * std::sqrt(f / 100.0)); phB.push_back(u01()); phL.push_back(u01()); }
+    for (int p = 0; p < kPoints; p++)
+      for (std::size_t i = 0; i < bd.m.size(); i++)
+        c[p][i] = std::sqrt(2.0) * std::cos(2 * piano::kPi * (sk[i] * pos[p] + (p < 2 ? phB[i] : phL[i])));
+  }
+};
+
 }  // namespace piano8

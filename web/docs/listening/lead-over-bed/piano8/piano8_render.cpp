@@ -9,6 +9,7 @@
 //   regions  each key drives the board at its own point along its bridge (piano7.h's Regions)
 //   balanced with regions: under 300 Hz the base's drive, above it each mode at each point only its sign, each key its
 //            nearest point (piano8.h)
+//   seed=N   with regions: round 7's regions with another phase draw (piano8.h's SeededRegions)
 //   phantom  the bass's phantom partials (piano2.h's phantomOnly)
 //   duplex   the strings' undamped rear lengths (piano7.h's Duplex)
 //   refl     the lid, the rim and the floor (piano7.h's Reflections)
@@ -134,7 +135,11 @@ int main(int argc, char** argv) {
     double bl, br, M, S, knockM = 0;
     if (e3) {
       double kl, kr;
-      if (regions) { if (!rg) rg = balanced ? std::make_unique<piano8::BalancedRegions>(board) : std::make_unique<piano7::Regions>(board); piano7::stepRegions(board, *rg, xr, bl, br); }
+      if (regions) { if (!rg) {
+          const auto sp = model.find("seed=");
+          if (sp != std::string::npos) rg = std::make_unique<piano8::SeededRegions>(board, static_cast<uint32_t>(std::stoul(model.substr(sp + 5))));
+          else rg = balanced ? std::make_unique<piano8::BalancedRegions>(board) : std::make_unique<piano7::Regions>(board);
+        } piano7::stepRegions(board, *rg, xr, bl, br); }
       else board.step(0.7071 * mono, bl, br);
       knockBoard.step(kn, kl, kr);
       knockM = 0.5 * (kl + kr); M = 0.5 * (bl + br) + knockM; S = 0.5 * (bl - br);

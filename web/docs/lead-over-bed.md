@@ -1322,6 +1322,11 @@ The page draws the board, the two bridges, the six points and which keys drive w
 - Each point's weights run from nought to 1.41 at random. In the sparse bass a key's low band rests on
   two or three modes, which is how C3's fundamental stood 15 dB over its strongest partial.
 
+**C3's bump is the phase draw's accident.** G2 to C#3 all drive one point (the page's point 3) alone. Under
+300 Hz a fundamental lands on one or two modes, whose weights there come from one random phase draw, and
+the weights hold unit power only over all 256 modes, not per key or band. With other draws (`seeds8.py`)
+C3 reads +1, +1 and -5 dB, and the bump goes to other keys instead: D4 -22, A#1 +17, A0 -29.
+
 **Balanced** does three things:
 
 - **Signs only.** Each mode keeps only its sign at each point, so every key drives every mode at the base's

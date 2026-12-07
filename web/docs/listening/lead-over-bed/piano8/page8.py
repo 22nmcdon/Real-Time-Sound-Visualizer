@@ -13,6 +13,7 @@ WHAT = {
     "r8+regions+balanced": "The same six points, each mode only its sign there (+1 or -1) and under 300 Hz the base's drive, each key its nearest point whole.",
 }
 R = json.load(open(os.path.join(HERE, "results8.json")))
+SEEDS = json.load(open(os.path.join(HERE, "seeds8.json")))
 M = R["measures"]
 CSS = open(os.path.join(os.path.dirname(HERE), "page_css.txt")).read()
 E = html.escape
@@ -97,6 +98,13 @@ def svg_board():
     s.append(strip(520, Z.nearest(), "3. Balanced: the nearest point, whole"))
     s.append("</svg>")
     return "".join(s)
+
+def seed_words():
+    out = []
+    for s, d in SEEDS.items():
+        far = max(d.items(), key=lambda kv: abs(kv[1]))
+        out.append("draw %s, C3 %+.0f dB and furthest %s %+.0f" % (hex(int(s)), d["48"], Z.name(int(far[0])), far[1]))
+    return "; ".join(out[1:]) + " (round 7's own draw: C3 %+.0f)" % SEEDS[list(SEEDS)[0]]["48"]
 
 def zone_words(runs):
     out = []
@@ -183,11 +191,18 @@ somewhere between them, and the key there misses that mode - as a real string wo
 nought to 1.41 at random. Where modes are dense (the treble) that averages out over a third of an octave; where they are sparse (the bass) a key's
 low band hangs on two or three modes, which is how C3, driving point 3 alone, found the modes near its fundamental at full size and its fundamental
 stood 15 dB over its strongest partial.</p>
+<p><b>C3's bump is the phase draw's accident, not the regions' design.</b> G2 to C#3 all sit at the start of the long bridge, before point 3,
+so all of them drive point 3 alone. Under 300 Hz a note's fundamental lands on one or two of the board's modes, and their weights at point 3 come
+from one random phase draw: anywhere from nought to 1.41 each. The weights hold unit power only over all 256 modes, not per key or per band. So
+point 3 happened to give the modes near C3's 131 Hz large weights and those near G2's 98 Hz small ones. Drawn again with other seeds
+(<code>seeds8.py</code>), round 7's regions put the bump elsewhere: %(seeds)s. A real board's mobility at the bridge does vary from key to key, and
+that is what regions are for; but where the variation lands here is the dice's, not the board's, and one draw put 15 dB on a single key.</p>
 <p><b>Balanced</b> does three things. Each mode keeps only its sign at each point (+1 or &minus;1), so every key drives every mode at the base's
 strength. Under 300 Hz every point drives as the base's one point does: signs alone still swung a bass key's fundamental against its partials by
 up to 17 dB, because there a few modes overlap and their signs decide whether they add or cancel between their peaks (and the board's lowest modes
 are its longest waves, the least changed from one point to the next). And a key takes its nearest point whole, since a blend of two opposite
-signs is a node again: %(near)s. So the bass is as even as the base, and the regions act where the board's modes are dense enough to average; but
+signs is a node again: %(near)s. (Normalising each point's weights per band, the other way to even a key's low band, comes to nearly
+the same as signs alone under 300 Hz, where a band holds one or two modes: and signs alone still swung there, as above.) So the bass is as even as the base, and the regions act where the board's modes are dense enough to average; but
 keys come in six zones that share the board exactly, and the colour changes at a zone's edge in one step rather than key by key. Blended is the
 more varied and the more like a real board; nearest is the more even. Both cost about the same.</p>
 </div>
@@ -218,7 +233,7 @@ twin included.</p>
 </main></body></html>
 """
 open(os.path.join(HERE, "index.html"), "w").write(page % dict(
-    css=CSS, taper="".join(taper_rows), svg=svg_board(), interp=E(zone_words(Z.interpolated())), near=E(zone_words(Z.nearest())),
+    css=CSS, seeds=E(seed_words()), taper="".join(taper_rows), svg=svg_board(), interp=E(zone_words(Z.interpolated())), near=E(zone_words(Z.nearest())),
     ab="".join(ab(m) for m, _ in VARIANTS), bass=bass, even=even, stereo=stereo, clk=clk, costs=costs, v=100 * cost["base_per_voice"],
     g2r7=r7["43"]["upper_fall"], g2r8=b8["43"]["upper_fall"], c2r7=r7["36"]["upper_fall"], c2r8=b8["36"]["upper_fall"],
     c3reg=M["bass"]["r8+regions"]["48"]["l1_less_max_db"], c3bal=M["bass"]["r8+regions+balanced"]["48"]["l1_less_max_db"], c3base=b8["48"]["l1_less_max_db"]))

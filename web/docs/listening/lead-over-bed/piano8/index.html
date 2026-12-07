@@ -106,11 +106,18 @@ somewhere between them, and the key there misses that mode - as a real string wo
 nought to 1.41 at random. Where modes are dense (the treble) that averages out over a third of an octave; where they are sparse (the bass) a key's
 low band hangs on two or three modes, which is how C3, driving point 3 alone, found the modes near its fundamental at full size and its fundamental
 stood 15 dB over its strongest partial.</p>
+<p><b>C3's bump is the phase draw's accident, not the regions' design.</b> G2 to C#3 all sit at the start of the long bridge, before point 3,
+so all of them drive point 3 alone. Under 300 Hz a note's fundamental lands on one or two of the board's modes, and their weights at point 3 come
+from one random phase draw: anywhere from nought to 1.41 each. The weights hold unit power only over all 256 modes, not per key or per band. So
+point 3 happened to give the modes near C3's 131 Hz large weights and those near G2's 98 Hz small ones. Drawn again with other seeds
+(<code>seeds8.py</code>), round 7's regions put the bump elsewhere: draw 0x1234567, C3 +1 dB and furthest D4 -22; draw 0x9e3779b9, C3 +1 dB and furthest A#1 +17; draw 0x2545f491, C3 -5 dB and furthest A0 -29 (round 7&#x27;s own draw: C3 +15). A real board's mobility at the bridge does vary from key to key, and
+that is what regions are for; but where the variation lands here is the dice's, not the board's, and one draw put 15 dB on a single key.</p>
 <p><b>Balanced</b> does three things. Each mode keeps only its sign at each point (+1 or &minus;1), so every key drives every mode at the base's
 strength. Under 300 Hz every point drives as the base's one point does: signs alone still swung a bass key's fundamental against its partials by
 up to 17 dB, because there a few modes overlap and their signs decide whether they add or cancel between their peaks (and the board's lowest modes
 are its longest waves, the least changed from one point to the next). And a key takes its nearest point whole, since a blend of two opposite
-signs is a node again: A0 to G1: point 1; G#1 to F#2: point 2; G2 to A#3: point 3; B3 to D#5: point 4; E5 to G#6: point 5; A6 to C8: point 6. So the bass is as even as the base, and the regions act where the board's modes are dense enough to average; but
+signs is a node again: A0 to G1: point 1; G#1 to F#2: point 2; G2 to A#3: point 3; B3 to D#5: point 4; E5 to G#6: point 5; A6 to C8: point 6. (Normalising each point's weights per band, the other way to even a key's low band, comes to nearly
+the same as signs alone under 300 Hz, where a band holds one or two modes: and signs alone still swung there, as above.) So the bass is as even as the base, and the regions act where the board's modes are dense enough to average; but
 keys come in six zones that share the board exactly, and the colour changes at a zone's edge in one step rather than key by key. Blended is the
 more varied and the more like a real board; nearest is the more even. Both cost about the same.</p>
 </div>
