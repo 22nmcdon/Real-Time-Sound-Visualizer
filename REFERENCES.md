@@ -203,6 +203,10 @@ anything we took from a paper; these are where they began, as far as we know.
 
 - **Modartt Pianoteq**: a physically modelled piano that shows modelling can be good enough to
   play, the bar the lead-over-bed study's piano is set against (5 Dec).
+- Multitimbral layering: the performance or combination of a workstation synthesiser - **Korg**'s
+  Combinations, **Yamaha**'s Performances - where a sound is chosen into one part of a layer or a
+  split rather than built there. The shape of *Load into Lower / Upper* (7 Dec, the lead-over-bed
+  study's option 1); the owner's own accident, two instruments on one MIDI input, was the sound.
 - Frequency shifters and shifting delays: Sonic Charge **Echobode**, Valhalla **FreqEcho** (and Sean
   Costello's writing), Xfer **Serum 2**'s Bode, Ableton **Frequency Shifter**, Full Bucket **Frequency
   Shifter**, Polyverse **Filterverse** (BarberPole), Sinevibes **Whirl**, Iron Ether **Arcing Prisms**,

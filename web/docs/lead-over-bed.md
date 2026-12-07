@@ -4,6 +4,51 @@ A design study, 5 Dec. Nothing here is built, no preset changed and nothing unde
 moved. The listening page is `web/docs/listening/lead-over-bed/index.html`; its scripts, the
 three piano prototypes and their numbers are beside it (its README says how to run them).
 
+## What was built (7 Dec)
+
+The owner's decisions of 7 Dec, and what came of each. The study below is as it was written; where
+the build went another way it says so here.
+
+- **Load into Lower / Load into Upper** (option 1), in the preset browser beside *Load*, as the
+  option describes: the sound's one-hand fields into the hand's twins by restore's table (the
+  voice's, the Picture's and every rack module's, `HAND_FIELD_PAIRS` in the page), the rack's as
+  `.b` fields with `bPlane` on; what the hands share left; Two hands on as Layer if off; *Into
+  Lower* pinning the upper hand first; a two-hand sound offering only *Load*; one step of undo; the
+  line under the buttons for a sound whose routings come from the LFOs or the Envelope. No stored
+  field, no version. Two things the option did not say: the sound's own values are read by
+  loading it quietly and reading the face back, since a preset is a partial setup over the
+  defaults and restore is what knows what a field left out comes to; and Two hands needs Poly, so
+  turning them on from Mono or Dyad puts the keyboard in Poly, the one shared field it moves. A
+  further module of the sound's own (a second delay) is not brought, only the first of each type.
+- **The eye** (option 2), after each hand's speaker in the header, a view over the hand's Scan and
+  Picture amount as option 2 describes, Scan 40 with nothing kept. It writes the hand alone the
+  way *Copy to the other hand* does, the face put on the hand and back, and opens the Picture's
+  link first if it was shut. Nothing on the face moves when it is pressed (`intotest.py` measures
+  every element with an id).
+- **A preset now, with Felt piano as the lead** (the owner listened: "it sounds quite cool"):
+  *Felt piano over the bed* under Breathing, the bank's first Layer - the bed above in the lower
+  hand reading its own figure, Felt piano in the upper reading nothing. The bed's Picture amount
+  is 80, not the owner's nought (their answer: the bed was a starter; every Breathing preset
+  breathes with its picture at work, which `memoryplane.py` holds): measured on the bed's own
+  pair, the picture's pushes are plainly at work from 80, and 100 is louder for little more. The
+  piano's is nought. With any Picture amount on the bed the piano is 1.2 dB quieter, the same at
+  10 as at 100: the voice's shaper, switched in by Glow's push on the bed's hand, changes the
+  other hand too (a routing on the fold at a thousandth does the same), a behaviour of the core
+  left for its owner. The levels are the owner's
+  40 and 50 brought to 28 and 35 for the shared limiter, left as it is: at 40 and 50 a four-note
+  chord in both hands held it 2.3 dB down, at 28 and 35 it reads its floor, the 0.68 dB every
+  quiet sound reads, and still does at a Picture of 80. Measured Breathing at all five moments,
+  silent after.
+  When the modelled piano (part b) is built in another session, it is to be offered in Felt
+  piano's place; no piano is built here and no piano-alone preset was added (question 3).
+- **The trap, in a shipped preset.** *Bass under the felt piano* named its piano's chorus and EQ
+  as the upper hand's without `bPlane`, so they were never read, and the bank's check let it off
+  because the section loaded linked. Its sound is left as shipped and measured (the piano hand
+  without either); the fields it never read were taken out, so it says what it plays, and
+  `presettest.py` now catches a field named and not read. With `bPlane` the piano's hand fails
+  Settled by a hair (late 0.006 against half its early 0.011), so putting them back is the
+  owner's to hear.
+
 ## What the owner found
 
 Their jazz app's piano and this synth were on one MIDI input by accident. The synth played an
@@ -300,20 +345,26 @@ wants only the bed's.
 
 ## A preset
 
-*Piano over the bed*, under **Breathing**: the bed moves while a chord is held and stops when
+*Built 7 Dec with Felt piano as the lead, as* Felt piano over the bed *(above): the owner heard it
+and liked it, so it did not wait for the piano piece.* As first proposed: *Piano over the bed*, under **Breathing**: the bed moves while a chord is held and stops when
 it is let go, which is what Breathing measures, and the lead is the still thing over it. It
 would be the bank's first two-hand Layer preset (the others are splits). It waits for the piano
 piece: with Felt piano in it, it would ship the sound the owner said was worse than their app's.
 
 ## Order of building, if taken
 
-1. *Load into Lower / Upper*, and the eye beside each hand's speaker. Face only: no field.
+1. *Load into Lower / Upper*, and the eye beside each hand's speaker. Face only: no field. *Built 7 Dec.*
 2. The piano piece, B's shape, held by its own pieces; a Settled piano preset if the owner
    wants one alone (question 3).
 3. *Piano over the bed* under Breathing, written by `write_presets.py`, measured by
-   `honestytest.py`.
+   `honestytest.py`. *Built 7 Dec with Felt piano, as* Felt piano over the bed*; the modelled
+   piano takes its place when it is built.*
 
 ## Questions for the owner
+
+*Answered 7 Dec: 2, the eye in the header; 3, no piano alone; 4, the bed reads its own figure;
+5, the limiter left and the levels set for headroom. 1 waits on the piano, prototyped in another
+session.*
 
 1. **Which piano?** Listen to A, B and C on the page. *Recommended: B*, unless C is clearly
    better to your ear: B follows pitch moves cleanly and every part of it can be checked.
