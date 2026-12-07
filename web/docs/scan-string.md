@@ -21,8 +21,59 @@ tone moves, how slowly and how regularly, and tried four laws that keep moving s
 round 2, and recommends (f) Drift, and says plainly that two knobs would serve better than one.
 
 **Built, 4 Dec** (`core/include/scope/scanstring.h`; round 4, `round4.html`, plays it). The owner chose (f),
-Drift, after round 3. *Built: two knobs*, below, is the design as it now is wherever it differs from the
-rounds before it.
+Drift, after round 3. *Built: two knobs*, below, is the design as built that day wherever it differs from
+the rounds before it.
+
+**One knob, 7 Dec** (the owner's, from round 4). Pace went from the face; String is the one control, with
+the pull fixed where Pace 44 stood. *One knob*, next, is the design as it now is wherever it differs from
+*Built: two knobs*, which is kept as the history.
+
+## One knob (7 Dec)
+
+**String**, 0 to 100, nought to start, alone on its row in *What Scan reads* behind the Picture's
+*Advanced*. Pace is gone from the face, the setup and the core.
+
+**Why.** Round 4 played the built two knobs, and its numbers (`round4/pace4.txt`, `round4.html`) showed
+Pace's fast end making String's top stiller and more regular than today: one knob working against the
+other, so that turning String up with Pace high could take the drift away rather than add it. That is
+against the house rule that a control must change the sound at every step of its travel, and against
+Orbit's lesson of 1 Dec, that an effect whose controls can cancel each other gets fewer, combined ones.
+Round 4 had already named the one-knob law: String with Pace at 44, its default, where String 100 is
+round 3's (f) at full, the drift the owner chose. So the law is that, and nothing else moved.
+
+**The law.** `ScanStringLaw::pull` is the pull where the first leg ends, 0.4985 Hz: 0.25 Hz times 4.8 to the
+0.44, written out to seventeen digits as the knob computed it, so the core plays String exactly as it
+did at Pace 44 (a render of Crossed hands at String 100 is byte for byte the two-knob core's at Pace 44).
+The wander follows from the pull as it did, about an octave either way (1.002). Everything else of
+String is as built: nought is today to the bit, every step changes the sound, no tremolo over today's,
+the wander, the string held in the dark, each hand's own, a string a voice in Paint.
+
+**`scanPace` is dropped, not kept as a hidden field.** Scan String reached `testing` and never `main`, so,
+as Orbit's six controls were when they became two knobs, nothing the owner sent anyone stores Pace, and
+there is nothing to migrate. The core no longer reads `scanPace` or `bScanPace`: a code that names them
+loads at the law's pace, and the page's snapshot does not write them, so they do not come back out. Nothing
+on testing depended on them: no preset names Scan String, the host's parameters never had Pace, and the
+setup recording's map of fields born after version 17 (`core_tests.py`'s `BORN_AFTER_17`) loses the two.
+The restore recordings were rewritten, since every restored panel held Pace's range. *The cost:* a sound
+saved on the testing page between 4 and 7 Dec with Pace away from 44 now plays at 44, which is a
+different drift; and round 4's tools that set Pace (`round4/build4.py`, `openloop4.cpp`, `pace4.py`,
+`travel4.py`) build against the core at `14e0023`, not today's. Keeping it as a hidden field would have
+kept those sounds, at the price of a value no control can reach and every reader of the setup asking
+what it is for.
+
+**The face.** The knob row in *What Scan reads* is String alone. The two knobs stood side by side on one
+line, so String alone is the same height and nothing under it moved: every element of the face was
+measured old against new at `fittest.py`'s six windows, one hand and split, Advanced shut and open, and
+none moved by half a pixel. String is faint while the hand's Scan is at nought, as it was.
+
+**The checks.** `core/tests/pieces/scanstring.py` keeps every check that was not Pace's. Pace's open-loop
+steps and its ends' regularity went; in their place, the law's pull is Pace 44's and a code naming
+`scanPace` plays as one that does not (null: the two-knob core plays it differently, and String 95 is not
+100). The tremolo check at Pace 100 went with Pace, and it was the only thing that saw the calm above 1.5
+Hz, so the calm has a check of its own now: at String 10 and 20, where every mode is faster than 1.5 Hz, a
+turned reading is not overshot (null: without the calm, by 1 to 3 per cent). `web/tests/scanstringtest.py`
+checks that no Pace is on the page, in the setup, the table of fields, the morph or anything the
+instrument hears, each seen red on testing's page.
 
 ## Built: two knobs
 
@@ -759,4 +810,5 @@ Round 3 replaces 5 with two:
    today. This design recommends (f) Drift.
 7. **One knob or two?** Round 3 reverses round 2's answer to question 4: String and Pace (*Round 3*,
    above) would put the slow motion across most of String's travel instead of its top quarter, at the
-   cost of a second control. Untested; round 4 would play it.
+   cost of a second control. Untested; round 4 would play it. *Answered, 7 Dec, after round 4: one.
+   String alone, Pace fixed at 44 (*One knob*, above).*

@@ -558,7 +558,7 @@ class Painter {
      layer's Scan: nothing for a layer at no depth or while a setup lands. The
      generator plays each voice's table as it played the layer's. */
   void readRings(std::vector<Voice>* const voices[2], const std::array<double, 2>& depth, double soft, bool frozen,
-                 const std::array<double, 2>& string = {}, const std::array<double, 2>& pace = {}, double dt = 0) {
+                 const std::array<double, 2>& string = {}, double dt = 0) {
     field();
     for (int layer = 0; layer < 2; layer++) {
       if (!voices[layer] || !(depth[static_cast<std::size_t>(layer)] > 0)) continue;
@@ -572,9 +572,9 @@ class Painter {
         const double hz = (v.hz > 0 ? v.hz : v.freq) * controls_.bend;
         if (!readRing(layout_->ring(hz), soft, points_)) continue;
         CycleTables* into = slots_[b->slot].tables->fresh(v.paintTable, v.paintPrev, v.paintNext);
-        // Each voice's own Scan String, in its slot, at its hand's String and Pace.
+        // Each voice's own Scan String, in its slot, at its hand's String.
         const auto l = static_cast<std::size_t>(layer);
-        const ScanStringIn in { &slots_[b->slot].string, string[l], pace[l], dt, layer };
+        const ScanStringIn in { &slots_[b->slot].string, string[l], dt, layer };
         if (into && scanTables(points_, *into, in)) v.paintTable = into;
       }
     }

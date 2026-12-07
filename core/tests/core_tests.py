@@ -2914,9 +2914,10 @@ _MORPH17 = dict({k: v for k, v in RACK_BINDINGS_PAGE.items() if not v.endswith("
 # reads it at its default. The map lays each into the recorded defaults and
 # table where the page has it now, with the page's row - only these, named
 # here, so a field added without being named still fails, and nothing the
-# recording holds is ever taken from the page. Scan String's four came first
-# (4 Dec): the B twins default to null, so the defaults gain only the two.
-BORN_AFTER_17 = ("scanString", "scanPace", "bScanString", "bScanPace")
+# recording holds is ever taken from the page. Scan String's came first
+# (4 Dec, four with its Pace, two since 7 Dec when Pace went): the B twin
+# defaults to null, so the defaults gain only the one.
+BORN_AFTER_17 = ("scanString", "bScanString")
 _FIELDS_NOW = _json.loads(subprocess.run(["node", os.path.join(HERE, "tools", "setup_page.mjs"), _one("fields")],
                                          check=True, capture_output=True, text=True).stdout.strip(),
                           object_pairs_hook=collections.OrderedDict)
@@ -3198,10 +3199,12 @@ check("the table of fields and rules the core reads a setup by is the page's as 
       and '"planeSnap":[0,["menu",[0,5,6]]]' in fjs[0] and '"bSnap":[null,["twin","planeSnap"]]' in fjs[0],
       "%d against %d characters" % (len(_want_table), len(fcpp[0])))
 # Its null: the recording mapped without the fields born after it is not the
-# core's, in the table or the defaults, so the map's insertion is doing work.
+# core's, in the table or the defaults, so the map's insertion is doing work;
+# nor with all but the last of them (all but one, since Pace's two went on 7
+# Dec: the slice was [:3] of four, which of two is both, and passed).
 check("null: without the fields born after the recording, its table and defaults are not the core's",
       table17(fjs[0], born=()) != fcpp[0] and json17(sjs[0], defaults=True, born=()) != scpp[0]
-      and table17(fjs[0], born=BORN_AFTER_17[:3]) != fcpp[0])
+      and table17(fjs[0], born=BORN_AFTER_17[:-1]) != fcpp[0])
 check("and its rack's types are the page's RACK_TYPES, character for character", _want_types == _core_types
       and '"snap":[0,["menu",[0,5,6]]]' in _core_types and _core_types.count('"code"') == 7)
 # Its null: the page with the oversampling's menu offering eight, read beside

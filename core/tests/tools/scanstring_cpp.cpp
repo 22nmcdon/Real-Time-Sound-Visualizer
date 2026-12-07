@@ -1,23 +1,28 @@
 // Scan String (scope/scanstring.h, 4 Dec), by its own numbers, for
 // core/tests/pieces/scanstring.py. Each command prints one line of numbers.
 //
-//   openloop FRAMES PACE S0 S1 ...   a sound's own readings (FRAMES: 256 points a frame, float64)
+//   openloop FRAMES S0 S1 ...        a sound's own readings (FRAMES: 256 points a frame, float64)
 //                                    handed to the string at each String in turn, the same readings at
 //                                    every step, so the loop's wander is out of it; for each String after
 //                                    the first, how far the tables move from the step before's, dB of
 //                                    their power (the richest level, as the voice plays it)
-//   openpace FRAMES S P0 P1 ...      the same over Pace at one String
-//   seed S PACE [nought]             a string sloshing on one reading, forgotten (as a load forgets it, or by
+//   seed S [nought]                  a string sloshing on one reading, forgotten (as a load forgets it, or by
 //                                    String at nought for a few frames),
 //                                    then handed another: its first table against that reading at rest,
 //                                    worked out here from the law's springs; and a fresh string's, dB
-//   dark S PACE [step]               a string swinging between two readings, then two seconds of dark
+//   dark S [step]                    a string swinging between two readings, then two seconds of dark
 //                                    readings (scanTables's darkness): how far its shape moved, dB of itself -
 //                                    what a note after the silence starts from - how much its modes are still
 //                                    moving after, and how much they were as the dark came `step` is the prototype's way,
 //                                    stepping the string on the dark (on nothing) instead: the null
-//   wander S PACE                    the rate's wander: the octaves it spans on a reading whose brightness drifts,
+//   wander S                         the rate's wander: the octaves it spans on a reading whose brightness drifts,
 //                                    and on the same reading held still
+//   law                              the pull where the first leg ends, Hz, and the octaves its rate wanders either
+//                                    way: fixed since Pace went (7 Dec), where Pace 44 stood
+//   calm S                           a string at rest on one reading handed the same reading turned (its brightness,
+//                                    so its rate, unchanged) and held: the most any of harmonics 1 to 16 passes its
+//                                    new rest, a fraction of how far it had to go. At a String low on the first leg
+//                                    every mode is over 1.5 Hz, held at critical, so none should pass it
 //   hands [same]                     the two hands' strings on one reading: the most their tables differ
 //   paintfreeze                      Paint in Mono, a note held, a setup loaded: the painted strings' seeds
 //                                    before and after, and whether it is still painting
@@ -77,13 +82,13 @@ std::vector<std::array<double, kScanPoints>> readFrames(const char* path) {
   return frames;
 }
 
-// The tables a string at S and Pace leaves on the frames, the richest level each, a dark frame holding the last.
-std::vector<std::vector<double>> openRun(const std::vector<std::array<double, kScanPoints>>& frames, double S, double pace) {
+// The tables a string at S leaves on the frames, the richest level each, a dark frame holding the last.
+std::vector<std::vector<double>> openRun(const std::vector<std::array<double, kScanPoints>>& frames, double S) {
   ScanString string;
   CycleTables t = scanTableSet();
   std::vector<std::vector<double>> out;
   for (const auto& f : frames) {
-    const ScanStringIn in { &string, S, pace, 1.0 / kScanRate, 0 };
+    const ScanStringIn in { &string, S, 1.0 / kScanRate, 0 };
     if (scanTables(f, t, in)) out.push_back(t.levels[0]);
     else out.push_back(out.empty() ? std::vector<double>(kScanTable, 0.0) : out.back());
   }
@@ -133,30 +138,28 @@ int main(int argc, char** argv) {
   if (argc < 2) return 2;
   const std::string cmd = argv[1];
   const auto arg = [&](int i, double d) { return argc > i ? std::atof(argv[i]) : d; };
-  if (cmd == "openloop" || cmd == "openpace") {
+  if (cmd == "openloop") {
     const auto frames = readFrames(argv[2]);
-    const double fixed = std::atof(argv[3]);
     std::vector<std::vector<double>> prev;
-    for (int a = 4; a < argc; a++) {
-      const double x = std::atof(argv[a]);
-      auto cur = cmd == "openloop" ? openRun(frames, x, fixed) : openRun(frames, fixed, x);
+    for (int a = 3; a < argc; a++) {
+      auto cur = openRun(frames, std::atof(argv[a]));
       if (!prev.empty()) std::printf("%.3f ", stepDb(cur, prev));
       prev = std::move(cur);
     }
     std::printf("\n");
   } else if (cmd == "seed") {
-    const double S = arg(2, 1), pace = arg(3, 0.44);
+    const double S = arg(2, 1);
     const auto A = reading({ 0.4, 0.3, 0.2, 0.15, 0.1, 0.08 }, 0.0), B = reading({ 0.2, 0.35, 0.05, 0.25, 0.12, 0.02 }, 1.3);
     ScanString string;
     CycleTables t = scanTableSet();
     // Sloshing on A, then on a second reading for a few frames so it is far from rest, then forgotten.
-    for (int k = 0; k < 120; k++) scanTables(A, t, { &string, S, pace, 1 / kScanRate, 0 });
-    for (int k = 0; k < 9; k++) scanTables(B, t, { &string, S, pace, 1 / kScanRate, 0 });
-    for (int k = 0; k < 6; k++) scanTables(A, t, { &string, S, pace, 1 / kScanRate, 0 });
+    for (int k = 0; k < 120; k++) scanTables(A, t, { &string, S, 1 / kScanRate, 0 });
+    for (int k = 0; k < 9; k++) scanTables(B, t, { &string, S, 1 / kScanRate, 0 });
+    for (int k = 0; k < 6; k++) scanTables(A, t, { &string, S, 1 / kScanRate, 0 });
     // Forgotten as a load forgets it, or, with `nought`, by String turned to nought for a few frames and up again.
-    if (argc > 4 && std::string(argv[4]) == "nought") for (int k = 0; k < 5; k++) scanTables(A, t, { &string, 0, pace, 1 / kScanRate, 0 });
+    if (argc > 3 && std::string(argv[3]) == "nought") for (int k = 0; k < 5; k++) scanTables(A, t, { &string, 0, 1 / kScanRate, 0 });
     else string.unseat();
-    scanTables(B, t, { &string, S, pace, 1 / kScanRate, 0 });
+    scanTables(B, t, { &string, S, 1 / kScanRate, 0 });
     const std::vector<double> after = t.levels[0];
     // B at rest, worked out here: each harmonic at 1 / (1 + T k'^2) of the reading's, T the law's springs at S.
     const ScanStringLaw& law = scanStringLaw();
@@ -186,14 +189,14 @@ int main(int argc, char** argv) {
     scanTables(rest, r);
     ScanString fresh;
     CycleTables f = scanTableSet();
-    scanTables(B, f, { &fresh, S, pace, 1 / kScanRate, 0 });
+    scanTables(B, f, { &fresh, S, 1 / kScanRate, 0 });
     CycleTables plain = scanTableSet();
     scanTables(B, plain);
     // At rest, a fresh string's, and the reading itself (how far the springs move it: the null's size).
     std::printf("%.2f %.2f %.2f %.3f\n", tableDb(after, r.levels[0]), tableDb(after, f.levels[0]), tableDb(plain.levels[0], r.levels[0]), T);
   } else if (cmd == "dark") {
-    const double S = arg(2, 1), pace = arg(3, 0.44);
-    const bool stepDark = argc > 4 && std::string(argv[4]) == "step";
+    const double S = arg(2, 1);
+    const bool stepDark = argc > 3 && std::string(argv[3]) == "step";
     const auto A = reading({ 0.4, 0.3, 0.2, 0.15, 0.1, 0.08 }, 0.0), B = reading({ 0.2, 0.35, 0.05, 0.25, 0.12, 0.02 }, 1.3);
     std::array<double, kScanPoints> dark {};
     dark.fill(0.3);
@@ -202,30 +205,30 @@ int main(int argc, char** argv) {
     /* On A, then on B for a moment, so it is swinging when the dark comes: a string seeded on one steady reading
        sits at rest on it and never moves, and could not show what the dark does to a velocity (4 Dec, the
        mutation pass: a dark that kept the velocity passed on that fixture). */
-    for (int k = 0; k < 240; k++) scanTables(A, t, { &string, S, pace, 1 / kScanRate, 0 });
-    for (int k = 0; k < 12; k++) scanTables(B, t, { &string, S, pace, 1 / kScanRate, 0 });
+    for (int k = 0; k < 240; k++) scanTables(A, t, { &string, S, 1 / kScanRate, 0 });
+    for (int k = 0; k < 12; k++) scanTables(B, t, { &string, S, 1 / kScanRate, 0 });
     const double swinging = string.moving();
     // The string's own shape: its harmonics as a step on nothing would leave them, read without moving it.
     const auto shape = [&](const ScanString& s) {
       ScanString copy = s;
       ScanString::Harmonics a {}, b {};
-      copy.step(a, b, S, pace, 0, 0);
+      copy.step(a, b, S, 0, 0);
       std::vector<double> h;
       for (std::size_t k = 1; k <= ScanString::kTop; k++) { h.push_back(a[k]); h.push_back(b[k]); }
       return h;
     };
     const auto before = shape(string);
     for (int k = 0; k < 120; k++) {
-      if (stepDark) { ScanString::Harmonics a {}, b {}; string.step(a, b, S, pace, 1 / kScanRate, 0); }
-      else if (scanTables(dark, t, { &string, S, pace, 1 / kScanRate, 0 })) { std::printf("the dark reading was read\n"); return 1; }
+      if (stepDark) { ScanString::Harmonics a {}, b {}; string.step(a, b, S, 1 / kScanRate, 0); }
+      else if (scanTables(dark, t, { &string, S, 1 / kScanRate, 0 })) { std::printf("the dark reading was read\n"); return 1; }
     }
     // How far the shape moved in the dark, dB of itself; how much the modes are still moving; and before the dark.
     std::printf("%.2f %.3g %.3g\n", tableDb(shape(string), before), string.moving(), swinging);
   } else if (cmd == "wander") {
     /* The rate's wander: a reading whose brightness drifts - its upper harmonics swelling and fading over 8 s -
-       for 40 s at String S and PACE, and the same reading held still. Printed: the octaves the rate spans over
-       the last 30 s, drifting and still. */
-    const double S = arg(2, 1), pace = arg(3, 0.44);
+       for 40 s at String S, and the same reading held still. Printed: the octaves the rate spans over the last
+       30 s, drifting and still. */
+    const double S = arg(2, 1);
     const auto span = [&](bool drifting) {
       ScanString string;
       CycleTables t = scanTableSet();
@@ -233,12 +236,43 @@ int main(int argc, char** argv) {
       for (int k = 0; k < 40 * 60; k++) {
         const double b = drifting ? 0.5 + 0.5 * std::sin(2 * kPi * k / (8.0 * 60)) : 0.5;
         const auto r = reading({ 0.4, 0.2, 0.3 * b, 0.25 * b, 0.2 * b, 0.15 * b }, 0.0);
-        scanTables(r, t, { &string, S, pace, 1 / kScanRate, 0 });
+        scanTables(r, t, { &string, S, 1 / kScanRate, 0 });
         if (k >= 10 * 60) { lo = std::min(lo, std::log2(string.rate())); hi = std::max(hi, std::log2(string.rate())); }
       }
       return hi - lo;
     };
     std::printf("%.3f %.3f\n", span(true), span(false));
+  } else if (cmd == "law") {
+    const ScanStringLaw& law = scanStringLaw();
+    std::printf("%.17g %.6f\n", law.pull, scanStringWander(law.pull, law));
+  } else if (cmd == "calm") {
+    const double S = arg(2, 0.1);
+    // One reading's harmonics, and the same turned: each harmonic moves, the powers (so the brightness, so the rate) do not.
+    const auto harm = [](double turn) {
+      std::array<ScanString::Harmonics, 2> h {};
+      for (std::size_t k = 1; k <= 16; k++) {
+        const double amp = 0.4 / static_cast<double>(k);
+        h[0][k] = amp * std::cos(turn * static_cast<double>(k));
+        h[1][k] = amp * std::sin(turn * static_cast<double>(k));
+      }
+      return h;
+    };
+    const auto A = harm(0), B = harm(1.3);
+    ScanString string;
+    auto x = A;
+    string.step(x[0], x[1], S, 1 / kScanRate, 0);  // seeded at rest on A
+    const auto from = x;
+    std::vector<std::array<ScanString::Harmonics, 2>> path;
+    for (int k = 0; k < 600; k++) { auto y = B; string.step(y[0], y[1], S, 1 / kScanRate, 0); path.push_back(y); }
+    const auto& rest = path.back();
+    double most = 0;
+    for (std::size_t c = 0; c < 2; c++)
+      for (std::size_t k = 1; k <= 16; k++) {
+        const double gap = from[c][k] - rest[c][k];
+        if (std::fabs(gap) < 1e-6) continue;
+        for (const auto& y : path) most = std::max(most, -(y[c][k] - rest[c][k]) / gap);
+      }
+    std::printf("%.3g %.3g\n", most, string.rate());
   } else if (cmd == "hands") {
     /* The two hands' strings on one drifting reading, the lower's and the upper's (or, with `same`, the lower's
        twice): the most their tables differ. Each hand's harmonics are spread differently, so they never swing alike. */
@@ -249,8 +283,8 @@ int main(int argc, char** argv) {
     for (int k = 0; k < 10 * 60; k++) {
       const double x = 0.5 + 0.5 * std::sin(2 * kPi * k / (3.0 * 60));
       const auto r = reading({ 0.4, 0.3 * x, 0.2, 0.15 * x, 0.1, 0.08 * x }, 0.3 * x);
-      scanTables(r, ta, { &a, 1, 0.44, 1 / kScanRate, 0 });
-      scanTables(r, tb, { &b, 1, 0.44, 1 / kScanRate, same ? 0 : 1 });
+      scanTables(r, ta, { &a, 1, 1 / kScanRate, 0 });
+      scanTables(r, tb, { &b, 1, 1 / kScanRate, same ? 0 : 1 });
       for (std::size_t i = 0; i < kScanTable; i++) most = std::max(most, std::fabs(ta.levels[0][i] - tb.levels[0][i]));
     }
     std::printf("%.3g\n", most);
@@ -325,7 +359,7 @@ int main(int argc, char** argv) {
         if (!painter.readRing(painter.layout().ring(v.hz > 0 ? v.hz : v.freq), kScanSoftDefault, pts)) continue;
         ScanString fresh;
         CycleTables t = scanTableSet();
-        scanTables(pts, t, { &fresh, S / 100.0, 0.44, 1 / kScanRate, 0 });
+        scanTables(pts, t, { &fresh, S / 100.0, 1 / kScanRate, 0 });
         double err = 0;
         for (std::size_t i = 0; i < kScanTable; i++) err = std::max(err, std::fabs(t.levels[0][i] - v.paintTable->levels[0][i]));
         worst = std::max(worst, err);
@@ -342,7 +376,7 @@ int main(int argc, char** argv) {
     double sink = 0;
     for (int k = 0; k < n; k++) {
       ScanString::Harmonics x = a, y = b;
-      string.step(x, y, 1, 0.44, 1 / kScanRate, 0);
+      string.step(x, y, 1, 1 / kScanRate, 0);
       sink += x[1];
     }
     const double ns = std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - t0).count() / n;

@@ -1804,16 +1804,15 @@ class Instrument {
       if (std::fabs(hold - held) > 0.005 || (hold == 1 && held != 1)) { held = hold; core_->set("scanHold", hold, layer); }
     }
     const bool frozen = nowMs_ < scan_->frozenUntil;
-    // Each hand's Scan String and Pace (4 Dec), a string a voice in Poly and one for the line.
+    // Each hand's Scan String (4 Dec), a string a voice in Poly and one for the line.
     const std::array<double, 2> string { { brain_->pictureHands[0].string / 100, brain_->pictureHands[1].string / 100 } };
-    const std::array<double, 2> pace { { brain_->pictureHands[0].pace / 100, brain_->pictureHands[1].pace / 100 } };
     const double dt = pictureRun_->elapsed() / 1000;
     if (frozen) painter_->forgetStrings();
-    if (core_->polyVoices()) painter_->readRings(pools, depth, brain_->scanSoft, frozen, string, pace, dt);
+    if (core_->polyVoices()) painter_->readRings(pools, depth, brain_->scanSoft, frozen, string, dt);
     else if (depth[0] > 0 && !frozen && core_->pitch() > 0) {
       // Mono's and Dyad's one table: the lower note's ring (Painter::readLine).
       if (CycleTables* t = painter_->readLine(0, -1 - 2 * lineId_, core_->pitch(), brain_->scanSoft, core_->scanTable(0),
-                                              core_->scanPrev(0), core_->scanNext(0), { nullptr, string[0], pace[0], dt, 0 }))
+                                              core_->scanPrev(0), core_->scanNext(0), { nullptr, string[0], dt, 0 }))
         core_->setScanTable(t, 0);
     }
   }
@@ -1834,11 +1833,8 @@ class Instrument {
                             run.stage().hold(), { layers.stage(0).hold(), layers.stage(1).hold() },
                             run.phosphor().grid().data(), { layers.layerGrid(0).grid().data(), layers.layerGrid(1).grid().data() },
                             run.phosphor().grid().size());
-    // Each hand's Scan String and Pace (4 Dec): the Picture's, per hand as its Strike is.
-    for (std::size_t l = 0; l < 2; l++) {
-      in.string[l] = brain_->pictureHands[l].string / 100;
-      in.pace[l] = brain_->pictureHands[l].pace / 100;
-    }
+    // Each hand's Scan String (4 Dec): the Picture's, per hand as its Strike is.
+    for (std::size_t l = 0; l < 2; l++) in.string[l] = brain_->pictureHands[l].string / 100;
     return in;
   }
 

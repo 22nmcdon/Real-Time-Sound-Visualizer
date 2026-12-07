@@ -9635,3 +9635,24 @@ would otherwise find again:
 - **The browser's preview column is 300 px**, so *Load into* is a quiet line beside *Load*
   ("or into Lower Upper", the footer's link style), which keeps *Load* the one strong button
   and wraps under it rather than past the column's edge where the words are longer.
+
+## Scan String on one knob: what a knob's checks were holding besides the knob (7 Dec)
+
+The owner took Pace off the face after round 4 (`web/docs/scan-string.md`, *One knob*): the law is String
+with the pull fixed where Pace 44 stood. Three things found on the way:
+
+- **A constant that replaces a knob is the double the knob gave, written out.** `0.25 * pow(4.8, 0.44)`
+  computed in a struct's initialiser may be folded at compile time to a different last bit than the
+  runtime `pow` gave, and the wasm's `pow` may differ again. `ScanStringLaw::pull` is the native core's
+  value to seventeen digits, and the proof is a digest: testing's two-knob core at Pace 44 and today's
+  core render Crossed hands at String 100 to the same bytes (`cc2a2ef2a7...`).
+- **Taking a knob's checks out can take out a check of something else.** The tremolo check ran at Pace
+  100 because the calm above 1.5 Hz only acts there (the 4 Dec mutation pass); with Pace gone nothing
+  closed loop can see the calm, and a core without it would have passed everything left. It is held now
+  by its own number (`pieces/scanstring.py`'s `calm`: at String 10 and 20 a turned reading is not
+  overshot; without the calm, by 1 to 3 per cent). Before deleting a check, ask what its null was
+  proving.
+- **A check that something is gone has to do what would carry it.** "No Pace is ever sent" passed on
+  testing's page, where Pace was very much there, because the test never turned it. It turns every
+  range in What Scan reads now and reads what the instrument heard, which is red on the old page.
+  `scanstringtest.py` was run against testing's page (`SCOPE_PAGE`) and every Pace check went red.
