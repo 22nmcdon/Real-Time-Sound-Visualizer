@@ -3199,10 +3199,12 @@ check("the table of fields and rules the core reads a setup by is the page's as 
       and '"planeSnap":[0,["menu",[0,5,6]]]' in fjs[0] and '"bSnap":[null,["twin","planeSnap"]]' in fjs[0],
       "%d against %d characters" % (len(_want_table), len(fcpp[0])))
 # Its null: the recording mapped without the fields born after it is not the
-# core's, in the table or the defaults, so the map's insertion is doing work.
+# core's, in the table or the defaults, so the map's insertion is doing work;
+# nor with all but the last of them (all but one, since Pace's two went on 7
+# Dec: the slice was [:3] of four, which of two is both, and passed).
 check("null: without the fields born after the recording, its table and defaults are not the core's",
       table17(fjs[0], born=()) != fcpp[0] and json17(sjs[0], defaults=True, born=()) != scpp[0]
-      and table17(fjs[0], born=BORN_AFTER_17[:3]) != fcpp[0])
+      and table17(fjs[0], born=BORN_AFTER_17[:-1]) != fcpp[0])
 check("and its rack's types are the page's RACK_TYPES, character for character", _want_types == _core_types
       and '"snap":[0,["menu",[0,5,6]]]' in _core_types and _core_types.count('"code"') == 7)
 # Its null: the page with the oversampling's menu offering eight, read beside
