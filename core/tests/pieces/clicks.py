@@ -298,7 +298,7 @@ UNFIX = {
                        ("voices.h", "      voice->envSmooth.arm(c.rate); voice->fenvSmooth.arm(c.rate);", "")],
     "ghosts": [("generator.h", "    if (!(std::fabs(gain) > 1e-6)) return;", "    return;"),
                ("generator.h", "      handScale_ = handCurve(handX_);\n", "      handScale_ = 1;\n"),
-               ("generator.h", "              oldScale_ = std::sin(kPi / 2 * dyadX_);", "              oldScale_ = 1;")],
+               ("generator.h", "              oldScale_ = rightOnHand_ ? handCurve(dyadX_) : std::sin(kPi / 2 * dyadX_);", "              oldScale_ = 1;")],
 }
 
 
