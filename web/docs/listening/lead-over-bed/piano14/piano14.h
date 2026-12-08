@@ -90,7 +90,8 @@ inline void muteTuned(piano5::HaloKeyed& hk, const std::vector<int>& sounding, d
   }
 }
 
-// 3. Round 13's near-field room for the studio alone, as cheap as the research asked (under 1 per cent of a core; round 13's cost 3.8),
+// 3. Round 13's near-field room for the studio alone, cheaper (the research asked under 1 per cent of a core; round 13's
+//    cost 4.1, this 1.2 measured alone),
 //    and corrected where section F found it wrong. What it does is round 13's (piano13.h's Room13): the floor, five first-order taps fed
 //    by the lid's room send by class (table E), a velvet tail from 15 to 80 ms, lows shared. What changed:
 //    - the gains are worked out once (round 13 took 22 powers of ten a sample), the buffers are a power of two read by a mask;

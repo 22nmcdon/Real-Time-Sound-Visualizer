@@ -117,4 +117,66 @@ it every 64 samples (it cost 2 to 5 per cent of a core with the keyboard stretch
 editor's brightness by key.</li>
 <li><b>The room</b> runs part at a third of the rate: a block size divisible by three keeps its phase simple. Its tail's velvet sequences are made once
 from a seed, its gains once: nothing allocates in a block.</li></ul>"""
+    RC = RC or {}; a1 = RC.get("a1", {}); c = RC.get("c", {}); dd = RC.get("d", {}); X = X or {}
+    if a1 and c.get("bivib_steps") and dd and X.get("a2"):
+        sp = lambda k, v: a1[k]["speed"][str(v)]; gg = lambda k, w_: a1[k]["growth_45_100"][w_]
+        a2 = X["a2"]; f = lambda k, s_: a2[k][s_]["force"]
+        ph = X.get("a3", {}); phm = max(abs(v["with"] - v["without"]) for v in ph.values()) if ph else float("nan")
+        bb = X.get("b", {}); bands = [r["band_hz"] for rs in bb.values() for r in rs]
+        def band(k, b_): return dd[k][b_]
+        w["wadd"] = """<p><b>A. Velocity, with the Disklavier's curve taken out.</b> Matched on loudness - each of BiVib's ten velocities given the speed at which the
+model's peak has grown from velocity 67 as BiVib's has - velocity 45 lands at %.2f to %.2f m/s and 100 at %.2f to %.2f across C3, C4 and C5: the base's
+own map (0.81 and 3.45) to within a few tenths. <b>So it was not the map.</b> At those speeds round 13's hammer still brightens %.1f, %.1f and %.1f dB
+from 45 to 100 where BiVib does %.1f, %.1f and %.1f: the gap stays, so it was in the hammer and strings, which the diagnosis above found it was (the
+lighter hammer: %.1f, %.1f and %.1f; both on the best's other changes, whose treble voicing was fitted
+with the lighter hammer, which is why C5 reads so low with round 13's). Goebl, Bresin and Galembo's measured curve of MIDI velocity against hammer speed was not reached in this
+session, so it is not the check here; loudness is. <b>Past the map</b>: struck at 4 and 5 m/s the hammer's force still brightens, %.1f and %.1f dB over
+3.5 m/s's (round 13's hammer), and the bridge and the player follow it - nothing downstream caps it: the bench's high band and its occlusion and the
+strings' loss filters are linear and cannot cap a growth, only shift it. The whole model at 96 kHz (twice the contact's rate and more) reads the
+force within %.1f dB of 48 kHz at every speed: not the contact's sampling. <b>The phantoms</b> move the share above 2 kHz by %.2f dB at most, at 45 or
+100.</p>
+<p><b>B. The worst 5 per cent of pairs</b> (two a place, at the board, the player and the audience, round 13's and round 14's) are carried by a third
+octave at 2 to 3.2 kHz in %d of %d - the partials just over 2 kHz, where a key has one or two, not above 3 kHz where the board thins. The ones near a
+structure are listed: two strings to three and the occlusion's bus at C3, the darker bass's end and the lighter hammer's point at C4, its C5 point.
+Most are not near one.</p>
+<p><b>C. Against the recordings, C3 to B5.</b> BiVib's own neighbouring steps (at velocity 67, the bench, binaural, the room in them) run %.1f dB at
+the median and <b>%.1f at the 95th percentile</b> - over the literature's 6 to 8. Round 13's best ran %.1f and %.1f; the best %.1f and %.1f, inside
+BiVib's spread. Each key's growth of the share from 45 to 100: BiVib's median %.1f dB (10th to 90th %.1f to %.1f); round 13's %.1f; the best %.1f, the
+%.0fth percentile of BiVib's. Each key's mono loss alone: BiVib's median %.2f dB (90th %.2f), Plath and Bader's anechoic grand at the player %.2f to %.2f
+over its C's (%.2f at C6): <b>a real piano at a dummy head loses more in mono than the model does</b> (the best's median %.2f) - the literature's 1.7
+for a passage is stricter than the recordings. Which to hold the model to is the owner's.</p>
+<p><b>D. The lid.</b> BiVib, C1 to C8 at 45 and 100: closing the lid moves the bench's treble %+.1f, %+.1f and %+.1f dB at 2, 4 and 8 kHz; the model
+%+.1f, %+.1f and %+.1f - near it. Removing it moves BiVib's %+.1f, %+.1f and %+.1f, with %+.1f at 1 kHz and %+.1f at 3.2 kHz; the model's barely moves
+(%+.1f, %+.1f and %+.1f): <b>the removed lid is under-modelled</b>, not accurately quiet.</p>
+<p><b>E. The misses, part by part.</b> The top passage's mono loss is mostly the room's reflections (see 3). The player's treble against the
+audience's: round 12 read -3.9 dB at 4 kHz; round 13's best reads %+.1f and the best %+.1f, because the audience's treble has darkened far more
+than the player's (the table) - it is not the player's body cut: taking the occlusion or the player's high band's 6 dB away makes the player
+brighter still.</p>""" % (
+            min(sp(k, 45) for k in a1 if k.endswith("bs1")), max(sp(k, 45) for k in a1 if k.endswith("bs1")), min(sp(k, 100) for k in a1 if k.endswith("bs1")), max(sp(k, 100) for k in a1 if k.endswith("bs1")),
+            gg("C3 bs1", "model"), gg("C4 bs1", "model"), gg("C5 bs1", "model"), gg("C3 bs1", "bivib"), gg("C4 bs1", "bivib"), gg("C5 bs1", "bivib"),
+            gg("C3 lt14", "model"), gg("C4 lt14", "model"), gg("C5 lt14", "model"),
+            f("bs1 48000", "4.0") - f("bs1 48000", "3.5"), f("bs1 48000", "5.0") - f("bs1 48000", "3.5"),
+            max(abs(a2[h + " 96000"][x]["force"] - a2[h + " 48000"][x]["force"]) for h in ("bs1", "lt14") for x in a2["bs1 48000"]), phm,
+            sum(1 for x in bands if 1900 < x < 3300), len(bands),
+            c["bivib_steps"]["50"], c["bivib_steps"]["95"], c["b14"]["steps"]["50"], c["b14"]["steps"]["95"], c["h3"]["steps"]["50"], c["h3"]["steps"]["95"],
+            c["bivib_growth"]["50"], c["bivib_growth"]["10"], c["bivib_growth"]["90"], c["b14"]["growth"]["50"], c["h3"]["growth"]["50"], c["h3"]["rank_in_bivib"]["growth_median"],
+            c["bivib_mono"]["50"], c["bivib_mono"]["90"], min(v["mono_loss"] for k, v in c["plath"].items() if not k.startswith("C6")), max(v["mono_loss"] for k, v in c["plath"].items() if not k.startswith("C6")),
+            c["plath"]["C6 0"]["mono_loss"], c["h3"]["mono"]["50"],
+            band("bivib closed-open", "2000"), band("bivib closed-open", "4000"), band("bivib closed-open", "8000"), band("model closed-open", "2000"), band("model closed-open", "4000"), band("model closed-open", "8000"),
+            band("bivib removed-open", "2000"), band("bivib removed-open", "4000"), band("bivib removed-open", "8000"), band("bivib removed-open", "1000"), band("bivib removed-open", "3175"),
+            band("model removed-open", "2000"), band("model removed-open", "4000"), band("model removed-open", "8000"),
+            X["e"]["player_vs_audience"]["round 13's best"]["4000"], X["e"]["player_vs_audience"]["the best"]["4000"])
+    else:
+        w["wadd"] = ""
+    w["wclk"] = """<p><b>Two candidates at the best, in the top passage</b>, both at 3.625 s: a fortissimo chord of C7, E7, G7 and C8 at velocity 110, 6.7e-4 and
+9.4e-4 RMS over 15 kHz in a millisecond - under the core's floor of 1e-3. They come only with the keyboard stretched and the board heard near the bridge
+together (either alone, none), and round 13's room hid them in its tail. The count's test of a bright start reads the power near the notes'
+harmonics at their equal-tempered pitch; these notes' partials over 15 kHz stand 600 Hz to 6 kHz from those (their stiffness, and the stretch's 11 to 33
+cents), so it cannot tell a bright start from a click here. For your ear: the last chord of the top passage at the player.</p>"""
+    w["w15"] = """<p>What round 14 bears on the pedal and polyphony: <b>the halo is the sympathetic bank's seed</b>, and it must be tuned as the voices are (the
+stretch, this round), or a shared bank rings some keys and not their neighbours; its muted strings' weights must be flushed of denormals (this round's
+flush); <b>a voice costs %.2f per cent of a core</b> on this machine (sixteen held), so a pedalled passage's budget is mostly the voices, and the room
+is %.1f per cent once, not per voice; <b>the lighter hammer</b> changes a soft note's spectrum most, which is where a half-pedal's sympathetic ring is
+heard; and <b>the near-bridge board</b> is computed once at start-up, so it does not move with the pedal.</p>""" % (
+        100 * co["base_per_voice"], 100 * co["room14_alone"])
     return w

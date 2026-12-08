@@ -1470,12 +1470,13 @@
    "without_room": 8.881717149231534
   },
   "cost": {
-   "base_per_voice": 0.017722125,
-   "r14+hr=lt14+vt=h1": 0.0008990000000000276,
-   "r14+hr=lt14+colo+tune14+tone=t14+vt=h2": 0.007472000000000012,
-   "r14+hr=lt14+colo+tune14+tone=t14+room=studio14+rm14+hbw=0.3+vt=h3": -0.024969999999999982,
-   "room13_alone": 0.031816999999999984,
-   "room14_alone": 0.0026450000000000085
+   "base_per_voice": 0.01714375,
+   "r14+hr=lt14+vt=h1": 0.0015959999999999753,
+   "r14+hr=lt14+colo+tune14+tone=t14+vt=h2": -0.0012469999999999981,
+   "r14+hr=lt14+colo+tune14+tone=t14+room=studio14+rm14+hbw=0.3+vt=h3": -0.02461500000000001,
+   "room13_alone": 0.04100900000000003,
+   "room14_alone": 0.011973000000000011,
+   "halo_tune14_vs_none": -0.0014180000000000082
   }
  },
  "clips": {

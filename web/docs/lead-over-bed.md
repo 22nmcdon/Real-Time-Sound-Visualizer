@@ -1630,3 +1630,41 @@ the best with each taken out, at the player and the audience.
 
 Questions for the owner on the page: is the audience still tinny, can you hear the lid, which room, does a loud note brighten
 more like a piano, are neighbouring keys even.
+
+## Round 14 of the piano
+
+8 Dec. A study again: nothing under `core/` or `web/scope.html` moved, no preset changed. The page is
+`web/docs/listening/lead-over-bed/piano14/index.html`, with a blind section first (five versions of the phrase at each point under
+letters, round 13's best among them twice, the key closed at the end). The base is round 13's best with its studio; the ladder base,
++1, +2, +3, each rung voiced on its own model, and the best with each taken out.
+
+1. **Brightness with touch, diagnosed.** Not the map: matched on loudness to BiVib's ten velocities, 45 lands at 0.77 to 0.89 m/s and
+   100 at 3.0 to 3.5, the base's own. Not the strings, nor anything after them (linear, and the bridge follows the force within about
+   2 dB), nor the contact's sampling (the model at 96 kHz reads the same), nor the phantoms (0.1 dB): the hammer. Round 12's is heavy
+   for its felt, so the strings end a hard blow's contact and its pulse stops changing shape. **The rung**: the hammer 0.89, 0.71 and
+   0.52 of its mass at C3, C4 and C5, each key's felt solved to keep its contact time; the share above 2 kHz from 40 ms then grows 19, 18
+   and 17 dB from 45 to 100 (BiVib 18, 18, 16; it grew 13, 10, 7). At the best, change 2's voicing takes C5 back to 12. Across C3 to
+   B5 the best's median growth is BiVib's 36th percentile; round 13's was under all of BiVib's keys.
+2. **The worst neighbours**: the board's treble a sum of random-sign modes (Rayleigh, a key 15 to 20 dB off by chance), now heard near
+   the bridge as same-signed residues; the undamped strings rung by accident of tuning, now stretched with the keyboard as a tuner
+   does; and loudness voicing against the board's low modes, now each key's treble voiced at the player. Steps C3 to B5 at the player
+   2.6 dB median and 9.7 at the 95th (were 9.5 and 20.3; BiVib's own 3.3 and 10.0); the board 4.4 and 10.7; the audience 3.6 and 15.6,
+   hardly better (its lows are its own point's). The worst pairs sit at 2 to 3.2 kHz, not where the board thins.
+3. **The studio alone**: 1.2 per cent of a core alone (was 4.1; the research asked under 1); the ceiling -0.2 dB against the direct
+   with the lid's and 7.8 lower closed; the floor's dip at 510 Hz; the audience's fold -1.6 (was -3.0; 1 would want the tail's
+   coherence over 1 kHz at about 0.45, where section F asks 0.2); the top passage 1.80 and 1.85 dB in mono (1.7 asked; the room's
+   reflections most of it; a real piano at BiVib's dummy head loses 1.6 on a single note at the median). **Worse than round 13**: the
+   tail is cut over 5.5 kHz and fails section F's colour; the audience's treble is much darker (4 kHz -33.5 dB against 1 kHz, from
+   -14.8), so the player now reads brighter than the audience, against the research.
+4. **The lid** as it was. Against BiVib band by band: closing it moves the bench's treble about as BiVib's does (-0.5 to -1.2 dB
+   against -1.1 to -1.4); removing it barely moves the model's, where BiVib's moves -1.4 to -1.8 in places: under-modelled. Written
+   down for later: the lid's state as the piano's send to the rack Reverb, since its audible effect in the recordings is the long ring.
+
+Two click candidates at the best, on a fortissimo C7-C8 chord, under the core's floor; the count's bright-start test cannot judge the
+top octave (it reads equal-tempered harmonics). For the port: the hammer table and its contact solve, the near-bridge weights made
+once, the stretch on voices and halo alike, the halo's denormal flush (round 5's halo in the base has the same latent cost), the
+voicing table, the room's third rate.
+
+Questions for the owner on the page: do soft, medium and loud notes sound like a piano's; are neighbouring keys even now; is anything
+at either point worse than in round 13.
+
