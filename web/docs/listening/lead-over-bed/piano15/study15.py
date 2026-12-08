@@ -7,7 +7,7 @@ the room at half rate, and the pedal with the voice budget.
     python3 web/docs/listening/lead-over-bed/piano15/page15.py      # index.html
 
 The base is round 14's best. The ladder, each rung voiced for loudness at the player on its own model: 1 the treble voiced again and
-the whole keyboard's brightness anchored to round 13's at the player; 2 the audience's treble (its high band's level and tilt) anchored
+the whole keyboard's brightness anchored halfway between round 13's and round 14's at the player (the owner's); 2 the audience's treble (its high band's level and tilt) anchored
 too; 3 the knock's thump (each key's sound under its fundamental trimmed as its neighbours are, and with the knock's board share
 through the mean drive); 4 the studio's tail at half rate; 5 the pedal (continuous dampers, the sympathetic bank, una corda,
 sostenuto) and a limit of 64 voices. Every measure is held to a known-wrong input first.
@@ -31,8 +31,8 @@ import study13 as S13
 F.C10 = C15; S10.C10 = C15; S10.H.C10 = C15; S11C.C11 = C15
 C = C15.C; FS = C15.FS
 A = json.load(open(os.path.join(HERE, "anchor15.json")))
-H1 = "+tone=t15+bright=%.3f+ptilt=-6" % A["bright"]
-H2 = "+audg=%.3f+atilt=4" % A["audg"]
+H1 = "+tone=t15+bright=%.3f+ptilt=-10" % A["bright"]
+H2 = "+audg=%.3f+atilt=12" % A["audg"]
 H3 = "+lowmean"; H4 = "+rmdec=2"; H5 = "+ped15+bank15=0+bankl=0.25+bankfc=450+voices=64"
 AUD = "+mic=audR"; NOROOM = "+-room=studio14+-rm14"
 RES = os.path.join(HERE, "results15.json")
@@ -69,7 +69,7 @@ def main():
     R = json.load(open(RES)) if os.path.exists(RES) else {}
     def save(): json.dump(R, open(RES, "w"), indent=1, default=float)
     me = R.setdefault("measures", {}); clips = R.setdefault("clips", {})
-    rungs = [("b15", "r15", "Base: round 14's best"), ("k1", "r15" + H1, "+ 1, re-voiced, the brightness anchored to round 13's"),
+    rungs = [("b15", "r15", "Base: round 14's best"), ("k1", "r15" + H1, "+ 1, re-voiced, the brightness halfway between round 13's and 14's"),
              ("k2", "r15" + H1 + H2, "+ 2, the audience's treble anchored"), ("k3", "r15" + H1 + H2 + H3, "+ 3, the knock's thump evened"),
              ("k4", "r15" + H1 + H2 + H3 + H4, "+ 4, the room's tail at half rate"), ("k5", "r15" + H1 + H2 + H3 + H4 + H5, "+ 5, the pedal and 64 voices: the best")]
     minus = [("m1", "r15" + H2 + H3 + H4 + H5, "The best without 1 (round 14's voicing)"), ("m2", "r15" + H1 + H3 + H4 + H5, "The best without 2 (round 14's audience)"),
@@ -107,6 +107,10 @@ def main():
         put("pd-uc-%s" % lab, C15.any_piano(BEST, ph, C.PHRASE_S, ped), "Una corda" if lab == "soft" else "Normal", "alone", "The phrase" + (" with the soft pedal down" if lab == "soft" else ""), -23)
     for lab, ped in (("off", []), ("on", [("sost", 0.3, 1), ("sost", 5.2, 0)])):
         put("pd-sost-%s" % lab, C15.any_piano(BEST, stacc, 5.5, ped), "Sostenuto" if lab == "on" else "No sostenuto", "alone", "A bass octave struck and let go, staccato above" + (" - the sostenuto pressed while the octave is held" if lab == "on" else ""), -23)
+    # the owner's anchor by ear: the best with the brightness at round 14's level, the midpoint and round 13's, nothing else changed
+    for lab in ("r14", "mid", "r13"):
+        an = A["anchors"][lab]; m = BEST.replace(H1, "+tone=t15+bright=%.3f+ptilt=-10" % an["bright"]).replace(H2, "+audg=%.3f+atilt=12" % an["audg"])
+        for pt, mic in (("pl", ""), ("au", AUD)): put("an-%s-%s" % (lab, pt), C15.any_piano(m + mic, ph), lab, "alone", "The phrase", -23)
     vel = {}
     for reg, root in (("low", 48), ("mid", 60), ("top", 72)):
         for dyn, v in (("pp", 45), ("mf", 70), ("ff", 100)):

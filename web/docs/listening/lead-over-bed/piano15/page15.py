@@ -43,6 +43,20 @@ def blind():
             key.append("%s, %s: %s" % (pn.capitalize(), letter, {"r13": "round 13's best", "b15": "round 14's best", "k5": "round 15's best"}[who]))
         out += '<h3>%s</h3><div class="clips">%s</div>' % (E("Blind, at %s: the phrase" % pn), "".join(cards))
     return out + "<details><summary>The key (open after listening)</summary><ul>%s</ul></details>" % "".join("<li>%s</li>" % E(k) for k in key)
+def anchors():
+    """The owner's comparison: the best at three brightness anchors, nothing else changed, matched for loudness, under letters."""
+    out, key = "", []
+    for pt, pn in (("pl", "the player"), ("au", "the audience")):
+        ids = {lab: "an-%s-%s" % (lab, pt) for lab in ("r14", "mid", "r13")}
+        if not all(i in CL for i in ids.values()): return PENDING
+        seq = sorted(ids); random.Random(77 + ord(pt[0])).shuffle(seq); cards = []
+        for n, who in enumerate(seq):
+            letter = "XYZ"[n]; c = dict(CL[ids[who]]); dst = "audio/anchor-%s-%s.mp3" % (pt, letter.lower())
+            shutil.copyfile(os.path.join(HERE, c["audio"]), os.path.join(HERE, dst)); c["audio"] = dst
+            cards.append(re.sub(r'<div class="lvl">[^<]*</div>', "", card(c, "proto", label=letter).replace('<div class="soft">The phrase</div>', '<div class="soft">&nbsp;</div>')))
+            key.append("%s, %s: %s" % (pn.capitalize(), letter, {"r14": "round 14's brightness", "mid": "halfway (the best)", "r13": "round 13's brightness"}[who]))
+        out += '<h3>%s</h3><div class="clips">%s</div>' % (E("The anchor by ear, at %s: the phrase" % pn), "".join(cards))
+    return out + "<details><summary>The key</summary><ul>%s</ul></details>" % "".join("<li>%s</li>" % E(k) for k in key)
 def ladder():
     if not CL: return PENDING
     out = ""
@@ -160,9 +174,12 @@ round 14's and round 15's, one of them twice. Which do you prefer? The key is at
 <h2>The ladder: base, +1 to +5</h2>
 %(wlad)s
 %(ladder)s
-<h2>1. Re-voiced: round 14's gains at round 13's brightness</h2>
+<h2>1. Re-voiced: round 14's gains, halfway between round 13's brightness and round 14's</h2>
 %(w1)s
 %(c1)s
+<h3>The anchor by ear</h3>
+<p>The best at three brightnesses - round 14's, halfway, round 13's - with nothing else changed, matched for loudness, under letters.</p>
+%(anc)s
 <h3>The velocity figure again</h3>
 %(vel)s
 <h2>2. The audience's treble</h2>
@@ -192,6 +209,6 @@ round 14's and round 15's, one of them twice. Which do you prefer? The key is at
 </ol></div>
 </main></body></html>
 """
-fill = dict(W); fill.update(css=CSS, blind=blind(), ladder=ladder(), vel=velocity(), c1=change1(), c2=change2(), c3=change3(), c4=change4(), c5=change5(), checks=checks(), rest=rest())
+fill = dict(W); fill.update(css=CSS, anc=anchors(), blind=blind(), ladder=ladder(), vel=velocity(), c1=change1(), c2=change2(), c3=change3(), c4=change4(), c5=change5(), checks=checks(), rest=rest())
 open(os.path.join(HERE, "index.html"), "w").write(page % fill)
 print("index.html")
