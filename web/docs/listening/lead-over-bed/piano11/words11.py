@@ -71,6 +71,31 @@ the channels and the far one up to 0.4 ms late, bass to the left. And the key an
 returning, timed by touch, at a quarter of round 2's level - so it is the switch you asked about in round 7. The pedalled passage has a chord under
 the pedal, released, short notes and another chord let go: the releases Fletcher's jury heard. No clicks in any of them. The second knock board costs
 about %.0f per cent of a core.</p>""" % (100 * cost["r11+kn=-6+kp"])
+    B = R["bass11"]; bm = B["bass"]; mu = B["muffle"]; BV = [m for m, _, _ in B["variants"]]; bj = R["bass11_fit"]
+    pt = lambda m, k: "%d and %d" % (bm[m]["partials"]["%d-pp" % k], bm[m]["partials"]["%d-ff" % k])
+    w["w0b"] = """<p>You heard 6R's bass as perhaps a little too bright. Not a filter: the hammer is fitted again to a darker target. Russell and
+Rossing's f_max at 1 and 4 m/s (their a v^b, the target 6R was fitted to) is scaled down at and under C2, easing back to theirs by C4, and each key's
+felt solved again as before (the power law, Stulov's masses), so pp and ff darken together and the felt's own law makes the onset. The measure is
+the bass's brightness: the energy above 1 kHz in a note's first 300 ms against all of it, at A0, C1, E1 and C2, at 0.5 and 5 m/s, the mean in dB.
+6R reads %.1f dB and round 10's base, the old felt, %.1f. <b>A third of the way back</b> (%.1f dB) is f_max times %.2f; <b>two thirds</b> (%.1f dB)
+times %.2f; each re-voiced across touch. At A0 the partials within 40 dB, pp and ff, go from %s (6R) to %s and %s; the old felt had %s.
+<b>Both steps are softer than the published spread:</b> the darkest maker in Stulov's four is 2.7 times softer than the stiffest at one key, which
+at the bass's p is f_max times %.2f, and that moves the brightness only %.0f per cent of the way back (Russell and Rossing's unvoiced soft hammers are
+lower still, by an amount they do not give). So a third darker is a soft but plausible voicing, and two thirds darker a hammer softer than any
+measured. The middle register keeps its brightness within %.1f dB at any touch in either step (section 0c), so the bass darkens without the middle
+going muffled.</p>""" % (
+        bm["r11"]["brightness_db"], bm["old"]["brightness_db"], bm[BV[1]]["brightness_db"], bj["steps"]["bs1"]["scale"], bm[BV[2]]["brightness_db"],
+        bj["steps"]["bs2"]["scale"], pt("r11", 21), pt(BV[1], 21), pt(BV[2], 21), pt("old", 21), bj["makers"]["scale"], 100 * bj["makers"]["fraction"],
+        max(abs(mu[m][t]["above_2k_db"] - mu["r11"][t]["above_2k_db"]) for m in BV[1:] for t in ("pp", "mf", "ff")))
+    d = {t: mu["1b"][t]["above_2k_db"] - mu["1"][t]["above_2k_db"] for t in ("pp", "mf", "ff")}
+    w["wmu"] = """<p>You heard round 10's 1 as almost muffled and 1b as very pure, and the evenness measure called them alike: it reads each key's
+loudness, and the two were voiced to the same loudness. What it could not see is brightness. In the middle register, each key alone over its first
+300 ms, 1 has %.0f dB less of its energy above 2 kHz than 1b at pp, %.0f at mf and %.0f at ff, and its centroid sits at %.0f, %.0f and %.0f Hz against
+1b's %.0f, %.0f and %.0f. 1's felt is round 2's, fitted to a 4 ms contact time and 2 to 3 times too soft (round 10's correction); its top end is lost
+most at soft touches, where a voiced hammer is meant to be darkest but not dull. <b>So this is now a check every change is read on</b>: the share
+above 2 kHz and the centroid in the middle at pp, mf and ff, beside the evenness. The base reads as 1b (it is 1b's hammer), and the two bass steps
+below it within a dB.</p>""" % (d["pp"], d["mf"], d["ff"], mu["1"]["pp"]["centroid_hz"], mu["1"]["mf"]["centroid_hz"], mu["1"]["ff"]["centroid_hz"],
+        mu["1b"]["pp"]["centroid_hz"], mu["1b"]["mf"]["centroid_hz"], mu["1b"]["ff"]["centroid_hz"])
     w["wclk"] = """<p>None survives the core's rule for a click that is not a note's, in any variant (the top passage's raw counts are its treble strikes,
 as before).</p>"""
     w["best"] = ""

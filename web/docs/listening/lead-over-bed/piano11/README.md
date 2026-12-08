@@ -5,6 +5,8 @@ The listening page and numbers behind "Round 11 of the piano" in `web/docs/lead-
 
     python3 web/docs/listening/lead-over-bed/piano11/plate11.py     # the listening points' microphone weights: tables/mic_*.txt
     python3 web/docs/listening/lead-over-bed/piano11/study11.py     # voicings, clips, measures: results11.json
+    python3 web/docs/listening/lead-over-bed/piano11/bass11.py      # the darker bass hammers: tables/hr_bs1.txt, hr_bs2.txt, bass11.json
+    python3 web/docs/listening/lead-over-bed/piano11/study11b.py    # their voicings and clips, and the muffle check, into results11.json
     python3 web/docs/listening/lead-over-bed/piano11/page11.py      # index.html (its words in words11.py)
 
 `piano11_render.cpp` is round 10's renderer with round 11's options (`kn=`, `solo=knock`, `dhp`, `rad=sg`, `mic=`, `lid=`,
@@ -25,3 +27,8 @@ Found on the way:
   250 Hz at the audience, so the boost there is 1.5 dB.
 - **With the direct path demoted, the treble at two ears is wide.** The direct path, the same in both channels, had hidden
   how differently two points 18 cm apart hear the board above 2 kHz.
+- **The evenness measure could not hear a muffled piano.** It reads loudness, and round 10's 1 and 1b were voiced to the
+  same loudness, though 1 had 10 to 25 dB less above 2 kHz in the middle. The muffle check (`study11b.py`) reads the share
+  above 2 kHz and the centroid there by touch.
+- **A bisection's direction is worth a null.** `bass11.py`'s first run narrowed the wrong way and settled on its bounds,
+  one step at the old felt and one at 6R; the result read as two steps until set beside their targets.

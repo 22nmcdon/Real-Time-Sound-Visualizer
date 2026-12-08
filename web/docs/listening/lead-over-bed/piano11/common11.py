@@ -47,6 +47,7 @@ def full(model):
     assert model.startswith("r11")
     extra = model[3:]; base = BASE11
     if "vt=" in extra: base = base.replace("+vt=b11", "")
+    if "hr=" in extra: base = base.replace("+hr=rr0b", "")
     return base + extra
 
 def tables_of(m):

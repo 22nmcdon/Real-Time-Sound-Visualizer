@@ -332,6 +332,9 @@ Round 11 (7 Dec; "Round 11 of the piano", how the sound reaches the listener, af
   SMC 2018: notes localised by key noise alone, at the player; why the knock path is placed by key (change 5).
 - **Harvey Fletcher, E. Donnell Blackham and Richard Stratton** (above): hammer impact and damper noise among what gave a
   synthesis away, the release noise of change 5.
+- **Anatoli Stulov**, SMAC 03 (2003), as the research quotes it: four makers' new hammers of one size differing 2.7 times in
+  stiffness at one key, the published spread the darker bass steps (change 0b) are measured against; and **Daniel A. Russell
+  and Thomas D. Rossing** (above): unvoiced soft hammers lower in f_max, the darker end of that spread.
 
 - **Balázs Bank, Stefano Zambon and Federico Fontana**, "A Modal-Based Real-Time Piano
   Synthesizer", *IEEE Transactions on Audio, Speech, and Language Processing* 18(4) (2010): the

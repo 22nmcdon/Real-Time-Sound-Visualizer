@@ -1512,9 +1512,23 @@ Round 10's 6R at rank 24: the research hammer (the power law), the bass's bridge
 6. **The best:** 1, 2, the player, the lid open, the knock at -6 dB placed by key with the key noise. Its top passage is wide
    (1.5 dB lost in mono).
 
+Added the same day, after the owner heard round 10 again (6R better than 6 but its bass perhaps a little too bright; 1b
+"much better than 1, pretty crazy difference honestly", 1 "almost muffled"):
+
+0b. **The bass a little darker**, by the hammer, not a filter: Russell and Rossing's f_max targets scaled at and under C2,
+   easing back by C4, each felt solved again and re-voiced. On the energy above 1 kHz at A0 to C2, pp and ff (6R -33.7 dB,
+   the old felt -76.0), a third of the way back is f_max times 0.56 and two thirds times 0.32; A0's partials within 40 dB go
+   from 54 and 115 (pp, ff) to 24 and 54, and 14 and 37. Both are softer than the published spread: Stulov's makers' 2.7 times
+   in stiffness moves it only 15 per cent of the way.
+0c. **What 1b changed that evenness missed: brightness.** Evenness reads loudness, and both were voiced to it. In the middle
+   (A3 to E4, each key's first 300 ms) 1 has 25, 19 and 10 dB less above 2 kHz than 1b at pp, mf and ff, its centroid
+   288 against 443 Hz at pp: round 2's soft felt, worst at soft touches. The share above 2 kHz and the centroid there,
+   by touch, are now a check beside evenness; the bass steps keep the middle within 0.9 dB of the base.
+
 ### Questions for the owner
 
 1. **Which knock level sounds right in the middle runs?**
+   **Is the bass too bright?** (The base, a third darker, or two thirds darker.)
 2. **Which listening point sounds most like a piano to you?**
 3. **Does the knock and key noise make it more real, and should it be a switch?**
 4. **Lid open or closed?**

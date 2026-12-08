@@ -10,6 +10,7 @@ M = R["measures"]; V = R["variants"]
 CSS = open(os.path.join(os.path.dirname(HERE), "page_css.txt")).read()
 E = html.escape
 import words11
+R["bass11_fit"] = json.load(open(os.path.join(HERE, "bass11.json")))   # the darker bass hammers' fit, bass11.py
 W = words11.words(R)
 IDX = {m: i for i, (m, _, _) in enumerate(V)}; LABEL = {m: l for m, l, _ in V}; WHAT = {m: w for m, _, w in V}
 BEST = R["models"]["BEST"]
@@ -64,6 +65,22 @@ clk = tab(["Clicks, every / fast and broadband", "Phrase", "Top passage", "Pedal
 cost = M["cost"]
 costs = tab(["Change", "Per cent of a core, over the base"], [[E(LABEL[m]), "%.1f" % (100 * x)] for m, x in cost.items() if m != "base_per_voice"])
 
+B = R["bass11"]; BV = B["variants"]
+def bcard(kind, i, what=None):
+    c = R["clips"].get("%s-b%d" % (kind, i)) or B["clips"].get("%s-b%d" % (kind, i)); return card(c, "ref" if i == 0 else "proto", what=what) if c else ""
+BKIND = [("lows", "Low notes alone"), ("oct", "Octave pp, then ff"), ("lh", "Left hand, pedalled"), ("alone", "Phrase"),
+         ("midpp", "The middle, pp"), ("midmf", "The middle, mf"), ("midff", "The middle, ff")]
+BASSB = "".join('<h3>%s</h3><div class="clips">%s</div>' % (E(t), "".join(bcard(k, i) for i in range(len(BV)))) for k, t in BKIND)
+BK = {"21": "A0", "24": "C1", "28": "E1", "36": "C2"}
+bm = B["bass"]; brows = [("old", "Round 10's base (the old felt)")] + [(m, l) for m, l, _ in BV]
+btab = tab(["The bass's brightness, A0 to C2", "Above 1 kHz, first 300 ms, dB (the mean)"] + ["%s pp / ff: partials within 40 dB; centroid Hz" % BK[k] for k in BK],
+           [[E(l), "%.1f" % bm[m]["brightness_db"]] + ["%d / %d; %.0f / %.0f" % (bm[m]["partials"]["%s-pp" % k], bm[m]["partials"]["%s-ff" % k],
+             bm[m]["centroid"]["%s-pp" % k], bm[m]["centroid"]["%s-ff" % k]) for k in BK] for m, l in brows])
+mu = B["muffle"]; mrows = [("1", "Round 10's 1 (the old felt, voiced)"), ("1b", "Round 10's 1b (the research hammer, two anchors)")] + [(m, l) for m, l, _ in BV]
+mtab = tab(["The muffle check: A3 to E4, each key alone, first 300 ms", "pp (35): above 2 kHz dB; centroid Hz", "mf (70)", "ff (110)"],
+           [[E(l)] + ["%.1f; %.0f" % (mu[m][t]["above_2k_db"], mu[m][t]["centroid_hz"]) for t in ("pp", "mf", "ff")] for m, l in mrows])
+bev = B["evenness"]
+btev = tab(["Neighbouring keys' step, worst dB (median)"] + ["at %s" % v for v in VEL], [[E(l)] + ["%.1f (%.2f)" % (bev[m][v]["max_db"], bev[m][v]["median_db"]) for v in VEL] for m, l, _ in BV])
 MIDS = "".join(group("The middle, A3 to E4 and back, " + d, "mid" + d, KN, "Chromatic, 0.45 s a note") for d in ("pp", "mf", "ff")) + group("The phrase", "alone", KN, "")
 POINTS = group("The phrase at each listening point", "alone", ["r11", "r11+mic=close+vt=mclose", "r11+mic=player+vt=mplayer", "r11+mic=aud+vt=maud"], "")
 POINTSM = group("... and their mono folds", "mono", ["r11", "r11+mic=close+vt=mclose", "r11+mic=player+vt=mplayer", "r11+mic=aud+vt=maud"], "")
@@ -83,6 +100,16 @@ hammer, the bass's bridge share, voiced across touch. The bass search is closed;
 %(w0)s
 %(mids)s
 %(knock)s
+
+<h2>0b. The bass's brightness</h2>
+%(w0b)s
+%(btab)s
+%(bassb)s
+%(btev)s
+
+<h2>0c. Muffled or pure: what 1b changed</h2>
+%(wmu)s
+%(mtab)s
 
 <h2>1. The direct path, demoted</h2>
 %(w1)s
@@ -129,6 +156,7 @@ it would peak over -1 dBFS).</p>
 <h2>8. Questions for you</h2>
 <div class="box decide-box"><ol>
 <li><b>Which knock level sounds right in the middle runs?</b> (0, -3, -6 or -9 dB.)</li>
+<li><b>Is the bass too bright?</b> (The base, a third darker, or two thirds darker: section 0b.)</li>
 <li><b>Which listening point sounds most like a piano to you?</b></li>
 <li><b>Does the knock and key noise make it more real, and should it be a switch?</b></li>
 <li><b>Lid open or closed?</b></li>
@@ -139,6 +167,7 @@ it would peak over -1 dBFS).</p>
 fill = dict(W)
 fill.update(bev80=ev[BEST]["80"]["max_db"], bev64=ev[BEST]["64"]["max_db"], btc=st[BEST]["top"]["corr"], btm=st[BEST]["top"]["mono_loss_db"],
             rtc=st["r11"]["top"]["corr"], rtm=st["r11"]["top"]["mono_loss_db"])
+fill.update(btab=btab, bassb=BASSB, mtab=mtab, btev=btev)
 fill.update(css=CSS, mids=MIDS, knock=knock, dry=dry, points=POINTS, pointsm=POINTSM, coh=coh, lids=LIDS, ocd=ocd, comb=comb, k5=K5,
             ab="".join(ab(m) for m, _, _ in V), even=even, bal=bal, bass=bass, stereo=stereo, clk=clk, costs=costs, v=100 * cost["base_per_voice"])
 open(os.path.join(HERE, "index.html"), "w").write(page % fill)
