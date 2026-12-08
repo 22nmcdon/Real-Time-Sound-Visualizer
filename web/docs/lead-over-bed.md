@@ -1613,7 +1613,7 @@ the best with each taken out, at the player and the audience.
 
 1. **Brightness with touch.** The loss that did not follow touch was the unison's three string offsets: the hammer met the
    strings in turn, by a time that shrank with speed, and the bridge fell up to 5.6 dB short of the force's growth by partial.
-   Mated, it follows within 1.4. But the share above 2 kHz still grows about 8 dB at C4 between v45 and v100 against BiVib's
+   Mated, it follows within 1.4. But the share above 2 kHz still grows 8 to 10 dB at C4 between v45 and v100 (mated alone, then the best) against BiVib's
    18 (re-measured from 40 ms, as asked: 18, 18 and 16 dB at C3, C4, C5). Stulov's hysteresis moved C4's contact ratio from
    1.27 to about 1.4 and added no growth; not taken. The model's brightness saturates over about 3.5 m/s: round 14's.
 2. **The board's drive evened** to the mean over the keys from 1.1 to 3 kHz: neighbour steps C3 to B5 at the board 3.0 dB
