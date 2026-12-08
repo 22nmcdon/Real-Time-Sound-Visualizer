@@ -445,6 +445,20 @@ yet acted on):
 - **Modartt** (Pianoteq's manual and forum), **Casio**'s Lid Simulator, US patent 7,999,163 (lid masses) and the
   Routledge *Classical Recording: A Practical Guide in the Decca Tradition*, ch. 5: how others present and model the lid.
 
+Round 14 (8 Dec; `web/docs/listening/lead-over-bed/piano14/`, on the owner's research above):
+
+- **Antoine Chaigne and Anders Askenfelt** (above): their hammer masses (2.97 g at C4) against PASP's two to three times
+  heavier ones, the direction round 14's lighter hammer went when the strings, not the felt, were found to end a hard blow's
+  contact; **Anders Askenfelt and Erik V. Jansson** (above): the contact time held at mf as the hammer was lightened.
+- **Manfred R. Schroeder**, "Die statistischen Parameter der Frequenzkurven von grossen Räumen", *Acustica* 4 (1954), and
+  with **Heinrich Kuttruff**, *JASA* 34 (1962): a response summed from many overlapping modes of random sign is
+  Rayleigh-distributed, about 5.6 dB about its mean - why the board's random-sign treble stepped 15 dB and more from key to
+  key, and why a sum of same-signed residues (the drive point's) does not.
+- **Robert Bristow-Johnson**, "Cookbook formulae for audio EQ biquad filter coefficients": the room's shelves by tap
+  class, in place of a first-order split that leaked past its gain.
+- **Harold A. Conklin** (above, US patent 4,602,548) and **Boutillon and Ege** (above): makers even neighbouring keys'
+  tone, the licence for voicing each key's treble rather than leaving a step the board's low modes make.
+
 - **Balázs Bank, Stefano Zambon and Federico Fontana**, "A Modal-Based Real-Time Piano
   Synthesizer", *IEEE Transactions on Audio, Speech, and Language Processing* 18(4) (2010): the
   cheaper way to sympathetic resonance, named as the way down if its cost matters.
