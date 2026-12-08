@@ -28,12 +28,13 @@ import study12 as S12
 import lidrec11 as LR
 import measures4 as M4
 import study13 as S13
+import voice15 as V15
 F.C10 = C15; S10.C10 = C15; S10.H.C10 = C15; S11C.C11 = C15
 C = C15.C; FS = C15.FS
 A = json.load(open(os.path.join(HERE, "anchor15.json")))
 H1 = "+tone=t15+bright=%.3f+warm=%.3f+ptilt=-10" % (A["bright"], A["warm"])
 H2 = "+audg=%.3f+atilt=12" % A["audg"]
-H3 = "+hr=lt15+lowmean"; H4 = "+rmdec=2"; H5 = "+ped15+bank15=0+bankl=0.25+bankfc=450+voices=64"
+H3 = "+hr=lt15+lowmean"; H4 = "+rmdec=2"; H5 = "+ped15+bank15=2+bankl=0.25+bankfc=550+voices=64"
 AUD = "+mic=audR"; NOROOM = "+-room=studio14+-rm14"
 RES = os.path.join(HERE, "results15.json")
 share40 = S13.share40
@@ -77,7 +78,7 @@ def main():
              ("m5", "r15" + H1 + H2 + H3 + H4, "The best without 5 (round 14's dampers, no pedal bank)")]
     C15.build()
     for nm, m, _ in rungs + minus:
-        if nm != "b15" and not os.path.exists(os.path.join(C15.TABLES, "vt_%s.txt" % nm)): F.fit_voicing(m, nm); print("voiced", nm, flush=True)
+        if nm != "b15" and not os.path.exists(os.path.join(C15.TABLES, "vt_%s.txt" % nm)): print("voiced", nm, V15.fit(m, nm), flush=True)
     L = {nm: m + "+vt=" + nm for nm, m, _ in rungs + minus}; BEST = L["k5"]; R14 = L["b15"]; R13 = "r14+vt=b14"
     R["rungs"] = [(nm, L[nm], lab) for nm, _, lab in rungs]; R["minus"] = [(nm, L[nm], lab) for nm, _, lab in minus]; R["anchor"] = A; save(); print("fits", flush=True)
     S7.C7.AUDIO = C15.AUDIO
@@ -214,7 +215,7 @@ def main():
     for nm in ("k1", "k2", "k3", "k4", "k5"): me["cost"][L[nm]] = cost(L[nm], held, 10) - base
     passage = [(0.05 * i, 1.2, 28 + (i * 5) % 64, 55 + (i * 11) % 50) for i in range(200)]
     me["cost_pedal"] = {str(v): cost(BEST.replace("voices=64", "voices=%d" % v), passage, 10.0, [("pedal", 0.0, 1)]) for v in (16, 32, 64)}
-    me["cost_pedal"]["bank_alone"] = cost(BEST, held, 10, [("pedal", 0.0, 1)]) - cost(BEST.replace("+bank15=0", ""), held, 10, [("pedal", 0.0, 1)])
+    me["cost_pedal"]["bank_alone"] = cost(BEST, held, 10, [("pedal", 0.0, 1)]) - cost(BEST.replace("+bank15=2", ""), held, 10, [("pedal", 0.0, 1)])
     save(); print("done", flush=True)
 
 if __name__ == "__main__":

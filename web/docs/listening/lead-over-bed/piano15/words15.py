@@ -80,8 +80,8 @@ the damped ones by how far over - and buzzes a little; at each landing a felt-co
 G2 struck ff and let go with the pedal at 0.2 falls %.0f dB/s for 0.3 s while it rubs, then %.0f dB/s free; its tail at 1.4 s rises %.0f dB from
 the shallowest part-pedal to full (Lehtonen et al.: 5 to 10 for G2 and G3; G3 here %.0f). <b>The sympathetic bank</b>, grown from round 6's and the
 halo: A0 to G6, each string's partials under 4 kHz at their stretched, inharmonic frequencies, one bank for the instrument at a quarter of the
-rate, its denormals flushed, open by the pedal's and the sostenuto's lift less the keys sounding; its losses a quarter of round 6's and its
-coupling rolled off over 450 Hz, chosen against Lehtonen et al. 2007 (held 8 s at 80, pedal up against down): %s - the middle within 2 to 5 s,
+rate, its denormals flushed, open by the pedal's and the sostenuto's lift less the keys sounding; its losses a quarter of round 6's, its level
++2 dB and its coupling rolled off over 550 Hz, chosen against Lehtonen et al. 2007 (held 8 s at 80, pedal up against down): %s - the middle within 2 to 5 s,
 the bass and treble within 10 per cent. C3 gains nothing: the model's own C3 rings %.0f s without the pedal. It costs %.2f per cent of a core.
 <b>Una corda</b>: the last struck string only grazed (0.1, as the research has it) and the felt's softer part (K 0.8): the aftersound against the
 attack %.1f dB, normal %.1f (Weinreich: larger), the beating %.2f dB against %.2f (less). <b>Sostenuto</b>: C2 struck, held while it is pressed, let
