@@ -5125,6 +5125,24 @@
     "lufs": -23.0,
     "peak": -6.8,
     "what": "The phrase"
+   },
+   "la-y1-mid": {
+    "id": "la-y1-mid",
+    "label": "The best without 1 (the direct path as it was)",
+    "kind": "midmf",
+    "audio": "audio/la-y1-mid.mp3",
+    "lufs": -29.0,
+    "peak": -17.2,
+    "what": "The middle, mf"
+   },
+   "la-y1-ph": {
+    "id": "la-y1-ph",
+    "label": "The best without 1 (the direct path as it was)",
+    "kind": "alone",
+    "audio": "audio/la-y1-ph.mp3",
+    "lufs": -23.0,
+    "peak": -6.9,
+    "what": "The phrase"
    }
   },
   "fits": {},
@@ -5436,6 +5454,50 @@
       -50.79560662691178
      ]
     }
+   },
+   "r11+hr=bs1+kn=-15+rad=sg+mic=playerR+lid=open+kp+noise+vt=y1": {
+    "pp": {
+     "above_2k_db": -48.56598225364672,
+     "centroid_hz": 347.9955978918261,
+     "keys_above_2k_db": [
+      -65.40685631951102,
+      -56.076612825610724,
+      -42.576134361900266,
+      -53.07849210177778,
+      -47.35544073411176,
+      -34.922020515149626,
+      -41.981507249798554,
+      -47.13079392131402
+     ]
+    },
+    "mf": {
+     "above_2k_db": -41.60707412331351,
+     "centroid_hz": 366.7235821594513,
+     "keys_above_2k_db": [
+      -53.575365546615224,
+      -44.32980920798036,
+      -35.38637680841712,
+      -45.70909566289287,
+      -41.19088877342416,
+      -32.04758244539371,
+      -37.89011543458437,
+      -42.72735910720027
+     ]
+    },
+    "ff": {
+     "above_2k_db": -38.4346545981864,
+     "centroid_hz": 373.4225401635969,
+     "keys_above_2k_db": [
+      -46.40007019785813,
+      -37.4734815708335,
+      -32.199323416685274,
+      -41.9897769876186,
+      -38.37457561852353,
+      -32.18535481163431,
+      -37.08781787093445,
+      -41.76683631140342
+     ]
+    }
    }
   },
   "evenness": {
@@ -5598,6 +5660,29 @@
      "over_1db": 0.0,
      "middle_max_db": 0.19591475926007362,
      "middle_median_db": 0.18934968324569468
+    }
+   },
+   "r11+hr=bs1+kn=-15+rad=sg+mic=playerR+lid=open+kp+noise+vt=y1": {
+    "40": {
+     "median_db": 0.2644352354416242,
+     "max_db": 0.700688974676936,
+     "over_1db": 0.0,
+     "middle_max_db": 0.33521138457601296,
+     "middle_median_db": 0.3099216853968727
+    },
+    "64": {
+     "median_db": 0.24592995249432192,
+     "max_db": 3.1056913297168833,
+     "over_1db": 0.05747126436781609,
+     "middle_max_db": 0.29416534830615504,
+     "middle_median_db": 0.26380752311487043
+    },
+    "110": {
+     "median_db": 0.1598167416751366,
+     "max_db": 0.4701999258760985,
+     "over_1db": 0.0,
+     "middle_max_db": 0.19601597883722022,
+     "middle_median_db": 0.18925637114154625
     }
    }
   },
@@ -5890,6 +5975,11 @@
     "n6",
     "r11+hr=bs1+kn=-15+dhp+dry=-30.39+bd=0.012+rad=sg+mic=playerR+lid=open+kp+noise+vt=n6",
     "+ key and damper noise: the best"
+   ],
+   [
+    "y1",
+    "r11+hr=bs1+kn=-15+rad=sg+mic=playerR+lid=open+kp+noise+vt=y1",
+    "The best without 1 (the direct path as it was)"
    ]
   ]
  }

@@ -184,7 +184,7 @@ int main(int argc, char** argv) {
     if (vrange) v.speedOverride = speedOf(vel);
     v.phantomOnly = phantom; v.bassBensa = dBass; v.bassB = iBass;
     // "noise6": the key and damper noise 6 dB over round 11's quarter, to hear what the switch does (the update's ladder).
-    if (noise) { v.noiseScale = has("noise6") ? 0.5 : 0.25; v.noPhantom = true; }
+    if (noise) { v.noiseScale = has("noise12") ? 1.0 : has("noise6") ? 0.5 : 0.25; v.noPhantom = true; }   // "noise12": 12 dB over
     if (stretch) v.tuneCents = piano6::stretchCents(key);
     { const auto h = hm.find(key); if (h != hm.end()) { v.hP = h->second[0]; v.hEps = h->second[1]; v.hTau = h->second[2]; v.fitOverride = h->second[3]; } }
     { const auto c = cs.find(key); if (c != cs.end()) v.coupleScale = c->second[0]; }

@@ -84,8 +84,10 @@ btev = tab(["Neighbouring keys' step, worst dB (median)"] + ["at %s" % v for v i
 T = R["thump11"]
 def tcard(cid, cls_="proto"): c = T["clips"].get(cid); return card(c, cls_) if c else ""
 THL = T["levels_labels"]
-THCLIPS = "".join('<h3>%s</h3><div class="clips">%s</div>' % (E(t), "".join(tcard("th%d-%s" % (i, k), "ref" if i == 0 else "proto") for i in range(len(THL))))
-                  for k, t in (("mid", "The middle, A3 to E4 and back, mf: the thump as now, halved, at Askenfelt's level, gone"), ("ph", "The phrase, the same four")))
+TD = json.load(open(os.path.join(HERE, "thump11d.json")))   # the owner's second answers, study11d.py
+def dcard(cid, cls_="proto"): c = TD["clips"].get(cid); return card(c, cls_) if c else ""
+THCLIPS = "".join('<h3>%s</h3><div class="clips">%s</div>' % (E(t), "".join([tcard("th%d-%s" % (i, k), "ref" if i == 0 else "proto") for i in range(len(THL) - 1)] + [dcard("td20-" + k)] + [tcard("th%d-%s" % (len(THL) - 1, k))]))
+                  for k, t in (("mid", "The middle, A3 to E4 and back, mf: the thump as now, halved, at Askenfelt's level, -20 dB, gone"), ("ph", "The phrase, the same five")))
 KYL = T.get("key_labels", [])
 KEYCLIPS = "".join('<h3>%s</h3><div class="clips">%s</div>' % (E(t), "".join(tcard("kn%d-%s" % (i, k), "ref" if i == 0 else "proto") for i in range(len(KYL))))
                    for k, t in (("mid", "The middle, mf: the knock at -15 dB, then placed by key, then the key and damper noise, then that 6 dB louder"), ("ph", "The phrase, the same four"))) if KYL else RENDERING
@@ -93,10 +95,18 @@ trow = lambda lab, x: [E(lab), "%.1f" % x["onset_db"], "%.1f" % x["held_db"], "%
 THHEAD = ["The middle run, notes held 0.2 s", "Under 150 Hz, first 100 ms after a strike, against all of it, dB", "The next 100 ms (held)",
           "First 100 ms after a release, against the strike's 100 ms", "After a strike, level (dB, relative)"]
 thparts = tab(THHEAD, [trow(l, T["parts"][m]) for m, l in T["parts_labels"]])
-thlev = tab(THHEAD, [trow(l, T["levels"][m]) for m, l in THL])
+thlev = tab(THHEAD, [trow(l, T["levels"][m]) for m, l in THL[:-1]] + [trow("-20 dB", TD["thump_20"])] + [trow(THL[-1][1], T["levels"][THL[-1][0]])])
 AK = T["askenfelt"]; AKK = {"48": "C3", "57": "A3", "60": "C4", "64": "E4"}
 thask = tab(["The partials' peak over the knock's, first 100 ms, dB (Askenfelt: about 40); pp / mf / ff"] + list(AKK.values()),
-            [[E({"r11": "As now", "r11+kn=-9": "-9 dB (round 11's lowest)", "r11+kn=-15": "-15 dB"}[m])] + [" / ".join("%.0f" % AK[m]["%s-%d" % (k, v)]["db"] for v in (35, 70, 110)) for k in AKK] for m in AK])
+            [[E({"r11": "As now", "r11+kn=-9": "-9 dB (round 11's lowest)", "r11+kn=-15": "-15 dB"}[m])] + [" / ".join("%.0f" % AK[m]["%s-%d" % (k, v)]["db"] for v in (35, 70, 110)) for k in AKK] for m in AK]
+            + [["-20 dB (your choice to try: below Askenfelt's bridge figure)"] + [" / ".join("%.0f" % TD["askenfelt_20"]["%s-%d" % (k, v)]["db"] for v in (35, 70, 110)) for k in AKK]])
+TKL = TD["key_labels"]
+TKCLIPS = "".join('<h3>%s</h3><div class="clips">%s</div>' % (E(t), "".join(dcard("tk%d-%s" % (i, k), "ref" if i == 0 else "proto") for i in range(len(TKL))))
+                  for k, t in (("mid", "The middle, mf, the thump at -20 dB: key noise off, as now, 6 dB louder, 12 dB louder"), ("ph", "The phrase, the same four")))
+tktab = tab(["The key and damper noise, the thump at -20 dB", "What it adds in a note's first 100 ms, against the note, dB (the middle run)", "Clicks, the middle run: every / fast and broadband", "The phrase"],
+            [[E(l), "-" if TD["key"][m]["onset_db"] is None else "%.1f" % TD["key"][m]["onset_db"],
+              "%d / %d" % (TD["key"][m]["clicks_mid"]["every"], TD["key"][m]["clicks_mid"]["fast_broadband"]),
+              "%d / %d" % (TD["key"][m]["clicks_phrase"]["every"], TD["key"][m]["clicks_phrase"]["fast_broadband"])] for m, l in TKL])
 RENDERING = '<p class="soft"><b>Rendering.</b> This part is still being rendered and will be on this page in the next update.</p>'
 if T.get("ladder"):
     LAD = T["ladder"]
@@ -140,6 +150,10 @@ hammer, the bass's bridge share, voiced across touch. The bass search is closed;
 <h2>0a2. The key and damper noise, heard</h2>
 %(wkey)s
 %(keyclips)s
+<h3>... and once more, at the thump you chose to try</h3>
+%(wkey2)s
+%(tkclips)s
+%(tktab)s
 
 <h2>0b. The bass's brightness</h2>
 %(w0b)s
@@ -206,10 +220,9 @@ it would peak over -1 dBFS).</p>
 
 <h2>8. Questions for you</h2>
 <div class="box decide-box"><ol>
-<li><b>The thump (section 0a): as now, halved, at Askenfelt's level, or gone?</b> This replaces the knock question, which was this one under another name.</li>
-<li><b>The key and damper noise (0a2): can you hear it now, and should it be a switch?</b> At its level and 6 dB louder.</li>
-<li><b>Does the bass still sound synthesized,</b> on the new base (a third darker)?</li>
-<li class="soft">Answered: the bass a third darker ("definitely the best one by far"), now the base; the player as the listening point,
+<li><b>The thump (section 0a): -15 dB or -20 dB?</b> You found Askenfelt's level closer and asked for -20, now beside it.</li>
+<li><b>The key and damper noise (0a2, its last ladder): can you tell any of off, as now, +6 and +12 apart?</b> If not, it stays out of the default, a switch for later.</li>
+<li class="soft">Answered: the bass a third darker ("definitely the best one by far"), now the base, and it "doesn't feel synthesized anymore"; the player as the listening point,
 the choice to come in the editor; the lid waits for its research (<code>research-lid.md</code>), kept for round 12.</li>
 </ol></div>
 </main></body></html>
@@ -217,7 +230,7 @@ the choice to come in the editor; the lid waits for its research (<code>research
 fill = dict(W)
 fill.update(bev80=ev[BEST]["80"]["max_db"], bev64=ev[BEST]["64"]["max_db"], btc=st[BEST]["top"]["corr"], btm=st[BEST]["top"]["mono_loss_db"],
             rtc=st["r11"]["top"]["corr"], rtm=st["r11"]["top"]["mono_loss_db"])
-fill.update(keyclips=KEYCLIPS)
+fill.update(keyclips=KEYCLIPS, tkclips=TKCLIPS, tktab=tktab)
 fill.update(thparts=thparts, thlev=thlev, thask=thask, thclips=THCLIPS, ladder=LADDER, ltab=ltab)
 fill.update(btab=btab, bassb=BASSB, mtab=mtab, btev=btev)
 fill.update(css=CSS, mids=MIDS, knock=knock, dry=dry, points=POINTS, pointsm=POINTSM, coh=coh, lids=LIDS, ocd=ocd, comb=comb, k5=K5,

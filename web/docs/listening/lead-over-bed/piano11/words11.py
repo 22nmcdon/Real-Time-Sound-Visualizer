@@ -103,7 +103,7 @@ the same page, three things added and one checked.</p><ul>
 <li><b>The thump after every key is our knock</b> (section 0a). What you were asking to reduce was the thump, and in this model that is
 what we called the knock: the hammer's blow reaching the board through the keybed and frame, a low tap at 91 Hz. A real piano's is about 40 dB
 under the strings' partials (Askenfelt); ours is %.0f to %.0f, too loud and not only too often, and the same tap on every key, which a slow run lays
-bare. Round 11's -9 dB still left it %.0f to %.0f under. A ladder: as now, halved, at Askenfelt's level, gone. What you may have meant by the knock
+bare. Round 11's -9 dB still left it %.0f to %.0f under. A ladder: as now, halved, at Askenfelt's level, -20 dB (your second ask), gone. What you may have meant by the knock
 - a click as a key bottoms and the damper's soft landing - is the key and damper noise, which section 0a2 lets you hear at last.</li>
 <li><b>The bass a third darker</b> (0b, your choice) is the base for every clip of the update.</li>
 <li><b>What 1b changed that the evenness measure missed</b> (0c): brightness. 1 has %.0f dB less above 2 kHz in the middle at pp. Now a check.</li>
@@ -139,6 +139,19 @@ dB too loud. Here they are with the thump at Askenfelt's level: the knock alone,
 the key and damper noise, then that noise 6 dB louder, so you can hear what the switch does.%s</p>""" % (
         (" Under 150 Hz after a strike the four read %.1f, %.1f, %.1f and %.1f dB of the whole: the key noise is a click and a soft landing, mostly above "
          "the thump's band." % tuple(kp[m]["onset_db"] for m in KL)) if KL else "")
+    import json as _j, os as _o
+    TD = _j.load(open(_o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "thump11d.json")))
+    a20 = [x["db"] for x in TD["askenfelt_20"].values()]
+    w["wth"] += """<p><b>-20 dB, which you asked to try:</b> %.0f to %.0f dB under the partials on Askenfelt's scale, so <b>below his bridge figure of
+about 40</b>. He measured at the bridge and says the radiated sound gets more thump than the bridge does, from the rim and keybed, so the research
+would put a radiated knock louder than his figure, not quieter: at -20 your ear is choosing against it. That may be right for this piano and this
+listening point - his is one note on one Steinway C - but the page should say so. It is in the ladder between -15 and gone.</p>""" % (min(a20), max(a20))
+    kd = TD["key"]; KD = [m for m, _ in TD["key_labels"]]
+    w["wkey2"] = """<p>You did not really notice the key noise at -15 either. So once more, at the thump of -20: off, as now, 6 and 12 dB louder.
+What it adds to a note's first 100 ms in the middle run is %.1f, %.1f and %.1f dB against the note, and <b>none of them trips the core's click
+rule</b>, even at +12, in the middle run or the phrase: at +12 it is a noise 12 dB under the note's onset, not a click of its own. Whether that is
+heard as a key and a damper, or as nothing, is the ear's: if even +12 cannot be told from off, the recommendation is to leave the key noise out of
+the default and keep it as a switch for later, as round 7 first asked.</p>""" % tuple(kd[m]["onset_db"] for m in KD[1:])
     up = [r for r in T.get("ladder", []) if not r[0].startswith("y")]
     w["wlad"] = """<p>You found most single changes hard or impossible to tell from the base, and the best drastically different: they add up. So here
 they are one on top of another, each rung voiced on its own model: the new base (the bass a third darker, the knock at Askenfelt's level), then

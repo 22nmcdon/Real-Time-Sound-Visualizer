@@ -1,0 +1,218 @@
+{
+ "clips": {
+  "td20-mid": {
+   "id": "td20-mid",
+   "label": "-20 dB",
+   "kind": "midmf",
+   "audio": "audio/td20-mid.mp3",
+   "lufs": -29.0,
+   "peak": -13.9,
+   "what": "The middle, mf"
+  },
+  "td20-ph": {
+   "id": "td20-ph",
+   "label": "-20 dB",
+   "kind": "alone",
+   "audio": "audio/td20-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.5,
+   "what": "The phrase"
+  },
+  "tk0-mid": {
+   "id": "tk0-mid",
+   "label": "Key noise off",
+   "kind": "midmf",
+   "audio": "audio/tk0-mid.mp3",
+   "lufs": -29.0,
+   "peak": -13.9,
+   "what": "The middle, mf"
+  },
+  "tk0-ph": {
+   "id": "tk0-ph",
+   "label": "Key noise off",
+   "kind": "alone",
+   "audio": "audio/tk0-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.5,
+   "what": "The phrase"
+  },
+  "tk1-mid": {
+   "id": "tk1-mid",
+   "label": "As now",
+   "kind": "midmf",
+   "audio": "audio/tk1-mid.mp3",
+   "lufs": -29.0,
+   "peak": -14.3,
+   "what": "The middle, mf"
+  },
+  "tk1-ph": {
+   "id": "tk1-ph",
+   "label": "As now",
+   "kind": "alone",
+   "audio": "audio/tk1-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.4,
+   "what": "The phrase"
+  },
+  "tk2-mid": {
+   "id": "tk2-mid",
+   "label": "6 dB louder",
+   "kind": "midmf",
+   "audio": "audio/tk2-mid.mp3",
+   "lufs": -29.0,
+   "peak": -14.6,
+   "what": "The middle, mf"
+  },
+  "tk2-ph": {
+   "id": "tk2-ph",
+   "label": "6 dB louder",
+   "kind": "alone",
+   "audio": "audio/tk2-ph.mp3",
+   "lufs": -23.0,
+   "peak": -5.8,
+   "what": "The phrase"
+  },
+  "tk3-mid": {
+   "id": "tk3-mid",
+   "label": "12 dB louder",
+   "kind": "midmf",
+   "audio": "audio/tk3-mid.mp3",
+   "lufs": -29.0,
+   "peak": -14.3,
+   "what": "The middle, mf"
+  },
+  "tk3-ph": {
+   "id": "tk3-ph",
+   "label": "12 dB louder",
+   "kind": "alone",
+   "audio": "audio/tk3-ph.mp3",
+   "lufs": -23.0,
+   "peak": -4.7,
+   "what": "The phrase"
+  }
+ },
+ "thump_20": {
+  "onset_db": -19.5723854977335,
+  "held_db": -23.25018739194808,
+  "release_db": -28.924315429730257,
+  "onset_abs_db": 1.2890256081279132
+ },
+ "askenfelt_20": {
+  "48-35": {
+   "db": 44.983905090064546,
+   "knock_hz": 91.25
+  },
+  "48-70": {
+   "db": 45.25755885145114,
+   "knock_hz": 91.25
+  },
+  "48-110": {
+   "db": 45.541738212208465,
+   "knock_hz": 91.25
+  },
+  "57-35": {
+   "db": 53.443873368162095,
+   "knock_hz": 91.25
+  },
+  "57-70": {
+   "db": 53.82608929257174,
+   "knock_hz": 91.25
+  },
+  "57-110": {
+   "db": 54.04649552540156,
+   "knock_hz": 91.25
+  },
+  "60-35": {
+   "db": 43.92837924580667,
+   "knock_hz": 91.25
+  },
+  "60-70": {
+   "db": 44.29326351965707,
+   "knock_hz": 91.25
+  },
+  "60-110": {
+   "db": 44.48326139280161,
+   "knock_hz": 91.25
+  },
+  "64-35": {
+   "db": 43.32710714921829,
+   "knock_hz": 91.25
+  },
+  "64-70": {
+   "db": 45.28258233882662,
+   "knock_hz": 91.25
+  },
+  "64-110": {
+   "db": 46.42510459798608,
+   "knock_hz": 91.25
+  }
+ },
+ "key_labels": [
+  [
+   "r11+hr=bs1+kn=-20",
+   "Key noise off"
+  ],
+  [
+   "r11+hr=bs1+kn=-20+noise",
+   "As now"
+  ],
+  [
+   "r11+hr=bs1+kn=-20+noise+noise6",
+   "6 dB louder"
+  ],
+  [
+   "r11+hr=bs1+kn=-20+noise+noise12",
+   "12 dB louder"
+  ]
+ ],
+ "key": {
+  "r11+hr=bs1+kn=-20": {
+   "onset_db": null,
+   "release_db": null,
+   "clicks_mid": {
+    "every": 0,
+    "fast_broadband": 0
+   },
+   "clicks_phrase": {
+    "every": 0,
+    "fast_broadband": 0
+   }
+  },
+  "r11+hr=bs1+kn=-20+noise": {
+   "onset_db": -24.45771423582146,
+   "release_db": -25.20064905654148,
+   "clicks_mid": {
+    "every": 0,
+    "fast_broadband": 0
+   },
+   "clicks_phrase": {
+    "every": 0,
+    "fast_broadband": 0
+   }
+  },
+  "r11+hr=bs1+kn=-20+noise+noise6": {
+   "onset_db": -18.437114290961237,
+   "release_db": -19.18004917466726,
+   "clicks_mid": {
+    "every": 0,
+    "fast_broadband": 0
+   },
+   "clicks_phrase": {
+    "every": 0,
+    "fast_broadband": 0
+   }
+  },
+  "r11+hr=bs1+kn=-20+noise+noise12": {
+   "onset_db": -12.416514387585728,
+   "release_db": -13.159449262970602,
+   "clicks_mid": {
+    "every": 0,
+    "fast_broadband": 0
+   },
+   "clicks_phrase": {
+    "every": 0,
+    "fast_broadband": 0
+   }
+  }
+ }
+}
