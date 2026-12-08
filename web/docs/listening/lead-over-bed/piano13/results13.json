@@ -1,0 +1,53 @@
+{
+ "measures": {},
+ "clips": {},
+ "rungs": [
+  [
+   "b13",
+   "r13+vt=b13",
+   "Base: round 12's best"
+  ],
+  [
+   "g1",
+   "r13+offs=0.17+vt=g1",
+   "+ 1, the strings mated to the hammer"
+  ],
+  [
+   "g2",
+   "r13+offs=0.17+smooth+smband+vt=g2",
+   "+ 2, the board's drive evened"
+  ],
+  [
+   "g3",
+   "r13+offs=0.17+smooth+smband+aud6+img8+room=studio+vt=g3",
+   "+ 3, the audience and the room (a studio)"
+  ],
+  [
+   "g4",
+   "r13+offs=0.17+smooth+smband+aud6+img8+room=studio+hbw=0.6+vt=g4",
+   "+ 4, the high band narrowed: the best"
+  ]
+ ],
+ "minus": [
+  [
+   "y1",
+   "r13+smooth+smband+aud6+img8+room=studio+hbw=0.6+vt=y1",
+   "The best without 1 (the strings as they were)"
+  ],
+  [
+   "y2",
+   "r13+offs=0.17+aud6+img8+room=studio+hbw=0.6+vt=y2",
+   "The best without 2 (the drive as it was)"
+  ],
+  [
+   "y3",
+   "r13+offs=0.17+smooth+smband+hbw=0.6+vt=y3",
+   "The best without 3 (round 12's audience, no room)"
+  ],
+  [
+   "g3",
+   "r13+offs=0.17+smooth+smband+aud6+img8+room=studio+vt=g3",
+   "The best without 4 (the high band as wide as round 12's)"
+  ]
+ ]
+}
