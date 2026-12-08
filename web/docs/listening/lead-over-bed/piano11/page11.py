@@ -86,9 +86,9 @@ def tcard(cid, cls_="proto"): c = T["clips"].get(cid); return card(c, cls_) if c
 THL = T["levels_labels"]
 THCLIPS = "".join('<h3>%s</h3><div class="clips">%s</div>' % (E(t), "".join(tcard("th%d-%s" % (i, k), "ref" if i == 0 else "proto") for i in range(len(THL))))
                   for k, t in (("mid", "The middle, A3 to E4 and back, mf: the thump as now, halved, at Askenfelt's level, gone"), ("ph", "The phrase, the same four")))
-KYL = T["key_labels"]
+KYL = T.get("key_labels", [])
 KEYCLIPS = "".join('<h3>%s</h3><div class="clips">%s</div>' % (E(t), "".join(tcard("kn%d-%s" % (i, k), "ref" if i == 0 else "proto") for i in range(len(KYL))))
-                   for k, t in (("mid", "The middle, mf: the knock at -15 dB, then placed by key, then the key and damper noise, then that 6 dB louder"), ("ph", "The phrase, the same four")))
+                   for k, t in (("mid", "The middle, mf: the knock at -15 dB, then placed by key, then the key and damper noise, then that 6 dB louder"), ("ph", "The phrase, the same four"))) if KYL else RENDERING
 trow = lambda lab, x: [E(lab), "%.1f" % x["onset_db"], "%.1f" % x["held_db"], "%.1f" % x["release_db"], "%.1f" % x["onset_abs_db"]]
 THHEAD = ["The middle run, notes held 0.2 s", "Under 150 Hz, first 100 ms after a strike, against all of it, dB", "The next 100 ms (held)",
           "First 100 ms after a release, against the strike's 100 ms", "After a strike, level (dB, relative)"]
@@ -97,17 +97,22 @@ thlev = tab(THHEAD, [trow(l, T["levels"][m]) for m, l in THL])
 AK = T["askenfelt"]; AKK = {"48": "C3", "57": "A3", "60": "C4", "64": "E4"}
 thask = tab(["The partials' peak over the knock's, first 100 ms, dB (Askenfelt: about 40); pp / mf / ff"] + list(AKK.values()),
             [[E({"r11": "As now", "r11+kn=-9": "-9 dB (round 11's lowest)", "r11+kn=-15": "-15 dB"}[m])] + [" / ".join("%.0f" % AK[m]["%s-%d" % (k, v)]["db"] for v in (35, 70, 110)) for k in AKK] for m in AK])
-LAD = T["ladder"]
-def lcard(kind, nm, label, cls_): c = T["clips"].get("la-%s-%s" % (nm, kind)); return card(c, cls_, label=label) if c else ""
-UP = [r for r in LAD if not r[0].startswith("x")]; DOWN = [r for r in LAD if r[0].startswith("x")]
-LADDER = "".join('<h3>%s</h3><div class="clips">%s</div>' % (E(t), "".join(lcard(k, nm, lab, "ref" if nm == "n0" else "wet" if nm == "n6" else "proto") for nm, _, lab in UP))
-                 for k, t in (("ph", "Up the ladder: the phrase"), ("mid", "Up the ladder: the middle, mf")))
-LADDER += "".join('<h3>%s</h3><div class="clips">%s</div>' % (E(t), "".join([lcard(k, "n6", "The best", "wet")] + [lcard(k, nm, lab, "proto") for nm, _, lab in DOWN]))
-                  for k, t in (("ph", "The best with one change taken out: the phrase"), ("mid", "... the middle, mf")))
-TM = T["muffle"]; TE = T["evenness"]
-ltab = tab(["Each rung", "Middle above 2 kHz, dB, pp / mf / ff", "Middle centroid, Hz, pp / mf / ff", "Neighbouring keys' worst step, dB, at 40 / 64 / 80 / 110"],
-           [[E(lab), " / ".join("%.1f" % TM[full][t]["above_2k_db"] for t in ("pp", "mf", "ff")), " / ".join("%.0f" % TM[full][t]["centroid_hz"] for t in ("pp", "mf", "ff")),
-             " / ".join("%.1f" % TE[full][v]["max_db"] for v in ("40", "64", "80", "110"))] for nm, full, lab in LAD])
+RENDERING = '<p class="soft"><b>Rendering.</b> This part is still being rendered and will be on this page in the next update.</p>'
+if T.get("ladder"):
+    LAD = T["ladder"]
+    def lcard(kind, nm, label, cls_): c = T["clips"].get("la-%s-%s" % (nm, kind)); return card(c, cls_, label=label) if c else ""
+    UP = [r for r in LAD if not r[0].startswith("x")]; DOWN = [r for r in LAD if r[0].startswith("x")]
+    LADDER = "".join('<h3>%s</h3><div class="clips">%s</div>' % (E(t), "".join(lcard(k, nm, lab, "ref" if nm == "n0" else "wet" if nm == "n6" else "proto") for nm, _, lab in UP))
+                     for k, t in (("ph", "Up the ladder: the phrase"), ("mid", "Up the ladder: the middle, mf")))
+    LADDER += "".join('<h3>%s</h3><div class="clips">%s</div>' % (E(t), "".join([lcard(k, "n6", "The best", "wet")] + [lcard(k, nm, lab, "proto") for nm, _, lab in DOWN]))
+                      for k, t in (("ph", "The best with one change taken out: the phrase"), ("mid", "... the middle, mf")))
+    TM = T["muffle"]; TE = T["evenness"]
+    ltab = tab(["Each rung", "Middle above 2 kHz, dB, pp / mf / ff", "Middle centroid, Hz, pp / mf / ff", "Neighbouring keys' worst step, dB, at 40 / 64 / 110"],
+               [[E(lab), " / ".join("%.1f" % TM[full][t]["above_2k_db"] for t in ("pp", "mf", "ff")), " / ".join("%.0f" % TM[full][t]["centroid_hz"] for t in ("pp", "mf", "ff")),
+                 " / ".join("%.1f" % TE[full][v]["max_db"] for v in ("40", "64", "110"))] for nm, full, lab in LAD])
+else:
+    LADDER = RENDERING; ltab = ""
+if 0 < len(T.get("ladder", [])) < 13: LADDER = RENDERING + LADDER   # the rungs done so far, more to come
 MIDS = "".join(group("The middle, A3 to E4 and back, " + d, "mid" + d, KN, "Chromatic, 0.45 s a note") for d in ("pp", "mf", "ff")) + group("The phrase", "alone", KN, "")
 POINTS = group("The phrase at each listening point", "alone", ["r11", "r11+mic=close+vt=mclose", "r11+mic=player+vt=mplayer", "r11+mic=aud+vt=maud"], "")
 POINTSM = group("... and their mono folds", "mono", ["r11", "r11+mic=close+vt=mclose", "r11+mic=player+vt=mplayer", "r11+mic=aud+vt=maud"], "")

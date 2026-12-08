@@ -4777,5 +4777,760 @@
     "Scaled by 0.32; re-voiced."
    ]
   ]
+ },
+ "thump11": {
+  "parts": {
+   "r11": {
+    "onset_db": -7.766504697875348,
+    "held_db": -23.00453191757591,
+    "release_db": -30.440317365247193,
+    "onset_abs_db": 14.439117277521323
+   },
+   "r11+kn=-300": {
+    "onset_db": -20.7705269822479,
+    "held_db": -23.27938428939999,
+    "release_db": -28.911936268536685,
+    "onset_abs_db": 0.07325643719946205
+   },
+   "r11+nolow": {
+    "onset_db": -7.915700227682382,
+    "held_db": -34.07756805189568,
+    "release_db": -45.93910150918124,
+    "onset_abs_db": 14.364135285050482
+   },
+   "r11+kn=-300+nolow": {
+    "onset_db": -34.511801326794355,
+    "held_db": -47.639852671712376,
+    "release_db": -61.456509325093215,
+    "onset_abs_db": -13.619145657715979
+   },
+   "r11+solo=knock": {
+    "onset_db": -1.5577152565848496,
+    "held_db": -0.324788601296315,
+    "release_db": -39.74609589047446,
+    "onset_abs_db": 14.230765029515524
+   },
+   "r11+solo=dry": {
+    "onset_db": -36.66944045736223,
+    "held_db": -76.53390889962138,
+    "release_db": -80.64235570128933,
+    "onset_abs_db": -26.634398639795286
+   },
+   "r11+solo=halo": {
+    "onset_db": -22.102000658269464,
+    "held_db": -25.325396428495793,
+    "release_db": -30.13293950397287,
+    "onset_abs_db": -7.061916121396903
+   },
+   "r11+noise": {
+    "onset_db": -7.688326888170864,
+    "held_db": -20.793253063687747,
+    "release_db": -28.854457542097844,
+    "onset_abs_db": 14.534102717848416
+   }
+  },
+  "levels": {
+   "r11": {
+    "onset_db": -7.766504697875348,
+    "held_db": -23.00453191757591,
+    "release_db": -30.440317365247193,
+    "onset_abs_db": 14.439117277521323
+   },
+   "r11+kn=-6": {
+    "onset_db": -12.110632787101776,
+    "held_db": -23.22904357445401,
+    "release_db": -29.447335881261004,
+    "onset_abs_db": 9.149828360298574
+   },
+   "r11+kn=-15": {
+    "onset_db": -17.944361007878758,
+    "held_db": -23.285356532254134,
+    "release_db": -29.015093124699526,
+    "onset_abs_db": 2.9526702590802256
+   },
+   "r11+kn=-300": {
+    "onset_db": -20.7705269822479,
+    "held_db": -23.27938428939999,
+    "release_db": -28.911936268536685,
+    "onset_abs_db": 0.07325643719946205
+   }
+  },
+  "clips": {
+   "th0-mid": {
+    "id": "th0-mid",
+    "label": "As now",
+    "kind": "midmf",
+    "audio": "audio/th0-mid.mp3",
+    "lufs": -29.0,
+    "peak": -11.5,
+    "what": "The middle, mf"
+   },
+   "th0-ph": {
+    "id": "th0-ph",
+    "label": "As now",
+    "kind": "alone",
+    "audio": "audio/th0-ph.mp3",
+    "lufs": -23.0,
+    "peak": -4.9,
+    "what": "The phrase"
+   },
+   "th1-mid": {
+    "id": "th1-mid",
+    "label": "Halved (-6 dB)",
+    "kind": "midmf",
+    "audio": "audio/th1-mid.mp3",
+    "lufs": -29.0,
+    "peak": -14.0,
+    "what": "The middle, mf"
+   },
+   "th1-ph": {
+    "id": "th1-ph",
+    "label": "Halved (-6 dB)",
+    "kind": "alone",
+    "audio": "audio/th1-ph.mp3",
+    "lufs": -23.0,
+    "peak": -6.6,
+    "what": "The phrase"
+   },
+   "th2-mid": {
+    "id": "th2-mid",
+    "label": "At Askenfelt's level (-15 dB)",
+    "kind": "midmf",
+    "audio": "audio/th2-mid.mp3",
+    "lufs": -29.0,
+    "peak": -14.0,
+    "what": "The middle, mf"
+   },
+   "th2-ph": {
+    "id": "th2-ph",
+    "label": "At Askenfelt's level (-15 dB)",
+    "kind": "alone",
+    "audio": "audio/th2-ph.mp3",
+    "lufs": -23.0,
+    "peak": -6.5,
+    "what": "The phrase"
+   },
+   "th3-mid": {
+    "id": "th3-mid",
+    "label": "Gone",
+    "kind": "midmf",
+    "audio": "audio/th3-mid.mp3",
+    "lufs": -29.0,
+    "peak": -13.8,
+    "what": "The middle, mf"
+   },
+   "th3-ph": {
+    "id": "th3-ph",
+    "label": "Gone",
+    "kind": "alone",
+    "audio": "audio/th3-ph.mp3",
+    "lufs": -23.0,
+    "peak": -6.5,
+    "what": "The phrase"
+   },
+   "kn0-mid": {
+    "id": "kn0-mid",
+    "label": "The knock at Askenfelt's level (-15 dB)",
+    "kind": "midmf",
+    "audio": "audio/kn0-mid.mp3",
+    "lufs": -29.0,
+    "peak": -14.0,
+    "what": "The middle, mf"
+   },
+   "kn0-ph": {
+    "id": "kn0-ph",
+    "label": "The knock at Askenfelt's level (-15 dB)",
+    "kind": "alone",
+    "audio": "audio/kn0-ph.mp3",
+    "lufs": -23.0,
+    "peak": -6.5,
+    "what": "The phrase"
+   },
+   "kn1-mid": {
+    "id": "kn1-mid",
+    "label": "+ placed by key",
+    "kind": "midmf",
+    "audio": "audio/kn1-mid.mp3",
+    "lufs": -29.0,
+    "peak": -14.0,
+    "what": "The middle, mf"
+   },
+   "kn1-ph": {
+    "id": "kn1-ph",
+    "label": "+ placed by key",
+    "kind": "alone",
+    "audio": "audio/kn1-ph.mp3",
+    "lufs": -23.0,
+    "peak": -6.5,
+    "what": "The phrase"
+   },
+   "kn2-mid": {
+    "id": "kn2-mid",
+    "label": "+ key and damper noise",
+    "kind": "midmf",
+    "audio": "audio/kn2-mid.mp3",
+    "lufs": -29.0,
+    "peak": -14.4,
+    "what": "The middle, mf"
+   },
+   "kn2-ph": {
+    "id": "kn2-ph",
+    "label": "+ key and damper noise",
+    "kind": "alone",
+    "audio": "audio/kn2-ph.mp3",
+    "lufs": -23.0,
+    "peak": -6.4,
+    "what": "The phrase"
+   },
+   "kn3-mid": {
+    "id": "kn3-mid",
+    "label": "+ the key noise 6 dB louder",
+    "kind": "midmf",
+    "audio": "audio/kn3-mid.mp3",
+    "lufs": -29.0,
+    "peak": -14.6,
+    "what": "The middle, mf"
+   },
+   "kn3-ph": {
+    "id": "kn3-ph",
+    "label": "+ the key noise 6 dB louder",
+    "kind": "alone",
+    "audio": "audio/kn3-ph.mp3",
+    "lufs": -23.0,
+    "peak": -5.8,
+    "what": "The phrase"
+   },
+   "la-n0-mid": {
+    "id": "la-n0-mid",
+    "label": "Base: the bass a third darker, the knock at -15 dB",
+    "kind": "midmf",
+    "audio": "audio/la-n0-mid.mp3",
+    "lufs": -29.0,
+    "peak": -14.0,
+    "what": "The middle, mf"
+   },
+   "la-n0-ph": {
+    "id": "la-n0-ph",
+    "label": "Base: the bass a third darker, the knock at -15 dB",
+    "kind": "alone",
+    "audio": "audio/la-n0-ph.mp3",
+    "lufs": -23.0,
+    "peak": -6.5,
+    "what": "The phrase"
+   },
+   "la-n1-mid": {
+    "id": "la-n1-mid",
+    "label": "+ the direct path demoted (1)",
+    "kind": "midmf",
+    "audio": "audio/la-n1-mid.mp3",
+    "lufs": -29.0,
+    "peak": -14.3,
+    "what": "The middle, mf"
+   },
+   "la-n1-ph": {
+    "id": "la-n1-ph",
+    "label": "+ the direct path demoted (1)",
+    "kind": "alone",
+    "audio": "audio/la-n1-ph.mp3",
+    "lufs": -23.0,
+    "peak": -5.4,
+    "what": "The phrase"
+   },
+   "la-n2-mid": {
+    "id": "la-n2-mid",
+    "label": "+ the board's radiation (2)",
+    "kind": "midmf",
+    "audio": "audio/la-n2-mid.mp3",
+    "lufs": -29.0,
+    "peak": -16.2,
+    "what": "The middle, mf"
+   },
+   "la-n2-ph": {
+    "id": "la-n2-ph",
+    "label": "+ the board's radiation (2)",
+    "kind": "alone",
+    "audio": "audio/la-n2-ph.mp3",
+    "lufs": -23.0,
+    "peak": -5.7,
+    "what": "The phrase"
+   }
+  },
+  "fits": {},
+  "muffle": {
+   "r11+hr=bs1+kn=-15+vt=vbs1": {
+    "pp": {
+     "above_2k_db": -38.49653029342495,
+     "centroid_hz": 437.60235039772823,
+     "keys_above_2k_db": [
+      -59.906180012553,
+      -40.50409610278686,
+      -34.86914800451891,
+      -40.3176600815398,
+      -38.160100430621455,
+      -22.945859969556366,
+      -34.112672663670935,
+      -37.15652508215224
+     ]
+    },
+    "mf": {
+     "above_2k_db": -32.05578311458719,
+     "centroid_hz": 488.635414588628,
+     "keys_above_2k_db": [
+      -48.18372055460998,
+      -29.901487317622014,
+      -28.124942925747852,
+      -33.2609206423884,
+      -31.700339168962795,
+      -21.049279807377523,
+      -30.22440233785009,
+      -34.001172162138914
+     ]
+    },
+    "ff": {
+     "above_2k_db": -29.30753106897491,
+     "centroid_hz": 494.0753249161524,
+     "keys_above_2k_db": [
+      -41.924160090962836,
+      -24.043680330532386,
+      -24.78279211761345,
+      -29.641289769173333,
+      -28.4273468249452,
+      -22.466733896588163,
+      -29.175218536188616,
+      -33.99902698579528
+     ]
+    }
+   },
+   "r11+hr=bs1+kn=-15+dhp+dry=-30.39+bd=0.012+vt=n1": {
+    "pp": {
+     "above_2k_db": -46.84971532744045,
+     "centroid_hz": 414.6075293742662,
+     "keys_above_2k_db": [
+      -64.52047577957521,
+      -48.412061667963904,
+      -45.69348482279224,
+      -51.80001371890107,
+      -49.35939520201242,
+      -27.97788062602004,
+      -41.26384725831559,
+      -45.770563543943126
+     ]
+    },
+    "mf": {
+     "above_2k_db": -40.45874539966917,
+     "centroid_hz": 449.6103061317202,
+     "keys_above_2k_db": [
+      -54.36037745667499,
+      -37.56919400585288,
+      -37.83395330116428,
+      -43.8447414700605,
+      -42.6889541315156,
+      -26.448461325387825,
+      -38.399513760748455,
+      -42.524767745948864
+     ]
+    },
+    "ff": {
+     "above_2k_db": -37.387616216024526,
+     "centroid_hz": 452.48006004664524,
+     "keys_above_2k_db": [
+      -45.78305429521745,
+      -31.606352351627628,
+      -33.44210745510333,
+      -39.91760216149431,
+      -39.67815542052634,
+      -29.082633124583822,
+      -38.782383033505994,
+      -40.808641886137345
+     ]
+    }
+   },
+   "r11+hr=bs1+kn=-15+dhp+dry=-30.39+bd=0.012+rad=sg+vt=n2": {
+    "pp": {
+     "above_2k_db": -29.542767748303163,
+     "centroid_hz": 759.2652437897043,
+     "keys_above_2k_db": [
+      -41.82685776257613,
+      -31.153119328802084,
+      -30.420821286666474,
+      -33.90396000174778,
+      -32.02270031757693,
+      -11.041830324224192,
+      -25.3482244444703,
+      -30.624628520361412
+     ]
+    },
+    "mf": {
+     "above_2k_db": -24.04633298373372,
+     "centroid_hz": 887.2171739672635,
+     "keys_above_2k_db": [
+      -31.70516515395059,
+      -23.64512870511866,
+      -24.37410553191046,
+      -27.512922632785802,
+      -25.746768419893982,
+      -9.771380468926125,
+      -22.110275230588044,
+      -27.50491772669612
+     ]
+    },
+    "ff": {
+     "above_2k_db": -20.483988457020182,
+     "centroid_hz": 860.0748637740071,
+     "keys_above_2k_db": [
+      -23.043064976335103,
+      -17.391839362481647,
+      -18.130306083131682,
+      -23.833352432766905,
+      -22.679307913261198,
+      -12.241031461006193,
+      -21.801779906599887,
+      -24.75122552057882
+     ]
+    }
+   }
+  },
+  "evenness": {
+   "r11+hr=bs1+kn=-15+vt=vbs1": {
+    "40": {
+     "median_db": 0.38031094874595084,
+     "max_db": 4.064729562639066,
+     "over_1db": 0.19540229885057472,
+     "middle_max_db": 1.1704209234897363,
+     "middle_median_db": 0.2762154949632887
+    },
+    "64": {
+     "median_db": 0.31668659915258246,
+     "max_db": 3.3644772470423447,
+     "over_1db": 0.14942528735632185,
+     "middle_max_db": 0.9987374119329999,
+     "middle_median_db": 0.30660228502554787
+    },
+    "110": {
+     "median_db": 0.22288196136331706,
+     "max_db": 1.1447793892023945,
+     "over_1db": 0.034482758620689655,
+     "middle_max_db": 0.7877870809553436,
+     "middle_median_db": 0.22118171904850215
+    }
+   },
+   "r11+hr=bs1+kn=-15+dhp+dry=-30.39+bd=0.012+vt=n1": {
+    "40": {
+     "median_db": 0.26451554329360505,
+     "max_db": 0.700646346917317,
+     "over_1db": 0.0,
+     "middle_max_db": 0.33525847740246206,
+     "middle_median_db": 0.3100077550934799
+    },
+    "64": {
+     "median_db": 0.2627035240016582,
+     "max_db": 1.530574272871121,
+     "over_1db": 0.022988505747126436,
+     "middle_max_db": 0.3171666361744272,
+     "middle_median_db": 0.23581809522399055
+    },
+    "110": {
+     "median_db": 0.1596867501120265,
+     "max_db": 0.47018965017159786,
+     "over_1db": 0.0,
+     "middle_max_db": 0.1959195322363847,
+     "middle_median_db": 0.18931497824884147
+    }
+   },
+   "r11+hr=bs1+kn=-15+dhp+dry=-30.39+bd=0.012+rad=sg+vt=n2": {
+    "40": {
+     "median_db": 0.2645470999106081,
+     "max_db": 0.700683520001391,
+     "over_1db": 0.0,
+     "middle_max_db": 0.335241990403226,
+     "middle_median_db": 0.30993647975564187
+    },
+    "64": {
+     "median_db": 0.19709067200978225,
+     "max_db": 3.241212173145584,
+     "over_1db": 0.022988505747126436,
+     "middle_max_db": 0.5888973761396201,
+     "middle_median_db": 0.2858597499685125
+    },
+    "110": {
+     "median_db": 0.15977263026044497,
+     "max_db": 0.4701533357243477,
+     "over_1db": 0.0,
+     "middle_max_db": 0.19598414940641717,
+     "middle_median_db": 0.18939424778286806
+    }
+   }
+  },
+  "parts_labels": [
+   [
+    "r11",
+    "Everything (the base)"
+   ],
+   [
+    "r11+kn=-300",
+    "Without the knock and its board"
+   ],
+   [
+    "r11+nolow",
+    "Without the board's modes under 150 Hz"
+   ],
+   [
+    "r11+kn=-300+nolow",
+    "Without either"
+   ],
+   [
+    "r11+solo=knock",
+    "The knock alone"
+   ],
+   [
+    "r11+solo=dry",
+    "The strings' direct path alone"
+   ],
+   [
+    "r11+solo=halo",
+    "The halo alone"
+   ],
+   [
+    "r11+noise",
+    "With round 7's key and damper noise"
+   ]
+  ],
+  "levels_labels": [
+   [
+    "r11",
+    "As now"
+   ],
+   [
+    "r11+kn=-6",
+    "Halved (-6 dB)"
+   ],
+   [
+    "r11+kn=-15",
+    "At Askenfelt's level (-15 dB)"
+   ],
+   [
+    "r11+kn=-300",
+    "Gone"
+   ]
+  ],
+  "askenfelt": {
+   "r11": {
+    "48-35": {
+     "db": 24.983905094020944,
+     "knock_hz": 91.25
+    },
+    "48-70": {
+     "db": 25.257558846093104,
+     "knock_hz": 91.25
+    },
+    "48-110": {
+     "db": 25.541738209653595,
+     "knock_hz": 91.25
+    },
+    "57-35": {
+     "db": 33.443873378438916,
+     "knock_hz": 91.25
+    },
+    "57-70": {
+     "db": 33.826089291017645,
+     "knock_hz": 91.25
+    },
+    "57-110": {
+     "db": 34.046495525883444,
+     "knock_hz": 91.25
+    },
+    "60-35": {
+     "db": 23.928379254962977,
+     "knock_hz": 91.25
+    },
+    "60-70": {
+     "db": 24.293263521828678,
+     "knock_hz": 91.25
+    },
+    "60-110": {
+     "db": 24.483261402108212,
+     "knock_hz": 91.25
+    },
+    "64-35": {
+     "db": 24.16044047945838,
+     "knock_hz": 91.25
+    },
+    "64-70": {
+     "db": 26.115915667985742,
+     "knock_hz": 91.25
+    },
+    "64-110": {
+     "db": 27.258437930282014,
+     "knock_hz": 91.25
+    }
+   },
+   "r11+kn=-9": {
+    "48-35": {
+     "db": 33.9839050842519,
+     "knock_hz": 91.25
+    },
+    "48-70": {
+     "db": 34.25755883912382,
+     "knock_hz": 91.25
+    },
+    "48-110": {
+     "db": 34.541738209147134,
+     "knock_hz": 91.25
+    },
+    "57-35": {
+     "db": 42.44387337281064,
+     "knock_hz": 91.25
+    },
+    "57-70": {
+     "db": 42.826089301821554,
+     "knock_hz": 91.25
+    },
+    "57-110": {
+     "db": 43.046495518318096,
+     "knock_hz": 91.25
+    },
+    "60-35": {
+     "db": 32.92837924169656,
+     "knock_hz": 91.25
+    },
+    "60-70": {
+     "db": 33.293263512451496,
+     "knock_hz": 91.25
+    },
+    "60-110": {
+     "db": 33.483261395656385,
+     "knock_hz": 91.25
+    },
+    "64-35": {
+     "db": 32.32710714639737,
+     "knock_hz": 91.25
+    },
+    "64-70": {
+     "db": 34.28258233030148,
+     "knock_hz": 91.25
+    },
+    "64-110": {
+     "db": 35.425104591684196,
+     "knock_hz": 91.25
+    }
+   },
+   "r11+kn=-15": {
+    "48-35": {
+     "db": 39.98390508529444,
+     "knock_hz": 91.25
+    },
+    "48-70": {
+     "db": 40.25755885112826,
+     "knock_hz": 91.25
+    },
+    "48-110": {
+     "db": 40.541738217608405,
+     "knock_hz": 91.25
+    },
+    "57-35": {
+     "db": 48.44387337610358,
+     "knock_hz": 91.25
+    },
+    "57-70": {
+     "db": 48.8260893018519,
+     "knock_hz": 91.25
+    },
+    "57-110": {
+     "db": 49.0464955182038,
+     "knock_hz": 91.25
+    },
+    "60-35": {
+     "db": 38.928379248130774,
+     "knock_hz": 91.25
+    },
+    "60-70": {
+     "db": 39.29326351418408,
+     "knock_hz": 91.25
+    },
+    "60-110": {
+     "db": 39.48326140452015,
+     "knock_hz": 91.25
+    },
+    "64-35": {
+     "db": 38.32710713846915,
+     "knock_hz": 91.25
+    },
+    "64-70": {
+     "db": 40.282582327824734,
+     "knock_hz": 91.25
+    },
+    "64-110": {
+     "db": 41.42510460098254,
+     "knock_hz": 91.25
+    }
+   }
+  },
+  "ring_ms": {
+   "10": 8.791666666666666,
+   "20": 20.125,
+   "40": 47.354166666666664
+  },
+  "base": "r11+hr=bs1",
+  "key_labels": [
+   [
+    "r11+hr=bs1+kn=-15",
+    "The knock at Askenfelt's level (-15 dB)"
+   ],
+   [
+    "r11+hr=bs1+kn=-15+kp",
+    "+ placed by key"
+   ],
+   [
+    "r11+hr=bs1+kn=-15+kp+noise",
+    "+ key and damper noise"
+   ],
+   [
+    "r11+hr=bs1+kn=-15+kp+noise+noise6",
+    "+ the key noise 6 dB louder"
+   ]
+  ],
+  "key_parts": {
+   "r11+hr=bs1+kn=-15": {
+    "onset_db": -17.914222328698354,
+    "held_db": -23.24956475320857,
+    "release_db": -28.98256745769688,
+    "onset_abs_db": 2.9846492516812764
+   },
+   "r11+hr=bs1+kn=-15+kp": {
+    "onset_db": -17.913521564680575,
+    "held_db": -23.24868715803699,
+    "release_db": -28.981685655744677,
+    "onset_abs_db": 2.985298162448978
+   },
+   "r11+hr=bs1+kn=-15+kp+noise": {
+    "onset_db": -17.02003229967458,
+    "held_db": -20.976305113772703,
+    "release_db": -27.44618175135296,
+    "onset_abs_db": 3.9034465491473855
+   },
+   "r11+hr=bs1+kn=-15+kp+noise+noise6": {
+    "onset_db": -15.422298396547875,
+    "held_db": -17.759085529351303,
+    "release_db": -24.93141139081258,
+    "onset_abs_db": 5.57831404712963
+   }
+  },
+  "ladder": [
+   [
+    "n0",
+    "r11+hr=bs1+kn=-15+vt=vbs1",
+    "Base: the bass a third darker, the knock at -15 dB"
+   ],
+   [
+    "n1",
+    "r11+hr=bs1+kn=-15+dhp+dry=-30.39+bd=0.012+vt=n1",
+    "+ the direct path demoted (1)"
+   ],
+   [
+    "n2",
+    "r11+hr=bs1+kn=-15+dhp+dry=-30.39+bd=0.012+rad=sg+vt=n2",
+    "+ the board's radiation (2)"
+   ]
+  ]
  }
 }

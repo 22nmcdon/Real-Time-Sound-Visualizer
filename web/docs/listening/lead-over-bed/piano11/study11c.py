@@ -71,6 +71,9 @@ def main():
     out["askenfelt"] = {"r11": askenfelt(), "r11+kn=-9": askenfelt("+kn=-9"), "r11+kn=-15": askenfelt("+kn=-15")}
     out["ring_ms"] = ring()
     print("thump", json.dumps(out["parts"])[:600], flush=True)
+    def save():   # after each stage, so a page can be built from what is done (a container restart lost a run at its last rungs)
+        R = json.load(open(os.path.join(HERE, "results11.json"))); R["thump11"] = out
+        json.dump(R, open(os.path.join(HERE, "results11.json"), "w"), indent=1, default=float)
     S7.C7.AUDIO = C11.AUDIO
     ph = C.phrase()
     def put(cid, x, label, kind, what, target): out["clips"][cid] = S7.clip(cid, S7.safe(x, target), label, kind, what=what)
@@ -89,6 +92,7 @@ def main():
     for i, (m, label) in enumerate(KL): pair("kn%d" % i, m + "+vt=vbs1", label)
     out["key_labels"] = KL
     out["key_parts"] = {m: thump(m + "+vt=vbs1") for m, _ in KL}
+    save(); print("thump saved", flush=True)
     # The ladder on the new base, each rung voiced on its own model; the knock at -15 dB throughout (the thump the diagnosis allows).
     dd = D1.split("r11")[1]                     # the direct path demoted, with the board made up
     L1 = KB + dd; L2 = L1 + "+rad=sg"; L3 = L2 + "+mic=playerR"; L4 = L3 + "+lid=open"; L5 = L4 + "+kp"; L6 = L5 + "+noise"
@@ -105,7 +109,7 @@ def main():
         pair("la-" + nm, full, label)
         out["muffle"][full] = S11B.muffle(C11.any_piano, full); out["evenness"][full] = S10.evenness(full, vels=(40, 64, 110))
         print("rung", nm, full, flush=True)
-    out["ladder"] = ladder
+        out["ladder"] = ladder; save()
     R = json.load(open(os.path.join(HERE, "results11.json"))); R["thump11"] = out
     json.dump(R, open(os.path.join(HERE, "results11.json"), "w"), indent=1, default=float)
     print("done", flush=True)
