@@ -1,9 +1,9 @@
 """Round 14's page in words: page14.py's prose, its numbers read from the results and the diagnosis so that it cannot drift from them."""
 import json, os
 
-def words(R, D):
+def words(R, D, X=None, RC=None):
     M = R.get("measures", {}); HERE = os.path.dirname(os.path.abspath(__file__)); w = {}
-    keys = ("intro", "wlad", "w1", "w2", "w3", "w4", "port")
+    keys = ("intro", "wlad", "w1", "w2", "w3", "w4", "port", "wadd", "wclk", "w15")
     if not all(k in M for k in ("growth", "neighbours", "room", "cost", "stereo")) or not D:
         for k in keys: w[k] = ""
         return w
@@ -12,12 +12,13 @@ def words(R, D):
     best, base = L["h3"], L["b14"]
     def dshare(hr, key, a, b, what="force"): return D["%s %s" % (hr, key)][b][what] - D["%s %s" % (hr, key)][a][what]
     c = rm["14 ceiling"]; a13, a14, p14 = rm["13 audience"], rm["14 audience"], rm["14 player"]
+    XE = (X or {}).get("e", {}); AUD4 = XE.get("aud4k", {"h3": float("nan"), "b14": float("nan")})
     w["intro"] = """<div class="box judgement-box"><p><b>In short.</b></p><ul>
 <li><b>1. Why a loud note stopped brightening, and a rung for it.</b> Not the map from velocity to speed (45 to 100 is %.1f times the speed, over the
 research's 2.5 to 4), and not the strings (the bridge follows the hammer's force within about 2 dB above 2 kHz): the hammer itself. Round 12's hammer
 is so heavy for its felt that from about 1 m/s the strings end its contact, not the felt, and its pulse stops changing shape. Lighter by register
 (its felt solved so each key keeps its contact time), the share above 2 kHz grows %.1f, %.1f and %.1f dB at C3, C4 and C5 from velocity 45 to 100,
-against BiVib's %.1f, %.1f and %.1f (it grew %.1f, %.1f and %.1f). Soft notes are darker for it; loud ones a little.</li>
+against BiVib's %.1f, %.1f and %.1f (it grew %.1f, %.1f and %.1f); the lighter hammer alone gave %.1f, %.1f and %.1f, and change 2's treble voicing takes some of C5's back. C4 reads %.1f dB at 45 and %.1f at 100 (round 13's %.1f and %.1f).</li>
 <li><b>2. The worst neighbours</b> were three things, each fixed: the board's treble heard as a sum of random-sign modes (a key stood 15 to 20 dB off its
 neighbours by chance), the undamped top strings rung by some keys and not others by an accident of tuning, and loudness voicing leaving the treble
 uneven. At the player, C3 to B5, the steps are now %.1f dB at the median and %.1f at the 95th percentile (they were %.1f and %.1f); at the board %.1f and
@@ -25,13 +26,15 @@ uneven. At the player, C3 to B5, the steps are now %.1f dB at the median and %.1
 <li><b>3. One studio, %.2f per cent of a core</b> (it was %.2f): its ceiling %.1f dB under the direct sound with the lid's (section F: -3 to 0) and %.1f dB
 lower with the lid closed (6 or more); the floor's first dip at %.0f Hz (400 to 520); the audience's fold %.1f dB at worst (it was %.1f; the target 1,
 which the tail's decorrelation over 1 kHz, itself a target, will not allow); the top passage %.2f dB in mono at the player and %.2f at the audience
-(1.7).</li>
+(the target 1.7: short, the room's reflections most of it). <b>Worse than round 13</b>: the room's tail is cut over 5.5 kHz, so its colour fails section F (a deviation of %.1f and %.1f dB against 2); and the audience's treble is much darker (4 kHz %.1f dB against 1 kHz, round 13's %.1f).</li>
 <li><b>4. The lid</b> is as it was; a proposal for later is written down below.</li></ul></div>""" % (
-        mp["ratio"], gr("h3", "C3"), gr("h3", "C4"), gr("h3", "C5"), gr("bivib", "C3"), gr("bivib", "C4"), gr("bivib", "C5"), gr("b14", "C3"), gr("b14", "C4"), gr("b14", "C5"),
+        mp["ratio"], gr("h3", "C3"), gr("h3", "C4"), gr("h3", "C5"), gr("bivib", "C3"), gr("bivib", "C4"), gr("bivib", "C5"), gr("b14", "C3"), gr("b14", "C4"), gr("b14", "C5"), gr("h1", "C3"), gr("h1", "C4"), gr("h1", "C5"),
+        g["h3"]["C4"][0], g["h3"]["C4"][1], g["b14"]["C4"][0], g["b14"]["C4"][1],
         nb["h3 player"]["median"], nb["h3 player"]["p95"], nb["b14 player"]["median"], nb["b14 player"]["p95"], nb["h3 board"]["median"], nb["h3 board"]["p95"],
         nb["h3 audience"]["median"], nb["h3 audience"]["p95"], nb["b14 audience"]["median"], nb["b14 audience"]["p95"],
         100 * co["room14_alone"], 100 * co["room13_alone"], c["open"]["vs_direct_db"], c["open"]["abs_db"] - c["closed"]["abs_db"], a14["floor_dip_hz"],
-        a14["fold_db"][0], a13["fold_db"][0], st[best]["player"]["top"]["mono_loss_db"], st[best]["audience"]["top"]["mono_loss_db"])
+        a14["fold_db"][0], a13["fold_db"][0], st[best]["player"]["top"]["mono_loss_db"], st[best]["audience"]["top"]["mono_loss_db"], p14["tail_colour_sd_db"], a14["tail_colour_sd_db"],
+        AUD4["h3"], AUD4["b14"])
     w["wlad"] = """<p>Each rung voiced for loudness across touch at the player on its own model; the audience hears the same voicing. The best with each change
 taken out under it. Matched for loudness (the middle and the lows at -29 LUFS, the rest at -23, lower if a clip would peak over -1 dBFS).</p>"""
     w["w1"] = """<p><b>The map.</b> Velocity 45 strikes at %.2f m/s and 100 at %.2f, %.1f times; the whole range runs %.2f to %.1f m/s, against the research's about
@@ -86,11 +89,16 @@ early taps had a delay between the ears as well as a level difference; the level
 700 Hz (from 300): %.1f dB at worst (%.0f Hz), from %.1f. The rest is the tail's independence between the ears over 1 kHz, which section F asks for
 (coherence %.2f, target 0.2 or less); meeting 1 dB would want about 0.45. <b>Mono</b>: the high band's side narrowed from 0.6 to 0.3 (round 13's 4):
 the top passage loses %.2f dB at the player and %.2f at the audience, its correlation %.2f and %.2f. <b>A held note still settles</b>: a chord's frames
-scatter %.2f dB about their decay with the room and %.2f without; nothing recirculates.</p>""" % (
+scatter %.2f dB about their decay with the room and %.2f without; nothing recirculates. <b>What it lost</b>: the tail over 5.5 kHz, 11 to 12
+dB under round 13's from 4 to 8 kHz, so its colour fails section F (a deviation of %.1f dB at the player and %.1f at the audience, against 2) - the
+price of the third rate; at half the rate it would reach 9 kHz for about half as much again. The top passage still loses more than 1.7 dB in mono: of
+its %.2f dB at the player, the room alone takes it to %.2f without it, and the side at nought with no room to %.2f.</p>""" % (
         100 * co["room14_alone"], 100 * co["room13_alone"], ", ".join("%s Hz %+.1f" % (k, v) for k, v in tv.items()), c["open"]["vs_direct_db"], c["open"]["abs_db"] - c["closed"]["abs_db"],
         a14["floor_dip_hz"], a14["floor_dip_db"], a14["lid_fold_db"], a14["fold_db"][0], a14["fold_worst_hz"], a13["fold_db"][0], a14["tail_ic_high"],
         st[best]["player"]["top"]["mono_loss_db"], st[best]["audience"]["top"]["mono_loss_db"], st[best]["player"]["top"]["corr"], st[best]["audience"]["top"]["corr"],
-        M["settle_db"]["with_room"], M["settle_db"]["without_room"])
+        M["settle_db"]["with_room"], M["settle_db"]["without_room"], p14["tail_colour_sd_db"], a14["tail_colour_sd_db"],
+        st[best]["player"]["top"]["mono_loss_db"], XE.get("mono_top", {}).get("player", {}).get("no room", {}).get("mono_loss_db", float("nan")),
+        XE.get("mono_top", {}).get("player", {}).get("no room, side nought", {}).get("mono_loss_db", float("nan")))
     w["w4"] = """<p>No clips this round. <b>The proposal, for later</b>: rounds 11 to 13 found the lid's audible effect in the recordings is on the long ring
 (BiVib's early decay 4.8 s open, 2.9 closed, 3.7 removed, against the model's 2.9 to 3.0 in every state, with or without a room that ends at 80 ms).
 That ring is the hall's, which is the rack's Reverb. So the lid's state would set how much the piano feeds the Reverb, and with what colour: open, the

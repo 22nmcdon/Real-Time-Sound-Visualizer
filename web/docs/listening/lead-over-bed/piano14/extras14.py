@@ -107,7 +107,9 @@ def main(stages):
         for lab, ex in (("the best", ""), ("no occlusion", "+-occ"), ("the player's high band not under", "+hbd=0"), ("neither", "+-occ+hbd=0"), ("round 13's best", None)):
             mp = (BEST + ex) if ex is not None else L["b14"]; ma = ((BEST) if ex is not None else L["b14"]) + AUD
             dd = S12.tilt(C14.any_piano(mp, ph)) - S12.tilt(C14.any_piano(ma, ph)); pv[lab] = {str(round(c)): float(dd[i]) for i, c in enumerate(S12.TH)}
-        X["e"] = {"mono_top": e, "player_vs_audience": pv}; save(); print("e", flush=True)
+        i4 = [i for i, c_ in enumerate(S12.TH) if round(c_) == 4000][0]
+        aud4k = {n: float(S12.tilt(C14.any_piano(L[n] + AUD, ph))[i4]) for n in ("b14", "h1", "h2", "h3")}   # the audience's 4 kHz against its 1 kHz, by rung
+        X["e"] = {"mono_top": e, "player_vs_audience": pv, "aud4k": aud4k}; save(); print("e", aud4k, flush=True)
 
 if __name__ == "__main__":
     main(sys.argv[1:] or ["a2", "a3", "b", "d", "e"])

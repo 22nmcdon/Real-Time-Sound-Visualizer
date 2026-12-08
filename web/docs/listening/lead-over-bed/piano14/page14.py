@@ -9,9 +9,11 @@ E = html.escape
 CSS = open(os.path.join(LOB, "page_css.txt")).read()
 R = json.load(open(os.path.join(HERE, "results14.json"))) if os.path.exists(os.path.join(HERE, "results14.json")) else {}
 D = json.load(open(os.path.join(HERE, "diag14.json"))) if os.path.exists(os.path.join(HERE, "diag14.json")) else {}
+X = json.load(open(os.path.join(HERE, "extras14.json"))) if os.path.exists(os.path.join(HERE, "extras14.json")) else {}
+RC = json.load(open(os.path.join(HERE, "recs14.json"))) if os.path.exists(os.path.join(HERE, "recs14.json")) else {}
 M = R.get("measures", {}); CL = R.get("clips", {})
 import words14
-W = words14.words(R, D)
+W = words14.words(R, D, X, RC)
 PENDING = '<p class="soft"><b>Rendering.</b> This part is still being rendered and measured, and will be here in the next update.</p>'
 
 def card(c, cls, label=None, note=""):
@@ -66,6 +68,49 @@ def blind():
             cards.append(card(c, "proto", label=letter)); key.append("%s, %s: %s%s" % (pn.capitalize(), letter, LAB[ids[j].split("-")[1]], " (the hidden copy)" if j == 1 else ""))
         out += '<h3>%s</h3><div class="clips">%s</div>' % (E("Blind, at %s: the phrase" % pn), "".join(re.sub(r'<div class="lvl">[^<]*</div>', "", c.replace('<div class="soft">The phrase</div>', '<div class="soft">&nbsp;</div>')) for c in cards))
     return out + "<details><summary>The key (open after listening)</summary><ul>%s</ul></details>" % "".join("<li>%s</li>" % E(k) for k in key)
+def adds():
+    out = ""
+    a1 = RC.get("a1", {})
+    if a1:
+        vs = sorted({int(v) for d in a1.values() for v in d["speed"]})
+        out += "<h3>A. Velocity matched on loudness</h3>" + tab(["Key, hammer: the speed (m/s) at which the model's peak has grown as BiVib's, by BiVib's velocity"] + [str(v) for v in vs] + ["Fitted map", "Growth 45 to 100 at those speeds: model / BiVib, dB"],
+            [[k] + [("%.2f" % d["speed"][str(v)]) if d["speed"].get(str(v)) else "-" for v in vs] + ["%.2f x %.1f^(v/127)" % (d["map_fit"]["s0"], d["map_fit"]["per127"]),
+              "%.1f / %.1f" % (d["growth_45_100"]["model"], d["growth_45_100"]["bivib"])] for k, d in a1.items()])
+    a2 = X.get("a2", {})
+    if a2:
+        sp = list(next(iter(a2.values())).keys())
+        out += tab(["C4 struck at fixed speeds, the hammer's force over 2 kHz, dB"] + sp, [[k.replace("bs1", "round 13's hammer").replace("lt14", "the lighter hammer").replace(" 48000", ", 48 kHz").replace(" 96000", ", 96 kHz")] + ["%.1f" % d[x]["force"] for x in sp] for k, d in a2.items()])
+    a3 = X.get("a3", {})
+    if a3:
+        out += tab(["The phantom partials' part in the share over 2 kHz from 40 ms (the best), dB"] + list(a3.keys()), [["With less without"] + ["%+.2f" % (d["with"] - d["without"]) for d in a3.values()]])
+    b = X.get("b", {})
+    if b:
+        rows = []
+        for k, rs in b.items():
+            for r in rs: rows.append([k.replace("b14", "Round 13's best").replace("h3", "The best"), r["pair"], "%+.1f" % r["step_db"], "%.0f Hz (%+.1f dB)" % (r["band_hz"], r["band_diff_db"]), "%.1f" % r["partial"], "yes" if r["above_3k"] else "no", E("; ".join(r["near"]) or "-")])
+        out += "<h3>B. The worst 5 per cent of neighbouring pairs</h3>" + tab(["Where", "Pair", "Step, dB", "The band carrying it", "Partial there", "Over 3 kHz?", "Structures within a key"], rows)
+    c = RC.get("c", {})
+    if c.get("bivib_steps"):
+        qs = ("10", "25", "50", "75", "90", "95")
+        def qrow(lab, d): return [lab] + ["%.1f" % d[q] for q in qs]
+        out += "<h3>C. Against the recordings' distributions, C3 to B5</h3>"
+        for what, key in (("Neighbouring steps of the share over 2 kHz, dB", "steps"), ("Each key's growth of the share from 40 ms, 45 to 100, dB", "growth"), ("Each key's mono loss alone, dB", "mono")):
+            rows = [qrow("BiVib (lid open, at the bench)", c["bivib_" + key])] + [qrow(lab + " (%.0fth percentile of BiVib's at its median)" % c[n]["rank_in_bivib"][key + "_median"], c[n][key]) for n, lab in (("b14", "Round 13's best"), ("h3", "The best")) if n in c]
+            out += tab([what, "10th", "25th", "50th", "75th", "90th", "95th"], rows)
+        if c.get("plath"):
+            out += tab(["Plath and Bader's grand, anechoic, at the player: each C"] + list(c["plath"].keys()), [["Mono loss, dB"] + ["%.2f" % v["mono_loss"] for v in c["plath"].values()], ["Share over 2 kHz, dB"] + ["%.1f" % v["share0"] for v in c["plath"].values()]])
+    d = RC.get("d", {})
+    if d:
+        bands = [x for x in ("1000", "1260", "1587", "2000", "2520", "3175", "4000", "5040", "6350", "8000") if x in next(iter(d.values()))]
+        out += "<h3>D. The lid at the bench, band by band</h3>" + tab(["C1 to C8 at 45 and 100, mean, dB"] + bands, [[k.replace("bivib", "BiVib").replace("model", "The model")] + ["%+.1f" % v[x] for x in bands] for k, v in d.items()])
+    e = X.get("e", {})
+    if e:
+        mt = e["mono_top"]; labs = list(next(iter(mt.values())).keys())
+        out += "<h3>E. The two misses, part by part</h3>" + tab(["The top passage's mono loss, dB"] + labs, [[pt] + ["%.2f" % mt[pt][l]["mono_loss_db"] for l in labs] for pt in mt])
+        pv = e["player_vs_audience"]
+        out += tab(["Player less audience, the phrase, against 1 kHz, dB", "2 kHz (-3 to -8)", "4 kHz (-5 to -12)", "8 kHz (-6 to -15)"], [[E(k)] + ["%+.1f" % v[b_] for b_ in ("2000", "4000", "8000")] for k, v in pv.items()])
+        if "aud4k" in e: out += tab(["The audience's 4 kHz against its 1 kHz, the phrase, dB"] + list(e["aud4k"].keys()), [["By rung"] + ["%.1f" % v for v in e["aud4k"].values()]])
+    return out or PENDING
 def change1():
     g = M.get("growth")
     if not g or not D: return PENDING
@@ -160,10 +205,16 @@ among them twice. Which do you prefer, and do the two copies of one version soun
 %(room)s
 <h2>4. The lid, for later</h2>
 %(w4)s
+<h2>The reviews' additions, measured</h2>
+%(wadd)s
+%(adds)s
 <h2>The checks, rung by rung</h2>
 %(checks)s
 <h2>Clicks and costs</h2>
+%(wclk)s
 %(rest)s
+<h2>For round 15</h2>
+%(w15)s
 <h2>For the port</h2>
 %(port)s
 <h2>Questions for you</h2>
@@ -174,6 +225,6 @@ among them twice. Which do you prefer, and do the two copies of one version soun
 </ol></div>
 </main></body></html>
 """
-fill = dict(W); fill.update(css=CSS, blind=blind(), ladder=ladder(), vel=velocity(), c1=change1(), c2=change2(), room=roompart(), checks=checks(), rest=rest())
+fill = dict(W); fill.update(css=CSS, adds=adds(), blind=blind(), ladder=ladder(), vel=velocity(), c1=change1(), c2=change2(), room=roompart(), checks=checks(), rest=rest())
 open(os.path.join(HERE, "index.html"), "w").write(page % fill)
 print("index.html")
