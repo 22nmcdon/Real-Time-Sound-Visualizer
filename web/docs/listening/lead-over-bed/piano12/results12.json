@@ -217,6 +217,168 @@
    "lufs": -24.3,
    "peak": -1.0,
    "what": "Top two octaves"
+  },
+  "lid-player-open-ph": {
+   "id": "lid-player-open-ph",
+   "label": "Player, lid open",
+   "kind": "alone",
+   "audio": "audio/lid-player-open-ph.mp3",
+   "lufs": -23.0,
+   "peak": -3.3,
+   "what": "The phrase"
+  },
+  "lid-player-open-ch": {
+   "id": "lid-player-open-ch",
+   "label": "Player, lid open",
+   "kind": "chord",
+   "audio": "audio/lid-player-open-ch.mp3",
+   "lufs": -23.1,
+   "peak": -1.0,
+   "what": "A held chord, C3 to C5"
+  },
+  "lid-player-half-ph": {
+   "id": "lid-player-half-ph",
+   "label": "Player, lid half",
+   "kind": "alone",
+   "audio": "audio/lid-player-half-ph.mp3",
+   "lufs": -23.0,
+   "peak": -3.4,
+   "what": "The phrase"
+  },
+  "lid-player-half-ch": {
+   "id": "lid-player-half-ch",
+   "label": "Player, lid half",
+   "kind": "chord",
+   "audio": "audio/lid-player-half-ch.mp3",
+   "lufs": -23.0,
+   "peak": -1.0,
+   "what": "A held chord, C3 to C5"
+  },
+  "lid-player-closed-ph": {
+   "id": "lid-player-closed-ph",
+   "label": "Player, lid closed",
+   "kind": "alone",
+   "audio": "audio/lid-player-closed-ph.mp3",
+   "lufs": -23.0,
+   "peak": -2.7,
+   "what": "The phrase"
+  },
+  "lid-player-closed-ch": {
+   "id": "lid-player-closed-ch",
+   "label": "Player, lid closed",
+   "kind": "chord",
+   "audio": "audio/lid-player-closed-ch.mp3",
+   "lufs": -23.2,
+   "peak": -1.0,
+   "what": "A held chord, C3 to C5"
+  },
+  "lid-player-removed-ph": {
+   "id": "lid-player-removed-ph",
+   "label": "Player, lid removed",
+   "kind": "alone",
+   "audio": "audio/lid-player-removed-ph.mp3",
+   "lufs": -23.0,
+   "peak": -3.5,
+   "what": "The phrase"
+  },
+  "lid-player-removed-ch": {
+   "id": "lid-player-removed-ch",
+   "label": "Player, lid removed",
+   "kind": "chord",
+   "audio": "audio/lid-player-removed-ch.mp3",
+   "lufs": -23.0,
+   "peak": -1.7,
+   "what": "A held chord, C3 to C5"
+  },
+  "lid-audience-open-ph": {
+   "id": "lid-audience-open-ph",
+   "label": "Audience, lid open",
+   "kind": "alone",
+   "audio": "audio/lid-audience-open-ph.mp3",
+   "lufs": -23.0,
+   "peak": -5.2,
+   "what": "The phrase"
+  },
+  "lid-audience-open-ch": {
+   "id": "lid-audience-open-ch",
+   "label": "Audience, lid open",
+   "kind": "chord",
+   "audio": "audio/lid-audience-open-ch.mp3",
+   "lufs": -23.0,
+   "peak": -3.7,
+   "what": "A held chord, C3 to C5"
+  },
+  "lid-audience-half-ph": {
+   "id": "lid-audience-half-ph",
+   "label": "Audience, lid half",
+   "kind": "alone",
+   "audio": "audio/lid-audience-half-ph.mp3",
+   "lufs": -23.0,
+   "peak": -5.5,
+   "what": "The phrase"
+  },
+  "lid-audience-half-ch": {
+   "id": "lid-audience-half-ch",
+   "label": "Audience, lid half",
+   "kind": "chord",
+   "audio": "audio/lid-audience-half-ch.mp3",
+   "lufs": -23.0,
+   "peak": -4.1,
+   "what": "A held chord, C3 to C5"
+  },
+  "lid-audience-closed-ph": {
+   "id": "lid-audience-closed-ph",
+   "label": "Audience, lid closed",
+   "kind": "alone",
+   "audio": "audio/lid-audience-closed-ph.mp3",
+   "lufs": -23.0,
+   "peak": -4.6,
+   "what": "The phrase"
+  },
+  "lid-audience-closed-ch": {
+   "id": "lid-audience-closed-ch",
+   "label": "Audience, lid closed",
+   "kind": "chord",
+   "audio": "audio/lid-audience-closed-ch.mp3",
+   "lufs": -23.0,
+   "peak": -4.8,
+   "what": "A held chord, C3 to C5"
+  },
+  "lid-audience-removed-ph": {
+   "id": "lid-audience-removed-ph",
+   "label": "Audience, lid removed",
+   "kind": "alone",
+   "audio": "audio/lid-audience-removed-ph.mp3",
+   "lufs": -23.0,
+   "peak": -3.4,
+   "what": "The phrase"
+  },
+  "lid-audience-removed-ch": {
+   "id": "lid-audience-removed-ch",
+   "label": "Audience, lid removed",
+   "kind": "chord",
+   "audio": "audio/lid-audience-removed-ch.mp3",
+   "lufs": -23.0,
+   "peak": -2.8,
+   "what": "A held chord, C3 to C5"
+  },
+  "kn-tap-mid": {
+   "id": "kn-tap-mid",
+   "label": "One tap (round 11's knock at -20 dB)",
+   "kind": "midmf",
+   "audio": "audio/kn-tap-mid.mp3",
+   "lufs": -29.0,
+   "peak": -17.4,
+   "what": "The middle, mf"
+  },
+  "kn-key-mid": {
+   "id": "kn-key-mid",
+   "label": "By key (the best)",
+   "kind": "midmf",
+   "audio": "audio/kn-key-mid.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "The middle, mf"
   }
  },
  "rungs": [

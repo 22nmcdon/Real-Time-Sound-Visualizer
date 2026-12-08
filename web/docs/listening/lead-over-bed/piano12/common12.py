@@ -65,12 +65,13 @@ def piano12(model, notes, seconds=C.PHRASE_S, pedals=()):
     tag = hashlib.sha1(json.dumps([os.path.getmtime(exe), m, src, seconds, tables_of(m)]).encode()).hexdigest()[:20]
     cached = os.path.join(CACHE, tag + ".npy")
     if os.path.exists(cached): return np.load(cached)
-    out, script = os.path.join(BUILD, "o-%s.f32" % tag), os.path.join(BUILD, "n-%s.txt" % tag)
+    # per process, so two processes rendering the same note at once (parallel fits and prerenders) cannot remove each other's files
+    out, script = os.path.join(BUILD, "o-%s-%d.f32" % (tag, os.getpid())), os.path.join(BUILD, "n-%s-%d.txt" % (tag, os.getpid()))
     open(script, "w").write(src)
     subprocess.run([exe, "render", m, str(FS), str(seconds), script, out], check=True, env=env())
     x = np.fromfile(out, dtype=np.float32).reshape(-1, 2).astype(np.float64)
     os.remove(out); os.remove(script)
-    np.save(cached, x)
+    tmp = cached + ".%d.npy" % os.getpid(); np.save(tmp, x); os.replace(tmp, cached)
     return x
 
 def info(verb, model):
