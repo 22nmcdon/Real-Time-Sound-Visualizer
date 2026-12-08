@@ -1,0 +1,122 @@
+// Round 12 of the piano (web/docs/lead-over-bed.md, "Round 12 of the piano"): a study, not the core.
+//
+// 1. The board's high band. Round 11's listening points heard each of the 256 modes by a Rayleigh integral over smooth mode
+//    shapes; diag12.py found the board's radiation efficiency near one over 1.3 kHz (its power is right) but its smooth modes
+//    beaming in narrow lobes, the player 8 to 17 dB under the hemisphere's mean in every band over 1.6 kHz. Over the crossover
+//    the points hear the board as a statistical radiator instead: the board's own output (its radiated power law, round 11's
+//    radiation in it, its random-sign side), each point a broad directivity gain (the player's shallow elevation 4 dB under, after
+//    Chaigne, Cotte et al.'s broadened cone), and the player an explicit occlusion for the desk and keyframe: a shelf over 2 kHz
+//    of -3 dB for the bass to -8 dB for the treble, by how much of the board's treble each register is driving now.
+#pragma once
+#include <algorithm>
+#include <cmath>
+#include <vector>
+#include "piano.h"
+
+namespace piano12 {
+using piano::kPi;
+
+// A second-order Butterworth section, low or high pass (two of them: a Linkwitz-Riley fourth order, whose halves sum flat).
+struct Section {
+  double b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0, z1 = 0, z2 = 0;
+  static Section make(double fs, double f, bool high) {
+    Section s; const double w = 2 * kPi * f / fs, c = std::cos(w), al = std::sin(w) / std::sqrt(2.0), a0 = 1 + al;
+    s.b0 = (high ? (1 + c) : (1 - c)) / 2 / a0; s.b1 = (high ? -(1 + c) : (1 - c)) / a0; s.b2 = s.b0;
+    s.a1 = -2 * c / a0; s.a2 = (1 - al) / a0; return s;
+  }
+  double step(double x) { const double y = b0 * x + z1; z1 = b1 * x - a1 * y + z2; z2 = b2 * x - a2 * y; return y; }
+};
+struct LR4 {
+  Section a, b;
+  void make(double fs, double f, bool high) { a = Section::make(fs, f, high); b = Section::make(fs, f, high); }
+  double step(double x) { return b.step(a.step(x)); }
+};
+
+// The player's occlusion: the share of the treble each register drives (three buses, high-passed at 2 kHz, their power smoothed
+// over 20 ms) weights its shelf, so a treble run is shadowed most and a chord across the keyboard by its own mixture.
+struct Occlusion {
+  double dbBass = -3, dbMid = -5.5, dbTreble = -8;
+  double fs = 48000, aHp = 0, aSm = 0, aShelf = 0; double hx[3] = {}, hy[3] = {}, pw[3] = {};
+  double lpL = 0, lpR = 0;
+  void make(double rate) { fs = rate; aHp = std::exp(-2 * kPi * 2000 / fs); aSm = std::exp(-1 / (0.02 * fs)); aShelf = aHp; }
+  static int bus(int key) { return key < 48 ? 0 : key < 84 ? 1 : 2; }
+  // The registers' drives this sample (each voice's string signal summed into its bus).
+  double gain(const double drive[3]) {
+    double num = 0, den = 1e-30; const double db[3] = { dbBass, dbMid, dbTreble };
+    for (int i = 0; i < 3; i++) {
+      hy[i] = aHp * (hy[i] + drive[i] - hx[i]); hx[i] = drive[i];
+      pw[i] = (1 - aSm) * hy[i] * hy[i] + aSm * pw[i]; num += pw[i] * db[i]; den += pw[i];
+    }
+    return std::pow(10.0, num / den / 20);
+  }
+  void shelf(double& l, double& r, double g) {
+    lpL = (1 - aShelf) * l + aShelf * lpL; lpR = (1 - aShelf) * r + aShelf * lpR;
+    l = lpL + g * (l - lpL); r = lpR + g * (r - lpR);
+  }
+};
+
+// 2. The lid, rebuilt from research-lid.md, by listening point (tables/lid12_params.txt, a row a point: 1 close, 2 player,
+//    3 audience) and one cavity for all (tables/lid12_res.txt, the bank's seven gains, fitted to BiVib's closed minus open at the
+//    bench by lidfit12.py). The board's upper face is what the listening points hear; its lower face reaches them by the floor, in
+//    antiphase and low-passed (round 11's underside), and no lid state touches it.
+//    - Open and half (the short stick): the rim's shadow on the direct sound above 300 Hz, the lid's image as three taps spread
+//      across the board, high-passed at 130 Hz at 6 dB an octave (Rindel's limit), and a shadow edge: the image's highs over an
+//      edge frequency down by an edge depth where the point is outside the lid's treble lobe. Half: the image 3 dB weaker, its
+//      highs 3 dB down, and the wedge between board and lid a weak feedback comb (2d/c, g 0.3, low-passed).
+//    - Closed: the upper face through the cavity - four lateral modes and a cross mode (90 to 236 Hz, Q 10) and two height modes
+//      (650, 880 Hz, Q 4) - beside the leak, a shelf at 200 Hz (its lows and highs by point: the player near flat, by the desk's
+//      opening, as BiVib heard it; the audience 10 dB down above 200 Hz and up below, as DPA's).
+//    - Removed: no image; the faces' cancellation at the lowest notes, a share of a first-order low pass taken off.
+struct Lid12 {
+  enum State { Open, Half, Closed, Removed } state = Open;
+  // by point
+  double imgLevel = -16, imgDelay = 0.0025, spread = 0.0006, shadowDb = 0, edgeHz = 2000, edgeDb = 0, leakLoDb = 0, leakHiDb = 0,
+         remK = 0.5, remHz = 90, underDelay = 0.0006, underLevel = -16;
+  // the cavity
+  static constexpr int kRes = 7;
+  double resF[kRes] = { 90, 118, 148, 180, 236, 650, 880 }, resQ[kRes] = { 10, 10, 10, 10, 10, 4, 4 }, resG[kRes] = {};
+  piano::Biquad bank[kRes];
+  double fs = 48000; std::vector<double> buf; int w = 0;
+  double hpX = 0, hpY = 0, aHp = 0, lpS = 0, aS = 0, lpE = 0, aE = 0, lpU = 0, aU = 0, lpK = 0, aK = 0, lpLeak = 0, aLeak = 0, lpR = 0, aR = 0, lpH = 0, aH = 0;
+  std::vector<double> comb; int cw = 0; int combN = 1;
+  void make(double rate) {
+    fs = rate; buf.assign(static_cast<std::size_t>(0.012 * fs) + 4, 0.0);
+    aHp = std::exp(-2 * kPi * 130 / fs); aS = std::exp(-2 * kPi * 300 / fs); aE = std::exp(-2 * kPi * edgeHz / fs); aU = std::exp(-2 * kPi * 300 / fs);
+    aLeak = std::exp(-2 * kPi * 200 / fs); aR = std::exp(-2 * kPi * remHz / fs); aK = std::exp(-2 * kPi * 3000 / fs); aH = std::exp(-2 * kPi * 2000 / fs);
+    for (int i = 0; i < kRes; i++) bank[i] = piano::Biquad::band(fs, resF[i], resQ[i], resG[i]);
+    combN = std::max(1, static_cast<int>(std::lround(0.0018 * fs))); comb.assign(static_cast<std::size_t>(combN), 0.0);
+  }
+  double at(double d) const {
+    const double pos = w - d * fs; int i0 = static_cast<int>(std::floor(pos)); const double fr = pos - i0;
+    auto get = [&](int i) { const int n = static_cast<int>(buf.size()); i %= n; if (i < 0) i += n; return buf[static_cast<std::size_t>(i)]; };
+    return (1 - fr) * get(i0) + fr * get(i0 + 1);
+  }
+  double step(double x) {
+    buf[static_cast<std::size_t>(w)] = x; if (++w == static_cast<int>(buf.size())) w = 0;
+    double y = x;
+    if (state == Open || state == Half) {
+      if (shadowDb != 0) { lpS = (1 - aS) * x + aS * lpS; y = lpS + std::pow(10.0, shadowDb / 20) * (x - lpS); }
+      const double g = std::pow(10.0, (imgLevel - (state == Half ? 3 : 0)) / 20) / 3;
+      double s = g * (at(imgDelay - spread) + at(imgDelay) + at(imgDelay + spread));
+      hpY = aHp * (hpY + s - hpX); hpX = s; s = hpY;                                  // Rindel's 130 Hz, 6 dB an octave
+      lpE = (1 - aE) * s + aE * lpE; s = lpE + std::pow(10.0, edgeDb / 20) * (s - lpE);  // the shadow edge
+      if (state == Half) {
+        const double back = comb[static_cast<std::size_t>(cw)]; lpK = (1 - aK) * back + aK * lpK;
+        const double v = s + 0.3 * lpK; comb[static_cast<std::size_t>(cw)] = v; cw = (cw + 1) % combN; s = v;
+        lpH = (1 - aH) * s + aH * lpH; s = lpH + std::pow(10.0, -3 / 20.0) * (s - lpH);
+      }
+      y += s;
+    } else if (state == Closed) {
+      lpLeak = (1 - aLeak) * x + aLeak * lpLeak;
+      double c = std::pow(10.0, leakLoDb / 20) * lpLeak + std::pow(10.0, leakHiDb / 20) * (x - lpLeak);
+      for (int i = 0; i < kRes; i++) c += bank[i].step(x);
+      y = c;
+    } else {
+      lpR = (1 - aR) * x + aR * lpR; y = x - remK * lpR;
+    }
+    const double u = at(underDelay); lpU = (1 - aU) * u + aU * lpU; y -= std::pow(10.0, underLevel / 20) * lpU;   // the lower face
+    return y;
+  }
+};
+
+}  // namespace piano12
