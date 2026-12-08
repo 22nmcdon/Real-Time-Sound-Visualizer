@@ -220,9 +220,8 @@ it would peak over -1 dBFS).</p>
 
 <h2>8. Questions for you</h2>
 <div class="box decide-box"><ol>
-<li><b>The thump (section 0a): -15 dB or -20 dB?</b> You found Askenfelt's level closer and asked for -20, now beside it.</li>
-<li><b>The key and damper noise (0a2, its last ladder): can you tell any of off, as now, +6 and +12 apart?</b> If not, it stays out of the default, a switch for later.</li>
-<li class="soft">Answered: the bass a third darker ("definitely the best one by far"), now the base, and it "doesn't feel synthesized anymore"; the player as the listening point,
+<li class="soft">Answered: the thump at -20 dB ("sounds better"), the knock's level from now on, below Askenfelt's bridge figure by your ear's
+choice; the key and damper noise ("I can't hear the key noise"), out of the default, a switch for later; the bass a third darker ("definitely the best one by far"), now the base, and it "doesn't feel synthesized anymore"; the player as the listening point,
 the choice to come in the editor; the lid waits for its research (<code>research-lid.md</code>), kept for round 12.</li>
 </ol></div>
 </main></body></html>

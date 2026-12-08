@@ -1544,15 +1544,11 @@ untouched by the knock's cut; and from now on, changes as a ladder rather than e
   knock placed, the key noise: the best), each rung voiced on its own model, and the best with each change taken out.
 - **Answered:** the bass a third darker ("definitely the best one by far"), the base from now; the player as the
   listening point, the choice to come in the editor with the microphones; the lid waits for the owner's research
-  (`piano11/research-lid.md`), for round 12. Round 12 waits for the thump and key noise answers.
+  (`piano11/research-lid.md`), for round 12, which waits for the owner's research on what a player hears above 2 kHz.
 
 ### Questions for the owner
 
-1. **The thump: -15 dB or -20 dB?** The owner found Askenfelt's level (-15) closer and asked to try -20, which is 43 to
-   54 dB under the partials: below Askenfelt's bridge figure, where his research would put the radiated knock above it.
-2. **The key and damper noise, its last ladder at the -20 thump (off, as now, +6, +12): can any be told from off?** At
-   +12 it adds a noise 12 dB under the note's first 100 ms and trips no click; if it cannot be heard, it stays out of the
-   default, a switch for later.
-
-Answered: the bass a third darker, which "doesn't feel synthesized anymore"; the player as the listening point; the lid
+All answered. The thump at -20 dB ("sounds better"), the knock's level from now on, 43 to 54 dB under the partials and
+below Askenfelt's bridge figure by the owner's choice; the key and damper noise ("I can't hear the key noise") out of the
+default, a switch for later; the bass a third darker, which "doesn't feel synthesized anymore"; the player as the listening point; the lid
 waits for its research.
