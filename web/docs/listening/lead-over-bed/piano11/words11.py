@@ -171,6 +171,29 @@ what it loses above 2 kHz goes to the lows. The research has the player hearing 
 amount was never measured against anything, and you chose the player. Nothing is changed for it this round: it is a question for the port's
 editor, where you will place the microphones, and a check for round 12.</p>""" % (g("n2", "pp") - g("n3", "pp"), g("n2", "mf") - g("n3", "mf"), g("n2", "ff") - g("n3", "ff"),
             g("n0", "mf") - g("n6", "mf"), g("y3", "mf") - g("n6", "mf"))
+    LR = _j.load(open(_o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "lidrec11.json")))
+    pl = lambda k: sum(LR["plath"]["%s %d" % (k, t)]["bright"][0] for t in (0, 1)) / 2
+    w["wrec"] = """<p>Read to measure and never kept: no recording, excerpt, impulse response or curve from them is in this repository or
+the instrument (the owner's rule); only these numbers. <b>BiVib</b> (S. Papetti, F. Avanzini and F. Fontana, Zenodo 2573232, CC BY-NC-SA
+4.0): a Yamaha Disklavier grand at a KEMAR dummy head in the pianist's seat, in a room, lid open, closed and removed; only the C keys at
+velocities 45 and 100 were fetched, six of the archive's seventeen blocks by HTTP range. <b>Plath, Bader et al.</b> (ISMA 2019, Zenodo
+3271370, CC BY 4.0): a concert grand at a dummy head in the player's position in an anechoic room, one firm strike a key. Cambridge-MT's
+multitrack sits behind a challenge for automated clients and was not fetched.</p>
+<p><b>The treble at the bench.</b> A firm strike puts %.0f, %.0f and %.0f dB of a note's first 300 ms above 2 kHz at C3, C4 and C5 at the
+anechoic player, and BiVib's lid open %.0f, %.0f and %.0f at velocity 100; the model's best, at its player, puts %.0f, %.0f and %.0f there.
+Both dummy heads' ear canals lift 2 to 5 kHz by 10 to 15 dB, which the model's points do not have, so the recordings read high by up to
+that: even so <b>the model's player is 15 to 30 dB too dark</b> in the middle, as the player research judged (10 to 15 dB too much
+loss). The model's base, with no listening point, is nearer at velocity 45 but its brightness grows far less with touch than the
+recordings' (BiVib's C4 gains %.0f dB from 45 to 100; the model's base %.0f).</p>
+<p><b>The lid at the bench</b> (the research's test: 1 to 3 dB): closed or removed against open moves the treble third octaves by up
+to about 4 dB, and mostly 1 to 3, in the second table. <b>The early decay at the bench is shorter with the lid closed</b>, not longer:
+C4 decays to -10 dB in about %.1f s closed against %.1f open at velocity 100 (times six); the closed lid's tail the research expected is
+not what the bench hears as decay, which the rebuilt lid will have to answer to.</p>""" % (
+        pl("C3"), pl("C4"), pl("C5"), LR["bright"]["open C3 100_110"][0], LR["bright"]["open C4 100_110"][0], LR["bright"]["open C5 100_110"][0],
+        LR["model"]["the best"]["C3 100_110"][0], LR["model"]["the best"]["C4 100_110"][0], LR["model"]["the best"]["C5 100_110"][0],
+        LR["bright"]["open C4 100_110"][0] - LR["bright"]["open C4 45_55"][0],
+        LR["model"]["the model's base"]["C4 100_110"][0] - LR["model"]["the model's base"]["C4 45_55"][0],
+        LR["edt"]["closed C4 100_110"]["all"], LR["edt"]["open C4 100_110"]["all"])
     w["wclk"] = """<p>None survives the core's rule for a click that is not a note's, in any variant (the top passage's raw counts are its treble strikes,
 as before).</p>"""
     w["best"] = ""

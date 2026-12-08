@@ -3,6 +3,7 @@
     python3 web/docs/listening/lead-over-bed/piano11/page11.py     # index.html
 """
 import html, json, os, sys
+import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 R = json.load(open(os.path.join(HERE, "results11.json")))
@@ -107,6 +108,32 @@ tktab = tab(["The key and damper noise, the thump at -20 dB", "What it adds in a
             [[E(l), "-" if TD["key"][m]["onset_db"] is None else "%.1f" % TD["key"][m]["onset_db"],
               "%d / %d" % (TD["key"][m]["clicks_mid"]["every"], TD["key"][m]["clicks_mid"]["fast_broadband"]),
               "%d / %d" % (TD["key"][m]["clicks_phrase"]["every"], TD["key"][m]["clicks_phrase"]["fast_broadband"])] for m, l in TKL])
+LR = json.load(open(os.path.join(HERE, "lidrec11.json")))   # lidrec11.py: numbers measured from recordings, no recording kept
+def lr_bright():
+    rows = []
+    for lid in ("open", "closed", "removed"):
+        rows.append(["BiVib, lid %s (Yamaha grand, KEMAR at the bench, a room)" % lid] + ["%.1f / %.1f" % (LR["bright"]["%s %s 45_55" % (lid, k)][0], LR["bright"]["%s %s 100_110" % (lid, k)][0]) for k in ("C3", "C4", "C5")])
+    rows.append(["Plath and Bader (concert grand, a dummy head at the player, anechoic; one firm strike, two takes)"] +
+                ["- / %.1f" % np.mean([LR["plath"]["%s %d" % (k, t)]["bright"][0] for t in (0, 1)]) for k in ("C3", "C4", "C5")])
+    for lab, v in LR["model"].items(): rows.append(["The model: " + lab] + ["%.1f / %.1f" % (v["%s 45_55" % k][0], v["%s 100_110" % k][0]) for k in ("C3", "C4", "C5")])
+    return tab(["Share above 2 kHz in a note's first 300 ms, dB: velocity 45 / 100", "C3", "C4", "C5"], rows)
+TH3 = LR["thirds_hz"]; IDX3 = [i for i, f in enumerate(TH3) if round(f) in (125, 250, 500, 1000, 2000, 4000, 7937, 8000)]
+def lr_lid():
+    rows = []
+    for key in ("C2", "C4", "C6"):
+        for vel in ("45_55", "100_110"):
+            o = LR["early"]["open %s %s" % (key, vel)]
+            for lid in ("closed", "removed"):
+                c = LR["early"]["%s %s %s" % (lid, key, vel)]
+                rows.append(["%s minus open, %s, velocity %s" % (lid.capitalize(), key, vel.split("_")[0])] + ["%+.1f" % (c[i] - o[i]) for i in IDX3])
+    return tab(["BiVib at the bench, first 300 ms, third octaves, dB"] + ["%d Hz" % round(TH3[i]) for i in IDX3], rows)
+def lr_edt():
+    rows = []
+    for key in ("C2", "C4", "C6"):
+        for vel in ("45_55", "100_110"):
+            rows.append(["%s, velocity %s" % (key, vel.split("_")[0])] + ["%s" % ("-" if LR["edt"]["%s %s %s" % (lid, key, vel)]["all"] is None else "%.1f" % LR["edt"]["%s %s %s" % (lid, key, vel)]["all"]) for lid in ("open", "closed", "removed")])
+    return tab(["Early decay time at the bench (Schroeder, 0 to -10 dB, times six), s", "Open", "Closed", "Removed"], rows)
+LRB, LRL, LRE = lr_bright(), lr_lid(), lr_edt()
 RENDERING = '<p class="soft"><b>Rendering.</b> This part is still being rendered and will be on this page in the next update.</p>'
 if T.get("ladder"):
     LAD = T["ladder"]
@@ -210,6 +237,12 @@ and the pedalled passage for the base, 1, 2, 5 and the best. Matched for loudnes
 it would peak over -1 dBFS).</p>
 %(ab)s
 
+<h2>Measured from recordings, for round 12</h2>
+%(wrec)s
+%(lrb)s
+%(lrl)s
+%(lre)s
+
 <h2>7. Measured</h2>
 <h3>Evenness</h3>%(even)s
 <h3>What sits behind the top notes</h3>%(bal)s
@@ -229,6 +262,7 @@ the choice to come in the editor; the lid waits for its research (<code>research
 fill = dict(W)
 fill.update(bev80=ev[BEST]["80"]["max_db"], bev64=ev[BEST]["64"]["max_db"], btc=st[BEST]["top"]["corr"], btm=st[BEST]["top"]["mono_loss_db"],
             rtc=st["r11"]["top"]["corr"], rtm=st["r11"]["top"]["mono_loss_db"])
+fill.update(lrb=LRB, lrl=LRL, lre=LRE)
 fill.update(keyclips=KEYCLIPS, tkclips=TKCLIPS, tktab=tktab)
 fill.update(thparts=thparts, thlev=thlev, thask=thask, thclips=THCLIPS, ladder=LADDER, ltab=ltab)
 fill.update(btab=btab, bassb=BASSB, mtab=mtab, btev=btev)

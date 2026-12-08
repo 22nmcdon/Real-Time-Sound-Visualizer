@@ -1,6 +1,6 @@
 """Measured from recordings, for round 12's study (8 Dec): BiVib's grand at the pianist's dummy head, lid closed, open and removed.
 
-    python3 web/docs/listening/lead-over-bed/piano11/lidrec11.py /path/to/BiVib/wav    # lidrec11.json
+    python3 web/docs/listening/lead-over-bed/piano11/lidrec11.py /path/to/BiVib/wav [/path/to/Plath/csv]    # lidrec11.json
 
 The recordings are read to measure and never kept here: only numbers measured from them are (the owner's rule; no recording,
 excerpt, impulse response or curve from them enters the instrument). Source: S. Papetti, F. Avanzini and F. Fontana, BiVib, an
@@ -37,12 +37,24 @@ def bright(y, fs, t=0.3):
     i = onset(y if y.ndim == 2 else y[:, None], fs); seg = (y[i:i + int(t * fs)] if y.ndim == 2 else y[i:i + int(t * fs), None])
     n = len(seg); P = (np.abs(np.fft.rfft(seg * np.hanning(n)[:, None], axis=0)) ** 2).mean(1); f = np.fft.rfftfreq(n, 1 / fs)
     return 10 * math.log10(P[f > 2000].sum() / P.sum()), float((f * P).sum() / P.sum())
+def plath(root):
+    """Plath, Bader et al. (ISMA 2019, Zenodo 3271370, CC BY 4.0): a concert grand at the player in an anechoic room, an HSU 3.2
+    dummy head, after its year in a hall (PROD08), two takes a key; the brightness check and third octaves of the first 300 ms."""
+    out = {}
+    for key, n in (("C1", 4), ("C2", 16), ("C3", 28), ("C4", 40), ("C5", 52), ("C6", 64), ("C7", 76)):
+        for take in (0, 1):
+            p = os.path.join(root, "D1_PROD08_%02d_0000_M%04d.csv" % (n, take))
+            if not os.path.exists(p): continue
+            a = np.loadtxt(p, delimiter=";", skiprows=1); fs = round(1 / (a[1, 0] - a[0, 0])); x = a[:, 3:5]
+            out["%s %d" % (key, take)] = {"bright": bright(x, fs), "early": thirds(x, fs, 0.3), "peak_force_n": float(np.abs(a[:, 1]).max())}
+    return out
 def edt(x, fs, band=None):
     i = onset(x, fs); y = x[i:]
     if band:
         Y = np.fft.rfft(y, axis=0); f = np.fft.rfftfreq(len(y), 1 / fs); Y[(f < band / 2 ** 0.5) | (f >= band * 2 ** 0.5)] = 0; y = np.fft.irfft(Y, len(y), axis=0)
     e = (y ** 2).mean(1)[::-1].cumsum()[::-1]; d = 10 * np.log10(e / e[0] + 1e-30)
-    j = int(np.argmax(d < -10)); return 6 * j / fs if j else None
+    j = int(np.argmax(d < -10)); v = 6 * j / fs if j else None
+    return v if v is not None and v < 30 else None      # a band with nothing in it (under the fundamental) gives no decay
 
 # ---- the nulls ----
 _fs = 96000; _t = np.arange(_fs) / _fs
@@ -74,6 +86,7 @@ def main():
                 x, fs = read(p); tag = "%s %s %s" % (lid, key, vel)
                 out["early"][tag] = thirds(x, fs, 0.3); out["two_s"][tag] = thirds(x, fs, 2.0); out["bright"][tag] = bright(x, fs)
                 out["edt"][tag] = {"all": edt(x, fs), **{str(b): edt(x, fs, b) for b in (125, 250, 500, 1000, 2000, 4000)}}
+    if len(sys.argv) > 2: out["plath"] = plath(sys.argv[2])
     out["model"] = model_bright()
     json.dump(out, open(os.path.join(HERE, "lidrec11.json"), "w"), indent=1)
     print("lidrec11.json", len(out["early"]))
