@@ -463,6 +463,22 @@ Round 14 (8 Dec; `web/docs/listening/lead-over-bed/piano14/`, on the owner's res
   Synthesizer", *IEEE Transactions on Audio, Speech, and Language Processing* 18(4) (2010): the
   cheaper way to sympathetic resonance, named as the way down if its cost matters.
 
+Round 15 (8 Dec; `web/docs/listening/lead-over-bed/piano15/`, the pedal on round 6's research):
+
+- **Heidi-Maria Lehtonen, Anders Askenfelt and Vesa Välimäki**, "Analysis of the part-pedaling effect in the piano",
+  *JASA* 126(2) (2009): a half-pedalled tone's three stages (a fast first fall, a slow middle, a late fall), the
+  part-pedal check; **Lehtonen et al.** (2007, above, round 6): the full pedal's 2 to 5 s in the middle and under 10
+  per cent at the ends, which the pedal bank's level and corner were set by.
+- **Balázs Bank, Stefano Zambon and Federico Fontana** (above): a shared sympathetic bank, stretched and run below the
+  voices' rate, its partials grown from the halo; **Zambon, Lehtonen and Bank** (above): the strings as a bank of
+  resonators.
+- **Gabriel Weinreich** (above): una corda as the struck pair's coupling changed - fewer strings struck, less beating
+  and a relatively larger aftersound, the una corda check.
+- **Bruno H. Repp** (above): the damper's fall in about half a second, the landing's time.
+- **Siegfried Linkwitz and Russ Riley** (above): the four-pole split at 0.7 of each key's fundamental, which takes the
+  knock's thump out of a key's loudness trim without the phase error of a low pass subtracted from the sound.
+- **Robert Bristow-Johnson** (above): the brightness anchor's high shelf at 1.8 kHz and low shelf at 300 Hz.
+
 ## The screen as memory; scanned synthesis; wave terrain
 
 - **Bill Verplank, Max Mathews and Robert Shaw**, "Scanned Synthesis", ICMC 2000, and **Verplank and

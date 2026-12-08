@@ -16,7 +16,9 @@ def words(R):
     w["intro"] = """<div class="box judgement-box"><p><b>In short.</b></p><ul>
 <li><b>1. Re-voiced, halfway.</b> Round 14's lighter hammer, even keys and knock kept; the mf phrase's brightness put halfway between round 13's
 and round 14's, as you asked: its share over 2 kHz %.1f dB at the player and %.1f at the audience (halfway: %.1f and %.1f), its centroid %.0f and
-%.0f Hz (halfway: %.0f and %.0f). Growth with touch stays inside BiVib's: each key's median %.1f dB against BiVib's %.1f.</li>
+%.0f Hz (halfway: %.0f and %.0f). Not quite there: the anchor was found on a trial voicing, and the best's own loudness fit moved
+it, so the share sits 0.6 dB on the bright side at both points and the player's centroid 5 per cent over the halfway mark (and over both
+rounds', which lie within 7 Hz of each other). The three anchors below let you judge the step by ear. Growth with touch stays inside BiVib's: each key's median %.1f dB against BiVib's %.1f.</li>
 <li><b>2. The audience's treble</b> back: 4 kHz %.1f dB under 1 kHz (round 13 %.1f, round 14 %.1f), and the player %.1f dB under the audience
 there, the right way round (the research's 5 to 12 not reached).</li>
 <li><b>3. The knock on C5</b> was its loudness trim lifting its thump: C5 now stands %.1f dB off its neighbours' (it stood %.1f), and no key more

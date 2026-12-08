@@ -170,7 +170,7 @@ def rest():
 
 page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Piano round fifteen</title><style>%(css)s</style></head><body><main>
-<h1>A piano, round 15: round 13's brightness kept, the knock even, the pedal</h1>
+<h1>A piano, round 15: brightness halfway, the knock even, the pedal</h1>
 <p class="soft">The listening page for "Round 15 of the piano" in <code>web/docs/lead-over-bed.md</code>, 8 Dec. A study: nothing is built. The research behind the
 pedal is round 6's <code>research.md</code> (Lehtonen et al. 2007 and 2009, Weinreich, Repp, Askenfelt and Jansson).</p>
 %(intro)s

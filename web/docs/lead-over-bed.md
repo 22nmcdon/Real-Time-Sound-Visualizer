@@ -1668,3 +1668,48 @@ voicing table, the room's third rate.
 Questions for the owner on the page: do soft, medium and loud notes sound like a piano's; are neighbouring keys even now; is anything
 at either point worse than in round 13.
 
+
+## Round 15 of the piano
+
+8 Dec. A study: nothing under `core/` or `web/scope.html` moved, no preset changed. The page is
+`web/docs/listening/lead-over-bed/piano15/index.html`: a blind section first (round 13's, 14's and 15's best at each point under
+letters, one twice, the key closed at the end); the ladder base (round 14's best), +1 to +5, each rung voiced for loudness on its
+own model; the best with each taken out; the brightness at three anchors under letters; the velocity figure; pedal clips.
+
+Round 14's rungs darkened the mf phrase's share over 2 kHz, player / audience: the lighter hammer -4.0 / -4.6 dB, the treble voicing
+0 / -0.8, the studio -0.7 / -6.0.
+
+1. **Re-voiced, halfway** (the owner's change: round 13 too bright, round 14 too dark). The lighter hammer, now carried to C8, and the
+   keys' evenness kept, the dull keys raised (a treble voicing to a cubic target, -15 to +20 dB), and an anchor on every voice - an
+   RBJ high shelf at 1.8 kHz (+9.8 dB) and a low shelf at 300 Hz (+4.5) - with the halo through each point's 3 kHz tilt, since the
+   undamped strings carry nearly all of the phrase's treble. The share over 2 kHz -20.9 dB at the player and -22.1 at the audience
+   (halfway -21.5 and -22.7); the centroids 387 and 400 Hz (halfway 367 and 389). The anchor was found on a trial voicing and the
+   best's own loudness fit moved it: 0.6 dB bright, and the player's centroid 5 per cent over halfway and over both rounds' (which
+   lie within 7 Hz). Growth with touch, each key's median 14.8 dB against BiVib's 15.9. Loudness evenness: every key within 1.4 dB
+   of the fit at every touch, the middle within 0.6. Neighbouring steps at the player 4.2 dB median and 12.7 at the 95th (round 14:
+   2.6 and 9.7; BiVib 3.3 and 10.0): worse, the price of the raised keys; the board's 3.8 and 8.9.
+2. **The audience's treble**: 4 kHz -21.5 dB against 1 kHz (round 13 -14.8, round 14 -33.5), the player 3.8 dB under it, the right
+   way round; the research's 5 to 12 not reached.
+3. **The knock**: not the knock itself, which is even key to key (its level alone falls smoothly, -18.9 to -23.1 dB): C5's loudness
+   trim of +7.8 dB lifted its attack thump with the rest. A Linkwitz-Riley split at 0.7 of each key's fundamental gives the part
+   under it the neighbours' median trim. C5 now 1.6 dB off its neighbours (was 8.2); the thump's steps 2.0 dB median and 6.6 at the
+   95th (3.3 and 11.6); no key more than 7.5 off its neighbours (D3 +7.5, C4 -7.0). C6, the top figure's first note, needed the
+   lighter hammer carried past B5 (4.6 dB over its neighbours).
+4. **The room's tail at half rate**: its colour 2.2 and 2.0 dB at the two points (section F: 2; at a third, 4.8 and 7.3), for about
+   0.4 per cent of a core more.
+5. **The pedal**: continuous dampers (a gap from the damper's height, a rubbing load, a buzz near contact and a landing), a shared
+   sympathetic bank at a quarter of the rate (A0 to G6, partials under 4 kHz, stretched, +2 dB, a 550 Hz corner), una corda (the third
+   string's share 0.1, the hammer harder), sostenuto, and a voice limit stealing the quietest over 5 ms. Lehtonen 2007: C4 +4.5 s, A4
+   +2.5, C2 -2 per cent, C3 -2, C6 +3. Part-pedalling's three stages, G2's tail 1.4 s on rising 40 dB from no pedal to 0.2 and
+   levelling by 0.35. Una corda: less beating (0.3 against 1.5) and a relatively larger aftersound (19.9 dB under the attack against
+   24.8). Sostenuto holds the bass (-25.2 against -50.8 dB at 2.5 s) while staccato over it stops. No clicks: the pedalled phrase,
+   a pedal pressed and let go mid-note, 64 voices stolen. A pedalled passage costs 39, 47 and 57 per cent of a core at 16, 32 and
+   64 voices; the bank alone 1.5.
+
+For the port: the voicing is three tables a voice editor would show (the loudness trim by key and touch, the treble voicing by key,
+the keyboard's anchor - the brightness knob); the thump's split is a voice; the hammer table runs A0 to C8 and moving a mass means
+solving its felt again; the dampers drive piano2's loop gain and low pass from outside, so the voice stays; the bank is shared, at a
+quarter of the rate, set every 64 samples; flush every resonator a muted voice leaves; 64 voices pedalled is the budget to plan for.
+
+Questions for the owner on the page: which do you prefer blind; does the pedal sound like a piano's (the ring, half-pedal, una
+corda); is the knock even now; is anything worse than round 14.
