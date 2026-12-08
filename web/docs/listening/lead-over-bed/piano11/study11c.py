@@ -105,7 +105,7 @@ def main():
     for nm, m, label in rungs + minus:
         # The player's weights with the radiation are mic_playerR (plate11.py), so the best without 2 hears the player's plain ones; the base is
         # voiced on itself, since the knock at -15 dB moves soft notes' loudness (on round 11's base voicing it read a 4.1 dB step at 40).
-        vt = {"y6": "n5"}.get(nm, nm)
+        vt = {"y6": "n5", "y2": "y2p"}.get(nm, nm)   # y2p: y2 refitted at the plain weights (vt_y2 was fitted at the radiated ones)
         if not os.path.exists(os.path.join(C11.TABLES, "vt_%s.txt" % vt)): out["fits"][vt] = F.fit_voicing(m, vt)
         full = m + "+vt=" + vt; ladder.append((nm, full, label))
         pair("la-" + nm, full, label)
