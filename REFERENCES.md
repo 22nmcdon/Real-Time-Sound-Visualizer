@@ -339,6 +339,28 @@ Round 11 (7 Dec; "Round 11 of the piano", how the sound reaches the listener, af
   about 40 dB under the string partials, with resonances near 95, 100 and 330 Hz, the scale on which the thump the owner
   heard was found 6 to 16 dB too loud (the update's 0a).
 
+The knock (8 Dec; the owner's research, `web/docs/listening/lead-over-bed/piano11/research-knock.md`, kept for round 12):
+
+- **Anders Askenfelt** (above), "Observations on the transient components of the piano tone": the knock at the bridge
+  about 40 dB under the partials at C4 only, the touch precursor 25 dB under the string precursor, the keybed's 95 and
+  330 Hz, the rim's 250 Hz and the key's 290 and 440 Hz; and **Askenfelt and Jansson** (above): the key bottoming after
+  the strike at p, with it at mf, before it at f.
+- **Mark Keane**, *Applied Acoustics* 68(10) (2007), and **Keane and John Dodd**, *Acta Acustica* 97(4) (2011): eight
+  pianos' knock spectra barely differing from note to note, flat to 800 Hz then falling 12 dB an octave, the keybed as
+  its source.
+- **Werner Goebl, Roberto Bresin and Alexander Galembo**, *JASA* 118(2) (2005), and **Goebl, Bresin and Ichiro
+  Fujinaga**, *JASA* 136(5) (2014): the key bottom's timing against the strike by touch, and key-bottom and finger-key
+  sounds heard; **Hiroshi Kinoshita et al.**, *JASA* 121(5) (2007): touch noise's level and lead.
+- **Harold A. Conklin**, in Askenfelt's *Five Lectures* (above): hammers from 11 g to 3.5 g and the shank's mode near
+  260 Hz from A4 up; **Klaus Wogram**, the same book: a concert grand's first board mode at 62 Hz.
+- **Federico Fontana et al.** (above), *JASA* 156(1) (2024): keys placed by their action noise alone, the knock as a cue
+  to where a key is.
+- **Ingolf Bork, Harald Marshall and Jurgen Meyer**, *Acustica* 81 (1995), and **Bork**, AES 4158 (1996): impact noise
+  from the frame's and board's modes; **Kerem Ege, Xavier Boutillon and Marc Rebillat**, *J. Sound Vib.* 332(5) (2013):
+  the board's modal overlap by frequency; **Alexander Galembo** (above): treble quality as knock against tone.
+- **Julius O. Smith and Scott Van Duyne** (ICMC 1995), **Balazs Bank and Laszlo Sujbert** (DAFx-02) and **Bank, Zambon
+  and Fontana** (above): how synthesizers carry the knock.
+
 The lid (8 Dec; the owner's research, `web/docs/listening/lead-over-bed/piano11/research-lid.md`, kept for round 12 and not
 yet acted on):
 
