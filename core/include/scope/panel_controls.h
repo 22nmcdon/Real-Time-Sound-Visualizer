@@ -260,6 +260,10 @@ inline constexpr RangeSpec kReverbRanges[] = {
   { "mix", 0, 100, 1, 0 }, { "size", 0, 100, 1, 40 }, { "tone", 0, 100, 1, 60 }, { "pre", 0, 100, 1, 10 },
   { "spread", 0, 100, 1, 0 },
 };
+// The Rotary (8 Dec): its Mix, Speed and Width in per cent; its Width at 75 to start, 45 degrees.
+inline constexpr RangeSpec kRotaryRanges[] = {
+  { "mix", 0, 100, 1, 0 }, { "speed", 0, 100, 1, 0 }, { "width", 0, 100, 1, 75 },
+};
 struct RackTypeControls {
   const char* code;
   const RangeSpec* ranges; std::size_t rangeCount;
@@ -273,6 +277,7 @@ inline constexpr RackTypeControls kRackControls[] = {
   { "ch", kChorusRanges, std::size(kChorusRanges), kChorusSelects, std::size(kChorusSelects) },
   { "dl", kDelayRanges, std::size(kDelayRanges), kDelaySelects, std::size(kDelaySelects) },
   { "rv", kReverbRanges, std::size(kReverbRanges), nullptr, 0 },
+  { "ro", kRotaryRanges, std::size(kRotaryRanges), nullptr, 0 },
 };
 // The instances whose controls the panel has: today's seven, one of each type (R2 changes nothing heard or seen).
 inline constexpr const char* kPanelRack[] = { "pl1", "sp1", "eq1", "ph1", "ch1", "dl1", "rv1" };

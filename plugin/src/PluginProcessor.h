@@ -138,6 +138,7 @@ class ScopeProcessor final : public juce::AudioProcessor, private juce::Timer {
   std::array<double, 4> envelopeServed() const { return instrument_.envelopeServed(); }
   std::array<double, 5> envelopePlaces() const { return instrument_.envelopePlaces(); }
   std::array<double, scope::Instrument::kLfoLevels> lfoLevels() const { return instrument_.lfoLevels(); }
+  std::array<double, scope::Instrument::kRotorsServed> rotorsServed() const { return instrument_.rotorsServed(); }
   std::array<double, 2> envelopeStruck() const { return instrument_.envelopeStruck(); }
   std::array<double, scope::Instrument::kBudgetServed> budgetServed() const { return instrument_.budgetServed(); }
   // And (5b) the clock, the limiter and what the face shows of the picture, as the site's page reads them.

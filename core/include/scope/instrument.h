@@ -845,6 +845,18 @@ class Instrument {
     pictureAt_.load(std::memory_order_acquire);
     return { envServed_[9].load(std::memory_order_relaxed), envServed_[10].load(std::memory_order_relaxed) };
   }
+  /* And the first-made Rotary's rotors (8 Dec, rotary.h), served after the
+     budget so nothing before them moves: the horn's and the drum's rates in
+     hertz and their angles in radians, all -1 while the rack holds no Rotary,
+     so the face draws the rotors and says what they are doing from the core's
+     own, routings and inertia and all. */
+  static constexpr std::size_t kRotorsServed = 4;
+  std::array<double, kRotorsServed> rotorsServed() const {
+    pictureAt_.load(std::memory_order_acquire);
+    std::array<double, kRotorsServed> out {};
+    for (std::size_t i = 0; i < out.size(); ++i) out[i] = rotors_[i].load(std::memory_order_relaxed);
+    return out;
+  }
   /* And the voice budget (24 Nov, the owner's unison report), served after
      the velocities so nothing before it moves: the units it counts, each
      hand's copies asked and playing, the shaper's oversampling asked and
@@ -1467,12 +1479,12 @@ class Instrument {
        to the instances' as setup.h's version-17 pass renames a code's. One
        meaning either way - gen.echo has named nothing else - so this reads
        no name two ways. The silenced sources between the bars are sources. */
-    const std::string renamed = utf16To8(renameRoutingDests(utf8To16(text), rackDestRenamed16));
+    const std::string renamed = utf16To8(renameRoutingDests(utf8To16(text), rackDestFaceRenamed));
     const std::size_t bar = renamed.find('|');
     const std::size_t bar2 = bar == std::string::npos ? bar : renamed.find('|', bar + 1);
     std::vector<Routing> list = Matrix::decode(std::string_view(renamed).substr(0, bar));
     if (bar2 != std::string::npos) {
-      const std::string b = utf16To8(renameRoutingDests(utf8To16(renamed.substr(bar2 + 1)), rackDestRenamed16));
+      const std::string b = utf16To8(renameRoutingDests(utf8To16(renamed.substr(bar2 + 1)), rackDestFaceRenamed));
       Matrix::applyB(list, b);
     }
     matrix_->keep(list,
@@ -1909,6 +1921,11 @@ class Instrument {
                                              b.orbitThin ? 1.0 : 0.0 };
       for (std::size_t i = 0; i < kBudgetServed; ++i) envServed_[11 + i].store(budget[i], std::memory_order_relaxed);
     }
+    {
+      const RotaryState* ro = core_->rack().rotaryA();
+      const double rotors[kRotorsServed] = { ro ? ro->hornHz : -1, ro ? ro->drumHz : -1, ro ? ro->hornAngle : -1, ro ? ro->drumAngle : -1 };
+      for (std::size_t i = 0; i < kRotorsServed; ++i) rotors_[i].store(rotors[i], std::memory_order_relaxed);
+    }
     for (std::size_t i = 0; i < 2 && i < lfos_.size(); ++i) {
       const Lfo& l = lfos_[i];
       const std::size_t at = i * (1 + kLfoMaxPoints);
@@ -2228,6 +2245,7 @@ class Instrument {
   std::array<std::atomic<double>, 6> lfosServed_ {};
   std::array<std::atomic<double>, 11 + kBudgetServed> envServed_ {};
   std::array<std::atomic<double>, kLfoLevels> lfoLevels_ {};
+  std::array<std::atomic<double>, kRotorsServed> rotors_ {};
   std::array<std::atomic<double>, kClockServed> clockServed_ {};
   std::array<std::atomic<double>, kFaceServed> faceServed_ {};
   std::array<std::atomic<float>, kGridServed> gridServed_ {};

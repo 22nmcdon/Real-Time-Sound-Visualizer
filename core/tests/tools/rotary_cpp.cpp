@@ -89,7 +89,7 @@ int main(int argc, char** argv) {
   if (argc >= 3 && std::strcmp(argv[1], "--bench") == 0) {
     parse(3, argc, argv, r, rate, later);
     const int rounds = std::max(1, std::atoi(argv[2]));
-    scope::RotaryState st; scope::rotaryMake(st, rate, r.m);
+    scope::RotaryState st; const scope::RotaryConst k0 = scope::rotaryConst(rate, r.m);
     scope::RotaryCabinets p; p.make(rate, r.m);
     std::mt19937 g(7); std::normal_distribution<double> nd(0, 0.1);
     const int n = static_cast<int>(rate);
@@ -101,8 +101,8 @@ int main(int argc, char** argv) {
       clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &a);
       for (int i = 0; i < n; i++) {
         double L = x[2 * static_cast<std::size_t>(i)], R = x[2 * static_cast<std::size_t>(i) + 1];
-        scope::rotaryTick(r.s, st, r.speedPush, r.mixPush, r.m);
-        scope::rotaryStep(st, p, L, R, r.m);
+        scope::rotaryTick(r.s, st, k0, r.speedPush, r.mixPush, r.m);
+        scope::rotaryStep(st, k0, p, L, R, r.m);
         sink += L + R;
       }
       clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &b);
@@ -121,7 +121,7 @@ int main(int argc, char** argv) {
   std::size_t got;
   while ((got = std::fread(buf, 4, 4096, f)) > 0) x.insert(x.end(), buf, buf + got);
   std::fclose(f);
-  scope::RotaryState st; scope::rotaryMake(st, rate, r.m);
+  scope::RotaryState st; const scope::RotaryConst k0 = scope::rotaryConst(rate, r.m);
   scope::RotaryCabinets p; p.make(rate, r.m);
   std::sort(later.begin(), later.end(), [](const Change& a, const Change& b) { return a.t < b.t; });
   std::size_t next = 0;
@@ -129,8 +129,8 @@ int main(int argc, char** argv) {
   for (std::size_t i = 0; i < n; i++) {
     while (next < later.size() && later[next].t * rate <= static_cast<double>(i)) { setField(r, later[next].k, later[next].v); next++; }
     double L = x[2 * i], R = x[2 * i + 1];
-    scope::rotaryTick(r.s, st, r.speedPush, r.mixPush, r.m);
-    if (st.live) scope::rotaryStep(st, p, L, R, r.m);
+    scope::rotaryTick(r.s, st, k0, r.speedPush, r.mixPush, r.m);
+    if (st.live) scope::rotaryStep(st, k0, p, L, R, r.m);
     x[2 * i] = static_cast<float>(L); x[2 * i + 1] = static_cast<float>(R);
   }
   f = std::fopen(argv[2], "wb"); std::fwrite(x.data(), 4, x.size(), f); std::fclose(f);

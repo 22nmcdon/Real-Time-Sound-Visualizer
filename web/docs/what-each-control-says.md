@@ -49,7 +49,7 @@ and on 1 Dec, the Plane's types: the Type switch and the menu it drives, Spin's 
 hertz), Rate in, its switch and menu, Hand and Low keep, and the host's Plane amount, hidden, with Twist and the bends
 Custom's); and again on 1 Dec, the Delay's Shift and its Even · Phosphor with the menu it drives, and the Chorus's
 Chorus · Drift with its menu and Drift's Width, Copies and Wander, the Centre's words saying Drift's Delay;
-and on 2 Dec, Orbit's Mallet.
+and on 2 Dec, Orbit's Mallet; and on 8 Dec, the Rotary: its link, Mix, Speed, Width and Brake.
 Each line was checked against the control's code, its section's notes and the help sheet.
 
 ## Questions for the owner
@@ -411,6 +411,16 @@ The band across the top of Play (17 Nov, `play-redesign.md`; with room since 19 
 | rv1-tone | Tone | How dark the tail is: lower takes more of the top off it, down to 500 Hz. At the top it is open. | 96 | - |
 | rv1-pre | Pre-delay | How long before the tail starts, up to 100 ms, so a note’s attack is heard clear of it. | 87 | - |
 | rv1-spread | Spread | At nought both channels get the same tail and the figure survives it. Up, each gets its own, an ordinary stereo reverb, and the figure clouds over. | 147 | yes — two identical networks, one per channel, alike to the last coefficient at nought; turned up, the cloud is what Scan reads and the loop hears |
+
+### Rotary
+
+| id | name | line | chars | paragraph |
+|---|---|---|---|---|
+| ro1-link | Rotary’s link | Whether the Rotary is the same in both hands or this hand’s own. Unlinked, each hand’s rotors turn at their own speed. | 118 | - |
+| ro1-mix | Mix | How much of what you hear is the speaker; nought is off. The speaker is the sound itself, so its switch gives 100. | 114 | - |
+| ro1-speed | Speed | Chorale at nought, tremolo at 100. The horn gets there in about a second and a half, the drum five or six seconds behind. | 121 | yes — a measured Leslie 147’s speeds, 0.80 and 6.70 turns a second the horn, 0.67 and 5.70 the drum; between them on a log scale; a routing on it is the organist’s half-moon switch, and the rotors still follow with their own weight; while they turn the speaker keeps a held chord moving |
+| ro1-width | Width | How far apart the two microphones stand round the cabinet, up to 60 degrees either side: wider swings the figure and the sound further. | 135 | yes — both microphones hear one Doppler, so the pair stays mono-safe: at most 1.8 dB lost in mono at the widest; not a modulation destination, since a source on it would swing that loss |
+| ro1-brake | Brake | Stops both rotors where they are: the horn parked at some angle, coloured but still. Let off, they spin back up to Speed. | 121 | - |
 
 ## The picture and the modulation
 

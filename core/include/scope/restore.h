@@ -334,7 +334,7 @@ struct Brain {
      HandSection (the page's handLinks, false there where true here), and the
      Picture section's Amount and Strike on each hand in the sliders' units
      (pictureHands), which the sliders show one of. */
-  std::array<bool, 13> handOwn {};
+  std::array<bool, 14> handOwn {};
   /* How each hand's picture responds (11 Nov, the-picture-amount.md): what it
      responds to (0 Change, 1 Level, 2 Both), its rise and fall in
      milliseconds, and whether it swells by itself. */
@@ -431,6 +431,9 @@ struct Brain {
     double spWidth = 1, spTurn = 0, spSwing = 0, spOffset = 0;
     std::string spSync;
     bool spFull = false;
+    // The Rotary (8 Dec): its Mix, Speed and Width as shares, and the brake.
+    double roMix = 0, roSpeed = 0, roWidth = 0.75;
+    bool roBrake = false;
     std::optional<double> sent;  // the synced time last sent, which only the clock writes
   } echo;
   // Layer B's own echo and chorus (the page's `echoB`), under the plane's
@@ -445,7 +448,7 @@ struct Brain {
      allocates nothing. */
   std::array<RackId, kRackCap> rack { { { kRackPlane, 1 }, { kRackSpace, 1 }, { kRackEq, 1 }, { kRackPhaser, 1 },
                                         { kRackChorus, 1 }, { kRackDelay, 1 }, { kRackReverb, 1 } } };
-  int rackCount = kRackPlaces;
+  int rackCount = kRackToday;  // today's seven: the Rotary comes in by Add (rack_places.h)
   /* Since R4 each entry's slot in the engine (rack_places.h): the first-made
      of a type its type's own, every further module one after them, kept
      through a move and given afresh only when the modules change; and which
@@ -696,7 +699,7 @@ inline bool isVoiceControl(std::string_view id) {
    rather than stored. */
 enum HandSection : int {
   kHandGen, kHandAmpEnv, kHandVcf, kHandOsc, kHandShp, kHandPicture, kHandPlane, kHandPhaser, kHandChorus, kHandDelay,
-  kHandReverb, kHandEq, kHandSpace, kHandSections
+  kHandReverb, kHandEq, kHandSpace, kHandRotary, kHandSections
 };
 struct HandSectionSpec {
   const char* name; const char* link; std::vector<std::string_view> controls, fields, dests; int bit;
@@ -755,6 +758,9 @@ inline const std::array<HandSectionSpec, kHandSections>& handSections() {
     // Space (30 Nov), after the EQ, so every section before it keeps its place.
     { "space", "sp1-link", { "sp1-width", "sp1-turn", "sp1-swing", "sp1-sync", "sp1-offset", "sp1-full" },
       { "bSpaceWidth", "bSpaceTurn", "bSpaceSwing", "bSpaceSync", "bSpaceOffset", "bSpaceFull" }, {}, 32 },
+    // The Rotary (8 Dec), after Space, so every section before it keeps its place.
+    { "rotary", "ro1-link", { "ro1-mix", "ro1-speed", "ro1-width", "ro1-brake" },
+      { "bRotaryMix", "bRotarySpeed", "bRotaryWidth", "bRotaryBrake" }, {}, 64 },
   } };
   return specs;
 }
@@ -766,7 +772,8 @@ inline int handSectionOfControl(std::string_view id) {
 }
 inline int handSectionOfDest(std::string_view id) {
   // A rack instance's destination (R1) is its type's section: one instance a type, and the face's module is it.
-  static constexpr int kSectionOfPlace[kRackPlaces] = { kHandPlane, kHandSpace, kHandEq, kHandPhaser, kHandChorus, kHandDelay, kHandReverb };
+  static constexpr int kSectionOfPlace[kRackPlaces] = { kHandPlane, kHandSpace, kHandEq, kHandPhaser, kHandChorus, kHandDelay, kHandReverb,
+                                                        kHandRotary };
   if (const RackDest d = rackDestOf(id); d.id.place >= 0) return kSectionOfPlace[d.id.place];
   for (int k = 0; k < kHandSections; k++)
     for (const auto d : handSections()[static_cast<std::size_t>(k)].dests) if (d == id) return k;
@@ -886,7 +893,7 @@ inline void showLayerOnPanel(Brain& b, const Generator& gen, int layer) {
   b.keptA = layer == 1;
   b.panelLayer = layer;
 }
-static_assert(kHandSections == 13, "Brain::handOwn has a place for each section");
+static_assert(kHandSections == 14, "Brain::handOwn has a place for each section");
 inline bool handLinked(const Brain& b, int sec) { return handLinked(b.handOwn, sec); }
 
 /* handSet: a control on a section with a link, written - both layers while
@@ -964,7 +971,8 @@ inline void pictureAmountTo(Brain& b, const Keyboard& keys, double v) {
 inline int ownMask(const Brain& b) {
   static constexpr std::pair<int, int> kPlaceOf[] = { { kHandPlane, kRackPlane }, { kHandSpace, kRackSpace }, { kHandEq, kRackEq },
                                                       { kHandPhaser, kRackPhaser }, { kHandChorus, kRackChorus },
-                                                      { kHandDelay, kRackDelay }, { kHandReverb, kRackReverb } };
+                                                      { kHandDelay, kRackDelay }, { kHandReverb, kRackReverb },
+                                                      { kHandRotary, kRackRotary } };
   int mask = 0;
   for (const auto& [sec, place] : kPlaceOf) if (!handLinked(b, sec)) mask |= 1 << place;
   // And each further module the upper hand has its own of (R4), by its slot's bit.
@@ -974,7 +982,7 @@ inline int ownMask(const Brain& b) {
 }
 // A rack type's hand section, and a section's type (-1 for one that is not a rack module's).
 inline int rackSection(int kind) {
-  static constexpr int kSec[kRackPlaces] = { kHandPlane, kHandSpace, kHandEq, kHandPhaser, kHandChorus, kHandDelay, kHandReverb };
+  static constexpr int kSec[kRackPlaces] = { kHandPlane, kHandSpace, kHandEq, kHandPhaser, kHandChorus, kHandDelay, kHandReverb, kHandRotary };
   return kind >= 0 && kind < kRackPlaces ? kSec[kind] : -1;
 }
 inline int rackKindOfSection(int sec) {
@@ -1003,6 +1011,8 @@ inline void echoCopyKind(Brain::EchoState& t, const Brain::EchoState& f, int kin
     t.spWidth = f.spWidth; t.spTurn = f.spTurn; t.spSwing = f.spSwing; t.spSync = f.spSync; t.spOffset = f.spOffset; t.spFull = f.spFull;
   } else if (kind == kRackReverb) {
     t.rvMix = f.rvMix; t.rvSize = f.rvSize; t.rvTone = f.rvTone; t.rvPre = f.rvPre; t.rvSpread = f.rvSpread;
+  } else if (kind == kRackRotary) {
+    t.roMix = f.roMix; t.roSpeed = f.roSpeed; t.roWidth = f.roWidth; t.roBrake = f.roBrake;
   }
 }
 inline bool echoKindEqual(const Brain::EchoState& e, const Brain::EchoState& f, int kind) {
@@ -1020,6 +1030,8 @@ inline bool echoKindEqual(const Brain::EchoState& e, const Brain::EchoState& f, 
   if (kind == kRackSpace)
     return f.spWidth == e.spWidth && f.spTurn == e.spTurn && f.spSwing == e.spSwing && f.spSync == e.spSync
         && f.spOffset == e.spOffset && f.spFull == e.spFull;
+  if (kind == kRackRotary)
+    return f.roMix == e.roMix && f.roSpeed == e.roSpeed && f.roWidth == e.roWidth && f.roBrake == e.roBrake;
   if (kind == kRackEq)
     return f.eqLow == e.eqLow && f.eqLowPos == e.eqLowPos && f.eqMid == e.eqMid && f.eqMidPos == e.eqMidPos
         && f.eqWidth == e.eqWidth && f.eqHigh == e.eqHigh && f.eqHighPos == e.eqHighPos && f.eqOn == e.eqOn
@@ -1131,9 +1143,10 @@ inline std::string planeSide(const Brain& b, const Keyboard& keys) { return rack
    made as a string: it is asked every step on the audio thread, and four
    sides joined are past what a string holds without allocating, where each
    side alone is not (G8). */
-inline std::string_view echoSides(const Brain& b, const Keyboard& keys, char (&text)[32]) {
+inline std::string_view echoSides(const Brain& b, const Keyboard& keys, char (&text)[40]) {
   std::size_t n = 0;
-  for (const int sec : { kHandPhaser, kHandChorus, kHandDelay, kHandReverb, kHandEq, kHandSpace }) {
+  // Seven sides since the Rotary (8 Dec): up to four characters each and six commas, 34, in 40.
+  for (const int sec : { kHandPhaser, kHandChorus, kHandDelay, kHandReverb, kHandEq, kHandSpace, kHandRotary }) {
     const std::string side = rackSide(b, keys, sec);
     if (n > 0) text[n++] = ',';
     for (const char c : side) if (n < sizeof text) text[n++] = c;
@@ -1142,7 +1155,7 @@ inline std::string_view echoSides(const Brain& b, const Keyboard& keys, char (&t
 }
 // Whether the four are what the panel shows.
 inline bool echoSidesAre(const Brain& b, const Keyboard& keys, const std::string& shown) {
-  char text[32];
+  char text[40];
   return echoSides(b, keys, text) == shown;
 }
 inline void planeBFollow(Brain& b) { static_cast<Brain::PlaneShape&>(b.planeB) = b.plane; }
@@ -1350,12 +1363,16 @@ inline void echoPanelWrite(Brain& b, std::string_view inst, int kind, const Brai
     put("swing", jsMathRound(e.spSwing * 100));
     put("offset", jsMathRound(e.spOffset * 10));
     b.panel.setSelect(at("sync"), utf8To16(e.spSync));
+  } else if (kind == kRackRotary) {
+    put("mix", jsMathRound(e.roMix * 100));
+    put("speed", jsMathRound(e.roSpeed * 100));
+    put("width", jsMathRound(e.roWidth * 100));
   }
 }
 // The time a synced echo shows is the tempo's, and its slider stands still.
 inline void syncEchoPanel(Brain& b, const Keyboard& keys) {
   // Each module the hand it shows (G6): four targets where there was one.
-  char sides[32];
+  char sides[40];
   b.echoShown.assign(echoSides(b, keys, sides));  // into the room it has: a morph walking the delay comes through here
   echoPanelWrite(b, "dl1", kRackDelay, echoTarget(b, keys, kHandDelay));
   echoPanelWrite(b, "ch1", kRackChorus, echoTarget(b, keys, kHandChorus));
@@ -1363,6 +1380,10 @@ inline void syncEchoPanel(Brain& b, const Keyboard& keys) {
   echoPanelWrite(b, "rv1", kRackReverb, echoTarget(b, keys, kHandReverb));
   echoPanelWrite(b, "eq1", kRackEq, echoTarget(b, keys, kHandEq));
   echoPanelWrite(b, "sp1", kRackSpace, echoTarget(b, keys, kHandSpace));
+  // The Rotary's only while the rack holds one: it is not one of today's seven, whose controls the panel always has.
+  bool rotary = false;  // a plain look, since rackFirstNumber is below and this is asked on the audio thread
+  for (int k = 0; k < b.rackCount; k++) rotary = rotary || b.rack[static_cast<std::size_t>(k)].place == kRackRotary;
+  if (rotary) echoPanelWrite(b, "ro1", kRackRotary, echoTarget(b, keys, kHandRotary));
 }
 /* The EQ's frequencies from their knobs' places (17 Nov), the page's EQ_BANDS:
    four octaves from 40 Hz for the low shelf, six from 125 Hz for the mid, four
@@ -1394,6 +1415,12 @@ inline void spaceSend(const Brain& b, Generator& gen, const Brain::EchoState& e,
   gen.set("spaceWidth", e.spWidth, layer); gen.set("spaceTurn", e.spTurn * kPi / 180, layer);
   gen.set("spaceSwingHz", spaceSwingHz(b, e), layer); gen.set("spaceOffsetMs", e.spOffset, layer);
   gen.set("spaceFull", e.spFull ? 1 : 0, layer);
+}
+
+// The Rotary's (8 Dec), a layer's.
+inline void rotarySend(Generator& gen, const Brain::EchoState& e, int layer) {
+  gen.set("rotaryMix", e.roMix, layer); gen.set("rotarySpeed", e.roSpeed, layer);
+  gen.set("rotaryWidth", e.roWidth, layer); gen.set("rotaryBrake", e.roBrake ? 1 : 0, layer);
 }
 
 // The Delay's fade and shift and the Chorus's mode and Drift (1 Dec), a layer's.
@@ -1528,6 +1555,7 @@ inline void syncEchoB(Brain& b, Generator& gen) {
   if (handLinked(b, kHandSpace)) {
     f.spWidth = a.spWidth; f.spTurn = a.spTurn; f.spSwing = a.spSwing; f.spSync = a.spSync; f.spOffset = a.spOffset; f.spFull = a.spFull;
   }
+  if (handLinked(b, kHandRotary)) { f.roMix = a.roMix; f.roSpeed = a.roSpeed; f.roWidth = a.roWidth; f.roBrake = a.roBrake; }
   gen.set("own", ownMask(b), 1);
   const Brain::EchoState& e = b.echoB;
   gen.set("delayMix", e.mix, 1); gen.set("delayMs", delayTimeMs(b, e), 1); gen.set("delayFeedback", e.feedback, 1);
@@ -1542,6 +1570,7 @@ inline void syncEchoB(Brain& b, Generator& gen) {
   gen.set("reverbPreMs", e.rvPre, 1); gen.set("reverbSpread", e.rvSpread, 1);
   eqSend(gen, e, 1);
   spaceSend(b, gen, e, 1);
+  rotarySend(gen, e, 1);
 }
 inline void syncEcho(Brain& b, Generator& gen) {
   syncEchoB(b, gen);
@@ -1557,6 +1586,7 @@ inline void syncEcho(Brain& b, Generator& gen) {
   gen.set("reverbPreMs", e.rvPre); gen.set("reverbSpread", e.rvSpread);
   eqSend(gen, e, 0);
   spaceSend(b, gen, e, 0);
+  rotarySend(gen, e, 0);
   rackSend(b, gen);
 }
 // --- the rack's further modules (free-rack R4, web/docs/free-rack.md) --------------------
@@ -1705,6 +1735,9 @@ inline bool echoSetRange(Brain::EchoState& e, int kind, std::string_view name, d
     if (name == "width") e.spWidth = v / 100; else if (name == "turn") e.spTurn = v;
     else if (name == "swing") e.spSwing = v / 100; else if (name == "offset") e.spOffset = v / 10;
     else return false;
+  } else if (kind == kRackRotary) {
+    if (name == "mix") e.roMix = v / 100; else if (name == "speed") e.roSpeed = v / 100; else if (name == "width") e.roWidth = v / 100;
+    else return false;
   } else return false;
   return true;
 }
@@ -1722,6 +1755,8 @@ inline EchoChoice echoSetChoice(Brain::EchoState& e, int kind, std::string_view 
   } else if (kind == kRackSpace) {
     if (name == "sync") { e.spSync = text; return EchoChoice::SetShown; }
     if (name == "full") { e.spFull = checked; return EchoChoice::Set; }
+  } else if (kind == kRackRotary) {
+    if (name == "brake") { e.roBrake = checked; return EchoChoice::Set; }
   } else if (kind == kRackEq) {
     if (name == "on") { e.eqOn = checked; return EchoChoice::Set; }
     bool* band = name == "lowOn" ? &e.eqLowOn : name == "midOn" ? &e.eqMidOn : name == "highOn" ? &e.eqHighOn
@@ -1782,6 +1817,9 @@ inline void extraSend(Brain& b, Generator& gen, int slot) {
       case kRackSpace:
         set("spaceWidth", e.spWidth); set("spaceTurn", e.spTurn * kPi / 180); set("spaceSwingHz", spaceSwingHz(b, e));
         set("spaceOffsetMs", e.spOffset); set("spaceFull", e.spFull ? 1 : 0);
+        break;
+      case kRackRotary:
+        set("rotaryMix", e.roMix); set("rotarySpeed", e.roSpeed); set("rotaryWidth", e.roWidth); set("rotaryBrake", e.roBrake ? 1 : 0);
         break;
       default: break;
     }
@@ -1997,6 +2035,9 @@ inline Json echoFields(int kind, const Brain::EchoState& e) {
   } else if (kind == kRackSpace) {
     n("width", jsMathRound(e.spWidth * 100)); n("turn", e.spTurn); n("swing", jsMathRound(e.spSwing * 100)); w("sync", e.spSync);
     n("offset", jsMathRound(e.spOffset * 10)); f("full", e.spFull);
+  } else if (kind == kRackRotary) {
+    n("mix", jsMathRound(e.roMix * 100)); n("speed", jsMathRound(e.roSpeed * 100)); n("width", jsMathRound(e.roWidth * 100));
+    f("brake", e.roBrake);
   }
   return o;
 }
@@ -2419,6 +2460,9 @@ void echoReadA(Brain::EchoState& e, Field field) {
   // Space (30 Nov): additive, so a code without it is at rest, as it played.
   e.spWidth = fieldNum("spaceWidth") / 100; e.spTurn = fieldNum("spaceTurn"); e.spSwing = fieldNum("spaceSwing") / 100;
   e.spSync = utf16To8(fieldStr("spaceSync")); e.spOffset = fieldNum("spaceOffset") / 10; e.spFull = fieldFlag("spaceFull");
+  // The Rotary (8 Dec): additive, a code without it holding no Rotary at all.
+  e.roMix = fieldNum("rotaryMix") / 100; e.roSpeed = fieldNum("rotarySpeed") / 100; e.roWidth = fieldNum("rotaryWidth") / 100;
+  e.roBrake = fieldFlag("rotaryBrake");
 }
 template <class Own, class Linked>
 void echoReadB(Brain::EchoState& f, const Brain::EchoState& e, Own own, Linked linked) {
@@ -2497,6 +2541,13 @@ void echoReadB(Brain::EchoState& f, const Brain::EchoState& e, Own own, Linked l
     f.spSync = sync ? utf16To8(sync->s) : e.spSync;
     const auto full = own("bSpaceFull");
     f.spFull = full ? full->b : e.spFull;
+  }
+  if (!linked(kRackRotary)) {
+    f.roMix = slide("bRotaryMix", 100, e.roMix);
+    f.roSpeed = slide("bRotarySpeed", 100, e.roSpeed);
+    f.roWidth = slide("bRotaryWidth", 100, e.roWidth);
+    const auto brake = own("bRotaryBrake");
+    f.roBrake = brake ? brake->b : e.roBrake;
   }
 }
 /* A further module's instance fields under today's face names (R4): its
@@ -2969,6 +3020,7 @@ inline void restoreSetup(const Json& partialIn, Brain& brain, Generator& gen, Ke
     setA("reverbPreMs", e.rvPre); setA("reverbSpread", e.rvSpread);
     eqSend(gen, e, 0);
     spaceSend(brain, gen, e, 0);
+    rotarySend(gen, e, 0);
     /* Layer B's own echo and chorus, with its plane (bPlane): a field the
        setup lacks is A's, as B's plane's are. */
     echoBFollow(brain);
@@ -3487,6 +3539,8 @@ inline bool controlChange(const std::string& id, const std::u16string& written, 
   // Space's swing in bars, and its whole rotation (30 Nov).
   else if (id == "sp1-sync") { echoTarget(b, keys, kHandSpace).spSync = text; syncEchoPanel(b, keys); syncEcho(b, gen); }
   else if (id == "sp1-full") { echoTarget(b, keys, kHandSpace).spFull = checked; syncEcho(b, gen); }
+  // The Rotary's brake (8 Dec), a switch, as Space's whole rotation is.
+  else if (id == "ro1-brake") { echoTarget(b, keys, kHandRotary).roBrake = checked; syncEcho(b, gen); }
   /* The rack's order (R3), one for both layers whichever is on the panel: the
      face's text box, any module anywhere but the Planes, which stay on top.
      A text the rack will not take leaves it as it was, and the box says so. */

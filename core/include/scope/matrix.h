@@ -120,7 +120,7 @@ inline std::vector<ModDest> genDests() {
 inline constexpr const char* kRackDestParamNames[kRackPlaces][4] = {
   { "radius", "twist", "turn", nullptr }, { "turn", nullptr, nullptr, nullptr }, { nullptr, nullptr, nullptr, nullptr },
   { "mix", nullptr, nullptr, nullptr }, { nullptr, nullptr, nullptr, nullptr }, { "mix", "time", "tone", nullptr },
-  { "mix", "size", "tone", nullptr },
+  { "mix", "size", "tone", nullptr }, { "mix", "speed", nullptr, nullptr },
 };
 inline std::string rackInstanceId(int place, int number) { return std::string(kRackCodes[place]) + std::to_string(number); }
 /* An instance the rack holds, with the engine's slot it stands in (R4,
@@ -141,10 +141,10 @@ inline std::vector<ModDest> rackDests(const std::vector<RackPlaced>& instances) 
   }
   return out;
 }
-// Today's seven, as a rack with no `rack` field holds them, each in its type's slot.
+// Today's seven, as a rack with no `rack` field holds them, each in its type's slot (not the Rotary: kRackToday).
 inline std::vector<RackPlaced> rackDefaultInstances() {
   std::vector<RackPlaced> out;
-  for (int p = 0; p < kRackPlaces; p++) out.push_back({ p, 1, p });
+  for (int p = 0; p < kRackToday; p++) out.push_back({ p, 1, p });
   return out;
 }
 

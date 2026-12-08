@@ -633,6 +633,8 @@ EXPORT(brain_readings) double* brainReadings() {
   for (const double v : instrument->lfoLevels()) brainRead.push_back(v);
   // And after them each hand's newest note's velocity (23 Nov, Instrument::envelopeStruck), for the filter's sweep.
   for (const double v : instrument->envelopeStruck()) brainRead.push_back(v);
+  // And after them the first-made Rotary's rotors (8 Dec, Instrument::rotorsServed), for its drawing and its line.
+  for (const double v : instrument->rotorsServed()) brainRead.push_back(v);
   return brainRead.data();
 }
 /* The table layer `layer`'s voice is playing - the one it fades to at each

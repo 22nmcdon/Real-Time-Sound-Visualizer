@@ -17,8 +17,16 @@
 
 namespace scope {
 
-enum RackPlace : int { kRackPlane, kRackSpace, kRackEq, kRackPhaser, kRackChorus, kRackDelay, kRackReverb, kRackPlaces };
-inline constexpr const char* kRackCodes[kRackPlaces] = { "pl", "sp", "eq", "ph", "ch", "dl", "rv" };
+enum RackPlace : int { kRackPlane, kRackSpace, kRackEq, kRackPhaser, kRackChorus, kRackDelay, kRackReverb, kRackRotary, kRackPlaces };
+inline constexpr const char* kRackCodes[kRackPlaces] = { "pl", "sp", "eq", "ph", "ch", "dl", "rv", "ro" };
+/* Today's seven (free-rack decision 1): the types a rack with no `rack` field
+   holds, one of each, the first seven places. The Rotary (8 Dec,
+   web/docs/rotary-speaker.md), the eighth type, is not among them: it comes in
+   with Add, so the rack nobody grew is what it was and fits as it did. Its
+   place is a type's own slot like the others', so a rack's first Rotary stands
+   in it; every further module's slot is after the eight. */
+inline constexpr int kRackToday = 7;
+static_assert(kRackRotary == kRackToday, "the types a new sound starts with are the places before the Rotary");
 
 /* How many modules a rack may hold (decision 7: sixteen on the chord), and
    so the slots: the types' seven, and room for every other module of a rack
@@ -76,15 +84,20 @@ inline constexpr int kRackPlanes = 4;
    first-made or further, is costed by these (generator.h's rackTickCost and
    rackPairCost). kRackCost, a further module's whole share a pass, is what
    the ceiling counts, as it always was. */
+/* The Rotary's (8 Dec), by the same measure on budget_cpp, seven rounds alone on the machine, each case beside the
+   same rack with its Mix at nought: alone 44.9 a pass in one hand and 67.3 in two (asked 46 and 68), a further one
+   beside its first 30.6 and 47.2 (asked 32 and 50). The rounds ran from half to twice their medians, as the other
+   types' did in a busy container. */
 inline constexpr double kRackRunCost = 6, kRackRunPairCost = 4;
-inline constexpr double kRackTick[kRackPlaces] = { 0, 3, 1, 9, 0, 1, 0 };
-inline constexpr double kRackPair[kRackPlaces] = { 0, 2, 3, 2, 5, 5, 14 };
-inline constexpr double kRackFurtherTick[kRackPlaces] = { 0, 6, 3, 9, 4, 6, 0 };
-inline constexpr double kRackFurtherPair[kRackPlaces] = { 0, 1, 3, 6, 4, 3, 28 };
-inline constexpr double kRackCost[kRackPlaces] = { 0, 7, 6, 15, 8, 9, 28 };
+inline constexpr double kRackTick[kRackPlaces] = { 0, 3, 1, 9, 0, 1, 0, 6 };
+inline constexpr double kRackPair[kRackPlaces] = { 0, 2, 3, 2, 5, 5, 14, 7 };
+inline constexpr double kRackFurtherTick[kRackPlaces] = { 0, 6, 3, 9, 4, 6, 0, 7 };
+inline constexpr double kRackFurtherPair[kRackPlaces] = { 0, 1, 3, 6, 4, 3, 28, 9 };
+inline constexpr double kRackCost[kRackPlaces] = { 0, 7, 6, 15, 8, 9, 28, 16 };
 static_assert(kRackCost[1] == kRackFurtherTick[1] + kRackFurtherPair[1] && kRackCost[2] == kRackFurtherTick[2] + kRackFurtherPair[2]
               && kRackCost[3] == kRackFurtherTick[3] + kRackFurtherPair[3] && kRackCost[4] == kRackFurtherTick[4] + kRackFurtherPair[4]
-              && kRackCost[5] == kRackFurtherTick[5] + kRackFurtherPair[5] && kRackCost[6] == kRackFurtherTick[6] + kRackFurtherPair[6],
+              && kRackCost[5] == kRackFurtherTick[5] + kRackFurtherPair[5] && kRackCost[6] == kRackFurtherTick[6] + kRackFurtherPair[6]
+              && kRackCost[7] == kRackFurtherTick[7] + kRackFurtherPair[7],
               "a further module's share is its tick and its pair");
 /* The ceiling (decision 7): the further modules may cost at most this much
    at the worst number of passes, two hands and the heard pair apart, each at

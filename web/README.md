@@ -9710,3 +9710,22 @@ that apply beyond it:
   research's test (the worst band of (L + R) / 2 over 10 s) passed a spaced pair at 1.24 dB that,
   read every 85 ms, loses 2.78 dB at its 95th percentile. `measures.py`'s `windowed` reads both.
 
+
+## The Rotary built: a type that is not today's, and a destination born after 17 (8 Dec)
+
+`web/docs/rotary-speaker.md` (*As built*). Three things the next new rack type will meet:
+
+- **`kRackPlaces` meant two things.** Arrays sized by it are "one per type"; a few loops and defaults
+  over it meant "the rack a new sound starts with" (the Rack's first order, the brain's `rackCount`, the
+  matrix's default instances). With a type that is not a default module those split: `kRackToday` is
+  the second. And an array sized by `kRackPlaces` with seven initialisers compiles silently with an
+  eighth of nought, which for `kSectionOfPlace` is the generator's section: every such table was edited
+  by hand, not left to the compiler.
+- **A first-made module's destination has a face name, and the map of them is frozen.** The face's
+  rows say `gen.echo`, which `RACK_DEST_RENAMES` turns into `fx.dl1.mix`; that map is what the 16 -> 17
+  pass reads, so a new name may not enter it. `RACK_DEST_SINCE` (and the core's `kRackDestSince`) is
+  the one beside it, read by the face, the snapshot and the instrument's routings, never by the pass.
+- **Readings appended to the instrument's must be appended on both paths and the LFOs' count
+  adjusted.** `brainReadingsFrom` works the LFOs' levels out as what is left of the packet, so anything
+  after them changes that subtraction, and the worklet's copy of the function needs every constant it
+  names bound into its module (`generatorModuleSource`).

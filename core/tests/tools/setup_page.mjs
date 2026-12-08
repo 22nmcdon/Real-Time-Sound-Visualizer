@@ -46,7 +46,7 @@ function definition(name) {
    and what it answered is in core/tests/golden/setup.json.gz. The defaults
    and the table of fields are read off the page as the page evaluates them,
    which is the face's own data, and what write_schema.py writes out. */
-const LIFTED = ["RACK_TYPES", "RACK_DEFAULT", "RACK_BINDINGS", "RACK_BINDINGS_SINCE", "RACK_FACE_BINDINGS", "RACK_DEST_RENAMES", "rackOwn", "RACK_CODES", "RACK_ORDER_CODES",
+const LIFTED = ["RACK_TYPES", "RACK_DEFAULT", "RACK_BINDINGS", "RACK_BINDINGS_SINCE", "RACK_FACE_BINDINGS", "RACK_DEST_RENAMES", "RACK_DEST_SINCE", "RACK_DEST_FACE_ALL", "rackOwn", "RACK_CODES", "RACK_ORDER_CODES",
                 "rackIdOk", "rackEntriesOf", "rackKeyOf", "rackRenameDests", "rackRenameMorph", "RACK_MORPH_RENAMES", "rackSetupOf",
                 "rackRenameTexts", "rackReordered", "RACK_FACE_NAMES", "RACK_DEST_FACE", "rackNumberOf", "rackIsFirst", "faceSetupOf",
                 "RISING", "LAG_MIX_DEFAULT", "TIMEBASE_DEFAULT", "DRAWBAR_DEFAULT", "FULL_SCALE_DB", "STAGE_DEFAULT", "FACE_FIELDS",
@@ -58,7 +58,7 @@ const WASM_BYTES = process.env.WASM_FILE ? new Uint8Array(fs.readFileSync(proces
 })();
 const s = new Function("WASM_BYTES", '"use strict";\n' + LIFTED.map(definition).join("\n")
                        + "\nconst setupCodec = makeWasmSetupCodec(new WebAssembly.Module(WASM_BYTES));"
-                       + " return { SETUP_FIELDS, DEFAULTS, FACE_FIELDS, RACK_TYPES, RACK_DEFAULT, RACK_BINDINGS, RACK_FACE_BINDINGS, RACK_DEST_RENAMES,"
+                       + " return { SETUP_FIELDS, DEFAULTS, FACE_FIELDS, RACK_TYPES, RACK_DEFAULT, RACK_BINDINGS, RACK_FACE_BINDINGS, RACK_DEST_RENAMES, RACK_DEST_SINCE,"
                        + " rackSetupOf, faceSetupOf, rackEntriesOf, rackReordered, encodeSetup, decodeSetup: setupCodec.decode };")(WASM_BYTES);
 const ascii = (text) => text.replace(/[^\x00-\x7f]/g, (c) => "{u+" + c.charCodeAt(0).toString(16).padStart(4, "0") + "}");
 
@@ -75,6 +75,8 @@ for (const line of fs.readFileSync(process.argv[2], "utf8").split("\n")) {
   else if (cmd === "bindings") out.push(ascii(JSON.stringify(s.RACK_BINDINGS)));
   else if (cmd === "facebindings") out.push(ascii(JSON.stringify(s.RACK_FACE_BINDINGS)));
   else if (cmd === "destrenames") out.push(ascii(JSON.stringify(s.RACK_DEST_RENAMES)));
+  // And the destinations born after 17 (8 Dec, the Rotary's), held to the core's kRackDestSince.
+  else if (cmd === "destsince") out.push(ascii(JSON.stringify(s.RACK_DEST_SINCE)));
   else if (cmd === "facefields") out.push(ascii(JSON.stringify(s.FACE_FIELDS)));
   /* The page's own pass and binding (the page's batch of R1), for core_tests.py
      to hold to the core's migrateRack16, faceSetupOf and rackEntries: a setup's

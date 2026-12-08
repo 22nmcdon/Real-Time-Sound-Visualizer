@@ -158,19 +158,26 @@ struct Ramp {
 
 }  // namespace rotary_detail
 
+/* What a rate and the model give every instance alike, made once by whoever
+   runs them (a rack has one rate): the delays' bases, the levels' normal, the
+   glide and the lowpass's table, so the block's work has no exp or pow in it
+   and an instance's state is small enough to copy each sample. */
+struct RotaryConst {
+  double rate = 48000;
+  double base = 0, dBase = 0, dReflDelay = 0, hornNorm = 1, drumNorm = 1, glide = 0;
+  std::array<double, kRotaryFaceTable + 2> coefOf {};
+};
+
 /* An instance's rotors and where its cabinets are read: ticked once a sample,
    whatever pairs it is stepped on. Plain values, so a rack can copy it. */
 struct RotaryState {
-  double rate = 48000;
   double hornHz = 0, drumHz = 0, hornAngle = 0, drumAngle = kRotaryPi / 3;
-  double mixAt = 0, widthAt = 0.75, glide = 0;
-  double base = 0, dBase = 0, dReflDelay = 0, hornNorm = 1, drumNorm = 1;
+  double mixAt = 0, widthAt = 0.75;
   int count = 0;
   bool fresh = true;     // the next tick lands the rotors at their speeds and the geometry where it is
   bool live = false;     // stepped this sample: asked, or its Mix still gliding to nought
   std::array<std::array<rotary_detail::Ramp, 2>, kRotaryPaths> hDelay {}, hGain {}, hCoef {};
   std::array<rotary_detail::Ramp, 2> dDelay {}, dGain {}, dReflGain {};
-  std::array<double, kRotaryFaceTable + 2> coefOf {};
 };
 
 // One channel's cabinet: the crossover, the drum's split, and the two lines the rotors are read from.
@@ -262,14 +269,12 @@ inline void pathsAt(const RotaryModel& m, double rate, double th, double mic, do
 
 }  // namespace rotary_detail
 
-/* An instance made at a rate: its constants, the lowpass's table, and the
-   levels' normal over a turn, so the speaker is as loud as what went in, on the
-   mean (the horn's paths summed as powers, a few milliseconds apart; the drum's
-   one swing as a level). No allocation: a rack makes these on the audio thread
-   when a module is new to it. */
-inline void rotaryMake(RotaryState& st, double rate, const RotaryModel& m = kRotaryModel) {
+/* The constants at a rate: the lowpass's table, and the levels' normal over a
+   turn, so the speaker is as loud as what went in, on the mean (the horn's paths
+   summed as powers, a few milliseconds apart; the drum's one swing as a level). */
+inline RotaryConst rotaryConst(double rate, const RotaryModel& m = kRotaryModel) {
   using namespace rotary_detail;
-  st = RotaryState();
+  RotaryConst st;
   st.rate = rate;
   st.base = (m.micD - m.hornR) / kRotarySound * rate - 2;   // the nearest the direct path comes, less two samples
   st.dBase = 2 + m.drumMs * rate / 1000;
@@ -291,6 +296,7 @@ inline void rotaryMake(RotaryState& st, double rate, const RotaryModel& m = kRot
   }
   st.hornNorm = std::sqrt(n / hs);
   st.drumNorm = n / ds;
+  return st;
 }
 
 /* A sample of the instance: the glides walked, the rotors chased and turned, and
@@ -299,18 +305,18 @@ inline void rotaryMake(RotaryState& st, double rate, const RotaryModel& m = kRot
    the whole travel), `mixPush` one on the Mix. A Mix at nought and still is not
    live: the rack skips the speaker, to the bit, and its rotors stop where they
    are until it is asked again. */
-inline void rotaryTick(const RotarySettings& s, RotaryState& st, double speedPush = 0, double mixPush = 0,
+inline void rotaryTick(const RotarySettings& s, RotaryState& st, const RotaryConst& k0, double speedPush = 0, double mixPush = 0,
                        const RotaryModel& m = kRotaryModel) {
   using namespace rotary_detail;
   const double mix = clamp01(s.mix + mixPush);
   const double width = clamp01(s.width);
   if (st.fresh) { st.mixAt = mix; st.widthAt = width; }
-  const auto walk = [&](double& at, double to) { at += (to - at) * st.glide; if (std::fabs(to - at) < 1e-9) at = to; };
+  const auto walk = [&](double& at, double to) { at += (to - at) * k0.glide; if (std::fabs(to - at) < 1e-9) at = to; };
   walk(st.mixAt, mix); walk(st.widthAt, width);
   st.live = mix > 0 || st.mixAt > 0;
   if (!st.live) return;
   if (st.count == 0) {
-    const double dt = kRotaryControl / st.rate;
+    const double dt = kRotaryControl / k0.rate;
     const double u = clamp01(s.speed + speedPush);
     const double ht = s.brake ? 0 : hornTarget(m, u), dtg = s.brake ? 0 : drumTarget(m, u);
     if (st.fresh) { st.hornHz = ht; st.drumHz = dtg; }
@@ -327,10 +333,10 @@ inline void rotaryTick(const RotarySettings& s, RotaryState& st, double speedPus
     const double mics[2] = { half, -half };
     for (int k = 0; k < 2; k++) {
       std::array<double, kRotaryPaths> d {}, g {}, c {};
-      pathsAt(m, st.rate, st.hornAngle, mics[k], st.hornNorm, st.coefOf.data(), d, g, c);
+      pathsAt(m, k0.rate, st.hornAngle, mics[k], k0.hornNorm, k0.coefOf.data(), d, g, c);
       for (int p = 0; p < kRotaryPaths; p++) {
         const auto at = static_cast<std::size_t>(p);
-        st.hDelay[at][static_cast<std::size_t>(k)].to(d[at] - st.base, st.fresh);
+        st.hDelay[at][static_cast<std::size_t>(k)].to(d[at] - k0.base, st.fresh);
         st.hGain[at][static_cast<std::size_t>(k)].to(g[at], st.fresh);
         st.hCoef[at][static_cast<std::size_t>(k)].to(c[at], st.fresh);
       }
@@ -338,9 +344,9 @@ inline void rotaryTick(const RotarySettings& s, RotaryState& st, double speedPus
       const double rel = st.drumAngle - mics[k];
       const double lev = m.drumFloor + (1 - m.drumFloor) * 0.5 * (1 + std::cos(rel));
       const double lev2 = m.drumFloor + (1 - m.drumFloor) * 0.5 * (1 + std::cos(rel + kRotaryPi));
-      st.dGain[static_cast<std::size_t>(k)].to(lev * st.drumNorm, st.fresh);
-      st.dReflGain[static_cast<std::size_t>(k)].to(m.reflections ? m.drumReflect * lev2 * st.drumNorm : 0, st.fresh);
-      st.dDelay[static_cast<std::size_t>(k)].to(st.dBase + (m.doppler ? m.drumMs * st.rate / 1000 * std::sin(st.drumAngle) : 0), st.fresh);
+      st.dGain[static_cast<std::size_t>(k)].to(lev * k0.drumNorm, st.fresh);
+      st.dReflGain[static_cast<std::size_t>(k)].to(m.reflections ? m.drumReflect * lev2 * k0.drumNorm : 0, st.fresh);
+      st.dDelay[static_cast<std::size_t>(k)].to(k0.dBase + (m.doppler ? m.drumMs * k0.rate / 1000 * std::sin(st.drumAngle) : 0), st.fresh);
     }
     st.fresh = false;
   }
@@ -356,7 +362,7 @@ inline void rotaryTick(const RotarySettings& s, RotaryState& st, double speedPus
 /* A pair through the speaker, in place, where the instance's tick left it. Each
    channel in its own cabinet; both read at one delay a path, so the Lagrange
    weights are worked out once. */
-inline void rotaryStep(const RotaryState& st, RotaryCabinets& p, double& x, double& y, const RotaryModel& m = kRotaryModel) {
+inline void rotaryStep(const RotaryState& st, const RotaryConst& k0, RotaryCabinets& p, double& x, double& y, const RotaryModel& m = kRotaryModel) {
   using namespace rotary_detail;
   const double in[2] = { x, y };
   double out[2] = { 0, 0 }, lo[2];
@@ -386,7 +392,7 @@ inline void rotaryStep(const RotaryState& st, RotaryCabinets& p, double& x, doub
     c.drum.push(over);
     const auto kk = static_cast<std::size_t>(k);
     const double d = st.dDelay[kk].v, gr = st.dReflGain[kk].v;
-    out[k] += under + st.dGain[kk].v * c.drum.readLinear(d) + (gr != 0 ? gr * c.drum.readLinear(d + st.dReflDelay) : 0);
+    out[k] += under + st.dGain[kk].v * c.drum.readLinear(d) + (gr != 0 ? gr * c.drum.readLinear(d + k0.dReflDelay) : 0);
   }
   x = (1 - st.mixAt) * x + st.mixAt * out[0];
   y = (1 - st.mixAt) * y + st.mixAt * out[1];

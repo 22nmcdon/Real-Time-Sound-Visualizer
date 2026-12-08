@@ -230,8 +230,9 @@ std::optional<juce::WebBrowserComponent::Resource> scopeResource(const juce::Str
     const auto levels = processor.lfoLevels();
     const auto struck = processor.envelopeStruck();
     const auto budget = processor.budgetServed();
+    const auto rotors = processor.rotorsServed();
     std::array<double, 10 + scope::Instrument::kClockServed + scope::Instrument::kFaceServed + 5 + scope::Instrument::kLfoLevels + 2
-                       + scope::Instrument::kBudgetServed> out {};
+                       + scope::Instrument::kBudgetServed + scope::Instrument::kRotorsServed> out {};
     std::copy(lfos.begin(), lfos.end(), out.begin());
     std::copy(env.begin(), env.end(), out.begin() + 6);
     std::copy(clock.begin(), clock.end(), out.begin() + 10);
@@ -244,6 +245,9 @@ std::optional<juce::WebBrowserComponent::Resource> scopeResource(const juce::Str
     std::copy(struck.begin(), struck.end(), out.begin() + 15 + static_cast<std::ptrdiff_t>(clock.size() + face.size() + levels.size()));
     // And after them (24 Nov) the voice budget, for the face's word on a unison played thinner than asked.
     std::copy(budget.begin(), budget.end(), out.begin() + 17 + static_cast<std::ptrdiff_t>(clock.size() + face.size() + levels.size()));
+    // And last (8 Dec) the first-made Rotary's rotors, for its drawing and its line.
+    std::copy(rotors.begin(), rotors.end(),
+              out.begin() + 17 + static_cast<std::ptrdiff_t>(clock.size() + face.size() + levels.size() + budget.size()));
     return bytes(out.data(), out.size() * sizeof(double), "application/octet-stream");
   }
   /* The picture's grid, 64 by 64 little-endian float32s row by row, as it

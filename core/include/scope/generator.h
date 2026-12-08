@@ -104,7 +104,8 @@ struct LayerSettings : LayerTone {
 
 // Layer B's: the voice, and each rack module of its own in force while its
 // place's bit is set in `own` (1 << place, rack_places.h: the Plane 1, Space 2,
-// the EQ 4, the phaser 8, the chorus 16, the delay 32, the reverb 64), with
+// the EQ 4, the phaser 8, the chorus 16, the delay 32, the reverb 64, the
+// Rotary 128), with
 // `planeTurn` its turn in radians, B's alone. Until the free rack's R1 the
 // Plane's was `planeOwn` and the others' bits of `timeOwn` (G6, the page's
 // TIME_OWN), one switch with the plane's until each module had its own link.
@@ -640,11 +641,11 @@ class Generator {
   const PlaneLayerTone& extraTone(int slot, int layer = 0) const {
     return (layer == 1 ? extraB_ : extraA_)[static_cast<std::size_t>(std::clamp(slot, 0, kRackSlots - 1))];
   }
-  // The old `timeOwn` mask (TIME_OWN's bits) as places' bits.
+  // The old `timeOwn` mask (TIME_OWN's bits) as places' bits; the Rotary's (8 Dec) the seventh, 64, as the page's HAND_SECTIONS has it.
   static int ownOfTimeOwn(int timeOwn) {
-    static constexpr int kPlaceOfBit[6] = { kRackPhaser, kRackChorus, kRackDelay, kRackReverb, kRackEq, kRackSpace };
+    static constexpr int kPlaceOfBit[7] = { kRackPhaser, kRackChorus, kRackDelay, kRackReverb, kRackEq, kRackSpace, kRackRotary };
     int own = 0;
-    for (int k = 0; k < 6; k++) if (timeOwn & (1 << k)) own |= 1 << kPlaceOfBit[k];
+    for (int k = 0; k < 7; k++) if (timeOwn & (1 << k)) own |= 1 << kPlaceOfBit[k];
     return own;
   }
   // The rack's phaser, chorus and delay in kFxOrders' order k (one it has not got is the first), where they stand.
@@ -685,6 +686,7 @@ class Generator {
         if (r.slot == slot::rack(s, 1)) out.slotTwist[static_cast<std::size_t>(s)] = true;
       }
       if (r.slot == slot::rack(kRackSpace, 0)) out.space = true;
+      if (r.slot == slot::rack(kRackRotary, 0)) out.rotary = true;
       if (r.slot == slot::rack(kRackReverb, 0)) out.reverb = true;
       if (r.slot == slot::rack(kRackPlane, 1)) out.twist = true;
       if (r.slot == slot::rack(kRackDelay, 0)) out.echo = true;
@@ -1461,6 +1463,11 @@ class Generator {
     else if (field == "spaceSwingHz") p.spaceSwingHz = v;
     else if (field == "spaceOffsetMs") p.spaceOffsetMs = v;
     else if (field == "spaceFull") p.spaceFull = v != 0;
+    // The Rotary (8 Dec): its Mix, Speed and Width as shares, and the brake.
+    else if (field == "rotaryMix") p.rotaryMix = v;
+    else if (field == "rotarySpeed") p.rotarySpeed = v;
+    else if (field == "rotaryWidth") p.rotaryWidth = v;
+    else if (field == "rotaryBrake") p.rotaryBrake = v != 0;
     else if (field == "delayMs") p.delayMs = v;
     else if (field == "delayFeedback") p.delayFeedback = v;
     else if (field == "delayPingPong") p.delayPingPong = v != 0;
@@ -1720,11 +1727,12 @@ class Generator {
     const PlanePushes a { modOr0(rack(kRackPlane, 0)), modOr0(rack(kRackPlane, 1)), modOr0(rack(kRackDelay, 0)),
                           modOr0(rack(kRackDelay, 1)), 0, modOr0(rack(kRackPhaser, 0)), modOr0(rack(kRackDelay, 2)),
                           modOr0(rack(kRackReverb, 0)), modOr0(rack(kRackReverb, 1)), modOr0(rack(kRackReverb, 2)),
-                          modOr0(rack(kRackSpace, 0)) };
+                          modOr0(rack(kRackSpace, 0)), modOr0(rack(kRackRotary, 0)), modOr0(rack(kRackRotary, 1)) };
     const PlanePushes b { modBOr0(rack(kRackPlane, 0)), modBOr0(rack(kRackPlane, 1)), modBOr0(rack(kRackDelay, 0)),
                           modBOr0(rack(kRackDelay, 1)), modBOr0(rack(kRackPlane, 2)), modBOr0(rack(kRackPhaser, 0)),
                           modBOr0(rack(kRackDelay, 2)), modBOr0(rack(kRackReverb, 0)), modBOr0(rack(kRackReverb, 1)),
-                          modBOr0(rack(kRackReverb, 2)), modBOr0(rack(kRackSpace, 0)) };
+                          modBOr0(rack(kRackReverb, 2)), modBOr0(rack(kRackSpace, 0)), modBOr0(rack(kRackRotary, 0)),
+                          modBOr0(rack(kRackRotary, 1)) };
     // And each further module's (R4), from its slot's four by its type, as the types' own are read above.
     for (int k = 0; k < plane_.count(); k++) {
       const int s = plane_.at(k);
@@ -1734,6 +1742,7 @@ class Generator {
       const auto pushes = [&](PlanePushes& p, auto read) {
         p = PlanePushes {};
         if (kind == kRackSpace) p.spaceTurn = read(rack(s, 0));
+        else if (kind == kRackRotary) { p.rotaryMix = read(rack(s, 0)); p.rotarySpeed = read(rack(s, 1)); }
         else if (kind == kRackPhaser) p.phaser = read(rack(s, 0));
         else if (kind == kRackDelay) { p.echo = read(rack(s, 0)); p.echoTime = read(rack(s, 1)); p.delayTone = read(rack(s, 2)); }
         else if (kind == kRackReverb) { p.reverb = read(rack(s, 0)); p.reverbSize = read(rack(s, 1)); p.reverbTone = read(rack(s, 2)); }

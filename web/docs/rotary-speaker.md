@@ -36,7 +36,8 @@ it:
 - **Speed and Mix are modulation destinations; Width is not**, since a source on it would swing the
   mono fold, which is why the Chorus's Drift Width is not one either.
 - **Its line says it keeps a held chord moving whenever the rotors turn.** Spinning, every preset's
-  held note reads as Breathing; braked, every preset keeps its heading.
+  held note reads as Breathing. Braked, the speaker is still; but with Scan reading the figure the loop can
+  still move a held note by itself, as the build found on the Drawbar organ (*As built*).
 - **0.33% of a core** at 48 kHz for one pair, as recommended; the governor's terms would be
   measured by `budget.py` when it is built.
 
@@ -193,7 +194,7 @@ Delay at full. `honestytest.py`'s measure, read on each preset's held note throu
 | tremolo | **0.070 to 0.225** | 0.076 to 0.411 |
 
 Settled's ceiling is 0.015 and Breathing's floor 0.019; nothing sounds after the key (RMS 0.0000).
-So, spinning, every Settled preset reads as Breathing, at chorale too, and braked none changes
+So, spinning, every Settled preset reads as Breathing, at chorale too, and braked none changes (the prototype, outside the loop; in the instrument, see *As built*)
 heading. The Reverb at its fullest is held to 0.10 late; the speaker at chorale is already about
 there and at tremolo twice it. The design proposes no bound, because motion is the module's purpose
 and the owner's rule of 17 Nov lets a module a preset does not contain take it under the other
@@ -374,3 +375,38 @@ Heard on the listening page the same day; the study goes to the build.
    Speed is a routing a player can make; the build measures that it settles if that is cheap to do.
 8. **For any sound**, not the organ's alone: the owner could see using it on sounds that are not an
    organ.
+
+## As built (8 Dec)
+
+The module is in the core (`core/include/scope/rotary.h`) and on the face, as section 7 has it with the owner's
+answers above: the eighth type of the rack, code `ro`, added by *+ Add* after the Delay
+and before the Reverb and never one of a new sound's modules (`kRackToday`, seven, beside `kRackPlaces`, now
+eight). What went into it, and what could have gone the other way:
+
+- **The port is the prototype to the bit.** `core/tests/tools/rotary_cpp` runs the core's speaker with the
+  prototype's command line, and `core/tests/pieces/rotary.py` holds the two equal on noise with the speed
+  switched and the brake. The rate's constants and the lowpass's table moved out of the instance's state into
+  a `RotaryConst` the rack makes once, because a module the hands share is copied from the lower hand's state
+  to the upper's every sample, and a table in the state made that copy half a kilobyte.
+- **Today's seven and the eighth.** Every table the type count sizes gained the Rotary's row; the places that
+  meant "the rack a new sound starts with" (the Rack's first order, the brain's rack, the matrix's default
+  instances, a test tool's order) say `kRackToday`. An eighth place moves every further module's slot up by
+  one (four of the generator's slots); a slot is never stored, so nothing saved changes.
+- **Its destinations are the first born after 17.** The face names a first-made module's destinations by
+  today's names (`gen.echo`) through a frozen map, which no new name may enter. `gen.rotaryMix` and
+  `gen.rotarySpeed` sit in a map beside it, `kRackDestSince` and the page's `RACK_DEST_SINCE`, read by the
+  face and by the instrument's routings and never by the 16 -> 17 pass, as `kRackFaceSince` is for fields.
+- **The face reads the rotors from the core.** Four numbers appended last to the readings (the site's
+  `brain_readings`, the plugin's `lfos.bin`, `Instrument::rotorsServed`): the horn's and drum's rates and
+  angles. The line's words and the drawing come from them, so a routing on Speed, the rotors' weight and the
+  brake are all in what the face says; the page works none of it out.
+- **The amp is out**, and no drive module exists to put above it (the owner's answer 5): a follow-up.
+- **Costs** are the governor's measured terms (rack_places.h), as section 10 asked.
+- **Braked is still, but the loop is not always.** The study measured the prototype outside the instrument, where
+  the brake left every preset's heading alone. In the instrument, with Scan reading the figure, a braked Rotary
+  colours the figure Scan reads, and on the Drawbar organ (Scan 14) the loop then never settles: late movement
+  0.0225 against Settled's ceiling of 0.015, where the dry organ reads 0.0029. With the loop open (Scan at nought)
+  the braked speaker moves no held note of the bank more than dry (`pieces/rotary.py` holds that, its null the
+  speaker spinning). So the brake is the speaker standing still, not a promise about the loop; under the owner's
+  rule of 17 Nov a module a preset does not contain may take it under the other heading. The line says
+  *braked, the horn parked*, and makes no claim about the heading.

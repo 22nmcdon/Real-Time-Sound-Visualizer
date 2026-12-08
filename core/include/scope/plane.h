@@ -34,6 +34,7 @@
 
 #include "scope/bend.h"
 #include "scope/drift.h"
+#include "scope/rotary.h"
 #include "scope/space.h"
 #include "scope/orbit.h"
 #include "scope/rack_places.h"
@@ -125,6 +126,12 @@ struct PlaneTimeTone {
   double spaceWidth = 1, spaceTurn = 0, spaceSwingHz = 0, spaceOffsetMs = 0;
   bool spaceFull = false;
   SpaceSettings space() const { return { spaceWidth, spaceTurn, spaceSwingHz, spaceOffsetMs, spaceFull }; }
+  /* The Rotary (8 Dec, rotary.h): its Mix, Speed (nought chorale to one
+     tremolo) and Width as shares, and the brake. At a Mix of nought, still, it
+     is not run at all. */
+  double rotaryMix = 0, rotarySpeed = 0, rotaryWidth = 0.75;
+  bool rotaryBrake = false;
+  RotarySettings rotary() const { return { rotaryMix, rotarySpeed, rotaryWidth, rotaryBrake }; }
 };
 
 /* The orders the phaser (p), the chorus (c) and the delay (d) could run in
@@ -153,13 +160,14 @@ struct PlanePushes {
   double radius = 0, twist = 0, echo = 0, echoTime = 0, turn = 0, phaser = 0, delayTone = 0;
   double reverb = 0, reverbSize = 0, reverbTone = 0;  // P9
   double spaceTurn = 0;  // Space's Turn (30 Nov), in quarters of pi
+  double rotaryMix = 0, rotarySpeed = 0;  // the Rotary's Mix (half its travel a unit) and Speed (its whole travel a unit)
 };
 
 /* What routings reach the rack this block (the generator works it out from
    its routes): each runs its module where its own setting would not - a
    routing on the echo's level keeps the line running at a Mix of nought. */
 struct RackRouted {
-  bool twist = false, echo = false, turn = false, phaser = false, reverb = false, space = false;
+  bool twist = false, echo = false, turn = false, phaser = false, reverb = false, space = false, rotary = false;
   /* And since R4 each slot's first param - a further delay's level, phaser's
      amount, reverb's mix or Space's Turn - which runs its module at rest as
      the named ones run the first-made's. The named ones stand for the types'
@@ -261,6 +269,11 @@ class Rack {
        sample - asked, or still gliding back to rest. */
     bool spAsked = false, spLive = false;
     SpaceState sp;
+    /* The Rotary's (8 Dec): asked this block (a Mix, or a routing on it), its
+       instance's rotors and where they are read, and whether it runs this
+       sample - asked, or its Mix still gliding to nought. */
+    bool roAsked = false, roLive = false;
+    RotaryState ro;
   };
 
   explicit Rack(double rate)
@@ -268,7 +281,7 @@ class Rack {
         delayMax_(static_cast<int>(std::ceil(2 * rate)) + 4),
         chorusMax_(static_cast<int>(std::ceil(0.05 * rate)) + 4),
         delayGlide_(1 - std::exp(-1 / std::fmax(1.0, 50 * rate / 1000))), phaserTop_(0.45 * rate),
-        taps2_(lowpassTaps(2)), taps4_(lowpassTaps(4)) {
+        taps2_(lowpassTaps(2)), taps4_(lowpassTaps(4)), rotaryConst_(rotaryConst(rate)) {
     for (auto& T : timeA_) spaceMake(T.sp, rate);
     for (auto& T : timeB_) spaceMake(T.sp, rate);
     for (int i = 0; i < kReverbLines; i++) reverbLen_[i] = reverbLineLen(i, rate);
@@ -279,9 +292,11 @@ class Rack {
        the store warmed off it (warm, below). */
     space_.adopt(makeSpaceBank(rate)); eq_.adopt(makeEqBank(rate)); phaser_.adopt(makePhaserBank(rate));
     chorus_.adopt(makeChorusBank(rate)); delay_.adopt(makeDelayBank(rate)); reverb_.adopt(makeReverbBank(rate));
-    std::array<Entry, kRackPlaces> today {};
-    for (int p = 0; p < kRackPlaces; p++) today[static_cast<std::size_t>(p)] = { p, p, 1 };
-    setOrder(today.data(), kRackPlaces);
+    rotary_.adopt(makeRotaryBank(rate));
+    // Today's seven; the Rotary is not a new sound's (rack_places.h's kRackToday).
+    std::array<Entry, kRackToday> today {};
+    for (int p = 0; p < kRackToday; p++) today[static_cast<std::size_t>(p)] = { p, p, 1 };
+    setOrder(today.data(), kRackToday);
   }
 
   /* A module's place in the rack's order (R4): its slot, its type and its
@@ -303,7 +318,7 @@ class Rack {
   void setOrder(const Entry* entries, int n) {
     const std::array<int, kRackSlots> oldKind = kindAt_, oldNumber = numberAt_;
     const auto oldSpace = spaceAt_; const auto oldEq = eqAt_; const auto oldPhaser = phaserAt_;
-    const auto oldChorus = chorusAt_; const auto oldDelay = delayAt_; const auto oldReverb = reverbAt_;
+    const auto oldChorus = chorusAt_; const auto oldDelay = delayAt_; const auto oldReverb = reverbAt_; const auto oldRotary = rotaryAt_;
     scratchA_ = timeA_; scratchB_ = timeB_;
     scratchUnits_ = units_;
     std::array<bool, kRackSlots> kept {};
@@ -311,7 +326,7 @@ class Rack {
     int planes = 0;
     in_.fill(false); kindAt_.fill(-1); numberAt_.fill(0);
     spaceAt_.fill(nullptr); eqAt_.fill(nullptr); phaserAt_.fill(nullptr); chorusAt_.fill(nullptr);
-    delayAt_.fill(nullptr); reverbAt_.fill(nullptr);
+    delayAt_.fill(nullptr); reverbAt_.fill(nullptr); rotaryAt_.fill(nullptr);
     for (int k = 0; k < n && count_ < kRackCap; k++) {
       const int s = entries[k].slot, kind = entries[k].kind, number = entries[k].number;
       if (s < 0 || s >= kRackSlots || kind < 0 || kind >= kRackPlaces || in_[static_cast<std::size_t>(s)]) continue;
@@ -330,7 +345,7 @@ class Rack {
         const auto f = static_cast<std::size_t>(from);
         kept[f] = true;
         spaceAt_[at] = oldSpace[f]; eqAt_[at] = oldEq[f]; phaserAt_[at] = oldPhaser[f];
-        chorusAt_[at] = oldChorus[f]; delayAt_[at] = oldDelay[f]; reverbAt_[at] = oldReverb[f];
+        chorusAt_[at] = oldChorus[f]; delayAt_[at] = oldDelay[f]; reverbAt_[at] = oldReverb[f]; rotaryAt_[at] = oldRotary[f];
         timeA_[at] = scratchA_[f]; timeB_[at] = scratchB_[f];
       } else {
         timeA_[at] = Time {}; spaceMake(timeA_[at].sp, rate_);
@@ -341,7 +356,7 @@ class Rack {
     for (std::size_t o = 0; o < static_cast<std::size_t>(kRackSlots); o++) {
       if (kept[o]) continue;
       space_.release(oldSpace[o]); eq_.release(oldEq[o]); phaser_.release(oldPhaser[o]);
-      chorus_.release(oldChorus[o]); delay_.release(oldDelay[o]); reverb_.release(oldReverb[o]);
+      chorus_.release(oldChorus[o]); delay_.release(oldDelay[o]); reverb_.release(oldReverb[o]); rotary_.release(oldRotary[o]);
     }
     setUnits();
     wanting_.fill(0);
@@ -354,6 +369,7 @@ class Rack {
         case kRackChorus: if (!chorusAt_[at] && !(chorusAt_[at] = chorus_.take(rate_))) wanting_[kRackChorus]++; break;
         case kRackDelay: if (!delayAt_[at] && !(delayAt_[at] = delay_.take(rate_))) wanting_[kRackDelay]++; break;
         case kRackReverb: if (!reverbAt_[at] && !(reverbAt_[at] = reverb_.take(rate_))) wanting_[kRackReverb]++; break;
+        case kRackRotary: if (!rotaryAt_[at] && !(rotaryAt_[at] = rotary_.take(rate_))) wanting_[kRackRotary]++; break;
         default: break;
       }
     }
@@ -494,7 +510,8 @@ class Rack {
       const bool own = s < kRackPlaces;
       const bool routedHere = !own ? routed.slot0[at]
                             : kind == kRackDelay ? routed.echo : kind == kRackPhaser ? routed.phaser
-                            : kind == kRackReverb ? routed.reverb : kind == kRackSpace ? routed.space : false;
+                            : kind == kRackReverb ? routed.reverb : kind == kRackSpace ? routed.space
+                            : kind == kRackRotary ? routed.rotary : false;
       const PlaneTimeTone& ta = own ? static_cast<const PlaneTimeTone&>(t) : extraTone(extraA_, s);
       timeSet(timeA_[at], ta, kind, routedHere);
       if (timeOwnB_ != 0) timeSet(timeB_[at], own ? static_cast<const PlaneTimeTone&>(*b) : extraTone(extraB_, s), kind, routedHere);
@@ -507,6 +524,9 @@ class Rack {
         // Space counts as a time module for what the rack costs and whether it runs at all.
         if (kind == kRackSpace && (A.spAsked || A.spLive || (ownsB(s) && (B.spAsked || B.spLive))))
           timeOn_ = true, ownUnits_[static_cast<std::size_t>(kind)] = 1;
+        // And the Rotary, while it is asked or its Mix glides to nought.
+        if (kind == kRackRotary && (A.roAsked || A.roLive || (ownsB(s) && (B.roAsked || B.roLive))))
+          timeOn_ = true, ownUnits_[static_cast<std::size_t>(kind)] = 1;
         // Drift and the repeats' shift (1 Dec), what the governor costs a pass of each by: on, or a shift still fading out.
         if (kind == kRackChorus) driftOn_ = timeDrifts(A) || (ownsB(s) && timeDrifts(B));
         if (kind == kRackDelay) {
@@ -517,7 +537,8 @@ class Rack {
         /* A further module (R4) is costed by its type, once a pass while it
            runs in either hand, and its Drift, shift and Phosphor as the
            first-made's are (the governor's extraUnits). */
-        const bool on = A.on || A.spAsked || A.spLive || (ownsB(s) && (B.on || B.spAsked || B.spLive));
+        const bool on = A.on || A.spAsked || A.spLive || A.roAsked || A.roLive
+                        || (ownsB(s) && (B.on || B.spAsked || B.spLive || B.roAsked || B.roLive));
         if (!on) continue;
         extraUnits_[static_cast<std::size_t>(kind)]++;
         if (kind == kRackChorus && (timeDrifts(A) || (ownsB(s) && timeDrifts(B)))) extraDrift_++;
@@ -534,7 +555,7 @@ class Rack {
     for (int k = 0; k < count_; k++) {
       const auto at = static_cast<std::size_t>(order_[static_cast<std::size_t>(k)]);
       newBlock(spaceAt_[at]); newBlock(eqAt_[at]); newBlock(phaserAt_[at]);
-      newBlock(chorusAt_[at]); newBlock(delayAt_[at]); newBlock(reverbAt_[at]);
+      newBlock(chorusAt_[at]); newBlock(delayAt_[at]); newBlock(reverbAt_[at]); newBlock(rotaryAt_[at]);
     }
     return linearOn_ || nonlinearOn_ || timeOn_ || spinOn_ || orbitOn_ || extrasOn_ || extraPlanes;
   }
@@ -615,6 +636,14 @@ class Rack {
         case kRackChorus: if (T.chOn && chorusAt_[at]) chorusStep((*chorusAt_[at])[pair], T, x, y); break;
         case kRackDelay: if (T.delayOn && delayAt_[at]) delayStep((*delayAt_[at])[pair], T, x, y); break;
         case kRackReverb: if (T.revOn && reverbAt_[at]) reverbStep((*reverbAt_[at])[pair], T, x, y); break;
+        // The Rotary (8 Dec): each pair's two cabinets, where the instance's tick left its rotors.
+        case kRackRotary:
+          if (T.roLive && rotaryAt_[at]) {
+            RotaryPass& p = (*rotaryAt_[at])[pair];
+            runs(p, [&] { p.rc.clear(); });
+            rotaryStep(T.ro, rotaryConst_, p.rc, x, y);
+          }
+          break;
         default: break;
       }
     }
@@ -670,6 +699,8 @@ class Rack {
   bool spaceRouted() const { return spaceRouted_; }
   // Where layer A's Space is this sample, for the face (its drawing) and a harness.
   const SpaceState& spaceA() const { return timeA_[kRackSpace].sp; }
+  // And the first-made Rotary's rotors (8 Dec), for the face's drawing and its line: none while the rack holds no Rotary.
+  const RotaryState* rotaryA() const { return in_[kRackRotary] ? &timeA_[kRackRotary].ro : nullptr; }
   // A sample's walk of the non-linear stage's crossfade, set each block.
   void setSwitchStep(double step, int prime) { switchStep_ = step; switchPrime_ = prime; }
   // Each pair's share where `setup` asks it, with no crossfade: the generator's first block.
@@ -761,6 +792,7 @@ class Rack {
     if (kind == kRackEq) eqSet(T, t); else T.eqBands = 0;
     T.on = T.delayOn || T.chOn || T.phOn || T.revOn || T.eqBands != 0;
     T.spAsked = kind == kRackSpace && (t.space().asked() || routed);
+    T.roAsked = kind == kRackRotary && (t.rotary().asked() || routed);
   }
   /* The EQ's three bands as Web Audio's BiquadFilterNode makes them (the
      Audio EQ Cookbook, with the shelves' slope at one, as the node has
@@ -854,12 +886,16 @@ class Rack {
     }
     if (kind == kRackEq) { T.eqBands = A.eqBands; T.eqC = A.eqC; T.eqAt = A.eqAt; T.eqWidthAt = A.eqWidthAt; }
     if (kind == kRackSpace) { T.spAsked = A.spAsked; T.spLive = A.spLive; T.sp = A.sp; }
+    if (kind == kRackRotary) { T.roAsked = A.roAsked; T.roLive = A.roLive; T.ro = A.ro; }
   }
   void timeTick(Time& T, const PlanePushes& p, double dt) {
     const PlaneTimeTone& t = *T.t;
     // Space: ticked while asked, and on while it glides back to rest, then skipped.
     if (T.spAsked || T.sp.moving) { spaceTick(t.space(), T.sp, rate_, p.spaceTurn); T.spLive = T.sp.moving || T.spAsked; }
     else T.spLive = false;
+    // The Rotary: ticked while asked or gliding out, then skipped, its rotors where they stopped.
+    if (T.roAsked || T.roLive) { rotaryTick(t.rotary(), T.ro, rotaryConst_, p.rotarySpeed, p.rotaryMix * 0.5); T.roLive = T.ro.live; }
+    else T.roLive = false;
     if (T.delayOn) {
       T.echo = std::fmax(0.0, std::fmin(1.0, t.delayMix + p.echo * 0.5));
       T.echoMs = p.echoTime == 0 ? t.delayMs : t.delayMs * std::pow(2.0, p.echoTime);
@@ -1055,6 +1091,7 @@ class Rack {
     PhosphorFade pf;
   };
   struct ReverbPass : Fresh { ReverbChannel rvx, rvy; };
+  struct RotaryPass : Fresh { RotaryCabinets rc; };  // the Rotary's two cabinets (8 Dec)
 
   /* A module's banks (R4): its state for both pairs, which an instance owns
      while it is in the rack. Made off the audio thread - the types' own with
@@ -1066,6 +1103,7 @@ class Rack {
   using ChorusBank = std::array<ChorusPass, 2>;
   using DelayBank = std::array<DelayPass, 2>;
   using ReverbBank = std::array<ReverbPass, 2>;
+  using RotaryBank = std::array<RotaryPass, 2>;
 
   // The lengths a rate gives each line, the same whoever makes the bank.
   static int delayMaxOf(double rate) { return static_cast<int>(std::ceil(2 * rate)) + 4; }
@@ -1080,6 +1118,11 @@ class Rack {
     return b;
   }
   static std::unique_ptr<EqBank> makeEqBank(double) { return std::make_unique<EqBank>(); }
+  static std::unique_ptr<RotaryBank> makeRotaryBank(double rate) {
+    auto b = std::make_unique<RotaryBank>();
+    for (auto& p : *b) p.rc.make(rate);
+    return b;
+  }
   static std::unique_ptr<PhaserBank> makePhaserBank(double) { return std::make_unique<PhaserBank>(); }
   static std::unique_ptr<ChorusBank> makeChorusBank(double rate) {
     auto b = std::make_unique<ChorusBank>();
@@ -1195,6 +1238,7 @@ class Rack {
       case kRackChorus: warmStore<ChorusBank>(rate, count, makeChorusBank); break;
       case kRackDelay: warmStore<DelayBank>(rate, count, makeDelayBank); break;
       case kRackReverb: warmStore<ReverbBank>(rate, count, makeReverbBank); break;
+      case kRackRotary: warmStore<RotaryBank>(rate, count, makeRotaryBank); break;
       default: break;
     }
   }
@@ -1507,12 +1551,15 @@ class Rack {
   Holding<ChorusBank> chorus_;
   Holding<DelayBank> delay_;
   Holding<ReverbBank> reverb_;
+  Holding<RotaryBank> rotary_;
   std::array<SpaceBank*, kRackSlots> spaceAt_ {};
   std::array<EqBank*, kRackSlots> eqAt_ {};
   std::array<PhaserBank*, kRackSlots> phaserAt_ {};
   std::array<ChorusBank*, kRackSlots> chorusAt_ {};
   std::array<DelayBank*, kRackSlots> delayAt_ {};
   std::array<ReverbBank*, kRackSlots> reverbAt_ {};
+  std::array<RotaryBank*, kRackSlots> rotaryAt_ {};
+  RotaryConst rotaryConst_;  // the Rotary's constants at the rack's rate, every instance's
   const PlaneLayerTone* extraA_ = nullptr;
   const PlaneLayerTone* extraB_ = nullptr;
   bool driftOn_ = false, shiftOn_ = false, phosphorOn_ = false;

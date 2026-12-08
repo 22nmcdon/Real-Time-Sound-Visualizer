@@ -338,10 +338,15 @@ inline bool rackFits(const std::vector<RackId>& entries, int place) {
    so a Plane goes at the foot of the Planes pinned at the top, Space after
    them, the EQ before the phaser, chorus and delay, those three before the
    first Reverb, and a Reverb at the end. The answer is the index to insert
-   at. Nothing calls it until R4; pieces/rackorder.py holds it. */
-inline int rackRank(int place) {
+   at. Nothing calls it until R4; pieces/rackorder.py holds it (and mutates
+   today's ranks by their text, which is kept as it was). */
+inline int rackRankToday(int place) {
   return place == kRackPlane ? 0 : place == kRackSpace ? 1 : place == kRackEq ? 2 : place == kRackReverb ? 4 : 3;
 }
+/* The Rotary (8 Dec) after the phaser, chorus and delay and before the first
+   Reverb, the room the cabinet plays into (web/docs/rotary-speaker.md): today's
+   ranks doubled, so it has a step of its own between them. */
+inline int rackRank(int place) { return place == kRackRotary ? 7 : 2 * rackRankToday(place); }
 inline int rackAddAt(const std::vector<RackId>& entries, int place) {
   for (std::size_t k = 0; k < entries.size(); k++)
     if (rackRank(entries[k].place) > rackRank(place)) return static_cast<int>(k);
@@ -450,6 +455,11 @@ inline constexpr RackRename kRackRenames16[] = {
    before 17 had them. The page's RACK_BINDINGS_SINCE. */
 inline constexpr RackRename kRackFaceSince[] = {
   { "pl", "orbitMallet", "orbitMallet", "bOrbitMallet" },
+  // The Rotary (8 Dec), a type no code before 17 could hold.
+  { "ro", "mix", "rotaryMix", "bRotaryMix" },
+  { "ro", "speed", "rotarySpeed", "bRotarySpeed" },
+  { "ro", "width", "rotaryWidth", "bRotaryWidth" },
+  { "ro", "brake", "rotaryBrake", "bRotaryBrake" },
 };
 // The face's whole map: the frozen one and what came after it.
 template <class F> void forFaceRenames(F f) {
@@ -468,7 +478,7 @@ inline constexpr const char* kRackDestRenames16[][2] = {
 inline constexpr const char* kRackDestParams[kRackPlaces][4] = {
   { "radius", "twist", "turn", nullptr }, { "turn", nullptr, nullptr, nullptr }, { nullptr, nullptr, nullptr, nullptr },
   { "mix", nullptr, nullptr, nullptr }, { nullptr, nullptr, nullptr, nullptr }, { "mix", "time", "tone", nullptr },
-  { "mix", "size", "tone", nullptr },
+  { "mix", "size", "tone", nullptr }, { "mix", "speed", nullptr, nullptr },
 };
 // A destination "fx.<id>.<param>": its place, number and the param's slot within the place, or place -1.
 struct RackDest { RackId id; int param = -1; };
@@ -531,6 +541,20 @@ std::u16string renameMorphIds(const std::u16string& text, Rename rename) {
 // Today's routing destinations and morph ids to the instances' (the pass's, and a hand's text from before 17).
 inline std::optional<std::u16string> rackDestRenamed16(const std::u16string& dest) {
   for (const auto& r : kRackDestRenames16) if (dest == toU16(r[0])) return toU16(r[1]);
+  return std::nullopt;
+}
+/* The face's names for destinations of modules born after 17 (8 Dec, the
+   Rotary's first): read and written by the face as the frozen eleven are, the
+   first-made's under a face name and a further one's under its own, but never
+   by the 16 -> 17 pass, since no code before 17 had them, as kRackFaceSince is
+   for fields. The page's RACK_DEST_SINCE. */
+inline constexpr const char* kRackDestSince[][2] = {
+  { "gen.rotaryMix", "fx.ro1.mix" }, { "gen.rotarySpeed", "fx.ro1.speed" },
+};
+// The face's whole map of destinations, the frozen eleven and what came after: what a face's routing text is read by.
+inline std::optional<std::u16string> rackDestFaceRenamed(const std::u16string& dest) {
+  if (auto r = rackDestRenamed16(dest)) return r;
+  for (const auto& r : kRackDestSince) if (dest == toU16(r[0])) return toU16(r[1]);
   return std::nullopt;
 }
 inline std::optional<std::u16string> rackMorphRenamed16(const std::u16string& id) {
@@ -1201,6 +1225,7 @@ inline Json faceSetupOf(const Json& setup) {
     if (d.id.place < 0 || !inRack(d.id) || !first(d.id)) return std::nullopt;
     const std::u16string one = u"fx." + rackIdText(d.id.place, 1) + dest.substr(dest.find(u'.', 3));
     for (const auto& r : kRackDestRenames16) if (one == toU16(r[1])) return toU16(r[0]);
+    for (const auto& r : kRackDestSince) if (one == toU16(r[1])) return toU16(r[0]);
     return std::nullopt;
   };
   /* A morph end names sliders, and since R2 the face's rack sliders are its

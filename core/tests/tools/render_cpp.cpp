@@ -76,6 +76,7 @@
 //   stagedelay how late the oversampled stages put the sound, in samples (Generator::stageDelay),
 //             what the plugin adds to the limiter's latency for its host
 //   budget    the voice budget: units, Each note asked and stepped down (1 or 0), A's copies, notes let go
+//   rotors    the first-made Rotary's horn and drum rates in hertz and angles in radians, -1 while the rack has none
 //   planetype the Plane's type (1 Dec), each hand's as the generator numbers them (plane.h's PlaneType),
 //             then the panel's Spin Mix, Twist, Snap and Plane amount
 //   orbitthin whether the governor has Orbit's bank stepped down to four (1 Dec), 1 or 0
@@ -487,6 +488,10 @@ class Render {
       std::printf("eye %.9g %.9g %s\n", m.seen(), m.seenRate(), m.verdict().c_str());
     } else if (name == "limiter") {
       std::printf("limiter %.9g %.9g %d\n", static_cast<double>(inst_.limiterReduction()), inst_.limiting(), inst_.latency());
+    } else if (name == "rotors") {
+      // The first-made Rotary's rotors (8 Dec, Instrument::rotorsServed): the horn's and drum's rates and angles, -1 for none.
+      const auto r = inst_.rotorsServed();
+      std::printf("rotors %.9g %.9g %.9g %.9g\n", r[0], r[1], r[2], r[3]);
     } else if (name == "rack") {
       std::string order, hand = "-";
       for (int k = 0; k < inst_.generator().rack().count(); k++)

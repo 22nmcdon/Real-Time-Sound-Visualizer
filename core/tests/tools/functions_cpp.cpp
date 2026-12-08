@@ -337,9 +337,10 @@ int main(int argc, char** argv) {
       scope::Rack plane(rate), planeB(rate);
       const auto order = [](int k, scope::Rack& r) {
         const char* o = scope::kFxOrders[k >= 0 && k < scope::kFxOrderCount ? k : 0];
-        int places[scope::kRackPlaces] = { scope::kRackPlane, scope::kRackSpace, scope::kRackEq, 0, 0, 0, scope::kRackReverb };
+        // Today's seven (kRackToday): the Rotary is not among them.
+        int places[scope::kRackToday] = { scope::kRackPlane, scope::kRackSpace, scope::kRackEq, 0, 0, 0, scope::kRackReverb };
         for (int i = 0; i < 3; i++) places[3 + i] = o[i] == 'p' ? scope::kRackPhaser : o[i] == 'c' ? scope::kRackChorus : scope::kRackDelay;
-        r.setOrder(places, scope::kRackPlaces);
+        r.setOrder(places, scope::kRackToday);
       };
       std::vector<double> out;
       bool on = false;
