@@ -281,8 +281,21 @@ UNFIX = {
                        "        if (true) {} else {")],
     "tails faded": [("voices.h", "    if (!v.held && !v.gone && v.fade == 0) { v.fade = c.cutSamples; tails--; }",
                      "    if (!v.held && !v.gone && v.fade == 0) { v.gone = true; tails--; }")],
-    "note's slew": [("generator.h", "static constexpr double kNoteSlewMs = 2;", "static constexpr double kNoteSlewMs = 0;")],
-    "velocity glide": [("mseg.h", "      if (heardAt > 0 && heardAt != scale_ && value_ != 0) {", "      if (false) {")],
+    # The slew, and since 8 Dec the leap's crossfade with it: past an octave a new note no longer slides
+    # but crosses over (generator.h, kNoteLeapOctaves), which covers the same fault - the slope stepping
+    # by the ratio of the pitches - on every leap of this null's passage, so with the slew alone taken
+    # out it read nought without the fix as with it. Taking both out puts back the step it was written for.
+    "note's slew": [("generator.h", "static constexpr double kNoteSlewMs = 2;", "static constexpr double kNoteSlewMs = 0;"),
+                    ("generator.h", "static constexpr double kNoteLeapOctaves = 1;", "static constexpr double kNoteLeapOctaves = 1e9;")],
+    # The velocity's glide, and since 8 Dec the strike's smoothing with it: a note struck over a running
+    # envelope is carried from the level heard over kStrikeMs (mseg.h, StrikeSmooth), which covers the
+    # same fault - the level stepping by the change of velocity - so with the glide alone taken out the
+    # three nulls below that use it read nought, or under Poly. Taking both out puts back 7 Dec's step.
+    "velocity glide": [("mseg.h", "      if (heardAt > 0 && heardAt != scale_ && value_ != 0) {", "      if (false) {"),
+                       ("generator.h", "    if (sounding && env_.starts() != was) envSmooth_.arm(rate_);\n"
+                                       "    if (sounding && fenv_.starts() != fwas) fenvSmooth_.arm(rate_);\n", ""),
+                       ("generator.h", "    envSmooth_.arm(rate_); fenvSmooth_.arm(rate_);\n", ""),
+                       ("voices.h", "      voice->envSmooth.arm(c.rate); voice->fenvSmooth.arm(c.rate);", "")],
     "ghosts": [("generator.h", "    if (!(std::fabs(gain) > 1e-6)) return;", "    return;"),
                ("generator.h", "      handScale_ = handCurve(handX_);\n", "      handScale_ = 1;\n"),
                ("generator.h", "              oldScale_ = std::sin(kPi / 2 * dyadX_);", "              oldScale_ = 1;")],
@@ -403,6 +416,7 @@ def run(kit):
                   "%d clicks, the loudest %.4f; %d without the fixes; the low band's loudest %.4f, %.4f in Poly%s"
                   % (len(now), loudest, before, lp, le, routed))
     # The low band's rule can fail: on the core without the velocity's glide (the step put back), the plain sine and Plucked wire in Mono.
+    # Without the glide and, since 8 Dec, the strike's smoothing that covers the same step (UNFIX says why).
     glideless = broken(kit, "velocity-glide-bank", UNFIX["velocity glide"])
     for name in ("the base (Plain sine)", "Plucked wire"):
         s = dict(setups[name], midiMode="mono")
@@ -476,8 +490,10 @@ def run(kit):
         "heard slots": (ht, grid([180], [1.3], ["line"])),
         "shaper's past": (dict(ht, midiMode="poly"), grid([180], [1.3], ["line"])),
         "tails faded": (dict(sounds[0][1], rel=600), grid([240], [0.5], ["chords"])),
+        # Its core takes the leap's crossfade out too since 8 Dec, which covers the same step (UNFIX).
         "note's slew": (dict(ht, midiMode="mono"), grid([180], [1.0], ["leaps"])),
         "ghosts": (ht, grid([120, 240], [1.8], ["line"])),
+        # And this one the strike's smoothing with the glide (UNFIX).
         "velocity glide": (dict(ht, midiMode="mono"), grid([180], [0.5, 1.0], ["line"], played=True)),
     }
     # The shaper's past is held as the bank is, a tenth at most of the core without its fix (3 Dec, the
@@ -508,6 +524,7 @@ def run(kit):
     # bounded measure's own (0.1, above), is counted there.
     rb_runs = grid([120, 240], [0.5, 1.0], ["line", "same"], played=True)
     rb_mono = dict(setups["Round bass"], midiMode="mono")
+    # The glide and the strike's smoothing both taken out (8 Dec: either alone covers the step; UNFIX).
     n, first = count(broken(kit, "velocity-glide", UNFIX["velocity glide"]), rb_mono, version, rb_runs, low=True)
     fixed, _ = count(exe, rb_mono, version, rb_runs, low=True)
     null("without the velocity's glide Round bass in Mono clicks in the low band (and with it, not)", n > 0 and fixed == 0,
