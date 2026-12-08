@@ -9683,7 +9683,7 @@ whenever the lower hand's Picture was above nought. Things a future reader would
   Envelope card routes read 0.0031 in the low band at a change of velocity (0.0008 with either alone):
   the route steps the index of a voice that is still sounding, the Tine pianos' bark at a chord. It is
   the held routes' walk, not the envelope, and is left as it was; the check holds such a sound with its
-  FM routes out and prints the figure with them.
+  FM routes out and prints the figure with them. (Rounded since 8 Dec: the next section.)
 - **A note is its key and its strike, not its pitch.** Under the pedal a key comes up and its note stays,
   so a key struck again was the pitch already held, in the keyboard (`applyNotesTo`) and in the voices
   (`reconcileVoices`). `Held::strike` counts each key's strikes; Poly strikes the same voice's envelopes
@@ -9694,3 +9694,39 @@ whenever the lower hand's Picture was above nought. Things a future reader would
   ran the other's shaper at nought - not the identity, since it is oversampled. Each route says which
   hands it can reach (`Route::reachA`, `reachB`), from its depths before the fade, and from the loop's
   parts each block because a move of the Picture amount rewrites them in place. `handshaper.py`.
+
+## Clicks on a sounding voice, under 4 kHz and outside any band (8 Dec)
+
+The owner, after the velocity's glide: "Round bass still makes a click, so does Harmonic tone and probably
+others, once again still not on poly." `strikeover.py` (the core's pieces) is the check; what it found:
+
+- **A band can miss a click that is not a burst of energy.** clicks.py reads 4 to 15 kHz and over 15 kHz,
+  and a cutoff stepping on a sounding bass, a corner in its level or a pitch sliding through a fold is none
+  of those. The measure that found them asks of each sample whether the sound on either side explains it:
+  an order-32 predictor fitted on the 40 ms before and one on the 40 ms after, and a click where both miss
+  (`both_ways`, `isolated`). A note starting beside another is explained by what follows; a step, a corner
+  or a burst by neither. It was proved against the shipped core first - Round bass and Harmonic tone red,
+  nine of the bank in all - and its null is that core rebuilt from the fixes taken out, which renders
+  81fc882 to the bit (74 runs compared).
+- **Hold Mono and Dyad to Poly's own figure, not to a number.** A fold's turning points and a saw's edge
+  read on this measure in every mode, so a fixed bound fails good sounds; the rule is that the loudest
+  isolated moment in Mono or Dyad is no louder than the loudest moment of any kind Poly makes on the same
+  passage, which is the owner's reference.
+- **What stepped, each with its null:** a 0 ms filter attack took the cutoff to its peak in one sample at
+  the voice's full level (Round bass 0.0114 against Poly's 0.0018), and an attack begun over a release
+  turned the level's slope in one sample, which a fold makes loud; both are smoothed where the envelope is
+  read (`StrikeSmooth`, 4 ms), never inside it, so mseg.py's to-the-bit law stands. A leap past an octave
+  slid 2 ms through the fold (Harmonic tone 0.131 against 0.042): now crossfaded beside the old note, with a
+  keytracked cutoff carried across and the handover a smooth step, since a cutoff landing at once and a
+  straight line's corners each read on their own. The held routes' walk had a corner at each end (the FM
+  bark above): a 1 ms one-pole after it, none at a walk of nought, so notetest's null stands. The dyad's
+  upper slots stopped 2.7 ms after their note inside a resonant filter's ring. An LFO begun on each note
+  jumped, in Poly too.
+- **A change that fixes one measure can trip another by a hair.** A 3 ms strike moved Round bass's bite,
+  played detached in leaps in Dyad, from 0.0036 set aside as slow to 0.0030 counted as fast in clicks.py's
+  low band, whose bound is 0.003; 1.5, 2, 4, 5 and 6 ms were clean, so it is 4. Run the old click suite
+  after a smoothing change, not only the new one.
+- **Left:** in the old library (every seventh sound), Acid's leaps through a resonance of 85, Plucked
+  harmonograph's and Dub echo's are still over Poly's figure, as they were before, and smaller than they
+  were but for Acid, where the crossfade's two saws in the resonance read as the slide did.
+

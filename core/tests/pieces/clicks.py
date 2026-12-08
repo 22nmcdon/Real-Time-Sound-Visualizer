@@ -284,7 +284,7 @@ UNFIX = {
     "note's slew": [("generator.h", "static constexpr double kNoteSlewMs = 2;", "static constexpr double kNoteSlewMs = 0;")],
     "velocity glide": [("mseg.h", "      if (heardAt > 0 && heardAt != scale_ && value_ != 0) {", "      if (false) {")],
     "ghosts": [("generator.h", "    if (!(std::fabs(gain) > 1e-6)) return;", "    return;"),
-               ("generator.h", "      handScale_ = handX_;\n", "      handScale_ = 1;\n"),
+               ("generator.h", "      handScale_ = handCurve(handX_);\n", "      handScale_ = 1;\n"),
                ("generator.h", "              oldScale_ = std::sin(kPi / 2 * dyadX_);", "              oldScale_ = 1;")],
 }
 
