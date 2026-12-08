@@ -272,17 +272,27 @@ def run(kit):
                  max(r[2] for r in rows) > FLOOR and max(r[2] for r in fixed) <= FLOOR,
                  "%.4f without, %.4f with" % (max(r[2] for r in rows), max(r[2] for r in fixed)))
             continue
+        if name == "lfo ease":
+            # The restart stepped Poly's sounding voices as well, so Poly's figure carries it too and the
+            # rule against Poly cannot see it: held to FLOOR instead, in Mono and in Poly, both ways.
+            pu = measure([(unfixed, dict(setup, midiMode="poly"), version, r) for r in runs])
+            fx = held(exe, setup, version, runs=runs, modes=modes)
+            pf = measure([(exe, dict(setup, midiMode="poly"), version, r) for r in runs])
+            null("without the LFO's ease, its restart stands over %.0e in Mono and in Poly, and with it, in neither" % FLOOR,
+                 max(r[2] for r in rows) > FLOOR and max(f for f, _ in pu) > FLOOR
+                 and max(r[2] for r in fx) <= FLOOR and max(f for f, _ in pf) <= FLOOR,
+                 "without %.4f, Poly %.4f; with %.4f, Poly %.4f" % (max(r[2] for r in rows), max(f for f, _ in pu),
+                                                                    max(r[2] for r in fx), max(f for f, _ in pf)))
+            continue
         fixed = over(held(exe, setup, version, runs=runs, modes=modes))
         null("without the %s fix its passage is louder than Poly (and with it, not)" % name, len(over(rows)) > 0 and not fixed,
              "without: %s; with: %s" % (say(over(rows) or rows), say(fixed) or "none"))
-    # The LFO's restart moved Poly's sounding voices too: on Poly the eased restart reads under FLOOR.
-    polyrows = measure([(exe, dict(lfo, midiMode="poly"), version, r) for r in RUNS[:2]])
-    check("an LFO begun on each note is no click in Poly either", max(f for f, _ in polyrows) <= FLOOR,
-          " ".join("%.4f" % f for f, _ in polyrows))
 
     # --- still a strike: Retrigger bites; without it, a legato note does not ---
+    # At one velocity: a softer note retriggered over a louder one's filter still open has its peak under
+    # where the filter is, and rightly does not rise (the velocity's law, mseg.h).
     rb = dict(setups["Round bass"], midiMode="mono")
-    ev, end = passage(180, 1.3, "line", played=True)
+    ev, end = passage(180, 1.3, "line")
     on = band_rise(render(exe, rb, version, ev, end, rate), ev)
     off = band_rise(render(exe, dict(rb, midiRetrig=False), version, ev, end, rate), ev)
     check("Round bass's Retrigger still strikes: its filter's band rises on every retriggered note (by %.1f times at least)" % min(on),
