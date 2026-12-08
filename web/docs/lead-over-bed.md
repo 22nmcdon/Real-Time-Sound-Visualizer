@@ -1603,3 +1603,30 @@ No clicks in any rung (0). Costs over the base, cumulative: 2.8, 2.6 and 7.3 per
 1. **Is the best's treble at the player right now?**
 2. **Do the lid states sound like a lid?**
 3. **Is the knock by key better than one tap?**
+
+## Round 13 of the piano
+
+8 Dec. A study again: nothing under `core/` or `web/scope.html` moved, no preset changed. The page is
+`web/docs/listening/lead-over-bed/piano13/index.html`; the owner's research for it is `piano13/research-room.md`. Four
+changes on round 12's best (with the denormal guard), each rung voiced on its own model, the ladder base, +1, +2, +3, +4 and
+the best with each taken out, at the player and the audience.
+
+1. **Brightness with touch.** The loss that did not follow touch was the unison's three string offsets: the hammer met the
+   strings in turn, by a time that shrank with speed, and the bridge fell up to 5.6 dB short of the force's growth by partial.
+   Mated, it follows within 1.4. But the share above 2 kHz still grows about 8 dB at C4 between v45 and v100 against BiVib's
+   18 (re-measured from 40 ms, as asked: 18, 18 and 16 dB at C3, C4, C5). Stulov's hysteresis moved C4's contact ratio from
+   1.27 to about 1.4 and added no growth; not taken. The model's brightness saturates over about 3.5 m/s: round 14's.
+2. **The board's drive evened** to the mean over the keys from 1.1 to 3 kHz: neighbour steps C3 to B5 at the board 3.0 dB
+   median (was 6.3), 16 at the 95th (target 6 to 8, missed); at the player 7.3 median.
+3. **The audience and the room.** The audience's high band 6 dB under and the lid image over eight taps: its body over treble
+   10.8 dB (was 1.6; the player 16.8). A near-field room at both points - floor, ceiling and walls from image sources fed by
+   the lid's send, a velvet tail to 80 ms - in three sizes, studio the default, the tail fitted to the research's early
+   energy. Section F: tail coherence and colour met (the recital hall's over 1 kHz too high, 0.3); the audience's mono fold
+   (to 4 dB), the floor's first dip and the ceiling's level missed. The lid's early decay at the bench stays 2.98 s in every
+   state: a room ending at 80 ms reaches none of BiVib's 4.8 / 2.9 / 3.7; that is the hall's. A held note still settles. It
+   costs 3.8 per cent of a core, over the research's 1.
+4. **The high band's side narrowed** to 0.6: the top passage loses 2.1 dB in mono at the best, short of 1.7 (the evened drive
+   widened it).
+
+Questions for the owner on the page: is the audience still tinny, can you hear the lid, which room, does a loud note brighten
+more like a piano, are neighbouring keys even.
