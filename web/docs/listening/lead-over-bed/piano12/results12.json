@@ -1,7 +1,224 @@
 {
  "fits": {},
  "measures": {},
- "clips": {},
+ "clips": {
+  "la-b12-ph": {
+   "id": "la-b12-ph",
+   "label": "Base: round 11's best, the owner's answers",
+   "kind": "alone",
+   "audio": "audio/la-b12-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.9,
+   "what": "The phrase"
+  },
+  "la-b12-mid": {
+   "id": "la-b12-mid",
+   "label": "Base: round 11's best, the owner's answers",
+   "kind": "midmf",
+   "audio": "audio/la-b12-mid.mp3",
+   "lufs": -29.0,
+   "peak": -17.3,
+   "what": "The middle, mf"
+  },
+  "la-b12-lows": {
+   "id": "la-b12-lows",
+   "label": "Base: round 11's best, the owner's answers",
+   "kind": "lows",
+   "audio": "audio/la-b12-lows.mp3",
+   "lufs": -29.0,
+   "peak": -18.3,
+   "what": "Low notes alone"
+  },
+  "la-b12-top": {
+   "id": "la-b12-top",
+   "label": "Base: round 11's best, the owner's answers",
+   "kind": "top",
+   "audio": "audio/la-b12-top.mp3",
+   "lufs": -23.0,
+   "peak": -2.9,
+   "what": "Top two octaves"
+  },
+  "la-h1-ph": {
+   "id": "la-h1-ph",
+   "label": "+ 1, the board's high band and the player's seat",
+   "kind": "alone",
+   "audio": "audio/la-h1-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.8,
+   "what": "The phrase"
+  },
+  "la-h1-mid": {
+   "id": "la-h1-mid",
+   "label": "+ 1, the board's high band and the player's seat",
+   "kind": "midmf",
+   "audio": "audio/la-h1-mid.mp3",
+   "lufs": -29.0,
+   "peak": -17.3,
+   "what": "The middle, mf"
+  },
+  "la-h1-lows": {
+   "id": "la-h1-lows",
+   "label": "+ 1, the board's high band and the player's seat",
+   "kind": "lows",
+   "audio": "audio/la-h1-lows.mp3",
+   "lufs": -29.0,
+   "peak": -18.2,
+   "what": "Low notes alone"
+  },
+  "la-h1-top": {
+   "id": "la-h1-top",
+   "label": "+ 1, the board's high band and the player's seat",
+   "kind": "top",
+   "audio": "audio/la-h1-top.mp3",
+   "lufs": -23.2,
+   "peak": -1.0,
+   "what": "Top two octaves"
+  },
+  "la-h2-ph": {
+   "id": "la-h2-ph",
+   "label": "+ 2, the lid rebuilt",
+   "kind": "alone",
+   "audio": "audio/la-h2-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.7,
+   "what": "The phrase"
+  },
+  "la-h2-mid": {
+   "id": "la-h2-mid",
+   "label": "+ 2, the lid rebuilt",
+   "kind": "midmf",
+   "audio": "audio/la-h2-mid.mp3",
+   "lufs": -29.0,
+   "peak": -17.4,
+   "what": "The middle, mf"
+  },
+  "la-h2-lows": {
+   "id": "la-h2-lows",
+   "label": "+ 2, the lid rebuilt",
+   "kind": "lows",
+   "audio": "audio/la-h2-lows.mp3",
+   "lufs": -29.0,
+   "peak": -18.0,
+   "what": "Low notes alone"
+  },
+  "la-h2-top": {
+   "id": "la-h2-top",
+   "label": "+ 2, the lid rebuilt",
+   "kind": "top",
+   "audio": "audio/la-h2-top.mp3",
+   "lufs": -23.0,
+   "peak": -1.1,
+   "what": "Top two octaves"
+  },
+  "la-h3-ph": {
+   "id": "la-h3-ph",
+   "label": "+ 3, the knock by key: the best",
+   "kind": "alone",
+   "audio": "audio/la-h3-ph.mp3",
+   "lufs": -23.0,
+   "peak": -3.3,
+   "what": "The phrase"
+  },
+  "la-h3-mid": {
+   "id": "la-h3-mid",
+   "label": "+ 3, the knock by key: the best",
+   "kind": "midmf",
+   "audio": "audio/la-h3-mid.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "The middle, mf"
+  },
+  "la-h3-lows": {
+   "id": "la-h3-lows",
+   "label": "+ 3, the knock by key: the best",
+   "kind": "lows",
+   "audio": "audio/la-h3-lows.mp3",
+   "lufs": -29.0,
+   "peak": -6.2,
+   "what": "Low notes alone"
+  },
+  "la-h3-top": {
+   "id": "la-h3-top",
+   "label": "+ 3, the knock by key: the best",
+   "kind": "top",
+   "audio": "audio/la-h3-top.mp3",
+   "lufs": -24.2,
+   "peak": -1.0,
+   "what": "Top two octaves"
+  },
+  "la-x1-ph": {
+   "id": "la-x1-ph",
+   "label": "The best without 1 (round 11's treble at the player)",
+   "kind": "alone",
+   "audio": "audio/la-x1-ph.mp3",
+   "lufs": -23.0,
+   "peak": -3.2,
+   "what": "The phrase"
+  },
+  "la-x1-mid": {
+   "id": "la-x1-mid",
+   "label": "The best without 1 (round 11's treble at the player)",
+   "kind": "midmf",
+   "audio": "audio/la-x1-mid.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "The middle, mf"
+  },
+  "la-x1-lows": {
+   "id": "la-x1-lows",
+   "label": "The best without 1 (round 11's treble at the player)",
+   "kind": "lows",
+   "audio": "audio/la-x1-lows.mp3",
+   "lufs": -29.0,
+   "peak": -6.3,
+   "what": "Low notes alone"
+  },
+  "la-x1-top": {
+   "id": "la-x1-top",
+   "label": "The best without 1 (round 11's treble at the player)",
+   "kind": "top",
+   "audio": "audio/la-x1-top.mp3",
+   "lufs": -24.6,
+   "peak": -1.0,
+   "what": "Top two octaves"
+  },
+  "la-x2-ph": {
+   "id": "la-x2-ph",
+   "label": "The best without 2 (round 11's lid)",
+   "kind": "alone",
+   "audio": "audio/la-x2-ph.mp3",
+   "lufs": -23.0,
+   "peak": -2.8,
+   "what": "The phrase"
+  },
+  "la-x2-mid": {
+   "id": "la-x2-mid",
+   "label": "The best without 2 (round 11's lid)",
+   "kind": "midmf",
+   "audio": "audio/la-x2-mid.mp3",
+   "lufs": -29.0,
+   "peak": -15.9,
+   "what": "The middle, mf"
+  },
+  "la-x2-lows": {
+   "id": "la-x2-lows",
+   "label": "The best without 2 (round 11's lid)",
+   "kind": "lows",
+   "audio": "audio/la-x2-lows.mp3",
+   "lufs": -29.0,
+   "peak": -6.8,
+   "what": "Low notes alone"
+  },
+  "la-x2-top": {
+   "id": "la-x2-top",
+   "label": "The best without 2 (round 11's lid)",
+   "kind": "top",
+   "audio": "audio/la-x2-top.mp3",
+   "lufs": -24.3,
+   "peak": -1.0,
+   "what": "Top two octaves"
+  }
+ },
  "rungs": [
   [
    "b12",
