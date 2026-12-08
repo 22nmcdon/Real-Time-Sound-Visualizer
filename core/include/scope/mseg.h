@@ -174,6 +174,7 @@ class Mseg {
   void reset(double to) { idle_ = true; holding_ = false; held_ = false; value_ = to; velocity_ = 1; scale_ = 1; scaleLeft_ = 0; seg_ = 0; x_ = 0; }
 
   double level() const { return value_ * scale_; }
+  double scale() const { return scale_; }  // the velocity's share of the level, as it glides (a test reads it)
   double velocity() const { return velocity_; }
   // The old envelope's five stages, for what reads them (a voice let go and
   // silent, the Envelope card's dot): before the sustain point the delay and

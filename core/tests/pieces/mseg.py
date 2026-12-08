@@ -34,8 +34,8 @@ def run(kit):
     def trace(text, where=False):
         out = kit.run("mseg_cpp", text, *(["new", "--where"] if where else ["new"])).split("\n")
         rows = [l.split() for l in out if l.strip()]
-        return [(float.fromhex(w[0]), int(w[1]), int(w[2]), float(w[3])) if where else (float.fromhex(w[0]), int(w[1]))
-                for w in rows]
+        return [(float.fromhex(w[0]), int(w[1]), int(w[2]), float(w[3]), float.fromhex(w[4])) if where
+                else (float.fromhex(w[0]), int(w[1])) for w in rows]
 
     def old_trace(text):
         out = kit.run("mseg_cpp", text, "old").split("\n")
@@ -50,7 +50,13 @@ def run(kit):
             "let go in the attack": [(0, "gate 1 0.8"), (ms(a / 2), "gate 0")],
             "let go in the decay": [(0, "gate 1 0.8"), (ms(a + d / 2) + 1, "gate 0")],
             "let go in the sustain": [(0, "gate 1 0.8"), (ms(held), "gate 0")],
-            "retriggered in the release": [(0, "gate 1 0.8"), (ms(held), "gate 0"), (ms(held + r / 2) + 1, "gate 1 0.5")],
+            # Struck again at the velocity it was struck at. Until 7 Dec this struck at 0.5 and held the new
+            # engine to the old one's step there - the level times the change of velocity, in one sample,
+            # which was the owner's click in Dyad and Mono. The new engine carries the level into the new
+            # velocity instead (Mseg::gate), so a change of velocity on a running envelope cannot be the old
+            # one's to the bit; that case is held to its own law below, and at one velocity, here, nothing
+            # moved, which is what this fixture now proves.
+            "retriggered in the release": [(0, "gate 1 0.8"), (ms(held), "gate 0"), (ms(held + r / 2) + 1, "gate 1 0.8")],
             # Opened from full scale, as a generator let go of its gate is: the
             # attack is already past its end and jumps, as the old one's did.
             "opened from full scale": [(0, "reset 1"), (1, "gate 1 0.9"), (ms(held), "gate 0"),
@@ -79,6 +85,82 @@ def run(kit):
                                               % (name, rate, a, d, s, r, got[1], got[2], got[3]))
     check("the decoded old shape plays the old envelope to the bit: %d runs, every stage let go, retriggered, legato, knobs moved"
           % runs, not parted, "; ".join(parted[:3]))
+
+    # --- a change of velocity on a running envelope: its own law, not the old envelope's (7 Dec) ---
+    # The one case taken out of the claim above, with the owner's word: struck again in the release at
+    # another velocity. No step at the strike - the level moves by under 1 per cent of itself in the first
+    # sample, where the old envelope stepped by the level times the change (37.5 per cent from 0.8 to 0.5)
+    # - except where the attack is 0 ms and the level is under the new peak, an instant attack being a
+    # step by its own law, as it is from silence. Under the new peak, the level climbs from where it was to
+    # the new note's peak; over it, the velocity's scale walks in a straight line from the level heard to
+    # the new velocity's and is on it exactly kVelocityGlideMs (10 ms) after the strike, one step before
+    # not. Two families: struck at 0.5 halfway through a release from a sustain of a half (under the peak),
+    # and struck at 0.3 an eighth of the way through a release from full (over it).
+    import os, shutil, subprocess
+    from pieces.kit import BUILD, HERE, INCLUDE
+
+    def raw(exe, text, *args):
+        path = os.path.join(BUILD, "mseg-law-%d.txt" % (abs(hash((exe, text))) % 10**9))
+        with open(path, "w") as f: f.write(text + "\n")
+        out = subprocess.run([exe, *args, path], check=True, capture_output=True, text=True).stdout
+        os.remove(path)
+        return out
+
+    def law_trace(exe, text):
+        rows = [l.split() for l in raw(exe, text, "new", "--where").split("\n") if l.strip()]
+        return [(float.fromhex(w[0]), float.fromhex(w[4])) for w in rows]
+
+    def law(exe):
+        """Each fixture's verdict: (name, kept) - whether the new law holds there."""
+        out = []
+        for rate in (44100, 48000):
+            ms = lambda t: int(round(t * rate / 1000))
+            n = int(round(0.010 * rate))
+            for a in (0, 100, 200):
+                for d in (500, 1000):
+                    for r in (1000, 2000):
+                        for sus, v1, v2, when in ((0.5, 0.8, 0.5, 0.5), (1, 1.0, 0.3, 0.125)):
+                            held = a + d + 60
+                            at = ms(held + r * when) + 1
+                            events = [(0, "gate 1 %r" % v1), (ms(held), "gate 0"), (at, "gate 1 %r" % v2)]
+                            rows = law_trace(exe, script(rate, a, d, sus, r, events, at + ms(a + d) + 2 * n))
+                            heard = rows[at - 1][0]
+                            name = "%d Hz, A %r D %r R %r, %r over %r" % (rate, a, d, r, v2, v1)
+                            step = abs(rows[at][0] - heard)
+                            if heard > v2:
+                                sc = [rows[at + k][1] for k in range(n)]
+                                line = all(abs(sc[k] - (heard + (v2 - heard) * (k + 1) / n)) < 1e-12 for k in range(n - 1))
+                                ok = step <= 0.01 * heard and sc[-1] == v2 and sc[-2] != v2 and line
+                                out.append(("over the peak, " + name, ok, "step %.3g of %.3g; scale at 10 ms %r" % (step, heard, sc[-1])))
+                            else:
+                                top = max(x[0] for x in rows[at:at + ms(a) + 3])
+                                ok = (a == 0 or step <= 0.01 * heard) and abs(top - v2) < 1e-12
+                                out.append(("under the peak, " + name, ok, "step %.3g of %.3g; peak %r" % (step, heard, top)))
+        return out
+
+    kept = law(kit.build("mseg_cpp"))
+    broke = [k for k in kept if not k[1]]
+    check("a change of velocity on a running envelope keeps its own law: %d runs, no step, the new peak, the 10 ms glide over it"
+          % len(kept), not broke, "; ".join("%s: %s" % (k[0], k[2]) for k in broke[:3]))
+    # Its nulls: on the core with the carry taken out (the old step put back) the law fails wherever it
+    # can see the step - every run but the 0 ms attacks under the peak, which step by their own law -
+    # and at one velocity the same release struck again is the old envelope's to the bit (the grid above).
+    root = os.path.join(BUILD, "mseg-law-unfixed")
+    if os.path.isdir(root): shutil.rmtree(root)
+    shutil.copytree(INCLUDE, os.path.join(root, "include"))
+    path = os.path.join(root, "include", "scope", "mseg.h")
+    text = open(path, encoding="utf-8").read()
+    old_if = "      if (heardAt > 0 && heardAt != scale_ && value_ != 0) {"
+    assert text.count(old_if) == 1, "mseg.h: the carry the null takes out is not where it expects"
+    open(path, "w", encoding="utf-8").write(text.replace(old_if, "      if (false) {"))
+    exe = os.path.join(root, "mseg_cpp")
+    subprocess.run(["g++", "-std=c++17", "-O2", "-I", os.path.join(root, "include"), os.path.join(HERE, "tools", "mseg_cpp.cpp"),
+                    "-o", exe], check=True)
+    seen = [k for k in law(exe) if not (k[0].startswith("under") and ", A 0 " in k[0])]
+    null("without the carry the law fails in every run that can see the step: %d of %d" % (sum(not k[1] for k in seen), len(seen)),
+         all(not k[1] for k in seen), "; ".join(k[0] for k in seen if k[1])[:300])
+    one = both(script(48000, 100, 500, 0.5, 1000, [(0, "gate 1 0.8"), (31680, "gate 0"), (55681, "gate 1 0.8")], 120000))
+    null("and the same release struck again at one velocity is the old envelope's to the bit", one[0] == "same", " ".join(one))
 
     # The nulls: the release's aim made relative misses once a key comes up
     # before the sustain, and the attack's bend as a midpoint of 0.710 - the

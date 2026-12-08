@@ -7,7 +7,7 @@
 //   reset 0                 at 0 gate 1 0.8         (also delayMs, holdMs)
 //
 // `mseg_cpp old <file>` plays envelope.h's Envelope, `mseg_cpp new <file>`
-// mseg.h's Mseg; `new` with `--where` adds the segment, its progress and the stage.
+// mseg.h's Mseg; `new` with `--where` adds the stage, the segment, its progress and the velocity's scale.
 // `mseg_cpp both <file>` plays the two side by side and prints only `same <n>`,
 // or where they first part: `differ <i> <old> <new>` (the levels and stages).
 // `mseg_cpp parse <text>` prints what a shape reads as.
@@ -127,7 +127,7 @@ int main(int argc, char** argv) {
     if (old) { const double v = old->step(); std::printf("%a %d\n", v, static_cast<int>(old->stage())); }
     else {
       const double v = mseg->step();
-      if (where) std::printf("%a %d %d %.6f\n", v, static_cast<int>(mseg->stage()), mseg->segment(), mseg->progress());
+      if (where) std::printf("%a %d %d %.6f %a\n", v, static_cast<int>(mseg->stage()), mseg->segment(), mseg->progress(), mseg->scale());
       else std::printf("%a %d\n", v, static_cast<int>(mseg->stage()));
     }
   }
