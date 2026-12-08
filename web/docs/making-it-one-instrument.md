@@ -33,6 +33,8 @@ tests, each one checkable:
 | What makes the synth worth having | **Proposed:** only what needs an ink the loop can reach; the synth is the effect plus those (see *What only the synth can do*) |
 | What the plugin's host parameters become | **Rule:** none is removed until its replacement exists, and saved automation maps across (see *Removing things properly*) |
 | What "the picture always affects the sound" means | **Proposed:** the picture *steers* the sound, by reading back the phosphor; the picture-is-the-sound rule is kept, as coherence rather than identity (see Question 2) |
+| Whether a voice gets its own editor (the piano, then the organ) | **Proposed** (7 Dec, the owner's question): one editor for whatever voice the Generator plays, opened from its line; see *Voices worth editing* |
+| A rotary speaker | **Proposed** (7 Dec): a rack module for any sound, the organ's first step; see *Voices worth editing* |
 
 ---
 
@@ -351,6 +353,48 @@ Harmony as geometry and touching the picture come first: one is mostly built and
 synth beautiful by construction, the other is the thing nobody else does. The
 self-sustaining loop, cross-scan and the sidechain through the screen all wait on the Scan
 experiment.
+
+
+## Voices worth editing
+
+*Proposed, 7 Dec, from the owner's question whether the piano should have its own editor,
+and the organ after it. Nothing is built; the piano is still a listening study
+(`web/docs/lead-over-bed.md`).*
+
+The test above fails a voice editor taken alone: a better piano is another way to make a
+sound. It is proposed anyway, and the reason has to hold for each control rather than for
+the editor. A voice is the ink: it is what Scan reads from and what the Picture's pushes
+move, so a control on it is one the loop can reach, provided it is a modulation
+destination like any knob. A control that only the hand can move is a setting, and goes.
+The owner's call whether that is enough.
+
+What is proposed:
+
+- **One editor, filled by the voice.** Not a piano editor, then an organ editor: the
+  Generator's line for a shape keeps its one knob on show (the piano's Hammer, as the
+  study planned), and an arrow opens the rest over the tabs, as a rack module's arrow
+  and a modulation card's editor already do. It fits at 960x600 without scrolling, holds
+  no control twice, and is not a window of its own.
+- **Only controls the rounds have shown change the sound at every step.** For the piano
+  that list is the study's, after four rounds: Hammer, the knock through the frame, the
+  undamped strings' resonance, the unison's detune, the width (mid and side), and
+  perhaps the stretch. Each a modulation destination; none a laid-on noise (round 3
+  found those were the clicks).
+- **When.** In the build that ports the piano into the core, not before: the port, its
+  parity and its cost in the governor are the large piece; the editor is small beside
+  them.
+
+**The organ** goes the same way as the piano: one research round, then listening rounds.
+Its realism lives elsewhere than the piano's, roughly in this order. First the rotary
+speaker, which is proposed as a rack module rather than a part of the organ, since it is
+as much a sound for the piano or a pad, and it is stereo and moving, which draws a figure
+where a static voice draws a line. Then key click and percussion: the click is meant, so
+the click measures (`core/tests/pieces/clicks.py`) would have to set it aside on purpose
+rather than call the organ's character a fault. Then the tonewheels' own departures from
+a sine, their leakage and taper, then the scanner vibrato and chorus and the overdrive.
+The drawbars stay sliders on show; those four go in the organ's side of the one editor.
+The owner plays a real organ into the instrument as well, so this is for the synth
+without it. After the piano's port and the playing fixes.
 
 ---
 
