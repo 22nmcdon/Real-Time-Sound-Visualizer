@@ -9694,3 +9694,19 @@ whenever the lower hand's Picture was above nought. Things a future reader would
   ran the other's shaper at nought - not the identity, since it is oversampled. Each route says which
   hands it can reach (`Route::reachA`, `reachB`), from its depths before the fade, and from the loop's
   parts each block because a move of the Picture amount rewrites them in place. `handshaper.py`.
+
+## A rotary speaker's study: the pair is a figure, and a mono test that averages (8 Dec)
+
+`web/docs/rotary-speaker.md` and `web/docs/listening/rotary/`, a prototype only. Two things it found
+that apply beyond it:
+
+- **The instrument's heard pair does not sum to mono cleanly, by design.** It draws a figure, so its
+  channels differ in phase: summed, the bank's sounds lose 6 to 10 dB in their worst third of an octave
+  (the Drawbar organ's chord 10.4, Slow pad 7.9, Felt piano 8.2) and 0.7 to 1.4 LU. A module that
+  sums its input, as a Leslie's single input does, colours every sound and flattens every figure into
+  a line before it does anything. The prototype runs a cabinet a channel on one pair of rotors
+  instead. Any future module that wants "the mono signal" should measure this first.
+- **A mono test averaged over seconds and thirds of an octave misses a comb that moves.** The
+  research's test (the worst band of (L + R) / 2 over 10 s) passed a spaced pair at 1.24 dB that,
+  read every 85 ms, loses 2.78 dB at its 95th percentile. `measures.py`'s `windowed` reads both.
+

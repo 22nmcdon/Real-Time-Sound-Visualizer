@@ -1,0 +1,820 @@
+{
+ "target": -20.0,
+ "sources": {
+  "chord": [
+   "Drawbar organ, a C chord held",
+   "Settled: 888000000, the first three drawbars out, five notes held 15.5 s"
+  ],
+  "line": [
+   "Drawbar organ, a line over a fifth",
+   "Settled: a tune in quavers at 120 over a held C and G"
+  ],
+  "pad": [
+   "Slow pad, a chord held",
+   "Breathing: the low-passed saw with the picture at full, an A minor chord held 9.5 s"
+  ],
+  "piano": [
+   "Felt piano, a line",
+   "Settled: a phrase over a held chord, for a sound that is not an organ"
+  ]
+ },
+ "clips": [
+  {
+   "id": "dry-chord",
+   "source": "chord",
+   "title": "The organ, dry",
+   "group": "speeds",
+   "settings": null,
+   "changes": null,
+   "lufs": -7.128129056637437,
+   "gain_db": -12.871870943362563,
+   "matched": -20.0,
+   "peak": 0.3271213162642377,
+   "mono": 10.383591076004311,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/dry-chord.mp3",
+   "dryLufs": -7.128129056637437
+  },
+  {
+   "id": "chorale-chord",
+   "source": "chord",
+   "title": "Chorale, held",
+   "group": "speeds",
+   "settings": {
+    "speed": 0
+   },
+   "changes": null,
+   "lufs": -8.20953985326402,
+   "gain_db": -11.79046014673598,
+   "matched": -20.0,
+   "peak": 0.4115323912812755,
+   "mono": 8.494865881109671,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/chorale-chord.mp3",
+   "dryLufs": -7.128129056637437
+  },
+  {
+   "id": "tremolo-chord",
+   "source": "chord",
+   "title": "Tremolo, held",
+   "group": "speeds",
+   "settings": {
+    "speed": 1
+   },
+   "changes": null,
+   "lufs": -8.126669652200297,
+   "gain_db": -11.873330347799701,
+   "matched": -20.0,
+   "peak": 0.436173649548837,
+   "mono": 8.318610490603389,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/tremolo-chord.mp3",
+   "dryLufs": -7.128129056637437
+  },
+  {
+   "id": "switch-chord",
+   "source": "chord",
+   "title": "Chorale, tremolo at 3 s, chorale at 9 s",
+   "group": "speeds",
+   "settings": {
+    "speed": 0
+   },
+   "changes": [
+    [
+     3.0,
+     "speed",
+     1
+    ],
+    [
+     9.0,
+     "speed",
+     0
+    ]
+   ],
+   "lufs": -8.213085379491,
+   "gain_db": -11.786914620508998,
+   "matched": -20.0,
+   "peak": 0.4434629186504604,
+   "mono": 8.251460771724675,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/switch-chord.mp3",
+   "dryLufs": -7.128129056637437
+  },
+  {
+   "id": "brake-chord",
+   "source": "chord",
+   "title": "Tremolo, the brake at 5 s, let off at 10 s",
+   "group": "speeds",
+   "settings": {
+    "speed": 1
+   },
+   "changes": [
+    [
+     0.0,
+     "speed",
+     1
+    ],
+    [
+     5.0,
+     "brake",
+     1
+    ],
+    [
+     10.0,
+     "brake",
+     0
+    ]
+   ],
+   "lufs": -8.22175540608068,
+   "gain_db": -11.77824459391932,
+   "matched": -20.0,
+   "peak": 0.4043347841246974,
+   "mono": 7.665780551258786,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/brake-chord.mp3",
+   "dryLufs": -7.128129056637437
+  },
+  {
+   "id": "sweep-chord",
+   "source": "chord",
+   "title": "Speed turned from 0 to 100 over 10 s, from 1 s",
+   "group": "speeds",
+   "settings": {
+    "speed": 0
+   },
+   "changes": "a sweep",
+   "lufs": -8.177628242863578,
+   "gain_db": -11.82237175713642,
+   "matched": -20.0,
+   "peak": 0.4448081933829695,
+   "mono": 8.118468630560098,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/sweep-chord.mp3",
+   "dryLufs": -7.128129056637437
+  },
+  {
+   "id": "rung1",
+   "source": "line",
+   "title": "1. The horn's Doppler only",
+   "group": "ladder",
+   "settings": {
+    "level": 0,
+    "drum": 0,
+    "reflections": 0,
+    "speed": 1
+   },
+   "changes": null,
+   "lufs": -12.86448272079833,
+   "gain_db": -7.13551727920167,
+   "matched": -19.999999999999996,
+   "peak": 0.31222882318034356,
+   "mono": 10.579601767874845,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/rung1.mp3",
+   "dryLufs": -12.03387493512739
+  },
+  {
+   "id": "rung2",
+   "source": "line",
+   "title": "2. + its level and lowpass by angle",
+   "group": "ladder",
+   "settings": {
+    "drum": 0,
+    "reflections": 0,
+    "speed": 1
+   },
+   "changes": null,
+   "lufs": -12.772988041277017,
+   "gain_db": -7.227011958722983,
+   "matched": -20.0,
+   "peak": 0.32151252806320646,
+   "mono": 7.604491379403171,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/rung2.mp3",
+   "dryLufs": -12.03387493512739
+  },
+  {
+   "id": "rung3",
+   "source": "line",
+   "title": "3. + the drum",
+   "group": "ladder",
+   "settings": {
+    "reflections": 0,
+    "speed": 1
+   },
+   "changes": null,
+   "lufs": -13.082105913134473,
+   "gain_db": -6.917894086865527,
+   "matched": -19.999999999999996,
+   "peak": 0.3683080667080961,
+   "mono": 7.657046405724341,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/rung3.mp3",
+   "dryLufs": -12.03387493512739
+  },
+  {
+   "id": "rung4",
+   "source": "line",
+   "title": "4. + the reflections (the whole speaker, Drive 0)",
+   "group": "ladder",
+   "settings": {
+    "speed": 1
+   },
+   "changes": null,
+   "lufs": -13.221852945925319,
+   "gain_db": -6.778147054074681,
+   "matched": -19.999999999999996,
+   "peak": 0.3722667951181412,
+   "mono": 7.1970350682231645,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/rung4.mp3",
+   "dryLufs": -12.03387493512739
+  },
+  {
+   "id": "rung5",
+   "source": "line",
+   "title": "5. + the amp (Drive 0.6)",
+   "group": "ladder",
+   "settings": {
+    "drive": 0.6,
+    "amp": 1,
+    "speed": 1
+   },
+   "changes": null,
+   "lufs": -13.13662187226894,
+   "gain_db": -6.86337812773106,
+   "matched": -19.999999999999996,
+   "peak": 0.3469935234206798,
+   "mono": 6.9904745703019735,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/rung5.mp3",
+   "dryLufs": -12.03387493512739
+  },
+  {
+   "id": "minusDoppler",
+   "source": "line",
+   "title": "Whole, less the Doppler",
+   "group": "minus",
+   "settings": {
+    "doppler": 0,
+    "speed": 1
+   },
+   "changes": null,
+   "lufs": -13.561650186838301,
+   "gain_db": -6.4383498131616985,
+   "matched": -20.0,
+   "peak": 0.37946293728575875,
+   "mono": 8.957693241690821,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/minusDoppler.mp3",
+   "dryLufs": -12.03387493512739
+  },
+  {
+   "id": "minusLevel",
+   "source": "line",
+   "title": "Whole, less the level and lowpass",
+   "group": "minus",
+   "settings": {
+    "level": 0,
+    "speed": 1
+   },
+   "changes": null,
+   "lufs": -13.14921672218251,
+   "gain_db": -6.85078327781749,
+   "matched": -19.999999999999996,
+   "peak": 0.37213110186376847,
+   "mono": 10.648572979232487,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/minusLevel.mp3",
+   "dryLufs": -12.03387493512739
+  },
+  {
+   "id": "minusDrum",
+   "source": "line",
+   "title": "Whole, less the drum",
+   "group": "minus",
+   "settings": {
+    "drum": 0,
+    "speed": 1
+   },
+   "changes": null,
+   "lufs": -13.045254260386375,
+   "gain_db": -6.9547457396136245,
+   "matched": -19.999999999999996,
+   "peak": 0.31249114957794655,
+   "mono": 7.1572848673598655,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/minusDrum.mp3",
+   "dryLufs": -12.03387493512739
+  },
+  {
+   "id": "minusRefl",
+   "source": "line",
+   "title": "Whole, less the reflections",
+   "group": "minus",
+   "settings": {
+    "reflections": 0,
+    "speed": 1
+   },
+   "changes": null,
+   "lufs": -13.082105913134473,
+   "gain_db": -6.917894086865527,
+   "matched": -19.999999999999996,
+   "peak": 0.3683080667080961,
+   "mono": 7.657046405724341,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/minusRefl.mp3",
+   "dryLufs": -12.03387493512739
+  },
+  {
+   "id": "dry-line",
+   "source": "line",
+   "title": "The organ line, dry",
+   "group": "ladder",
+   "settings": null,
+   "changes": null,
+   "lufs": -12.03387493512739,
+   "gain_db": -7.96612506487261,
+   "matched": -20.0,
+   "peak": 0.29723906364423286,
+   "mono": 10.591598257736923,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/dry-line.mp3",
+   "dryLufs": -12.03387493512739
+  },
+  {
+   "id": "mics-co",
+   "source": "chord",
+   "title": "Coincident (the default)",
+   "group": "mics",
+   "settings": {
+    "speed": 0
+   },
+   "changes": [
+    [
+     3.0,
+     "speed",
+     1
+    ],
+    [
+     9.0,
+     "speed",
+     0
+    ]
+   ],
+   "lufs": -8.213085379491,
+   "gain_db": -11.786914620508998,
+   "matched": -20.0,
+   "peak": 0.4434629186504604,
+   "mono": 8.251460771724675,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/mics-co.mp3",
+   "dryLufs": -7.128129056637437
+  },
+  {
+   "id": "mics-co-mono",
+   "source": "chord",
+   "title": "Coincident (the default), folded to mono",
+   "group": "mics",
+   "settings": {
+    "speed": 0
+   },
+   "changes": [
+    [
+     3.0,
+     "speed",
+     1
+    ],
+    [
+     9.0,
+     "speed",
+     0
+    ]
+   ],
+   "lufs": -8.991271825464175,
+   "gain_db": -11.008728174535825,
+   "matched": -19.999999999999996,
+   "peak": 0.4063546290003605,
+   "mono": null,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/mics-co-mono.mp3",
+   "dryLufs": -7.128129056637437
+  },
+  {
+   "id": "mics-sp",
+   "source": "chord",
+   "title": "Spaced",
+   "group": "mics",
+   "settings": {
+    "spaced": 1,
+    "speed": 0
+   },
+   "changes": [
+    [
+     3.0,
+     "speed",
+     1
+    ],
+    [
+     9.0,
+     "speed",
+     0
+    ]
+   ],
+   "lufs": -8.061273941816815,
+   "gain_db": -11.938726058183185,
+   "matched": -20.0,
+   "peak": 0.4182299146910622,
+   "mono": 6.150759227304761,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/mics-sp.mp3",
+   "dryLufs": -7.128129056637437
+  },
+  {
+   "id": "mics-sp-mono",
+   "source": "chord",
+   "title": "Spaced, folded to mono",
+   "group": "mics",
+   "settings": {
+    "spaced": 1,
+    "speed": 0
+   },
+   "changes": [
+    [
+     3.0,
+     "speed",
+     1
+    ],
+    [
+     9.0,
+     "speed",
+     0
+    ]
+   ],
+   "lufs": -8.831819927930692,
+   "gain_db": -11.168180072069308,
+   "matched": -19.999999999999996,
+   "peak": 0.42014339119637095,
+   "mono": null,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/mics-sp-mono.mp3",
+   "dryLufs": -7.128129056637437
+  },
+  {
+   "id": "mics-one",
+   "source": "chord",
+   "title": "One input (the pair summed, as a Leslie has)",
+   "group": "mics",
+   "settings": {
+    "mono": 1,
+    "speed": 0
+   },
+   "changes": [
+    [
+     3.0,
+     "speed",
+     1
+    ],
+    [
+     9.0,
+     "speed",
+     0
+    ]
+   ],
+   "lufs": -8.86516903457021,
+   "gain_db": -11.134830965429789,
+   "matched": -19.999999999999996,
+   "peak": 0.43502774859632254,
+   "mono": 1.0959063266385207,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/mics-one.mp3",
+   "dryLufs": -7.128129056637437
+  },
+  {
+   "id": "mics-one-mono",
+   "source": "chord",
+   "title": "One input (the pair summed, as a Leslie has), folded to mono",
+   "group": "mics",
+   "settings": {
+    "mono": 1,
+    "speed": 0
+   },
+   "changes": [
+    [
+     3.0,
+     "speed",
+     1
+    ],
+    [
+     9.0,
+     "speed",
+     0
+    ]
+   ],
+   "lufs": -9.008674759359764,
+   "gain_db": -10.991325240640236,
+   "matched": -20.0,
+   "peak": 0.4047986547462301,
+   "mono": null,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/mics-one-mono.mp3",
+   "dryLufs": -7.128129056637437
+  },
+  {
+   "id": "dry-pad",
+   "source": "pad",
+   "title": "Slow pad, dry",
+   "group": "others",
+   "settings": null,
+   "changes": null,
+   "lufs": -9.603569450668804,
+   "gain_db": -10.396430549331196,
+   "matched": -20.0,
+   "peak": 0.3741012116307013,
+   "mono": 7.848118021270661,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/dry-pad.mp3",
+   "dryLufs": -9.603569450668804
+  },
+  {
+   "id": "chorale-pad",
+   "source": "pad",
+   "title": "Slow pad, chorale",
+   "group": "others",
+   "settings": {
+    "speed": 0
+   },
+   "changes": null,
+   "lufs": -11.126153740064124,
+   "gain_db": -8.873846259935876,
+   "matched": -19.999999999999996,
+   "peak": 0.5355359467039897,
+   "mono": 7.126515112169822,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/chorale-pad.mp3",
+   "dryLufs": -9.603569450668804
+  },
+  {
+   "id": "tremolo-pad",
+   "source": "pad",
+   "title": "Slow pad, tremolo",
+   "group": "others",
+   "settings": {
+    "speed": 1
+   },
+   "changes": null,
+   "lufs": -10.906117962519431,
+   "gain_db": -9.093882037480569,
+   "matched": -20.0,
+   "peak": 0.5429033157746931,
+   "mono": 7.254236632914894,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/tremolo-pad.mp3",
+   "dryLufs": -9.603569450668804
+  },
+  {
+   "id": "dry-piano",
+   "source": "piano",
+   "title": "Felt piano, dry",
+   "group": "others",
+   "settings": null,
+   "changes": null,
+   "lufs": -12.176658644184746,
+   "gain_db": -7.823341355815254,
+   "matched": -20.0,
+   "peak": 0.33380904425896923,
+   "mono": 8.193200425523997,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/dry-piano.mp3",
+   "dryLufs": -12.176658644184746
+  },
+  {
+   "id": "chorale-piano",
+   "source": "piano",
+   "title": "Felt piano, chorale",
+   "group": "others",
+   "settings": {
+    "speed": 0
+   },
+   "changes": null,
+   "lufs": -14.391224813631338,
+   "gain_db": -5.608775186368662,
+   "matched": -19.999999999999996,
+   "peak": 0.412925124929992,
+   "mono": 6.11382678689992,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/chorale-piano.mp3",
+   "dryLufs": -12.176658644184746
+  },
+  {
+   "id": "tremolo-piano",
+   "source": "piano",
+   "title": "Felt piano, tremolo",
+   "group": "others",
+   "settings": {
+    "speed": 1
+   },
+   "changes": null,
+   "lufs": -14.0936210282007,
+   "gain_db": -5.9063789717993,
+   "matched": -19.999999999999996,
+   "peak": 0.46027170959111924,
+   "mono": 6.305019524556094,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/tremolo-piano.mp3",
+   "dryLufs": -12.176658644184746
+  },
+  {
+   "id": "amp3-chord",
+   "source": "chord",
+   "title": "The chord switched, Drive 0.3",
+   "group": "amp",
+   "settings": {
+    "speed": 0,
+    "drive": 0.3,
+    "amp": 1
+   },
+   "changes": [
+    [
+     3.0,
+     "speed",
+     1
+    ],
+    [
+     9.0,
+     "speed",
+     0
+    ]
+   ],
+   "lufs": -8.91886406239449,
+   "gain_db": -11.08113593760551,
+   "matched": -19.999999999999996,
+   "peak": 0.35383120174364174,
+   "mono": 8.444965126934282,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/amp3-chord.mp3",
+   "dryLufs": -7.128129056637437
+  },
+  {
+   "id": "amp6-chord",
+   "source": "chord",
+   "title": "The chord switched, Drive 0.6",
+   "group": "amp",
+   "settings": {
+    "speed": 0,
+    "drive": 0.6,
+    "amp": 1
+   },
+   "changes": [
+    [
+     3.0,
+     "speed",
+     1
+    ],
+    [
+     9.0,
+     "speed",
+     0
+    ]
+   ],
+   "lufs": -9.666091262265379,
+   "gain_db": -10.333908737734621,
+   "matched": -19.999999999999996,
+   "peak": 0.303545138320628,
+   "mono": 8.297632120932393,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/amp6-chord.mp3",
+   "dryLufs": -7.128129056637437
+  },
+  {
+   "id": "amp10-chord",
+   "source": "chord",
+   "title": "The chord switched, Drive 1",
+   "group": "amp",
+   "settings": {
+    "speed": 0,
+    "drive": 1.0,
+    "amp": 1
+   },
+   "changes": [
+    [
+     3.0,
+     "speed",
+     1
+    ],
+    [
+     9.0,
+     "speed",
+     0
+    ]
+   ],
+   "lufs": -10.26323958351282,
+   "gain_db": -9.73676041648718,
+   "matched": -20.0,
+   "peak": 0.2981380522882109,
+   "mono": 8.030156324942837,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/amp10-chord.mp3",
+   "dryLufs": -7.128129056637437
+  },
+  {
+   "id": "amp10-line",
+   "source": "line",
+   "title": "The line at tremolo, Drive 1",
+   "group": "amp",
+   "settings": {
+    "speed": 1,
+    "drive": 1.0,
+    "amp": 1
+   },
+   "changes": null,
+   "lufs": -13.023876467519294,
+   "gain_db": -6.976123532480706,
+   "matched": -19.999999999999996,
+   "peak": 0.34537606013063576,
+   "mono": 6.6039327092062114,
+   "clicks": 0,
+   "lowClicks": 0,
+   "audio": "audio/amp10-line.mp3",
+   "dryLufs": -12.03387493512739
+  }
+ ],
+ "blind": [
+  {
+   "letter": "P",
+   "is": "noDrum",
+   "audio": "audio/blind-P.mp3",
+   "lufs": -7.92967369190598,
+   "gain_db": -12.070326308094021,
+   "mono": 8.833470925244441,
+   "clicks": 0
+  },
+  {
+   "letter": "Q",
+   "is": "whole",
+   "audio": "audio/blind-Q.mp3",
+   "lufs": -8.213085379491,
+   "gain_db": -11.786914620508998,
+   "mono": 8.251460771724675,
+   "clicks": 0
+  },
+  {
+   "letter": "R",
+   "is": "spaced",
+   "audio": "audio/blind-R.mp3",
+   "lufs": -8.061273941816815,
+   "gain_db": -11.938726058183185,
+   "mono": 6.150759227304761,
+   "clicks": 0
+  },
+  {
+   "letter": "S",
+   "is": "whole",
+   "audio": "audio/blind-S.mp3",
+   "lufs": -8.213085379491,
+   "gain_db": -11.786914620508998,
+   "mono": 8.251460771724675,
+   "clicks": 0
+  },
+  {
+   "letter": "T",
+   "is": "noRefl",
+   "audio": "audio/blind-T.mp3",
+   "lufs": -8.116315664131035,
+   "gain_db": -11.883684335868965,
+   "mono": 8.093326192140546,
+   "clicks": 0
+  }
+ ]
+}

@@ -1,0 +1,1029 @@
+{
+ "fullPeriod": 6.700167504187605,
+ "checks": [
+  {
+   "name": "the whole horn, reflections and all, turns at 6.70 Hz within 3 per cent (its envelope's period)",
+   "ok": true,
+   "detail": "6.700 Hz"
+  },
+  {
+   "name": "horn: chorale 0.80 Hz and tremolo 6.70 Hz within 3 per cent, 90 per cent of tremolo in 1.0 to 1.8 s",
+   "ok": true,
+   "detail": "slow 0.804, fast 6.700, slowAgain 0.799, rise90 1.396, fallTo10 1.950"
+  },
+  {
+   "name": "drum: chorale 0.67 Hz and tremolo 5.70 Hz within 3 per cent, up in 4 to 7 s, down to within 10 per cent of chorale in 5 to 8 s",
+   "ok": true,
+   "detail": "slow 0.669, fast 5.622, slowAgain 0.678, rise90 5.530, fallTo10 6.540"
+  },
+  {
+   "name": "the horn's Doppler at 3 kHz is r w / c within 10 per cent, sinusoidal at the rotor's rate, its pitch a quarter turn before its level",
+   "ok": true,
+   "detail": "deviation 2.498% against 2.455% (r 0.20 m at 6.700 Hz), 99% of the pitch's swing at the rotor's rate, level 90 degrees after pitch"
+  },
+  {
+   "name": "the drum: its swing at 100 Hz 10 dB under 500 Hz's, its FM at 400 Hz under a fifth of the horn's at 3 kHz",
+   "ok": true,
+   "detail": "AM 0.6 dB at 100 Hz, 10.9 dB at 500 Hz (the drum alone); FM 0.304% at 400 Hz (the drum alone), 2.498% at 3 kHz (the horn)"
+  },
+  {
+   "name": "the crossover: each branch 6 dB down at 800 Hz within 5 per cent, 12 dB an octave each way (3.2 to 6.4 kHz, 50 to 100 Hz), summing flat",
+   "ok": true,
+   "detail": "798 and 802 Hz; -12.5 and +11.9 dB an octave; the sum within 0.000 dB"
+  },
+  {
+   "name": "the mono fold, coincident: the worst third-octave deficit of (L + R) / 2 under 2 dB at every Width, fast, pink noise over 10 s",
+   "ok": true,
+   "detail": "coincident 0.25 0.15 dB (0.25 windowed); coincident 0.50 0.55 dB (0.81 windowed); coincident 0.75 1.10 dB (1.44 windowed); coincident 1.00 1.76 dB (2.07 windowed); coincident 0.50, chorale 0.54 dB (1.08 windowed); coincident 0.50, amp 0.6 0.55 dB (0.81 windowed)"
+  },
+  {
+   "name": "no clicks by the core's rule (pieces/clicks.py: above 15 kHz, and 4 to 15 kHz) through the switch, the brake and every knob turned",
+   "ok": true,
+   "detail": "0 over 10 runs (the dry sound itself 0)"
+  },
+  {
+   "name": "every 5 per cent of Speed, Mix, Width and Drive changes a sine and an organ chord by at least -50 dB of the dry (Orbit's rule)",
+   "ok": true,
+   "detail": "speed, sine -9.7 dB; mix, sine -30.7 dB; width, sine -34.5 dB; drive, sine -47.1 dB; speed, organ chord -12.5 dB; mix, organ chord -23.1 dB; width, organ chord -37.8 dB; drive, organ chord -42.6 dB"
+  },
+  {
+   "name": "the figure swings: a sine's line (the diagonal) turns through more than 20 degrees at chorale and tremolo, at Width 0.75",
+   "ok": true,
+   "detail": "sine, chorale 38.1; sine, tremolo 38.0; sine, tremolo, Width 0 0.0; sine, tremolo, Width 0.25 14.8; sine, tremolo, Width 1 44.4; sine, braked 0.1; sine, tremolo, spaced 38.2"
+  },
+  {
+   "name": "a spinning speaker keeps every preset's held note moving (late at least 0.019) and adds nothing after the key (RMS under 0.005)",
+   "ok": true,
+   "detail": "late from 0.050 to 0.415; after at most 0.0000"
+  },
+  {
+   "name": "braked, the speaker leaves every preset under the heading it had dry",
+   "ok": true,
+   "detail": "changed: none"
+  },
+  {
+   "name": "the cost under half a per cent of a core at 48 kHz, the module as recommended (coincident, no amp) (the least of five reads, each the least of five one-second rounds; the median beside it)",
+   "ok": true,
+   "detail": "coincident, chorale, no amp 0.33% (0.33%); coincident, tremolo, no amp 0.33% (0.33%); spaced, tremolo, no amp 0.35% (0.36%); coincident, tremolo, amp at nought 0.43% (0.54%); coincident, tremolo, amp at Drive 0.5 0.52% (0.70%); spaced, tremolo, amp at Drive 0.5 0.54% (0.54%)"
+  }
+ ],
+ "nulls": [
+  {
+   "name": "the same reading of a horn at 7.2 Hz",
+   "red": true,
+   "detail": "7.201 Hz"
+  },
+  {
+   "name": "a horn at 7.2 Hz is not tremolo's 6.70",
+   "red": true,
+   "detail": "slow 0.802, fast 7.200, slowAgain 0.800, rise90 1.391, fallTo10 1.912"
+  },
+  {
+   "name": "a horn twice as slow to rise misses 1.0 to 1.8 s",
+   "red": true,
+   "detail": "slow 0.805, fast 6.698, slowAgain 0.800, rise90 2.768, fallTo10 2.158"
+  },
+  {
+   "name": "a drum that slows in a third of the time misses 5 to 8 s",
+   "red": true,
+   "detail": "slow 0.669, fast 5.616, slowAgain 0.672, rise90 5.530, fallTo10 2.740"
+  },
+  {
+   "name": "a drum as quick as the horn misses 4 to 7 s",
+   "red": true,
+   "detail": "slow 0.673, fast 5.700, slowAgain 0.678, rise90 2.078, fallTo10 6.683"
+  },
+  {
+   "name": "a horn of 0.26 m read against 0.20 m's r w / c",
+   "red": true,
+   "detail": "deviation 3.223%"
+  },
+  {
+   "name": "a horn pointing at its axis puts the level a half turn from where it belongs",
+   "red": true,
+   "detail": "level 269 degrees after pitch"
+  },
+  {
+   "name": "no Doppler at all",
+   "red": true,
+   "detail": "deviation 0.0545%"
+  },
+  {
+   "name": "the drum's swing over its whole band, no 200 Hz split",
+   "red": true,
+   "detail": "AM 9.0 dB at 100 Hz, 11.2 at 500"
+  },
+  {
+   "name": "a drum with a horn's Doppler (0.6 ms)",
+   "red": true,
+   "detail": "FM 2.137% at 400 Hz"
+  },
+  {
+   "name": "a crossover at 900 Hz",
+   "red": true,
+   "detail": "898 and 902 Hz"
+  },
+  {
+   "name": "the spaced pair at Width 0.25 and 0.5, which is not mono-safe",
+   "red": true,
+   "detail": "spaced 0.25 4.19 dB (4.96 windowed); spaced 0.50 2.78 dB (4.11 windowed); spaced 1.00 1.24 dB (2.78 windowed)"
+  },
+  {
+   "name": "a pair with the right a millisecond late",
+   "red": true,
+   "detail": "19.83 dB"
+  },
+  {
+   "name": "a step of 0.02 laid into the speaker's output",
+   "red": true,
+   "detail": "1 counted"
+  },
+  {
+   "name": "a Drive held still past half way",
+   "red": true,
+   "detail": "-339.4 dB at its least"
+  },
+  {
+   "name": "Width 0 (both microphones in front) leaves the line where it was",
+   "red": true,
+   "detail": "0.00 degrees"
+  },
+  {
+   "name": "the braked speaker, stopped, leaves the line still",
+   "red": true,
+   "detail": "0.12 degrees"
+  },
+  {
+   "name": "the dry Settled presets read as moving",
+   "red": true,
+   "detail": "7 of 15 dry readings moving"
+  },
+  {
+   "name": "the same reading of the dearest way, spaced with the amp driven",
+   "red": true,
+   "detail": "0.54%"
+  }
+ ],
+ "ramp": {
+  "horn": {
+   "slow": 0.8035420696087855,
+   "fast": 6.700078553521669,
+   "slowAgain": 0.7986699345996093,
+   "rise90": 1.396276138374998,
+   "fallTo10": 1.9496287981385727
+  },
+  "drum": {
+   "slow": 0.6693264611507096,
+   "fast": 5.62242244463819,
+   "slowAgain": 0.6784278442709905,
+   "rise90": 5.530224382670909,
+   "fallTo10": 6.539969029093406
+  }
+ },
+ "doppler": {
+  "rate": 6.6998554269995845,
+  "dev": 0.02498240122769211,
+  "share": 0.9879883847086042,
+  "lead": 90.4613520329699,
+  "want": 0.024546025177347636
+ },
+ "dopplerFull": {
+  "halfSwing": 0.036488943324670876
+ },
+ "drumBand": {
+  "am100": 0.5508174893567931,
+  "am500": 10.881773834601358,
+  "am500full": 30.47879930973387,
+  "fm400": 0.003039592548527802,
+  "fm400full": 0.0033453667568948443,
+  "horn3k": 0.02498240122769211
+ },
+ "crossover": {
+  "lo6": 798.1061222622731,
+  "hi6": 801.899000089472,
+  "loSlope": -12.451265324999323,
+  "hiSlope": 11.941249915507576,
+  "sumFlat": 1.3147137972013081e-07
+ },
+ "mono": {
+  "coincident 0.25": {
+   "tenSeconds": 0.1475205158718754,
+   "windowed95": 0.2454427223346137
+  },
+  "coincident 0.50": {
+   "tenSeconds": 0.5475350592387425,
+   "windowed95": 0.8107299248574987
+  },
+  "coincident 0.75": {
+   "tenSeconds": 1.104320292099998,
+   "windowed95": 1.4378324295684852
+  },
+  "coincident 1.00": {
+   "tenSeconds": 1.7607248620427987,
+   "windowed95": 2.065166786835324
+  },
+  "spaced 0.25": {
+   "tenSeconds": 4.189723744959019,
+   "windowed95": 4.95664670821791
+  },
+  "spaced 0.50": {
+   "tenSeconds": 2.77541195512719,
+   "windowed95": 4.107944204692798
+  },
+  "spaced 1.00": {
+   "tenSeconds": 1.2422857056928358,
+   "windowed95": 2.7761349874056767
+  },
+  "coincident 0.50, chorale": {
+   "tenSeconds": 0.543339817578439,
+   "windowed95": 1.0793375682826694
+  },
+  "coincident 0.50, amp 0.6": {
+   "tenSeconds": 0.547987025314591,
+   "windowed95": 0.8067643149560985
+  }
+ },
+ "clicks": {
+  "organ chord, switched": {
+   "above15k": 0,
+   "low": 0,
+   "dryAbove15k": 0
+  },
+  "organ chord, tremolo": {
+   "above15k": 0,
+   "low": 0,
+   "dryAbove15k": 0
+  },
+  "organ chord, spaced, switched": {
+   "above15k": 0,
+   "low": 0,
+   "dryAbove15k": 0
+  },
+  "organ chord, amp 0.6, switched": {
+   "above15k": 0,
+   "low": 0,
+   "dryAbove15k": 0
+  },
+  "organ chord, mix and width turned": {
+   "above15k": 0,
+   "low": 0,
+   "dryAbove15k": 0
+  },
+  "organ line, switched": {
+   "above15k": 0,
+   "low": 0,
+   "dryAbove15k": 0
+  },
+  "organ line, tremolo": {
+   "above15k": 0,
+   "low": 0,
+   "dryAbove15k": 0
+  },
+  "organ line, spaced, switched": {
+   "above15k": 0,
+   "low": 0,
+   "dryAbove15k": 0
+  },
+  "organ line, amp 0.6, switched": {
+   "above15k": 0,
+   "low": 0,
+   "dryAbove15k": 0
+  },
+  "organ line, mix and width turned": {
+   "above15k": 0,
+   "low": 0,
+   "dryAbove15k": 0
+  }
+ },
+ "steps": {
+  "speed, sine": [
+   -9.679088619320616,
+   -8.071453452070154,
+   -7.163180081074807,
+   -5.992857929100525,
+   -4.84807598433895,
+   -3.8694785339164337,
+   -2.972511270580353,
+   -2.3307237037551696,
+   -1.9249502656930726,
+   -1.816047838969589,
+   -1.8976840364088705,
+   -2.135946508299069,
+   -2.513789247518217,
+   -3.061073858686095,
+   -3.754210895617607,
+   -4.303017791109983,
+   -4.7400713762002225,
+   -5.211301500295917,
+   -5.056025036881426,
+   -5.022012722561335
+  ],
+  "mix, sine": [
+   -30.659213533712265,
+   -30.659213510858237,
+   -30.6592135216507,
+   -30.65921356381992,
+   -30.659213489895812,
+   -30.659213538635356,
+   -30.65921351222738,
+   -30.659213519083348,
+   -30.659213531612046,
+   -30.659213547838917,
+   -30.659213492390464,
+   -30.65921354714881,
+   -30.659213528464907,
+   -30.659213515778664,
+   -30.659213537787675,
+   -30.659213509447774,
+   -30.65921355054247,
+   -30.659213504106425,
+   -30.659213526318702,
+   -30.65921350777601
+  ],
+  "width, sine": [
+   -34.46748947126021,
+   -34.46252597446487,
+   -34.452456153257195,
+   -34.436986948389944,
+   -34.41564952131512,
+   -34.38776430390525,
+   -34.352389951813215,
+   -34.30824431497061,
+   -34.25360334548823,
+   -34.18615389316984,
+   -34.10279285612579,
+   -33.999354844469416,
+   -33.8702388850486,
+   -33.707908758294636,
+   -33.502236824309065,
+   -33.23967284233873,
+   -32.90225049934195,
+   -32.46651731293296,
+   -31.902581951647395,
+   -31.173622620059383
+  ],
+  "drive, sine": [
+   -44.87583688095612,
+   -46.93384382207477,
+   -47.14074850285577,
+   -47.0981365453074,
+   -46.97940284953093,
+   -46.83925567228223,
+   -46.69915988176772,
+   -46.56823898666386,
+   -46.450331650775325,
+   -46.34681219135327,
+   -46.25785868214021,
+   -46.18306246340659,
+   -46.12173336486763,
+   -46.07306260927964,
+   -46.03620791701591,
+   -46.01033778678364,
+   -45.994655899641934,
+   -45.98841146889989,
+   -45.99090371092991,
+   -46.001481965729965
+  ],
+  "speed, organ chord": [
+   -12.504707104396488,
+   -11.35725464032394,
+   -10.488932030341076,
+   -9.515244342561548,
+   -8.441731196136399,
+   -7.589496881266063,
+   -6.7600394125457886,
+   -6.146454884542507,
+   -5.74056241510376,
+   -5.556327665188131,
+   -5.565916753253814,
+   -5.666126950396487,
+   -5.90495204030006,
+   -6.366144845529693,
+   -6.932064354010878,
+   -7.455992067151645,
+   -8.01262967273267,
+   -8.560744590180864,
+   -8.47803473423329,
+   -8.541961046562026
+  ],
+  "mix, organ chord": [
+   -23.07359874635912,
+   -23.073598748549557,
+   -23.073598728467015,
+   -23.07359875435903,
+   -23.07359875046184,
+   -23.073598738533285,
+   -23.073598732972613,
+   -23.073598762422847,
+   -23.07359871987439,
+   -23.07359875999531,
+   -23.073598736903783,
+   -23.07359873935381,
+   -23.07359875353837,
+   -23.07359874367353,
+   -23.07359873749884,
+   -23.073598751880958,
+   -23.073598736119155,
+   -23.073598744647615,
+   -23.073598735629574,
+   -23.07359876856794
+  ],
+  "width, organ chord": [
+   -37.80071264511078,
+   -37.79576517631429,
+   -37.7851128651822,
+   -37.76845898373268,
+   -37.74532543829222,
+   -37.71500346435773,
+   -37.676563199974446,
+   -37.628693712516665,
+   -37.569666567025216,
+   -37.4971780963319,
+   -37.408122485387665,
+   -37.29837983886705,
+   -37.16240564820458,
+   -36.99276872052323,
+   -36.77952179123756,
+   -36.50935598553649,
+   -36.16461826193297,
+   -35.72223486335402,
+   -35.15257726933583,
+   -34.41887812996822
+  ],
+  "drive, organ chord": [
+   -39.980986097397356,
+   -37.87832735741255,
+   -36.67190286202087,
+   -36.18402066758493,
+   -36.082789707338904,
+   -36.21014640853056,
+   -36.48063269837216,
+   -36.84354771632412,
+   -37.26678409894487,
+   -37.72900790115701,
+   -38.21550454243092,
+   -38.71581386809703,
+   -39.222310978902854,
+   -39.72931703470424,
+   -40.23252944346253,
+   -40.728641187986824,
+   -41.21508970486781,
+   -41.689878865299235,
+   -42.15146364441816,
+   -42.59866224674174
+  ]
+ },
+ "picture": {
+  "sine, chorale": {
+   "tiltRange": 38.10018176960041
+  },
+  "sine, tremolo": {
+   "tiltRange": 37.96024632068368
+  },
+  "sine, tremolo, Width 0": {
+   "tiltRange": 0.0
+  },
+  "sine, tremolo, Width 0.25": {
+   "tiltRange": 14.790160750754097
+  },
+  "sine, tremolo, Width 1": {
+   "tiltRange": 44.38492489744988
+  },
+  "sine, braked": {
+   "tiltRange": 0.11666377664856853
+  },
+  "sine, tremolo, spaced": {
+   "tiltRange": 38.170750331563596
+  },
+  "organ, off": {
+   "late": 0.0021232510408620607,
+   "early": 0.0646487029155254
+  },
+  "organ, chorale": {
+   "late": 0.10395000078758568,
+   "early": 0.12242362753638243
+  },
+  "organ, half": {
+   "late": 0.24754671535592293,
+   "early": 0.0854631455339921
+  },
+  "organ, tremolo": {
+   "late": 0.21138347372220812,
+   "early": 0.24020213872457694
+  },
+  "organ, tremolo, Width 0": {
+   "late": 0.31459239468775624,
+   "early": 0.34254858743296807
+  },
+  "organ, tremolo, Width 1": {
+   "late": 0.15431972644629968,
+   "early": 0.1906960517789141
+  },
+  "organ, braked": {
+   "late": 0.0019851064119925277,
+   "early": 0.06411797566828185
+  },
+  "organ, tremolo, spaced": {
+   "late": 0.20217295395556134,
+   "early": 0.2264430240610875
+  },
+  "Slow pad, off": {
+   "late": 0.017618026369053526,
+   "early": 0.32748271436789
+  },
+  "Slow pad, tremolo": {
+   "late": 0.1169197400727421,
+   "early": 0.3756869224837624
+  }
+ },
+ "cost": {
+  "coincident, chorale, no amp": {
+   "least": 0.00328,
+   "median": 0.00333,
+   "reads": [
+    0.00329,
+    0.00337,
+    0.00335,
+    0.00328,
+    0.00333
+   ]
+  },
+  "coincident, tremolo, no amp": {
+   "least": 0.00329,
+   "median": 0.00329,
+   "reads": [
+    0.00329,
+    0.00332,
+    0.00329,
+    0.00338,
+    0.00329
+   ]
+  },
+  "spaced, tremolo, no amp": {
+   "least": 0.00353,
+   "median": 0.00358,
+   "reads": [
+    0.00358,
+    0.00353,
+    0.0037,
+    0.00608,
+    0.00354
+   ]
+  },
+  "coincident, tremolo, amp at nought": {
+   "least": 0.00428,
+   "median": 0.00539,
+   "reads": [
+    0.00727,
+    0.00641,
+    0.00428,
+    0.00539,
+    0.00435
+   ]
+  },
+  "coincident, tremolo, amp at Drive 0.5": {
+   "least": 0.0052,
+   "median": 0.00703,
+   "reads": [
+    0.00704,
+    0.00528,
+    0.00703,
+    0.0052,
+    0.00707
+   ]
+  },
+  "spaced, tremolo, amp at Drive 0.5": {
+   "least": 0.00539,
+   "median": 0.0054,
+   "reads": [
+    0.00541,
+    0.01205,
+    0.0054,
+    0.0054,
+    0.00539
+   ]
+  }
+ },
+ "honesty": {
+  "Drawbar organ [60], dry": {
+   "early": 0.05900119732185388,
+   "late": 0.0034787789975373883,
+   "afterRms": 0.0,
+   "settled": true,
+   "breathing": false
+  },
+  "Drawbar organ [60], braked": {
+   "early": 0.05932235847545972,
+   "late": 0.00352566876131669,
+   "afterRms": 0.0,
+   "settled": true,
+   "breathing": false
+  },
+  "Drawbar organ [60], chorale": {
+   "early": 0.12210598401110938,
+   "late": 0.11375139472928146,
+   "afterRms": 0.0,
+   "settled": false,
+   "breathing": true
+  },
+  "Drawbar organ [60], tremolo": {
+   "early": 0.2750595992950215,
+   "late": 0.22463417927391366,
+   "afterRms": 0.0,
+   "settled": false,
+   "breathing": true
+  },
+  "Felt piano [60], dry": {
+   "early": 0.029695940400397473,
+   "late": 0.004858612696718259,
+   "afterRms": 0.0,
+   "settled": true,
+   "breathing": false
+  },
+  "Felt piano [60], braked": {
+   "early": 0.0275941027202872,
+   "late": 0.005928212833862037,
+   "afterRms": 0.0,
+   "settled": true,
+   "breathing": false
+  },
+  "Felt piano [60], chorale": {
+   "early": 0.06062465796150563,
+   "late": 0.05277268311616419,
+   "afterRms": 0.0,
+   "settled": false,
+   "breathing": true
+  },
+  "Felt piano [60], tremolo": {
+   "early": 0.10316510564149738,
+   "late": 0.0829915450091579,
+   "afterRms": 0.0,
+   "settled": false,
+   "breathing": true
+  },
+  "Plucked wire [60], dry": {
+   "early": 0.18347872180680605,
+   "late": 0.0001326810556220904,
+   "afterRms": 3.0350929116901406e-06,
+   "settled": true,
+   "breathing": false
+  },
+  "Plucked wire [60], braked": {
+   "early": 0.18367552617126026,
+   "late": 0.00011938690830259926,
+   "afterRms": 2.8980113342850497e-06,
+   "settled": true,
+   "breathing": false
+  },
+  "Plucked wire [60], chorale": {
+   "early": 0.22476258267076452,
+   "late": 0.05170668214189945,
+   "afterRms": 1.7675006360350604e-06,
+   "settled": false,
+   "breathing": true
+  },
+  "Plucked wire [60], tremolo": {
+   "early": 0.1758405374064759,
+   "late": 0.06958110135132616,
+   "afterRms": 2.4595567345393284e-06,
+   "settled": false,
+   "breathing": true
+  },
+  "Round bass [60], dry": {
+   "early": 0.013970661594551135,
+   "late": 0.0020667431005331654,
+   "afterRms": 0.0,
+   "settled": true,
+   "breathing": false
+  },
+  "Round bass [60], braked": {
+   "early": 0.014899732971371473,
+   "late": 0.002044943144543732,
+   "afterRms": 0.0,
+   "settled": true,
+   "breathing": false
+  },
+  "Round bass [60], chorale": {
+   "early": 0.08232284318580058,
+   "late": 0.08050098998726614,
+   "afterRms": 0.0,
+   "settled": false,
+   "breathing": true
+  },
+  "Round bass [60], tremolo": {
+   "early": 0.18044394330833738,
+   "late": 0.1728563622596699,
+   "afterRms": 0.0,
+   "settled": false,
+   "breathing": true
+  },
+  "Velocity brass [60], dry": {
+   "early": 0.07524469691635279,
+   "late": 0.002823185744215962,
+   "afterRms": 6.033915900620522e-11,
+   "settled": true,
+   "breathing": false
+  },
+  "Velocity brass [60], braked": {
+   "early": 0.08401574841850072,
+   "late": 0.003491415657483554,
+   "afterRms": 5.291996609612278e-11,
+   "settled": true,
+   "breathing": false
+  },
+  "Velocity brass [60], chorale": {
+   "early": 0.14370851328049272,
+   "late": 0.1538228187288156,
+   "afterRms": 3.040995936571979e-11,
+   "settled": false,
+   "breathing": true
+  },
+  "Velocity brass [60], tremolo": {
+   "early": 0.1731490196278885,
+   "late": 0.1490810057418451,
+   "afterRms": 4.199587477936206e-11,
+   "settled": false,
+   "breathing": true
+  },
+  "Bass under the felt piano [36], dry": {
+   "early": 0.03814526445296844,
+   "late": 0.0055670258086173855,
+   "afterRms": 0.0,
+   "settled": true,
+   "breathing": false
+  },
+  "Bass under the felt piano [36], braked": {
+   "early": 0.035612192946575895,
+   "late": 0.005084867705351534,
+   "afterRms": 0.0,
+   "settled": true,
+   "breathing": false
+  },
+  "Bass under the felt piano [36], chorale": {
+   "early": 0.06757844632158538,
+   "late": 0.04967389333426819,
+   "afterRms": 0.0,
+   "settled": false,
+   "breathing": true
+  },
+  "Bass under the felt piano [36], tremolo": {
+   "early": 0.11701446874253008,
+   "late": 0.10935757896759277,
+   "afterRms": 0.0,
+   "settled": false,
+   "breathing": true
+  },
+  "Bass under the felt piano [67], dry": {
+   "early": 0.01566087342361316,
+   "late": 3.7970702418703462e-06,
+   "afterRms": 0.0,
+   "settled": true,
+   "breathing": false
+  },
+  "Bass under the felt piano [67], braked": {
+   "early": 0.022912217675761227,
+   "late": 5.479569154761971e-06,
+   "afterRms": 0.0,
+   "settled": true,
+   "breathing": false
+  },
+  "Bass under the felt piano [67], chorale": {
+   "early": 0.06858788404001302,
+   "late": 0.07999568862164197,
+   "afterRms": 0.0,
+   "settled": false,
+   "breathing": true
+  },
+  "Bass under the felt piano [67], tremolo": {
+   "early": 0.19328816027621243,
+   "late": 0.15092226345015966,
+   "afterRms": 0.0,
+   "settled": false,
+   "breathing": true
+  },
+  "Harmonic tone [60], dry": {
+   "early": 0.03836365779029111,
+   "late": 0.033873929778347786,
+   "afterRms": 1.1625681182029468e-06,
+   "settled": false,
+   "breathing": true
+  },
+  "Harmonic tone [60], braked": {
+   "early": 0.05007856084830228,
+   "late": 0.04578834295322196,
+   "afterRms": 1.007660978410997e-06,
+   "settled": false,
+   "breathing": true
+  },
+  "Harmonic tone [60], chorale": {
+   "early": 0.08881039436032052,
+   "late": 0.059562201290472544,
+   "afterRms": 6.709611568938137e-07,
+   "settled": false,
+   "breathing": true
+  },
+  "Harmonic tone [60], tremolo": {
+   "early": 0.11745899767934635,
+   "late": 0.07615146220790382,
+   "afterRms": 9.649669960346824e-07,
+   "settled": false,
+   "breathing": true
+  },
+  "Slow pad [60], dry": {
+   "early": 0.24957299464195978,
+   "late": 0.017581212008416662,
+   "afterRms": 2.004488217583746e-07,
+   "settled": false,
+   "breathing": false
+  },
+  "Slow pad [60], braked": {
+   "early": 0.23502575623948965,
+   "late": 0.01751915289136471,
+   "afterRms": 1.7721094177309497e-07,
+   "settled": false,
+   "breathing": false
+  },
+  "Slow pad [60], chorale": {
+   "early": 0.2876532134830525,
+   "late": 0.17981890890479424,
+   "afterRms": 1.1704905041022287e-07,
+   "settled": false,
+   "breathing": true
+  },
+  "Slow pad [60], tremolo": {
+   "early": 0.4024204296096725,
+   "late": 0.1780590863997472,
+   "afterRms": 1.574876816390085e-07,
+   "settled": false,
+   "breathing": true
+  },
+  "Turning fifths [48, 55], dry": {
+   "early": 0.08032722121271395,
+   "late": 0.09645186027250366,
+   "afterRms": 1.5535691477559375e-07,
+   "settled": false,
+   "breathing": true
+  },
+  "Turning fifths [48, 55], braked": {
+   "early": 0.07532808814260697,
+   "late": 0.08677624224666196,
+   "afterRms": 1.5795098093796192e-07,
+   "settled": false,
+   "breathing": true
+  },
+  "Turning fifths [48, 55], chorale": {
+   "early": 0.09313149075196316,
+   "late": 0.10575717438396505,
+   "afterRms": 1.4720506243171516e-07,
+   "settled": false,
+   "breathing": true
+  },
+  "Turning fifths [48, 55], tremolo": {
+   "early": 0.1551597443043888,
+   "late": 0.1270068501109443,
+   "afterRms": 1.5372715291606164e-07,
+   "settled": false,
+   "breathing": true
+  },
+  "Tidal glass [60], dry": {
+   "early": 0.08564217134954717,
+   "late": 0.04457568267701994,
+   "afterRms": 6.395181920624315e-07,
+   "settled": false,
+   "breathing": true
+  },
+  "Tidal glass [60], braked": {
+   "early": 0.09323043108447863,
+   "late": 0.054238582732318734,
+   "afterRms": 6.904356234128461e-07,
+   "settled": false,
+   "breathing": true
+  },
+  "Tidal glass [60], chorale": {
+   "early": 0.164913907900896,
+   "late": 0.23290702420831158,
+   "afterRms": 4.892454364572127e-07,
+   "settled": false,
+   "breathing": true
+  },
+  "Tidal glass [60], tremolo": {
+   "early": 0.23470434674090723,
+   "late": 0.22912173664039218,
+   "afterRms": 5.017952002229501e-07,
+   "settled": false,
+   "breathing": true
+  },
+  "Bass under the pad [36], dry": {
+   "early": 0.08622442414625914,
+   "late": 0.034213376310244965,
+   "afterRms": 1.05514047036944e-07,
+   "settled": false,
+   "breathing": true
+  },
+  "Bass under the pad [36], braked": {
+   "early": 0.08258655881065154,
+   "late": 0.03344209132957661,
+   "afterRms": 1.0301323124564886e-07,
+   "settled": false,
+   "breathing": true
+  },
+  "Bass under the pad [36], chorale": {
+   "early": 0.12243748037937359,
+   "late": 0.10668856593203188,
+   "afterRms": 9.466055010076927e-08,
+   "settled": false,
+   "breathing": true
+  },
+  "Bass under the pad [36], tremolo": {
+   "early": 0.20374972569444547,
+   "late": 0.14529219098814306,
+   "afterRms": 1.0067887326286176e-07,
+   "settled": false,
+   "breathing": true
+  },
+  "Bass under the pad [67], dry": {
+   "early": 0.46753161197735676,
+   "late": 0.07495310063460082,
+   "afterRms": 0.0,
+   "settled": false,
+   "breathing": true
+  },
+  "Bass under the pad [67], braked": {
+   "early": 0.47302595770307576,
+   "late": 0.09716339917780857,
+   "afterRms": 0.0,
+   "settled": false,
+   "breathing": true
+  },
+  "Bass under the pad [67], chorale": {
+   "early": 0.621638865214337,
+   "late": 0.2639913597976245,
+   "afterRms": 0.0,
+   "settled": false,
+   "breathing": true
+  },
+  "Bass under the pad [67], tremolo": {
+   "early": 0.7083276132426133,
+   "late": 0.33582015591313324,
+   "afterRms": 0.0,
+   "settled": false,
+   "breathing": true
+  },
+  "Crossed hands [48, 67], dry": {
+   "early": 0.43484781265967204,
+   "late": 0.22844929227203467,
+   "afterRms": 3.361533042178173e-07,
+   "settled": false,
+   "breathing": true
+  },
+  "Crossed hands [48, 67], braked": {
+   "early": 0.4396733298124331,
+   "late": 0.25853379116822794,
+   "afterRms": 3.3167975566178274e-07,
+   "settled": false,
+   "breathing": true
+  },
+  "Crossed hands [48, 67], chorale": {
+   "early": 0.46331416746956416,
+   "late": 0.4152630356618351,
+   "afterRms": 2.283620448923196e-07,
+   "settled": false,
+   "breathing": true
+  },
+  "Crossed hands [48, 67], tremolo": {
+   "early": 0.49578932330364395,
+   "late": 0.41071835988016986,
+   "afterRms": 2.590742539485944e-07,
+   "settled": false,
+   "breathing": true
+  },
+  "Felt piano over the bed [60], dry": {
+   "early": 0.11427992668749172,
+   "late": 0.22464378890607506,
+   "afterRms": 2.1503517334583284e-05,
+   "settled": false,
+   "breathing": true
+  },
+  "Felt piano over the bed [60], braked": {
+   "early": 0.117978731730243,
+   "late": 0.24028684476832501,
+   "afterRms": 1.7224141255202664e-05,
+   "settled": false,
+   "breathing": true
+  },
+  "Felt piano over the bed [60], chorale": {
+   "early": 0.14307106576794595,
+   "late": 0.23923614168640722,
+   "afterRms": 1.5244203185451484e-05,
+   "settled": false,
+   "breathing": true
+  },
+  "Felt piano over the bed [60], tremolo": {
+   "early": 0.2221702859137017,
+   "late": 0.33425275819704847,
+   "afterRms": 1.7634284720246204e-05,
+   "settled": false,
+   "breathing": true
+  }
+ }
+}

@@ -34,7 +34,7 @@ tests, each one checkable:
 | What the plugin's host parameters become | **Rule:** none is removed until its replacement exists, and saved automation maps across (see *Removing things properly*) |
 | What "the picture always affects the sound" means | **Proposed:** the picture *steers* the sound, by reading back the phosphor; the picture-is-the-sound rule is kept, as coherence rather than identity (see Question 2) |
 | Whether a voice gets its own editor (the piano, then the organ) | **Proposed** (7 Dec, the owner's question): one editor for whatever voice the Generator plays, opened from its line; see *Voices worth editing* |
-| A rotary speaker | **Proposed** (7 Dec): a rack module for any sound, the organ's first step; see *Voices worth editing* |
+| A rotary speaker | **Proposed** (7 Dec): a rack module for any sound, the organ's first step; see *Voices worth editing*. Designed and prototyped (8 Dec): `web/docs/rotary-speaker.md`, heard in `web/docs/listening/rotary/` |
 
 ---
 

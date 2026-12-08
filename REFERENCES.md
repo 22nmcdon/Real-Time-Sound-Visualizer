@@ -199,6 +199,40 @@ anything we took from a paper; these are where they began, as far as we know.
   from the earlier side. **Offset** delays the right channel up to 20 ms, which in mono is a comb
   whose first notch is at 1 / (2 × offset), as its line says.
 
+## The rotary speaker (8 Dec; `web/docs/rotary-speaker.md`, the study `web/docs/listening/rotary/`)
+
+All of these came through the owner's research, `web/docs/research/rotary-and-organ.md`, section 1;
+the study used their numbers and laws, never a recording or a response of theirs.
+
+- **Julius O. Smith III, Stefania Serafin, Jonathan Abel and David Berners**, "Doppler Simulation and
+  the Leslie", DAFx-02: the Doppler as a delay read at the source's distance over the speed of sound,
+  so that the shift is r·ω/c by construction, which the study's Doppler measure holds; the horn's
+  measured directivity as mostly a level drop off axis with the top falling faster; and the
+  cabinet's reflections as further read points, each with its own Doppler.
+- **Henricksen**, on the Leslie speaker, *Recording Engineer/Producer* (April 1981), as the research
+  cites it: the 800 Hz, 12 dB an octave crossover the prototype's is; the drum
+  doing "probably" nothing under 200 Hz, so the drum's swing starts there; the drum's inertia as why
+  it lags the horn.
+- **John Fisher's measured Leslie 147**, in the Hammond-Leslie FAQ 1.4.2: the speeds, 48 and 400 rpm
+  for the horn and 40 and 342 for the drum, which are the prototype's chorale and tremolo.
+- **The Leslie 147 service manual**: the drum slowing to chorale "in approximately five to eight
+  seconds", the band the drum's fall is held to.
+- **The Leslie 122H/142H owner's manual** (Hammond Suzuki): factory ramps of 1.8 and 2.4 s for the
+  horn and 7 and 5.5 s for the drum, one end of the bands the ramps are held to; and an enthusiast's
+  stopwatch on a 1967 122 (Organ Forum, "delaware dave") the other.
+- **Jyri Pekonen, Tapani Pihlajamäki and Vesa Välimäki**, DAFx-11: the spectral-delay alternative the research weighed and the study did not take,
+  since its delay does not follow r·ω/c and so cannot be held to the Doppler measure.
+- **Herrera, Hanson and Abel**, AES 127 (2009), preprint 7925, the measured rotating responses of a
+  Leslie 44W: the route to measured directivity that the owner's
+  rule closes except as numbers to fit; not used.
+- **Zach Mishur**, "Miking the Legendary Leslie Tone Cabinet" (Shure): a coincident pair on the horn
+  "collapses down to mono perfectly", the case for the coincident default and its mono test.
+- **Siegfried Linkwitz**, "Active Crossover Networks for Noncoincident Drivers", *JAES* (1976): the
+  Linkwitz-Riley pairs, second order (the crossover) and fourth (the drum's 200 Hz split), each summing
+  to an allpass so the bands come back together whole.
+- **Jont B. Allen and David A. Berkley**, "Image method for efficiently simulating small-room
+  acoustics", *JASA* 65(4) (1979): the image sources the three reflections are.
+
 ## Products and artists we compared against
 
 - **Modartt Pianoteq**: a physically modelled piano that shows modelling can be good enough to
