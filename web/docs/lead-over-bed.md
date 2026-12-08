@@ -1548,8 +1548,11 @@ untouched by the knock's cut; and from now on, changes as a ladder rather than e
 
 ### Questions for the owner
 
-1. **The thump: as now, halved, at Askenfelt's level, or gone?** (It replaces the knock question, which was this one.)
-2. **The key and damper noise: heard now, and should it be a switch?**
-3. **Does the bass still sound synthesized,** on the new base?
+1. **The thump: -15 dB or -20 dB?** The owner found Askenfelt's level (-15) closer and asked to try -20, which is 43 to
+   54 dB under the partials: below Askenfelt's bridge figure, where his research would put the radiated knock above it.
+2. **The key and damper noise, its last ladder at the -20 thump (off, as now, +6, +12): can any be told from off?** At
+   +12 it adds a noise 12 dB under the note's first 100 ms and trips no click; if it cannot be heard, it stays out of the
+   default, a switch for later.
 
-The first sending's questions on the listening point and the lid are answered (above); its bass question is 3.
+Answered: the bass a third darker, which "doesn't feel synthesized anymore"; the player as the listening point; the lid
+waits for its research.
