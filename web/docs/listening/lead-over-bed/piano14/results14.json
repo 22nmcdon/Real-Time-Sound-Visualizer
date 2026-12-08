@@ -1,0 +1,1223 @@
+{
+ "measures": {
+  "vel_share40": {
+   "vel-z1-low-pp": -47.324479354987055,
+   "vel-h3-low-pp": -57.658800713883444,
+   "vel-z1-low-mf": -39.90558783806432,
+   "vel-h3-low-mf": -46.951623862387606,
+   "vel-z1-low-ff": -34.91916663982048,
+   "vel-h3-low-ff": -38.458190670653124,
+   "vel-z1-mid-pp": -38.072000865148205,
+   "vel-h3-mid-pp": -51.30244092488319,
+   "vel-z1-mid-mf": -33.10081238047039,
+   "vel-h3-mid-mf": -41.80876179118327,
+   "vel-z1-mid-ff": -29.624441878771577,
+   "vel-h3-mid-ff": -33.77141042933056,
+   "vel-z1-top-pp": -11.015171509098685,
+   "vel-h3-top-pp": -19.839073974189574,
+   "vel-z1-top-mf": -11.34006746197963,
+   "vel-h3-top-mf": -14.930034208894083,
+   "vel-z1-top-ff": -12.040410130026235,
+   "vel-h3-top-ff": -7.7375037149112025
+  },
+  "map": {
+   "v45": 0.8141652077697006,
+   "v100": 3.4469463313981907,
+   "v1": 0.2566462682449468,
+   "v127": 7.0
+  },
+  "growth": {
+   "b14": {
+    "C3": [
+     -50.201632823534524,
+     -37.44486672163917
+    ],
+    "C4": [
+     -51.56468012670517,
+     -41.84795779554409
+    ],
+    "C5": [
+     -17.27710788600826,
+     -10.288850756592847
+    ]
+   },
+   "h1": {
+    "C3": [
+     -60.464943643228295,
+     -41.24442449656612
+    ],
+    "C4": [
+     -64.54244274379002,
+     -46.55165620439277
+    ],
+    "C5": [
+     -30.291877491953944,
+     -13.835273614609864
+    ]
+   },
+   "h3": {
+    "C3": [
+     -57.658800713883444,
+     -38.458190670653124
+    ],
+    "C4": [
+     -51.30244092488319,
+     -33.77141042933056
+    ],
+    "C5": [
+     -19.839073974189574,
+     -7.7375037149112025
+    ]
+   },
+   "z1": {
+    "C3": [
+     -47.324479354987055,
+     -34.91916663982048
+    ],
+    "C4": [
+     -38.072000865148205,
+     -29.624441878771577
+    ],
+    "C5": [
+     -11.015171509098685,
+     -12.040410130026235
+    ]
+   },
+   "bivib": {
+    "C3": [
+     -39.1,
+     -20.8
+    ],
+    "C4": [
+     -40.1,
+     -22.1
+    ],
+    "C5": [
+     -34.6,
+     -18.7
+    ]
+   }
+  },
+  "contact_ratio_c4": {
+   "b14": 1.2715851851851852,
+   "h1": 1.4285625233761374
+  },
+  "neighbours": {
+   "b14 board": {
+    "median": 2.9556042562249605,
+    "p95": 16.38762080520852,
+    "max": 17.360837496877515,
+    "share": [
+     -25.834173523942216,
+     -25.182572252459504,
+     -25.477618737364725,
+     -20.43955446074277,
+     -16.323623141841985,
+     -28.112235968913705,
+     -26.056385554883953,
+     -31.283635704937012,
+     -30.373324970047634,
+     -32.91298737466436,
+     -18.15712483013828,
+     -15.201520573913319,
+     -24.60352165007443,
+     -27.31217078025482,
+     -10.602636636860442,
+     -19.94963304208209,
+     -23.022356146896044,
+     -20.397187860565236,
+     -22.354571204994524,
+     -24.847612095615702,
+     -24.424857985000298,
+     -13.089563643587358,
+     -12.650296491382012,
+     -24.879457739547284,
+     -18.116280504590602,
+     -18.866569523633817,
+     -20.527233499204858,
+     -31.485001602207877,
+     -29.534823329142014,
+     -28.531023552277745,
+     -27.15178204395783,
+     -9.790944547080313,
+     -16.553639889237136,
+     -17.476151863766567,
+     -28.96636816639994,
+     -12.716710220413926
+    ]
+   },
+   "b14 player": {
+    "median": 9.485990700745802,
+    "p95": 20.3256767285688,
+    "max": 26.076622743413193,
+    "share": [
+     -42.39751159301343,
+     -35.14836883337236,
+     -34.76996987502534,
+     -27.733512238395974,
+     -27.41882008216818,
+     -31.187547929307314,
+     -31.162449122071916,
+     -23.8966934404813,
+     -37.82216274125353,
+     -47.86276703553347,
+     -36.81001216726191,
+     -30.623693088127126,
+     -42.84005008044393,
+     -32.48605329874724,
+     -18.4098535382087,
+     -28.006757281020462,
+     -27.92747000466312,
+     -40.73855579005684,
+     -33.58215218481077,
+     -40.66306361152003,
+     -17.435802109236324,
+     -15.90015633834932,
+     -6.779181356970174,
+     -19.82894305831817,
+     -10.350768378565078,
+     -19.83675907931088,
+     -30.43100352279184,
+     -34.326054462350356,
+     -18.28951466880283,
+     -34.60798988004001,
+     -31.89938644566459,
+     -14.288969814677008,
+     -20.28110029766107,
+     -8.117343212925046,
+     -34.19396595633824,
+     -15.111825559361524
+    ]
+   },
+   "b14 audience": {
+    "median": 5.206428036857435,
+    "p95": 15.514847854896326,
+    "max": 18.68414528574953,
+    "share": [
+     -31.301878296916918,
+     -29.547895469277403,
+     -26.671212272082375,
+     -25.83043382908631,
+     -24.498888091268924,
+     -34.24095201252982,
+     -26.379527212057884,
+     -29.81225177952033,
+     -29.83317456387632,
+     -33.31263584479208,
+     -14.628490559042548,
+     -20.081195733451583,
+     -29.809270399450405,
+     -24.613251888386344,
+     -10.773502754942218,
+     -13.952727154389088,
+     -24.650990351552142,
+     -24.939668453685215,
+     -18.420611665377393,
+     -27.73753693327331,
+     -22.613387581272335,
+     -13.770807263355891,
+     -6.759611884327831,
+     -21.250443902856517,
+     -15.92778747271286,
+     -16.5371592238846,
+     -18.63325617129791,
+     -23.839684208155344,
+     -25.070958233674396,
+     -25.786016930535016,
+     -21.707313074250397,
+     -12.750212171591865,
+     -19.400938429346013,
+     -18.612774728463563,
+     -27.56372171350825,
+     -9.659503573754066
+    ]
+   },
+   "h1 board": {
+    "median": 4.830048541030941,
+    "p95": 15.95805769687862,
+    "max": 23.73965471394346,
+    "share": [
+     -32.78615297809538,
+     -29.99847168851955,
+     -29.41849453864792,
+     -22.477609307624647,
+     -20.163894186246388,
+     -33.76555522735735,
+     -33.62931248000368,
+     -37.91593825105767,
+     -37.60823192925234,
+     -41.43636168557237,
+     -27.231664311246575,
+     -22.25266056044033,
+     -33.40242399405413,
+     -38.23247253508507,
+     -14.492817821141614,
+     -25.752782335967076,
+     -30.69750901759766,
+     -24.66699516627367,
+     -27.418286614579067,
+     -29.023115684074007,
+     -31.56836595600515,
+     -19.331280263984063,
+     -17.915323775928464,
+     -33.61448170874591,
+     -21.375408598379725,
+     -23.83468169054558,
+     -22.564138665563846,
+     -36.07537460108611,
+     -32.67893102274498,
+     -33.067790451492094,
+     -29.91184482313067,
+     -13.349687676775975,
+     -21.807446689613172,
+     -21.578714792308723,
+     -32.18248225359384,
+     -18.076682466024874
+    ]
+   },
+   "h1 player": {
+    "median": 10.012843636265877,
+    "p95": 20.29964367759605,
+    "max": 23.196202049499725,
+    "share": [
+     -49.65144498022009,
+     -40.582976984162315,
+     -39.05326906449605,
+     -28.761948434122605,
+     -30.699625590996465,
+     -34.776209629307324,
+     -37.563528301655644,
+     -28.560890824230047,
+     -44.00427759821466,
+     -55.754101982906185,
+     -45.780297339985836,
+     -37.035413689581105,
+     -51.594116557648704,
+     -41.581272921382826,
+     -20.97790870915776,
+     -32.3002236926082,
+     -33.509945835518366,
+     -45.27146784747145,
+     -41.099559353836526,
+     -44.345364897235406,
+     -24.17588716305179,
+     -20.794651192718323,
+     -11.316674283434821,
+     -26.615575626525818,
+     -13.475448669231566,
+     -24.4623636419718,
+     -33.09239649348211,
+     -38.32308458312451,
+     -21.440530286700845,
+     -38.47328526921088,
+     -36.34389447907931,
+     -18.012778507149008,
+     -24.150503674634123,
+     -13.029490332594785,
+     -36.22569238209451,
+     -18.936681065340892
+    ]
+   },
+   "h1 audience": {
+    "median": 5.0497518296220605,
+    "p95": 18.0502474268548,
+    "max": 19.48594048078995,
+    "share": [
+     -38.03569663571373,
+     -35.80466061612813,
+     -31.123148071878227,
+     -26.98364193050039,
+     -28.194756243309037,
+     -38.58560965140108,
+     -34.962412946594775,
+     -34.86555440995934,
+     -35.60882235478074,
+     -41.82034401730077,
+     -23.19037031234899,
+     -26.750332352383044,
+     -38.935102585789615,
+     -34.51390315792182,
+     -15.027962677131868,
+     -18.55773341978098,
+     -32.051659947977015,
+     -28.670733717275546,
+     -26.467692799986963,
+     -31.517444629609024,
+     -30.65472778986633,
+     -20.09882187940643,
+     -12.092838252043075,
+     -29.894631559713453,
+     -18.69725180814403,
+     -24.993985740951096,
+     -20.67091128368524,
+     -29.786914515773695,
+     -28.184103437290567,
+     -32.59859562624262,
+     -24.853715711307206,
+     -16.560262525560468,
+     -23.57593908441416,
+     -22.789064748657868,
+     -30.5581738215673,
+     -14.876812615070724
+    ]
+   },
+   "h2 board": {
+    "median": 4.348845926459802,
+    "p95": 10.65141439511389,
+    "max": 20.13473327596575,
+    "share": [
+     -29.607419448803867,
+     -27.07978558426596,
+     -29.59597945481025,
+     -29.71856538792384,
+     -29.16120221478257,
+     -28.065852974076783,
+     -32.414698900536585,
+     -38.38165312100151,
+     -30.620572700255735,
+     -30.312325047869294,
+     -23.901516540725382,
+     -24.969159364744034,
+     -29.01636782440713,
+     -25.811046083016386,
+     -25.187932890105976,
+     -19.665083196667194,
+     -29.27848915017688,
+     -23.25773456911334,
+     -24.90910520861966,
+     -20.647560041744825,
+     -24.88570231517616,
+     -19.91250931255723,
+     -32.80341725853867,
+     -29.971598493922478,
+     -22.668597876906688,
+     -28.866917551356575,
+     -25.051896162167594,
+     -29.633273636541677,
+     -35.50212906724394,
+     -15.367395791278192,
+     -21.248358090102165,
+     -14.998237924439808,
+     -24.689869369181903,
+     -19.57567668100285,
+     -20.727922677815684,
+     -20.223187487512234
+    ]
+   },
+   "h2 player": {
+    "median": 3.357121139937963,
+    "p95": 10.732920555751736,
+    "max": 14.99255935391845,
+    "share": [
+     -47.64851695418804,
+     -37.39987719338908,
+     -41.08018823892161,
+     -36.805361717854,
+     -38.84906140893979,
+     -36.71420907809762,
+     -37.90406748771788,
+     -42.90591018786582,
+     -41.05708398460056,
+     -44.64414003337585,
+     -34.56162133480481,
+     -38.00359041432559,
+     -35.76794251638313,
+     -33.79269742439164,
+     -27.60168738572499,
+     -34.3752314514953,
+     -30.685932384053167,
+     -32.709682553493344,
+     -34.735454750882745,
+     -33.53650463441435,
+     -26.613394777024688,
+     -24.622794113518047,
+     -32.78989683288974,
+     -26.645299319595736,
+     -11.652739965677286,
+     -15.557511054759857,
+     -27.420420132068088,
+     -24.063298992130125,
+     -25.930135971660263,
+     -23.137051927351052,
+     -22.99941965070785,
+     -17.56266290444552,
+     -18.804871691158166,
+     -17.04106793998993,
+     -19.679612295931275,
+     -19.073204610323405
+    ]
+   },
+   "h2 audience": {
+    "median": 3.469226215557974,
+    "p95": 15.995568171990096,
+    "max": 18.189408047589826,
+    "share": [
+     -36.118219635341056,
+     -32.611993187693635,
+     -34.25099572118908,
+     -36.13471652316403,
+     -31.28829221826246,
+     -35.30546714244731,
+     -34.26104445362136,
+     -39.69127473641787,
+     -34.30883250058451,
+     -30.9748384495542,
+     -23.82147666612459,
+     -24.763400260246385,
+     -29.576340542345726,
+     -23.922268794202868,
+     -25.76547636116567,
+     -21.12336066824648,
+     -30.21343077262415,
+     -23.748117937638654,
+     -22.644539511817094,
+     -22.93475404173375,
+     -25.232959303905126,
+     -19.517296246430536,
+     -36.19135494120061,
+     -32.97889310223357,
+     -17.27410658286346,
+     -20.171730709294913,
+     -18.968218626385113,
+     -20.06362679785109,
+     -32.83944411708483,
+     -14.650036069495005,
+     -15.347447017168125,
+     -22.832262593800017,
+     -26.30148880935799,
+     -24.193860228874968,
+     -23.146941975361997,
+     -24.29673818126598
+    ]
+   },
+   "h3 board": {
+    "median": 4.35000597912439,
+    "p95": 10.65109221008652,
+    "max": 20.13472264014178,
+    "share": [
+     -29.60917521360561,
+     -27.07746095863564,
+     -29.596009291594378,
+     -29.718530772763735,
+     -29.166471293831087,
+     -28.065327681312482,
+     -32.41533366043687,
+     -38.382534756933964,
+     -30.62044722598627,
+     -30.31020826109843,
+     -23.901692654193667,
+     -24.969169958681107,
+     -29.016391698331145,
+     -25.811377158154627,
+     -25.188048099601446,
+     -19.665082635390313,
+     -29.278517777046098,
+     -23.257785415285326,
+     -24.909127585505694,
+     -20.64749225821533,
+     -24.88545098337909,
+     -19.913159762644142,
+     -32.80311002220649,
+     -29.97170338541035,
+     -22.668438812357493,
+     -28.866511416204137,
+     -25.05205115201499,
+     -29.63325281166844,
+     -35.50212990227336,
+     -15.367407262131579,
+     -21.248250438901056,
+     -14.998262834592214,
+     -24.689844452046252,
+     -19.575659137075352,
+     -20.727774502002752,
+     -20.223197396783995
+    ]
+   },
+   "h3 player": {
+    "median": 2.5570687307627438,
+    "p95": 9.728834145461702,
+    "max": 19.608456357737804,
+    "share": [
+     -46.68810825545932,
+     -40.29088865168777,
+     -43.00573301497364,
+     -40.51672897644615,
+     -39.83722371516963,
+     -40.32770481822088,
+     -39.76186022108418,
+     -35.80101986761419,
+     -37.160336333357776,
+     -46.53777086533921,
+     -35.989004288423544,
+     -36.98614947795043,
+     -37.260994947916835,
+     -34.43285763383357,
+     -30.476608442066425,
+     -29.83042420844384,
+     -33.56049240180463,
+     -34.15538369147254,
+     -35.58326672961181,
+     -29.720409638852683,
+     -28.98693269828444,
+     -25.738283324006836,
+     -26.93777814152891,
+     -32.9865996932393,
+     -13.378143335501495,
+     -17.633366400011752,
+     -24.836691760450883,
+     -21.441504283811245,
+     -25.376776068018433,
+     -20.69203294074026,
+     -21.77119312151079,
+     -20.50719737101189,
+     -19.736621646208672,
+     -19.68933359320722,
+     -18.942318138473095,
+     -16.38524940771035
+    ]
+   },
+   "h3 audience": {
+    "median": 3.6278129589464534,
+    "p95": 15.578851958495566,
+    "max": 17.142736579684076,
+    "share": [
+     -29.704405896146973,
+     -26.242278887827002,
+     -30.15829937883344,
+     -39.15586374322169,
+     -33.38355827654301,
+     -37.11405710412527,
+     -39.44689500390625,
+     -41.81757772875897,
+     -31.514414797964868,
+     -25.070583274589037,
+     -27.197798324882072,
+     -24.22143333731451,
+     -27.849246296260965,
+     -29.69289282881335,
+     -30.812361014618283,
+     -28.061166730897206,
+     -25.634754085186003,
+     -24.144750740423383,
+     -31.14688843169307,
+     -23.152309074365284,
+     -27.434820580635847,
+     -20.633779288758483,
+     -35.73566429022957,
+     -34.60106396797707,
+     -17.458327388292993,
+     -25.286830616823885,
+     -22.235648227615407,
+     -25.284094607503313,
+     -32.09627706524108,
+     -15.404502207021725,
+     -18.85985917542305,
+     -27.015037538100884,
+     -24.325602518923365,
+     -25.68120206876143,
+     -22.05056861726751,
+     -25.324427484067
+    ]
+   }
+  }
+ },
+ "clips": {
+  "la-b14-pl-ph": {
+   "id": "la-b14-pl-ph",
+   "label": "Base: round 13's best, the studio",
+   "kind": "alone",
+   "audio": "audio/la-b14-pl-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.9,
+   "what": "The phrase"
+  },
+  "la-b14-pl-mid": {
+   "id": "la-b14-pl-mid",
+   "label": "Base: round 13's best, the studio",
+   "kind": "midmf",
+   "audio": "audio/la-b14-pl-mid.mp3",
+   "lufs": -29.0,
+   "peak": -17.2,
+   "what": "The middle, mf"
+  },
+  "la-b14-pl-lows": {
+   "id": "la-b14-pl-lows",
+   "label": "Base: round 13's best, the studio",
+   "kind": "lows",
+   "audio": "audio/la-b14-pl-lows.mp3",
+   "lufs": -29.0,
+   "peak": -18.2,
+   "what": "Low notes alone"
+  },
+  "la-b14-pl-top": {
+   "id": "la-b14-pl-top",
+   "label": "Base: round 13's best, the studio",
+   "kind": "top",
+   "audio": "audio/la-b14-pl-top.mp3",
+   "lufs": -23.0,
+   "peak": -2.4,
+   "what": "Top two octaves"
+  },
+  "la-h1-pl-ph": {
+   "id": "la-h1-pl-ph",
+   "label": "+ 1, the hammer lighter by register",
+   "kind": "alone",
+   "audio": "audio/la-h1-pl-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.2,
+   "what": "The phrase"
+  },
+  "la-h1-pl-mid": {
+   "id": "la-h1-pl-mid",
+   "label": "+ 1, the hammer lighter by register",
+   "kind": "midmf",
+   "audio": "audio/la-h1-pl-mid.mp3",
+   "lufs": -29.0,
+   "peak": -17.4,
+   "what": "The middle, mf"
+  },
+  "la-h1-pl-lows": {
+   "id": "la-h1-pl-lows",
+   "label": "+ 1, the hammer lighter by register",
+   "kind": "lows",
+   "audio": "audio/la-h1-pl-lows.mp3",
+   "lufs": -29.0,
+   "peak": -18.2,
+   "what": "Low notes alone"
+  },
+  "la-h1-pl-top": {
+   "id": "la-h1-pl-top",
+   "label": "+ 1, the hammer lighter by register",
+   "kind": "top",
+   "audio": "audio/la-h1-pl-top.mp3",
+   "lufs": -23.0,
+   "peak": -2.4,
+   "what": "Top two octaves"
+  },
+  "la-h2-pl-ph": {
+   "id": "la-h2-pl-ph",
+   "label": "+ 2, the treble even key to key",
+   "kind": "alone",
+   "audio": "audio/la-h2-pl-ph.mp3",
+   "lufs": -23.0,
+   "peak": -7.0,
+   "what": "The phrase"
+  },
+  "la-h2-pl-mid": {
+   "id": "la-h2-pl-mid",
+   "label": "+ 2, the treble even key to key",
+   "kind": "midmf",
+   "audio": "audio/la-h2-pl-mid.mp3",
+   "lufs": -29.0,
+   "peak": -17.1,
+   "what": "The middle, mf"
+  },
+  "la-h2-pl-lows": {
+   "id": "la-h2-pl-lows",
+   "label": "+ 2, the treble even key to key",
+   "kind": "lows",
+   "audio": "audio/la-h2-pl-lows.mp3",
+   "lufs": -29.0,
+   "peak": -17.9,
+   "what": "Low notes alone"
+  },
+  "la-h2-pl-top": {
+   "id": "la-h2-pl-top",
+   "label": "+ 2, the treble even key to key",
+   "kind": "top",
+   "audio": "audio/la-h2-pl-top.mp3",
+   "lufs": -23.0,
+   "peak": -2.8,
+   "what": "Top two octaves"
+  },
+  "la-h3-pl-ph": {
+   "id": "la-h3-pl-ph",
+   "label": "+ 3, the studio corrected and mono: the best",
+   "kind": "alone",
+   "audio": "audio/la-h3-pl-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.2,
+   "what": "The phrase"
+  },
+  "la-h3-pl-mid": {
+   "id": "la-h3-pl-mid",
+   "label": "+ 3, the studio corrected and mono: the best",
+   "kind": "midmf",
+   "audio": "audio/la-h3-pl-mid.mp3",
+   "lufs": -29.0,
+   "peak": -17.5,
+   "what": "The middle, mf"
+  },
+  "la-h3-pl-lows": {
+   "id": "la-h3-pl-lows",
+   "label": "+ 3, the studio corrected and mono: the best",
+   "kind": "lows",
+   "audio": "audio/la-h3-pl-lows.mp3",
+   "lufs": -29.0,
+   "peak": -17.0,
+   "what": "Low notes alone"
+  },
+  "la-h3-pl-top": {
+   "id": "la-h3-pl-top",
+   "label": "+ 3, the studio corrected and mono: the best",
+   "kind": "top",
+   "audio": "audio/la-h3-pl-top.mp3",
+   "lufs": -23.2,
+   "peak": -1.0,
+   "what": "Top two octaves"
+  },
+  "la-z1-pl-ph": {
+   "id": "la-z1-pl-ph",
+   "label": "The best without 1 (the hammer as it was)",
+   "kind": "alone",
+   "audio": "audio/la-z1-pl-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.4,
+   "what": "The phrase"
+  },
+  "la-z1-pl-mid": {
+   "id": "la-z1-pl-mid",
+   "label": "The best without 1 (the hammer as it was)",
+   "kind": "midmf",
+   "audio": "audio/la-z1-pl-mid.mp3",
+   "lufs": -29.0,
+   "peak": -17.2,
+   "what": "The middle, mf"
+  },
+  "la-z2-pl-ph": {
+   "id": "la-z2-pl-ph",
+   "label": "The best without 2 (the treble as it was)",
+   "kind": "alone",
+   "audio": "audio/la-z2-pl-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.7,
+   "what": "The phrase"
+  },
+  "la-z2-pl-mid": {
+   "id": "la-z2-pl-mid",
+   "label": "The best without 2 (the treble as it was)",
+   "kind": "midmf",
+   "audio": "audio/la-z2-pl-mid.mp3",
+   "lufs": -29.0,
+   "peak": -17.5,
+   "what": "The middle, mf"
+  },
+  "la-z3-pl-ph": {
+   "id": "la-z3-pl-ph",
+   "label": "The best without 3 (round 13's studio and side)",
+   "kind": "alone",
+   "audio": "audio/la-z3-pl-ph.mp3",
+   "lufs": -23.0,
+   "peak": -7.0,
+   "what": "The phrase"
+  },
+  "la-z3-pl-mid": {
+   "id": "la-z3-pl-mid",
+   "label": "The best without 3 (round 13's studio and side)",
+   "kind": "midmf",
+   "audio": "audio/la-z3-pl-mid.mp3",
+   "lufs": -29.0,
+   "peak": -17.1,
+   "what": "The middle, mf"
+  },
+  "la-b14-au-ph": {
+   "id": "la-b14-au-ph",
+   "label": "Base: round 13's best, the studio",
+   "kind": "alone",
+   "audio": "audio/la-b14-au-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "The phrase"
+  },
+  "la-b14-au-mid": {
+   "id": "la-b14-au-mid",
+   "label": "Base: round 13's best, the studio",
+   "kind": "midmf",
+   "audio": "audio/la-b14-au-mid.mp3",
+   "lufs": -29.0,
+   "peak": -15.7,
+   "what": "The middle, mf"
+  },
+  "la-b14-au-lows": {
+   "id": "la-b14-au-lows",
+   "label": "Base: round 13's best, the studio",
+   "kind": "lows",
+   "audio": "audio/la-b14-au-lows.mp3",
+   "lufs": -29.0,
+   "peak": -16.8,
+   "what": "Low notes alone"
+  },
+  "la-b14-au-top": {
+   "id": "la-b14-au-top",
+   "label": "Base: round 13's best, the studio",
+   "kind": "top",
+   "audio": "audio/la-b14-au-top.mp3",
+   "lufs": -23.0,
+   "peak": -4.2,
+   "what": "Top two octaves"
+  },
+  "la-h1-au-ph": {
+   "id": "la-h1-au-ph",
+   "label": "+ 1, the hammer lighter by register",
+   "kind": "alone",
+   "audio": "audio/la-h1-au-ph.mp3",
+   "lufs": -23.0,
+   "peak": -5.3,
+   "what": "The phrase"
+  },
+  "la-h1-au-mid": {
+   "id": "la-h1-au-mid",
+   "label": "+ 1, the hammer lighter by register",
+   "kind": "midmf",
+   "audio": "audio/la-h1-au-mid.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The middle, mf"
+  },
+  "la-h1-au-lows": {
+   "id": "la-h1-au-lows",
+   "label": "+ 1, the hammer lighter by register",
+   "kind": "lows",
+   "audio": "audio/la-h1-au-lows.mp3",
+   "lufs": -29.0,
+   "peak": -16.7,
+   "what": "Low notes alone"
+  },
+  "la-h1-au-top": {
+   "id": "la-h1-au-top",
+   "label": "+ 1, the hammer lighter by register",
+   "kind": "top",
+   "audio": "audio/la-h1-au-top.mp3",
+   "lufs": -23.0,
+   "peak": -4.2,
+   "what": "Top two octaves"
+  },
+  "la-h2-au-ph": {
+   "id": "la-h2-au-ph",
+   "label": "+ 2, the treble even key to key",
+   "kind": "alone",
+   "audio": "audio/la-h2-au-ph.mp3",
+   "lufs": -23.0,
+   "peak": -4.7,
+   "what": "The phrase"
+  },
+  "la-h2-au-mid": {
+   "id": "la-h2-au-mid",
+   "label": "+ 2, the treble even key to key",
+   "kind": "midmf",
+   "audio": "audio/la-h2-au-mid.mp3",
+   "lufs": -29.0,
+   "peak": -14.6,
+   "what": "The middle, mf"
+  },
+  "la-h2-au-lows": {
+   "id": "la-h2-au-lows",
+   "label": "+ 2, the treble even key to key",
+   "kind": "lows",
+   "audio": "audio/la-h2-au-lows.mp3",
+   "lufs": -29.0,
+   "peak": -16.6,
+   "what": "Low notes alone"
+  },
+  "la-h2-au-top": {
+   "id": "la-h2-au-top",
+   "label": "+ 2, the treble even key to key",
+   "kind": "top",
+   "audio": "audio/la-h2-au-top.mp3",
+   "lufs": -23.0,
+   "peak": -1.5,
+   "what": "Top two octaves"
+  },
+  "la-h3-au-ph": {
+   "id": "la-h3-au-ph",
+   "label": "+ 3, the studio corrected and mono: the best",
+   "kind": "alone",
+   "audio": "audio/la-h3-au-ph.mp3",
+   "lufs": -23.0,
+   "peak": -5.4,
+   "what": "The phrase"
+  },
+  "la-h3-au-mid": {
+   "id": "la-h3-au-mid",
+   "label": "+ 3, the studio corrected and mono: the best",
+   "kind": "midmf",
+   "audio": "audio/la-h3-au-mid.mp3",
+   "lufs": -29.0,
+   "peak": -14.9,
+   "what": "The middle, mf"
+  },
+  "la-h3-au-lows": {
+   "id": "la-h3-au-lows",
+   "label": "+ 3, the studio corrected and mono: the best",
+   "kind": "lows",
+   "audio": "audio/la-h3-au-lows.mp3",
+   "lufs": -29.0,
+   "peak": -15.8,
+   "what": "Low notes alone"
+  },
+  "la-h3-au-top": {
+   "id": "la-h3-au-top",
+   "label": "+ 3, the studio corrected and mono: the best",
+   "kind": "top",
+   "audio": "audio/la-h3-au-top.mp3",
+   "lufs": -23.0,
+   "peak": -3.2,
+   "what": "Top two octaves"
+  },
+  "la-z1-au-ph": {
+   "id": "la-z1-au-ph",
+   "label": "The best without 1 (the hammer as it was)",
+   "kind": "alone",
+   "audio": "audio/la-z1-au-ph.mp3",
+   "lufs": -23.0,
+   "peak": -5.3,
+   "what": "The phrase"
+  },
+  "la-z1-au-mid": {
+   "id": "la-z1-au-mid",
+   "label": "The best without 1 (the hammer as it was)",
+   "kind": "midmf",
+   "audio": "audio/la-z1-au-mid.mp3",
+   "lufs": -29.0,
+   "peak": -14.8,
+   "what": "The middle, mf"
+  },
+  "la-z2-au-ph": {
+   "id": "la-z2-au-ph",
+   "label": "The best without 2 (the treble as it was)",
+   "kind": "alone",
+   "audio": "audio/la-z2-au-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.6,
+   "what": "The phrase"
+  },
+  "la-z2-au-mid": {
+   "id": "la-z2-au-mid",
+   "label": "The best without 2 (the treble as it was)",
+   "kind": "midmf",
+   "audio": "audio/la-z2-au-mid.mp3",
+   "lufs": -29.0,
+   "peak": -16.5,
+   "what": "The middle, mf"
+  },
+  "la-z3-au-ph": {
+   "id": "la-z3-au-ph",
+   "label": "The best without 3 (round 13's studio and side)",
+   "kind": "alone",
+   "audio": "audio/la-z3-au-ph.mp3",
+   "lufs": -23.0,
+   "peak": -4.7,
+   "what": "The phrase"
+  },
+  "la-z3-au-mid": {
+   "id": "la-z3-au-mid",
+   "label": "The best without 3 (round 13's studio and side)",
+   "kind": "midmf",
+   "audio": "audio/la-z3-au-mid.mp3",
+   "lufs": -29.0,
+   "peak": -14.6,
+   "what": "The middle, mf"
+  },
+  "vel-z1-low-pp": {
+   "id": "vel-z1-low-pp",
+   "label": "Without the lighter hammer, pp",
+   "kind": "note",
+   "audio": "audio/vel-z1-low-pp.mp3",
+   "lufs": -35.0,
+   "peak": -22.3,
+   "what": "low register, velocity 45"
+  },
+  "vel-h3-low-pp": {
+   "id": "vel-h3-low-pp",
+   "label": "With the lighter hammer, pp",
+   "kind": "note",
+   "audio": "audio/vel-h3-low-pp.mp3",
+   "lufs": -35.0,
+   "peak": -22.2,
+   "what": "low register, velocity 45"
+  },
+  "vel-z1-low-mf": {
+   "id": "vel-z1-low-mf",
+   "label": "Without the lighter hammer, mf",
+   "kind": "note",
+   "audio": "audio/vel-z1-low-mf.mp3",
+   "lufs": -29.0,
+   "peak": -16.2,
+   "what": "low register, velocity 70"
+  },
+  "vel-h3-low-mf": {
+   "id": "vel-h3-low-mf",
+   "label": "With the lighter hammer, mf",
+   "kind": "note",
+   "audio": "audio/vel-h3-low-mf.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "low register, velocity 70"
+  },
+  "vel-z1-low-ff": {
+   "id": "vel-z1-low-ff",
+   "label": "Without the lighter hammer, ff",
+   "kind": "note",
+   "audio": "audio/vel-z1-low-ff.mp3",
+   "lufs": -23.0,
+   "peak": -10.1,
+   "what": "low register, velocity 100"
+  },
+  "vel-h3-low-ff": {
+   "id": "vel-h3-low-ff",
+   "label": "With the lighter hammer, ff",
+   "kind": "note",
+   "audio": "audio/vel-h3-low-ff.mp3",
+   "lufs": -23.0,
+   "peak": -9.7,
+   "what": "low register, velocity 100"
+  },
+  "vel-z1-mid-pp": {
+   "id": "vel-z1-mid-pp",
+   "label": "Without the lighter hammer, pp",
+   "kind": "note",
+   "audio": "audio/vel-z1-mid-pp.mp3",
+   "lufs": -35.0,
+   "peak": -21.3,
+   "what": "mid register, velocity 45"
+  },
+  "vel-h3-mid-pp": {
+   "id": "vel-h3-mid-pp",
+   "label": "With the lighter hammer, pp",
+   "kind": "note",
+   "audio": "audio/vel-h3-mid-pp.mp3",
+   "lufs": -35.0,
+   "peak": -20.8,
+   "what": "mid register, velocity 45"
+  },
+  "vel-z1-mid-mf": {
+   "id": "vel-z1-mid-mf",
+   "label": "Without the lighter hammer, mf",
+   "kind": "note",
+   "audio": "audio/vel-z1-mid-mf.mp3",
+   "lufs": -29.0,
+   "peak": -15.3,
+   "what": "mid register, velocity 70"
+  },
+  "vel-h3-mid-mf": {
+   "id": "vel-h3-mid-mf",
+   "label": "With the lighter hammer, mf",
+   "kind": "note",
+   "audio": "audio/vel-h3-mid-mf.mp3",
+   "lufs": -29.0,
+   "peak": -15.3,
+   "what": "mid register, velocity 70"
+  },
+  "vel-z1-mid-ff": {
+   "id": "vel-z1-mid-ff",
+   "label": "Without the lighter hammer, ff",
+   "kind": "note",
+   "audio": "audio/vel-z1-mid-ff.mp3",
+   "lufs": -23.0,
+   "peak": -9.0,
+   "what": "mid register, velocity 100"
+  },
+  "vel-h3-mid-ff": {
+   "id": "vel-h3-mid-ff",
+   "label": "With the lighter hammer, ff",
+   "kind": "note",
+   "audio": "audio/vel-h3-mid-ff.mp3",
+   "lufs": -23.0,
+   "peak": -9.1,
+   "what": "mid register, velocity 100"
+  },
+  "vel-z1-top-pp": {
+   "id": "vel-z1-top-pp",
+   "label": "Without the lighter hammer, pp",
+   "kind": "note",
+   "audio": "audio/vel-z1-top-pp.mp3",
+   "lufs": -35.0,
+   "peak": -18.6,
+   "what": "top register, velocity 45"
+  },
+  "vel-h3-top-pp": {
+   "id": "vel-h3-top-pp",
+   "label": "With the lighter hammer, pp",
+   "kind": "note",
+   "audio": "audio/vel-h3-top-pp.mp3",
+   "lufs": -35.0,
+   "peak": -18.5,
+   "what": "top register, velocity 45"
+  },
+  "vel-z1-top-mf": {
+   "id": "vel-z1-top-mf",
+   "label": "Without the lighter hammer, mf",
+   "kind": "note",
+   "audio": "audio/vel-z1-top-mf.mp3",
+   "lufs": -29.0,
+   "peak": -12.9,
+   "what": "top register, velocity 70"
+  },
+  "vel-h3-top-mf": {
+   "id": "vel-h3-top-mf",
+   "label": "With the lighter hammer, mf",
+   "kind": "note",
+   "audio": "audio/vel-h3-top-mf.mp3",
+   "lufs": -29.0,
+   "peak": -14.2,
+   "what": "top register, velocity 70"
+  },
+  "vel-z1-top-ff": {
+   "id": "vel-z1-top-ff",
+   "label": "Without the lighter hammer, ff",
+   "kind": "note",
+   "audio": "audio/vel-z1-top-ff.mp3",
+   "lufs": -23.0,
+   "peak": -7.4,
+   "what": "top register, velocity 100"
+  },
+  "vel-h3-top-ff": {
+   "id": "vel-h3-top-ff",
+   "label": "With the lighter hammer, ff",
+   "kind": "note",
+   "audio": "audio/vel-h3-top-ff.mp3",
+   "lufs": -23.0,
+   "peak": -8.6,
+   "what": "top register, velocity 100"
+  }
+ },
+ "rungs": [
+  [
+   "b14",
+   "r14+vt=b14",
+   "Base: round 13's best, the studio"
+  ],
+  [
+   "h1",
+   "r14+hr=lt14+vt=h1",
+   "+ 1, the hammer lighter by register"
+  ],
+  [
+   "h2",
+   "r14+hr=lt14+colo+tune14+tone=t14+vt=h2",
+   "+ 2, the treble even key to key"
+  ],
+  [
+   "h3",
+   "r14+hr=lt14+colo+tune14+tone=t14+room=studio14+rm14+hbw=0.3+vt=h3",
+   "+ 3, the studio corrected and mono: the best"
+  ]
+ ],
+ "minus": [
+  [
+   "z1",
+   "r14+colo+tune14+tone=t14+room=studio14+rm14+hbw=0.3+vt=z1",
+   "The best without 1 (the hammer as it was)"
+  ],
+  [
+   "z2",
+   "r14+hr=lt14+room=studio14+rm14+hbw=0.3+vt=z2",
+   "The best without 2 (the treble as it was)"
+  ],
+  [
+   "z3",
+   "r14+hr=lt14+colo+tune14+tone=t14+vt=z3",
+   "The best without 3 (round 13's studio and side)"
+  ]
+ ]
+}

@@ -49,6 +49,23 @@ def velocity():
         out += group("The %s register: pp, mf and ff, without and with the lighter hammer (at the player, each at its own loudness)" % reg, ids, notes=notes)
     return out
 
+def blind():
+    """The parent's F: the phrase at each point, loudness-matched (every clip at -23 LUFS or under its peak limit, as the ladder's),
+    under letters in an order the page does not reveal, round 13's best among them twice (a hidden copy), the key closed at the end.
+    The files are copied to neutral names, so the audio's own address gives nothing away."""
+    import random, re, shutil   # (each card's level line is left off: two copies of one file would read the same to the decimal)
+    out, key = "", []
+    for pt, pn in (("pl", "the player"), ("au", "the audience")):
+        ids = ["la-b14-%s-ph" % pt, "la-b14-%s-ph" % pt, "la-h1-%s-ph" % pt, "la-h2-%s-ph" % pt, "la-h3-%s-ph" % pt]
+        if not all(i in CL for i in ids): return PENDING
+        order = list(range(len(ids))); random.Random(1414 + len(pt) + ord(pt[0])).shuffle(order)
+        cards = []
+        for n, j in enumerate(order):
+            letter = "ABCDE"[n]; c = dict(CL[ids[j]]); dst = "audio/blind-%s-%s.mp3" % (pt, letter.lower())
+            shutil.copyfile(os.path.join(HERE, c["audio"]), os.path.join(HERE, dst)); c["audio"] = dst
+            cards.append(card(c, "proto", label=letter)); key.append("%s, %s: %s%s" % (pn.capitalize(), letter, LAB[ids[j].split("-")[1]], " (the hidden copy)" if j == 1 else ""))
+        out += '<h3>%s</h3><div class="clips">%s</div>' % (E("Blind, at %s: the phrase" % pn), "".join(re.sub(r'<div class="lvl">[^<]*</div>', "", c.replace('<div class="soft">The phrase</div>', '<div class="soft">&nbsp;</div>')) for c in cards))
+    return out + "<details><summary>The key (open after listening)</summary><ul>%s</ul></details>" % "".join("<li>%s</li>" % E(k) for k in key)
 def change1():
     g = M.get("growth")
     if not g or not D: return PENDING
@@ -123,6 +140,10 @@ page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 <p class="soft">The listening page for "Round 14 of the piano" in <code>web/docs/lead-over-bed.md</code>, 8 Dec. A study: nothing is built. The owner's research
 behind it is round 12's <code>research-brightness.md</code> and round 13's <code>research-room.md</code>.</p>
 %(intro)s
+<h2>Blind first</h2>
+<p>Five versions of the phrase at each point under letters, matched for loudness, in an order this page does not give away. Round 13's best is
+among them twice. Which do you prefer, and do the two copies of one version sound alike to you? The key is at the end of this section.</p>
+%(blind)s
 <h2>The ladder: base, +1, +2, +3</h2>
 %(wlad)s
 %(ladder)s
@@ -153,6 +174,6 @@ behind it is round 12's <code>research-brightness.md</code> and round 13's <code
 </ol></div>
 </main></body></html>
 """
-fill = dict(W); fill.update(css=CSS, ladder=ladder(), vel=velocity(), c1=change1(), c2=change2(), room=roompart(), checks=checks(), rest=rest())
+fill = dict(W); fill.update(css=CSS, blind=blind(), ladder=ladder(), vel=velocity(), c1=change1(), c2=change2(), room=roompart(), checks=checks(), rest=rest())
 open(os.path.join(HERE, "index.html"), "w").write(page % fill)
 print("index.html")
