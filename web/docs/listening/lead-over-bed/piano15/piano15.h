@@ -163,7 +163,8 @@ struct Damper {
 //    flushed, as round 14 flushes the halo's.
 struct Bank15 {
   static constexpr int kDec = 4;
-  piano4::Modes m; std::vector<int> key; std::vector<double> norm, w, open; double gain = 0, damp = 0, aLag = 0; int ph = 0;
+  static inline double lossScale = 1.0, fc = 0;   // the strings' losses scaled (the voices' own ring longer in the bass); a corner over which the bank's partials couple less
+  piano4::Modes m; std::vector<int> key; std::vector<double> norm, w, open, fr; double gain = 0, damp = 0, aLag = 0; int ph = 0;
   double prev = 0, cur = 0; piano12::LR4 inLp, outLp; long n = 0;
   void make(double fs, bool stretch) {
     const double fd = fs / kDec;
@@ -174,10 +175,10 @@ struct Bank15 {
       for (int nn = 1; nn <= 8; nn++) {
         const double fn = nn * f0 * std::sqrt(1 + B * nn * nn) / std::sqrt(1 + B);
         if (fn > 4000) break;
-        m.add(fn, b1 + b2 * (nn * kPi / Ls) * (nn * kPi / Ls), fd); key.push_back(k);
+        m.add(fn, lossScale * (b1 + b2 * (nn * kPi / Ls) * (nn * kPi / Ls)), fd); key.push_back(k); fr.push_back(fn);
       }
     }
-    for (std::size_t i = 0; i < m.size(); i++) norm.push_back(1 - std::sqrt(m.pr[i] * m.pr[i] + m.pi[i] * m.pi[i]));
+    for (std::size_t i = 0; i < m.size(); i++) norm.push_back((1 - std::sqrt(m.pr[i] * m.pr[i] + m.pi[i] * m.pi[i])) * (fc > 0 ? 1 / (1 + std::pow(fr[i] / fc, 2)) : 1.0));
     w.assign(m.size(), 0.0); open.assign(m.size(), 0.0);
     damp = std::exp(-6.91 / (0.5 * fd)); aLag = std::exp(-1 / (0.015 * fd));
     inLp.make(fs, 4500, false); outLp.make(fs, 4500, false);

@@ -105,7 +105,7 @@ int main(int argc, char** argv) {
   };
   std::size_t nextPedal = 0; bool pedal = false, pedalWas = false;
   struct Live { int idx; std::unique_ptr<piano2::Voice> v; double g; std::array<double, 32> kb{}; int kw = 0; piano12::KnockKey kk; double tG = 0, tLp = 0, tLp2 = 0;
-                 piano15::Damper dmp; double lowLp = 0, lowA = 0, lvl = 0, fadeG = 1; bool fading = false; };
+                 piano15::Damper dmp; double lowLp = 0, lowA = 0, lvl = 0, fadeG = 1, gs = 1; bool fading = false; piano14::Room14::Shelf bright; };
   std::vector<Live> live;
   piano4::Board4 board(fs, true, true), knockBoard(fs, true, true);
   { const auto dp = model.find("dense="); if (dp != std::string::npos) piano8::densify(board, std::stoi(model.substr(dp + 6)), fs); }
@@ -152,6 +152,12 @@ int main(int argc, char** argv) {
     const auto it = vt.find(key); if (it == vt.end()) return 0.0; const auto& t = it->second;
     if (vel <= 40) return t[0]; if (vel >= 110) return t[2];
     return vel <= 80 ? t[0] + (t[1] - t[0]) * (vel - 40) / 40.0 : t[1] + (t[2] - t[1]) * (vel - 80) / 30.0; };
+  // Round 15's 3: a key's trim smoothed over the seven keys around it (their median), for its thump under its fundamental: the loudness
+  // trim makes up a key whose fundamental falls in a dip at the player, and must not lift its attack's thump with it (C5's +7.8 dB
+  // between B4's -2.4 and D5's -7.3 was the knock the owner heard).
+  auto smoothTrim = [&](int key, int vel) {
+    std::vector<double> v; for (int k = key - 3; k <= key + 3; k++) if (k >= 21 && k <= 108) v.push_back(piano4::trimDb(k) + trimAt(k, vel));
+    std::nth_element(v.begin(), v.begin() + v.size() / 2, v.end()); return std::pow(10.0, v[v.size() / 2] / 20); };
   const bool dryStudy = has("dry=");
   // Round 11.
   const std::string micName = named("mic="), lidName = named("lid=");
@@ -181,11 +187,17 @@ int main(int argc, char** argv) {
   const bool highBand = has("hb=") && !mLr.empty(); const double hbHz = highBand ? std::atof(named("hb=").c_str()) : 0;
   const bool atPlayer = micName.rfind("player", 0) == 0;
   // Round 13's 3a ("aud6"): the audience's high band 6 dB under, as the player's.
-  const double hbG = std::pow(10.0, (has("hbd=") ? std::atof(named("hbd=").c_str()) : atPlayer ? -6.0 : (atAud && has("+aud6")) ? -6.0 : 0.0) / 20);   // the player 6 dB under: the top of the research's 2 to 6, for its 4 kHz window
+  // Round 15's 2 ("audg=dB"): the audience's high band at its own level, in place of round 13's 6 dB under.
+  const double hbG = std::pow(10.0, (has("hbd=") ? std::atof(named("hbd=").c_str()) : atPlayer ? -6.0 : (atAud && has("audg=")) ? std::atof(named("audg=").c_str()) : (atAud && has("+aud6")) ? -6.0 : 0.0) / 20);   // the player 6 dB under: the top of the research's 2 to 6, for its 4 kHz window
   const bool occOn = has("+occ") && atPlayer;
   // Round 13's 4 ("hbw="): the high band's side scaled, narrower than the board's random-sign side, for the mono fold.
   const double hbW = has("hbw=") ? std::atof(named("hbw=").c_str()) : 1.0;
   piano12::LR4 xlL, xlR, xhL, xhR; piano12::Occlusion occ;
+  // Round 15's 2 ("tilt=dB"): the point's high band tilted over 3 kHz (a shelf, both ears): the audience's up and the player's down,
+  // so that the player hears the treble under the audience at 4 kHz, as the research has it (5 to 12 dB) and round 14 did not.
+  piano14::Room14::Shelf tiltL, tiltR, tiltH; if (has("tilt=")) { const double td = std::atof(named(atAud ? "atilt=" : "ptilt=").c_str()); tiltL.make(fs, 3000, td, true); tiltR.make(fs, 3000, td, true); tiltH.make(fs, 3000, td, true); }
+  // ... and the undamped strings' ring with it: they radiate through the board, so the point hears their treble as it hears the board's
+  // (round 13's phrase took 65 of its 66 dB over 2 kHz at the player from them; unshaded, the player could not hear less of it).
   if (highBand) { xlL.make(fs, hbHz, false); xlR.make(fs, hbHz, false); xhL.make(fs, hbHz, true); xhR.make(fs, hbHz, true); }
   occ.make(fs);
   // Round 12's 3: the knock by key ("kk=" its level in dB, piano12.h), in place of the knock board struck by the hammer's force.
@@ -269,6 +281,12 @@ int main(int argc, char** argv) {
   const double gDry = dryStudy ? std::pow(10.0, std::atof(named("dry=").c_str()) / 20) : 1.0, gBoard = dryStudy ? std::pow(10.0, std::atof(named("bd=").c_str()) / 20) : 1.0;
   // Round 14's 2 ("tone=NAME"): each key's treble voiced, as a technician hardens or needles a hammer - two first-order high shelves over
   // 1.2 kHz on the key's voice, half its gain in each (a first-order one moved the share over 2 kHz by a third of its gain), its gain by key from tables/tone_NAME.txt ("key dB"; tone14.py fits it).
+  // Round 15's 1 ("bright=dB"): every voice through a high shelf at 1.8 kHz (Bristow-Johnson's, a slope of one) - the whole
+  // keyboard's brightness anchored to round 13's (anchor15.py), the same at every velocity, so the growth with touch is kept.
+  // ("tonegain=dB", the voicing's two first-order shelves added at every key, was tried first: being broad, they lift the mids that
+  // carry the phrase's level as well, and moved its share over 2 kHz by 0.4 dB a decibel.)
+  const double brightDb = has("bright=") ? std::atof(named("bright=").c_str()) : 0.0;
+  const double toneAll = has("tonegain=") ? std::atof(named("tonegain=").c_str()) : 0.0;
   std::map<int, double> toneDb; const double toneA = 1 - std::exp(-2 * piano::kPi * 1200 / fs);
   if (has("tone=")) { const char* dir = std::getenv("PIANO10_TABLES"); std::ifstream tin(std::string(dir ? dir : "tables") + "/tone_" + named("tone=") + ".txt");
     if (!tin) { std::fprintf(stderr, "no tone table\n"); return 2; } int k; double d; while (tin >> k >> d) toneDb[k] = d; }
@@ -371,6 +389,7 @@ int main(int argc, char** argv) {
   const int vlimit = has("voices=") ? std::atoi(named("voices=").c_str()) : 0;
   const double kBuzz = has("bucz=") ? std::atof(named("bucz=").c_str()) : 0.05, kLand = has("land=") ? std::atof(named("land=").c_str()) : 0.05;
   double pedalVal = 0; bool softOn = false; std::vector<char> sostKey(128, 0); std::vector<double> liftByKey(128, 0.0);
+  if (has("bankl=")) piano15::Bank15::lossScale = std::atof(named("bankl=").c_str()); if (has("bankfc=")) piano15::Bank15::fc = std::atof(named("bankfc=").c_str());
   const bool bankOn = has("bank15="); piano15::Bank15 bank15; if (bankOn) { bank15.make(fs, stretch); bank15.gain = std::pow(10.0, std::atof(named("bank15=").c_str()) / 20); }
   const double aFade = std::exp(-1 / (0.005 * fs));
   const bool noHalo = has("+nohalo");   // a diagnosis: the halo left out
@@ -413,7 +432,7 @@ int main(int argc, char** argv) {
         if (same) {
           same->v->restrike(n.vel / 127.0, spdFix > 0 ? spdFix : vmap ? seSpeed(n.key, n.vel) : speedOf(n.vel));
           // A trim by touch follows the new strike (the strings it struck again are the same ones, louder or softer).
-          if (!vt.empty()) same->g = std::pow(10.0, (piano4::trimDb(n.key) + trimAt(n.key, n.vel)) / 20);
+          if (!vt.empty()) { same->g = std::pow(10.0, (piano4::trimDb(n.key) + trimAt(n.key, n.vel)) / 20); same->gs = smoothTrim(n.key, n.vel); }
           if (keyKnock) same->kk.start(n.key, speedOf(n.vel), fs);
           same->idx = static_cast<int>(next); next++; changed = true; continue;
         }
@@ -435,15 +454,17 @@ int main(int argc, char** argv) {
       }
       if (noOff) for (auto& st : l.v->u) st.offset = 0; else if (offScale != 1) for (auto& st : l.v->u) st.offset *= offScale;
       if (keyKnock) l.kk.start(n.key, speedOf(n.vel), fs);
-      { const auto t = toneDb.find(n.key); l.tG = t != toneDb.end() ? std::pow(10.0, t->second / 40) - 1 : 0.0; }   // half the dB in each of two shelves
+      { const auto t = toneDb.find(n.key); const double db = (t != toneDb.end() ? t->second : 0.0) + toneAll; l.tG = db != 0 ? std::pow(10.0, db / 40) - 1 : 0.0; }   // half the dB in each of two shelves
+      if (brightDb != 0) l.bright.make(fs, 1800, brightDb, true);
       l.g = std::pow(10.0, (piano4::trimDb(n.key) + (!vt.empty() ? trimAt(n.key, n.vel) : voiced ? plate9::voicingDb(n.key) : 0.0)) / 20);
+      l.gs = !vt.empty() ? smoothTrim(n.key, n.vel) : l.g;
       live.push_back(std::move(l)); next++; changed = true;
     }
     double mono = 0, kn = 0, knR = 0, fin = 0, xr[piano7::Regions::kPoints] = {}, regDrive[3] = {};
     double kbInL[piano12::KeybedBank::kModes] = {}, kbInR[piano12::KeybedBank::kModes] = {}, kkEL = 0, kkER = 0, bfL[4] = {}, bfR[4] = {};
     for (auto& l : live) {
       const auto& n = notes[static_cast<std::size_t>(l.idx)];
-      double qRub = 0, gapMm = 0;
+      double qRub = 0, gapMm = 0;   // (the voice's own sound is shelved below, after the damper's buzz)
       if (ped15) {
         // the damper's target: a key down lifts it clear; else the larger of the pedal and the sostenuto
         const bool keyDown = t < n.on + n.len;
@@ -454,18 +475,22 @@ int main(int argc, char** argv) {
       } else if (t >= n.on + n.len && !pedal) l.v->release();
       double yv0 = l.v->step();
       if (ped15 && qRub > 0) yv0 += kBuzz * 2 * l.v->R * fs * l.dmp.buzz(*l.v, qRub, gapMm);
+      if (brightDb != 0) yv0 = l.bright.step(yv0);
       if (l.fading) { yv0 *= l.fadeG; l.fadeG *= aFade; if (l.fadeG < 1e-4) l.v->done = true; }
       if (l.tG != 0) { l.tLp += toneA * (yv0 - l.tLp); yv0 += l.tG * (yv0 - l.tLp); l.tLp2 += toneA * (yv0 - l.tLp2); yv0 += l.tG * (yv0 - l.tLp2); }   // round 14's 2: the key's treble voiced
-      const double yv = l.g * yv0; mono += yv; regDrive[piano12::Occlusion::bus(l.v->key)] += yv;
+      double lowPart = 0;
+      if (lowMean) {   // round 15's 3: the part under 0.8 of the key's fundamental (two poles), trimmed as its neighbours are
+        const double a = 1 - std::exp(-2 * piano::kPi * 0.8 * piano::hzOf(l.v->key) / fs);
+        l.lowLp += a * (yv0 - l.lowLp); l.lowA += a * (l.lowLp - l.lowA); lowPart = l.lowA;
+      }
+      const double yv = l.g * (yv0 - lowPart) + l.gs * lowPart; mono += yv; regDrive[piano12::Occlusion::bus(l.v->key)] += yv;
       l.lvl = 0.999 * l.lvl + 0.001 * yv * yv;
       if (regions) { int a, b; double tt; if (balanced) piano8::BalancedRegions::place(l.v->key, a, b, tt); else piano7::Regions::place(l.v->key, a, b, tt); xr[a] += 0.7071 * yv * (1 - tt); xr[b] += 0.7071 * yv * tt; }
       // The table is the drive as heard: the bass bridge's map 10 dB lower in mobility, its heavier strings pushing 10 dB
       // harder (plate9.py), so a bass key drives the board about as the base's does.
       if (plate.K) {
-        if (smooth && lowMean) {   // round 15's 3: under 0.8 of the key's fundamental through the mean drive, the rest through its own
-          const double a = 1 - std::exp(-2 * piano::kPi * 0.8 * piano::hzOf(l.v->key) / fs);
-          l.lowLp += a * (yv - l.lowLp); l.lowA += a * (l.lowLp - l.lowA);
-          sd.add(l.v->key, 0.7071 * (yv - l.lowA)); sd.addLow(0.7071 * l.lowA);
+        if (smooth && lowMean) {   // ... and it reaches the board through the mean drive, the rest through the key's own
+          sd.add(l.v->key, 0.7071 * l.g * (yv0 - lowPart)); sd.addLow(0.7071 * l.gs * lowPart);
         } else if (smooth) sd.add(l.v->key, 0.7071 * yv); else plate.add(l.v->key, 0.7071 * yv);
       }
       // Round 4 left the blow untrimmed; t1 trims it with the strings (and k3, k6 add to it).
@@ -517,6 +542,7 @@ int main(int argc, char** argv) {
         bl = a; br = b;
         if (highBand) {
           double hl = hbG * xhL.step(ownL), hr = hbG * xhR.step(ownR);
+          hl = tiltL.step(hl); hr = tiltR.step(hr);
           if (hbW != 1) { const double mid = 0.5 * (hl + hr), side = 0.5 * (hl - hr); hl = mid + hbW * side; hr = mid - hbW * side; }   // round 13's 4
           if (occOn) occ.shelf(hl, hr, occ.gain(regDrive));
           bl = xlL.step(a) + hl; br = xlR.step(b) + hr;
@@ -543,7 +569,7 @@ int main(int argc, char** argv) {
       bank15.set(liftByKey, sounding);
     }
     const double bankPart = bankOn ? bank15.step(0.5 * (bl + br) + knockM) : 0.0;
-    const double haloPart = bankPart + (noHalo ? 0.0 : (t2 ? hk.step(0.5 * (bl + br)) : hl.step(0.5 * (bl + br))) + (sym ? bank.step(0.5 * (bl + br) + knockM) : 0.0));
+    const double haloPart = tiltH.step(bankPart + (noHalo ? 0.0 : (t2 ? hk.step(0.5 * (bl + br)) : hl.step(0.5 * (bl + br))) + (sym ? bank.step(0.5 * (bl + br) + knockM) : 0.0)));
     const double boardM = M;
     if (dryStudy) { M = gDry * dryPart + gBoard * (M + framePart + haloPart + (duplex ? dx.step(0.5 * (bl + br)) : 0.0)); }
     else M += dryPart + framePart + haloPart + (duplex ? dx.step(0.5 * (bl + br)) : 0.0);

@@ -49,7 +49,7 @@ def full(model):
         if tok.startswith("-"):
             t = "+" + tok[1:]; assert t in base, t; base = base.replace(t, "")
         else: extra += "+" + tok
-    for tag in ("hr=", "mic=", "lid12=", "lid=", "kn=", "kk=", "hb=", "room=", "hbw=", "offs="):
+    for tag in ("hr=", "mic=", "lid12=", "lid=", "kn=", "kk=", "hb=", "room=", "hbw=", "offs=", "tone="):
         if tag in extra: base = re.sub(r"\+" + re.escape(tag) + r"[^+]+", "", base)
     return base + extra
 
