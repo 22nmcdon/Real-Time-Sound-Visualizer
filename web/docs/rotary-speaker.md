@@ -353,3 +353,24 @@ and the honesty reading of section 6 for whatever preset first ships with it.
    push?
 8. **Its sound for any voice**: the pad and the piano on the page (section 4) - is a rotary speaker
    a sound you would put on those, or is it the organ's alone?
+
+## The owner's answers, 8 Dec
+
+Heard on the listening page the same day; the study goes to the build.
+
+1. **The ramp is right.** Nothing sounded off; the rotors' constants stay as section 1 has them.
+2. **Speed is one knob**, chorale at nought to tremolo at 100, on the line after Mix.
+3. **No preference in the blind round.** All five sounded similar and good - P (less the drum), Q and S
+   (the whole, coincident), R (spaced) and T (less the reflections) - so the whole model is built,
+   coincident, and **no spaced option**.
+4. **Two cabinets on one pair of rotors**, as the prototype has it.
+5. **The amp is not in the module.** The free rack has no drive or shaping module to put before the
+   speaker: its types are the Plane (Spin, Orbit, Crush and the older setups' Custom), Space, the EQ,
+   the Phaser, the Chorus, the Delay and the Reverb, and Crush is a bit depth rather than a drive, while
+   Custom's folds are kept only for older setups. So the amp is left out and **a drive module is a
+   follow-up**, not part of this build.
+6. **The Brake stays**, under the arrow.
+7. **No built-in Picture push.** Speed and Mix are modulation destinations, Width is not. Memory onto
+   Speed is a routing a player can make; the build measures that it settles if that is cheap to do.
+8. **For any sound**, not the organ's alone: the owner could see using it on sounds that are not an
+   organ.
