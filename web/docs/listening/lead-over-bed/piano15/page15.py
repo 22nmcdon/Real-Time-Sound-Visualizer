@@ -111,6 +111,13 @@ def change3():
         v = np.array(v); st = np.abs(np.diff(v)); d = v - np.convolve(v, np.ones(5) / 5, mode="same")
         rows.append([E(LAB.get(n, n)), "%.1f / %.1f / %.1f" % (np.median(st), np.percentile(st, 95), st.max()), "%+.1f at %s" % (d[2:-2].max(), nm(kk[2 + int(np.argmax(d[2:-2]))])), "%.1f" % v[72 - 48], "%.1f / %.1f" % (v[71 - 48], v[73 - 48])])
     t = tab(["The attack's thump: its energy under 0.8 of the key's fundamental in its first 30 ms, against all of it, C3 to C7 at 70", "Steps: median / 95th / worst, dB", "The most over its neighbours", "C5", "B4 / C#5"], rows)
+    ta = M.get("thump_abs")
+    if ta:
+        rows = []
+        for n, v in ta.items():
+            v = np.array(v); st = np.abs(np.diff(v)); d = v - np.convolve(v, np.ones(5) / 5, mode="same")
+            rows.append([E(LAB.get(n, n)), "%.1f / %.1f / %.1f" % (np.median(st), np.percentile(st, 95), st.max()), "%+.1f at %s" % (d[2:-2].max(), nm(kk[2 + int(np.argmax(d[2:-2]))])), "%.1f" % (v[72 - 48] - 0.5 * (v[71 - 48] + v[73 - 48])), "%.1f" % (v[84 - 48] - 0.5 * (v[83 - 48] + v[85 - 48]))])
+        t += tab(["The thump's own level (every key voiced to one loudness: what the ear sets beside its neighbours'), C3 to C7 at 70", "Steps: median / 95th / worst, dB", "The most over its neighbours", "C5 over B4 and C#5", "C6 over B5 and C#6"], rows)
     if ka:
         st = np.abs(np.diff(ka)); t += "<p>The knock alone (no room), key to key at 100: steps %.1f dB at the median, %.1f at the 95th, %.1f at worst.</p>" % (np.median(st), np.percentile(st, 95), st.max())
     return t
@@ -136,7 +143,7 @@ def change5():
     uc, so = M.get("unacorda"), M.get("sostenuto")
     if uc: out += tab(["Una corda, C4 at 80 (Weinreich: the aftersound larger against the attack, less beating)", "Aftersound less attack, dB", "Beating, SD of 50 ms frames, dB"],
                       [[k.capitalize(), "%.1f" % (v["aftersound"] - v["attack"]), "%.2f" % v["beating_sd"]] for k, v in uc.items()])
-    if so: out += tab(["Sostenuto", "The bass octave at 4 s, dB", "A staccato's fall 0.3 s after it, dB"], [[k.capitalize(), "%.1f" % v["bass_at_4s"], "%.1f" % v["after_a_staccato"]] for k, v in so.items()])
+    if so: out += tab(["Sostenuto: C2 struck and let go at 0.5 s (the pedal pressed at 0.3 while it is held), staccatos above", "The C2 at 2.5 to 3 s, dB", "A staccato's fall 0.3 s after it is struck, dB"], [[k.capitalize(), "%.1f" % v["bass_at_2.5"], "%.1f" % v["staccato_fall"]] for k, v in so.items()])
     cp = M.get("cost_pedal")
     if cp: out += tab(["A pedalled passage (200 notes in 10 s, the pedal down), per cent of a core", "16 voices", "32 voices", "64 voices", "The pedal's bank alone"], [["", "%.2f" % (100 * cp["16"]), "%.2f" % (100 * cp["32"]), "%.2f" % (100 * cp["64"]), "%.2f" % (100 * cp["bank_alone"])]])
     return out

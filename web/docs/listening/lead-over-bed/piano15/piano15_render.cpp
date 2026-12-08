@@ -105,7 +105,7 @@ int main(int argc, char** argv) {
   };
   std::size_t nextPedal = 0; bool pedal = false, pedalWas = false;
   struct Live { int idx; std::unique_ptr<piano2::Voice> v; double g; std::array<double, 32> kb{}; int kw = 0; piano12::KnockKey kk; double tG = 0, tLp = 0, tLp2 = 0;
-                 piano15::Damper dmp; double lowLp = 0, lowA = 0, lvl = 0, fadeG = 1, gs = 1; bool fading = false; piano14::Room14::Shelf bright; };
+                 piano15::Damper dmp; piano12::LR4 lowLR, highLR; double restPart = 0; double lowLp = 0, lowA = 0, lowB = 0, lowC = 0, lvl = 0, fadeG = 1, gs = 1; bool fading = false; piano14::Room14::Shelf bright, warm; };
   std::vector<Live> live;
   piano4::Board4 board(fs, true, true), knockBoard(fs, true, true);
   { const auto dp = model.find("dense="); if (dp != std::string::npos) piano8::densify(board, std::stoi(model.substr(dp + 6)), fs); }
@@ -286,6 +286,8 @@ int main(int argc, char** argv) {
   // ("tonegain=dB", the voicing's two first-order shelves added at every key, was tried first: being broad, they lift the mids that
   // carry the phrase's level as well, and moved its share over 2 kHz by 0.4 dB a decibel.)
   const double brightDb = has("bright=") ? std::atof(named("bright=").c_str()) : 0.0;
+  // ... and "warm=dB", a low shelf at 300 Hz on every voice, so that the phrase's centroid can be anchored with its share.
+  const double warmDb = has("warm=") ? std::atof(named("warm=").c_str()) : 0.0;
   const double toneAll = has("tonegain=") ? std::atof(named("tonegain=").c_str()) : 0.0;
   std::map<int, double> toneDb; const double toneA = 1 - std::exp(-2 * piano::kPi * 1200 / fs);
   if (has("tone=")) { const char* dir = std::getenv("PIANO10_TABLES"); std::ifstream tin(std::string(dir ? dir : "tables") + "/tone_" + named("tone=") + ".txt");
@@ -456,6 +458,8 @@ int main(int argc, char** argv) {
       if (keyKnock) l.kk.start(n.key, speedOf(n.vel), fs);
       { const auto t = toneDb.find(n.key); const double db = (t != toneDb.end() ? t->second : 0.0) + toneAll; l.tG = db != 0 ? std::pow(10.0, db / 40) - 1 : 0.0; }   // half the dB in each of two shelves
       if (brightDb != 0) l.bright.make(fs, 1800, brightDb, true);
+      if (warmDb != 0) l.warm.make(fs, 300, warmDb, false);
+      if (lowMean) { l.lowLR.make(fs, 0.7 * piano::hzOf(n.key), false); l.highLR.make(fs, 0.7 * piano::hzOf(n.key), true); }
       l.g = std::pow(10.0, (piano4::trimDb(n.key) + (!vt.empty() ? trimAt(n.key, n.vel) : voiced ? plate9::voicingDb(n.key) : 0.0)) / 20);
       l.gs = !vt.empty() ? smoothTrim(n.key, n.vel) : l.g;
       live.push_back(std::move(l)); next++; changed = true;
@@ -476,21 +480,24 @@ int main(int argc, char** argv) {
       double yv0 = l.v->step();
       if (ped15 && qRub > 0) yv0 += kBuzz * 2 * l.v->R * fs * l.dmp.buzz(*l.v, qRub, gapMm);
       if (brightDb != 0) yv0 = l.bright.step(yv0);
+      if (warmDb != 0) yv0 = l.warm.step(yv0);
       if (l.fading) { yv0 *= l.fadeG; l.fadeG *= aFade; if (l.fadeG < 1e-4) l.v->done = true; }
       if (l.tG != 0) { l.tLp += toneA * (yv0 - l.tLp); yv0 += l.tG * (yv0 - l.tLp); l.tLp2 += toneA * (yv0 - l.tLp2); yv0 += l.tG * (yv0 - l.tLp2); }   // round 14's 2: the key's treble voiced
       double lowPart = 0;
-      if (lowMean) {   // round 15's 3: the part under 0.8 of the key's fundamental (two poles), trimmed as its neighbours are
-        const double a = 1 - std::exp(-2 * piano::kPi * 0.8 * piano::hzOf(l.v->key) / fs);
-        l.lowLp += a * (yv0 - l.lowLp); l.lowA += a * (l.lowLp - l.lowA); lowPart = l.lowA;
+      double rest = yv0;
+      if (lowMean) {   // round 15's 3: the key's sound split at 0.7 of its fundamental (a Linkwitz-Riley pair, which sums flat): the part
+        // under, its thump, trimmed as its neighbours are. Two one-poles at 0.8 let the fundamental through at -8 dB (the loudness fit could
+        // not reach what its neighbours' trim then carried); a low pass subtracted from the sound left the thump in the rest by its phase.
+        lowPart = l.lowLR.step(yv0); rest = l.highLR.step(yv0);
       }
-      const double yv = l.g * (yv0 - lowPart) + l.gs * lowPart; mono += yv; regDrive[piano12::Occlusion::bus(l.v->key)] += yv;
+      const double yv = l.g * rest + l.gs * lowPart; mono += yv; regDrive[piano12::Occlusion::bus(l.v->key)] += yv;
       l.lvl = 0.999 * l.lvl + 0.001 * yv * yv;
       if (regions) { int a, b; double tt; if (balanced) piano8::BalancedRegions::place(l.v->key, a, b, tt); else piano7::Regions::place(l.v->key, a, b, tt); xr[a] += 0.7071 * yv * (1 - tt); xr[b] += 0.7071 * yv * tt; }
       // The table is the drive as heard: the bass bridge's map 10 dB lower in mobility, its heavier strings pushing 10 dB
       // harder (plate9.py), so a bass key drives the board about as the base's does.
       if (plate.K) {
         if (smooth && lowMean) {   // ... and it reaches the board through the mean drive, the rest through the key's own
-          sd.add(l.v->key, 0.7071 * l.g * (yv0 - lowPart)); sd.addLow(0.7071 * l.gs * lowPart);
+          sd.add(l.v->key, 0.7071 * l.g * rest); sd.addLow(0.7071 * l.gs * lowPart);
         } else if (smooth) sd.add(l.v->key, 0.7071 * yv); else plate.add(l.v->key, 0.7071 * yv);
       }
       // Round 4 left the blow untrimmed; t1 trims it with the strings (and k3, k6 add to it).

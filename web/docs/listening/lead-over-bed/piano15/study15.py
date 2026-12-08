@@ -9,7 +9,7 @@ the room at half rate, and the pedal with the voice budget.
 The base is round 14's best. The ladder, each rung voiced for loudness at the player on its own model: 1 the treble voiced again and
 the whole keyboard's brightness anchored halfway between round 13's and round 14's at the player (the owner's); 2 the audience's treble (its high band's level and tilt) anchored
 too; 3 the knock's thump (each key's sound under its fundamental trimmed as its neighbours are, and with the knock's board share
-through the mean drive); 4 the studio's tail at half rate; 5 the pedal (continuous dampers, the sympathetic bank, una corda,
+through the mean drive; the lighter hammer carried on from C6 to C8, extend15.py); 4 the studio's tail at half rate; 5 the pedal (continuous dampers, the sympathetic bank, una corda,
 sostenuto) and a limit of 64 voices. Every measure is held to a known-wrong input first.
 """
 import json, math, os, subprocess, sys
@@ -31,9 +31,9 @@ import study13 as S13
 F.C10 = C15; S10.C10 = C15; S10.H.C10 = C15; S11C.C11 = C15
 C = C15.C; FS = C15.FS
 A = json.load(open(os.path.join(HERE, "anchor15.json")))
-H1 = "+tone=t15+bright=%.3f+ptilt=-10" % A["bright"]
+H1 = "+tone=t15+bright=%.3f+warm=%.3f+ptilt=-10" % (A["bright"], A["warm"])
 H2 = "+audg=%.3f+atilt=12" % A["audg"]
-H3 = "+lowmean"; H4 = "+rmdec=2"; H5 = "+ped15+bank15=0+bankl=0.25+bankfc=450+voices=64"
+H3 = "+hr=lt15+lowmean"; H4 = "+rmdec=2"; H5 = "+ped15+bank15=0+bankl=0.25+bankfc=450+voices=64"
 AUD = "+mic=audR"; NOROOM = "+-room=studio14+-rm14"
 RES = os.path.join(HERE, "results15.json")
 share40 = S13.share40
@@ -109,7 +109,7 @@ def main():
         put("pd-sost-%s" % lab, C15.any_piano(BEST, stacc, 5.5, ped), "Sostenuto" if lab == "on" else "No sostenuto", "alone", "A bass octave struck and let go, staccato above" + (" - the sostenuto pressed while the octave is held" if lab == "on" else ""), -23)
     # the owner's anchor by ear: the best with the brightness at round 14's level, the midpoint and round 13's, nothing else changed
     for lab in ("r14", "mid", "r13"):
-        an = A["anchors"][lab]; m = BEST.replace(H1, "+tone=t15+bright=%.3f+ptilt=-10" % an["bright"]).replace(H2, "+audg=%.3f+atilt=12" % an["audg"])
+        an = A["anchors"][lab]; m = BEST.replace(H1, "+tone=t15+bright=%.3f+warm=%.3f+ptilt=-10" % (an["bright"], an["warm"])).replace(H2, "+audg=%.3f+atilt=12" % an["audg"])
         for pt, mic in (("pl", ""), ("au", AUD)): put("an-%s-%s" % (lab, pt), C15.any_piano(m + mic, ph), lab, "alone", "The phrase", -23)
     vel = {}
     for reg, root in (("low", 48), ("mid", 60), ("top", 72)):
@@ -142,6 +142,12 @@ def main():
     # 3: the knock's thump by key, C3 to C7, at 70: before (round 14's best) and the best; the knock alone, key to key
     kk = list(range(48, 97))
     me["thump"] = {nm: [thump(C15.any_piano(L[nm], [(0.0, 1.0, k, 70)], 1.0), k) for k in kk] for nm in ("b15", "k3", "k5")}
+    def thump_abs(x, k):
+        i = int(np.argmax(np.abs(x).max(1) > 0.05 * np.abs(x).max())); seg = x[i:i + int(0.03 * FS)].mean(1)
+        P = np.abs(np.fft.rfft(seg * np.hanning(len(seg)), 4096)) ** 2; f = np.fft.rfftfreq(4096, 1 / FS); f0 = 440 * 2 ** ((k - 69) / 12)
+        return 10 * math.log10(P[(f > 40) & (f < 0.8 * f0)].sum() + 1e-30)
+    # the thump's own level, key by key: every key voiced to one loudness, so this is what the ear sets beside its neighbours'
+    me["thump_abs"] = {nm: [thump_abs(C15.any_piano(L[nm], [(0.0, 1.0, k, 70)], 1.0), k) for k in kk] for nm in ("b15", "k3", "k5")}
     me["knock_alone"] = [10 * math.log10((C15.any_piano(BEST + NOROOM + "+solo=knock", [(0.0, 0.5, k, 100)], 0.5) ** 2).mean(1)[:int(0.08 * FS)].sum() + 1e-30) for k in kk]
     save(); print("measures 3", flush=True)
     # 4: the room's tail, a third against half the rate, against section F
@@ -174,8 +180,10 @@ def main():
         uc[lab] = {"attack": lev(x, 0.1, 0.15), "aftersound": lev(x, 1.1, 3.0), "beating_sd": float(np.std(e - np.polyval(np.polyfit(t, e, 2), t)))}
     me["unacorda"] = uc
     so = {}
-    for lab, ped in (("off", []), ("on", [("sost", 0.3, 1), ("sost", 5.2, 0)])):
-        x = C15.piano15(BEST + NOROOM, stacc, 5.5, ped).sum(1); so[lab] = {"bass_at_4s": lev(x, 3.9, 4.3), "after_a_staccato": lev(x, 1.25, 1.35) - lev(x, 0.82, 0.9)}
+    sfix = [(0.0, 0.5, 36, 80), (1.0, 0.15, 60, 70), (1.5, 0.15, 64, 70), (2.0, 0.15, 67, 70)]   # C2 held and let go; three staccatos above
+    for lab, ped in (("off", []), ("on", [("sost", 0.3, 1), ("sost", 4.0, 0)])):
+        x = C15.piano15(BEST + NOROOM, sfix, 4.0, ped).sum(1)
+        so[lab] = {"bass_at_2.5": lev(x, 2.5, 3.0), "staccato_fall": lev(x, 1.35, 1.45) - lev(x, 1.02, 1.12)}
     me["sostenuto"] = so
     save(); print("measures 5", flush=True)
     # checks by rung: evenness, the brightness check, mono, clicks (the pedal's too), body against treble
