@@ -1552,3 +1552,54 @@ All answered. The thump at -20 dB ("sounds better"), the knock's level from now 
 below Askenfelt's bridge figure by the owner's choice; the key and damper noise ("I can't hear the key noise") out of the
 default, a switch for later; the bass a third darker, which "doesn't feel synthesized anymore"; the player as the listening point; the lid
 waits for its research.
+
+## Round 12 of the piano
+
+8 Dec. A study again: nothing under `core/` or `web/scope.html` moved, no preset changed. The page is
+`web/docs/listening/lead-over-bed/piano12/index.html`; the owner's research for it is `piano12/research-player.md`, with
+round 11's `research-lid.md` and `research-knock.md`.
+
+### The base
+
+Round 11's best with the owner's answers: 6R's research hammer with 1b's voicing at rank 24, the bass a third darker, the
+knock at -20 dB, no key noise (the switch kept), the direct path at -25 dB, the Suzuki and Giordano radiation, at the player
+with the lid open.
+
+### Measured first
+
+- **Why the player was dark** (`diag12.py`): the board's radiation efficiency is about one over 1.3 kHz - its power is right
+  - but its 256 smooth modes beam in narrow lobes, the player 4 to 17 dB under the hemisphere's mean in every band from
+  1.6 to 10 kHz; round 11's normalising over six microphones deepened it, and its 4 cm grid aliases over 4.3 kHz. The
+  board's representation, as the research judged, not the bench.
+- **Recordings, numbers only** (round 11's page): an anechoic dummy head at the bench puts -17 dB of a middle C's first 300
+  ms above 2 kHz, round 11's best -48; BiVib's lid moves the bench's treble by 1 to 4 dB and shortens its early decay closed.
+
+### The changes, as a ladder
+
+1. **The board's high band and the player's seat.** Over 1.2 kHz the points hear the board's own output, a statistical
+   radiator, with a broad directivity (the player 6 dB under, the top of the research's 2 to 6) and the player an explicit
+   occlusion over 2 kHz, -3 to -8 dB by register. Player minus audience: -6.1, -3.9 and -11.6 dB at 2, 4 and 8 kHz (the window
+   -3 to -8, -5 to -12, -6 to -15: 4 kHz 1 dB short). The middle's share above 2 kHz at mf goes from -47.5 to -37.6 dB. The top
+   passage loses 2.4 dB in mono against 1.7: the high band's side is wider than two ears 18 cm apart.
+2. **The lid, rebuilt** by point: the upper face only; closed, a cavity of seven modes with the leak, its gains and the
+   player's leak fitted to BiVib's closed minus open at the bench (nine numbers, 1.19 dB RMS against 1.49 unfitted); open,
+   image taps high-passed at 130 Hz with a shadow edge; the short stick's wedge comb; removed, the faces' cancellation.
+   Closed is about as loud (-0.5 LUFS at the player), its tail 0.15 s at 150 Hz; every state moves the player's treble by a
+   dB or less; the audience's open minus closed falls 6.4 and 5.4 dB at 2 and 4 kHz.
+3. **The knock by key**: a key-bottom pulse per voice timed by touch (before the strike at f held at with: no look-ahead)
+   into a shared twelve-mode keybed bank through each key's weights, the board through its own, the shank's 260 Hz from A4
+   up and a tick at every key; matched to the old knock's contribution under 150 Hz at the owner's -20 dB (kk 8.4 dB). Its
+   spectrum falls -14.4 dB an octave over 800 Hz (Keane: -12), neighbours differ by 1.8 dB RMS (the research: 1 to 3), and it
+   sits 48 to 62 dB under the partials (Askenfelt: 40; the owner's -20 is below it). Two corrections came from its own
+   tests: matched alone it was 20 dB over in the whole sound, and its first spectrum was a thud.
+
+No clicks in any rung (0). Costs over the base, cumulative: 2.8, 2.6 and 7.3 per cent of a core.
+
+**For round 13, the owner's call:** the treble grows 8 dB with touch at C4 where BiVib's grows 19; the hammer's force grows
+11 but the strings at the bridge only 7, so the growth is lost in the string model, not the hammer or the board.
+
+### Questions for the owner
+
+1. **Is the best's treble at the player right now?**
+2. **Do the lid states sound like a lid?**
+3. **Is the knock by key better than one tap?**

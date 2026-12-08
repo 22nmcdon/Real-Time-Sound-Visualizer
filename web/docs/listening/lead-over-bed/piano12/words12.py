@@ -4,15 +4,19 @@ import json, os
 def words(R, DG, LR):
     M = R.get("measures", {}); HERE = os.path.dirname(os.path.abspath(__file__))
     fit = json.load(open(os.path.join(HERE, "lidfit12.json")))
-    dg = DG["grid_4cm"]; hi = [b for b in dg if float(b) >= 1500]
+    dg = DG["grid_4cm"]; fine = DG["grid_1.5cm"]; hi = [b for b in fine if float(b) >= 1500]   # the finer grid over 1.5 kHz (the 4 cm one aliases over 4.3 kHz)
+    pdi = [-fine[b]["player_di_db"] for b in hi]
     pl = lambda k: sum(LR["plath"]["%s %d" % (k, t)]["bright"][0] for t in (0, 1)) / 2
     w = {}
     pa = M.get("player_vs_audience", {}); h3 = pa.get("h3")
-    win = (" At the best, player minus audience reads %+.1f at 2 kHz, %+.1f at 4 kHz and %+.1f at 8 kHz, inside the research's window." % (h3["2000"], h3["4000"], h3["8000"])) if h3 else ""
+    inside = lambda v, a, b: -b <= v <= -a
+    win = (" At the best, player minus audience reads %+.1f at 2 kHz, %+.1f at 4 kHz and %+.1f at 8 kHz: %s." % (h3["2000"], h3["4000"], h3["8000"],
+           ", ".join("%s kHz %s" % (k, "inside the research's window" if inside(h3[b], lo, up) else "%.1f dB short of it" % min(abs(h3[b] + lo), abs(h3[b] + up)))
+                     for k, b, lo, up in (("2", "2000", 3, 8), ("4", "4000", 5, 12), ("8", "8000", 6, 15))))) if h3 else ""
     w["intro"] = """<div class="box judgement-box"><p><b>In short.</b></p><ul>
 <li><b>Why the player was dark</b> (0a): the board radiates its treble efficiently - its radiation efficiency is about one over 1.3 kHz, as the
 physics says - but its 256 smooth modes beam it in narrow lobes, and the player's ears, low and off the keyboard's end, sit %.0f to %.0f dB under
-the hemisphere's mean in every band over 1.6 kHz. The research's verdict, measured: the board's representation, not the bench.</li>
+the hemisphere's mean in every band from 1.6 to 10 kHz. The research's verdict, measured: the board's representation, not the bench.</li>
 <li><b>The recordings agree</b> (0b): at the bench a firm strike puts %.0f dB of a middle C's first 300 ms above 2 kHz (an anechoic dummy head);
 round 11's best put %.0f.</li>
 <li><b>1. The high band and the player's seat:</b> over 1.2 kHz the points hear the board as a statistical radiator with a broad directivity, and
@@ -20,18 +24,18 @@ the player gets an explicit occlusion for the desk, 3 to 8 dB by register.%s</li
 <li><b>2. The lid, rebuilt</b> by point: the upper face only, a cavity of seven modes fitted to BiVib's closed minus open at the bench, image
 taps for the open lid, the wedge for the short stick, the faces' cancellation when it is off.</li>
 <li><b>3. The knock by key:</b> a key-bottom pulse per voice into a shared keybed bank through each key's own weights, timed by touch, the shank's
-260 Hz from A4 up and a treble tick, at the old knock's level under your -20 dB.</li></ul></div>""" % (
-        min(dg[b]["player_di_db"] for b in hi), max(dg[b]["player_di_db"] for b in hi), pl("C4"), LR["model"]["the best"]["C4 100_110"][0], win)
+260 Hz from A4 up and a tick at every key, at the old knock's level under your -20 dB.</li></ul></div>""" % (
+        min(pdi), max(pdi), pl("C4"), LR["model"]["the best"]["C4 100_110"][0], win)
     w["w0a"] = """<p>The research's first recommendation: before tuning the player, compute the board's radiated power and its on-axis response. From
 round 11's 256 modes (up to %.0f Hz) and their shapes over the whole board, the Rayleigh integral with its full constant, each mode at unit
 velocity (diag12.py). <b>Radiation efficiency</b> (the power radiated over the power a piston of the same mean velocity would): under -10 dB to
 500 Hz, rising through 1 kHz, about +4 to +6 dB over 1.3 kHz - the board's power is right, as Suzuki and Ege and Boutillon have it. <b>Directivity</b>
 (each point against the hemisphere's mean, the modes in a band weighted alike): the player's ears, 55 cm over the keyboard and off the board's
-end, sit 8 to 17 dB under the mean from 1.6 kHz up, and the on-axis point and the audience swing by 10 dB and more from band to band. Smooth
+end, sit %.0f to %.0f dB under the mean in every band from 1.6 to 10 kHz (on the finer grid; most bands 8 to 17), and the on-axis point and the audience swing by 10 dB and more from band to band. Smooth
 global modes over their coincidence are plane waves leaving at one angle each: a few narrow lobes and deep nulls, where a real board's
 rib-localised, overlapping modes broaden the cone (Chaigne, Cotte et al.). Round 11 then scaled each band's six microphones to their mean, which
 put the player under the close pair and the audience's beams and deepened it. On the 4 cm grid the weights used, the integral is coarser than half
-the air's wavelength over 4.3 kHz: the last column reads the player on a 1.5 cm grid, several dB away at 6 to 10 kHz.</p>""" % DG["f_top_hz"]
+the air's wavelength over 4.3 kHz: the last column reads the player on a 1.5 cm grid, several dB away at 6 to 10 kHz.</p>""" % (DG["f_top_hz"], min(pdi), max(pdi))
     w["w0b"] = """<p>Measured from recordings, numbers only, under the owner's rules (round 11's page has the method and the licences): BiVib's Yamaha grand
 at a KEMAR in the pianist's seat in a room, and Plath and Bader's concert grand at a dummy head in the player's position in an anechoic room. A
 firm strike puts %.0f, %.0f and %.0f dB of C3, C4 and C5's first 300 ms above 2 kHz at the anechoic bench. Allow the dummy heads' ear canals 10 to 15 dB
@@ -47,7 +51,12 @@ player's directivity first falls away in diag12. <b>The player's seat:</b> an ex
 bass drives to -8 for the treble (the research's 3 to 8), weighted by how much of the board's treble each register is driving at that moment, so a
 treble run is shadowed most and not by cancellation. <b>The window</b> (player against audience in front of the open lid, the research's estimate,
 held to unless the recordings say otherwise) is read on the phrase as tilts against 1 kHz; the checks after it: the brightness check, evenness and
-the mono fold (round 11's best lost 1.5 dB on the top passage).</p>"""
+the mono fold (round 11's best lost 1.5 dB on the top passage).%s</p>""" % ((
+        " <b>The mono fold gets worse</b>: the high band's stereo is the board's own random-sign side, wider than the player's two ears 18 cm apart heard "
+        "it through the smooth modes, and the top passage loses %.1f dB in mono at the best against %.1f at the base. A narrower side for the high band "
+        "(its correlation set from the ears' spacing) is the fix if you hear it as too wide; not made this round." % (
+            [v for k, v in M["stereo"].items() if "kk=" in k and "lid12" in k and "hb=" in k][0]["top"]["mono_loss_db"], M["stereo"]["r12+vt=b12"]["top"]["mono_loss_db"]))
+        if M.get("stereo") else "")
     w["w2"] = """<p>From research-lid.md, by listening point. The board's upper face is what the points hear; its lower face reaches them by the floor, in
 antiphase and low-passed, and no state touches it. <b>Open:</b> the rim's shadow on the audience's direct sound, the lid's image as three taps across
 the board high-passed at 130 Hz (Rindel's limit) and, where the point is outside the treble lobe, a shadow edge. <b>Short stick:</b> the image 3 dB
@@ -57,7 +66,12 @@ mode (90 to 236 Hz, Q 10) and two height modes (650 and 880 Hz, Q 4), beside a l
 image, and a share of the lowest notes taken off for the faces' cancellation. The cavity's seven gains and the player's leak are fitted to BiVib's
 closed minus open at the bench, the median of fourteen notes (lidfit12.py: nine numbers to a measured ratio, nothing of the recording in the model):
 %.2f dB RMS against %.2f unfitted. The lateral mode at 118 Hz takes most of it; BiVib's dips at 99 and 157 Hz beside its rise at 125 cannot be made by
-resonators that only add, and are left.</p>""" % (fit["rms_db"], fit["rms_unfitted_db"])
+resonators that only add, and are left.%s</p>""" % (fit["rms_db"], fit["rms_unfitted_db"], (
+        " <b>The tests</b> (the tables): closed, the cavity's tail is %.2f s at 150 Hz; the fit gave the two height modes almost nothing, so at 800 Hz the "
+        "tail is the leak's own, %.3f s, and no boxy height ring was found at the bench. Closed is %+.1f LUFS at the player and %+.1f at the audience: about as loud. "
+        "At the player every state moves the treble by a dB or less, inside the research's 1 to 3." % (
+            M["lid"]["tail_t60_s"]["player"]["150"], M["lid"]["tail_t60_s"]["player"]["800"], M["lid"]["level_closed_minus_open_lufs"]["player"],
+            M["lid"]["level_closed_minus_open_lufs"]["audience"])) if M.get("lid") else "")
     w["w3"] = """<p>From research-knock.md, in place of one knock board struck by the hammer's force - one 91 Hz tap on every key. Each voice's key meets
 the keybed in a half-sine pulse, 2 ms wide at p to 0.5 ms at ff, its height the key's speed times the hammer's mass (Conklin's 11 g to 3.5 g) over
 its width, timed by touch: about 20 ms after the hammer's contact at p, with it from mf. <b>Before it at f is held at with</b>: a live instrument
