@@ -404,6 +404,24 @@ for round 13):
   target for key-to-key brightness; **Harold A. Conklin**, US patent 4,602,548 (1986): a mass at the bass break to even
   neighbouring notes' timbre.
 
+The near-field room (8 Dec; the owner's research, `web/docs/listening/lead-over-bed/piano13/research-room.md`, round 13's
+third change; its lid numbers are Meyer's second-hand and its reflection tables image-source model, not measurement):
+
+- **Pavel Zahorik**, "Direct-to-reverberant energy ratio sensitivity", *JASA* 112(5) (2002), and **Erik Larsen, Nandini Iyer,
+  Charissa Lansing and Albert Feng**, *JASA* 124(1) (2008): D/R thresholds of 5 to 6 and 2 to 3 dB, the room's tolerances.
+- **Anders Christian Gade**, *Springer Handbook of Acoustics*, ch. 9: when a reflection is heard and when it colours, EDT's
+  limen, a chamber hall's T, EDT and C80, the stage's support.
+- **Fabian Brinkmann, Hannes Gamper, Nikunj Raghuvanshi and Ivan Tashev**, AES 148 (2020), paper 10380: six first-order
+  reflections and a stochastic tail are enough.
+- **Benoit Alary, Archontis Politis and Vesa Valimaki**, DAFx-17, and **Matti Karjalainen and Hanna Jarvelainen**, AES 30th
+  Conference (2007): velvet noise for a decorrelated early tail, and its density; **Juergen Meyer**, 1965 and his book (above),
+  as quoted: a closed lid 1 to 2 dB down, the half stick's dulling, the directivity factor; **Robjohns** (above).
+- **Brandner et al.** (above) and **Bork** (above): the floor's doubling and the faces' cancellation in the board's plane.
+- **Leo Beranek / ISO 3382-1** and **Michael Barron and L.-J. Lee**, *JASA* (1988): the room measures and the revised theory;
+  **Lane and Mikeska**, *JASA* 27(6) (1955), and Lamberty: practice rooms' reverberation; **Gloria Dal Santo, Karolina
+  Prawda, Sebastian Schlecht and Valimaki**, *EURASIP JASM* (2025), and **Fritz Menzer and Christof Faller**, AES paper 7765
+  (2009): colourless small networks and frequency-dependent interaural coherence.
+
 The lid (8 Dec; the owner's research, `web/docs/listening/lead-over-bed/piano11/research-lid.md`, kept for round 12 and not
 yet acted on):
 
