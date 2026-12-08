@@ -26,7 +26,7 @@ import measures4 as M4
 import measures5 as M5
 F.C10 = C12; S10.C10 = C12; S10.H.C10 = C12; S11C.C11 = C12
 C = C12.C; FS = C12.FS
-KK = "+kk=33.46"                                 # the knock by key at the old knock's low band under the owner's -20 dB (kkcal in the page)
+KK = "+kk=%.2f" % json.load(open(os.path.join(HERE, "kkcal12.json")))["kk_db"]   # the knock by key matched to the old knock's low band at the owner's -20 dB (kkcal12.py)
 ONE = "+hb=1200+occ"; TWO = "+lid12=open"; THREE = KK
 TH = [1000 * 2 ** (i / 3) for i in range(-6, 10)]
 RES = os.path.join(HERE, "results12.json")

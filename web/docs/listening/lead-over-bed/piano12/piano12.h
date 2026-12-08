@@ -4,7 +4,7 @@
 //    shapes; diag12.py found the board's radiation efficiency near one over 1.3 kHz (its power is right) but its smooth modes
 //    beaming in narrow lobes, the player 8 to 17 dB under the hemisphere's mean in every band over 1.6 kHz. Over the crossover
 //    the points hear the board as a statistical radiator instead: the board's own output (its radiated power law, round 11's
-//    radiation in it, its random-sign side), each point a broad directivity gain (the player's shallow elevation 4 dB under, after
+//    radiation in it, its random-sign side), each point a broad directivity gain (the player's shallow elevation 6 dB under, after
 //    Chaigne, Cotte et al.'s broadened cone), and the player an explicit occlusion for the desk and keyframe: a shelf over 2 kHz
 //    of -3 dB for the bass to -8 dB for the treble, by how much of the board's treble each register is driving now.
 #pragma once
@@ -130,8 +130,9 @@ struct Lid12 {
 //    shank's 260 Hz from A4 up and a short treble tick. Its level is the same at every key; the strings mask it where they are
 //    loud. Placed by key a little wider than the tone: up to 4 dB and 0.5 ms between the ears.
 struct KnockKey {
+  static inline double tickBase = 1.0;
   // per voice
-  double t0 = 0, width = 0.001, amp = 0, gl = 1, gr = 1; int lag = 0; long n = 0; bool on = false;
+  double t0 = 0, width = 0.001, amp = 0, gl = 1, gr = 1; int lag = 0; long n = 0; bool on = false; double w[12] = {};
   piano::Biquad shank, tick; double shankG = 0, tickG = 0;
   static double mass(int key) { return 0.011 - (0.011 - 0.0035) * (key - 21) / 87.0; }
   static double scatter(int key) { uint32_t h = static_cast<uint32_t>(key) * 2654435761u; h ^= h >> 13; h *= 0x5bd1e995u; h ^= h >> 15; return ((h & 0xffff) / 65535.0 - 0.5) * 3e-3; }
@@ -143,7 +144,10 @@ struct KnockKey {
     const double p = (key - 21) / 87.0 - 0.5; gl = std::pow(10.0, -4.0 * 2 * p / 20); gr = std::pow(10.0, 4.0 * 2 * p / 20);
     lag = static_cast<int>(std::lround(0.0005 * 2 * std::fabs(p) * fs));
     shank = piano::Biquad::band(fs, 260, 8, 1.0); shankG = std::clamp((key - 69) / 15.0, 0.0, 1.0);
-    tick = piano::Biquad::band(fs, 2200, 0.7, 1.0); tickG = 0.5 * std::clamp((key - 60) / 48.0, 0.0, 1.0);
+    // the tick: the impact's own broadband through the keyframe, at every key (Keane's residual is flat to 800 Hz and falls
+    // 12 dB an octave over, so the knock cannot stop at the keybed's 1 kHz), more of it in the treble where it is exposed
+    tick = piano::Biquad::band(fs, 2200, 0.7, 1.0); tickG = tickBase + 0.5 * std::clamp((key - 60) / 48.0, 0.0, 1.0);
+    for (int m = 0; m < 12; m++) w[m] = std::sin((m + 1) * kPi * (key - 21 + 0.5) / 88.0);   // the keybed's weights, once a note
     n = 0; on = true;
   }
   double pulse(long i, double fs) const {
@@ -163,8 +167,9 @@ struct KnockKey {
 struct KeybedBank {
   static constexpr int kModes = 12;
   double f[kModes] = { 60, 95, 100, 150, 250, 290, 330, 440, 600, 750, 900, 1000 }, q[kModes] = { 15, 15, 15, 15, 12, 12, 12, 10, 10, 10, 10, 10 };
+  static inline double lowGain = 0.1;   // the four modes under 200 Hz (Keane: the residual flat to 800 Hz, not a thud)
   piano::Biquad l[kModes], r[kModes];
-  void make(double fs) { for (int i = 0; i < kModes; i++) { l[i] = piano::Biquad::band(fs, f[i], q[i], 1.0); r[i] = l[i]; } }
+  void make(double fs) { for (int i = 0; i < kModes; i++) { l[i] = piano::Biquad::band(fs, f[i], q[i], f[i] < 200 ? lowGain : 1.0); r[i] = l[i]; } }
   static double weight(int key, int m) { const double x = (key - 21 + 0.5) / 88.0; return std::sin((m + 1) * kPi * x); }
   void step(const double inL[kModes], const double inR[kModes], double& outL, double& outR) {
     outL = outR = 0; for (int i = 0; i < kModes; i++) { outL += l[i].step(inL[i]); outR += r[i].step(inR[i]); }

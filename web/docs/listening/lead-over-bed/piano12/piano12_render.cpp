@@ -178,14 +178,16 @@ int main(int argc, char** argv) {
   // ("hbd=" dB, the player -4 by default, the others 0) and, with "occ", the player's occlusion by register.
   const bool highBand = has("hb=") && !mLr.empty(); const double hbHz = highBand ? std::atof(named("hb=").c_str()) : 0;
   const bool atPlayer = micName.rfind("player", 0) == 0;
-  const double hbG = std::pow(10.0, (has("hbd=") ? std::atof(named("hbd=").c_str()) : atPlayer ? -4.0 : 0.0) / 20);
+  const double hbG = std::pow(10.0, (has("hbd=") ? std::atof(named("hbd=").c_str()) : atPlayer ? -6.0 : 0.0) / 20);   // the player 6 dB under: the top of the research's 2 to 6, for its 4 kHz window
   const bool occOn = has("+occ") && atPlayer;
   piano12::LR4 xlL, xlR, xhL, xhR; piano12::Occlusion occ;
   if (highBand) { xlL.make(fs, hbHz, false); xlR.make(fs, hbHz, false); xhL.make(fs, hbHz, true); xhR.make(fs, hbHz, true); }
   occ.make(fs);
   // Round 12's 3: the knock by key ("kk=" its level in dB, piano12.h), in place of the knock board struck by the hammer's force.
   const bool keyKnock = has("kk="); const double kkG = keyKnock ? std::pow(10.0, std::atof(named("kk=").c_str()) / 20) : 0.0, kkBoard = 0.3;
+  if (has("kblow=")) piano12::KeybedBank::lowGain = std::atof(named("kblow=").c_str());
   piano12::KeybedBank keybed; keybed.make(fs);
+  if (has("tick=")) piano12::KnockKey::tickBase = std::atof(named("tick=").c_str());   // the tick's level at every key (a study's knob)
   // Round 12's 2: the lid rebuilt ("lid12=open|half|closed|removed", piano12.h), its parameters by point from tables/lid12_params.txt
   // (a row a point: image level dB, image delay s, spread s, rim shadow dB, edge Hz, edge dB, leak lows dB, leak highs dB, removed
   // share, removed Hz, underside delay s, underside level dB) and the cavity's gains from tables/lid12_res.txt.
@@ -331,9 +333,9 @@ int main(int argc, char** argv) {
       // harder (plate9.py), so a bass key drives the board about as the base's does.
       if (plate.K) plate.add(l.v->key, 0.7071 * yv);
       // Round 4 left the blow untrimmed; t1 trims it with the strings (and k3, k6 add to it).
-      if (keyKnock) {
+      if (keyKnock && l.kk.on) {
         double pl, pr, el, er; l.kk.step(fs, pl, pr, el, er);
-        for (int m = 0; m < piano12::KeybedBank::kModes; m++) { const double wgt = piano12::KeybedBank::weight(l.v->key, m); kbInL[m] += wgt * pl; kbInR[m] += wgt * pr; }
+        for (int m = 0; m < piano12::KeybedBank::kModes; m++) { kbInL[m] += l.kk.w[m] * pl; kbInR[m] += l.kk.w[m] * pr; }
         kkEL += el; kkER += er;
         if (plate.K) plate.add(l.v->key, kkBoard * kkG * 0.5 * (pl + pr));
       }

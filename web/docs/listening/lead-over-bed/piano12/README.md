@@ -21,3 +21,10 @@ Found on the way:
   was made Gaussian; its null caught it (round 8 met the same ringing).
 - **A ratio of low band to everything is not monotonic in a broadband knock's level**: the knock by key adds energy over
   150 Hz too. Its level is matched on the knock alone's low band instead.
+- **A knock calibrated alone is calibrated without its path into the board.** The knock by key was first matched on the
+  knock alone and came out 20 dB over in the whole sound; it is matched on its contribution (the sound with it less the
+  sound without it, exact because the knock never reaches the strings, `kkcal12.py`).
+- **A knock's spectrum is a test, not a given.** With the tick in the treble only and the keybed's lowest modes at full,
+  the knock alone fell 31 dB an octave over 800 Hz and stood 20 dB higher at 100 Hz than at 500: a thud. Keane's residual
+  set the tick and the low modes.
+- **A twelve-sine weight per voice per sample costs 15 per cent of a core**: the keybed's weights are made once a note.

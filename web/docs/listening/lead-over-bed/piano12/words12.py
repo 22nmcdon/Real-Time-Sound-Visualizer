@@ -41,8 +41,8 @@ each change taken out, so what each brings is heard in the whole. Every change i
 the base. Matched for loudness (low notes and the middle at -29 LUFS, the rest at -23, lower if a clip would peak over -1 dBFS).</p>"""
     w["w1"] = """<p><b>The high band.</b> Over a crossover at 1.2 kHz (a fourth-order Linkwitz-Riley pair, its halves summing flat), each listening point
 hears the board's own output - the power law it already had, round 11's radiation in it, its random-sign side for the stereo - in place of the
-smooth modes' lobes; under it the Rayleigh weights stay. Each point has a broad directivity gain: the player's ears at their shallow elevation 4 dB
-under (the research's 2 to 6), the others nothing, the lid then acting on the audience's. 1.2 kHz is just under the board's f_g of 1355 Hz, where the
+smooth modes' lobes; under it the Rayleigh weights stay. Each point has a broad directivity gain: the player's ears at their shallow elevation 6 dB
+under (the top of the research's 2 to 6: at 4 dB the 4 kHz band read -2.8 against the window's -5), the others nothing, the lid then acting on the audience's. 1.2 kHz is just under the board's f_g of 1355 Hz, where the
 player's directivity first falls away in diag12. <b>The player's seat:</b> an explicit shelf over 2 kHz for the desk and keyframe, -3 dB for what the
 bass drives to -8 for the treble (the research's 3 to 8), weighted by how much of the board's treble each register is driving at that moment, so a
 treble run is shadowed most and not by cancellation. <b>The window</b> (player against audience in front of the open lid, the research's estimate,
@@ -63,11 +63,15 @@ the keybed in a half-sine pulse, 2 ms wide at p to 0.5 ms at ff, its height the 
 its width, timed by touch: about 20 ms after the hammer's contact at p, with it from mf. <b>Before it at f is held at with</b>: a live instrument
 has no look-ahead, and 4 ms of latency to place it would cost every note. Each key has its own 1 to 2 ms of regulation. The pulse drives a shared
 keybed and rim bank of twelve modes (60 to 1000 Hz: Keane's 60, Askenfelt's keybed, board and rim and the key's own) through the key's weights
-sin(m pi x / L) along the keybed, the board through the key's own bridge weights, and per voice the hammer shank's 260 Hz from A4 up and a short
-tick in the treble. Its level is the same at every key, and the strings mask it where they are loud. Placed by key a little wider than the tone:
+sin(m pi x / L) along the keybed, the board through the key's own bridge weights, and per voice the hammer shank's 260 Hz from A4 up and a
+tick - the impact's own broadband through the keyframe - at every key, more of it in the treble. <b>Two corrections, from the tests:</b> with the tick
+in the treble only and the keybed's four lowest modes at full, the knock alone fell 31 dB an octave over 800 Hz and stood 20 dB higher at 100 Hz
+than at 500 - a thud, where Keane's residual is flat to 800 Hz and falls 12 dB an octave over; the tick at every key and those four modes at a
+tenth bring it to about -14 an octave, flat within a few dB under 400 Hz. Its level is the same at every key, and the strings mask it where they are loud. Placed by key a little wider than the tone:
 up to 4 dB and 0.5 ms between the ears. <b>Its level</b>: matched to the old knock's under 150 Hz after a strike in the middle run at your -20 dB,
-the knock alone against the knock alone (in the whole sound at the player the board's low modes dominate that band, and the old knock added only
-0.3 dB to it).</p>"""
+contribution against contribution - the whole sound with the knock less the whole sound without it, exact since the knock never reaches the
+strings (kkcal12.py). A first match on the knock alone left out its path into the board, and the whole sound came out 20 dB over: the measures
+caught it before you heard it.</p>"""
     VG = json.load(open(os.path.join(HERE, "velgrow12.json"))); gr = lambda st, k: VG[st][k][1] - VG[st][k][0]
     w["wvel"] = """<p>You asked to see again, after change 1, how much the treble grows from velocity 45 to 100: BiVib's bench grows %.0f, %.0f and %.0f dB above
 2 kHz at C3, C4 and C5; the model at the player with change 1 grows %.0f, %.0f and %.0f. <b>The gap is still there, and change 1 does not close it</b>:
