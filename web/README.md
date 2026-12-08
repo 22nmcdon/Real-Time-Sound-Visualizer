@@ -9719,9 +9719,13 @@ others, once again still not on poly." `strikeover.py` (the core's pieces) is th
   slid 2 ms through the fold (Harmonic tone 0.131 against 0.042): now crossfaded beside the old note, with a
   keytracked cutoff carried across and the handover a smooth step, since a cutoff landing at once and a
   straight line's corners each read on their own. The held routes' walk had a corner at each end (the FM
-  bark above): a 1 ms one-pole after it, none at a walk of nought, so notetest's null stands. The dyad's
-  upper slots stopped 2.7 ms after their note inside a resonant filter's ring. An LFO begun on each note
-  jumped, in Poly too.
+  bark above): it is a smooth step over the block now, not a line. A 1 ms one-pole after the line was
+  tried first and read as well, but it never arrived - a block on, a fold still put the sound 0.13 from the
+  step's, where core_tests.py wants it to a millionth - and a smooth step lands where the line did. The
+  dyad's upper slots stopped 2.7 ms after their note inside a resonant filter's ring. An LFO begun on each
+  note jumped, in Poly too. And a lone note's leap is a crossfade on both lanes: its right faded on the
+  equal-power curve while the heard right, the lower note turned, followed the handover's, so the figure
+  was heard apart from its picture for 30 ms (core_tests.py's dyad-drawn); it is on the handover's line now.
 - **A change that fixes one measure can trip another by a hair.** A 3 ms strike moved Round bass's bite,
   played detached in leaps in Dyad, from 0.0036 set aside as slow to 0.0030 counted as fast in clicks.py's
   low band, whose bound is 0.003; 1.5, 2, 4, 5 and 6 ms were clean, so it is 4. Run the old click suite

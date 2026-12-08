@@ -37,7 +37,7 @@ page plays the core) and each with its null here, on the passage it is for:
   the handover's straight line had a corner at each end (handCurve);
 - a route's walk over a block had a corner at each end, which on the FM
   depth is heard where a new note's velocity or envelope moves it (generator.h,
-  kHeldRoundMs) - the bark web/README.md left as a limitation on 7 Dec;
+  kHeldSmooth: a smooth step now) - the bark web/README.md left as a limitation on 7 Dec;
 - the dyad's heard upper slots stopped 128 samples after their note, inside
   a resonant filter's ring (generator.h, kHeardRing);
 - an LFO begun again on each note jumped from where it was (generator.h,
@@ -164,8 +164,7 @@ UNFIX = {
     "leap's filter": [("generator.h", "            trackX_ = 0;\n", "            trackX_ = 1;\n")],
     "hand curve": [("generator.h", "static double handCurve(double x) { return x * x * (3 - 2 * x); }",
                     "static double handCurve(double x) { return x; }")],
-    "held rounding": [("generator.h", "    heldRound_ = ramp > 0 && heldStarted_ ? poleFor(kHeldRoundMs, rate_) : 0;\n",
-                       "    heldRound_ = 0;\n")],
+    "held rounding": [("generator.h", "constexpr bool kHeldSmooth = true;\n", "constexpr bool kHeldSmooth = false;\n")],
     "heard ring": [("generator.h", "} else if (vxA_.filtering && std::fabs(h.vcf.ic1) + std::fabs(h.vcf.ic2) > kHeardRing) {",
                     "} else if (false) {")],
     "lfo ease": [("generator.h", "      if (k < lfoEase_.size()) lfoEase_[k].arm(rate_);\n", "")],
