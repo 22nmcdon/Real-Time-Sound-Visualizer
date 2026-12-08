@@ -335,6 +335,32 @@ Round 11 (7 Dec; "Round 11 of the piano", how the sound reaches the listener, af
 - **Anatoli Stulov**, SMAC 03 (2003), as the research quotes it: four makers' new hammers of one size differing 2.7 times in
   stiffness at one key, the published spread the darker bass steps (change 0b) are measured against; and **Daniel A. Russell
   and Thomas D. Rossing** (above): unvoiced soft hammers lower in f_max, the darker end of that spread.
+- **Anders Askenfelt** (above), "Observations on the transient components of the piano tone": the structure-borne knock
+  about 40 dB under the string partials, with resonances near 95, 100 and 330 Hz, the scale on which the thump the owner
+  heard was found 6 to 16 dB too loud (the update's 0a).
+
+The lid (8 Dec; the owner's research, `web/docs/listening/lead-over-bed/piano11/research-lid.md`, kept for round 12 and not
+yet acted on):
+
+- **Jurgen Meyer**, *Acoustics and the Performance of Music* (Springer, 5th ed. 2009), section 4.5, via **Hugh Robjohns**
+  (above): the lid's lobes, its shadow and its baffle at 250 Hz by lid position, the research's backbone.
+- **Eddy B. Brixen (DPA Microphones)** (above): a closed lid passes about 10 dB less above 200 Hz and up to 5 dB more
+  below, the leaky barrier.
+- **Manuel Brandner, Nils Meyer-Kahlen and Matthias Frank**, "Directivity pattern measurement of a grand piano for
+  augmented acoustic reality", DAGA 2020 (above): open and closed alike at 500 Hz and 1 kHz, different at 3 kHz.
+- **Wei Tan, Antoine Chaigne and Antonio Acri**, *Applied Acoustics* 140 (2018): the lid the largest contributor above
+  1661 Hz on a Bösendorfer, by operational transfer path analysis; and **Mark Keane**, Acoustics 2006 (Auckland): case
+  panels 20 dB under the board, over 90 per cent reflected by a lid.
+- **Harold A. Conklin**, US patent 4,211,142 (1980), "Sound reflector for grand pianos": the open lid reducing the
+  cancellation between the board's faces, why a lid removed thins the bass.
+- **Jens Holger Rindel**, the diffraction limit of a finite reflector: the open lid's reflection from about 130 Hz.
+- **Antoine Chaigne**, CCRMA STAN-M-119 (2004): coupling to an air cavity as the main perturbation of a guitar's modes,
+  the case for modelling the closed lid's cavity.
+- **Stefano Papetti, Federico Avanzini and Federico Fontana**, BIVIB, DAFx-18 (2018), CC BY-NC-SA, and the
+  **Cambridge-MT** "Acoustic Grand Piano" multitrack: lid closed, open and removed recordings, to measure against only,
+  never shipped.
+- **Modartt** (Pianoteq's manual and forum), **Casio**'s Lid Simulator, US patent 7,999,163 (lid masses) and the
+  Routledge *Classical Recording: A Practical Guide in the Decca Tradition*, ch. 5: how others present and model the lid.
 
 - **Balázs Bank, Stefano Zambon and Federico Fontana**, "A Modal-Based Real-Time Piano
   Synthesizer", *IEEE Transactions on Audio, Speech, and Language Processing* 18(4) (2010): the
