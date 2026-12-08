@@ -39,7 +39,7 @@ assert abs(thirds(_w)[-1] - 10 * math.log10(TH[-1] / 1000)) < 1.5
 def main():
     ph = C.phrase(); ch = ([(0.0, 3.0, k, 75) for k in (48, 55, 60, 64, 67, 72)], 3.5)
     AUD = BEST + "+mic=audR"
-    V = {"audience": AUD, "player": BEST,
+    V = {"audience": AUD, "player": BEST, "audience, no high band": AUD.replace("+hb=1200", ""), "audience, its high band 6 dB under": AUD + "+hbd=-6",
          "audience, lid removed": AUD.replace("+lid12=open", "+lid12=removed"), "audience, lid closed": AUD.replace("+lid12=open", "+lid12=closed"),
          "audience, round 11's lid": AUD.replace("+lid12=open", "+lid=open")}
     out = {"bands_hz": TH, "spectra": {}, "body_vs_treble_db": {}}

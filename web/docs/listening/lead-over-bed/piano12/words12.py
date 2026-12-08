@@ -100,4 +100,69 @@ to hammer speed would also add growth, but BiVib's Disklavier map is not publish
         gr("bivib_open", "C3"), gr("bivib_open", "C4"), gr("bivib_open", "C5"), gr("player_change1", "C3"), gr("player_change1", "C4"), gr("player_change1", "C5"),
         gr("hammer_force", "C3"), gr("hammer_force", "C4"), gr("hammer_force", "C5"), gr("strings", "C3"), gr("strings", "C4"), gr("strings", "C5"),
         VG["strings"]["C5"][0] - VG["hammer_force"]["C5"][0], gr("board", "C3"), gr("board", "C4"), gr("board", "C5"))
+    J = lambda n: json.load(open(os.path.join(HERE, n)))
+    ck, le, au, br = J("costkk12.json"), J("lidedt12.json"), J("audience12.json"), J("brightness12.json")
+    g = lambda load, n, k="knock_total": 100 * ck["%s %d" % (load, n)][k]; gg = lambda load, n: 100 * ck["guarded %s %d" % (load, n)]["knock_total"]
+    ed = le["edt"]; bv = le["bivib_edt"]; ln = le["level_notes"]; bl = le["bivib_level_notes"]
+    edb = [ed["bench %s C4" % st]["all"] for st in ("open", "half", "closed", "removed")]; eda = [ed["audience %s C4" % st]["all"] for st in ("open", "half", "closed", "removed")]
+    lvb = [ln["bench %s" % st] - ln["bench open"] for st in ("half", "closed", "removed")]; lva = [ln["audience %s" % st] - ln["audience open"] for st in ("half", "closed", "removed")]
+    bt = au["body_vs_treble_db"]; li = br["linearity"]["C4"]; d4 = [b - f for b, f in zip(li["bridge_db"], li["force_db"])]
+    ne = br["neighbours"]; bo = br["board"]; t = ck["tests"]
+    w["wafter"] = """<p>Your answers to round 12: the treble at the player good, better than before; the lid's states hard to tell apart; the knock by key hard to
+tell but better. Four things measured for your decisions, nothing changed: (a) to (c) on round 12, (d) for round 13 from your research on brightness
+(<code>research-brightness.md</code>).</p>
+<p><b>(a) The knock by key costs about 1 to 2 per cent of a core, once a fault is fixed.</b> As built it cost %.1f per cent with 16 voices held and %.1f with
+32 voices struck every 150 ms (the tick %.1f of that), and nearly all of it was not the knock's work: each resonator, rung by a pulse, decays into
+numbers under 1e-308 - a 2.2 kHz tick in about 8 ms, the keybed's 60 Hz in seconds - where the processor slows many times over. A constant 1e-30 at
+their inputs (the sound within 1e-32) brings the whole knock to %.1f, %.1f and %.1f per cent at 8, 16 and 32 busy voices, and to within the timing's
+noise when they are held: a little more with more voices, never in proportion. Parts, guarded: the keybed bank about 1 to 1.5, the board drive, the
+shank and the tick each under 1. <b>The cheaper versions are not cheaper in kind:</b> most of the knock's low band reaches you through its drive into
+the board, so without it the whole knock must rise %.0f dB to meet your -20 dB - its tick and keybed with it - and four shared board modes in its
+place need %.0f dB; as built they also cost more, computing their weights every sample. Both keep Keane's slope (%.1f) and spread neighbours %.1f and
+%.1f dB, inside the research's 1 to 3, where the knock as built, measured whole, spreads them only %.1f (its board part is the same at every key). So the
+cheapest version that keeps the tests is the knock as built, with the guard: about 1 to 2 per cent.</p>
+<p><b>(b) The lid does not reproduce the recordings' early decay.</b> At the bench, C4 at velocity 100 decays to -10 dB (times six) in %.2f, %.2f, %.2f and %.2f s
+open, on the short stick, closed and removed - the same within 0.03 s - where BiVib's room gives %.1f open, %.1f closed and %.1f removed. The model has
+no room: its lid changes the sound that leaves the piano, not the room's answer to it, and BiVib's open lid throws more of the piano into its room.
+The cavity's 0.15 s tail at 150 Hz moves no early decay. At the audience the states differ more (%.1f to %.1f s), from the lid's image alone. <b>Levels
+before matching:</b> at the bench the states are within %.1f dB of open on BiVib's own measure (BiVib: closed %+.1f, removed %+.1f), so the bench matches; at the
+audience %+.1f, %+.1f and %+.1f dB for the short stick, closed and removed - the audience's clips were matched over differences of 1 to 2 dB, which is part
+of why they sound alike. To hear the lid as a lid at the bench the model needs the room the lid throws sound into: a short shared reverberation,
+which the lid's image feeds more when open.</p>
+<p><b>(c) The audience is tinny because the high band is too strong there, and its body has a notch.</b> Neither BiVib (a dummy head at the bench) nor
+Plath and Bader (at the player) recorded an audience, so the research's figures are the reference. On the phrase the audience's body (200 to 600 Hz)
+stands only %.1f dB over its treble (2 to 8 kHz), the player's %.1f. Taken out in turn: <b>without the high band</b> the body stands %.1f dB over - most
+of it; the high band gives the audience the board's full statistical treble at 0 dB, and the lid's image, at nearly the direct sound's level, adds
+it again. <b>The 250 Hz dip</b> is the lid's image: arriving 2.1 ms after the direct sound at -2 dB, it cancels near 240 Hz, a comb notch the round 11 lid
+(weaker there) did not have; closed, the leak's lows fill it. <b>A thin low-mid</b> against the treble is the same two things. <b>The room</b>: at 4 m a hall's
+reverberant sound carries the body, and the model's audience is dry - its early decay %.1f s against the bench's %.1f. What I would change: the
+audience's high band 6 dB under, as the player's (body over treble %.1f dB), the lid's image spread over more taps across the board's 1 to 3.5 ms so the
+notch smears, and a short shared reverberation for the audience; the last is the one that makes 4 m sound like 4 m.</p>
+<p><b>(d) For round 13.</b> <b>The hammer is not the fault.</b> Its force's tail already falls %.0f dB an octave at pp and %.0f at ff at C4 (steeper than
+-12, pp steeper), and contact times are %.1f, %.1f and %.1f ms at C2, C4 and C7 at mf, as measured on real pianos; only C4's pp over ff, %.2f, is short
+of about 1.5. <b>The linearity check finds the loss after the hammer</b>: at C2 the bridge's partials grow as the force does (within a dB; the phantom
+partials add a half), but at C4 they grow less the higher the partial - %.1f dB short at the fifth, %.1f at the tenth - and taking the phantom partials,
+the duplex and the knock out moves nothing. So something in the voice between the hammer's force and the bridge does not scale with the touch, and
+round 13 would find it first (a probe of each string's input, the unison's three strings, the voice's own upper-partial filters by key). At C6 the
+check cannot be read: the soft blow's force spectrum has zeros near the partials. <b>The board is right where the research measures it</b> - its loss
+factor %.1f per cent, its modal overlap %.2f at 1 kHz - <b>and wrong from key to key</b>: the board's own output steps by %.1f dB between neighbours above 2
+kHz at the median and %.1f at the 95th percentile (the research: 3 and 6 to 8), the best at the player %.1f and %.1f. With the overlap high, the steps are
+not too few modes but each key's drive weights: rank 24 of the plate's per-key drive, exact at the bridge points, does not average over the bridge as a
+real board's does over 1.1 kHz.</p>
+<p><b>What I would put in round 13, and what each costs.</b> (1) Find the touch-blind loss at C4 (the research's first recommendation): measure only,
+no cost a sample. (2) The board's drive weights over 1.1 kHz crossfaded to their mean along the bridge, flat by 3 kHz (Part B's recommended method,
+in its cheap form): a change to the drive table, nothing a sample; checked against the neighbour targets, the brightness check and the window. (3)
+Only if (1) leaves a gap: the felt's hysteresis (Stulov's four parameters, fitted to the contact times and the spectral limits) and a contact a
+centimetre wide, a few operations a voice during the 1 to 4 ms of contact, about nothing averaged. Not (4) the hammer loop oversampled or a
+finite-difference segment until (3) is shown short: the force's tail already passes. Out, under your rule: common-pole filters from measured
+responses.</p>""" % (
+        g("held", 16), g("busy", 32), g("busy", 32, "tick"), gg("busy", 8), gg("busy", 16), gg("busy", 32),
+        t["no_board"]["kk_db"] - t["full"]["kk_db"], t["few_board_modes"]["kk_db"] - t["full"]["kk_db"], t["full"]["keane_slope_db_oct"],
+        min(t["no_board"]["neighbours_rms_db"], t["few_board_modes"]["neighbours_rms_db"]), max(t["no_board"]["neighbours_rms_db"], t["few_board_modes"]["neighbours_rms_db"]), t["full"]["neighbours_rms_db"],
+        *edb, bv["open C4"]["all"], bv["closed C4"]["all"], bv["removed C4"]["all"], min(eda), max(eda),
+        max(abs(x) for x in lvb), bl["closed"] - bl["open"], bl["removed"] - bl["open"], *lva,
+        bt["audience"]["phrase"], bt["player"]["phrase"], bt["audience, no high band"]["phrase"], au["edt_c4"]["audience"], au["edt_c4"]["bench"],
+        bt["audience, its high band 6 dB under"]["phrase"],
+        -br["tail_db_oct"]["C4"]["pp"], -br["tail_db_oct"]["C4"]["ff"], br["contact_ms"]["C2"]["mf"], br["contact_ms"]["C4"]["mf"], br["contact_ms"]["C7"]["mf"], br["contact_ms"]["C4"]["pp_over_ff"],
+        -d4[4], -d4[9], 100 * bo["eta_median"], bo["overlap"]["1000"], ne["board_own"]["median_db"], ne["board_own"]["p95_db"], ne["best_player"]["median_db"], ne["best_player"]["p95_db"])
     return w

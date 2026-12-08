@@ -152,6 +152,12 @@ research for it is <code>research-player.md</code> beside this page and, in roun
 %(knock)s
 <h2>4. Clicks and costs</h2>
 %(rest)s
+<h2>6. Measured for your decisions (after round 12)</h2>
+%(wafter)s
+<h3>(a) What the knock by key costs</h3>%(ta)s
+<h3>(b) The lid's early decay and its states' levels</h3>%(tb)s
+<h3>(c) Why the audience sounds tinny</h3>%(tc)s
+<h3>(d) Brightness with touch and from key to key, for round 13</h3>%(td)s
 <h2>5. Questions for you</h2>
 <div class="box decide-box"><ol>
 <li><b>Is the best's treble at the player right now?</b></li>
@@ -160,6 +166,46 @@ research for it is <code>research-player.md</code> beside this page and, in roun
 </ol></div>
 </main></body></html>
 """
-fill = dict(W); fill.update(velg=VELG, css=CSS, diag=DIAG, bench=bench(), ladder=ladder(), window=window(), checks=checks(), lid=lidpart(), knock=knockpart(), rest=rest())
+def after():
+    J = lambda n: json.load(open(os.path.join(HERE, n)))
+    ck, le, au, br = J("costkk12.json"), J("lidedt12.json"), J("audience12.json"), J("brightness12.json")
+    rows = []
+    for load in ("held", "busy"):
+        for n in (8, 16, 32):
+            a, b = ck["%s %d" % (load, n)], ck["guarded %s %d" % (load, n)]
+            rows.append(["%s, %d voices" % (load.capitalize(), n), "%.1f" % (100 * a["knock_total"]), "%.1f" % (100 * a["bank"]), "%.1f" % (100 * a["tick"]),
+                         "%.1f" % (100 * a["board"]), "%.1f" % (100 * a["shank"]), "%.1f" % (100 * b["knock_total"])])
+    ta = tab(["Per cent of a core (the timing's noise is about 1)", "The knock, all", "Keybed bank", "Tick", "Into the board", "Shank", "All, with the denormal guard"], rows)
+    t = ck["tests"]
+    ta += tab(["Each matched to your -20 dB", "Its level (kk, dB)", "Keane's slope over 800 Hz, dB an octave", "Neighbours, its whole contribution, RMS dB"],
+              [[{"full": "As built", "no_board": "No drive into the board", "few_board_modes": "Four shared board modes"}[k], "%.1f" % v["kk_db"], "%.1f" % v["keane_slope_db_oct"], "%.1f" % v["neighbours_rms_db"]] for k, v in t.items()])
+    ed = le["edt"]; bv = le["bivib_edt"]
+    tb = tab(["Early decay, C4 at velocity 100, s", "Open", "Short stick", "Closed", "Removed"],
+             [["BiVib at the bench (a room)", "%.1f" % bv["open C4"]["all"], "-", "%.1f" % bv["closed C4"]["all"], "%.1f" % bv["removed C4"]["all"]]] +
+             [["The model at the %s" % pt] + ["%.2f" % ed["%s %s C4" % (pt, st)]["all"] for st in ("open", "half", "closed", "removed")] for pt in ("bench", "audience")])
+    lp = le["lufs_phrase"]; ln = le["level_notes"]; bl = le["bivib_level_notes"]
+    tb += tab(["Each state against open, before matching, dB", "Short stick", "Closed", "Removed"],
+              [["BiVib at the bench, the C notes' power", "-", "%+.1f" % (bl["closed"] - bl["open"]), "%+.1f" % (bl["removed"] - bl["open"])]] +
+              [["The model at the %s, the same notes" % pt] + ["%+.1f" % (ln["%s %s" % (pt, st)] - ln["%s open" % pt]) for st in ("half", "closed", "removed")] for pt in ("bench", "audience")] +
+              [["The model at the %s, the phrase, LUFS" % pt] + ["%+.1f" % (lp["%s %s" % (pt, st)] - lp["%s open" % pt]) for st in ("half", "closed", "removed")] for pt in ("bench", "audience")])
+    TH = au["bands_hz"]; ix = [i for i, b in enumerate(TH) if round(b) in (125, 250, 397, 630, 1000, 2000, 3175, 4000, 6350, 8000)]
+    tc = tab(["The phrase, third octaves against 1 kHz, dB"] + ["%d" % round(TH[i]) for i in ix] + ["200-600 Hz over 2-8 kHz, dB"],
+             [[E(nm)] + ["%+.1f" % v["phrase"][i] for i in ix] + ["%.1f" % au["body_vs_treble_db"][nm]["phrase"]] for nm, v in au["spectra"].items()])
+    nb = au.get("notes_body_vs_treble_db", {})
+    if nb: tc += "<p>The C notes C2 to C6, each its first 2 s, 200-600 Hz over 2-8 kHz: BiVib at the bench %.1f dB, the model at the bench %.1f, at the audience %.1f.</p>" % (nb["bivib_bench"], nb["model_bench"], nb["model_audience"])
+    li = br["linearity"]
+    td = tab(["Partial k: its level ff less pp at the bridge less the same on the hammer's force, dB"] + ["k=%d" % k for k in range(1, 13)],
+             [["%s (k=1 at %d Hz)" % (nm, round(li[nm]["hz"][0]))] + ["%+.1f" % (b - f) for b, f in list(zip(li[nm]["bridge_db"], li[nm]["force_db"]))[:12]] for nm in li])
+    td += tab(["The hammer", "Force tail 2 to 8 kHz, dB an octave: pp / ff (the research: steeper than -12, pp steeper)", "Contact, ms: pp / mf / ff (the research: 4 / 2 / under 1 at mf)", "pp over ff (about 1.5)"],
+              [[k, "%.1f / %.1f" % (br["tail_db_oct"][k]["pp"], br["tail_db_oct"][k]["ff"]), "%.2f / %.2f / %.2f" % (br["contact_ms"][k]["pp"], br["contact_ms"][k]["mf"], br["contact_ms"][k]["ff"]),
+                "%.2f" % br["contact_ms"][k]["pp_over_ff"]] for k in br["tail_db_oct"]])
+    bo = br["board"]; ne = br["neighbours"]
+    td += tab(["The board", "Value", "The research"], [["Loss factor, median (10th to 90th)", "%.1f%% (%.1f to %.1f)" % (100 * bo["eta_median"], 100 * bo["eta_p10"], 100 * bo["eta_p90"]), "2% +-1"],
+              ["Modal overlap at 150 Hz / 1 kHz / 3 kHz", "%.2f / %.2f / %.2f" % (bo["overlap"]["150"], bo["overlap"]["1000"], bo["overlap"]["3000"]), "0.3 / 1 / 0.6"],
+              ["Modes, density at 3 and 6 kHz (per Hz), the top", "%.3f, %.3f; %.0f Hz" % (bo["density_per_hz"]["3000"], bo["density_per_hz"]["6000"], bo["f_top_hz"]), "0.01 locally by 2.5 kHz"],
+              ["Neighbouring keys above 2 kHz, the board's own: median / 95th / worst, dB", "%.1f / %.1f / %.1f" % (ne["board_own"]["median_db"], ne["board_own"]["p95_db"], ne["board_own"]["max_db"]), "3 / 6 to 8"],
+              ["... the best at the player", "%.1f / %.1f / %.1f" % (ne["best_player"]["median_db"], ne["best_player"]["p95_db"], ne["best_player"]["max_db"]), "3 / 6 to 8"]])
+    return dict(ta=ta, tb=tb, tc=tc, td=td)
+fill = dict(W); fill.update(after()); fill.update(velg=VELG, css=CSS, diag=DIAG, bench=bench(), ladder=ladder(), window=window(), checks=checks(), lid=lidpart(), knock=knockpart(), rest=rest())
 open(os.path.join(HERE, "index.html"), "w").write(page % fill)
 print("index.html")
