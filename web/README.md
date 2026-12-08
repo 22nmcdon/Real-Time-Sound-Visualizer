@@ -9570,6 +9570,72 @@ was measured. Things a future reader would otherwise find again:
   read `space2` at 1.61 against a bound of 1.6, with that run's other one-hand cases at
   half and two-hand cases at twice their usual figures; the other two read 0.85.
 
+## Load into a hand, the eye, and a preset over a bed (7 Dec)
+
+The lead-over-bed study's options 1 and 2 and its preset (`web/docs/lead-over-bed.md`, the
+owner's decisions of 7 Dec): *Load into Lower* and *Load into Upper* in the preset browser,
+an eye after each hand's speaker in the header, and *Felt piano over the bed* under
+Breathing, the bank's first Layer. `intotest.py` holds the first two. Things a future reader
+would otherwise find again:
+
+- **A rack module's `.b` fields are read only while `bPlane` is on**, in the page and the
+  core alike, and nothing says so when they are not: the section loads linked and the hand
+  plays the module as the other hand has it. The study found it in its first render; 4 Dec's
+  entry above met it in `budget_cpp` and `render_cpp` and did not chase it; and *Bass under
+  the felt piano* had shipped with it since 30 Nov - its piano's chorus and EQ named and never
+  read. `presettest.py`'s check that every field a preset names comes back out of its setup
+  let it off, because it excused any B field whose section loaded linked, which is exactly
+  what an unread field does. It now excuses one only where A's value is the one it named,
+  and its null is a two-hand preset with `bPlane` taken out. Anything that writes twins
+  itself must set `bPlane`; *Load into* does.
+- **Read a sound's values by loading it, not by reading its text.** A preset is a partial
+  setup over the defaults, and what a field it leaves out comes to is restore's to say (the
+  drawn envelope's shape from its knobs is the one that bites: a twin written from the text
+  would carry the bed's shape under the piano's times). `loadPresetInto` restores the sound
+  quietly, reads the face back, and restores the merged setup, inside one `hostQuietly`; the
+  instrument hears only the last. What restore forgets in passing - the rack's switches' kept
+  Mix (`fxKept`) and the eyes' kept values - is put back for the hand not loaded.
+- **The face's one-hand fields have one table now**, `HAND_FIELD_PAIRS`: the voice's twins
+  (`LAYER_KEYS`, with `envAttack` and the three others under their setup names `atk`...),
+  the Picture's (`HAND_SECTIONS.picture`) and every `["twin"]` rule in `FACE_FIELDS`. A
+  field given a twin in any of those is carried by *Load into* without a change here, and
+  `presettest.py` reads it to know a twin's lower field.
+- **Writing one hand on a shared section has to open its link first.** Written through the
+  control while the Picture is linked, Scan goes to nought in both hands (the eye's null in
+  `intotest.py`). The eye opens the link the way a hand does, by pressing it, so the plugin's
+  core hears the same press; then puts the face on the hand and back as *Copy to the other
+  hand* does, every step a click or a slider the instrument already takes.
+- **The info line follows the last control written, a synthetic event included.** The eye's
+  press wrote two sliders, and until the eye had words of its own the line ended on the
+  Picture amount, its hand badge and all; with the eye in `what-each-control-says.md` the
+  click's own `sayInfo` (on the next frame) says the eye. A control that writes others has to
+  have its own words, or the line describes what it wrote.
+- **"Nothing moves" has to let a reading change its own box.** Scan's reading is centred,
+  so "48%" to "off" moves its left edge by four pixels, as turning the knob to nought by hand
+  does. `intotest.py` holds every other element with an id to half a pixel, and lets an
+  element whose words changed change its own box; its null widens one eye by six pixels.
+- **The limiter reads 0.68 dB on any quiet sound.** On a four-note chord at velocity 110 its
+  most reduction is -0.68 dB for Slow pad, Tidal glass and the layered pair at any level
+  under about 30 and 37: it is a floor, not headroom left. The layered preset is set to
+  reach it (28 and 35, the owner's 40 and 50 in ratio); at 40 and 50 it read -2.3 dB.
+- **A Breathing preset breathes with its picture at work** (`memoryplane.py` requires every
+  one to have a Picture amount above nought). The owner's bed moved by Scan alone at nought;
+  the owner's answer was that the bed was a starter, so it ships at 80. Choose the amount on
+  the bed's own pair (lanes 0 and 1), not on honestytest's sum: on the sum Scan and Space's
+  swing swamp it, and frame-by-frame distances between two amounts read 0.7 at any amount
+  above nought, which is the read figure drifting apart, not the push. The average spectrum
+  over a held chord, measured from Picture 10 so the shaper switching on is not counted,
+  moved 0.013 at 70 and 0.034 at 80.
+- **A Picture amount on one hand changes the other's level.** With the bed's Picture above
+  nought the piano, which reads nothing and takes no push, is 1.2 dB quieter, the same at 10
+  as at 100, and the same with the bed silent; a routing on the fold at a thousandth does it
+  too. It is the voice's shaper switching in, and it reached both hands. Fixed on 8 Dec (the
+  playing fixes, below): each route says which hands it can reach, and `handshaper.py` holds
+  the upper hand the same to the bit at the lower's Picture 0, 10 and 100.
+- **The browser's preview column is 300 px**, so *Load into* is a quiet line beside *Load*
+  ("or into Lower Upper", the footer's link style), which keeps *Load* the one strong button
+  and wraps under it rather than past the column's edge where the words are longer.
+
 ## Scan String on one knob: what a knob's checks were holding besides the knob (7 Dec)
 
 The owner took Pace off the face after round 4 (`web/docs/scan-string.md`, *One knob*): the law is String

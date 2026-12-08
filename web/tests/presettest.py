@@ -27,7 +27,7 @@ What would go wrong, and what is checked for it:
   open; and it says when a preset cannot be heard;
 - the thumbnails: every bank preset's figure drawn by the instrument and
   still for its setup (a preset changed since is caught, write_figures.py
-  draws it again), B drawn only on a split, the cards drawing what is
+  draws it again), B drawn only with two hands, the cards drawing what is
   stored;
 - the footer, which F6 took from Settings: saving asks for a name, keeps the
   figure of what is sounding (none in silence), and lands in Saved; Delete
@@ -66,31 +66,43 @@ with sync_playwright() as pw:
       // routing, and `modtest.py` holds that translation.
       const legacy = new Set(['l0d', 'l1d', 'l0a', 'l1a']);
       const wrong = [], silent = [], snaps = new Map(), noBlurb = [];
+      /* A preset is today's names, and the setup version 17's (the free
+         rack's R1): each field it names is looked for under the name the
+         page's pass gives it, which is how restore reads it; the hands'
+         sections still know it by today's. */
+      const faceName = Object.fromEntries(Object.entries(RACK_BINDINGS).map(([a, b]) => [b, a]));
+      const lowerOf = Object.fromEntries(HAND_FIELD_PAIRS.map(([a, b]) => [b, a]));
+      const misses = (name, setup, snap) => {
+        const named = rackSetupOf(setup), out = [];
+        for (const key of Object.keys(named)) {
+          const face = faceName[key] || key;
+          if (legacy.has(key)) continue;
+          // A lane the source has not got: "Bands, low against high" names
+          // the band split's third, and the tone has two. It falls back,
+          // rightly, and the band split's own test holds the real thing.
+          if ((key === 'xy0' || key === 'xy1') && named[key] >= state.channels.length) continue;
+          /* A B field equal to A's loads its section linked (G6, the owner's
+             call), and a linked section writes no B fields: what it named is
+             then A's value, which the setup carries - so it is let off only
+             where A's value is the one it named. Until 7 Dec it was let off
+             whenever its section loaded linked, which hid the trap the lead
+             over a bed study found (web/docs/lead-over-bed.md): a rack
+             module's upper fields are read only with bPlane on, and Bass
+             under the felt piano named its piano's chorus and EQ without it,
+             so its piano played neither and its section loaded linked. */
+          const sec = HAND_SECTION_IDS.find((s) => HAND_SECTIONS[s].fields.includes(face));
+          const lower = key.endsWith('.b') ? key.slice(0, -2) : lowerOf[face];
+          if (!(key in snap) && sec && linked(sec) && lower in snap && snap[lower] === named[key]) continue;
+          if (!(key in snap)) { out.push([name, key, 'not in the setup it makes']); continue; }
+          if (snap[key] !== named[key]) out.push([name, key, named[key], snap[key]]);
+        }
+        return out;
+      };
       for (const [section, entries, kind] of PRESETS) {
         for (const [name, setup, blurb] of entries) {
           applyPreset('b:' + name);
           const snap = snapshot();
-          /* A preset is today's names, and the setup version 17's (the free
-             rack's R1): each field it names is looked for under the name the
-             page's pass gives it, which is how restore reads it; the hands'
-             sections still know it by today's. */
-          const named = rackSetupOf(setup);
-          const faceName = Object.fromEntries(Object.entries(RACK_BINDINGS).map(([a, b]) => [b, a]));
-          for (const key of Object.keys(named)) {
-            const face = faceName[key] || key;
-            if (legacy.has(key)) continue;
-            // A lane the source has not got: "Bands, low against high" names
-            // the band split's third, and the tone has two. It falls back,
-            // rightly, and the band split's own test holds the real thing.
-            if ((key === 'xy0' || key === 'xy1') && named[key] >= state.channels.length) continue;
-            /* A B field equal to A's loads its section linked (G6, the owner's
-               call), and a linked section writes no B fields: what it named is
-               then A's value, which the setup carries. */
-            const sec = HAND_SECTION_IDS.find((s) => HAND_SECTIONS[s].fields.includes(face));
-            if (!(key in snap) && sec && linked(sec)) continue;
-            if (!(key in snap)) { wrong.push([name, key, 'not a setup field']); continue; }
-            if (snap[key] !== named[key]) wrong.push([name, key, named[key], snap[key]]);
-          }
+          wrong.push(...misses(name, setup, snap));
           if (!blurb || blurb.length < 20) noBlurb.push(name);
           const key = JSON.stringify(snap);
           if (snaps.has(key)) wrong.push([name, 'the same as', snaps.get(key)]);
@@ -114,12 +126,21 @@ with sync_playwright() as pw:
       }
       const kinds = PRESETS.map(([s, , kind]) => kind);
       const about = PRESETS.map(([s]) => s).filter((s) => !PRESET_ABOUT[s]);
+      /* The null for the B fields (7 Dec): a two-hand preset with its bPlane
+         taken out names upper rack fields that are then never read. */
+      const two = PRESETS.flatMap(([, e]) => e).find(([, st]) => st.bPlane === true && st.bChorusMix !== undefined);
+      const unplaned = two ? Object.assign({}, two[1]) : null;
+      if (unplaned) delete unplaned.bPlane;
+      let trapped = [];
+      if (unplaned) { restore(unplaned); trapped = misses('unplaned', unplaned, snapshot()); }
       restore({}); await wait(30);
-      return { wrong, silent, noBlurb, count: snaps.size, kinds, about };
+      return { wrong, silent, noBlurb, count: snaps.size, kinds, about, trapped: trapped.map(([, k]) => k) };
     }""")
     print("    %d presets in %d sections" % (report["count"], len(report["kinds"])))
     check("every field a preset names is in the setup it makes, at the value it names",
           report["wrong"] == [], str(report["wrong"][:4]))
+    check("null: a two-hand preset's upper rack fields without bPlane, never read, are caught",
+          "ch1.mix.b" in report["trapped"], str(report["trapped"][:6]))
     check("every generator preset sounds under a note each side of a split", report["silent"] == [], str(report["silent"]))
     check("every preset says what it is, every section what it is for, and says what it plays on",
           report["noBlurb"] == [] and report["about"] == []
@@ -255,7 +276,8 @@ with sync_playwright() as pw:
       const stale = bank.filter(([v, s]) => !PRESET_FIGURES[v] || PRESET_FIGURES[v].hash !== presetHash(s)).map(([v]) => v);
       const [v0, s0] = bank[0];
       const nudged = PRESET_FIGURES[v0].hash !== presetHash(Object.assign({}, s0, { freq: (s0.freq || 220) + 1 }));
-      const wrongB = bank.filter(([v, s]) => !!PRESET_FIGURES[v].b !== (s.layers === 'split')).map(([v]) => v);
+      // A second hand's figure on a split and (7 Dec) on a layer: any preset with two hands.
+      const wrongB = bank.filter(([v, s]) => !!PRESET_FIGURES[v].b !== hasTwoHands(s)).map(([v]) => v);
       const points = bank.map(([v]) => PRESET_FIGURES[v].a.split(' ').length / 2);
       el.presetMenus.querySelector('[data-menu="settled"]').click();
       const drawn = Array.from(el.presetGrid.querySelectorAll('.preset-card')).map((c) =>
@@ -269,11 +291,11 @@ with sync_playwright() as pw:
     check("every bank preset has its figure, drawn from the setup it has now (write_figures.py)",
           thumbs["stale"] == [], "draw these again: %s" % thumbs["stale"])
     check("null: a preset changed by one hertz reads as stale", thumbs["nudged"], "")
-    check("a split's figure draws layer B, and one hand's does not", thumbs["wrongB"] == [], str(thumbs["wrongB"]))
+    check("a two-hand preset's figure draws layer B, and one hand's does not", thumbs["wrongB"] == [], str(thumbs["wrongB"]))
     check("each figure is at most FIGURE_POINTS, and enough to draw it: a hundred or more", 100 <= thumbs["points"][0] and thumbs["points"][1] <= 240, str(thumbs["points"]))
-    check("each card draws its own figure, with B's only on a split, and the chosen one is drawn large on the right",
+    check("each card draws its own figure, with B's only with two hands, and the chosen one is drawn large on the right",
           all(ok for _, ok, _ in thumbs["drawn"]) and [b for _, _, b in thumbs["drawn"]] == [
-              p.evaluate("(v) => findPreset(v).layers === 'split'", v) for v, _, _ in thumbs["drawn"]]
+              p.evaluate("(v) => hasTwoHands(findPreset(v))", v) for v, _, _ in thumbs["drawn"]]
           and thumbs["big"], str(thumbs["drawn"]))
 
     # Choosing shows and loads nothing; Load loads and leaves it open.
