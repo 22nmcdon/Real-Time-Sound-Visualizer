@@ -380,6 +380,30 @@ first change):
 - **Lei Shao, Aaron Williamon and George Waddell**, *Frontiers in Psychology* 17 (2026): pianists translating bench
   sound to the hall; and **Modartt**'s Pianoteq manual: microphones and a dummy head computed from the board.
 
+Brightness with touch and from key to key (8 Dec; the owner's research, `web/docs/listening/lead-over-bed/piano12/research-brightness.md`,
+for round 13):
+
+- **Donald E. Hall and Anders Askenfelt**, "Piano string excitation V", *JASA* 83 (1988), and **Hall** in Askenfelt's *Five
+  Lectures* (above): string spectra steeper than 12 dB an octave, much more so at pianissimo; harsh hammers have smaller
+  exponents; voicing holds stiffness within 5 to 10 per cent.
+- **Anders Askenfelt and Erik V. Jansson** (above, and "From touch to string vibrations III", *JASA* 93, 1993): contact
+  times of about 4, 2 and under 1 ms, plus or minus 20 per cent over p to ff, the string's spectral limit by register, a
+  33 dB dynamic span.
+- **Antoine Chaigne and Anders Askenfelt** (above, II, *JASA* 95, 1994): the force spread over a short string segment.
+- **Julien Bensa, Olivier Gipouloux and Richard Kronland-Martinet**, *JASA* 118 (2005), and **Bensa, Stefan Bilbao et al.**,
+  *Acta Acustica* 91 (2005): hammer parameters refitted by tristimulus, and a finite-difference string segment at the
+  hammer; **Stephen Birkett**, *JASA* 133(4) (2013): hammer speeds over eight levels.
+- **Anatoli Stulov** (above, 2005 and 2008): the hysteretic felt's laws by key and the conflict in its two alpha fits;
+  **Nicholas Giordano and J. P. Winans**, *JASA* (2000): whether a power law makes sense.
+- **Balazs Bank and Laszlo Sujbert**, *JASA* 117 (2005), and **Juliette Chabassier, Antoine Chaigne and Patrick Joly** (above,
+  2013): phantom partials growing as the square of the amplitude, and the nonlinear string.
+- **Kerem Ege, Xavier Boutillon and Marc Rebillat** (above) and **Boutillon and Ege**, *JSV* 332(18) (2013): a board's loss
+  factor of 2 per cent, its modal overlap, localisation between ribs over 1.1 kHz, the mean-value drive; **Eugen
+  Skudrzyk**, *JASA* 67 (1980): the mean-value mobility; **Wogram** and **Giordano** (above): the bridge's mean impedance.
+- **Mark Keane**, *NZ Acoustics* 17(4) (2004): neighbouring notes' centroids 12 per cent apart on average, 30 at most, the
+  target for key-to-key brightness; **Harold A. Conklin**, US patent 4,602,548 (1986): a mass at the bass break to even
+  neighbouring notes' timbre.
+
 The lid (8 Dec; the owner's research, `web/docs/listening/lead-over-bed/piano11/research-lid.md`, kept for round 12 and not
 yet acted on):
 
