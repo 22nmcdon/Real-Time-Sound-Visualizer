@@ -1,0 +1,44 @@
+{
+ "living player": {
+  "want_db": 0.611184524121066,
+  "got_db": 0.6171396392721945,
+  "tail_db": -14.3646240234375,
+  "taps_alone_db": -4.6595546091112165,
+  "taps_alone_over": false
+ },
+ "living audience": {
+  "want_db": 12.609779677543766,
+  "got_db": 12.602730477229613,
+  "tail_db": -3.1451416015625,
+  "taps_alone_db": 2.974568544370659,
+  "taps_alone_over": false
+ },
+ "studio player": {
+  "want_db": -3.965293500678854,
+  "got_db": -3.9651457695379166,
+  "tail_db": -18.4844970703125,
+  "taps_alone_db": -13.004494981819537,
+  "taps_alone_over": false
+ },
+ "studio audience": {
+  "want_db": 8.125706208413783,
+  "got_db": 8.12834660619319,
+  "tail_db": -9.9444580078125,
+  "taps_alone_db": -1.1095787087808113,
+  "taps_alone_over": false
+ },
+ "recital player": {
+  "want_db": -12.282648530942078,
+  "got_db": -12.278646556450624,
+  "tail_db": -31.5948486328125,
+  "taps_alone_db": -16.196736461379704,
+  "taps_alone_over": false
+ },
+ "recital audience": {
+  "want_db": 0.07235023404099478,
+  "got_db": 0.0733788143198264,
+  "tail_db": -23.4844970703125,
+  "taps_alone_db": -3.0784855375482856,
+  "taps_alone_over": false
+ }
+}

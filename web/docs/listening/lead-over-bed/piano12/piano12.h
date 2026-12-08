@@ -71,6 +71,7 @@ struct Occlusion {
 struct Lid12 {
   enum State { Open, Half, Closed, Removed } state = Open;
   // by point
+  int taps = 3;   // round 13 spreads the image over more taps (round 12's three, unchanged, by default)
   double imgLevel = -16, imgDelay = 0.0025, spread = 0.0006, shadowDb = 0, edgeHz = 2000, edgeDb = 0, leakLoDb = 0, leakHiDb = 0,
          remK = 0.5, remHz = 90, underDelay = 0.0006, underLevel = -16;
   // the cavity
@@ -98,7 +99,9 @@ struct Lid12 {
     if (state == Open || state == Half) {
       if (shadowDb != 0) { lpS = (1 - aS) * x + aS * lpS; y = lpS + std::pow(10.0, shadowDb / 20) * (x - lpS); }
       const double g = std::pow(10.0, (imgLevel - (state == Half ? 3 : 0)) / 20) / 3;
-      double s = g * (at(imgDelay - spread) + at(imgDelay) + at(imgDelay + spread));
+      double s = 0;
+      if (taps == 3) s = g * (at(imgDelay - spread) + at(imgDelay) + at(imgDelay + spread));
+      else { const double gt = g * 3.0 / taps; for (int k = 0; k < taps; k++) s += gt * at(imgDelay - spread + 2 * spread * k / (taps - 1)); }   // round 13: more taps
       hpY = aHp * (hpY + s - hpX); hpX = s; s = hpY;                                  // Rindel's 130 Hz, 6 dB an octave
       lpE = (1 - aE) * s + aE * lpE; s = lpE + std::pow(10.0, edgeDb / 20) * (s - lpE);  // the shadow edge
       if (state == Half) {
