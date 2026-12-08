@@ -98,12 +98,14 @@ def main():
     L1 = KB + dd; L2 = L1 + "+rad=sg"; L3 = L2 + "+mic=playerR"; L4 = L3 + "+lid=open"; L5 = L4 + "+kp"; L6 = L5 + "+noise"
     rungs = [("n0", KB, "Base: the bass a third darker, the knock at -15 dB"), ("n1", L1, "+ the direct path demoted (1)"), ("n2", L2, "+ the board's radiation (2)"),
              ("n3", L3, "+ at the player (3b)"), ("n4", L4, "+ the lid open (4)"), ("n5", L5, "+ the knock placed by key (5)"), ("n6", L6, "+ key and damper noise: the best")]
-    minus = [("y1", L6.replace(dd, ""), "The best without 1 (the direct path as it was)"), ("y2", L6.replace("+rad=sg", ""), "The best without 2 (the radiation)"),
+    minus = [("y1", L6.replace(dd, ""), "The best without 1 (the direct path as it was)"), ("y2", L6.replace("+rad=sg", "").replace("+mic=playerR", "+mic=player"), "The best without 2 (the radiation)"),
              ("y3", L6.replace("+mic=playerR", ""), "The best without 3b (no listening point)"), ("y4", L6.replace("+lid=open", ""), "The best without 4 (round 7's reflections, not the lid)"),
              ("y5", L6.replace("+kp", ""), "The best without 5 (the knock not placed)"), ("y6", L5, "The best without the key and damper noise")]
     ladder = []
     for nm, m, label in rungs + minus:
-        vt = {"n0": "vbs1", "y6": "n5"}.get(nm, nm)
+        # The player's weights with the radiation are mic_playerR (plate11.py), so the best without 2 hears the player's plain ones; the base is
+        # voiced on itself, since the knock at -15 dB moves soft notes' loudness (on round 11's base voicing it read a 4.1 dB step at 40).
+        vt = {"y6": "n5"}.get(nm, nm)
         if not os.path.exists(os.path.join(C11.TABLES, "vt_%s.txt" % vt)): out["fits"][vt] = F.fit_voicing(m, vt)
         full = m + "+vt=" + vt; ladder.append((nm, full, label))
         pair("la-" + nm, full, label)

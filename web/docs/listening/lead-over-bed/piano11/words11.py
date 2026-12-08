@@ -160,6 +160,17 @@ research), then the knock placed by key, then the key and damper noise, which is
 each change taken out (and re-voiced), so that what each brings can be heard where it matters, in the whole. Each change keeps its measures in
 sections 1 to 7. The table reads every rung on the brightness check and the evenness: from the base to the best the middle's share above 2 kHz at
 mf goes from %s.</p>""" % ("%.1f to %.1f dB" % (TM[up[0][1]]["mf"]["above_2k_db"], TM[up[-1][1]]["mf"]["above_2k_db"]) if len(up) > 1 else "(rendering)")
+    L = {nm: full for nm, full, _ in T.get("ladder", [])}
+    if all(k in L for k in ("n2", "n3", "y3")):
+        g = lambda nm, t: TM[L[nm]][t]["above_2k_db"]
+        w["wlad"] += """<p><b>The brightness check found something on the ladder</b>, which is what it is for. Heard at the player (3b) the middle
+loses %.0f, %.0f and %.0f dB above 2 kHz at pp, mf and ff against the rung before it, and the best is %.0f dB darker there at mf than the base; the
+best without the player is %.0f dB brighter than the best. That is more than 1 lost against 1b. The player's ears sit 55 cm over the keyboard,
+off the board's edge, and the Rayleigh integral that places them hears the board's short waves cancel there; each point keeps the base's power, so
+what it loses above 2 kHz goes to the lows. The research has the player hearing "mids dominate, highs reduced", so the direction is right; the
+amount was never measured against anything, and you chose the player. Nothing is changed for it this round: it is a question for the port's
+editor, where you will place the microphones, and a check for round 12.</p>""" % (g("n2", "pp") - g("n3", "pp"), g("n2", "mf") - g("n3", "mf"), g("n2", "ff") - g("n3", "ff"),
+            g("n0", "mf") - g("n6", "mf"), g("y3", "mf") - g("n6", "mf"))
     w["wclk"] = """<p>None survives the core's rule for a click that is not a note's, in any variant (the top passage's raw counts are its treble strikes,
 as before).</p>"""
     w["best"] = ""
