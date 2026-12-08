@@ -1,0 +1,145 @@
+"""Round 11's listening page, from results11.json (its words in words11.py, their numbers read from the results).
+
+    python3 web/docs/listening/lead-over-bed/piano11/page11.py     # index.html
+"""
+import html, json, os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+R = json.load(open(os.path.join(HERE, "results11.json")))
+M = R["measures"]; V = R["variants"]
+CSS = open(os.path.join(os.path.dirname(HERE), "page_css.txt")).read()
+E = html.escape
+import words11
+W = words11.words(R)
+IDX = {m: i for i, (m, _, _) in enumerate(V)}; LABEL = {m: l for m, l, _ in V}; WHAT = {m: w for m, _, w in V}
+BEST = R["models"]["BEST"]
+
+def card(c, cls, what=None, label=None):
+    return ('<div class="clip %s"><div class="name">%s</div><div class="soft">%s</div>'
+            '<audio controls preload="none" src="%s"></audio><div class="lvl">%.1f LUFS, peak %.1f dBFS</div></div>'
+            % (cls, E(label or c["label"]), E(what if what is not None else c.get("what", "")), c["audio"], c["lufs"], c["peak"]))
+def cls(m): return "ref" if m == "r11" else "wet" if m == BEST else "proto"
+def cid(kind, m): return "%s-v%02d" % (kind, IDX[m])
+def group(title, kind, models, what):
+    cards = [card(R["clips"][cid(kind, m)], cls(m), what=what, label=LABEL[m]) for m in models if cid(kind, m) in R["clips"]]
+    return '<h3>%s</h3><div class="clips">%s</div>' % (E(title), "".join(cards))
+def tab(head, rows):
+    return '<div class="scroll"><table><tr>%s</tr>%s</table></div>' % ("".join("<th>%s</th>" % h for h in head),
+           "".join("<tr>%s</tr>" % "".join(("<th>%s</th>" if i == 0 else '<td class="n">%s</td>') % c for i, c in enumerate(r)) for r in rows))
+KIND = [("lows", "Low notes alone"), ("oct", "Octave pp, then ff"), ("lh", "Left hand, pedalled"), ("alone", "Phrase"), ("mono", "Phrase in mono"),
+        ("top", "Top two octaves"), ("pedal", "Pedalled, with releases")]
+def ab(m):
+    cards = [card(R["clips"][cid(k, m)], cls(m), what=w, label=LABEL[m]) for k, w in KIND if cid(k, m) in R["clips"]]
+    return '<h3>%s</h3><p class="soft">%s</p><div class="clips">%s</div>' % (E(LABEL[m]), E(WHAT[m]), "".join(cards))
+
+KN = ("r11", "r11+kn=-3", "r11+kn=-6", "r11+kn=-9")
+ks = M["knock_share"]
+KEYN = {"36": "C2", "48": "C3", "57": "A3", "60": "C4", "64": "E4", "72": "C5", "84": "C6"}
+knock = tab(["The knock against the whole note, first 40 ms, dB: pp (35) / mf (70) / ff (110)"] + list(KEYN.values()),
+            [[E(LABEL[m])] + [" / ".join("%.0f" % ks[m]["%s-%d" % (k, v)] for v in (35, 70, 110)) for k in KEYN] for m in ks])
+ds = M["dry_switch"]
+dry = tab(["The direct path on against off, the phrase", "Largest change in a third of an octave to 5 kHz, dB (the research: under 0.2)", "Over all, to 10 kHz"],
+          [[E(k), "%.2f" % v["to_5k"], "%.2f" % v["all"]] for k, v in ds.items()])
+oc = M["open_minus_closed_aud"]
+ocd = tab(["Open minus closed at the audience, a held chord, octave bands, dB"] + ["%s Hz" % k for k in oc], [["(the research: within 1.5 under 250 Hz, 3 or more down at 2-4 kHz)"] + ["%+.1f" % v for v in oc.values()]])
+co = M["correlation"]; cp = M["correlation_phrase"]; FC = [250, 500, 1000, 2000, 4000]
+gv = lambda v, f: v[str(f)] if str(f) in v else v[f]
+coh = tab(["Correlation of left and right (DPA's measure), a held chord"] + ["%d Hz" % f for f in FC], [[E(k)] + ["%.2f" % gv(v, f) for f in FC] for k, v in co.items()]
+          + [[E(k + ", the phrase")] + ["%.2f" % gv(v, f) for f in FC] for k, v in cp.items()]
+          + [["DPA, a close pair 50 cm apart along a string (its frequency not given)", "0.40", "", "", "", ""]])
+comb = tab(["The lid's own comb (against the same path with no lid)", "Ripple about the trend, a held chord, dB (the research: under 2)", "Each key's loudness moved, RMS dB", "Worst key"],
+           [[E(k), "%.2f" % v["ripple_db"], "%.2f" % v["keys_rms_db"], "%.2f" % v["keys_worst_db"]] for k, v in M["comb"].items()])
+ev = M["evenness"]; VEL = ("40", "64", "80", "95", "110")
+even = tab(["Neighbouring keys' step, worst dB (median)"] + ["at %s" % v for v in VEL], [[E(LABEL[m])] + ["%.1f (%.2f)" % (ev[m][v]["max_db"], ev[m][v]["median_db"]) for v in VEL] for m in ev])
+KB = {"21": "A0", "24": "C1", "28": "E1", "36": "C2", "43": "G2", "48": "C3"}
+bass = tab(["Upper partials' fall against Bensa's; partials within 40 dB, to Hz; L1 - max"] + list(KB.values()),
+           [[E(LABEL[m])] + ["%s; %d, %.0f; %.0f" % ("-" if d[k]["upper_fall"] is None else "%.1fx" % d[k]["upper_fall"], d[k]["partials_40db"], d[k]["highest_hz"], d[k]["l1_less_max_db"]) for k in KB]
+            for m, d in M["bass"].items()])
+bal = tab(["What sits behind the top notes (round 9's measure)", "Roughness, RMS dB", "Mean, dB"], [[E(LABEL[m]), "%.1f" % x["rough_rms_db"], "%+.1f" % x["mean_db"]] for m, x in M["balance"].items()])
+st = M["stereo"]
+stereo = tab(["", "Phrase: worst side band dB / corr. / mono loss dB", "Left hand", "Top passage"],
+             [[E(LABEL[m])] + ["%.1f / %.2f / %.2f" % (x[c]["worst_side_db_250_5k"], x[c]["corr"], x[c]["mono_loss_db"]) for c in ("phrase", "lh", "top")] for m, x in st.items()])
+clk = tab(["Clicks, every / fast and broadband", "Phrase", "Top passage", "Pedalled"],
+          [[E(LABEL[m])] + ["%d / %d" % (c[x]["every"], c[x]["fast_broadband"]) for x in ("phrase", "top", "pedal")] for m, c in M["clicks"].items()])
+cost = M["cost"]
+costs = tab(["Change", "Per cent of a core, over the base"], [[E(LABEL[m]), "%.1f" % (100 * x)] for m, x in cost.items() if m != "base_per_voice"])
+
+MIDS = "".join(group("The middle, A3 to E4 and back, " + d, "mid" + d, KN, "Chromatic, 0.45 s a note") for d in ("pp", "mf", "ff")) + group("The phrase", "alone", KN, "")
+POINTS = group("The phrase at each listening point", "alone", ["r11", "r11+mic=close+vt=mclose", "r11+mic=player+vt=mplayer", "r11+mic=aud+vt=maud"], "")
+POINTSM = group("... and their mono folds", "mono", ["r11", "r11+mic=close+vt=mclose", "r11+mic=player+vt=mplayer", "r11+mic=aud+vt=maud"], "")
+LIDS = group("The phrase, lid open, half and closed", "alone", ["r11", "r11+lid=open", "r11+lid=half", "r11+lid=closed"], "") + \
+       group("The top passage", "top", ["r11", "r11+lid=open", "r11+lid=half", "r11+lid=closed"], "")
+K5 = group("Pedalled, with releases", "pedal", ["r11", "r11+kn=-6+kp", "r11+kn=-6+kp+noise", BEST], "A chord under the pedal, released; short notes; another chord")
+
+page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piano round eleven</title><style>%(css)s</style></head><body><main>
+<h1>A piano, round 11: the knock, and how the sound reaches you</h1>
+<p class="soft">The listening page for "Round 11 of the piano" in <code>web/docs/lead-over-bed.md</code>, 7 Dec. A study: nothing is built. The owner's
+research is <code>research-radiation.md</code> beside this page. The base is round 10's 6R at rank 24 (the owner heard no difference at 32): the research
+hammer, the bass's bridge share, voiced across touch. The bass search is closed; round 10's open candidates for its narrow C2 to C3 are a note there.</p>
+%(intro)s
+
+<h2>0. The knock's level</h2>
+%(w0)s
+%(mids)s
+%(knock)s
+
+<h2>1. The direct path, demoted</h2>
+%(w1)s
+%(dry)s
+
+<h2>2. The board's radiation</h2>
+%(w2)s
+
+<h2>3. Three listening points</h2>
+%(w3)s
+%(points)s
+%(pointsm)s
+%(coh)s
+
+<h2>4. The lid and the underside</h2>
+%(w4)s
+%(lids)s
+%(ocd)s
+%(comb)s
+
+<h2>5. The knock placed by key, and the key noise</h2>
+%(w5)s
+%(k5)s
+
+<h2>6. The best, and each against the base</h2>
+<p><b>The best</b> is 1, 2, the player, the lid open, and the knock at -6 dB placed by key with the key noise on, voiced with all of it. Its keys sit
+within %(bev80).1f dB of each other at 80 (%(bev64).1f at 64, between the voicing's touches). <b>Its top passage is wide</b>: correlation %(btc).2f, %(btm).1f dB
+lost in mono, against the base's %(rtc).2f and %(rtm).2f. With the direct path demoted and the board's highs raised, the treble at the player is the board's
+own two-ear field, and 18 cm apart two ears hear 2 to 5 kHz differently; the base's direct path, the same in both channels, had hidden it. Physical,
+but short of the mono fold "near what it is now"; the audience point would narrow it.</p>
+<p>Each change on the usual notes where it touches them: the phrase and its mono fold for all, and the low notes, octaves, left hand, top passage
+and the pedalled passage for the base, 1, 2, 5 and the best. Matched for loudness (low notes and octaves at -29 LUFS, the rest at -23, each lower if
+it would peak over -1 dBFS).</p>
+%(ab)s
+
+<h2>7. Measured</h2>
+<h3>Evenness</h3>%(even)s
+<h3>What sits behind the top notes</h3>%(bal)s
+<h3>The bass</h3>%(bass)s
+<h3>Stereo</h3>%(stereo)s
+<h3>Clicks</h3>%(clk)s%(wclk)s
+<h3>Costs</h3><p>A voice: %(v).2f per cent of a core on this machine. Over the base, shared, as timed:</p>%(costs)s
+
+<h2>8. Questions for you</h2>
+<div class="box decide-box"><ol>
+<li><b>Which knock level sounds right in the middle runs?</b> (0, -3, -6 or -9 dB.)</li>
+<li><b>Which listening point sounds most like a piano to you?</b></li>
+<li><b>Does the knock and key noise make it more real, and should it be a switch?</b></li>
+<li><b>Lid open or closed?</b></li>
+<li><b>Does the bass still sound synthesized?</b></li>
+</ol></div>
+</main></body></html>
+"""
+fill = dict(W)
+fill.update(bev80=ev[BEST]["80"]["max_db"], bev64=ev[BEST]["64"]["max_db"], btc=st[BEST]["top"]["corr"], btm=st[BEST]["top"]["mono_loss_db"],
+            rtc=st["r11"]["top"]["corr"], rtm=st["r11"]["top"]["mono_loss_db"])
+fill.update(css=CSS, mids=MIDS, knock=knock, dry=dry, points=POINTS, pointsm=POINTSM, coh=coh, lids=LIDS, ocd=ocd, comb=comb, k5=K5,
+            ab="".join(ab(m) for m, _, _ in V), even=even, bal=bal, bass=bass, stereo=stereo, clk=clk, costs=costs, v=100 * cost["base_per_voice"])
+open(os.path.join(HERE, "index.html"), "w").write(page % fill)
+print("index.html")

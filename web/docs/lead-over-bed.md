@@ -1479,3 +1479,43 @@ Round 9's change 4: the plate board at rank 24, voiced at 80. Every change carri
 2. **Does the bass stop sounding synthesized?** With 2 or 2R? With hysteresis or without (2R0)?
 3. **Rank 32 or 24?**
 4. **Does less direct sound make the piano truer or duller?**
+
+## Round 11 of the piano
+
+8 Dec. A study again: nothing under `core/` or `web/scope.html` moved, no preset changed. The page is
+`web/docs/listening/lead-over-bed/piano11/index.html`; the owner's research on how the sound reaches the listener is
+`piano11/research-radiation.md`.
+
+### What the owner heard in round 10
+
+The middle is even at every touch, but the knock is really loud in the middle runs. The bass no longer sounds synthesized,
+so the bass search is closed (round 10's open candidates for a narrow C2 to C3 stay a note). Rank 32 sounded no different
+from 24, and less direct sound made virtually no difference.
+
+### The base
+
+Round 10's 6R at rank 24: the research hammer (the power law), the bass's bridge share, voiced across touch.
+
+### The changes
+
+0. **The knock's level**, -3, -6 and -9 dB from A0, the taper taking over where it is lower. Measured, the knock carries -3
+   to -7 dB of the whole note's first 40 ms from C3 to E4 (-7 to -12 at -6). No published figure for its share was found.
+1. **The direct path 25 dB under the board**, high-passed at 500 Hz. Switching it moves the phrase's bands by 0.26 dB at most
+   to 5 kHz in mono, near the research's 0.2; above 8 kHz the board has no modes and the path shows.
+2. **The board's radiation after Suzuki and Giordano**, in place of the 7 dB an octave fall: much brighter.
+3. **Three listening points**, two virtual microphones each from the board's mode shapes by a Rayleigh integral. The close
+   pair correlates 0.48 at 250 Hz and 0.20 at 500 (DPA: 0.40 at 50 cm) and loses 0.98 dB in mono; the player and the audience
+   correlate 0.85 to 1.
+4. **The lid and the underside**, in place of round 7's taps, open, half and closed. Open minus closed at the audience passes
+   the research's test; the comb is under 2 dB at the close pair and the player (1.1, 1.2), 2.9 at the audience.
+5. **The knock placed by key** at the player (up to 3 dB and 0.4 ms), and round 7's key and damper noise as the switch.
+6. **The best:** 1, 2, the player, the lid open, the knock at -6 dB placed by key with the key noise. Its top passage is wide
+   (1.5 dB lost in mono).
+
+### Questions for the owner
+
+1. **Which knock level sounds right in the middle runs?**
+2. **Which listening point sounds most like a piano to you?**
+3. **Does the knock and key noise make it more real, and should it be a switch?**
+4. **Lid open or closed?**
+5. **Does the bass still sound synthesized?**
