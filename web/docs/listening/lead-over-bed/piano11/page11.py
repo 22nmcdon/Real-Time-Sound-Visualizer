@@ -81,6 +81,33 @@ mtab = tab(["The muffle check: A3 to E4, each key alone, first 300 ms", "pp (35)
            [[E(l)] + ["%.1f; %.0f" % (mu[m][t]["above_2k_db"], mu[m][t]["centroid_hz"]) for t in ("pp", "mf", "ff")] for m, l in mrows])
 bev = B["evenness"]
 btev = tab(["Neighbouring keys' step, worst dB (median)"] + ["at %s" % v for v in VEL], [[E(l)] + ["%.1f (%.2f)" % (bev[m][v]["max_db"], bev[m][v]["median_db"]) for v in VEL] for m, l, _ in BV])
+T = R["thump11"]
+def tcard(cid, cls_="proto"): c = T["clips"].get(cid); return card(c, cls_) if c else ""
+THL = T["levels_labels"]
+THCLIPS = "".join('<h3>%s</h3><div class="clips">%s</div>' % (E(t), "".join(tcard("th%d-%s" % (i, k), "ref" if i == 0 else "proto") for i in range(len(THL))))
+                  for k, t in (("mid", "The middle, A3 to E4 and back, mf: the thump as now, halved, at Askenfelt's level, gone"), ("ph", "The phrase, the same four")))
+KYL = T["key_labels"]
+KEYCLIPS = "".join('<h3>%s</h3><div class="clips">%s</div>' % (E(t), "".join(tcard("kn%d-%s" % (i, k), "ref" if i == 0 else "proto") for i in range(len(KYL))))
+                   for k, t in (("mid", "The middle, mf: the knock at -15 dB, then placed by key, then the key and damper noise, then that 6 dB louder"), ("ph", "The phrase, the same four")))
+trow = lambda lab, x: [E(lab), "%.1f" % x["onset_db"], "%.1f" % x["held_db"], "%.1f" % x["release_db"], "%.1f" % x["onset_abs_db"]]
+THHEAD = ["The middle run, notes held 0.2 s", "Under 150 Hz, first 100 ms after a strike, against all of it, dB", "The next 100 ms (held)",
+          "First 100 ms after a release, against the strike's 100 ms", "After a strike, level (dB, relative)"]
+thparts = tab(THHEAD, [trow(l, T["parts"][m]) for m, l in T["parts_labels"]])
+thlev = tab(THHEAD, [trow(l, T["levels"][m]) for m, l in THL])
+AK = T["askenfelt"]; AKK = {"48": "C3", "57": "A3", "60": "C4", "64": "E4"}
+thask = tab(["The partials' peak over the knock's, first 100 ms, dB (Askenfelt: about 40); pp / mf / ff"] + list(AKK.values()),
+            [[E({"r11": "As now", "r11+kn=-9": "-9 dB (round 11's lowest)", "r11+kn=-15": "-15 dB"}[m])] + [" / ".join("%.0f" % AK[m]["%s-%d" % (k, v)]["db"] for v in (35, 70, 110)) for k in AKK] for m in AK])
+LAD = T["ladder"]
+def lcard(kind, nm, label, cls_): c = T["clips"].get("la-%s-%s" % (nm, kind)); return card(c, cls_, label=label) if c else ""
+UP = [r for r in LAD if not r[0].startswith("x")]; DOWN = [r for r in LAD if r[0].startswith("x")]
+LADDER = "".join('<h3>%s</h3><div class="clips">%s</div>' % (E(t), "".join(lcard(k, nm, lab, "ref" if nm == "n0" else "wet" if nm == "n6" else "proto") for nm, _, lab in UP))
+                 for k, t in (("ph", "Up the ladder: the phrase"), ("mid", "Up the ladder: the middle, mf")))
+LADDER += "".join('<h3>%s</h3><div class="clips">%s</div>' % (E(t), "".join([lcard(k, "n6", "The best", "wet")] + [lcard(k, nm, lab, "proto") for nm, _, lab in DOWN]))
+                  for k, t in (("ph", "The best with one change taken out: the phrase"), ("mid", "... the middle, mf")))
+TM = T["muffle"]; TE = T["evenness"]
+ltab = tab(["Each rung", "Middle above 2 kHz, dB, pp / mf / ff", "Middle centroid, Hz, pp / mf / ff", "Neighbouring keys' worst step, dB, at 40 / 64 / 80 / 110"],
+           [[E(lab), " / ".join("%.1f" % TM[full][t]["above_2k_db"] for t in ("pp", "mf", "ff")), " / ".join("%.0f" % TM[full][t]["centroid_hz"] for t in ("pp", "mf", "ff")),
+             " / ".join("%.1f" % TE[full][v]["max_db"] for v in ("40", "64", "80", "110"))] for nm, full, lab in LAD])
 MIDS = "".join(group("The middle, A3 to E4 and back, " + d, "mid" + d, KN, "Chromatic, 0.45 s a note") for d in ("pp", "mf", "ff")) + group("The phrase", "alone", KN, "")
 POINTS = group("The phrase at each listening point", "alone", ["r11", "r11+mic=close+vt=mclose", "r11+mic=player+vt=mplayer", "r11+mic=aud+vt=maud"], "")
 POINTSM = group("... and their mono folds", "mono", ["r11", "r11+mic=close+vt=mclose", "r11+mic=player+vt=mplayer", "r11+mic=aud+vt=maud"], "")
@@ -95,11 +122,19 @@ page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 research is <code>research-radiation.md</code> beside this page. The base is round 10's 6R at rank 24 (the owner heard no difference at 32): the research
 hammer, the bass's bridge share, voiced across touch. The bass search is closed; round 10's open candidates for its narrow C2 to C3 are a note there.</p>
 %(intro)s
+<h2>The update: the thump, the bass, and a ladder</h2>
+%(wup)s
 
-<h2>0. The knock's level</h2>
-%(w0)s
-%(mids)s
-%(knock)s
+<h2>0a. The thump</h2>
+%(wth)s
+%(thparts)s
+%(thask)s
+%(thclips)s
+%(thlev)s
+
+<h2>0a2. The key and damper noise, heard</h2>
+%(wkey)s
+%(keyclips)s
 
 <h2>0b. The bass's brightness</h2>
 %(w0b)s
@@ -110,6 +145,17 @@ hammer, the bass's bridge share, voiced across touch. The bass search is closed;
 <h2>0c. Muffled or pure: what 1b changed</h2>
 %(wmu)s
 %(mtab)s
+
+<h2>The ladder, base to the best</h2>
+%(wlad)s
+%(ladder)s
+%(ltab)s
+
+
+<h2>0. The knock's level</h2>
+%(w0)s
+%(mids)s
+%(knock)s
 
 <h2>1. The direct path, demoted</h2>
 %(w1)s
@@ -155,18 +201,19 @@ it would peak over -1 dBFS).</p>
 
 <h2>8. Questions for you</h2>
 <div class="box decide-box"><ol>
-<li><b>Which knock level sounds right in the middle runs?</b> (0, -3, -6 or -9 dB.)</li>
-<li><b>Is the bass too bright?</b> (The base, a third darker, or two thirds darker: section 0b.)</li>
-<li><b>Which listening point sounds most like a piano to you?</b></li>
-<li><b>Does the knock and key noise make it more real, and should it be a switch?</b></li>
-<li><b>Lid open or closed?</b></li>
-<li><b>Does the bass still sound synthesized?</b></li>
+<li><b>The thump (section 0a): as now, halved, at Askenfelt's level, or gone?</b> This replaces the knock question, which was this one under another name.</li>
+<li><b>The key and damper noise (0a2): can you hear it now, and should it be a switch?</b> At its level and 6 dB louder.</li>
+<li><b>Does the bass still sound synthesized,</b> on the new base (a third darker)?</li>
+<li class="soft">Answered: the bass a third darker ("definitely the best one by far"), now the base; the player as the listening point,
+the choice to come in the editor; the lid waits for its research (<code>research-lid.md</code>), kept for round 12.</li>
 </ol></div>
 </main></body></html>
 """
 fill = dict(W)
 fill.update(bev80=ev[BEST]["80"]["max_db"], bev64=ev[BEST]["64"]["max_db"], btc=st[BEST]["top"]["corr"], btm=st[BEST]["top"]["mono_loss_db"],
             rtc=st["r11"]["top"]["corr"], rtm=st["r11"]["top"]["mono_loss_db"])
+fill.update(keyclips=KEYCLIPS)
+fill.update(thparts=thparts, thlev=thlev, thask=thask, thclips=THCLIPS, ladder=LADDER, ltab=ltab)
 fill.update(btab=btab, bassb=BASSB, mtab=mtab, btev=btev)
 fill.update(css=CSS, mids=MIDS, knock=knock, dry=dry, points=POINTS, pointsm=POINTSM, coh=coh, lids=LIDS, ocd=ocd, comb=comb, k5=K5,
             ab="".join(ab(m) for m, _, _ in V), even=even, bal=bal, bass=bass, stereo=stereo, clk=clk, costs=costs, v=100 * cost["base_per_voice"])

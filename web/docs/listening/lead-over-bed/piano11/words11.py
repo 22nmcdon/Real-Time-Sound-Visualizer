@@ -96,6 +96,56 @@ most at soft touches, where a voiced hammer is meant to be darkest but not dull.
 above 2 kHz and the centroid in the middle at pp, mf and ff, beside the evenness. The base reads as 1b (it is 1b's hammer), and the two bass steps
 below it within a dB.</p>""" % (d["pp"], d["mf"], d["ff"], mu["1"]["pp"]["centroid_hz"], mu["1"]["mf"]["centroid_hz"], mu["1"]["ff"]["centroid_hz"],
         mu["1b"]["pp"]["centroid_hz"], mu["1b"]["mf"]["centroid_hz"], mu["1b"]["ff"]["centroid_hz"])
+    T = R["thump11"]; tp = T["parts"]; tl = T["levels"]; ak = T["askenfelt"]; TM = T["muffle"]; TE = T["evenness"]; ev = M["evenness"]
+    akr = lambda m: [x["db"] for x in ak[m].values()]
+    w["wup"] = """<div class="box judgement-box"><p><b>The update, 8 Dec</b>, after your first hearing of round 11 and of round 10 again. Not round 12:
+the same page, three things added and one checked.</p><ul>
+<li><b>The thump after every key is our knock</b> (section 0a). What you were asking to reduce was the thump, and in this model that is
+what we called the knock: the hammer's blow reaching the board through the keybed and frame, a low tap at 91 Hz. A real piano's is about 40 dB
+under the strings' partials (Askenfelt); ours is %.0f to %.0f, too loud and not only too often, and the same tap on every key, which a slow run lays
+bare. Round 11's -9 dB still left it %.0f to %.0f under. A ladder: as now, halved, at Askenfelt's level, gone. What you may have meant by the knock
+- a click as a key bottoms and the damper's soft landing - is the key and damper noise, which section 0a2 lets you hear at last.</li>
+<li><b>The bass a third darker</b> (0b, your choice) is the base for every clip of the update.</li>
+<li><b>What 1b changed that the evenness measure missed</b> (0c): brightness. 1 has %.0f dB less above 2 kHz in the middle at pp. Now a check.</li>
+<li><b>The ladder</b>: the changes heard one on top of another, base to the best, and the best with each taken out, as you asked, with
+the knock at Askenfelt's level throughout (round 11's -6 dB was aimed at the wrong sound, and the knock is back on its round 10 law, only lower).</li>
+<li><b>Checked: the base is already 1b's.</b> Round 10's 6R, round 11's base, carries 1b's hammer (the research hammer, each felt set at pp and ff)
+and its voicing across touch, refitted at rank 24; on the brightness check it reads as 1b to a tenth of a dB at every touch (0c). So section 0
+and the best did not need rendering again. The best's 3.5 dB step at 64 is between B7 and C8 (key noise and the top hammer, between the
+voicing's touches), not the middle, whose worst step there is %.1f dB.</li>
+<li><b>Round 11 as first sent</b> follows the update, from section 0, unchanged: its single changes over the old base are kept for their measures.</li></ul></div>""" % (
+        min(akr("r11")), max(akr("r11")), min(akr("r11+kn=-9")), max(akr("r11+kn=-9")),
+        R["bass11"]["muffle"]["1b"]["pp"]["above_2k_db"] - R["bass11"]["muffle"]["1"]["pp"]["above_2k_db"], ev[BEST]["64"]["middle_max_db"])
+    w["wth"] = """<p>You heard a thump after every key, loud in the middle runs, and the knock's cut did not touch it. <b>How it was found:</b> the middle
+run at mf, its notes held 0.2 s so each release lands 250 ms before the next strike, rendered with each part alone or taken out (the first table).
+A3 to E4 all have their fundamentals over 200 Hz, so under 150 Hz in the 100 ms after a strike is none of their partials. In the base that band
+carries %.1f dB of everything in those 100 ms; 100 ms later, held, %.1f; after a release %.1f. Take the knock out and the strike's band falls by
+%.0f dB, to the held note's; take the board's modes under 150 Hz out instead and it does not move (they carry the held note's and the release's,
+quietly). The knock alone is %.1f dB of its own band. The strings' direct path, the halo and round 7's key noise add nothing there. <b>So the
+thump is the knock</b>, and the releases are not it.</p>
+<p><b>Too much, or just too often?</b> Too much. Askenfelt (1993) measured the structure-borne knock at the bridge about 40 dB below the string
+partials, with keybed and board resonances at 95, 100 and 330 Hz. On his scale (the second table: the partials' spectral peak over the knock's, a
+note's first 100 ms) ours is %.0f to %.0f dB under, so %.0f to %.0f dB too loud, worst at C3, C4 and E4. It is also the same tap on every key - one
+knock board, its peak at %.0f Hz on all of them, ringing 20 dB down in %.0f ms - and a slow chromatic run puts it bare after every note, where a
+phrase's overlapping notes cover it: too often in this test as well, but the level is the fault. Round 11's -9 dB moved it to %.0f to %.0f under,
+still short of 40 on most keys, which is why it seemed untouched; at -15 dB it is %.0f to %.0f. <b>The ladder</b>, on the new base (the bass a
+third darker), the middle run and the phrase:</p>""" % (tp["r11"]["onset_db"], tp["r11"]["held_db"], tp["r11"]["release_db"], tp["r11"]["onset_abs_db"] - tp["r11+kn=-300"]["onset_abs_db"],
+        tp["r11+solo=knock"]["onset_db"], min(akr("r11")), max(akr("r11")), 40 - max(akr("r11")), 40 - min(akr("r11")), ak["r11"]["60-70"]["knock_hz"], T["ring_ms"]["20"],
+        min(akr("r11+kn=-9")), max(akr("r11+kn=-9")), min(akr("r11+kn=-15")), max(akr("r11+kn=-15")))
+    kp = T["key_parts"]; KL = [m for m, _ in T["key_labels"]]
+    w["wkey"] = """<p>You did not hear the knock placed by key or the key noise in round 11. The first was the thump, cut by 6 dB and spread
+over two boards, so of course; the second, round 7's key bottoming and damper landing at a quarter of round 2's level, sat under a thump 6 to 16
+dB too loud. Here they are with the thump at Askenfelt's level: the knock alone, then placed by key (up to 3 dB and 0.4 ms between the ears), then
+the key and damper noise, then that noise 6 dB louder, so you can hear what the switch does. Under 150 Hz after a strike the four read %.1f, %.1f,
+%.1f and %.1f dB of the whole: the key noise is a click and a soft landing, mostly above the thump's band.</p>""" % tuple(kp[m]["onset_db"] for m in KL)
+    up = [r for r in T["ladder"] if not r[0].startswith("y")]
+    w["wlad"] = """<p>You found most single changes hard or impossible to tell from the base, and the best drastically different: they add up. So here
+they are one on top of another, each rung voiced on its own model: the new base (the bass a third darker, the knock at Askenfelt's level), then
+the direct path demoted, then the board's radiation, then heard at the player, then the lid open (as round 11 had it: the lid waits for its
+research), then the knock placed by key, then the key and damper noise, which is the best. Under them, the best with
+each change taken out (and re-voiced), so that what each brings can be heard where it matters, in the whole. Each change keeps its measures in
+sections 1 to 7. The table reads every rung on the brightness check and the evenness: from the base to the best the middle's share above 2 kHz at
+mf goes from %.1f to %.1f dB.</p>""" % (TM[up[0][1]]["mf"]["above_2k_db"], TM[up[-1][1]]["mf"]["above_2k_db"])
     w["wclk"] = """<p>None survives the core's rule for a click that is not a note's, in any variant (the top passage's raw counts are its treble strikes,
 as before).</p>"""
     w["best"] = ""

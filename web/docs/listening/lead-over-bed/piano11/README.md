@@ -7,6 +7,7 @@ The listening page and numbers behind "Round 11 of the piano" in `web/docs/lead-
     python3 web/docs/listening/lead-over-bed/piano11/study11.py     # voicings, clips, measures: results11.json
     python3 web/docs/listening/lead-over-bed/piano11/bass11.py      # the darker bass hammers: tables/hr_bs1.txt, hr_bs2.txt, bass11.json
     python3 web/docs/listening/lead-over-bed/piano11/study11b.py    # their voicings and clips, and the muffle check, into results11.json
+    python3 web/docs/listening/lead-over-bed/piano11/study11c.py    # the thump's diagnosis and ladder, and the changes as a ladder
     python3 web/docs/listening/lead-over-bed/piano11/page11.py      # index.html (its words in words11.py)
 
 `piano11_render.cpp` is round 10's renderer with round 11's options (`kn=`, `solo=knock`, `dhp`, `rad=sg`, `mic=`, `lid=`,
@@ -32,3 +33,8 @@ Found on the way:
   above 2 kHz and the centroid there by touch.
 - **A bisection's direction is worth a null.** `bass11.py`'s first run narrowed the wrong way and settled on its bounds,
   one step at the old felt and one at 6R; the result read as two steps until set beside their targets.
+- **A low band has to clear the notes' fundamentals.** The thump was first read in 30 to 200 Hz with a fourth-order edge,
+  which let A3's 220 Hz through and gave every part a thump; at 150 Hz with a steep edge (A3 27 dB down, a null in
+  `study11c.py`) the knock was nearly all of it.
+- **A cut that leaves a part still too loud reads as no change.** Round 11's knock at -9 dB was still short of Askenfelt's
+  40 dB on most keys, and the owner heard it as untouched.

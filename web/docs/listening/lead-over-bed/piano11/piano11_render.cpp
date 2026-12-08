@@ -183,7 +183,8 @@ int main(int argc, char** argv) {
     if (vmap) v.speedOverride = seSpeed(key, vel);
     if (vrange) v.speedOverride = speedOf(vel);
     v.phantomOnly = phantom; v.bassBensa = dBass; v.bassB = iBass;
-    if (noise) { v.noiseScale = 0.25; v.noPhantom = true; }
+    // "noise6": the key and damper noise 6 dB over round 11's quarter, to hear what the switch does (the update's ladder).
+    if (noise) { v.noiseScale = has("noise6") ? 0.5 : 0.25; v.noPhantom = true; }
     if (stretch) v.tuneCents = piano6::stretchCents(key);
     { const auto h = hm.find(key); if (h != hm.end()) { v.hP = h->second[0]; v.hEps = h->second[1]; v.hTau = h->second[2]; v.fitOverride = h->second[3]; } }
     { const auto c = cs.find(key); if (c != cs.end()) v.coupleScale = c->second[0]; }
@@ -244,6 +245,10 @@ int main(int argc, char** argv) {
   HP2 hpDry(fs, has("dhp") ? 500.0 : bBass ? 60.0 : 90.0);
   piano4::Board4 knockBoardR(fs, true, true);
   knockCutAll = has("kn=") ? std::pow(10.0, std::atof(model.substr(model.find("kn=") + 3).c_str()) / 20) : 1.0;
+  // The thump's diagnosis (round 11's update): "nolow" silences the main board's modes under 150 Hz, as heard (mid, side and
+  // the listening points' weights), leaving them to ring unheard so nothing else moves.
+  if (has("+nolow")) for (std::size_t i = 0; i < board.m.size(); i++) if (board.m.f[i] < 150) {
+    board.gm[i] = 0; board.gs[i] = 0; if (i < mLr.size()) { mLr[i] = mLi[i] = mRr[i] = mRi[i] = 0; } }
   if (bBass) for (auto* bd : { &board, &knockBoard }) for (std::size_t i = 0; i < bd->m.size(); i++) if (bd->m.f[i] < 70) bd->gm[i] *= 0.3;
   std::unique_ptr<piano5::SideBound> bound;
   if (e1 || e2) bound = std::make_unique<piano5::SideBound>(fs, e2 ? 10.0 : 6.0);

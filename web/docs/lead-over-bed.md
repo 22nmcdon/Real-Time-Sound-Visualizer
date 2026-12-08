@@ -1525,11 +1525,31 @@ Added the same day, after the owner heard round 10 again (6R better than 6 but i
    288 against 443 Hz at pp: round 2's soft felt, worst at soft touches. The share above 2 kHz and the centroid there,
    by touch, are now a check beside evenness; the bass steps keep the middle within 0.9 dB of the base.
 
+**The update** (8 Dec, after the owner's first hearing: a thump after every key, "super noticeable" in the middle runs and
+untouched by the knock's cut; and from now on, changes as a ladder rather than each over the base):
+
+- **The thump is the knock**, found by rendering the middle run at mf with each part alone or taken out, notes held 0.2 s
+  so releases and strikes are read apart. Under 150 Hz, where none of A3 to E4's partials are, the 100 ms after a strike
+  carry -7.8 dB of everything; without the knock -20.8, the held note's level; without the board's lowest modes, unmoved.
+  Releases are 23 dB under. On Askenfelt's scale (the knock about 40 dB under the partials) ours is 24 to 34 dB under: too
+  loud by 6 to 16 dB, and the same 91 Hz tap on every key, bare in a slow run. Round 11's -9 dB left it 32 to 43 under,
+  which is why it seemed untouched. A ladder: as now, -6, -15 (Askenfelt's level) and gone. The sound the owner called the
+  knock was this thump; what a player might call the knock - a key bottoming, the damper landing - is round 7's key and
+  damper noise, heard in a ladder of its own with the thump at -15: the knock alone, placed by key, with the key noise,
+  and with it 6 dB louder.
+- **The base was already 1b's**: 6R carries 1b's hammer and its voicing across touch, and reads as 1b on the brightness
+  check, so section 0 and the best were not rendered again. The best's 3.5 dB step at 64 is B7 to C8, not the middle.
+- **The ladder**: the new base (the owner chose the bass a third darker; the knock at -15 dB, its round 10 law lowered,
+  since round 11's -6 was aimed at the wrong sound), then each change on top (1, 2, the player, the lid as it was, the
+  knock placed, the key noise: the best), each rung voiced on its own model, and the best with each change taken out.
+- **Answered:** the bass a third darker ("definitely the best one by far"), the base from now; the player as the
+  listening point, the choice to come in the editor with the microphones; the lid waits for the owner's research
+  (`piano11/research-lid.md`), for round 12. Round 12 waits for the thump and key noise answers.
+
 ### Questions for the owner
 
-1. **Which knock level sounds right in the middle runs?**
-   **Is the bass too bright?** (The base, a third darker, or two thirds darker.)
-2. **Which listening point sounds most like a piano to you?**
-3. **Does the knock and key noise make it more real, and should it be a switch?**
-4. **Lid open or closed?**
-5. **Does the bass still sound synthesized?**
+1. **The thump: as now, halved, at Askenfelt's level, or gone?** (It replaces the knock question, which was this one.)
+2. **The key and damper noise: heard now, and should it be a switch?**
+3. **Does the bass still sound synthesized,** on the new base?
+
+The first sending's questions on the listening point and the lid are answered (above); its bass question is 3.
