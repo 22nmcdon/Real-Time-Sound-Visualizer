@@ -187,6 +187,12 @@ int main(int argc, char** argv) {
   const bool keyKnock = has("kk="); const double kkG = keyKnock ? std::pow(10.0, std::atof(named("kk=").c_str()) / 20) : 0.0, kkBoard = 0.3;
   if (has("kblow=")) piano12::KeybedBank::lowGain = std::atof(named("kblow=").c_str());
   piano12::KeybedBank keybed; keybed.make(fs);
+  // The cost study (measure only; the defaults unchanged): each part of the knock by key skipped in turn, and the board reached by
+  // four shared modes instead of its own 256.
+  const bool kkNoBoard = has("kknob"), kkNoBank = has("kknobank"), kkFew = has("kkbm");
+  piano12::KnockKey::noShank = has("kknoshank"); piano12::KnockKey::noTick = has("kknotick");
+  if (has("kkdn")) piano12::KnockKey::dn = 1e-30;
+  piano12::BoardFew boardFew; boardFew.make(fs); const double kkFewG = has("kkbmg=") ? std::atof(named("kkbmg=").c_str()) : 1.0;
   if (has("tick=")) piano12::KnockKey::tickBase = std::atof(named("tick=").c_str());   // the tick's level at every key (a study's knob)
   // Round 12's 2: the lid rebuilt ("lid12=open|half|closed|removed", piano12.h), its parameters by point from tables/lid12_params.txt
   // (a row a point: image level dB, image delay s, spread s, rim shadow dB, edge Hz, edge dB, leak lows dB, leak highs dB, removed
@@ -323,7 +329,7 @@ int main(int argc, char** argv) {
       live.push_back(std::move(l)); next++; changed = true;
     }
     double mono = 0, kn = 0, knR = 0, fin = 0, xr[piano7::Regions::kPoints] = {}, regDrive[3] = {};
-    double kbInL[piano12::KeybedBank::kModes] = {}, kbInR[piano12::KeybedBank::kModes] = {}, kkEL = 0, kkER = 0;
+    double kbInL[piano12::KeybedBank::kModes] = {}, kbInR[piano12::KeybedBank::kModes] = {}, kkEL = 0, kkER = 0, bfL[4] = {}, bfR[4] = {};
     for (auto& l : live) {
       const auto& n = notes[static_cast<std::size_t>(l.idx)];
       if (t >= n.on + n.len && !pedal) l.v->release();
@@ -335,9 +341,10 @@ int main(int argc, char** argv) {
       // Round 4 left the blow untrimmed; t1 trims it with the strings (and k3, k6 add to it).
       if (keyKnock && l.kk.on) {
         double pl, pr, el, er; l.kk.step(fs, pl, pr, el, er);
-        for (int m = 0; m < piano12::KeybedBank::kModes; m++) { kbInL[m] += l.kk.w[m] * pl; kbInR[m] += l.kk.w[m] * pr; }
+        if (!kkNoBank) for (int m = 0; m < piano12::KeybedBank::kModes; m++) { kbInL[m] += l.kk.w[m] * pl; kbInR[m] += l.kk.w[m] * pr; }
         kkEL += el; kkER += er;
-        if (plate.K) plate.add(l.v->key, kkBoard * kkG * 0.5 * (pl + pr));
+        if (kkFew) { for (int m = 0; m < 4; m++) { const double wgt = piano12::BoardFew::weight(l.v->key, m); bfL[m] += wgt * pl; bfR[m] += wgt * pr; } }
+        else if (plate.K && !kkNoBoard) plate.add(l.v->key, kkBoard * kkG * 0.5 * (pl + pr));
       }
       const double F = keyKnock ? 0.0 : l.v->hammerF * (t1 ? l.g * kLevel : 1.0) * taperOf(l.v->key);
       const double share = std::clamp((l.v->key - 72) / 36.0, 0.0, 1.0);
@@ -389,7 +396,9 @@ int main(int argc, char** argv) {
       else knockM = 0.5 * (kl + kr);
       M = 0.5 * (bl + br) + knockM; S = 0.5 * (bl - br) + KS;
       if (keyKnock) {
-        double kL, kR; keybed.step(kbInL, kbInR, kL, kR); kL = kkG * (kL + kkEL); kR = kkG * (kR + kkER);
+        double kL = 0, kR = 0; if (!kkNoBank) keybed.step(kbInL, kbInR, kL, kR);
+        if (kkFew) { double fl, fr; boardFew.step(bfL, bfR, fl, fr); kL += kkFewG * kkBoard * fl; kR += kkFewG * kkBoard * fr; }
+        kL = kkG * (kL + kkEL); kR = kkG * (kR + kkER);
         knockM = 0.5 * (kL + kR); M += knockM; S += 0.5 * (kL - kR);
       }
     } else {

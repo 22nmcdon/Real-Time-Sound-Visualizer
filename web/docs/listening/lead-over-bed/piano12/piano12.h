@@ -131,6 +131,10 @@ struct Lid12 {
 //    loud. Placed by key a little wider than the tone: up to 4 dB and 0.5 ms between the ears.
 struct KnockKey {
   static inline double tickBase = 1.0;
+  static inline bool noShank = false, noTick = false;
+  // The cost study's denormal guard ("kkdn"): a resonator ringing down from a pulse reaches 1e-308 within milliseconds (a tick at Q
+  // 0.7) to seconds (the keybed's 60 Hz), where the processor slows many times over; a constant 1e-30 at its input keeps it out.
+  static inline double dn = 0.0;   // the cost study's switches (kknoshank, kknotick): the work skipped, not zeroed
   // per voice
   double t0 = 0, width = 0.001, amp = 0, gl = 1, gr = 1; int lag = 0; long n = 0; bool on = false; double w[12] = {};
   piano::Biquad shank, tick; double shankG = 0, tickG = 0;
@@ -159,7 +163,7 @@ struct KnockKey {
     const double a = pulse(n, fs), b = pulse(n - lag, fs);
     const bool leftNear = gl >= gr; const double x = leftNear ? a : b, y = leftNear ? b : a;
     pl = gl * x; pr = gr * y;
-    const double sh = shankG * shank.step(a) + tickG * tick.step(a);
+    const double sh = (noShank || shankG == 0 ? 0.0 : shankG * shank.step(a + dn)) + (noTick ? 0.0 : tickG * tick.step(a + dn));
     el = gl * sh; er = gr * sh;
     if (++n > static_cast<long>((t0 + width + 0.15) * fs)) on = false;
   }
@@ -172,7 +176,19 @@ struct KeybedBank {
   void make(double fs) { for (int i = 0; i < kModes; i++) { l[i] = piano::Biquad::band(fs, f[i], q[i], f[i] < 200 ? lowGain : 1.0); r[i] = l[i]; } }
   static double weight(int key, int m) { const double x = (key - 21 + 0.5) / 88.0; return std::sin((m + 1) * kPi * x); }
   void step(const double inL[kModes], const double inR[kModes], double& outL, double& outR) {
-    outL = outR = 0; for (int i = 0; i < kModes; i++) { outL += l[i].step(inL[i]); outR += r[i].step(inR[i]); }
+    outL = outR = 0; const double d = KnockKey::dn; for (int i = 0; i < kModes; i++) { outL += l[i].step(inL[i] + d); outR += r[i].step(inR[i] + d); }
+  }
+};
+
+// The cost study's candidate for the knock's way into the board: four shared modes (the board's low region, Q 8) driven through
+// each key's weights along the bridge, in place of the 256-mode board's own per-key drive ("kkbm").
+struct BoardFew {
+  static constexpr int kModes = 4;
+  double f[kModes] = { 110, 180, 260, 400 }; piano::Biquad l[kModes], r[kModes];
+  void make(double fs) { for (int i = 0; i < kModes; i++) { l[i] = piano::Biquad::band(fs, f[i], 8, 1.0); r[i] = l[i]; } }
+  static double weight(int key, int m) { const double x = 0.1 + 0.8 * (key - 21) / 87.0; return std::sin((m + 1) * kPi * x); }
+  void step(const double inL[kModes], const double inR[kModes], double& outL, double& outR) {
+    outL = outR = 0; const double d = KnockKey::dn; for (int i = 0; i < kModes; i++) { outL += l[i].step(inL[i] + d); outR += r[i].step(inR[i] + d); }
   }
 };
 
