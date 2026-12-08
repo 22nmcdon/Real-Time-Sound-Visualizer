@@ -361,6 +361,25 @@ The knock (8 Dec; the owner's research, `web/docs/listening/lead-over-bed/piano1
 - **Julius O. Smith and Scott Van Duyne** (ICMC 1995), **Balazs Bank and Laszlo Sujbert** (DAFx-02) and **Bank, Zambon
   and Fontana** (above): how synthesizers carry the knock.
 
+The player's seat (8 Dec; the owner's research, `web/docs/listening/lead-over-bed/piano12/research-player.md`, round 12's
+first change):
+
+- **Ingolf Bork**, "Grand piano and upright piano: differences in sound and radiation", ISMA 1997, and **Klaus Wogram
+  and Mori**, ASA 146 (2003): the player of a grand sits in a radiation minimum, with less of the upper octaves.
+- **Jos Wulfrank**, "The Acoustics of Beethoven's Hearing Machine" (2017): a lid moves the level at the player by about
+  1 dB in every octave, the test the lid at the player is held to.
+- **Hideo Suzuki** (above), **Kerem Ege and Xavier Boutillon** (above, with **Bertrand David**): the board radiating
+  efficiently above about 1.4 to 1.5 kHz, its ribs making waveguides above about 1.1 kHz, why a 23 to 25 dB loss at the
+  player is too large; **Nicholas Giordano** (above): p / v falling gently above 5 kHz.
+- **Antoine Chaigne, Benjamin Cotte et al.**, *JASA* 133 (2013): localisation between the ribs broadening the board's
+  directivity, the high band's spread.
+- **Manuel Brandner et al.** (above) and **Rolf Bader, Florian Pfeifle and Niko Plath** (ASA 2014): where a grand's
+  treble goes, upward and toward the lid side.
+- **Niko Plath, Rolf Bader et al.**, "Influence of Playing on the Tonal Characteristics of a Concert Piano", ISMA 2019
+  (Zenodo 3271370): a dummy head at the player in an anechoic room, to measure against only; and **BiVib** (above).
+- **Lei Shao, Aaron Williamon and George Waddell**, *Frontiers in Psychology* 17 (2026): pianists translating bench
+  sound to the hall; and **Modartt**'s Pianoteq manual: microphones and a dummy head computed from the board.
+
 The lid (8 Dec; the owner's research, `web/docs/listening/lead-over-bed/piano11/research-lid.md`, kept for round 12 and not
 yet acted on):
 
