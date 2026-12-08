@@ -53,7 +53,8 @@ def steps(a): st = np.abs(np.diff(a)); return {"median": float(np.median(st)), "
 _t = np.arange(8 * FS) / FS
 assert abs(t60(np.exp(-_t * 6.91 / 5.0) * np.sin(2 * np.pi * 261.6 * _t)) - 5.0) < 0.1                    # a 5 s decay reads 5
 _x = np.stack([np.sin(2 * np.pi * 3000 * _t[:FS])] * 2, 1); assert phr(_x)[0] > -0.1 and abs(phr(_x)[1] - 3000) < 20
-_k = np.zeros((FS, 2)); _k[100:400] = np.sin(2 * np.pi * 100 * np.arange(300) / FS)[:, None]; assert thump(_k, 60) > -1   # a 100 Hz thump under C4 is all of it
+_k = np.zeros((FS, 2)); _k[100:2500] = np.sin(2 * np.pi * 100 * np.arange(2400) / FS)[:, None]; assert thump(_k, 60) > -1   # a 100 Hz thump under C4 is all of it
+_k[100:2500] = np.sin(2 * np.pi * 1000 * np.arange(2400) / FS)[:, None]; assert thump(_k, 60) < -20                         # and a 1 kHz tone none of it
 assert steps(np.array([0.0, 3.0, 3.0]))["max"] == 3
 
 def pedalled(notes):
