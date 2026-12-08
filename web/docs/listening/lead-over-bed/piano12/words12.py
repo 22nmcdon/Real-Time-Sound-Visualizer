@@ -68,4 +68,18 @@ tick in the treble. Its level is the same at every key, and the strings mask it 
 up to 4 dB and 0.5 ms between the ears. <b>Its level</b>: matched to the old knock's under 150 Hz after a strike in the middle run at your -20 dB,
 the knock alone against the knock alone (in the whole sound at the player the board's low modes dominate that band, and the old knock added only
 0.3 dB to it).</p>"""
+    VG = json.load(open(os.path.join(HERE, "velgrow12.json"))); gr = lambda st, k: VG[st][k][1] - VG[st][k][0]
+    w["wvel"] = """<p>You asked to see again, after change 1, how much the treble grows from velocity 45 to 100: BiVib's bench grows %.0f, %.0f and %.0f dB above
+2 kHz at C3, C4 and C5; the model at the player with change 1 grows %.0f, %.0f and %.0f. <b>The gap is still there, and change 1 does not close it</b>:
+the high band carries the board's treble as it is, so it cannot add growth the board is not given. Read stage by stage (velgrow12.py), the growth is
+lost <b>in the strings, not the hammer or the board</b>. The hammer's force on the string grows %.0f, %.0f and %.0f dB above 2 kHz - its power law
+gives about what Russell and Rossing's f_max = a v^b implies over the model's 0.81 to 3.45 m/s - but the strings at the bridge grow only %.0f, %.0f and
+%.0f, and at C5 the soft note's strings carry %.0f dB more treble than its hammer gives them, which points to something in the voice adding treble that does not
+follow the touch. The board passes what it is given (%.0f, %.0f, %.0f). <b>What would fix it</b>, for round 13 if you choose: find that touch-blind
+treble in the string model - the candidates are the treble's laid-on upper partials (round 3's top partials and their hardness), the strike's own
+comb and the loss filter's shape at the first strike - and let the hammer's spectrum through; then voicing can set the rest. A wider map from velocity
+to hammer speed would also add growth, but BiVib's Disklavier map is not published, so it is not the first thing to move.</p>""" % (
+        gr("bivib_open", "C3"), gr("bivib_open", "C4"), gr("bivib_open", "C5"), gr("player_change1", "C3"), gr("player_change1", "C4"), gr("player_change1", "C5"),
+        gr("hammer_force", "C3"), gr("hammer_force", "C4"), gr("hammer_force", "C5"), gr("strings", "C3"), gr("strings", "C4"), gr("strings", "C5"),
+        VG["strings"]["C5"][0] - VG["hammer_force"]["C5"][0], gr("board", "C3"), gr("board", "C4"), gr("board", "C5"))
     return w

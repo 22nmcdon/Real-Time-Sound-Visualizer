@@ -106,6 +106,18 @@ held to unless the recordings say otherwise) is read on the phrase as tilts agai
 the mono fold (round 11's best lost 1.5 dB on the top passage).</p>
 <p class="soft"><b>Rendering.</b> This part is still being rendered and measured, and will be here in the next update.</p>
 <p class="soft"><b>Rendering.</b> This part is still being rendered and measured, and will be here in the next update.</p>
+<h3>The treble's growth with touch, for round 13</h3>
+<p>You asked to see again, after change 1, how much the treble grows from velocity 45 to 100: BiVib's bench grows 18, 19 and 17 dB above
+2 kHz at C3, C4 and C5; the model at the player with change 1 grows 10, 8 and 5. <b>The gap is still there, and change 1 does not close it</b>:
+the high band carries the board's treble as it is, so it cannot add growth the board is not given. Read stage by stage (velgrow12.py), the growth is
+lost <b>in the strings, not the hammer or the board</b>. The hammer's force on the string grows 15, 11 and 10 dB above 2 kHz - its power law
+gives about what Russell and Rossing's f_max = a v^b implies over the model's 0.81 to 3.45 m/s - but the strings at the bridge grow only 12, 7 and
+1, and at C5 the soft note's strings carry 10 dB more treble than its hammer gives them, which points to something in the voice adding treble that does not
+follow the touch. The board passes what it is given (10, 6, 4). <b>What would fix it</b>, for round 13 if you choose: find that touch-blind
+treble in the string model - the candidates are the treble's laid-on upper partials (round 3's top partials and their hardness), the strike's own
+comb and the loss filter's shape at the first strike - and let the hammer's spectrum through; then voicing can set the rest. A wider map from velocity
+to hammer speed would also add growth, but BiVib's Disklavier map is not published, so it is not the first thing to move.</p>
+<div class="scroll"><table><tr><th>Share above 2 kHz, first 300 ms, dB: velocity 45 / 100 (growth)</th><th>C3</th><th>C4</th><th>C5</th></tr><tr><th>The hammer's force on the string</th><td class="n">-37.0 / -22.0 (+15.0)</td><td class="n">-25.8 / -15.0 (+10.8)</td><td class="n">-34.1 / -24.2 (+9.9)</td></tr><tr><th>The strings at the bridge</th><td class="n">-30.9 / -19.2 (+11.7)</td><td class="n">-28.2 / -21.0 (+7.2)</td><td class="n">-23.7 / -22.5 (+1.2)</td></tr><tr><th>The board's own output</th><td class="n">-30.8 / -20.5 (+10.3)</td><td class="n">-27.3 / -21.2 (+6.1)</td><td class="n">-21.0 / -16.6 (+4.4)</td></tr><tr><th>At the player, the base</th><td class="n">-64.7 / -52.5 (+12.2)</td><td class="n">-56.1 / -47.7 (+8.4)</td><td class="n">-29.4 / -27.9 (+1.5)</td></tr><tr><th>At the player, with change 1</th><td class="n">-44.2 / -33.8 (+10.3)</td><td class="n">-42.5 / -34.6 (+7.9)</td><td class="n">-15.9 / -10.6 (+5.3)</td></tr><tr><th>BiVib at the bench, lid open</th><td class="n">-39.3 / -21.3 (+18.0)</td><td class="n">-41.3 / -22.5 (+18.8)</td><td class="n">-33.9 / -16.7 (+17.2)</td></tr></table></div>
 <h2>2. The lid, rebuilt</h2>
 <p>From research-lid.md, by listening point. The board's upper face is what the points hear; its lower face reaches them by the floor, in
 antiphase and low-passed, and no state touches it. <b>Open:</b> the rim's shadow on the audience's direct sound, the lid's image as three taps across

@@ -45,6 +45,11 @@ def bench():
         rows.append([E(lab.get(full, full))] + ["%.1f / %.1f" % (v["%s 45" % k], v["%s 100" % k]) for k in ("C3", "C4", "C5")])
     return tab(["Share above 2 kHz in a note's first 300 ms, dB: velocity 45 / 100 (the recordings' dummy heads lift 2 to 5 kHz by 10 to 15 dB)", "C3", "C4", "C5"], rows)
 
+VG = json.load(open(os.path.join(HERE, "velgrow12.json")))
+VGL = [("hammer_force", "The hammer's force on the string"), ("strings", "The strings at the bridge"), ("board", "The board's own output"),
+       ("player_base", "At the player, the base"), ("player_change1", "At the player, with change 1"), ("bivib_open", "BiVib at the bench, lid open")]
+VELG = tab(["Share above 2 kHz, first 300 ms, dB: velocity 45 / 100 (growth)", "C3", "C4", "C5"],
+           [[lab] + ["%.1f / %.1f (%+.1f)" % (VG[st][k][0], VG[st][k][1], VG[st][k][1] - VG[st][k][0]) for k in ("C3", "C4", "C5")] for st, lab in VGL])
 RUNGS = R.get("rungs", []); MINUS = R.get("minus", [])
 LAB = {nm: lab for nm, _, lab in RUNGS + MINUS}
 def ladder():
@@ -136,6 +141,9 @@ research for it is <code>research-player.md</code> beside this page and, in roun
 %(w1)s
 %(window)s
 %(checks)s
+<h3>The treble's growth with touch, for round 13</h3>
+%(wvel)s
+%(velg)s
 <h2>2. The lid, rebuilt</h2>
 %(w2)s
 %(lid)s
@@ -152,6 +160,6 @@ research for it is <code>research-player.md</code> beside this page and, in roun
 </ol></div>
 </main></body></html>
 """
-fill = dict(W); fill.update(css=CSS, diag=DIAG, bench=bench(), ladder=ladder(), window=window(), checks=checks(), lid=lidpart(), knock=knockpart(), rest=rest())
+fill = dict(W); fill.update(velg=VELG, css=CSS, diag=DIAG, bench=bench(), ladder=ladder(), window=window(), checks=checks(), lid=lidpart(), knock=knockpart(), rest=rest())
 open(os.path.join(HERE, "index.html"), "w").write(page % fill)
 print("index.html")

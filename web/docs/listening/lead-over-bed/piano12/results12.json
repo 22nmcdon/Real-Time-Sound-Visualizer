@@ -1,0 +1,44 @@
+{
+ "fits": {},
+ "measures": {},
+ "clips": {},
+ "rungs": [
+  [
+   "b12",
+   "r12+vt=b12",
+   "Base: round 11's best, the owner's answers"
+  ],
+  [
+   "h1",
+   "r12+hb=1200+occ+vt=h1",
+   "+ 1, the board's high band and the player's seat"
+  ],
+  [
+   "h2",
+   "r12+hb=1200+occ+lid12=open+vt=h2",
+   "+ 2, the lid rebuilt"
+  ],
+  [
+   "h3",
+   "r12+hb=1200+occ+lid12=open+kk=33.46+vt=h3",
+   "+ 3, the knock by key: the best"
+  ]
+ ],
+ "minus": [
+  [
+   "x1",
+   "r12+lid12=open+kk=33.46+vt=x1",
+   "The best without 1 (round 11's treble at the player)"
+  ],
+  [
+   "x2",
+   "r12+hb=1200+occ+kk=33.46+vt=x2",
+   "The best without 2 (round 11's lid)"
+  ],
+  [
+   "h2",
+   "r12+hb=1200+occ+lid12=open+vt=h2",
+   "The best without 3 (one tap, round 11's knock)"
+  ]
+ ]
+}
