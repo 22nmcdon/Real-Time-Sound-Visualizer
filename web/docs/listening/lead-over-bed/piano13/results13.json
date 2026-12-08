@@ -1,6 +1,475 @@
 {
  "measures": {},
- "clips": {},
+ "clips": {
+  "la-b13-pl-ph": {
+   "id": "la-b13-pl-ph",
+   "label": "Base: round 12's best",
+   "kind": "alone",
+   "audio": "audio/la-b13-pl-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.8,
+   "what": "The phrase"
+  },
+  "la-b13-pl-mid": {
+   "id": "la-b13-pl-mid",
+   "label": "Base: round 12's best",
+   "kind": "midmf",
+   "audio": "audio/la-b13-pl-mid.mp3",
+   "lufs": -29.0,
+   "peak": -17.3,
+   "what": "The middle, mf"
+  },
+  "la-b13-pl-lows": {
+   "id": "la-b13-pl-lows",
+   "label": "Base: round 12's best",
+   "kind": "lows",
+   "audio": "audio/la-b13-pl-lows.mp3",
+   "lufs": -29.0,
+   "peak": -17.8,
+   "what": "Low notes alone"
+  },
+  "la-b13-pl-top": {
+   "id": "la-b13-pl-top",
+   "label": "Base: round 12's best",
+   "kind": "top",
+   "audio": "audio/la-b13-pl-top.mp3",
+   "lufs": -23.0,
+   "peak": -1.2,
+   "what": "Top two octaves"
+  },
+  "la-g1-pl-ph": {
+   "id": "la-g1-pl-ph",
+   "label": "+ 1, the strings mated to the hammer",
+   "kind": "alone",
+   "audio": "audio/la-g1-pl-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.8,
+   "what": "The phrase"
+  },
+  "la-g1-pl-mid": {
+   "id": "la-g1-pl-mid",
+   "label": "+ 1, the strings mated to the hammer",
+   "kind": "midmf",
+   "audio": "audio/la-g1-pl-mid.mp3",
+   "lufs": -29.0,
+   "peak": -17.3,
+   "what": "The middle, mf"
+  },
+  "la-g1-pl-lows": {
+   "id": "la-g1-pl-lows",
+   "label": "+ 1, the strings mated to the hammer",
+   "kind": "lows",
+   "audio": "audio/la-g1-pl-lows.mp3",
+   "lufs": -29.0,
+   "peak": -17.8,
+   "what": "Low notes alone"
+  },
+  "la-g1-pl-top": {
+   "id": "la-g1-pl-top",
+   "label": "+ 1, the strings mated to the hammer",
+   "kind": "top",
+   "audio": "audio/la-g1-pl-top.mp3",
+   "lufs": -23.0,
+   "peak": -1.2,
+   "what": "Top two octaves"
+  },
+  "la-g2-pl-ph": {
+   "id": "la-g2-pl-ph",
+   "label": "+ 2, the board's drive evened",
+   "kind": "alone",
+   "audio": "audio/la-g2-pl-ph.mp3",
+   "lufs": -23.0,
+   "peak": -7.0,
+   "what": "The phrase"
+  },
+  "la-g2-pl-mid": {
+   "id": "la-g2-pl-mid",
+   "label": "+ 2, the board's drive evened",
+   "kind": "midmf",
+   "audio": "audio/la-g2-pl-mid.mp3",
+   "lufs": -29.0,
+   "peak": -17.2,
+   "what": "The middle, mf"
+  },
+  "la-g2-pl-lows": {
+   "id": "la-g2-pl-lows",
+   "label": "+ 2, the board's drive evened",
+   "kind": "lows",
+   "audio": "audio/la-g2-pl-lows.mp3",
+   "lufs": -29.0,
+   "peak": -17.8,
+   "what": "Low notes alone"
+  },
+  "la-g2-pl-top": {
+   "id": "la-g2-pl-top",
+   "label": "+ 2, the board's drive evened",
+   "kind": "top",
+   "audio": "audio/la-g2-pl-top.mp3",
+   "lufs": -23.0,
+   "peak": -2.4,
+   "what": "Top two octaves"
+  },
+  "la-g3-pl-ph": {
+   "id": "la-g3-pl-ph",
+   "label": "+ 3, the audience and the room (a studio)",
+   "kind": "alone",
+   "audio": "audio/la-g3-pl-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.9,
+   "what": "The phrase"
+  },
+  "la-g3-pl-mid": {
+   "id": "la-g3-pl-mid",
+   "label": "+ 3, the audience and the room (a studio)",
+   "kind": "midmf",
+   "audio": "audio/la-g3-pl-mid.mp3",
+   "lufs": -29.0,
+   "peak": -17.2,
+   "what": "The middle, mf"
+  },
+  "la-g3-pl-lows": {
+   "id": "la-g3-pl-lows",
+   "label": "+ 3, the audience and the room (a studio)",
+   "kind": "lows",
+   "audio": "audio/la-g3-pl-lows.mp3",
+   "lufs": -29.0,
+   "peak": -18.2,
+   "what": "Low notes alone"
+  },
+  "la-g3-pl-top": {
+   "id": "la-g3-pl-top",
+   "label": "+ 3, the audience and the room (a studio)",
+   "kind": "top",
+   "audio": "audio/la-g3-pl-top.mp3",
+   "lufs": -23.0,
+   "peak": -2.8,
+   "what": "Top two octaves"
+  },
+  "la-g4-pl-ph": {
+   "id": "la-g4-pl-ph",
+   "label": "+ 4, the high band narrowed: the best",
+   "kind": "alone",
+   "audio": "audio/la-g4-pl-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.9,
+   "what": "The phrase"
+  },
+  "la-g4-pl-mid": {
+   "id": "la-g4-pl-mid",
+   "label": "+ 4, the high band narrowed: the best",
+   "kind": "midmf",
+   "audio": "audio/la-g4-pl-mid.mp3",
+   "lufs": -29.0,
+   "peak": -17.2,
+   "what": "The middle, mf"
+  },
+  "la-g4-pl-lows": {
+   "id": "la-g4-pl-lows",
+   "label": "+ 4, the high band narrowed: the best",
+   "kind": "lows",
+   "audio": "audio/la-g4-pl-lows.mp3",
+   "lufs": -29.0,
+   "peak": -18.2,
+   "what": "Low notes alone"
+  },
+  "la-g4-pl-top": {
+   "id": "la-g4-pl-top",
+   "label": "+ 4, the high band narrowed: the best",
+   "kind": "top",
+   "audio": "audio/la-g4-pl-top.mp3",
+   "lufs": -23.0,
+   "peak": -2.4,
+   "what": "Top two octaves"
+  },
+  "la-y1-pl-ph": {
+   "id": "la-y1-pl-ph",
+   "label": "The best without 1 (the strings as they were)",
+   "kind": "alone",
+   "audio": "audio/la-y1-pl-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.9,
+   "what": "The phrase"
+  },
+  "la-y1-pl-mid": {
+   "id": "la-y1-pl-mid",
+   "label": "The best without 1 (the strings as they were)",
+   "kind": "midmf",
+   "audio": "audio/la-y1-pl-mid.mp3",
+   "lufs": -29.0,
+   "peak": -17.3,
+   "what": "The middle, mf"
+  },
+  "la-y2-pl-ph": {
+   "id": "la-y2-pl-ph",
+   "label": "The best without 2 (the drive as it was)",
+   "kind": "alone",
+   "audio": "audio/la-y2-pl-ph.mp3",
+   "lufs": -23.0,
+   "peak": -7.2,
+   "what": "The phrase"
+  },
+  "la-y2-pl-mid": {
+   "id": "la-y2-pl-mid",
+   "label": "The best without 2 (the drive as it was)",
+   "kind": "midmf",
+   "audio": "audio/la-y2-pl-mid.mp3",
+   "lufs": -29.0,
+   "peak": -17.2,
+   "what": "The middle, mf"
+  },
+  "la-y3-pl-ph": {
+   "id": "la-y3-pl-ph",
+   "label": "The best without 3 (round 12's audience, no room)",
+   "kind": "alone",
+   "audio": "audio/la-y3-pl-ph.mp3",
+   "lufs": -23.0,
+   "peak": -7.0,
+   "what": "The phrase"
+  },
+  "la-y3-pl-mid": {
+   "id": "la-y3-pl-mid",
+   "label": "The best without 3 (round 12's audience, no room)",
+   "kind": "midmf",
+   "audio": "audio/la-y3-pl-mid.mp3",
+   "lufs": -29.0,
+   "peak": -17.3,
+   "what": "The middle, mf"
+  },
+  "la-b13-au-ph": {
+   "id": "la-b13-au-ph",
+   "label": "Base: round 12's best",
+   "kind": "alone",
+   "audio": "audio/la-b13-au-ph.mp3",
+   "lufs": -23.0,
+   "peak": -5.3,
+   "what": "The phrase"
+  },
+  "la-b13-au-mid": {
+   "id": "la-b13-au-mid",
+   "label": "Base: round 12's best",
+   "kind": "midmf",
+   "audio": "audio/la-b13-au-mid.mp3",
+   "lufs": -29.0,
+   "peak": -14.9,
+   "what": "The middle, mf"
+  },
+  "la-b13-au-lows": {
+   "id": "la-b13-au-lows",
+   "label": "Base: round 12's best",
+   "kind": "lows",
+   "audio": "audio/la-b13-au-lows.mp3",
+   "lufs": -29.0,
+   "peak": -16.7,
+   "what": "Low notes alone"
+  },
+  "la-b13-au-top": {
+   "id": "la-b13-au-top",
+   "label": "Base: round 12's best",
+   "kind": "top",
+   "audio": "audio/la-b13-au-top.mp3",
+   "lufs": -23.0,
+   "peak": -2.8,
+   "what": "Top two octaves"
+  },
+  "la-g1-au-ph": {
+   "id": "la-g1-au-ph",
+   "label": "+ 1, the strings mated to the hammer",
+   "kind": "alone",
+   "audio": "audio/la-g1-au-ph.mp3",
+   "lufs": -23.0,
+   "peak": -5.3,
+   "what": "The phrase"
+  },
+  "la-g1-au-mid": {
+   "id": "la-g1-au-mid",
+   "label": "+ 1, the strings mated to the hammer",
+   "kind": "midmf",
+   "audio": "audio/la-g1-au-mid.mp3",
+   "lufs": -29.0,
+   "peak": -14.8,
+   "what": "The middle, mf"
+  },
+  "la-g1-au-lows": {
+   "id": "la-g1-au-lows",
+   "label": "+ 1, the strings mated to the hammer",
+   "kind": "lows",
+   "audio": "audio/la-g1-au-lows.mp3",
+   "lufs": -29.0,
+   "peak": -16.7,
+   "what": "Low notes alone"
+  },
+  "la-g1-au-top": {
+   "id": "la-g1-au-top",
+   "label": "+ 1, the strings mated to the hammer",
+   "kind": "top",
+   "audio": "audio/la-g1-au-top.mp3",
+   "lufs": -23.0,
+   "peak": -2.8,
+   "what": "Top two octaves"
+  },
+  "la-g2-au-ph": {
+   "id": "la-g2-au-ph",
+   "label": "+ 2, the board's drive evened",
+   "kind": "alone",
+   "audio": "audio/la-g2-au-ph.mp3",
+   "lufs": -23.0,
+   "peak": -5.8,
+   "what": "The phrase"
+  },
+  "la-g2-au-mid": {
+   "id": "la-g2-au-mid",
+   "label": "+ 2, the board's drive evened",
+   "kind": "midmf",
+   "audio": "audio/la-g2-au-mid.mp3",
+   "lufs": -29.0,
+   "peak": -14.7,
+   "what": "The middle, mf"
+  },
+  "la-g2-au-lows": {
+   "id": "la-g2-au-lows",
+   "label": "+ 2, the board's drive evened",
+   "kind": "lows",
+   "audio": "audio/la-g2-au-lows.mp3",
+   "lufs": -29.0,
+   "peak": -16.7,
+   "what": "Low notes alone"
+  },
+  "la-g2-au-top": {
+   "id": "la-g2-au-top",
+   "label": "+ 2, the board's drive evened",
+   "kind": "top",
+   "audio": "audio/la-g2-au-top.mp3",
+   "lufs": -23.0,
+   "peak": -3.1,
+   "what": "Top two octaves"
+  },
+  "la-g3-au-ph": {
+   "id": "la-g3-au-ph",
+   "label": "+ 3, the audience and the room (a studio)",
+   "kind": "alone",
+   "audio": "audio/la-g3-au-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "The phrase"
+  },
+  "la-g3-au-mid": {
+   "id": "la-g3-au-mid",
+   "label": "+ 3, the audience and the room (a studio)",
+   "kind": "midmf",
+   "audio": "audio/la-g3-au-mid.mp3",
+   "lufs": -29.0,
+   "peak": -15.7,
+   "what": "The middle, mf"
+  },
+  "la-g3-au-lows": {
+   "id": "la-g3-au-lows",
+   "label": "+ 3, the audience and the room (a studio)",
+   "kind": "lows",
+   "audio": "audio/la-g3-au-lows.mp3",
+   "lufs": -29.0,
+   "peak": -16.8,
+   "what": "Low notes alone"
+  },
+  "la-g3-au-top": {
+   "id": "la-g3-au-top",
+   "label": "+ 3, the audience and the room (a studio)",
+   "kind": "top",
+   "audio": "audio/la-g3-au-top.mp3",
+   "lufs": -23.0,
+   "peak": -3.9,
+   "what": "Top two octaves"
+  },
+  "la-g4-au-ph": {
+   "id": "la-g4-au-ph",
+   "label": "+ 4, the high band narrowed: the best",
+   "kind": "alone",
+   "audio": "audio/la-g4-au-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "The phrase"
+  },
+  "la-g4-au-mid": {
+   "id": "la-g4-au-mid",
+   "label": "+ 4, the high band narrowed: the best",
+   "kind": "midmf",
+   "audio": "audio/la-g4-au-mid.mp3",
+   "lufs": -29.0,
+   "peak": -15.7,
+   "what": "The middle, mf"
+  },
+  "la-g4-au-lows": {
+   "id": "la-g4-au-lows",
+   "label": "+ 4, the high band narrowed: the best",
+   "kind": "lows",
+   "audio": "audio/la-g4-au-lows.mp3",
+   "lufs": -29.0,
+   "peak": -16.8,
+   "what": "Low notes alone"
+  },
+  "la-g4-au-top": {
+   "id": "la-g4-au-top",
+   "label": "+ 4, the high band narrowed: the best",
+   "kind": "top",
+   "audio": "audio/la-g4-au-top.mp3",
+   "lufs": -23.0,
+   "peak": -4.2,
+   "what": "Top two octaves"
+  },
+  "la-y1-au-ph": {
+   "id": "la-y1-au-ph",
+   "label": "The best without 1 (the strings as they were)",
+   "kind": "alone",
+   "audio": "audio/la-y1-au-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "The phrase"
+  },
+  "la-y1-au-mid": {
+   "id": "la-y1-au-mid",
+   "label": "The best without 1 (the strings as they were)",
+   "kind": "midmf",
+   "audio": "audio/la-y1-au-mid.mp3",
+   "lufs": -29.0,
+   "peak": -15.7,
+   "what": "The middle, mf"
+  },
+  "la-y2-au-ph": {
+   "id": "la-y2-au-ph",
+   "label": "The best without 2 (the drive as it was)",
+   "kind": "alone",
+   "audio": "audio/la-y2-au-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.7,
+   "what": "The phrase"
+  },
+  "la-y2-au-mid": {
+   "id": "la-y2-au-mid",
+   "label": "The best without 2 (the drive as it was)",
+   "kind": "midmf",
+   "audio": "audio/la-y2-au-mid.mp3",
+   "lufs": -29.0,
+   "peak": -15.7,
+   "what": "The middle, mf"
+  },
+  "la-y3-au-ph": {
+   "id": "la-y3-au-ph",
+   "label": "The best without 3 (round 12's audience, no room)",
+   "kind": "alone",
+   "audio": "audio/la-y3-au-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "The phrase"
+  },
+  "la-y3-au-mid": {
+   "id": "la-y3-au-mid",
+   "label": "The best without 3 (round 12's audience, no room)",
+   "kind": "midmf",
+   "audio": "audio/la-y3-au-mid.mp3",
+   "lufs": -29.0,
+   "peak": -14.9,
+   "what": "The middle, mf"
+  }
+ },
  "rungs": [
   [
    "b13",

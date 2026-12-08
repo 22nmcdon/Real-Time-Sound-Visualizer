@@ -67,14 +67,16 @@ def piano13(model, notes, seconds=C.PHRASE_S, pedals=()):
     src = "\n".join(["%r %r %d %d" % n for n in notes] + ["pedal %r %d" % p for p in pedals]) + "\n"
     tag = hashlib.sha1(json.dumps([os.path.getmtime(exe), m, src, seconds, tables_of(m)]).encode()).hexdigest()[:20]
     cached = os.path.join(CACHE, tag + ".npy")
-    if os.path.exists(cached): return np.load(cached)
+    if os.path.exists(cached): return np.load(cached).astype(np.float64)
     # per process, so two processes rendering the same note at once (parallel fits and prerenders) cannot remove each other's files
     out, script = os.path.join(BUILD, "o-%s-%d.f32" % (tag, os.getpid())), os.path.join(BUILD, "n-%s-%d.txt" % (tag, os.getpid()))
     open(script, "w").write(src)
     subprocess.run([exe, "render", m, str(FS), str(seconds), script, out], check=True, env=env())
     x = np.fromfile(out, dtype=np.float32).reshape(-1, 2).astype(np.float64)
     os.remove(out); os.remove(script)
-    tmp = cached + ".%d.npy" % os.getpid(); np.save(tmp, x); os.replace(tmp, cached)
+    # kept as 32-bit floats (the renderer's own output is 32-bit; a disk filled at 64): written whole or not at all
+    if x.size == 0: raise RuntimeError("an empty render: " + m)
+    tmp = cached + ".%d.npy" % os.getpid(); np.save(tmp, x.astype(np.float32)); os.replace(tmp, cached)
     return x
 
 def info(verb, model):
