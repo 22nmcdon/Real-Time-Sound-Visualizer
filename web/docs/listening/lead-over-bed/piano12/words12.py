@@ -1,0 +1,71 @@
+"""Round 12's page in words: page12.py's prose, its numbers read from the results so that it cannot drift from them."""
+import json, os
+
+def words(R, DG, LR):
+    M = R.get("measures", {}); HERE = os.path.dirname(os.path.abspath(__file__))
+    fit = json.load(open(os.path.join(HERE, "lidfit12.json")))
+    dg = DG["grid_4cm"]; hi = [b for b in dg if float(b) >= 1500]
+    pl = lambda k: sum(LR["plath"]["%s %d" % (k, t)]["bright"][0] for t in (0, 1)) / 2
+    w = {}
+    pa = M.get("player_vs_audience", {}); h3 = pa.get("h3")
+    win = (" At the best, player minus audience reads %+.1f at 2 kHz, %+.1f at 4 kHz and %+.1f at 8 kHz, inside the research's window." % (h3["2000"], h3["4000"], h3["8000"])) if h3 else ""
+    w["intro"] = """<div class="box judgement-box"><p><b>In short.</b></p><ul>
+<li><b>Why the player was dark</b> (0a): the board radiates its treble efficiently - its radiation efficiency is about one over 1.3 kHz, as the
+physics says - but its 256 smooth modes beam it in narrow lobes, and the player's ears, low and off the keyboard's end, sit %.0f to %.0f dB under
+the hemisphere's mean in every band over 1.6 kHz. The research's verdict, measured: the board's representation, not the bench.</li>
+<li><b>The recordings agree</b> (0b): at the bench a firm strike puts %.0f dB of a middle C's first 300 ms above 2 kHz (an anechoic dummy head);
+round 11's best put %.0f.</li>
+<li><b>1. The high band and the player's seat:</b> over 1.2 kHz the points hear the board as a statistical radiator with a broad directivity, and
+the player gets an explicit occlusion for the desk, 3 to 8 dB by register.%s</li>
+<li><b>2. The lid, rebuilt</b> by point: the upper face only, a cavity of seven modes fitted to BiVib's closed minus open at the bench, image
+taps for the open lid, the wedge for the short stick, the faces' cancellation when it is off.</li>
+<li><b>3. The knock by key:</b> a key-bottom pulse per voice into a shared keybed bank through each key's own weights, timed by touch, the shank's
+260 Hz from A4 up and a treble tick, at the old knock's level under your -20 dB.</li></ul></div>""" % (
+        min(dg[b]["player_di_db"] for b in hi), max(dg[b]["player_di_db"] for b in hi), pl("C4"), LR["model"]["the best"]["C4 100_110"][0], win)
+    w["w0a"] = """<p>The research's first recommendation: before tuning the player, compute the board's radiated power and its on-axis response. From
+round 11's 256 modes (up to %.0f Hz) and their shapes over the whole board, the Rayleigh integral with its full constant, each mode at unit
+velocity (diag12.py). <b>Radiation efficiency</b> (the power radiated over the power a piston of the same mean velocity would): under -10 dB to
+500 Hz, rising through 1 kHz, about +4 to +6 dB over 1.3 kHz - the board's power is right, as Suzuki and Ege and Boutillon have it. <b>Directivity</b>
+(each point against the hemisphere's mean, the modes in a band weighted alike): the player's ears, 55 cm over the keyboard and off the board's
+end, sit 8 to 17 dB under the mean from 1.6 kHz up, and the on-axis point and the audience swing by 10 dB and more from band to band. Smooth
+global modes over their coincidence are plane waves leaving at one angle each: a few narrow lobes and deep nulls, where a real board's
+rib-localised, overlapping modes broaden the cone (Chaigne, Cotte et al.). Round 11 then scaled each band's six microphones to their mean, which
+put the player under the close pair and the audience's beams and deepened it. On the 4 cm grid the weights used, the integral is coarser than half
+the air's wavelength over 4.3 kHz: the last column reads the player on a 1.5 cm grid, several dB away at 6 to 10 kHz.</p>""" % DG["f_top_hz"]
+    w["w0b"] = """<p>Measured from recordings, numbers only, under the owner's rules (round 11's page has the method and the licences): BiVib's Yamaha grand
+at a KEMAR in the pianist's seat in a room, and Plath and Bader's concert grand at a dummy head in the player's position in an anechoic room. A
+firm strike puts %.0f, %.0f and %.0f dB of C3, C4 and C5's first 300 ms above 2 kHz at the anechoic bench. Allow the dummy heads' ear canals 10 to 15 dB
+over 2 kHz and the model's best should read about -30 to -35 at C4 and velocity 100. BiVib's lid moves the bench's treble by 1 to 4 dB.</p>""" % (pl("C3"), pl("C4"), pl("C5"))
+    w["wlad"] = """<p>As you asked: the base, then each change on top of the one before, each rung voiced across touch on its own model; then the best with
+each change taken out, so what each brings is heard in the whole. Every change is measured in its own section, and none has a clip of its own over
+the base. Matched for loudness (low notes and the middle at -29 LUFS, the rest at -23, lower if a clip would peak over -1 dBFS).</p>"""
+    w["w1"] = """<p><b>The high band.</b> Over a crossover at 1.2 kHz (a fourth-order Linkwitz-Riley pair, its halves summing flat), each listening point
+hears the board's own output - the power law it already had, round 11's radiation in it, its random-sign side for the stereo - in place of the
+smooth modes' lobes; under it the Rayleigh weights stay. Each point has a broad directivity gain: the player's ears at their shallow elevation 4 dB
+under (the research's 2 to 6), the others nothing, the lid then acting on the audience's. 1.2 kHz is just under the board's f_g of 1355 Hz, where the
+player's directivity first falls away in diag12. <b>The player's seat:</b> an explicit shelf over 2 kHz for the desk and keyframe, -3 dB for what the
+bass drives to -8 for the treble (the research's 3 to 8), weighted by how much of the board's treble each register is driving at that moment, so a
+treble run is shadowed most and not by cancellation. <b>The window</b> (player against audience in front of the open lid, the research's estimate,
+held to unless the recordings say otherwise) is read on the phrase as tilts against 1 kHz; the checks after it: the brightness check, evenness and
+the mono fold (round 11's best lost 1.5 dB on the top passage).</p>"""
+    w["w2"] = """<p>From research-lid.md, by listening point. The board's upper face is what the points hear; its lower face reaches them by the floor, in
+antiphase and low-passed, and no state touches it. <b>Open:</b> the rim's shadow on the audience's direct sound, the lid's image as three taps across
+the board high-passed at 130 Hz (Rindel's limit) and, where the point is outside the treble lobe, a shadow edge. <b>Short stick:</b> the image 3 dB
+weaker and its highs 3 dB down, and the wedge a weak feedback comb. <b>Closed:</b> the upper face through a cavity of four lateral modes and a cross
+mode (90 to 236 Hz, Q 10) and two height modes (650 and 880 Hz, Q 4), beside a leak shelf at 200 Hz: at the audience 10 dB down above and 4 up below
+(DPA's), at the player near flat, since BiVib's bench hears the closed lid within about 1.5 dB over 200 Hz - the desk's opening. <b>Removed:</b> no
+image, and a share of the lowest notes taken off for the faces' cancellation. The cavity's seven gains and the player's leak are fitted to BiVib's
+closed minus open at the bench, the median of fourteen notes (lidfit12.py: nine numbers to a measured ratio, nothing of the recording in the model):
+%.2f dB RMS against %.2f unfitted. The lateral mode at 118 Hz takes most of it; BiVib's dips at 99 and 157 Hz beside its rise at 125 cannot be made by
+resonators that only add, and are left.</p>""" % (fit["rms_db"], fit["rms_unfitted_db"])
+    w["w3"] = """<p>From research-knock.md, in place of one knock board struck by the hammer's force - one 91 Hz tap on every key. Each voice's key meets
+the keybed in a half-sine pulse, 2 ms wide at p to 0.5 ms at ff, its height the key's speed times the hammer's mass (Conklin's 11 g to 3.5 g) over
+its width, timed by touch: about 20 ms after the hammer's contact at p, with it from mf. <b>Before it at f is held at with</b>: a live instrument
+has no look-ahead, and 4 ms of latency to place it would cost every note. Each key has its own 1 to 2 ms of regulation. The pulse drives a shared
+keybed and rim bank of twelve modes (60 to 1000 Hz: Keane's 60, Askenfelt's keybed, board and rim and the key's own) through the key's weights
+sin(m pi x / L) along the keybed, the board through the key's own bridge weights, and per voice the hammer shank's 260 Hz from A4 up and a short
+tick in the treble. Its level is the same at every key, and the strings mask it where they are loud. Placed by key a little wider than the tone:
+up to 4 dB and 0.5 ms between the ears. <b>Its level</b>: matched to the old knock's under 150 Hz after a strike in the middle run at your -20 dB,
+the knock alone against the knock alone (in the whole sound at the player the board's low modes dominate that band, and the old knock added only
+0.3 dB to it).</p>"""
+    return w

@@ -103,7 +103,7 @@ int main(int argc, char** argv) {
     return std::min(cap, std::pow(2.0, (vel - 52) / 25.0));
   };
   std::size_t nextPedal = 0; bool pedal = false, pedalWas = false;
-  struct Live { int idx; std::unique_ptr<piano2::Voice> v; double g; std::array<double, 32> kb{}; int kw = 0; };
+  struct Live { int idx; std::unique_ptr<piano2::Voice> v; double g; std::array<double, 32> kb{}; int kw = 0; piano12::KnockKey kk; };
   std::vector<Live> live;
   piano4::Board4 board(fs, true, true), knockBoard(fs, true, true);
   { const auto dp = model.find("dense="); if (dp != std::string::npos) piano8::densify(board, std::stoi(model.substr(dp + 6)), fs); }
@@ -183,6 +183,9 @@ int main(int argc, char** argv) {
   piano12::LR4 xlL, xlR, xhL, xhR; piano12::Occlusion occ;
   if (highBand) { xlL.make(fs, hbHz, false); xlR.make(fs, hbHz, false); xhL.make(fs, hbHz, true); xhR.make(fs, hbHz, true); }
   occ.make(fs);
+  // Round 12's 3: the knock by key ("kk=" its level in dB, piano12.h), in place of the knock board struck by the hammer's force.
+  const bool keyKnock = has("kk="); const double kkG = keyKnock ? std::pow(10.0, std::atof(named("kk=").c_str()) / 20) : 0.0, kkBoard = 0.3;
+  piano12::KeybedBank keybed; keybed.make(fs);
   // Round 12's 2: the lid rebuilt ("lid12=open|half|closed|removed", piano12.h), its parameters by point from tables/lid12_params.txt
   // (a row a point: image level dB, image delay s, spread s, rim shadow dB, edge Hz, edge dB, leak lows dB, leak highs dB, removed
   // share, removed Hz, underside delay s, underside level dB) and the cavity's gains from tables/lid12_res.txt.
@@ -305,6 +308,7 @@ int main(int argc, char** argv) {
           same->v->restrike(n.vel / 127.0, vmap ? seSpeed(n.key, n.vel) : speedOf(n.vel));
           // A trim by touch follows the new strike (the strings it struck again are the same ones, louder or softer).
           if (!vt.empty()) same->g = std::pow(10.0, (piano4::trimDb(n.key) + trimAt(n.key, n.vel)) / 20);
+          if (keyKnock) same->kk.start(n.key, speedOf(n.vel), fs);
           same->idx = static_cast<int>(next); next++; changed = true; continue;
         }
       }
@@ -312,10 +316,12 @@ int main(int argc, char** argv) {
       l.v = std::make_unique<piano2::Voice>();
       setup(*l.v, n.key, n.vel);
       l.v->start(n.key, n.vel / 127.0, fs, piano2::Hammer::Fit, noise);
+      if (keyKnock) l.kk.start(n.key, speedOf(n.vel), fs);
       l.g = std::pow(10.0, (piano4::trimDb(n.key) + (!vt.empty() ? trimAt(n.key, n.vel) : voiced ? plate9::voicingDb(n.key) : 0.0)) / 20);
       live.push_back(std::move(l)); next++; changed = true;
     }
     double mono = 0, kn = 0, knR = 0, fin = 0, xr[piano7::Regions::kPoints] = {}, regDrive[3] = {};
+    double kbInL[piano12::KeybedBank::kModes] = {}, kbInR[piano12::KeybedBank::kModes] = {}, kkEL = 0, kkER = 0;
     for (auto& l : live) {
       const auto& n = notes[static_cast<std::size_t>(l.idx)];
       if (t >= n.on + n.len && !pedal) l.v->release();
@@ -325,7 +331,13 @@ int main(int argc, char** argv) {
       // harder (plate9.py), so a bass key drives the board about as the base's does.
       if (plate.K) plate.add(l.v->key, 0.7071 * yv);
       // Round 4 left the blow untrimmed; t1 trims it with the strings (and k3, k6 add to it).
-      const double F = l.v->hammerF * (t1 ? l.g * kLevel : 1.0) * taperOf(l.v->key);
+      if (keyKnock) {
+        double pl, pr, el, er; l.kk.step(fs, pl, pr, el, er);
+        for (int m = 0; m < piano12::KeybedBank::kModes; m++) { const double wgt = piano12::KeybedBank::weight(l.v->key, m); kbInL[m] += wgt * pl; kbInR[m] += wgt * pr; }
+        kkEL += el; kkER += er;
+        if (plate.K) plate.add(l.v->key, kkBoard * kkG * 0.5 * (pl + pr));
+      }
+      const double F = keyKnock ? 0.0 : l.v->hammerF * (t1 ? l.g * kLevel : 1.0) * taperOf(l.v->key);
       const double share = std::clamp((l.v->key - 72) / 36.0, 0.0, 1.0);
       const double Fk = (kKnock + kFrameShare * share) * F;
       if (knockPan) {
@@ -374,6 +386,10 @@ int main(int argc, char** argv) {
       if (knockPan) { double kl2, kr2; knockBoardR.step(knR, kl2, kr2); const double KL = 0.5 * (kl + kr), KR = 0.5 * (kl2 + kr2); knockM = 0.5 * (KL + KR); KS = 0.5 * (KL - KR); }
       else knockM = 0.5 * (kl + kr);
       M = 0.5 * (bl + br) + knockM; S = 0.5 * (bl - br) + KS;
+      if (keyKnock) {
+        double kL, kR; keybed.step(kbInL, kbInR, kL, kR); kL = kkG * (kL + kkEL); kR = kkG * (kR + kkER);
+        knockM = 0.5 * (kL + kR); M += knockM; S += 0.5 * (kL - kR);
+      }
     } else {
       board.step(0.7071 * mono + kn, bl, br); M = 0.5 * (bl + br); S = 0.5 * (bl - br);
     }

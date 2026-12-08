@@ -10,6 +10,7 @@
 #pragma once
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <vector>
 #include "piano.h"
 
@@ -116,6 +117,57 @@ struct Lid12 {
     }
     const double u = at(underDelay); lpU = (1 - aU) * u + aU * lpU; y -= std::pow(10.0, underLevel / 20) * lpU;   // the lower face
     return y;
+  }
+};
+
+// 3. The knock by key, from research-knock.md: in place of one knock board struck by the hammer's force (one 91 Hz tap on every
+//    key), each voice's key meets the keybed in a half-sine pulse - 2 ms wide at p to 0.5 ms at ff, its height the key's speed
+//    times the hammer's mass (Conklin's 11 g in the bass to 3.5 g in the treble) over its width - timed against the hammer's
+//    contact by touch (Askenfelt and Jansson, Goebl et al.: about 20 ms after at p, with it at mf, before it at f; before is held
+//    at with, since a live instrument has no look-ahead; and each key's own 1 to 2 ms of regulation). The pulse drives a shared
+//    keybed and rim bank of twelve modes (60 to 1000 Hz, Askenfelt's keybed, board and rim and the key's resonances) through each
+//    key's weights sin(m pi x / L) along the keybed, the board through the key's own bridge weights, and per voice the hammer
+//    shank's 260 Hz from A4 up and a short treble tick. Its level is the same at every key; the strings mask it where they are
+//    loud. Placed by key a little wider than the tone: up to 4 dB and 0.5 ms between the ears.
+struct KnockKey {
+  // per voice
+  double t0 = 0, width = 0.001, amp = 0, gl = 1, gr = 1; int lag = 0; long n = 0; bool on = false;
+  piano::Biquad shank, tick; double shankG = 0, tickG = 0;
+  static double mass(int key) { return 0.011 - (0.011 - 0.0035) * (key - 21) / 87.0; }
+  static double scatter(int key) { uint32_t h = static_cast<uint32_t>(key) * 2654435761u; h ^= h >> 13; h *= 0x5bd1e995u; h ^= h >> 15; return ((h & 0xffff) / 65535.0 - 0.5) * 3e-3; }
+  void start(int key, double speed, double fs) {
+    const double s = std::clamp((speed - 0.5) / (4.0 - 0.5), 0.0, 1.0);          // 0.5 m/s p ... 4 m/s f
+    width = 0.002 - 0.0015 * s;
+    const double off = s < 0.4 ? 0.020 * (0.4 - s) / 0.4 : 0.0;                    // after at p, with it from mf (before held at with)
+    t0 = std::max(0.0, off + scatter(key)); amp = speed * mass(key) / width / (1.5 * 0.0080 / 0.00125);   // mf C4 about one
+    const double p = (key - 21) / 87.0 - 0.5; gl = std::pow(10.0, -4.0 * 2 * p / 20); gr = std::pow(10.0, 4.0 * 2 * p / 20);
+    lag = static_cast<int>(std::lround(0.0005 * 2 * std::fabs(p) * fs));
+    shank = piano::Biquad::band(fs, 260, 8, 1.0); shankG = std::clamp((key - 69) / 15.0, 0.0, 1.0);
+    tick = piano::Biquad::band(fs, 2200, 0.7, 1.0); tickG = 0.5 * std::clamp((key - 60) / 48.0, 0.0, 1.0);
+    n = 0; on = true;
+  }
+  double pulse(long i, double fs) const {
+    const double t = i / fs - t0; return (t < 0 || t > width) ? 0.0 : amp * std::sin(kPi * t / width);
+  }
+  // this sample's pulse into the near and far channel (the far one late), and the shank and tick, per channel
+  void step(double fs, double& pl, double& pr, double& el, double& er) {
+    if (!on) { pl = pr = el = er = 0; return; }
+    const double a = pulse(n, fs), b = pulse(n - lag, fs);
+    const bool leftNear = gl >= gr; const double x = leftNear ? a : b, y = leftNear ? b : a;
+    pl = gl * x; pr = gr * y;
+    const double sh = shankG * shank.step(a) + tickG * tick.step(a);
+    el = gl * sh; er = gr * sh;
+    if (++n > static_cast<long>((t0 + width + 0.15) * fs)) on = false;
+  }
+};
+struct KeybedBank {
+  static constexpr int kModes = 12;
+  double f[kModes] = { 60, 95, 100, 150, 250, 290, 330, 440, 600, 750, 900, 1000 }, q[kModes] = { 15, 15, 15, 15, 12, 12, 12, 10, 10, 10, 10, 10 };
+  piano::Biquad l[kModes], r[kModes];
+  void make(double fs) { for (int i = 0; i < kModes; i++) { l[i] = piano::Biquad::band(fs, f[i], q[i], 1.0); r[i] = l[i]; } }
+  static double weight(int key, int m) { const double x = (key - 21 + 0.5) / 88.0; return std::sin((m + 1) * kPi * x); }
+  void step(const double inL[kModes], const double inR[kModes], double& outL, double& outR) {
+    outL = outR = 0; for (int i = 0; i < kModes; i++) { outL += l[i].step(inL[i]); outR += r[i].step(inR[i]); }
   }
 };
 

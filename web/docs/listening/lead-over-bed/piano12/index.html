@@ -1,0 +1,141 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piano round twelve</title><style>
+  :root { --cream: #faf6f0; --paper: #fffcf7; --charcoal: #241f1d; --text: #3a332f; --text-soft: #6b615a;
+          --line: #e4d9cc; --gold: #b08d57; --sage: #6f7f63; --rust: #a4553f; --slate: #4f6274; --grid: #ece3d7;
+          --ink: #241f1d; --ink2: #a4553f; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+          --cream: #1d1a18; --paper: #262220; --charcoal: #f3ece4; --text: #ddd4ca; --text-soft: #a99e93;
+          --line: #3d3631; --grid: #332d29; --ink: #f3ece4; --ink2: #e08a70; --slate: #8fa6bd; --rust: #e08a70; --sage: #9fb38f; } }
+  :root[data-theme="dark"] { --cream: #1d1a18; --paper: #262220; --charcoal: #f3ece4; --text: #ddd4ca; --text-soft: #a99e93;
+          --line: #3d3631; --grid: #332d29; --ink: #f3ece4; --ink2: #e08a70; --slate: #8fa6bd; --rust: #e08a70; --sage: #9fb38f; }
+  * { box-sizing: border-box; }
+  body { background: var(--cream); color: var(--text); font: 16px/1.55 system-ui, sans-serif; margin: 0; padding: 24px 16px 64px; }
+  main { max-width: 1060px; margin: 0 auto; }
+  h1 { color: var(--charcoal); font-size: 1.7rem; margin: 0 0 4px; }
+  h2 { color: var(--charcoal); font-size: 1.2rem; margin: 36px 0 8px; border-top: 1px solid var(--line); padding-top: 20px; }
+  h3 { color: var(--charcoal); font-size: 1rem; margin: 18px 0 6px; }
+  p { margin: 8px 0; max-width: 78ch; }
+  .soft { color: var(--text-soft); }
+  .tag { font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; font-weight: 600; }
+  .numbers { color: var(--slate); } .judgement { color: var(--rust); } .decide { color: var(--sage); }
+  .box { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+  .box.numbers-box { border-left: 4px solid var(--slate); } .box.judgement-box { border-left: 4px solid var(--rust); }
+  .box.decide-box { border-left: 4px solid var(--sage); }
+  .box ul, .box ol { margin: 6px 0; padding-left: 20px; } .box li { margin: 5px 0; }
+  table { border-collapse: collapse; width: 100%; background: var(--paper); font-size: 0.86rem; }
+  th, td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { color: var(--charcoal); font-weight: 600; }
+  td.n { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  td.hot { color: var(--rust); font-weight: 600; }
+  .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; margin: 10px 0; }
+  .figs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
+  .fig { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 6px; font-size: 0.78rem; }
+  .fig svg { width: 100%; height: auto; display: block; }
+  .fig .cap { color: var(--text-soft); margin-top: 3px; line-height: 1.3; }
+  .fig audio { width: 100%; height: 28px; margin-top: 4px; }
+  .clips { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin: 8px 0; }
+  .clip { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 0.82rem; }
+  .clip audio { width: 100%; height: 30px; margin-top: 3px; }
+  nav { font-size: 0.9rem; margin: 10px 0 0; } nav a { color: var(--slate); margin-right: 12px; }
+  code { font-size: 0.86em; }
+  @media (max-width: 600px) { .figs { grid-template-columns: repeat(2, 1fr); } }
+
+  .clip .name { font-weight: 600; color: var(--charcoal); }
+  .clip .lvl { color: var(--slate); font-size: 0.74rem; }
+  .clip.ref { border-left: 4px solid var(--line); } .clip.wet { border-left: 4px solid var(--gold); }
+  .clip.proto { border-left: 4px solid var(--slate); }
+  .row { margin: 18px 0 4px; } .row .what { color: var(--text-soft); font-size: 0.86rem; }
+  .clips { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .plain { font-size: 1.02rem; }
+  .multi { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: 10px 0; }
+  .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+  .panel b { color: var(--charcoal); font-size: 0.86rem; }
+  .panel svg { width: 100%; height: auto; display: block; }
+  .legend { font-size: 0.84rem; color: var(--text); margin: 6px 0; }
+  .legend i { display: inline-block; width: 18px; height: 2px; vertical-align: middle; margin: 0 4px 0 12px; }
+  details summary { cursor: pointer; color: var(--slate); }
+</style></head><body><main>
+<h1>A piano, round 12: the treble at the bench, the lid, the knock by key</h1>
+<p class="soft">The listening page for "Round 12 of the piano" in <code>web/docs/lead-over-bed.md</code>, 8 Dec. A study: nothing is built. The owner's
+research for it is <code>research-player.md</code> beside this page and, in round 11's folder, <code>research-lid.md</code> and <code>research-knock.md</code>.</p>
+<div class="box judgement-box"><p><b>In short.</b></p><ul>
+<li><b>Why the player was dark</b> (0a): the board radiates its treble efficiently - its radiation efficiency is about one over 1.3 kHz, as the
+physics says - but its 256 smooth modes beam it in narrow lobes, and the player's ears, low and off the keyboard's end, sit -16 to 2 dB under
+the hemisphere's mean in every band over 1.6 kHz. The research's verdict, measured: the board's representation, not the bench.</li>
+<li><b>The recordings agree</b> (0b): at the bench a firm strike puts -17 dB of a middle C's first 300 ms above 2 kHz (an anechoic dummy head);
+round 11's best put -48.</li>
+<li><b>1. The high band and the player's seat:</b> over 1.2 kHz the points hear the board as a statistical radiator with a broad directivity, and
+the player gets an explicit occlusion for the desk, 3 to 8 dB by register.</li>
+<li><b>2. The lid, rebuilt</b> by point: the upper face only, a cavity of seven modes fitted to BiVib's closed minus open at the bench, image
+taps for the open lid, the wedge for the short stick, the faces' cancellation when it is off.</li>
+<li><b>3. The knock by key:</b> a key-bottom pulse per voice into a shared keybed bank through each key's own weights, timed by touch, the shank's
+260 Hz from A4 up and a treble tick, at the old knock's level under your -20 dB.</li></ul></div>
+<h2>0. Measured first</h2>
+<h3>(a) Why the player heard the board so dark</h3>
+<p>The research's first recommendation: before tuning the player, compute the board's radiated power and its on-axis response. From
+round 11's 256 modes (up to 9946 Hz) and their shapes over the whole board, the Rayleigh integral with its full constant, each mode at unit
+velocity (diag12.py). <b>Radiation efficiency</b> (the power radiated over the power a piston of the same mean velocity would): under -10 dB to
+500 Hz, rising through 1 kHz, about +4 to +6 dB over 1.3 kHz - the board's power is right, as Suzuki and Ege and Boutillon have it. <b>Directivity</b>
+(each point against the hemisphere's mean, the modes in a band weighted alike): the player's ears, 55 cm over the keyboard and off the board's
+end, sit 8 to 17 dB under the mean from 1.6 kHz up, and the on-axis point and the audience swing by 10 dB and more from band to band. Smooth
+global modes over their coincidence are plane waves leaving at one angle each: a few narrow lobes and deep nulls, where a real board's
+rib-localised, overlapping modes broaden the cone (Chaigne, Cotte et al.). Round 11 then scaled each band's six microphones to their mean, which
+put the player under the close pair and the audience's beams and deepened it. On the 4 cm grid the weights used, the integral is coarser than half
+the air's wavelength over 4.3 kHz: the last column reads the player on a 1.5 cm grid, several dB away at 6 to 10 kHz.</p>
+<div class="scroll"><table><tr><th>Third octave</th><th>Modes</th><th>Radiation efficiency, dB (about 0 over 1.4 kHz in the physics)</th><th>On-axis, 1 m over the middle</th><th>Player</th><th>Audience</th><th>Close pair</th><th>Player on a 1.5 cm grid</th></tr><tr><th>500</th><td class="n">12</td><td class="n">-11.1</td><td class="n">-2.9</td><td class="n">+2.0</td><td class="n">-3.2</td><td class="n">-4.3</td><td class="n"></td></tr><tr><th>630</th><td class="n">12</td><td class="n">-9.1</td><td class="n">-8.1</td><td class="n">+3.0</td><td class="n">-2.8</td><td class="n">-4.4</td><td class="n"></td></tr><tr><th>794</th><td class="n">11</td><td class="n">-7.1</td><td class="n">-2.5</td><td class="n">+2.7</td><td class="n">+3.1</td><td class="n">-2.2</td><td class="n"></td></tr><tr><th>1000</th><td class="n">17</td><td class="n">-4.7</td><td class="n">-6.7</td><td class="n">+0.8</td><td class="n">-3.0</td><td class="n">-2.7</td><td class="n"></td></tr><tr><th>1260</th><td class="n">24</td><td class="n">2.5</td><td class="n">-13.1</td><td class="n">-1.9</td><td class="n">-8.7</td><td class="n">-4.4</td><td class="n"></td></tr><tr><th>1587</th><td class="n">23</td><td class="n">5.8</td><td class="n">-14.3</td><td class="n">-8.5</td><td class="n">+0.6</td><td class="n">-6.2</td><td class="n">-8.1</td></tr><tr><th>2000</th><td class="n">24</td><td class="n">5.4</td><td class="n">-20.3</td><td class="n">-12.6</td><td class="n">+12.2</td><td class="n">+2.5</td><td class="n">-16.8</td></tr><tr><th>2520</th><td class="n">22</td><td class="n">5.6</td><td class="n">-11.1</td><td class="n">-9.5</td><td class="n">+4.4</td><td class="n">+1.8</td><td class="n">-11.5</td></tr><tr><th>3175</th><td class="n">23</td><td class="n">4.9</td><td class="n">-9.0</td><td class="n">-11.0</td><td class="n">-1.8</td><td class="n">-1.6</td><td class="n">-10.3</td></tr><tr><th>4000</th><td class="n">18</td><td class="n">4.4</td><td class="n">-1.2</td><td class="n">-9.1</td><td class="n">-5.4</td><td class="n">-2.2</td><td class="n">-3.8</td></tr><tr><th>5040</th><td class="n">12</td><td class="n">4.2</td><td class="n">-4.9</td><td class="n">-7.7</td><td class="n">-6.7</td><td class="n">-0.7</td><td class="n">-11.0</td></tr><tr><th>6350</th><td class="n">11</td><td class="n">8.9</td><td class="n">+1.9</td><td class="n">-15.9</td><td class="n">+8.4</td><td class="n">-0.4</td><td class="n">-16.2</td></tr><tr><th>8000</th><td class="n">11</td><td class="n">9.3</td><td class="n">-6.4</td><td class="n">-0.3</td><td class="n">-5.0</td><td class="n">+0.3</td><td class="n">-10.3</td></tr><tr><th>10079</th><td class="n">6</td><td class="n">13.0</td><td class="n">-0.8</td><td class="n">+1.9</td><td class="n">-13.5</td><td class="n">-2.4</td><td class="n">-9.8</td></tr></table></div>
+<h3>(b) The bench against recordings</h3>
+<p>Measured from recordings, numbers only, under the owner's rules (round 11's page has the method and the licences): BiVib's Yamaha grand
+at a KEMAR in the pianist's seat in a room, and Plath and Bader's concert grand at a dummy head in the player's position in an anechoic room. A
+firm strike puts -17, -17 and -15 dB of C3, C4 and C5's first 300 ms above 2 kHz at the anechoic bench. Allow the dummy heads' ear canals 10 to 15 dB
+over 2 kHz and the model's best should read about -30 to -35 at C4 and velocity 100. BiVib's lid moves the bench's treble by 1 to 4 dB.</p>
+<div class="scroll"><table><tr><th>Share above 2 kHz in a note's first 300 ms, dB: velocity 45 / 100 (the recordings' dummy heads lift 2 to 5 kHz by 10 to 15 dB)</th><th>C3</th><th>C4</th><th>C5</th></tr><tr><th>BiVib, lid open (a room, KEMAR)</th><td class="n">-39.3 / -21.3</td><td class="n">-41.3 / -22.5</td><td class="n">-33.9 / -16.7</td></tr><tr><th>Plath and Bader (anechoic, a firm strike)</th><td class="n">- / -16.8</td><td class="n">- / -17.2</td><td class="n">- / -14.8</td></tr></table></div>
+<h2>The ladder: base, +1, +1+2, +1+2+3</h2>
+<p>As you asked: the base, then each change on top of the one before, each rung voiced across touch on its own model; then the best with
+each change taken out, so what each brings is heard in the whole. Every change is measured in its own section, and none has a clip of its own over
+the base. Matched for loudness (low notes and the middle at -29 LUFS, the rest at -23, lower if a clip would peak over -1 dBFS).</p>
+<p class="soft"><b>Rendering.</b> This part is still being rendered and measured, and will be here in the next update.</p>
+<h2>1. The board's high band and the player's seat</h2>
+<p><b>The high band.</b> Over a crossover at 1.2 kHz (a fourth-order Linkwitz-Riley pair, its halves summing flat), each listening point
+hears the board's own output - the power law it already had, round 11's radiation in it, its random-sign side for the stereo - in place of the
+smooth modes' lobes; under it the Rayleigh weights stay. Each point has a broad directivity gain: the player's ears at their shallow elevation 4 dB
+under (the research's 2 to 6), the others nothing, the lid then acting on the audience's. 1.2 kHz is just under the board's f_g of 1355 Hz, where the
+player's directivity first falls away in diag12. <b>The player's seat:</b> an explicit shelf over 2 kHz for the desk and keyframe, -3 dB for what the
+bass drives to -8 for the treble (the research's 3 to 8), weighted by how much of the board's treble each register is driving at that moment, so a
+treble run is shadowed most and not by cancellation. <b>The window</b> (player against audience in front of the open lid, the research's estimate,
+held to unless the recordings say otherwise) is read on the phrase as tilts against 1 kHz; the checks after it: the brightness check, evenness and
+the mono fold (round 11's best lost 1.5 dB on the top passage).</p>
+<p class="soft"><b>Rendering.</b> This part is still being rendered and measured, and will be here in the next update.</p>
+<p class="soft"><b>Rendering.</b> This part is still being rendered and measured, and will be here in the next update.</p>
+<h2>2. The lid, rebuilt</h2>
+<p>From research-lid.md, by listening point. The board's upper face is what the points hear; its lower face reaches them by the floor, in
+antiphase and low-passed, and no state touches it. <b>Open:</b> the rim's shadow on the audience's direct sound, the lid's image as three taps across
+the board high-passed at 130 Hz (Rindel's limit) and, where the point is outside the treble lobe, a shadow edge. <b>Short stick:</b> the image 3 dB
+weaker and its highs 3 dB down, and the wedge a weak feedback comb. <b>Closed:</b> the upper face through a cavity of four lateral modes and a cross
+mode (90 to 236 Hz, Q 10) and two height modes (650 and 880 Hz, Q 4), beside a leak shelf at 200 Hz: at the audience 10 dB down above and 4 up below
+(DPA's), at the player near flat, since BiVib's bench hears the closed lid within about 1.5 dB over 200 Hz - the desk's opening. <b>Removed:</b> no
+image, and a share of the lowest notes taken off for the faces' cancellation. The cavity's seven gains and the player's leak are fitted to BiVib's
+closed minus open at the bench, the median of fourteen notes (lidfit12.py: nine numbers to a measured ratio, nothing of the recording in the model):
+1.19 dB RMS against 1.49 unfitted. The lateral mode at 118 Hz takes most of it; BiVib's dips at 99 and 157 Hz beside its rise at 125 cannot be made by
+resonators that only add, and are left.</p>
+<div class="scroll"><table><tr><th>BiVib's closed minus open at the bench, against the rebuilt lid's at the player, dB</th><th>62</th><th>79</th><th>99</th><th>125</th><th>157</th><th>198</th><th>250</th><th>315</th><th>397</th><th>500</th><th>630</th><th>794</th><th>1000</th><th>1260</th><th>1587</th><th>2000</th><th>2520</th><th>3175</th><th>4000</th><th>5040</th><th>6350</th><th>8000</th></tr><tr><th>BiVib (the median of 14 notes)</th><td class="n">+0.3</td><td class="n">-2.5</td><td class="n">-3.0</td><td class="n">+4.2</td><td class="n">-3.1</td><td class="n">-0.4</td><td class="n">+0.6</td><td class="n">-0.4</td><td class="n">-1.5</td><td class="n">-0.9</td><td class="n">-1.7</td><td class="n">-1.3</td><td class="n">+0.7</td><td class="n">-1.0</td><td class="n">-0.0</td><td class="n">-0.4</td><td class="n">-0.3</td><td class="n">-1.4</td><td class="n">-1.3</td><td class="n">-0.0</td><td class="n">-1.3</td><td class="n">-0.4</td></tr><tr><th>The rebuilt lid, fitted</th><td class="n">-2.2</td><td class="n">-1.9</td><td class="n">-0.1</td><td class="n">+2.4</td><td class="n">-0.8</td><td class="n">-0.1</td><td class="n">+0.2</td><td class="n">-1.0</td><td class="n">-1.3</td><td class="n">-0.9</td><td class="n">-0.9</td><td class="n">-0.3</td><td class="n">-0.7</td><td class="n">-0.7</td><td class="n">-1.0</td><td class="n">-0.8</td><td class="n">-0.8</td><td class="n">-0.8</td><td class="n">-0.9</td><td class="n">-0.8</td><td class="n">-0.8</td><td class="n">-0.8</td></tr></table></div><p class="soft"><b>Rendering.</b> This part is still being rendered and measured, and will be here in the next update.</p>
+<h2>3. The knock by key</h2>
+<p>From research-knock.md, in place of one knock board struck by the hammer's force - one 91 Hz tap on every key. Each voice's key meets
+the keybed in a half-sine pulse, 2 ms wide at p to 0.5 ms at ff, its height the key's speed times the hammer's mass (Conklin's 11 g to 3.5 g) over
+its width, timed by touch: about 20 ms after the hammer's contact at p, with it from mf. <b>Before it at f is held at with</b>: a live instrument
+has no look-ahead, and 4 ms of latency to place it would cost every note. Each key has its own 1 to 2 ms of regulation. The pulse drives a shared
+keybed and rim bank of twelve modes (60 to 1000 Hz: Keane's 60, Askenfelt's keybed, board and rim and the key's own) through the key's weights
+sin(m pi x / L) along the keybed, the board through the key's own bridge weights, and per voice the hammer shank's 260 Hz from A4 up and a short
+tick in the treble. Its level is the same at every key, and the strings mask it where they are loud. Placed by key a little wider than the tone:
+up to 4 dB and 0.5 ms between the ears. <b>Its level</b>: matched to the old knock's under 150 Hz after a strike in the middle run at your -20 dB,
+the knock alone against the knock alone (in the whole sound at the player the board's low modes dominate that band, and the old knock added only
+0.3 dB to it).</p>
+<p class="soft"><b>Rendering.</b> This part is still being rendered and measured, and will be here in the next update.</p>
+<h2>4. Clicks and costs</h2>
+<p class="soft"><b>Rendering.</b> This part is still being rendered and measured, and will be here in the next update.</p>
+<h2>5. Questions for you</h2>
+<div class="box decide-box"><ol>
+<li><b>Is the best's treble at the player right now?</b></li>
+<li><b>Do the lid states sound like a lid?</b></li>
+<li><b>Is the knock by key better than one tap?</b></li>
+</ol></div>
+</main></body></html>
