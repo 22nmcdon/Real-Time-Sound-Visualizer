@@ -86,7 +86,10 @@ W["wcand"] = """<p><b>Four candidates, as ear tests beside the base</b>, each nu
 <ul>
 <li>a: the thump's level is a smooth curve through every key's trim, so no key's own trim and no neighbour's reaches it.</li>
 <li>b: as a, with the knock and thump 6 dB lower. It keeps a's voicing, since the thump sits under the fundamental.</li>
-<li>c: the treble voicing re-fitted from round 16's table, by round 16's method, without the -15 dB floor that C5 and C#5 sat on, so they need no large trim.</li>
+<li>c: the treble voicing re-fitted from round 16's table, by round 16's method, without the -15 dB floor that C5 and C#5 sat on.
+<b>It did not do what it was meant to.</b> The idea was that C5 and C#5 would then need no large trim. Freed, the fit cut C5's treble further, to the new limit of -40 dB, and C#5's to -18.
+C5's fundamental falls in a dip at the player, so its treble reads too bright against its own body, and a fit on that ratio keeps cutting. Its loudness fit then left up to 4.7 dB
+(at velocity 40) uncorrected, where the base's leaves 1.6. It is offered because you asked for it. The tables at the end show both voicings.</li>
 <li>d: a and c together.</li>
 </ul>
 <p>No test bound or check was changed.</p>"""
