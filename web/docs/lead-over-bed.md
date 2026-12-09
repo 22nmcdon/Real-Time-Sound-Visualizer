@@ -1713,3 +1713,53 @@ quarter of the rate, set every 64 samples; flush every resonator a muted voice l
 
 Questions for the owner on the page: which do you prefer blind; does the pedal sound like a piano's (the ring, half-pedal, una
 corda); is the knock even now; is anything worse than round 14.
+
+## Round 16 of the piano
+
+9 Dec. A study: nothing under `core/` or `web/scope.html` moved, no preset changed. The page is
+`web/docs/listening/lead-over-bed/piano16/index.html`. It has a blind section first (round 15's best and round 16's at each point under letters, one twice, the key closed),
+the ladder (round 15's best, +1, +2, +4, +5), the best with each change taken out, the pedal's new fixtures, the knock's diagnosis by ear, the
+brightness control at seven positions, and the velocity figure. The brief, `research.md`, has had its tags checked against Lehtonen's thesis and papers.
+
+1. **The dampers without their added noises.** The landing's 8 ms burst and the rub's buzz are out; no measurement supported either. Part-pedalling's
+   three stages stay, since they are the damper acting on the string's loop. No damped note's loudness moved (0.000 dB), so this rung keeps round 15's voicing.
+2. **The pedal made audible.** Round 7's duplex lengths rang undamped at the board's full level and filled 300 Hz to 1.7 kHz with the pedal up. So Lehtonen's
+   residual rose 0 to 7 dB on round 15's best, where he measured 5 to 30.
+   - **The changes.** The duplex is 30 dB down, and the bank's strings are pairs mistuned by 0.3 to 3 cents.
+   - **The residual now.** It rises by a median of 17.8 dB (C4) and 16.9 (C6) on Bark bands 4 to 11, and falls to 0.2 dB by 2.3 to 3.2 kHz.
+   - **The damped strings.** The bank's gain is unchanged, and Lehtonen's damped-group ratio is met: -32.0 dB for A0 to C2 (his -30) and -42.0 for C6 and D6 (his -45).
+     The null takes the bank out, and the ratio falls to -68 and -74.
+   - **Released notes.** A note let go under the pedal stands 36 / 55 dB (C3) and 30 / 42 (C4) over the same note damped, 0.5 / 1 s after. C5 stands 19 / 22 and **fails** its 20 / 25.
+   - **The fixtures.** Four chords held only by the pedal stand at least 21 dB over unpedalled between chords. A chord let go stands 35 / 48 dB, and a broken chord 38.
+     The legato line's check reads nought and **fails**: as written, it measures the note being played.
+   - **What falls short.** C4's rise over 1 to 5 s is 17 dB, where Lehtonen reads about 10. Under 300 Hz the board's own 66 and 79 Hz modes hold the rise under 5 dB.
+3. **The knock, measured and left.** The measure covers pp, mf and ff, timed from the model's key-bottom, in three bands, with ISO 226 loudness over the tone's
+   Bark-scale masking. It had to name C5 at every velocity before anything was fixed. It did not. Measure A puts C5 +5.3 / +4.3 / +3.7 phons over its
+   neighbours, and D#5, C#4 and B5 stand higher. Measure B (exactly what the knock parts add) puts C5 +2.7 / +3.5 / +3.9, C6 +10.6 to +13.1, C4 +8.3 to +13.6
+   and D3 up to +16.1. So the knock is unchanged, and the page asks which of four C5s is the knock the owner hears. C5 has no longitudinal components in
+   the model (none above G#3).
+4. **The treble voiced again on round 16's own model.** Round 15 fitted its table before changing the hammer and the loudness. Neighbouring steps, median / 95th:
+   - The player: 4.2 / 12.7 (round 15) to 2.2 / 9.7 after this rung, and 2.3 / 10.7 on the best.
+   - The audience: 3.8 / 11.2 (round 15) to 2.6 / 10.6, and 2.9 / 11.2 on the best. The audience's 95th is not won back.
+5. **The brightness, a control.** It stands for the hammers' voicing: a 1.8 kHz high shelf and a 300 Hz low shelf on every voice, the same at every velocity.
+   - **Travel.** Seven positions, from half a span darker than round 14 to round 13. The share over 2 kHz runs -25.8 to -19.0 dB at the player and -25.9 to -19.0 at the
+     audience, 1.0 to 1.3 dB a step. Loudness rises about 0.5 LU a step.
+   - **The default.** Round 14's, found on the final voicing: -23.3 dB at the player (round 14's -23.8; 0.5 dB bright after two passes, accepted).
+   - **The audience.** The default reads -23.4 there (round 14's -28.4), because the audience's own band was left as round 15 had it.
+
+Costs, per cent of a core. Each rung over the base, 16 voices held: +1 -0.5, +2 +0.9, +4 +1.2, +5 +1.4 (within the clock's noise but for the pedal). A pedalled
+passage at 16, 32 and 64 voices: 42.1, 50.3 and 60.9. Round 15's best, measured beside it: 40.1, 47.3 and 57.5. The bank alone costs 3.1 per cent with pairs
+and 1.6 single; the duplex 0.75.
+
+For the port:
+- The dampers add no sound of their own.
+- The bank is shared at a quarter of the rate, each string two modes.
+- The duplex is 30 dB down, or could go.
+- The brightness is one knob over two shelves, seven marked steps.
+
+Questions for the owner on the page:
+- Blind, which do you prefer?
+- Can you hear the pedal now?
+- Do the releases still sound synthetic?
+- Which C5 is the knock?
+- Where would you leave the brightness?

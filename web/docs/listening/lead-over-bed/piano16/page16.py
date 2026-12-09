@@ -184,7 +184,7 @@ W["intro"] = """<p><b>What changed, from your answers to round 15.</b> Round 15'
 and the rub's buzz), which made every key release sound synthetic on the ladder's top rung. The pedal is made audible where the research
 says it is heard, and checked against those numbers. The knock was measured as the ear hears it, but the measure did not agree with your ear
 on C5, so this round leaves the knock alone and asks you, by ear, which knock you hear. Each key's treble is voiced again on this model, which wins
-back the neighbouring steps. The brightness is a control, and its default is round 14's.</p>"""
+back part of the neighbouring steps. The brightness is a control, and its default is round 14's.</p>"""
 W["wlad"] = """<p>Each rung is voiced for loudness at the player on its own model, as round 15's were. Rung 1 moves no damped note's loudness (0.000 dB
 over 21 keys and touches), so it keeps round 15's voicing. Rung 3 is the knock's measure and changes nothing in the sound (section 3), so the ladder
 goes from 2 to 4.</p>"""
@@ -204,12 +204,22 @@ research had said the duplex levels were unmeasured and should be treated as sub
 <p><b>What round 16 does.</b> Three things:</p>
 <ul>
 <li><b>The duplex is 30 dB down.</b> This is not fitted to a measurement, since none exists. At this level the pedal's rise on C4 and C6 sits inside
-Lehtonen's range in the bands he measured. Lower still made no difference to what the pedal adds.</li>
+Lehtonen's range in the bands he measured.</li>
 <li><b>Each of the bank's strings is a pair</b>, a fraction of a cent to 3 cents apart. Lehtonen's listeners caught the synthetic pedal in the middle register by
 its "regular and metallic" decay. Single strings left the pedal-down bed 0.5 to 2 dB smoother than the pedal-up one, by the roughness of its band
 envelopes; pairs bring it to within about 1 dB.</li>
 <li><b>The bank's gain stays at round 15's.</b> Lehtonen's ratio of the struck strings damped under the pedal (the rest still ringing) to the note, about
 -30 dB for the lowest notes and -45 for the highest, is met at that gain.</li>
+</ul>
+<p><b>Where it falls short.</b> Three places:</p>
+<ul>
+<li>C4's rise over 1 to 5 s is about 17 dB, where Lehtonen reads about 10 off his figure. The bank is held to his damped-group ratio instead, which is a number he states.</li>
+<li>Under 300 Hz the rise stays under 5 dB. There the pedal-up residual is two of the board's own modes, at 66 and 79 Hz, which the pedal does not touch.</li>
+<li>Two of the checks below fail, and they are reported, not loosened:
+<ul>
+<li>C5 let go under the pedal stands 19 / 22 dB over C5 damped, against bounds of 20 / 25. Round 15's stood 23 / 27, so round 16 has narrowed C5's gap, and this round does not say why.</li>
+<li>The legato line's check reads nought. Its window is the bar's last 0.35 s, where the note being played covers the ones let go, so as written it cannot show the blur. That is the fixture's fault, not the pedal's: listen to the clip.</li>
+</ul></li>
 </ul>
 <p>The fixtures below are written so the pedal can show: keys let go early and held only by the pedal, and a chord let go with the pedal
 down against up. Every check below has been fed the unpedalled render (or nothing damped), and that input fails it.</p>"""
@@ -237,21 +247,31 @@ are the way forward. If one of them is the knock you hear, the next round can me
 (Bank and Lehtonen 2010 hear them up to C5 at ff, and call A3 to C5 subtle), so they are not what makes C5 knock here.</p>"""
 W["w4"] = """<p>Round 15 voiced each key's treble on a model without the lighter hammer carried past B5 and before its own loudness fit, then changed both.
 Round 16 voices it again on its own model (rungs 1 and 2 and their voicing), starting from round 15's table. Each key takes the mean of its distances from the player's
-and the audience's smooth lines, since a key's shelf moves both. Then it is voiced for loudness.</p>"""
+and the audience's smooth lines, since a key's shelf moves both. Then it is voiced for loudness.</p>
+<p>The steps after the treble voicing alone (rung 4) are 2.2 / 9.7 dB at the player and 2.6 / 10.6 at the audience, median / 95th. Round 15's best had
+4.2 / 12.7 and 3.8 / 11.2. The brightness and the loudness voicing under it took some of that back: the best has 2.3 / 10.7 and 2.9 / 11.2. The player and both
+medians are won back. The audience's 95th is not: it is round 15's again.</p>"""
 W["w5"] = """<p><b>What it stands for: the hammers' voicing.</b> Every voice goes through two shelves before the board: a high shelf at 1.8 kHz and a low one at 300 Hz.
 The low shelf holds the centroid where round 13's and round 14's both had it. That is a technician hardening or softening the felt's surface across the keyboard, and it is
 the same at every velocity, so the lighter hammer's growth with touch is kept (the table under the clips). It is not the lid. The lid shapes the board's radiation,
 and it changes the player and the audience differently and the room's send with them. A voicing changes what the strings carry, and the undamped strings
 and the board then carry it to both points alike.</p>
 <p><b>Its travel.</b> Seven positions in equal steps of both shelves' dB, from half the span darker than round 14 (0) through round 14 (2, the default) to round 13 (6).
-The default was found last, on the final voicing, and the voicing was then fitted again under it. The audience's own high band stays as round 15 left it.</p>"""
+The default was found last, on the final voicing, and the voicing was then fitted again under it. The audience's own high band stays as round 15 left it.</p>
+<p><b>Where the default landed.</b> At the player the default is 0.5 dB bright of round 14's: its share over 2 kHz is -23.3 dB against -23.8. Two passes of anchoring
+and voicing left it there, and it was accepted rather than chased a third time. At the audience it is -23.4 dB against round 14's -28.4. You asked for round 14's brightness
+at both points, and also to leave the audience's treble as round 15 has it; those two cannot both hold with one control on the voices. This round kept the second.
+If the audience sounds too bright, position 0 or 1 is round 14's there by this measure, or the audience's band can come down by itself.</p>
+<p><b>Every step moves the sound.</b> Each step moves the share over 2 kHz by 1.0 to 1.3 dB at both points (the line under the table). The centroid is
+not monotonic at the player: the low shelf moves with the high one. So the share is the step you hear.</p>"""
 W["port"] = """<ul>
 <li><b>The dampers.</b> No noise source is left: piano2's loop gain and low pass, driven from outside as round 15 has them.</li>
 <li><b>The pedal.</b> The bank shared at a quarter of the rate, each string two modes; the duplex at -30 dB (or gone: it costs a little and the pedal no longer
 needs its absence to be heard). The bank's cost doubles with pairs and stays small beside the voices.</li>
 <li><b>The voicing.</b> Three tables a voice editor would show: the loudness by key and touch, the treble by key, and the brightness control's
 two shelves, a single knob with seven marked steps.</li>
-<li><b>Cheaper.</b> The bank's partials over 2.5 kHz add almost nothing that Lehtonen's measure sees; at 16 voices the voices themselves are the cost.</li>
+<li><b>Cheaper, untried.</b> The bank's pairs double its cost (1.6 to 3.1 per cent of a core). Pairs on the bank's lower partials only might keep the beating for
+less; the duplex, 30 dB down, might go altogether (0.75 per cent). At 16 voices the voices themselves are the cost.</li>
 </ul>"""
 
 page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
