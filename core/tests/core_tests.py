@@ -3206,7 +3206,7 @@ check("null: without the fields born after the recording, its table and defaults
       table17(fjs[0], born=()) != fcpp[0] and json17(sjs[0], defaults=True, born=()) != scpp[0]
       and table17(fjs[0], born=BORN_AFTER_17[:-1]) != fcpp[0])
 check("and its rack's types are the page's RACK_TYPES, character for character", _want_types == _core_types
-      and '"snap":[0,["menu",[0,5,6]]]' in _core_types and _core_types.count('"code"') == 7)
+      and '"snap":[0,["menu",[0,5,6]]]' in _core_types and _core_types.count('"code"') == 8)   # eight since the Rotary, 8 Dec
 # Its null: the page with the oversampling's menu offering eight, read beside
 # the same core, does not compare.
 _os_page = os.path.join(BUILD, "scope_os_null.html")

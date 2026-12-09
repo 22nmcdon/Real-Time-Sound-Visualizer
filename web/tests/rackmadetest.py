@@ -222,12 +222,31 @@ with sync_playwright() as pw:
     print("\n--- nothing names a control that is not there ---")
     names = p.evaluate("""() => {
       // `bars`, the drawbars' registration, is a value over nine sliders (el.bars), not an element.
-      const gone = (ids) => ids.filter((id) => !document.getElementById(id) && id !== 'bars');
-      const rackish = (id) => /^(pl|sp|eq|ph|ch|dl|rv)[0-9]+(-|$)/.test(id);
+      // Since the Rotary (8 Dec) a type can be absent from the rack, and then the first-made's names - the hands',
+      // the words' - answer to its stand-in, which is never shown: such a name is there when `el` gives it the
+      // stand-in's own control and the page has no element by it. Any other name must be an element on the page.
+      const rackish = (id) => /^(pl|sp|eq|ph|ch|dl|rv|ro)[0-9]+(-|$)/.test(id);
+      const absent = (id) => { const t = rackish(id) && RACK_TYPE_OF[id.slice(0, 2)];
+        return t && !rackModules.some((m) => m.type === t) ? t : null; };
+      const here = (id) => { const t = absent(id);
+        if (!t) return !!document.getElementById(id);
+        const stand = rackStandIn[t], name = id.slice(id.indexOf('-') + 1);
+        return !!stand && id.startsWith(RACK_CODE[t] + '1-') && !!stand.controls[name] && el[id] === stand.controls[name]
+          && !document.getElementById(id); };
+      const gone = (ids) => ids.filter((id) => !here(id) && id !== 'bars');
+      const handIds = () => Object.values(HAND_SECTIONS).flatMap((s) => s.controls);
+      // The nulls, each put back: an absent type's name given something that is not its stand-in's control, and a
+      // held type's control taken off the page.
+      const kept = el['ro1-mix'];
+      el['ro1-mix'] = document.body; const wrongStand = gone(handIds()); el['ro1-mix'] = kept;
+      const mix = document.getElementById('dl1-mix'), at = mix.nextSibling, parent = mix.parentNode;
+      mix.remove(); const offPage = gone(handIds()); parent.insertBefore(mix, at);
       return {
+        viaStand: [...handIds(), ...Object.keys(CONTROL_WORDS)].filter((id) => absent(id) && here(id)),
+        wrongStand, offPage,
         host: gone(HOST_PARAMS), hostRack: HOST_PARAMS.filter(rackish),
         words: gone(Object.keys(CONTROL_WORDS).filter(rackish)), wordsRack: Object.keys(CONTROL_WORDS).filter(rackish).length,
-        hands: gone(Object.values(HAND_SECTIONS).flatMap((s) => s.controls)),
+        hands: gone(handIds()),
         links: Object.keys(HAND_SECTIONS).filter((s) => !linkButton(s)),
         rows: gone([...document.querySelectorAll('[data-mod-control]')].map((n) => n.dataset.modControl)),
         labels: gone([...document.querySelectorAll('#rackGroup label[for]')].map((n) => n.htmlFor)),
@@ -243,6 +262,10 @@ with sync_playwright() as pw:
           names["hands"] == [] and names["links"] == [] and names["rows"] == [] and names["labels"] == [],
           str({k: names[k] for k in ("hands", "links", "rows", "labels")}))
     null("an old name, the Delay's Mix before R2, names nothing", names["old"] == ["delayMix"])
+    check("a type the rack does not hold (the Rotary) is named through its stand-in: the hands' four and its words, each the stand-in's own control",
+          sorted(set(names["viaStand"])) == ["ro1-brake", "ro1-link", "ro1-mix", "ro1-speed", "ro1-width"], str(names["viaStand"]))
+    null("an absent type's name given anything but its stand-in's control is caught", names["wrongStand"] == ["ro1-mix"], str(names["wrongStand"]))
+    null("a held type's control taken off the page is caught", names["offPage"] == ["dl1-mix"], str(names["offPage"]))
 
     check("no page errors", not bad, "; ".join(bad[:3]))
     b.close()
