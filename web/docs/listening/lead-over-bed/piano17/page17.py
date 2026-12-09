@@ -145,7 +145,8 @@ fundamental within a few cents. Taking the gain's movement out did not. So the m
 <p><b>The fix keeps the pitch still.</b> The low pass stays where the string was struck. The damper crossfades in a symmetric five-tap FIR, whose delay is two samples at every frequency
 and every setting (Smith's linear-phase loop filter; Erkut et al. 2000 move the gain alone, for the same reason). It is fitted to the damped one-pole's magnitude, and its gain is never
 over one, so the loop stays passive. Its two samples come out of the string's run to the bridge, so a held note is the same to the bit. What it costs: the damper darkens a little less
-high up, 0.82 a pass at 5 kHz against 0.71 (the damped decay table below).</p>
+high up, 0.82 a pass at 5 kHz against 0.71. In the damped decay (the table below), the level falls the same (within 0.6 dB at 0.1 and 0.3 s). Over 2 kHz, C4 and C5 die about 5 to 6 dB brighter and C6 3 dB darker.
+Rung 1 costs 0.4 per cent of a core with 16 voices held, and 0.25 over 40 staccato releases.</p>
 <p><b>Keys above the dampers.</b> The model damps up to E6. Haigh, Dunkerley and Rogers (2021, ch. 5, quoted in round 4) give G#6 up as a Steinway D's undamped notes, and round 17's brief gives D#6 to G6 [A] as where
 dampers stop. So nothing above a real piano's dampers is damped here, and that was not the squeak. Its keys, C5 to E6, are all damped on a real grand.</p>
 <p>Not tried: a point damper inside the string (Pakarinen 2005), and a separately damped string crossfaded in. Moving the gain alone was the diagnosis.</p>"""
@@ -159,10 +160,15 @@ on C4, the share over 2 kHz runs about 31 dB at pp, 24 at mf and 15 at ff (the s
 published span exists, and the ends are meant to be a clearly dark and a clearly bright piano. Harder hammers are also a little louder in the treble (the loudness column). The
 audience's own band is left as round 15 set it, so at the default the audience stands where round 16 put it, 5 dB brighter than round 14's there. Positions 2 or 3 bring
 it near round 14's at the audience; that choice is yours.</p>
-<p>Only K moves. The brief suggests the exponent should move the other way, but that would mean solving each hammer's felt again. A known limit: in the treble, single notes do not move evenly with K (the second table), though the phrase does.</p>"""
+<p>Only K moves. The brief suggests the exponent should move the other way, but that would mean solving each hammer's felt again. <p><b>Every step moves the sound.</b> The phrase's share over 2 kHz runs -35.0, -30.7, -26.5, -23.3, -21.1, -19.4 and -18.1 dB at the player (round 16's control spanned 6.8 dB; this one 17).
+The steps are 4.3 dB at the dark end and 1.3 at the bright end, because a harder felt brightens less the harder it gets. The figure at mf and ff moves at every step in one direction. At pp it does not: it reads -37.7 dB at position 1 and -42.4 at position 2, a step the wrong way,
+from C5's contact in that figure. Single treble notes also move unevenly (the second table). Loudness moves 1.1 LU across the whole travel.</p>"""
 W["w4"] = """<p>The question was whether C5's loudness trim makes it louder than the figure's other notes. The first table gives each note of the two figures alone, whole and in its first 100 ms, and C5 again with its trim at its neighbours'.
 The loudness voicing holds every key to one smooth line, so C5 alone sits on that line, and its trim is what keeps it there (its fundamental falls in a dip at the player). Whether C5 stands out
-in the figure is the difference between its own column and its neighbours' columns. The knock is not touched.</p>"""
+in the figure is the difference between its own column and its neighbours' columns.</p>
+<p><b>It does not stand out.</b> Alone at mf, C5 reads -29.9 LUFS, between G4's -28.4 and E5's -30.8, on a line that falls by about 1 LU a note up the figure. In its first 100 ms it reads -21.5, against -22.2 and -21.2.
+With its trim at its neighbours' it would read -36.0, about 6 dB under the line. So the +6 dB trim does not make C5 louder than its neighbours; it puts it back on the line its fundamental's dip at the player
+took it off. If C5 sounds louder in the figure, the reason is not its loudness alone: it is the mid figure's top note and the top figure's first. The knock is not touched.</p>"""
 W["port"] = """<ul>
 <li><b>The damper</b>: a symmetric five-tap FIR in each string's loop, fitted once a note to its damped pole, crossfaded by the damper's contact. The one-pole stays put. Five multiplies a string a sample while a damper touches.</li>
 <li><b>The brightness</b>: one knob over the hammers' stiffness, seven marked steps. A port that solves its felt per key must scale K before it solves the contact.</li>

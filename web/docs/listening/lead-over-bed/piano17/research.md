@@ -177,3 +177,14 @@ The model ignores reflections from the agraffe, which Hall shows matter, so only
 - Järveläinen, H. (2003). *Perception of attributes in real and synthetic string instrument sounds*. Doctoral dissertation, HUT, §4.4.3 and the summaries of [P2] and [P3].
 - Gabrielli, Välimäki, Penttinen, Squartini and Bilbao (2013). EURASIP Journal on Advances in Signal Processing 2013:103.
 - Tablas de Paula, Smith, Välimäki and Reiss (2026). *Four Decades of Digital Waveguides*. JAES 74(7/8).
+
+---
+
+## Round 17's findings against this brief (9 Dec)
+
+- **§1.1, the glide, measured** on round 16's best (`squeak17.py`): through the damped decay, no pedal, the fundamental fell 30 cents at G5, 38 at C6
+  (this brief's 35 for a pole of 0.05 to 0.5) and 52 at E6, and held within a few cents with the low pass frozen. That is [D] confirmed by measurement on the model.
+- **§1.5's suggestion 2 is round 17's fix**: a symmetric FIR, here five taps, its delay two samples at every setting.
+- **§1.4, the undamped treble**: the model damps to E6, inside the [A] range D#6 to G6. Haigh, Dunkerley and Rogers (2021, ch. 5) put a Steinway D's undamped notes at G#6 up,
+  as quoted in round 4's research; the PDF could not be reached this round to re-check it.
+- **§2.3, the toy hammer**: on the model, C4's share over 2 kHz moves 31 dB at pp, 24 at mf and 15 at ff from a quarter to four times K. That is the toy's direction, with about the toy's ratio.

@@ -1763,3 +1763,40 @@ Questions for the owner on the page:
 - Do the releases still sound synthetic?
 - Which C5 is the knock?
 - Where would you leave the brightness?
+
+## Round 17 of the piano
+
+9 Dec. A study: nothing under `core/` or `web/scope.html` moved, no preset changed. The page is
+`web/docs/listening/lead-over-bed/piano17/index.html`. It has a blind section first (round 16's best and round 17's, one twice, the points in different orders),
+the ladder, the squeak (the high keys let go and the four chords at both points, round 16's against 17's), the legato line, the brightness
+control at seven positions at both points and three velocities, and C5 in the velocity figure.
+
+1. **The squeak.**
+   - **What it was.** Round 15's damper moved each string's one-pole loop filter as it landed and rubbed. The loop lengthened, so the pitch fell: through the damped
+     decay, the fundamental 30 cents at G5, 38 at C6 and 52 at E6. With the low pass frozen it held within a few cents; with the gain frozen nothing changed. The measure
+     found it before anything was fixed.
+   - **The fix.** A symmetric five-tap FIR crossfaded in by the damper, its delay two samples at every setting, behind a switch in piano2.h that is off for earlier rounds.
+     A held note is the same to the bit.
+   - **The check.** Partials 1 and 2 through the landing, no pedal, the pedal let up and part-pedalled. Round 17's best: 5.1 cents at worst. Its null, round 16's best: 21.1.
+   - **The cost.** The damped decay is a little brighter in the middle (5 to 6 dB over 2 kHz at C4 and C5), and rung 1 costs 0.4 per cent of a core.
+   - **Above the dampers.** The model damps to E6, inside the research's D#6 to G6, so no key is damped above a real grand's dampers.
+2. **The legato line.** The check reads each released note at its own partials. Under the pedal they stand within 1.6 dB of the same keys held (the null, no pedal:
+   38.5 dB away). At a pedal change the old bar falls as keys let go would, within 0.1 dB (the null, no change: 12.1). The overlap was right already, so nothing changed;
+   the squeak at every pedal change may be what was heard.
+3. **The brightness as the felt.** Every hammer's K is scaled from a quarter to four times in seven equal ratios, the default round 16's.
+   - **The phrase.** Its share over 2 kHz runs -35.0 to -18.1 dB at the player (round 16's span: 6.8), 4.3 dB a step at the dark end and 1.3 at the bright end.
+   - **By velocity.** On C4 the span is 31 dB at pp, 24 at mf and 15 at ff, as felt behaves.
+   - **Where it fails.** One step at pp in the figure goes the wrong way (positions 1 to 2), and single treble notes move unevenly.
+   - **The audience.** Its band is left as round 15 set it.
+4. **C5 in the velocity figure.** Its +6 dB trim puts it on the line, not over it. Alone at mf it reads -29.9 LUFS, between G4 (-28.4) and E5 (-30.8), on a line that falls
+   about 1 LU a note up the figure; at its neighbours' trim it would read -36.0. The knock is not touched.
+
+Costs, per cent of a core. A pedalled passage at 16, 32 and 64 voices: round 16's best 41.9, 49.7 and 60.1; round 17's 42.4, 49.7 and 62.8. Rung 1 over the
+base: +0.4 with 16 voices held, +0.25 over 40 staccato releases.
+
+Questions for the owner on the page:
+- Blind, which do you prefer?
+- Is the squeak gone?
+- Is the legato line right now?
+- Are the brightness's ends a real dark and a real bright piano?
+- Does C5's table match what you hear?
