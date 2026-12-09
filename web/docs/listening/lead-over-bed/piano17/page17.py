@@ -97,10 +97,14 @@ def control():
         for v in ("45", "70", "100"):
             d = ct[3]["notes"]["%s %s" % (k, v)]; rows.append(["%s at %s" % (nm(k), v)] + ["%+.1f" % (c["notes"]["%s %s" % (k, v)] - d) for c in ct])
     out += tab(["One note, its share over 2 kHz from 40 ms against the default (dB)"] + ["Position %d" % (p + 1) for p in range(7)], rows)
-    for pt, pn in (("pl", "the player"), ("au", "the audience")):
-        out += group("The control at %s: the phrase at its seven positions" % pn, ["br-%d-%s" % (p, pt) for p in range(7)])
+    # (the study names these clips by "player" and "audience", not the ladder's "pl" and "au")
+    def lab(p): return "Position %d, K x%.2f%s" % (p + 1, ct[p]["K"], " (default)" if p == 3 else "")
+    for pt, pn in (("player", "the player"), ("audience", "the audience")):
+        ids = ["br-%d-%s" % (p, pt) for p in range(7)]
+        out += group("The control at %s: the phrase at its seven positions" % pn, ids, {i: lab(p) for p, i in enumerate(ids)})
         for dyn in ("pp", "mf", "ff"):
-            out += group("... the figure C4, E4, G4, C5 at %s, %s" % (pn, dyn), ["bf-%d-%s-%s" % (p, pt, dyn) for p in range(7)])
+            ids = ["bf-%d-%s-%s" % (p, pt, dyn) for p in range(7)]
+            out += group("... the figure C4, E4, G4, C5 at %s, %s" % (pn, dyn), ids, {i: lab(p) + ", " + dyn for p, i in enumerate(ids)})
     return out
 
 def c5():
