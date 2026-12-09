@@ -198,8 +198,8 @@ struct RotaryCabinets {
       c = RotaryCabinet();
       c.lpA = OnePole::make(m.xover, rate, false); c.lpB = c.lpA;
       c.hpA = OnePole::make(m.xover, rate, true); c.hpB = c.hpA;
-      for (auto& b : c.slp) b = Biquad::lowpass(m.split, std::sqrt(0.5), rate);
-      c.sap = Biquad::allpass(m.split, std::sqrt(0.5), rate);
+      for (auto& b : c.slp) b = rotary_detail::Biquad::lowpass(m.split, std::sqrt(0.5), rate);
+      c.sap = rotary_detail::Biquad::allpass(m.split, std::sqrt(0.5), rate);
       c.horn.make(static_cast<int>(far) + 8);
       c.drum.make(static_cast<int>((2 * m.back + 0.6) / kRotarySound * rate + m.drumMs * rate / 1000 * 2) + 16);
     }
