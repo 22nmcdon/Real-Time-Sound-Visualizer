@@ -8,7 +8,7 @@ E = html.escape
 CSS = open(os.path.join(LOB, "page_css.txt")).read()
 R = json.load(open(os.path.join(HERE, "results24.json"))); CL = R["clips"]
 MS = json.load(open(os.path.join(HERE, "measure24.json"))); RD = MS["reads"]; SP = json.load(open(os.path.join(HERE, "split24.json")))
-CR = json.load(open(os.path.join(HERE, "cands24_reads.json"))); W = json.load(open(os.path.join(HERE, "words24.json")))
+DG = json.load(open(os.path.join(HERE, "diag24.json"))); CR = json.load(open(os.path.join(HERE, "cands24_reads.json"))); W = json.load(open(os.path.join(HERE, "words24.json")))
 NM = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 def nm(k): return NM[k % 12] + str(k // 12 - 1)
 KEYS = MS["keys"]; PTS = (("au", "the audience", "+mic=audR"), ("pl", "the player", ""))
@@ -92,7 +92,40 @@ def measures():
     out += tab(["(b)'s candidates read again (as it is &rarr; the candidate)"] + [nm(k) for k in KEYS], rows)
     return out
 
-sc, a, b, bl, me = scan(), part_a(), part_b(), blind(), measures()
+def diagnosis():
+    import numpy as np
+    REG = [("G3 to F#4", 55, 66), ("G4 to E5", 67, 76), ("F5 to C6", 77, 84), ("C#6 to C7", 85, 96)]
+    def val(src, k, vn, v, f): return f(DG["real"]["%d|%s" % (k, vn)] if src == "real" else DG["ours"]["%s|%d|%d" % (src, k, v)])
+    def med(src, vn, v, a, b, f): return float(np.median([val(src, k, vn, v, f) for k in DG["keys"] if a <= k <= b]))
+    Q = [("The low band (under 0.7 f0) against the partials (0.7 f0 to 2 kHz), first 30 ms, dB", lambda r: r["bands"][0]["p30_db"] - r["bands"][1]["p30_db"], "%+.0f"),
+         ("The partials' first 30 ms over their body (0.2 to 0.4 s), dB", lambda r: r["bands"][1]["o30_vs_body"], "%+.0f"),
+         ("Over 2 kHz: the first 30 ms over its body, dB", lambda r: r["bands"][2]["o30_vs_body"], "%+.0f"),
+         ("Over 2 kHz: first within 6 dB of its loudest, ms", lambda r: r["bands"][2]["timing"]["rise_ms"], "%.0f"),
+         ("Over 2 kHz: the centre of its first 50 ms, ms", lambda r: r["bands"][2]["timing"]["centre_ms"], "%.0f"),
+         ("The low band: first within 6 dB of its loudest, ms", lambda r: r["bands"][0]["timing"]["rise_ms"], "%.0f"),
+         ("The low band: the centre of its first 50 ms, ms", lambda r: r["bands"][0]["timing"]["centre_ms"], "%.0f")]
+    out = ""
+    for vn, v in (("mf", 70), ("ff", 110), ("pp", 35)):
+        rows = []
+        for lab, f, fmt in Q:
+            for src, sn in (("real", "the Iowa Steinway"), ("pl", "ours, player"), ("au", "ours, audience")):
+                rows.append(["%s: %s" % (lab, sn) if src == "real" else "... " + sn] + [fmt % med(src, vn, v, a, b, f) for _, a, b in REG])
+        out += tab(["At %s: the median over each stretch of the keyboard%s" % (vn, " (pp: the recording is only 25 to 30 dB over its noise, and C#6 to C7 is not read reliably)" if vn == "pp" else "")] + [r[0] for r in REG], rows)
+    rows = []
+    for vn, v in (("mf", 70),):
+        for src, sn in (("real", "The Iowa Steinway"), ("pl", "Ours, player"), ("au", "Ours, audience")):
+            r = np.array([val(src, k, vn, v, Q[0][1]) for k in DG["keys"]]); sl = 12 * np.polyfit(DG["keys"], r, 1)[0]
+            rows.append([sn, "%+.1f" % sl, "%.1f" % np.sqrt(np.mean(np.diff(r) ** 2)), "%.1f" % np.std(r - np.polyval(np.polyfit(DG["keys"], r, 1), DG["keys"]))])
+    out += tab(["The low band against the partials across G3 to C7 (mf)", "Rise per octave, dB", "Note to note, rms dB", "Scatter about the line, dB"], rows)
+    rows = [[nm(k)] + ["%+.0f" % val(src, k, "mf", 70, Q[0][1]) for src in ("real", "pl", "au")] for k in DG["keys"]]
+    out += tab(["mf, by note: the low band against the partials, first 30 ms, dB", "Iowa", "Ours, player", "Ours, audience"], rows)
+    nl = DG["nulls"]
+    out += '<p class="soft">The nulls: ours, read without its key-down, starts %.1f to %.1f ms after it (median %.1f; the render\'s sound reaches its points about 10 ms after the key). A recording with 50 ms of silence put before it reads within %.2f dB. A thump added under 0.7 f0 at C5 moves the low band %+.1f dB, the partials %+.1f and over 2 kHz %+.1f.</p>' % (
+        nl["ours: the start found after the known key-down, ms (least, median, most)"][0], nl["ours: the start found after the known key-down, ms (least, median, most)"][2], nl["ours: the start found after the known key-down, ms (least, median, most)"][1],
+        nl["the recording delayed 50 ms: the readings moved, worst dB"], *nl["a thump added under 0.7 f0 (C5): each band's 30 ms onset moved, dB"])
+    return out
+
+sc, a, b, bl, me, dg = scan(), part_a(), part_b(), blind(), measures(), diagnosis()
 page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Piano round twenty-four</title><style>%(css)s</style></head><body><main>
 <h1>A piano, round 24: the knock in every note's onset</h1>
@@ -104,6 +137,7 @@ page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 <li><b>Groups 3 to 8:</b> with every onset lowered, at -3, -6 or -9 dB, is the knock quiet enough, and does the piano still strike?</li>
 <li><b>Groups 9 to 14:</b> which of the three changes to the onset's kind moves the knock towards the kind you heard on a real piano? Or all three together?</li>
 <li><b>Groups 15 to 18, blind:</b> which do you prefer on the phrase and the chords, at each point?</li>
+<li><b>The diagnosis (below the blind):</b> it says our start is too heavy under the note and too light in its partials, and that its bite comes late. Does that match what you hear against the real piano?</li>
 </ol></div>
 <h2>The scan</h2>
 %(scan)s
@@ -116,12 +150,15 @@ page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 <h2>Blind: the base, (a) at -6 dB and (b) together</h2>
 %(wblind)s
 %(blind)s
+<h2>Against a real piano: a diagnosis</h2>
+%(wdiag)s
+%(dg)s
 <h2>What the literature gives, and ours against it</h2>
 %(wresearch)s
 %(me)s
 </main></body></html>
 """
-open(os.path.join(HERE, "index.html"), "w").write(page % dict(W, css=CSS, scan=sc, a=a, b=b, blind=bl, me=me))
+open(os.path.join(HERE, "index.html"), "w").write(page % dict(W, css=CSS, scan=sc, a=a, b=b, blind=bl, me=me, dg=dg))
 for f in os.listdir(os.path.join(HERE, "audio")):   # the blind's sources, once copied to neutral names: every file on disk is on the page
     if f.startswith("bl-"): os.remove(os.path.join(HERE, "audio", f))
 print("index.html")

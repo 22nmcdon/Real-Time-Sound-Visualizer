@@ -1939,3 +1939,13 @@ The owner judged ours too loud and the wrong kind against a real piano. So this 
 No transient's level against the tone is published, so "too loud" is left to the ear. The touch precursor is missing from the model and not
 invented, since its spectrum is not published. (a) at -6 and (b) together are heard blind on the phrase and the chords. No check or bound changed.
 
+**The diagnosis against a real piano** (the owner's addendum). The University of Iowa's Steinway model B samples (G3 to C7, pp, mf and ff) were
+read outside the repository for diagnosis only. Nothing was derived from them and none of their audio is on the page. They were compared only
+within each note, since the microphones stand elsewhere.
+
+In G4 to E5, our start is 14 dB too heavy under the note at the player: the thump, at the right time but the wrong level. The excess fades
+towards the top, because a real note's low band rises 7 dB an octave against its partials and ours is flat. Our start is 5 to 7 dB too light in
+its partials. Its bite over 2 kHz swells in over about 9 ms, up to 30 at E5, where a real one is there in 2 to 3; that swell is in the string voice.
+So (a), which lowers the whole start, helps the thump and harms the partials. The thump under 330 Hz acts on the right part. Nothing was fixed
+from these numbers.
+

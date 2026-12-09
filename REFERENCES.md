@@ -535,6 +535,10 @@ extracts and later papers' accounts, the primary pages not being reachable from 
 - **Federico Fontana, Hanna Järveläinen, Stefano Papetti and Yuri De Pra**, "Acoustic cues of keyboard mechanics enable
   auditory localization of upright piano tones", *JASA* 156(1) (2024): the precursor about 20 to 25 ms long, with a thud from
   the keybed.
+- **Lawrence Fritts, University of Iowa Electronic Music Studios**, *Musical Instrument Samples* (theremin.music.uiowa.edu),
+  the Steinway & Sons model B, recorded 2001, every note at pp, mf and ff: read for diagnosis only (`piano24/diag24.py`), outside the
+  repository and deleted after. It showed which parts of our onset differ from a real one's - the thump's level and its trend across the
+  register, the partials' start, the bite's arrival. Nothing was derived from it and none of its audio is in the repository.
 
 
 ## The screen as memory; scanned synthesis; wave terrain
