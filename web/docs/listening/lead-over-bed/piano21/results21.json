@@ -1,0 +1,893 @@
+{
+ "measures": {
+  "room": {
+   "windows": {
+    "1-5 ms": -2.729347999914692,
+    "5-10 ms": -2.2520874959495827,
+    "10-20 ms": -3.813839427084723,
+    "20-50 ms": 0.8671501908764444,
+    "50-100 ms": -4.145591393469977
+   },
+   "arrivals": [
+    1.2,
+    1.4,
+    6.5,
+    9.3,
+    17.4
+   ],
+   "adds": [
+    {
+     "note": "mid C5",
+     "ear": "knock",
+     "room 5-50 ms over the dry 0-50": 4.9298497296158885,
+     "room 0-5 ms over the dry 0-50": 0.7751236592472637,
+     "on over off, first 30 ms": 4.86483268093362
+    },
+    {
+     "note": "mid-1 B4",
+     "ear": "knock",
+     "room 5-50 ms over the dry 0-50": 7.115210223628164,
+     "room 0-5 ms over the dry 0-50": 2.7606248372904503,
+     "on over off, first 30 ms": 7.393835732997935
+    },
+    {
+     "note": "mid+1 C#5",
+     "ear": "weaker",
+     "room 5-50 ms over the dry 0-50": 9.339221640798783,
+     "room 0-5 ms over the dry 0-50": 0.821714300321652,
+     "on over off, first 30 ms": 7.73917787321988
+    },
+    {
+     "note": "mid+2 D5",
+     "ear": "none",
+     "room 5-50 ms over the dry 0-50": 10.699966265342823,
+     "room 0-5 ms over the dry 0-50": -0.31647711637280196,
+     "on over off, first 30 ms": 10.298830883079923
+    },
+    {
+     "note": "top C5",
+     "ear": "knock",
+     "room 5-50 ms over the dry 0-50": 5.0640033863794365,
+     "room 0-5 ms over the dry 0-50": 0.5361044463055151,
+     "on over off, first 30 ms": 4.631850823218706
+    },
+    {
+     "note": "top+1 C#5",
+     "ear": "knock",
+     "room 5-50 ms over the dry 0-50": 14.813423662547152,
+     "room 0-5 ms over the dry 0-50": 4.058102937877003,
+     "on over off, first 30 ms": 12.187698941929032
+    },
+    {
+     "note": "top-1 B4",
+     "ear": "weaker",
+     "room 5-50 ms over the dry 0-50": 5.265218426733149,
+     "room 0-5 ms over the dry 0-50": -4.140171164003334,
+     "on over off, first 30 ms": 5.089848296865391
+    },
+    {
+     "note": "top+2 D5",
+     "ear": "none",
+     "room 5-50 ms over the dry 0-50": 10.068393515429655,
+     "room 0-5 ms over the dry 0-50": -2.105341277904799,
+     "on over off, first 30 ms": 9.381665702869327
+    }
+   ]
+  }
+ },
+ "clips": {
+  "rm-mid-as": {
+   "id": "rm-mid-as",
+   "label": "As it is",
+   "kind": "note",
+   "audio": "audio/rm-mid-as.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the audience"
+  },
+  "rm-mid-noroom": {
+   "id": "rm-mid-noroom",
+   "label": "No room (round 20's 5)",
+   "kind": "note",
+   "audio": "audio/rm-mid-noroom.mp3",
+   "lufs": -29.0,
+   "peak": -14.3,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the audience"
+  },
+  "rm-mid-notaps": {
+   "id": "rm-mid-notaps",
+   "label": "The room's early reflections off (its tail kept)",
+   "kind": "note",
+   "audio": "audio/rm-mid-notaps.mp3",
+   "lufs": -29.0,
+   "peak": -13.9,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the audience"
+  },
+  "rm-mid-notail": {
+   "id": "rm-mid-notail",
+   "label": "The room's tail off (its early reflections kept)",
+   "kind": "note",
+   "audio": "audio/rm-mid-notail.mp3",
+   "lufs": -29.0,
+   "peak": -12.6,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the audience"
+  },
+  "rm-mid-noeq": {
+   "id": "rm-mid-noeq",
+   "label": "The room's shelves and emphasis off",
+   "kind": "note",
+   "audio": "audio/rm-mid-noeq.mp3",
+   "lufs": -29.0,
+   "peak": -15.0,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the audience"
+  },
+  "rm-mid-half": {
+   "id": "rm-mid-half",
+   "label": "The room at half its level",
+   "kind": "note",
+   "audio": "audio/rm-mid-half.mp3",
+   "lufs": -29.0,
+   "peak": -14.0,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the audience"
+  },
+  "rm-mid-full": {
+   "id": "rm-mid-full",
+   "label": "The room's tail at the full rate (no resampling)",
+   "kind": "note",
+   "audio": "audio/rm-mid-full.mp3",
+   "lufs": -29.0,
+   "peak": -13.8,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the audience"
+  },
+  "ld-mid-s0": {
+   "id": "ld-mid-s0",
+   "label": "Everything stripped (all nine at once)",
+   "kind": "note",
+   "audio": "audio/ld-mid-s0.mp3",
+   "lufs": -29.0,
+   "peak": -16.7,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "ld-mid-s1": {
+   "id": "ld-mid-s1",
+   "label": "... and the hammer felt put back",
+   "kind": "note",
+   "audio": "audio/ld-mid-s1.mp3",
+   "lufs": -29.0,
+   "peak": -16.5,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "ld-mid-s2": {
+   "id": "ld-mid-s2",
+   "label": "... and the duplex lengths put back",
+   "kind": "note",
+   "audio": "audio/ld-mid-s2.mp3",
+   "lufs": -29.0,
+   "peak": -16.5,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "ld-mid-s3": {
+   "id": "ld-mid-s3",
+   "label": "... and the room put back",
+   "kind": "note",
+   "audio": "audio/ld-mid-s3.mp3",
+   "lufs": -29.0,
+   "peak": -16.4,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "ld-mid-s4": {
+   "id": "ld-mid-s4",
+   "label": "... and the per-key trims put back",
+   "kind": "note",
+   "audio": "audio/ld-mid-s4.mp3",
+   "lufs": -29.0,
+   "peak": -12.5,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "ld-mid-s5": {
+   "id": "ld-mid-s5",
+   "label": "... and the treble voicing table put back",
+   "kind": "note",
+   "audio": "audio/ld-mid-s5.mp3",
+   "lufs": -29.0,
+   "peak": -14.9,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "ld-mid-s6": {
+   "id": "ld-mid-s6",
+   "label": "... and the keybed knock or thump put back",
+   "kind": "note",
+   "audio": "audio/ld-mid-s6.mp3",
+   "lufs": -29.0,
+   "peak": -13.6,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "ld-mid-s7": {
+   "id": "ld-mid-s7",
+   "label": "... and the direct string sound put back",
+   "kind": "note",
+   "audio": "audio/ld-mid-s7.mp3",
+   "lufs": -29.0,
+   "peak": -13.6,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "ld-mid-s8": {
+   "id": "ld-mid-s8",
+   "label": "... and the undamped treble put back",
+   "kind": "note",
+   "audio": "audio/ld-mid-s8.mp3",
+   "lufs": -29.0,
+   "peak": -14.2,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "ld-mid-s9": {
+   "id": "ld-mid-s9",
+   "label": "... and round 15's thump split put back",
+   "kind": "note",
+   "audio": "audio/ld-mid-s9.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "co-mid-as": {
+   "id": "co-mid-as",
+   "label": "As it is",
+   "kind": "note",
+   "audio": "audio/co-mid-as.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "co-mid-m07": {
+   "id": "co-mid-m07",
+   "label": "Every hammer 30 per cent lighter",
+   "kind": "note",
+   "audio": "audio/co-mid-m07.mp3",
+   "lufs": -29.0,
+   "peak": -15.8,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "co-mid-m14": {
+   "id": "co-mid-m14",
+   "label": "Every hammer 40 per cent heavier",
+   "kind": "note",
+   "audio": "audio/co-mid-m14.mp3",
+   "lufs": -29.0,
+   "peak": -15.9,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "co-mid-pdn": {
+   "id": "co-mid-pdn",
+   "label": "The felt's exponent 0.4 lower (a gentler contact)",
+   "kind": "note",
+   "audio": "audio/co-mid-pdn.mp3",
+   "lufs": -29.0,
+   "peak": -15.9,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "co-mid-pup": {
+   "id": "co-mid-pup",
+   "label": "The felt's exponent 0.4 higher (a harder contact)",
+   "kind": "note",
+   "audio": "audio/co-mid-pup.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "co-mid-norad": {
+   "id": "co-mid-norad",
+   "label": "No radiation shaping (the board's modes as they are)",
+   "kind": "note",
+   "audio": "audio/co-mid-norad.mp3",
+   "lufs": -29.0,
+   "peak": -15.6,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "co-mid-ptilt": {
+   "id": "co-mid-ptilt",
+   "label": "The player's -10 dB over 3 kHz off",
+   "kind": "note",
+   "audio": "audio/co-mid-ptilt.mp3",
+   "lufs": -29.0,
+   "peak": -16.2,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "co-mid-noocc": {
+   "id": "co-mid-noocc",
+   "label": "No occlusion at the player",
+   "kind": "note",
+   "audio": "audio/co-mid-noocc.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "rm-top-as": {
+   "id": "rm-top-as",
+   "label": "As it is",
+   "kind": "note",
+   "audio": "audio/rm-top-as.mp3",
+   "lufs": -29.0,
+   "peak": -13.3,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the audience"
+  },
+  "rm-top-noroom": {
+   "id": "rm-top-noroom",
+   "label": "No room (round 20's 5)",
+   "kind": "note",
+   "audio": "audio/rm-top-noroom.mp3",
+   "lufs": -29.0,
+   "peak": -14.1,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the audience"
+  },
+  "rm-top-notaps": {
+   "id": "rm-top-notaps",
+   "label": "The room's early reflections off (its tail kept)",
+   "kind": "note",
+   "audio": "audio/rm-top-notaps.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the audience"
+  },
+  "rm-top-notail": {
+   "id": "rm-top-notail",
+   "label": "The room's tail off (its early reflections kept)",
+   "kind": "note",
+   "audio": "audio/rm-top-notail.mp3",
+   "lufs": -29.0,
+   "peak": -13.0,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the audience"
+  },
+  "rm-top-noeq": {
+   "id": "rm-top-noeq",
+   "label": "The room's shelves and emphasis off",
+   "kind": "note",
+   "audio": "audio/rm-top-noeq.mp3",
+   "lufs": -29.0,
+   "peak": -13.1,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the audience"
+  },
+  "rm-top-half": {
+   "id": "rm-top-half",
+   "label": "The room at half its level",
+   "kind": "note",
+   "audio": "audio/rm-top-half.mp3",
+   "lufs": -29.0,
+   "peak": -12.9,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the audience"
+  },
+  "rm-top-full": {
+   "id": "rm-top-full",
+   "label": "The room's tail at the full rate (no resampling)",
+   "kind": "note",
+   "audio": "audio/rm-top-full.mp3",
+   "lufs": -29.0,
+   "peak": -13.7,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the audience"
+  },
+  "ld-top-s0": {
+   "id": "ld-top-s0",
+   "label": "Everything stripped (all nine at once)",
+   "kind": "note",
+   "audio": "audio/ld-top-s0.mp3",
+   "lufs": -29.0,
+   "peak": -15.1,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "ld-top-s1": {
+   "id": "ld-top-s1",
+   "label": "... and the hammer felt put back",
+   "kind": "note",
+   "audio": "audio/ld-top-s1.mp3",
+   "lufs": -29.0,
+   "peak": -14.7,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "ld-top-s2": {
+   "id": "ld-top-s2",
+   "label": "... and the duplex lengths put back",
+   "kind": "note",
+   "audio": "audio/ld-top-s2.mp3",
+   "lufs": -29.0,
+   "peak": -14.7,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "ld-top-s3": {
+   "id": "ld-top-s3",
+   "label": "... and the room put back",
+   "kind": "note",
+   "audio": "audio/ld-top-s3.mp3",
+   "lufs": -29.0,
+   "peak": -14.9,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "ld-top-s4": {
+   "id": "ld-top-s4",
+   "label": "... and the per-key trims put back",
+   "kind": "note",
+   "audio": "audio/ld-top-s4.mp3",
+   "lufs": -29.0,
+   "peak": -13.8,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "ld-top-s5": {
+   "id": "ld-top-s5",
+   "label": "... and the treble voicing table put back",
+   "kind": "note",
+   "audio": "audio/ld-top-s5.mp3",
+   "lufs": -29.0,
+   "peak": -15.0,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "ld-top-s6": {
+   "id": "ld-top-s6",
+   "label": "... and the keybed knock or thump put back",
+   "kind": "note",
+   "audio": "audio/ld-top-s6.mp3",
+   "lufs": -29.0,
+   "peak": -14.2,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "ld-top-s7": {
+   "id": "ld-top-s7",
+   "label": "... and the direct string sound put back",
+   "kind": "note",
+   "audio": "audio/ld-top-s7.mp3",
+   "lufs": -29.0,
+   "peak": -14.2,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "ld-top-s8": {
+   "id": "ld-top-s8",
+   "label": "... and the undamped treble put back",
+   "kind": "note",
+   "audio": "audio/ld-top-s8.mp3",
+   "lufs": -29.0,
+   "peak": -13.2,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "ld-top-s9": {
+   "id": "ld-top-s9",
+   "label": "... and round 15's thump split put back",
+   "kind": "note",
+   "audio": "audio/ld-top-s9.mp3",
+   "lufs": -29.0,
+   "peak": -14.8,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "co-top-as": {
+   "id": "co-top-as",
+   "label": "As it is",
+   "kind": "note",
+   "audio": "audio/co-top-as.mp3",
+   "lufs": -29.0,
+   "peak": -14.8,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "co-top-m07": {
+   "id": "co-top-m07",
+   "label": "Every hammer 30 per cent lighter",
+   "kind": "note",
+   "audio": "audio/co-top-m07.mp3",
+   "lufs": -29.0,
+   "peak": -14.9,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "co-top-m14": {
+   "id": "co-top-m14",
+   "label": "Every hammer 40 per cent heavier",
+   "kind": "note",
+   "audio": "audio/co-top-m14.mp3",
+   "lufs": -29.0,
+   "peak": -13.8,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "co-top-pdn": {
+   "id": "co-top-pdn",
+   "label": "The felt's exponent 0.4 lower (a gentler contact)",
+   "kind": "note",
+   "audio": "audio/co-top-pdn.mp3",
+   "lufs": -29.0,
+   "peak": -14.7,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "co-top-pup": {
+   "id": "co-top-pup",
+   "label": "The felt's exponent 0.4 higher (a harder contact)",
+   "kind": "note",
+   "audio": "audio/co-top-pup.mp3",
+   "lufs": -29.0,
+   "peak": -14.9,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "co-top-norad": {
+   "id": "co-top-norad",
+   "label": "No radiation shaping (the board's modes as they are)",
+   "kind": "note",
+   "audio": "audio/co-top-norad.mp3",
+   "lufs": -29.0,
+   "peak": -12.7,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "co-top-ptilt": {
+   "id": "co-top-ptilt",
+   "label": "The player's -10 dB over 3 kHz off",
+   "kind": "note",
+   "audio": "audio/co-top-ptilt.mp3",
+   "lufs": -29.0,
+   "peak": -14.3,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "co-top-noocc": {
+   "id": "co-top-noocc",
+   "label": "No occlusion at the player",
+   "kind": "note",
+   "audio": "audio/co-top-noocc.mp3",
+   "lufs": -29.0,
+   "peak": -14.6,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "rm-ctl-as": {
+   "id": "rm-ctl-as",
+   "label": "As it is",
+   "kind": "note",
+   "audio": "audio/rm-ctl-as.mp3",
+   "lufs": -29.0,
+   "peak": -11.5,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the audience"
+  },
+  "rm-ctl-noroom": {
+   "id": "rm-ctl-noroom",
+   "label": "No room (round 20's 5)",
+   "kind": "note",
+   "audio": "audio/rm-ctl-noroom.mp3",
+   "lufs": -29.0,
+   "peak": -10.9,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the audience"
+  },
+  "rm-ctl-notaps": {
+   "id": "rm-ctl-notaps",
+   "label": "The room's early reflections off (its tail kept)",
+   "kind": "note",
+   "audio": "audio/rm-ctl-notaps.mp3",
+   "lufs": -29.0,
+   "peak": -12.7,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the audience"
+  },
+  "rm-ctl-notail": {
+   "id": "rm-ctl-notail",
+   "label": "The room's tail off (its early reflections kept)",
+   "kind": "note",
+   "audio": "audio/rm-ctl-notail.mp3",
+   "lufs": -29.0,
+   "peak": -15.9,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the audience"
+  },
+  "rm-ctl-noeq": {
+   "id": "rm-ctl-noeq",
+   "label": "The room's shelves and emphasis off",
+   "kind": "note",
+   "audio": "audio/rm-ctl-noeq.mp3",
+   "lufs": -29.0,
+   "peak": -11.6,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the audience"
+  },
+  "rm-ctl-half": {
+   "id": "rm-ctl-half",
+   "label": "The room at half its level",
+   "kind": "note",
+   "audio": "audio/rm-ctl-half.mp3",
+   "lufs": -29.0,
+   "peak": -11.5,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the audience"
+  },
+  "rm-ctl-full": {
+   "id": "rm-ctl-full",
+   "label": "The room's tail at the full rate (no resampling)",
+   "kind": "note",
+   "audio": "audio/rm-ctl-full.mp3",
+   "lufs": -29.0,
+   "peak": -11.4,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the audience"
+  },
+  "ld-ctl-s0": {
+   "id": "ld-ctl-s0",
+   "label": "Everything stripped (all nine at once)",
+   "kind": "note",
+   "audio": "audio/ld-ctl-s0.mp3",
+   "lufs": -29.0,
+   "peak": -13.9,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the player"
+  },
+  "ld-ctl-s1": {
+   "id": "ld-ctl-s1",
+   "label": "... and the hammer felt put back",
+   "kind": "note",
+   "audio": "audio/ld-ctl-s1.mp3",
+   "lufs": -29.0,
+   "peak": -13.8,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the player"
+  },
+  "ld-ctl-s2": {
+   "id": "ld-ctl-s2",
+   "label": "... and the duplex lengths put back",
+   "kind": "note",
+   "audio": "audio/ld-ctl-s2.mp3",
+   "lufs": -29.0,
+   "peak": -13.8,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the player"
+  },
+  "ld-ctl-s3": {
+   "id": "ld-ctl-s3",
+   "label": "... and the room put back",
+   "kind": "note",
+   "audio": "audio/ld-ctl-s3.mp3",
+   "lufs": -29.0,
+   "peak": -15.5,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the player"
+  },
+  "ld-ctl-s4": {
+   "id": "ld-ctl-s4",
+   "label": "... and the per-key trims put back",
+   "kind": "note",
+   "audio": "audio/ld-ctl-s4.mp3",
+   "lufs": -29.0,
+   "peak": -15.8,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the player"
+  },
+  "ld-ctl-s5": {
+   "id": "ld-ctl-s5",
+   "label": "... and the treble voicing table put back",
+   "kind": "note",
+   "audio": "audio/ld-ctl-s5.mp3",
+   "lufs": -29.0,
+   "peak": -15.8,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the player"
+  },
+  "ld-ctl-s6": {
+   "id": "ld-ctl-s6",
+   "label": "... and the keybed knock or thump put back",
+   "kind": "note",
+   "audio": "audio/ld-ctl-s6.mp3",
+   "lufs": -29.0,
+   "peak": -15.7,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the player"
+  },
+  "ld-ctl-s7": {
+   "id": "ld-ctl-s7",
+   "label": "... and the direct string sound put back",
+   "kind": "note",
+   "audio": "audio/ld-ctl-s7.mp3",
+   "lufs": -29.0,
+   "peak": -15.7,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the player"
+  },
+  "ld-ctl-s8": {
+   "id": "ld-ctl-s8",
+   "label": "... and the undamped treble put back",
+   "kind": "note",
+   "audio": "audio/ld-ctl-s8.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the player"
+  },
+  "ld-ctl-s9": {
+   "id": "ld-ctl-s9",
+   "label": "... and round 15's thump split put back",
+   "kind": "note",
+   "audio": "audio/ld-ctl-s9.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the player"
+  },
+  "co-ctl-as": {
+   "id": "co-ctl-as",
+   "label": "As it is",
+   "kind": "note",
+   "audio": "audio/co-ctl-as.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the player"
+  },
+  "co-ctl-m07": {
+   "id": "co-ctl-m07",
+   "label": "Every hammer 30 per cent lighter",
+   "kind": "note",
+   "audio": "audio/co-ctl-m07.mp3",
+   "lufs": -29.0,
+   "peak": -16.3,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the player"
+  },
+  "co-ctl-m14": {
+   "id": "co-ctl-m14",
+   "label": "Every hammer 40 per cent heavier",
+   "kind": "note",
+   "audio": "audio/co-ctl-m14.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the player"
+  },
+  "co-ctl-pdn": {
+   "id": "co-ctl-pdn",
+   "label": "The felt's exponent 0.4 lower (a gentler contact)",
+   "kind": "note",
+   "audio": "audio/co-ctl-pdn.mp3",
+   "lufs": -29.0,
+   "peak": -15.8,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the player"
+  },
+  "co-ctl-pup": {
+   "id": "co-ctl-pup",
+   "label": "The felt's exponent 0.4 higher (a harder contact)",
+   "kind": "note",
+   "audio": "audio/co-ctl-pup.mp3",
+   "lufs": -29.0,
+   "peak": -16.4,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the player"
+  },
+  "co-ctl-norad": {
+   "id": "co-ctl-norad",
+   "label": "No radiation shaping (the board's modes as they are)",
+   "kind": "note",
+   "audio": "audio/co-ctl-norad.mp3",
+   "lufs": -29.0,
+   "peak": -15.9,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the player"
+  },
+  "co-ctl-ptilt": {
+   "id": "co-ctl-ptilt",
+   "label": "The player's -10 dB over 3 kHz off",
+   "kind": "note",
+   "audio": "audio/co-ctl-ptilt.mp3",
+   "lufs": -29.0,
+   "peak": -15.0,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the player"
+  },
+  "co-ctl-noocc": {
+   "id": "co-ctl-noocc",
+   "label": "No occlusion at the player",
+   "kind": "note",
+   "audio": "audio/co-ctl-noocc.mp3",
+   "lufs": -29.0,
+   "peak": -15.7,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s), at the player"
+  }
+ },
+ "room": [
+  [
+   "as",
+   "",
+   "As it is"
+  ],
+  [
+   "noroom",
+   "+-room=studio14+-rm14",
+   "No room (round 20's 5)"
+  ],
+  [
+   "notaps",
+   "+rmnotaps21",
+   "The room's early reflections off (its tail kept)"
+  ],
+  [
+   "notail",
+   "+rmnotail21",
+   "The room's tail off (its early reflections kept)"
+  ],
+  [
+   "noeq",
+   "+rmnoeq21",
+   "The room's shelves and emphasis off"
+  ],
+  [
+   "half",
+   "+rmscale21=0.5",
+   "The room at half its level"
+  ],
+  [
+   "full",
+   "+rmdec=1",
+   "The room's tail at the full rate (no resampling)"
+  ]
+ ],
+ "ladder": [
+  [
+   "s0",
+   "Everything stripped (all nine at once)"
+  ],
+  [
+   "s1",
+   "... and the hammer felt put back"
+  ],
+  [
+   "s2",
+   "... and the duplex lengths put back"
+  ],
+  [
+   "s3",
+   "... and the room put back"
+  ],
+  [
+   "s4",
+   "... and the per-key trims put back"
+  ],
+  [
+   "s5",
+   "... and the treble voicing table put back"
+  ],
+  [
+   "s6",
+   "... and the keybed knock or thump put back"
+  ],
+  [
+   "s7",
+   "... and the direct string sound put back"
+  ],
+  [
+   "s8",
+   "... and the undamped treble put back"
+  ],
+  [
+   "s9",
+   "... and round 15's thump split put back"
+  ]
+ ],
+ "core": [
+  [
+   "as",
+   "",
+   "As it is"
+  ],
+  [
+   "m07",
+   "+hmass21=0.7",
+   "Every hammer 30 per cent lighter"
+  ],
+  [
+   "m14",
+   "+hmass21=1.4",
+   "Every hammer 40 per cent heavier"
+  ],
+  [
+   "pdn",
+   "+hexp21=-0.4",
+   "The felt's exponent 0.4 lower (a gentler contact)"
+  ],
+  [
+   "pup",
+   "+hexp21=0.4",
+   "The felt's exponent 0.4 higher (a harder contact)"
+  ],
+  [
+   "norad",
+   "+-rad=sg",
+   "No radiation shaping (the board's modes as they are)"
+  ],
+  [
+   "ptilt",
+   "+ptilt=0",
+   "The player's -10 dB over 3 kHz off"
+  ],
+  [
+   "noocc",
+   "+-occ",
+   "No occlusion at the player"
+  ]
+ ],
+ "clipset": [
+  [
+   "mid",
+   60,
+   "The mid figure as written: listen to C5, the last note (down at 1.08 s)"
+  ],
+  [
+   "top",
+   72,
+   "The top figure as written: listen to C5, the first note (down at 0.00 s)"
+  ],
+  [
+   "ctl",
+   74,
+   "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s)"
+  ]
+ ]
+}

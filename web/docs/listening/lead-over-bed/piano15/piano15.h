@@ -39,6 +39,8 @@ struct SmoothDrive15 {
 //    the tail low-passed at 9.5 kHz in and out instead of 5.5, so its colour reaches section F's 8 kHz). Otherwise Room14 line for line.
 struct Room15 {
   static constexpr int kN = 16384, kMask = kN - 1;
+  // Round 21's diagnoses (off: every earlier round to the bit): the early taps, the tail or the shelves and emphasis taken out, the whole scaled.
+  static inline bool noTaps = false, noTail = false, noEq = false; static inline double scale = 1.0;
   int dec = 3;
   std::vector<piano13::Room13::Tap> taps; double T = 0.5, tailDb = -20, t0 = 0.015, t1 = 0.08, fs = 48000, ceilDb = -4.5;
   double tailX = 700, lpHz = 5500, emph = 0.6, aEmph = 0, sEmph = 0, floorX = 100, itdScale = 0;
@@ -88,7 +90,7 @@ struct Room15 {
   }
   void step(double own, double& L, double& R) {
     sFl = (1 - aFl) * own + aFl * sFl;
-    for (int c = 0; c < 5; c++) { const double x = c == 0 ? own + (gLo[0] - 1) * sFl : own; feed[c][static_cast<std::size_t>(w)] = shH[c].step(shL[c].step(x)); }
+    for (int c = 0; c < 5; c++) { const double x = c == 0 ? own + (gLo[0] - 1) * sFl : own; feed[c][static_cast<std::size_t>(w)] = noEq ? x : shH[c].step(shL[c].step(x)); }
     double oL = 0, oR = 0;
     for (auto& q : t2) {
       const auto& b = feed[q.cls]; double xl, xr;
@@ -99,7 +101,7 @@ struct Room15 {
     const double tin = inLp.step(own);
     if (++ph == dec) {
       ph = 0; s300 = (1 - a300) * tin + a300 * s300; sEmph = (1 - aEmph) * tin + aEmph * sEmph;
-      loBuf[static_cast<std::size_t>(wd)] = s300; hiBuf[static_cast<std::size_t>(wd)] = tin - s300 + emph * (tin - sEmph);
+      loBuf[static_cast<std::size_t>(wd)] = s300; hiBuf[static_cast<std::size_t>(wd)] = tin - s300 + (noEq ? 0.0 : emph * (tin - sEmph));
       double low = 0, hl = 0, hr = 0;
       for (const auto& q : seqLow) low += q.g * loBuf[static_cast<std::size_t>((wd - q.at) & kMask)];
       for (const auto& q : seqL) hl += q.g * hiBuf[static_cast<std::size_t>((wd - q.at) & kMask)];
@@ -107,7 +109,8 @@ struct Room15 {
       prevL = curL; prevR = curR; curL = low + hl; curR = low + hr; wd = (wd + 1) & kMask;
     }
     const double fr = (ph + 1.0) / dec;
-    L += oL + outL.step(prevL + fr * (curL - prevL)); R += oR + outR.step(prevR + fr * (curR - prevR));
+    const double tl = outL.step(prevL + fr * (curL - prevL)), tr = outR.step(prevR + fr * (curR - prevR));
+    L += scale * ((noTaps ? 0.0 : oL) + (noTail ? 0.0 : tl)); R += scale * ((noTaps ? 0.0 : oR) + (noTail ? 0.0 : tr));
     w = (w + 1) & kMask;
   }
 };
