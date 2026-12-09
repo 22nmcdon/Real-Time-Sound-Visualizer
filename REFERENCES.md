@@ -479,6 +479,30 @@ Round 15 (8 Dec; `web/docs/listening/lead-over-bed/piano15/`, the pedal on round
   knock's thump out of a key's loudness trim without the phase error of a low pass subtracted from the sound.
 - **Robert Bristow-Johnson** (above): the brightness anchor's high shelf at 1.8 kHz and low shelf at 300 Hz.
 
+Round 16 (9 Dec; `web/docs/listening/lead-over-bed/piano16/`, its brief `research.md` checked against the papers):
+
+- **Heidi-Maria Lehtonen, Henri Penttinen, Jukka Rauhala and Vesa Välimäki** (2007, above): the pedal's two measures that
+  the model is now held to - the residual (the struck key's partials cancelled), 1 s from 110 ms after the strike, rising 5
+  to 30 dB on Bark bands 1 to 14 and falling to about nought by 2.5 kHz; and the struck strings damped under the pedal,
+  about -30 dB for the lowest tones and -45 for the highest - and the listeners' "regular and metallic" synthetic pedal
+  in the middle register, which the bank's strings in pairs answer.
+- **Heidi-Maria Lehtonen**, *Analysis, perception, and synthesis of the piano sound* (doctoral thesis, Helsinki
+  University of Technology, 2010): the thesis and its six papers, read on aaltodoc to check the brief's tags; the damper's
+  nonlinear limit exciting missing modes in the bass (not modelled this round).
+- **Balázs Bank and Heidi-Maria Lehtonen**, "Perception of longitudinal components in piano string vibrations", *JASA
+  Express Letters* 128(3) (2010): audible up to C5 at fortissimo, subtle from A3 - so C5's knock was checked for them
+  (the model has none above G#3).
+- **Alexander Stulov, Vesa Välimäki and Heidi-Maria Lehtonen** (2012) and **Lehtonen, Askenfelt and Välimäki** (2009,
+  above): the damper chokes the string and moves its energy up while it rubs, rather than adding a sound of its own -
+  the reason round 15's landing burst and rub buzz were taken out.
+- **ISO 226:2003**, *Normal equal-loudness-level contours*: the knock's loudness by band; **Eberhard Zwicker**'s critical
+  bands (the Bark scale) and sone; **Ernst Terhardt** (1979), the masking's spread over the Bark scale; **James D.
+  Johnston** (1988), a tone masking a noise 14.5 + z dB under it - the knock measure's masking.
+- **Stefano Zambon, Heidi-Maria Lehtonen and Balázs Bank** (2008, above): coupling that differs string to string, tried as
+  a scatter on the bank's strings; it made the bed no less regular, so it is not in the model.
+- **Gabriel Weinreich** (above): the unison's mistuning, which the bank's strings now have as pairs, so the pedal's bed
+  beats as the struck strings do.
+
 ## The screen as memory; scanned synthesis; wave terrain
 
 - **Bill Verplank, Max Mathews and Robert Shaw**, "Scanned Synthesis", ICMC 2000, and **Verplank and
