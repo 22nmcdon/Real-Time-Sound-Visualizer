@@ -562,6 +562,23 @@ inline void noteUnits(Voice& voice, VoiceContext& c, double f, double amp, Cplx 
 //
 // `round` is the quarter turn (polyRound until 16 Nov): the generator always
 // asks it now, and it stays a switch here for the functions' recordings.
+/* A shaper run over the wave's own past before it takes `w`, so its history
+   continues the wave rather than holding what went in before (Shaper::prime
+   says why a step into it clicks through a fold): the plain shape at the
+   kShaperPast phases before `phase`, at `f` hertz, moved to meet `w` where
+   the oscillator or Scan made it something else, so the join has no step.
+   A Poly voice born in step with held ones (24 Nov), and Dyad's and Mono's
+   shapers when a note from silence starts the phase again (9 Dec). */
+inline void runOverPast(Shaper& shp, const Shaping& sh, Shape shape, double phase, double f, double rate,
+                        const WaveTables& bars, double amount, double w) {
+  const double step = std::fabs(f) / rate, now = waveAt(shape, phase, step, bars, amount);
+  for (int k = kShaperPast; k >= 1; k--) {
+    double at = phase - k * kTwoPi * f / rate;
+    at -= kPhaseWrap * std::floor(at / kPhaseWrap);
+    shp.step(waveAt(shape, at, step, bars, amount) + (w - now), sh);
+  }
+}
+
 inline void sound(std::vector<Voice>& voices, const LayerTone& tone, const WaveTables& bars, double amount,
                   double bend, double duck, double dt, double roleGlide, const VoiceFx& vx, VoiceContext& c,
                   bool round = false, double glide = 1, double width = -1, RingTails* tails = nullptr) {
@@ -659,14 +676,7 @@ inline void sound(std::vector<Voice>& voices, const LayerTone& tone, const WaveT
            meet this sample where the oscillator or Scan made it something else,
            so the join has no step; noise has no past and holds its sample. */
         if (tone.noise) voice.shp->prime(w, c.shaping);
-        else {
-          const double step = std::fabs(f) / c.rate, now = waveAt(tone.shape, voice.phase, step, bars, amount);
-          for (int k = kShaperPast; k >= 1; k--) {
-            double at = voice.phase - k * kTwoPi * f / c.rate;
-            at -= kPhaseWrap * std::floor(at / kPhaseWrap);
-            voice.shp->step(waveAt(tone.shape, at, step, bars, amount) + (w - now), c.shaping);
-          }
-        }
+        else runOverPast(*voice.shp, c.shaping, tone.shape, voice.phase, f, c.rate, bars, amount, w);
       } else if (vx.shapeFresh) {
         voice.shp->clear();
       }

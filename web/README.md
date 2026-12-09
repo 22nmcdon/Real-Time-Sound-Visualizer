@@ -9734,3 +9734,30 @@ others, once again still not on poly." `strikeover.py` (the core's pieces) is th
   harmonograph's and Dub echo's are still over Poly's figure, as they were before, and smaller than they
   were but for Acid, where the crossfade's two saws in the resonance read as the slide did.
 
+
+## A note from silence in Dyad and Mono, through a fold (9 Dec)
+
+The owner, on Harmonic tone as loaded: every note struck after a gap clicked in Dyad (and Mono); in a fast
+run only the first did; Poly and Picture nought did not; the Delay repeated it. `fromsilence.py` (the core's
+pieces) is the check. What it found:
+
+- **A fix in one place can open a step in another it never touched.** 2 Dec's lone-note fix starts a note
+  from silence at phase nought (`reswing`). Dyad's and Mono's shapers come *before* the amp envelope, so they
+  run on through the silence with the old phase in their history; the restart stepped their input, and the
+  step came out the shaper's latency later (31 samples, 0.65 ms), when the envelope had opened, where Glow's
+  push on the fold (a gain of about eight) made it a click. Poly never did it because its voices are born
+  with their shaper run over their own past (24 Nov); now Dyad's and Mono's, drawn and heard, are run over
+  the new wave's past at the first sample after a reswing (`runOverPast`, one helper for both). Before: 17
+  clicks above 15 kHz on eleven gapped notes, the both-ways figure 0.80 against Poly's 0.010; after: none,
+  and within a quarter of Poly's figure.
+- **Every passage the click suites played was too fast to find it.** A sixteenth at 240 bpm takes over a
+  sounding note, which keeps the phase running; only a note struck after the release has finished starts it
+  again. Fixtures for an onset need gaps longer than the release, and a check that each note is struck from
+  silence (the piece reads the voice alone in the 5 ms before each).
+- **The both-ways measure cannot see a click in a note from silence when nothing comes before it.** On the
+  voice alone it read the click 0.0008, under its floor, because the 40 ms before the onset are silence and
+  predict nothing; after the rack the Delay's tail gives it a past and it read 0.80. So the piece counts the
+  voice alone above 15 kHz and holds the taps after the rack to Poly's figure.
+- **A loudest moment can be a channel's, and Poly turns a lone note the other way.** The top note's onset
+  reads 0.0105 on Dyad's right and 0.0103 on Poly's right (0.0054 on its left), so the rule is Poly's by a
+  quarter, as clicks.py's low band holds the bank, not Poly's to the bit.

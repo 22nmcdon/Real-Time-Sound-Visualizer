@@ -429,6 +429,15 @@ class Generator {
     for (auto& g : ghosts_) { g.x = 1; g.now = 0; }
     handScale_ = 1; oldScale_ = 1;
     if (slewLeft_ > 0) { slewLeft_ = 0; freqNow_ = freqAim_; }  // a Glide under way is the player's, and goes on
+    /* And the shapers, which ran on through the silence with the old phase in
+       their history (9 Dec, the owner's: every note after a gap clicked on
+       Harmonic tone in Dyad and Mono, not in Poly, and not at Picture nought).
+       Beginning the phase again stepped the wave going into them, and the
+       step came out the shaper's latency later - 31 samples, about 0.65 ms -
+       when the amp envelope had already opened, where the fold the Picture
+       pushes made it a click. They are run over the new wave's own past at
+       the next sample, as a Poly voice's is (runOverPast). */
+    pastDue_ = true;
   }
 
   /* A note struck from silence (2 Dec, the owner's, after "Harmonic tone
@@ -1249,6 +1258,10 @@ class Generator {
         }
         if (vxA_.shapeRun) {
           if (vxA_.shapeFresh) { shapeL_.clear(); shapeR_.clear(); }
+          if (pastDue_ && !a_.noise) {
+            runOverPast(shapeL_, ctx_.shaping, a_.shape, phaseL_, hz, rate_, bars, amount, wl);
+            runOverPast(shapeR_, ctx_.shaping, a_.shape, phaseR_ + phase, hz * ratio, rate_, bars, amount, wr);
+          }
           wl = switchBlend(wl, shapeL_.step(wl, ctx_.shaping), vxA_.shapeW);
           wr = switchBlend(wr, shapeR_.step(wr, ctx_.shaping), vxA_.shapeW);
         }
@@ -1298,6 +1311,12 @@ class Generator {
               double w = hu[s];
               if (vxA_.shapeRun) {
                 if (vxA_.shapeFresh) h.shp.clear();
+                // The heard slots' at their own phases (hu above): the lower note turned, the upper as drawn and turned.
+                if (pastDue_ && !a_.noise) {
+                  const double turn = width * phase;
+                  runOverPast(h.shp, ctx_.shaping, a_.shape, s == 0 ? phaseL_ + turn : s == 1 ? phaseR_ : phaseR_ + turn,
+                              s == 0 ? hz : hz * ratio, rate_, bars, amount, w);
+                }
                 w = switchBlend(w, h.shp.step(w, ctx_.shaping), vxA_.shapeW);
               }
               if (vxA_.crushing) w = crushStep(h.cr, w, a_, vxA_, rate_);
@@ -1310,6 +1329,8 @@ class Generator {
           }
         }
       }
+
+      pastDue_ = false;
 
       if (inMode == 2) {
         const double g = 1 + inDepth * 2 * xin;
@@ -2506,6 +2527,7 @@ class Generator {
   }
   bool freqStarted_ = false;
   bool switchStarted_ = false;  // the page's switchStarted
+  bool pastDue_ = false;  // the shapers to be run over the wave's past at the next sample (reswing says why)
   double freqNow_ = 0;
   // The pitch last asked for, and whether the way to it is a new note's slew (see the loop).
   double freqAim_ = 0, slewFrom_ = 0;
