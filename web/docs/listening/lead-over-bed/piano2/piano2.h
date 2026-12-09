@@ -215,6 +215,7 @@ struct Voice {
   double hK3 = 0, hAlpha3 = 0, hMass = 0, strikeOverride = -1; bool recontactHold = false;
   double lastSep = -1; bool wasOn = false;
   double tStrike = 0, tKnock = 0;   // when the hammer meets the string and the key the keybed, from the voice's start
+  double fitB = 0, fitLa = 0, fitA = 0, fitErr = 0, fitF0 = 0; int fitTo_ = 0;   // round 27: what start() fitted, for the per-key dump (nothing reads them)
   static inline bool fitCache = false;   // round 26: keep the dispersion fit's answers (start(), below)
   static std::map<std::array<double, 5>, double>& fitMemo() { static std::map<std::array<double, 5>, double> m; return m; }
   void start(int k, double vel, double rate, Hammer h, bool withRest, Probe* pr = nullptr) {
@@ -300,6 +301,7 @@ struct Voice {
       if (e < bestE) { bestE = e; bestA = da; }
     }
     if (fitCache && bestE >= 0) fitMemo()[fitKey] = bestA;
+    fitB = B; fitLa = la; fitA = bestA; fitErr = bestE; fitTo_ = fitTo; fitF0 = f0;   // round 27: kept for the per-key dump (read only)
     // The units: a lone string's two polarisations, or two or three strings.
     struct Spec { double cents, w, share, offset; };
     std::vector<Spec> specs;

@@ -42,6 +42,13 @@ every voice's start, and a pure function of five numbers, so the engine keeps it
 most of its 0.2 s of set-up natively. With the cache off, every earlier round runs as it did: round 25's renderer gives the same output
 to the bit before and after.
 
+## Round 27's switches
+
+Four switches act on C5 and C#5 at the next note: their trims, their voicing or their hammer from the neighbours (on the line from
+B4's to D5's), and the proposed fix, their trim moved onto the fundamental. They are one engine value, switch 16, a bit each.
+`piano27/README.md` has why. `test26.py` holds each to move the sound. It also holds the thud to stand out as built and to sit level
+with the proposed fix, with its null.
+
 ## When each switch acts
 
 | At once | At the next note | Restarts the instrument (sounding notes stop) |
@@ -52,7 +59,7 @@ The trims, the voicing, the hammer and brightness are set as a voice starts in t
 sounding. The listening point's microphone weights, lid and room are built with the engine. A new engine is quick, about 5 ms natively,
 because the dispersion fits are kept between engines.
 
-## The tests (`test26.py`, 62 checks, each with its null)
+## The tests (`test26.py`, 71 checks since round 27, each with its null)
 
 - **Parity.** Three sequences (the mid figure, the top figure and a pedalled chord), at both points.
   - The native engine, in 128-frame blocks, matches round 25's offline renderer to the bit, at every sequence and point. Null: the ring

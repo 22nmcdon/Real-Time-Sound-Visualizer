@@ -81,6 +81,7 @@ struct Sw {
   double onsetG = 1;        // every note's first 30 ms (round 24's onset24)
   double feltK = 1, mass = 1, brightDb = 0;   // the hammer's felt stiffness and mass, scaled; brightness added to the base's shelf (dB); at the next note-on
   int solo = 0;             // 0 the whole sound, 1 the string only, 2 the thump only, 3 the knock only, 4 the ring only, 5 the room only
+  int fix27 = 0;            // round 27: C5 and C#5 given their neighbours' (B4's and D5's, by a straight line): 1 the loudness trims, 2 the treble voicing, 4 the hammer; 8 their trim moved onto the fundamental (the proposed fix); at the next note-on
 };
 struct Ctl {
   std::string model; double fs = 44100;
@@ -212,6 +213,11 @@ Gen engineRun(Ctl* ctl) {
   // The trim at a velocity: linear between 40, 80 and 110, held beyond them.
   auto trimAt = [&](int key, int vel) {
     const auto& VT = SW.trims == 2 ? vtSm : SW.trims == 3 ? vtRe : vt;   // Round 26
+    auto one = [&](int kk) { const auto it = VT.find(kk); if (it == VT.end()) return 0.0; const auto& t = it->second;
+      if (vel <= 40) return t[0]; if (vel >= 110) return t[2];
+      return vel <= 80 ? t[0] + (t[1] - t[0]) * (vel - 40) / 40.0 : t[1] + (t[2] - t[1]) * (vel - 80) / 30.0; };
+    if ((SW.fix27 & 1) && (key == 72 || key == 73)) { const double w = (key - 71) / 3.0; return (1 - w) * one(71) + w * one(74); }   // Round 27
+    return one(key);
     const auto it = VT.find(key); if (it == VT.end()) return 0.0; const auto& t = it->second;
     if (vel <= 40) return t[0]; if (vel >= 110) return t[2];
     return vel <= 80 ? t[0] + (t[1] - t[0]) * (vel - 40) / 40.0 : t[1] + (t[2] - t[1]) * (vel - 80) / 30.0; };
@@ -413,6 +419,10 @@ Gen engineRun(Ctl* ctl) {
       if (a != hr.end() && b != hr.end()) { v.hK3 = std::sqrt(a->second[0] * b->second[0]); v.hP = 0.5 * (a->second[1] + b->second[1]); v.hAlpha3 = 0.5 * (a->second[2] + b->second[2]);
                                             v.hMass = 0.5 * (a->second[3] + b->second[3]); v.strikeOverride = 0.5 * (a->second[4] + b->second[4]); }
     }
+    if ((SW.fix27 & 4) && (key == 72 || key == 73) && hr.count(71) && hr.count(74)) {   // Round 27: the hammer by a line from B4's to D5's (K by its log)
+      const auto& a = hr.at(71); const auto& b = hr.at(74); const double w = (key - 71) / 3.0;
+      v.hK3 = std::exp((1 - w) * std::log(a[0]) + w * std::log(b[0])); v.hP = (1 - w) * a[1] + w * b[1]; v.hAlpha3 = (1 - w) * a[2] + w * b[2];
+      v.hMass = (1 - w) * a[3] + w * b[3]; v.strikeOverride = (1 - w) * a[4] + w * b[4]; }
     if (feltK17 * SW.feltK != 1) v.hK3 *= feltK17 * SW.feltK;
     if (hMass21 * SW.mass != 1) v.hMass *= hMass21 * SW.mass;   // Round 26: the hammer switches
     if (hExp21 != 0) { v.hK3 *= std::pow(1e-3, -hExp21); v.hP += hExp21; }   // round 17's 3: the brightness control as the felt's stiffness, every hammer's K scaled
@@ -616,6 +626,7 @@ Gen engineRun(Ctl* ctl) {
       if (keyKnock && (kkT24 || SW.knockPublished)) l.kk.t0 = std::clamp(12.0 - 15.0 * (speedOf(n.vel) - 1.0) / 4.0, 0.0, 35.0) * 1e-3;
       if (thumpLp24 > 0) l.thLp24.make(fs, std::min(thumpLp24, 0.7 * piano::hzOf(n.key)), false);
       { const auto& TD = SW.tone == 2 ? toneSm : toneDb; const auto t = TD.find(setK(n.key)); double db = (SW.tone != 1 && t != TD.end() ? t->second : 0.0) + toneAll;   // Round 26
+        if ((SW.fix27 & 2) && SW.tone != 1 && (n.key == 72 || n.key == 73) && TD.count(71) && TD.count(74)) { const double w = (n.key - 71) / 3.0; db = (1 - w) * TD.at(71) + w * TD.at(74) + toneAll; }   // Round 27
         if (toneNb18 && keyOKx(n.key)) { const auto a = toneDb.find(n.key - 1), b = toneDb.find(n.key + 1); if (a != toneDb.end() && b != toneDb.end()) db = 0.5 * (a->second + b->second) + toneAll; } l.tG = db != 0 ? std::pow(10.0, db / 40) - 1 : 0.0; }   // half the dB in each of two shelves
       if (brightDb != 0) l.bright.make(fs, 1800, brightDb + SW.brightDb, true);   // Round 26: the brightness switch added
       if (atkHb18 != 0 && keyOKx(n.key)) { l.atk.make(fs, 2000, atkHb18, true); l.atkOn = true; }   // round 18: the attack's high band cut, 40 ms, faded by 80
@@ -636,6 +647,9 @@ Gen engineRun(Ctl* ctl) {
       if ((trimNb16 || SW.trims == 1) && keyOK(n.key)) l.g = l.gs;   // Round 26: "flat", each key at its neighbours'
       if (std::find(fund19.begin(), fund19.end(), n.key) != fund19.end()) {   // round 19's diagnosis: the trim moved onto the fundamental
         const double db = 20 * std::log10(l.g / l.gs); l.g = l.gs; l.fund.make(fs, piano::hzOf(n.key), db, 4.0); l.fundOn = true; }   // round 16's diagnosis: the whole voice at its neighbours' trim, not only its thump
+      if ((SW.fix27 & 8) && (n.key == 72 || n.key == 73) && !l.fundOn) {   // Round 27: the voice at the trim on B4's and D5's line, the rest of its own a peak at f0
+        const double w = (n.key - 71) / 3.0, lineDb = piano4::trimDb(n.key) + (1 - w) * trimAt(71, n.vel) + w * trimAt(74, n.vel), gl = std::pow(10.0, lineDb / 20);
+        const double db = 20 * std::log10(l.g / gl); l.g = gl; l.fund.make(fs, piano::hzOf(n.key), db, 4.0); l.fundOn = true; }
       live.push_back(std::move(l)); next++; changed = true;
     }
     double mono = 0, kn = 0, knR = 0, fin = 0, xr[piano7::Regions::kPoints] = {}, regDrive[3] = {}, blow25 = 0;

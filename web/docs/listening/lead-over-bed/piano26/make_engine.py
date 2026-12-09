@@ -43,6 +43,7 @@ struct Sw {
   double onsetG = 1;        // every note's first 30 ms (round 24's onset24)
   double feltK = 1, mass = 1, brightDb = 0;   // the hammer's felt stiffness and mass, scaled; brightness added to the base's shelf (dB); at the next note-on
   int solo = 0;             // 0 the whole sound, 1 the string only, 2 the thump only, 3 the knock only, 4 the ring only, 5 the room only
+  int fix27 = 0;            // round 27: C5 and C#5 given their neighbours' (B4's and D5's, by a straight line): 1 the loudness trims, 2 the treble voicing, 4 the hammer; 8 their trim moved onto the fundamental (the proposed fix); at the next note-on
 };
 struct Ctl {
   std::string model; double fs = 44100;
@@ -102,6 +103,11 @@ rep('''  const auto vt = table("vt_", named("vt=")), hm''', '''  const auto vtSm
   const auto vt = table("vt_", named("vt=")), hm''')
 rep('''    const auto it = vt.find(key); if (it == vt.end()) return 0.0; const auto& t = it->second;''',
     '''    const auto& VT = SW.trims == 2 ? vtSm : SW.trims == 3 ? vtRe : vt;   // Round 26
+    auto one = [&](int kk) { const auto it = VT.find(kk); if (it == VT.end()) return 0.0; const auto& t = it->second;
+      if (vel <= 40) return t[0]; if (vel >= 110) return t[2];
+      return vel <= 80 ? t[0] + (t[1] - t[0]) * (vel - 40) / 40.0 : t[1] + (t[2] - t[1]) * (vel - 80) / 30.0; };
+    if ((SW.fix27 & 1) && (key == 72 || key == 73)) { const double w = (key - 71) / 3.0; return (1 - w) * one(71) + w * one(74); }   // Round 27
+    return one(key);
     const auto it = VT.find(key); if (it == VT.end()) return 0.0; const auto& t = it->second;''')
 rep('      if (trimNb16 && keyOK(n.key)) l.g = l.gs;', '      if ((trimNb16 || SW.trims == 1) && keyOK(n.key)) l.g = l.gs;   // Round 26: "flat", each key at its neighbours\'')
 # the treble voicing (at the next note-on)
@@ -109,11 +115,24 @@ rep('''    if (!tin) { std::fprintf(stderr, "no tone table\\n"); co_return; } in
     '''    if (!tin) { std::fprintf(stderr, "no tone table\\n"); co_return; } int k; double d; while (tin >> k >> d) toneDb[k] = d; }
   std::map<int, double> toneSm; { TableIn tsm("tables/tone_s23.txt"); int k; double d; while (tsm >> k >> d) toneSm[k] = d; }   // Round 26: the smoothed voicing''')
 rep('''      { const auto t = toneDb.find(setK(n.key)); double db = (t != toneDb.end() ? t->second : 0.0) + toneAll;''',
-    '''      { const auto& TD = SW.tone == 2 ? toneSm : toneDb; const auto t = TD.find(setK(n.key)); double db = (SW.tone != 1 && t != TD.end() ? t->second : 0.0) + toneAll;   // Round 26''')
+    '''      { const auto& TD = SW.tone == 2 ? toneSm : toneDb; const auto t = TD.find(setK(n.key)); double db = (SW.tone != 1 && t != TD.end() ? t->second : 0.0) + toneAll;   // Round 26
+        if ((SW.fix27 & 2) && SW.tone != 1 && (n.key == 72 || n.key == 73) && TD.count(71) && TD.count(74)) { const double w = (n.key - 71) / 3.0; db = (1 - w) * TD.at(71) + w * TD.at(74) + toneAll; }   // Round 27''')
 # brightness and the hammer (at the next note-on)
 rep('      if (brightDb != 0) l.bright.make(fs, 1800, brightDb, true);', '      if (brightDb != 0) l.bright.make(fs, 1800, brightDb + SW.brightDb, true);   // Round 26: the brightness switch added')
 rep('    if (feltK17 != 1) v.hK3 *= feltK17;\n    if (hMass21 != 1) v.hMass *= hMass21;',
-    '    if (feltK17 * SW.feltK != 1) v.hK3 *= feltK17 * SW.feltK;\n    if (hMass21 * SW.mass != 1) v.hMass *= hMass21 * SW.mass;   // Round 26: the hammer switches')
+    '''    if ((SW.fix27 & 4) && (key == 72 || key == 73) && hr.count(71) && hr.count(74)) {   // Round 27: the hammer by a line from B4's to D5's (K by its log)
+      const auto& a = hr.at(71); const auto& b = hr.at(74); const double w = (key - 71) / 3.0;
+      v.hK3 = std::exp((1 - w) * std::log(a[0]) + w * std::log(b[0])); v.hP = (1 - w) * a[1] + w * b[1]; v.hAlpha3 = (1 - w) * a[2] + w * b[2];
+      v.hMass = (1 - w) * a[3] + w * b[3]; v.strikeOverride = (1 - w) * a[4] + w * b[4]; }
+    if (feltK17 * SW.feltK != 1) v.hK3 *= feltK17 * SW.feltK;\n    if (hMass21 * SW.mass != 1) v.hMass *= hMass21 * SW.mass;   // Round 26: the hammer switches''')
+# Round 27's proposed fix (switch 16, bit 8): C5's and C#5's loudness trim moved off the whole voice onto its fundamental (as round 19's
+# fund19 did, but to the line B4's and D5's trims make, not to the seven keys' median, which sits 8 dB over it): the voice at the line, the
+# difference a peak at f0 (Q 4), so the dip at the fundamental is still filled and the blow's own low end is not lifted 15 dB with it.
+rep('      live.push_back(std::move(l)); next++; changed = true;',
+    '''      if ((SW.fix27 & 8) && (n.key == 72 || n.key == 73) && !l.fundOn) {   // Round 27: the voice at the trim on B4's and D5's line, the rest of its own a peak at f0
+        const double w = (n.key - 71) / 3.0, lineDb = piano4::trimDb(n.key) + (1 - w) * trimAt(71, n.vel) + w * trimAt(74, n.vel), gl = std::pow(10.0, lineDb / 20);
+        const double db = 20 * std::log10(l.g / gl); l.g = gl; l.fund.make(fs, piano::hzOf(n.key), db, 4.0); l.fundOn = true; }
+      live.push_back(std::move(l)); next++; changed = true;''')
 # the knock's timing (at the next note-on)
 rep('      if (keyKnock && kkT24) l.kk.t0', '      if (keyKnock && (kkT24 || SW.knockPublished)) l.kk.t0')
 # every onset (at once)

@@ -1,5 +1,5 @@
 <title>Study Piano Bench</title>
-<meta name="claude:search" content="A playable study piano: a physical-model grand piano running in the browser, played from the computer keyboard, the on-screen keys or a MIDI keyboard. Every part of the model the knock study took apart has a switch beside the keys - the thump, the keybed knock, the sympathetic ring, the room, the trims, the hammer - and a solo for each part, with a line of the active switches to copy. A workbench for finding a sound by ear.">
+<meta name="claude:search" content="A playable study piano: a physical-model grand piano running in the browser, played from the computer keyboard, the on-screen keys or a MIDI keyboard. Every part of the model the knock study took apart has a switch beside the keys - the thump, the keybed knock, the sympathetic ring, the room, the trims, the hammer, and the C5 and C#5 suspects with a proposed fix - and a solo for each part, with a line of the active switches to copy. A workbench for finding a sound by ear.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* VOICE work: a technician's bench, plain and exact
@@ -107,6 +107,10 @@ const SW = [
   {k:"bright", id:14, t:"Brightness", p:"Added to the base's shelf at 1.8 kHz on every voice. From the next note.", r:[-12,12,0,"dB"]},
   {k:"solo", id:15, t:"Solo", p:"Hear one part alone. The string, the thump and the knock dry; the ring and the room as the whole sound drives them.",
    o:[["Whole",0,"whole"],["String",1,"solo string"],["Thump",2,"solo thump"],["Knock",3,"solo knock"],["Ring",4,"solo ring"],["Room",5,"solo room"]]},
+  {k:"fixF", bit:8, t:"C5 and C#5: trim on the fundamental (the proposed fix)", p:"Round 27: their loudness trim lifts the whole string 15 dB over B4 and D5, its blow's low thud with it. Fixed: the string at its neighbours' level, the extra only on the fundamental. From the next note.", o:[["As is",0,"C5/C#5 trim as is"],["Fixed",1,"C5/C#5 trim on the fundamental"]]},
+  {k:"fixT", bit:1, t:"C5 and C#5: trims from the neighbours", p:"Round 27's suspect: their loudness trims on the line from B4's to D5's (they then sound weaker at the player). From the next note.", o:[["As is",0,"C5/C#5 trims as is"],["Neighbours'",1,"C5/C#5 trims from neighbours"]]},
+  {k:"fixV", bit:2, t:"C5 and C#5: voicing from the neighbours", p:"Round 27's suspect: their treble voicing (on its -15 dB floor) on the line from B4's to D5's. From the next note.", o:[["As is",0,"C5/C#5 voicing as is"],["Neighbours'",1,"C5/C#5 voicing from neighbours"]]},
+  {k:"fixH", bit:4, t:"C5 and C#5: hammer from the neighbours", p:"Round 27's suspect: their hammer (felt, mass, strike point) on the line from B4's to D5's. From the next note.", o:[["As is",0,"C5/C#5 hammer as is"],["Neighbours'",1,"C5/C#5 hammer from neighbours"]]},
   {k:"point", t:"Listening point", p:"Where you hear from: at the keys, or ten metres out. Changing it starts a new instrument (sounding notes stop).", o:[["Player","playerR","player"],["Audience","audR","audience"]]},
 ];
 const state = {}; SW.forEach(s => state[s.k] = s.o ? s.o[s.d || 0][1] : s.r[2]);
@@ -127,8 +131,10 @@ function show() {
     .map(s => s.o ? s.o.find(o => o[1] === state[s.k])[2] : s.t.toLowerCase() + " " + fmt(s, state[s.k]));
   $("line").textContent = words.length ? words.join(", ") : "the base";
 }
-function send(s) { if (node && s.id !== undefined) node.port.postMessage({type:"switch", id:s.id, value:state[s.k]}); }
-function allSwitches() { return SW.filter(s => s.id !== undefined).map(s => [s.id, state[s.k]]); }
+// Round 27's four C5/C#5 switches are one engine value (api.cpp's switch 16), a bit each.
+const fixMask = () => SW.filter(s => s.bit).reduce((m, s) => m | (state[s.k] ? s.bit : 0), 0);
+function send(s) { if (!node) return; if (s.bit) node.port.postMessage({type:"switch", id:16, value:fixMask()}); else if (s.id !== undefined) node.port.postMessage({type:"switch", id:s.id, value:state[s.k]}); }
+function allSwitches() { return SW.filter(s => s.id !== undefined).map(s => [s.id, state[s.k]]).concat([[16, fixMask()]]); }
 function model() { return MODEL.replace("mic=playerR", "mic=" + state.point); }
 grid.addEventListener("input", e => {
   const s = SW.find(x => x.k === e.target.name || x.k === e.target.id); if (!s) return;

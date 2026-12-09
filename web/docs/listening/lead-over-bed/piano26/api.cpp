@@ -62,7 +62,7 @@ EXPORT(setSwitch) void setSwitch(int id, double v) {
     case 6: s.earlyOff = i; break;        case 7: s.tailOff = i; break;        case 8: s.duplexOff = i; break;
     case 9: s.trims = i; break;           case 10: s.tone = i; break;          case 11: s.onsetG = v; break;
     case 12: s.feltK = v; break;          case 13: s.mass = v; break;          case 14: s.brightDb = v; break;
-    case 15: s.solo = i; break;           default: break;
+    case 15: s.solo = i; break;           case 16: s.fix27 = i; break;        default: break;
   }
 }
 EXPORT(process) float* process(int frames) {

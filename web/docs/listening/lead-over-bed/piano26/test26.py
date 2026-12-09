@@ -94,7 +94,10 @@ SWITCHES = [("thump new", "0=1"), ("thump off", "0=2"), ("new thump -25", "0=1,1
             ("room early off", "6=1"), ("room tail off", "7=1"), ("duplex off", "8=1"), ("trims flat", "9=1"), ("trims smoothed", "9=2"), ("trims refit", "9=3"),
             ("voicing flat", "10=1"), ("voicing smoothed", "10=2"), ("onset -3", "11=0.708"), ("onset -6", "11=0.501"), ("onset -9", "11=0.355"),
             ("felt 0.5", "12=0.5"), ("felt 2", "12=2"), ("mass 0.7", "13=0.7"), ("mass 1.5", "13=1.5"), ("bright -6", "14=-6"), ("bright +6", "14=6"),
-            ("solo string", "15=1"), ("solo thump", "15=2"), ("solo knock", "15=3"), ("solo ring", "15=4"), ("solo room", "15=5")]
+            ("solo string", "15=1"), ("solo thump", "15=2"), ("solo knock", "15=3"), ("solo ring", "15=4"), ("solo room", "15=5"),
+            # round 27's: C5 and C#5 (the fixture's C5 is struck in both figures)
+            ("C5/C#5 trims from the neighbours", "16=1"), ("C5/C#5 voicing from the neighbours", "16=2"), ("C5/C#5 hammer from the neighbours", "16=4"),
+            ("C5/C#5 trim on the fundamental (the proposed fix)", "16=8")]
 def switches():
     n = fig(60) + [(t + 3.0, d, k, v) for t, d, k, v in fig(72)]; p = [("pedal", 3.0, 1.0)]; secs = 6.5
     base = api(MODEL, n, p, secs); out = {}
@@ -122,6 +125,19 @@ def solos():
             else: RESULTS["solos sum at the player (reported, not held: the occlusion stage follows the level), thump %s" % ("new" if th else "old")] = {"ok": True, "detail": "%.1f dB" % err}; print("     player sum, thump", th, "%.1f dB" % err)
     return out
 
+def thud():
+    """Round 27: what the owner heard in the string solo - C5's and C#5's first 40 ms under 0.7 f0 over B4's and D5's - must stand out as
+    built and must not with the proposed fix; its null, B4 made 15 dB louder in the analysis, must read as standing out."""
+    sys.path.insert(0, os.path.join(LOB, "piano27")); import measure27 as M
+    for pt, model in (("player", MODEL), ("audience", AUD)):
+        for fix, want in (("16=0", "out"), ("16=8", "in")):
+            r = {k: M.lowband(M.render(model, k, "15=1," + fix), k) for k in (70, 71, 72, 73, 74)}
+            so = {k: r[k] - 0.5 * (r[71] + r[74]) for k in (72, 73)}
+            if want == "out": check("thud stands out as built, %s" % pt, min(so.values()) > 6, "C5 %+.1f, C#5 %+.1f dB over B4/D5 (both must be over 6)" % (so[72], so[73]))
+            else: check("thud level with the neighbours, proposed fix, %s" % pt, max(abs(v) for v in so.values()) < 3, "C5 %+.1f, C#5 %+.1f dB (both within 3)" % (so[72], so[73]))
+            if pt == "player" and fix == "16=0":
+                w = r[71] + 15 - 0.5 * (r[70] + r[72]); check("thud null: B4 made 15 dB louder reads as standing out", w > 0, "%+.1f dB over A#4/C5" % w)
+
 def cost(url):
     heavy = [[0, 1], [3, 1], [11, 0.501]]
     runs = [{"voices": 0, "seconds": 30, "label": "idle"}] + [{"voices": v, "seconds": 30, "label": "base"} for v in (8, 16, 32)] + [
@@ -140,7 +156,7 @@ def cost(url):
 
 def main():
     url = serve()
-    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); parity(url); RESULTS["_cost"] = cost(url)
+    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); parity(url); RESULTS["_cost"] = cost(url)
     json.dump(RESULTS, open(os.path.join(HERE, "test26.json"), "w"), indent=1, default=float)
     print("%d checks, %d failed" % (len([k for k in RESULTS if not k.startswith("_")]), len(FAILS)))
     sys.exit(1 if FAILS else 0)
