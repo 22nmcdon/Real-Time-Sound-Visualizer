@@ -124,11 +124,12 @@ struct Room15 {
 struct Damper {
   double h = 1, hv = 0, env = 0, ePrev = 0, buzzLp = 0; bool wasClear = true; int landN = 0; double landAmp = 0; uint32_t seed = 12345u;
   static constexpr double kFullMm = 1.2, kSoft = 0.15;   // the pedal's full gap (mm); the rub's softness, a share of the gap
+  static inline bool noBounce = false;   // round 18's diagnosis (off: round 15 to the bit): the damper lands critically damped, no bounce
   // target: 0 resting on the string, 1 the pedal fully down, 10 a key's lift (well clear). Returns the rub q in [0, 1].
   double step(piano2::Voice& v, double target, double fs) {
     // the lag: up fast (15 ms), down a little faster (8 ms) with a bounce, as a damped spring
-    const double tau = target > h ? 0.015 : 0.008, w0 = 1 / tau, zeta = target > h ? 1.0 : 0.55;
-    hv += (w0 * w0 * (target - h) - 2 * zeta * w0 * hv) / fs; h += hv / fs; if (h < 0) { h = 0; hv = -0.3 * hv; }
+    const double tau = target > h ? 0.015 : 0.008, w0 = 1 / tau, zeta = target > h || noBounce ? 1.0 : 0.55;
+    hv += (w0 * w0 * (target - h) - 2 * zeta * w0 * hv) / fs; h += hv / fs; if (h < 0) { h = 0; hv = noBounce ? 0.0 : -0.3 * hv; }
     double y = 0; for (const auto& st : v.u) if (st.share >= 0.5) y = std::max(y, std::fabs(st.y - st.offset));
     const double a = std::exp(-1.0 / (0.004 * fs)); env = std::max(y, a * env);
     const double gap = h * kFullMm * 1e-3;

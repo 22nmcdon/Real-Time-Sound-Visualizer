@@ -12,6 +12,10 @@ damper moving the gain only, or the low pass only) and `feltk=` (every hammer's 
 round 16's best to the bit. `squeak17.py` tracks each partial's pitch through a release; `legato17.py` reads each released note at its
 own partials under the sounding one. No recording, excerpt or curve from one is in this folder or the model.
 
+**After the owner listened (9 Dec): the squeak is still there, "exactly the same".** The glide this round measured and removed was real, but it is
+not the sound the owner hears. The check agreed with the ear on where (high keys, at the release, moved by the pedal) and not on what. A check that the owner's problem passes
+is not proof that the owner's problem is gone. Round 18 looks for the sound by taking parts out one at a time, by ear and by measure, before fixing anything.
+
 Found on the way:
 
 - **The squeak was the damper's loop filter moving the pitch**, as the brief predicted: through the damped decay the fundamental fell

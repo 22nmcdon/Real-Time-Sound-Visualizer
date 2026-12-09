@@ -1794,6 +1794,9 @@ control at seven positions at both points and three velocities, and C5 in the ve
 Costs, per cent of a core. A pedalled passage at 16, 32 and 64 voices: round 16's best 41.9, 49.7 and 60.1; round 17's 42.4, 49.7 and 62.8. Rung 1 over the
 base: +0.4 with 16 voices held, +0.25 over 40 staccato releases.
 
+**The owner's answer: the squeak is unchanged.** The glide was real and is gone, but it was not the sound. The check agreed with the ear on where, not on what.
+A check that the owner's problem passes is not proof that the problem is gone.
+
 Questions for the owner on the page:
 - Blind, which do you prefer?
 - Is the squeak gone?
