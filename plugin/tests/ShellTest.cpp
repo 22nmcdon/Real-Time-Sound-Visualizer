@@ -2562,10 +2562,12 @@ int main() {
     juce::AudioBuffer<float> buf(2, block);
     // Ten, then since 5b the clock's twelve and the face's picture, and since 18 Nov the drawn envelopes' five places, read below;
     // since 19 Nov each LFO's drawn levels after them (Instrument::lfoLevels), read at the end of this block;
-    // since 23 Nov each hand's newest note's velocity (Instrument::envelopeStruck); since 24 Nov the voice budget, last.
+    // since 23 Nov each hand's newest note's velocity (Instrument::envelopeStruck); since 24 Nov the voice budget; since 8 Dec
+    // the Rotary's rotors (Instrument::rotorsServed), last, read at the end of this block.
     constexpr std::size_t kPlacesAt = 10 + scope::Instrument::kClockServed + scope::Instrument::kFaceServed;
     constexpr std::size_t kBudgetAt = kPlacesAt + 5 + scope::Instrument::kLfoLevels + 2;
-    constexpr std::size_t kLfosBin = (kBudgetAt + scope::Instrument::kBudgetServed) * sizeof(double);
+    constexpr std::size_t kRotorsAt = kBudgetAt + scope::Instrument::kBudgetServed;
+    constexpr std::size_t kLfosBin = (kRotorsAt + scope::Instrument::kRotorsServed) * sizeof(double);
     const auto placesServed = [&] {
       const auto r = scopeResource("/lfos.bin", osc);
       std::array<double, 5> v {};
@@ -2740,6 +2742,24 @@ int main() {
     check("a chord of eight at seven drawbar copies: seven asked, fewer served as playing",
           heavy[0] == 7 && heavy[1] >= 1 && heavy[1] < 7, num(heavy[0]) + " asked, " + num(heavy[1]) + " playing");
     check("null: one note of it, all seven play", light[0] == 7 && light[1] == 7, num(light[0]) + " asked, " + num(light[1]) + " playing");
+    /* And last (8 Dec) the Rotary's rotors: the horn's and the drum's rates
+       and angles, each -1 while the rack holds no Rotary, as the base's does
+       not. Read where the packet ends, so a packet that put them anywhere
+       else, or left them out, reads the budget or nothing there; the null
+       is the processor's own reading, which must be the same four. */
+    const auto rr = scopeResource("/lfos.bin", osc);
+    std::array<double, scope::Instrument::kRotorsServed> rotorsTail {};
+    if (rr && rr->data.size() == kLfosBin) std::memcpy(rotorsTail.data(), rr->data.data() + kRotorsAt * sizeof(double), sizeof rotorsTail);
+    const auto rotorsNow = osc.rotorsServed();
+    check("and last the Rotary's rotors, each -1 with none in the rack, as the processor reads them",
+          rr && rr->data.size() == kLfosBin && rotorsTail == rotorsNow
+          && std::all_of(rotorsTail.begin(), rotorsTail.end(), [](double v) { return v == -1; }),
+          num(rotorsTail[0]) + " " + num(rotorsTail[1]) + " " + num(rotorsTail[2]) + " " + num(rotorsTail[3]));
+    std::array<double, scope::Instrument::kRotorsServed> budgetThere {};
+    if (rr && rr->data.size() == kLfosBin) std::memcpy(budgetThere.data(), rr->data.data() + kBudgetAt * sizeof(double), sizeof budgetThere);
+    check("null: read a place earlier, where the budget is, the same four are not there",
+          !std::all_of(budgetThere.begin(), budgetThere.end(), [](double v) { return v == -1; }),
+          num(budgetThere[0]) + " " + num(budgetThere[1]));
   }
 
   std::printf("\n--- the picture's grid and the fade's gains (5b's second half) ---\n");

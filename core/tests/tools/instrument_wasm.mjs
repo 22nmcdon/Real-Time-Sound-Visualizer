@@ -22,7 +22,7 @@ const bytes = process.env.WASM_FILE ? new Uint8Array(fs.readFileSync(process.env
   return Uint8Array.from(Buffer.from(page.slice(at + 22, page.indexOf("\"/* WASM_CORE_END */", at)), "base64"));
 })();
 // SERVED_LENGTH since the readings went as typed-array packets (testing, 1 Dec): the brain's reads size them by it.
-const makeWasmBrain = new Function('"use strict";\n' + definition("SERVED_LENGTH") + definition("makeWasmBrain") + "\nreturn makeWasmBrain;")();
+const makeWasmBrain = new Function('"use strict";\n' + definition("SERVED_LENGTH") + definition("ROTORS_SERVED") + definition("makeWasmBrain") + "\nreturn makeWasmBrain;")();
 const module = new WebAssembly.Module(bytes);
 
 // %.9g, as the C library writes it, so a float reads the same from both sides.
