@@ -1,0 +1,1263 @@
+{
+ "measures": {
+  "search": {
+   "rows": [
+    {
+     "clip": "mid-2",
+     "point": "pl",
+     "label": 2,
+     "features": {
+      "r19 first 10 ms against the others (the null)": 0.848831768713108,
+      "jump, first 10 ms over the 30 ms before": 1.8745455244673828,
+      "jump under 0.8 f0, first 30 ms": 2.0026666095937884,
+      "jump 0.8 f0 to 1.5 kHz, first 30 ms": 9.556108949296,
+      "jump 2 to 8 kHz, first 30 ms": 27.98173003869057,
+      "attack over body, first 10 ms over 0.2 to 0.4 s": 3.922952651943561,
+      "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": 3.218754838765012
+     }
+    },
+    {
+     "clip": "mid-2",
+     "point": "au",
+     "label": 2,
+     "features": {
+      "r19 first 10 ms against the others (the null)": 2.751426216213247,
+      "jump, first 10 ms over the 30 ms before": 4.610964555283143,
+      "jump under 0.8 f0, first 30 ms": 3.525972135880192,
+      "jump 0.8 f0 to 1.5 kHz, first 30 ms": 13.421132961042968,
+      "jump 2 to 8 kHz, first 30 ms": 27.414384077330332,
+      "attack over body, first 10 ms over 0.2 to 0.4 s": -5.224821253187784,
+      "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": -7.952327313657449
+     }
+    },
+    {
+     "clip": "mid-1",
+     "point": "pl",
+     "label": 2,
+     "features": {
+      "r19 first 10 ms against the others (the null)": 0.3186008903027755,
+      "jump, first 10 ms over the 30 ms before": 3.901156698663975,
+      "jump under 0.8 f0, first 30 ms": 5.160526073038991,
+      "jump 0.8 f0 to 1.5 kHz, first 30 ms": 2.4042412723699407,
+      "jump 2 to 8 kHz, first 30 ms": 23.09220608281956,
+      "attack over body, first 10 ms over 0.2 to 0.4 s": 8.57444154062933,
+      "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": 2.121925486403171
+     }
+    },
+    {
+     "clip": "mid-1",
+     "point": "au",
+     "label": 2,
+     "features": {
+      "r19 first 10 ms against the others (the null)": 0.7217745631027128,
+      "jump, first 10 ms over the 30 ms before": -0.503537010946868,
+      "jump under 0.8 f0, first 30 ms": 1.0897657259227849,
+      "jump 0.8 f0 to 1.5 kHz, first 30 ms": 3.5824274596194527,
+      "jump 2 to 8 kHz, first 30 ms": 22.849791030337286,
+      "attack over body, first 10 ms over 0.2 to 0.4 s": -3.0880028025909674,
+      "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": -2.4916610143606697
+     }
+    },
+    {
+     "clip": "mid+0",
+     "point": "pl",
+     "label": 2,
+     "features": {
+      "r19 first 10 ms against the others (the null)": 2.8465101240927737,
+      "jump, first 10 ms over the 30 ms before": 4.73706783390962,
+      "jump under 0.8 f0, first 30 ms": 1.9366643234120389,
+      "jump 0.8 f0 to 1.5 kHz, first 30 ms": 14.811831545029825,
+      "jump 2 to 8 kHz, first 30 ms": 23.384479927805913,
+      "attack over body, first 10 ms over 0.2 to 0.4 s": 7.140953578842467,
+      "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": -1.1042534333670773
+     }
+    },
+    {
+     "clip": "mid+0",
+     "point": "au",
+     "label": 2,
+     "features": {
+      "r19 first 10 ms against the others (the null)": 10.284973746691815,
+      "jump, first 10 ms over the 30 ms before": 8.385093990046403,
+      "jump under 0.8 f0, first 30 ms": 3.7697360858810995,
+      "jump 0.8 f0 to 1.5 kHz, first 30 ms": 7.935559229456132,
+      "jump 2 to 8 kHz, first 30 ms": 31.40843782248274,
+      "attack over body, first 10 ms over 0.2 to 0.4 s": 11.220917788822181,
+      "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": -9.424130932841571
+     }
+    },
+    {
+     "clip": "mid+1",
+     "point": "pl",
+     "label": 1,
+     "features": {
+      "r19 first 10 ms against the others (the null)": 0.2153936146735056,
+      "jump, first 10 ms over the 30 ms before": 5.363086025394303,
+      "jump under 0.8 f0, first 30 ms": 3.0595286071777963,
+      "jump 0.8 f0 to 1.5 kHz, first 30 ms": 9.75551777087238,
+      "jump 2 to 8 kHz, first 30 ms": 23.529716661385926,
+      "attack over body, first 10 ms over 0.2 to 0.4 s": 7.062608841271093,
+      "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": -8.628021954411665
+     }
+    },
+    {
+     "clip": "mid+1",
+     "point": "au",
+     "label": 1,
+     "features": {
+      "r19 first 10 ms against the others (the null)": 12.160476845930887,
+      "jump, first 10 ms over the 30 ms before": 4.37624808717262,
+      "jump under 0.8 f0, first 30 ms": 4.122454860775498,
+      "jump 0.8 f0 to 1.5 kHz, first 30 ms": 5.289838678288056,
+      "jump 2 to 8 kHz, first 30 ms": 26.381434973557198,
+      "attack over body, first 10 ms over 0.2 to 0.4 s": 5.834742705248452,
+      "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": -16.66372594391745
+     }
+    },
+    {
+     "clip": "mid+2",
+     "point": "pl",
+     "label": 0,
+     "features": {
+      "r19 first 10 ms against the others (the null)": -2.473280582823147,
+      "jump, first 10 ms over the 30 ms before": 1.7082116515659997,
+      "jump under 0.8 f0, first 30 ms": 0.21928958520384256,
+      "jump 0.8 f0 to 1.5 kHz, first 30 ms": 20.111873573902802,
+      "jump 2 to 8 kHz, first 30 ms": 20.05365067097955,
+      "attack over body, first 10 ms over 0.2 to 0.4 s": 2.0480883372582603,
+      "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": -4.046824226104686
+     }
+    },
+    {
+     "clip": "mid+2",
+     "point": "au",
+     "label": 0,
+     "features": {
+      "r19 first 10 ms against the others (the null)": -0.9256444608026229,
+      "jump, first 10 ms over the 30 ms before": 2.152988333017234,
+      "jump under 0.8 f0, first 30 ms": -0.15468648091892234,
+      "jump 0.8 f0 to 1.5 kHz, first 30 ms": 14.488741640113162,
+      "jump 2 to 8 kHz, first 30 ms": 24.249707691723728,
+      "attack over body, first 10 ms over 0.2 to 0.4 s": 4.043324704043954,
+      "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": -3.288067674067527
+     }
+    },
+    {
+     "clip": "mid+2 D4",
+     "point": "pl",
+     "label": 2,
+     "features": {
+      "r19 first 10 ms against the others (the null)": 4.501010043249256,
+      "jump, first 10 ms over the 30 ms before": 98.3617259498167,
+      "jump under 0.8 f0, first 30 ms": 84.49781083521137,
+      "jump 0.8 f0 to 1.5 kHz, first 30 ms": 99.82273857355943,
+      "jump 2 to 8 kHz, first 30 ms": 66.3396327405212,
+      "attack over body, first 10 ms over 0.2 to 0.4 s": 4.462714625335359,
+      "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": -15.324927738348059
+     }
+    },
+    {
+     "clip": "mid+2 D4",
+     "point": "au",
+     "label": 2,
+     "features": {
+      "r19 first 10 ms against the others (the null)": -2.3753009254806763,
+      "jump, first 10 ms over the 30 ms before": 89.0792812150337,
+      "jump under 0.8 f0, first 30 ms": 79.85968034258212,
+      "jump 0.8 f0 to 1.5 kHz, first 30 ms": 93.83726523355067,
+      "jump 2 to 8 kHz, first 30 ms": 70.9214792053122,
+      "attack over body, first 10 ms over 0.2 to 0.4 s": -3.865398152039166,
+      "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": -13.977584890968547
+     }
+    },
+    {
+     "clip": "top-2",
+     "point": "pl",
+     "label": 1,
+     "features": {
+      "r19 first 10 ms against the others (the null)": 2.189745782038706,
+      "jump, first 10 ms over the 30 ms before": 92.48201351948208,
+      "jump under 0.8 f0, first 30 ms": 90.46614421299377,
+      "jump 0.8 f0 to 1.5 kHz, first 30 ms": 91.07031493404003,
+      "jump 2 to 8 kHz, first 30 ms": 77.76663640310879,
+      "attack over body, first 10 ms over 0.2 to 0.4 s": 0.5719900813616974,
+      "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": -0.6041707210462555
+     }
+    },
+    {
+     "clip": "top-2",
+     "point": "au",
+     "label": 1,
+     "features": {
+      "r19 first 10 ms against the others (the null)": 0.8303288790804153,
+      "jump, first 10 ms over the 30 ms before": 91.95463950805194,
+      "jump under 0.8 f0, first 30 ms": 83.66063086572278,
+      "jump 0.8 f0 to 1.5 kHz, first 30 ms": 97.15831774697808,
+      "jump 2 to 8 kHz, first 30 ms": 80.84440709534076,
+      "attack over body, first 10 ms over 0.2 to 0.4 s": -6.289186323461497,
+      "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": -13.497686881255301
+     }
+    },
+    {
+     "clip": "top-1",
+     "point": "pl",
+     "label": 1,
+     "features": {
+      "r19 first 10 ms against the others (the null)": -0.6430576197583626,
+      "jump, first 10 ms over the 30 ms before": 91.7129410400045,
+      "jump under 0.8 f0, first 30 ms": 91.32291580374948,
+      "jump 0.8 f0 to 1.5 kHz, first 30 ms": 87.24439298434102,
+      "jump 2 to 8 kHz, first 30 ms": 76.01065733128374,
+      "attack over body, first 10 ms over 0.2 to 0.4 s": 1.1783622037047081,
+      "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": 4.078522819408462
+     }
+    },
+    {
+     "clip": "top-1",
+     "point": "au",
+     "label": 1,
+     "features": {
+      "r19 first 10 ms against the others (the null)": -6.672109130613141,
+      "jump, first 10 ms over the 30 ms before": 87.8380740544071,
+      "jump under 0.8 f0, first 30 ms": 82.6976556258689,
+      "jump 0.8 f0 to 1.5 kHz, first 30 ms": 90.8057802592887,
+      "jump 2 to 8 kHz, first 30 ms": 81.49673924348085,
+      "attack over body, first 10 ms over 0.2 to 0.4 s": -8.520890150799342,
+      "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": -8.108124633419784
+     }
+    },
+    {
+     "clip": "top+0",
+     "point": "pl",
+     "label": 2,
+     "features": {
+      "r19 first 10 ms against the others (the null)": 0.5616691947464751,
+      "jump, first 10 ms over the 30 ms before": 94.31542806651126,
+      "jump under 0.8 f0, first 30 ms": 89.29770186778059,
+      "jump 0.8 f0 to 1.5 kHz, first 30 ms": 94.53949949754112,
+      "jump 2 to 8 kHz, first 30 ms": 72.01294475283817,
+      "attack over body, first 10 ms over 0.2 to 0.4 s": 2.9630403209488563,
+      "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": -5.241797629760523
+     }
+    },
+    {
+     "clip": "top+0",
+     "point": "au",
+     "label": 2,
+     "features": {
+      "r19 first 10 ms against the others (the null)": 3.4329894302894672,
+      "jump, first 10 ms over the 30 ms before": 97.767675570842,
+      "jump under 0.8 f0, first 30 ms": 85.29264969310468,
+      "jump 0.8 f0 to 1.5 kHz, first 30 ms": 95.93800619770352,
+      "jump 2 to 8 kHz, first 30 ms": 81.90387934855093,
+      "attack over body, first 10 ms over 0.2 to 0.4 s": 9.888917953895401,
+      "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": -10.64535650459883
+     }
+    },
+    {
+     "clip": "top+1",
+     "point": "pl",
+     "label": 2,
+     "features": {
+      "r19 first 10 ms against the others (the null)": 0.7428574298475716,
+      "jump, first 10 ms over the 30 ms before": 93.3938483487843,
+      "jump under 0.8 f0, first 30 ms": 87.135493864003,
+      "jump 0.8 f0 to 1.5 kHz, first 30 ms": 96.73127657901036,
+      "jump 2 to 8 kHz, first 30 ms": 71.45492818303647,
+      "attack over body, first 10 ms over 0.2 to 0.4 s": 3.2423738880219943,
+      "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": -9.595782715007367
+     }
+    },
+    {
+     "clip": "top+1",
+     "point": "au",
+     "label": 2,
+     "features": {
+      "r19 first 10 ms against the others (the null)": 5.020012382470725,
+      "jump, first 10 ms over the 30 ms before": 97.13006041464008,
+      "jump under 0.8 f0, first 30 ms": 81.96762199079998,
+      "jump 0.8 f0 to 1.5 kHz, first 30 ms": 99.41439002932572,
+      "jump 2 to 8 kHz, first 30 ms": 78.19038966067333,
+      "attack over body, first 10 ms over 0.2 to 0.4 s": 2.7646194886296946,
+      "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": -17.446768038525732
+     }
+    },
+    {
+     "clip": "top+2",
+     "point": "pl",
+     "label": 0,
+     "features": {
+      "r19 first 10 ms against the others (the null)": -3.4804152766919785,
+      "jump, first 10 ms over the 30 ms before": 87.74977250853041,
+      "jump under 0.8 f0, first 30 ms": 84.8163036510573,
+      "jump 0.8 f0 to 1.5 kHz, first 30 ms": 94.24467819966935,
+      "jump 2 to 8 kHz, first 30 ms": 72.05406367159563,
+      "attack over body, first 10 ms over 0.2 to 0.4 s": -3.61244762181612,
+      "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": -9.428374548612048
+     }
+    },
+    {
+     "clip": "top+2",
+     "point": "au",
+     "label": 0,
+     "features": {
+      "r19 first 10 ms against the others (the null)": -3.454039903702558,
+      "jump, first 10 ms over the 30 ms before": 86.82214259875028,
+      "jump under 0.8 f0, first 30 ms": 77.8223669761789,
+      "jump 0.8 f0 to 1.5 kHz, first 30 ms": 91.220548164158,
+      "jump 2 to 8 kHz, first 30 ms": 77.59299123077318,
+      "attack over body, first 10 ms over 0.2 to 0.4 s": -0.0038104896629320706,
+      "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": -13.398181187979105
+     }
+    }
+   ],
+   "spearman": {
+    "pl": {
+     "r19 first 10 ms against the others (the null)": 0.5272727272727273,
+     "jump, first 10 ms over the 30 ms before": 0.5090909090909091,
+     "jump under 0.8 f0, first 30 ms": 0.22727272727272727,
+     "jump 0.8 f0 to 1.5 kHz, first 30 ms": 0.30000000000000004,
+     "jump 2 to 8 kHz, first 30 ms": 0.018181818181818184,
+     "attack over body, first 10 ms over 0.2 to 0.4 s": 0.4727272727272727,
+     "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": -0.21818181818181823
+    },
+    "au": {
+     "r19 first 10 ms against the others (the null)": 0.3090909090909091,
+     "jump, first 10 ms over the 30 ms before": 0.45454545454545453,
+     "jump under 0.8 f0, first 30 ms": 0.3090909090909091,
+     "jump 0.8 f0 to 1.5 kHz, first 30 ms": 0.2545454545454546,
+     "jump 2 to 8 kHz, first 30 ms": 0.24545454545454545,
+     "attack over body, first 10 ms over 0.2 to 0.4 s": 0.10000000000000002,
+     "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": -0.22727272727272727
+    },
+    "both": {
+     "r19 first 10 ms against the others (the null)": 0.4376058723884812,
+     "jump, first 10 ms over the 30 ms before": 0.44325239977413894,
+     "jump under 0.8 f0, first 30 ms": 0.29757199322416716,
+     "jump 0.8 f0 to 1.5 kHz, first 30 ms": 0.2625635234330887,
+     "jump 2 to 8 kHz, first 30 ms": 0.14285714285714288,
+     "attack over body, first 10 ms over 0.2 to 0.4 s": 0.21964991530208924,
+     "under 0.8 f0 against 0.8 f0 to 1.5 kHz, first 30 ms": -0.21174477696216829
+    }
+   }
+  }
+ },
+ "clips": {
+  "ab-mid-as-pl": {
+   "id": "ab-mid-as-pl",
+   "label": "As it is",
+   "kind": "note",
+   "audio": "audio/ab-mid-as-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "ab-mid-soft-pl": {
+   "id": "ab-mid-soft-pl",
+   "label": "The hammer felt half as stiff (longer contact)",
+   "kind": "note",
+   "audio": "audio/ab-mid-soft-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.2,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "ab-mid-hr14-pl": {
+   "id": "ab-mid-hr14-pl",
+   "label": "Round 14's hammer table (before the lighter hammer reached C8)",
+   "kind": "note",
+   "audio": "audio/ab-mid-hr14-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "ab-mid-noduplex-pl": {
+   "id": "ab-mid-noduplex-pl",
+   "label": "No duplex lengths",
+   "kind": "note",
+   "audio": "audio/ab-mid-noduplex-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "ab-mid-noroom-pl": {
+   "id": "ab-mid-noroom-pl",
+   "label": "No room",
+   "kind": "note",
+   "audio": "audio/ab-mid-noroom-pl.mp3",
+   "lufs": -29.0,
+   "peak": -15.9,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "ab-mid-flattrim-pl": {
+   "id": "ab-mid-flattrim-pl",
+   "label": "Every key's loudness trim at its neighbours' (the per-key trims flattened)",
+   "kind": "note",
+   "audio": "audio/ab-mid-flattrim-pl.mp3",
+   "lufs": -29.0,
+   "peak": -17.2,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "ab-mid-notone-pl": {
+   "id": "ab-mid-notone-pl",
+   "label": "No treble voicing table (every key's shelves flat)",
+   "kind": "note",
+   "audio": "audio/ab-mid-notone-pl.mp3",
+   "lufs": -29.0,
+   "peak": -15.5,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "ab-mid-noknock-pl": {
+   "id": "ab-mid-noknock-pl",
+   "label": "No keybed knock and no thump under the fundamental",
+   "kind": "note",
+   "audio": "audio/ab-mid-noknock-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.3,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "ab-mid-nodry-pl": {
+   "id": "ab-mid-nodry-pl",
+   "label": "No direct string sound (the board alone)",
+   "kind": "note",
+   "audio": "audio/ab-mid-nodry-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "ab-mid-nohalo-pl": {
+   "id": "ab-mid-nohalo-pl",
+   "label": "No undamped treble strings",
+   "kind": "note",
+   "audio": "audio/ab-mid-nohalo-pl.mp3",
+   "lufs": -29.0,
+   "peak": -15.6,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "ab-mid-nolowmean-pl": {
+   "id": "ab-mid-nolowmean-pl",
+   "label": "Round 15's thump split off",
+   "kind": "note",
+   "audio": "audio/ab-mid-nolowmean-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.2,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the player"
+  },
+  "ab-mid-as-au": {
+   "id": "ab-mid-as-au",
+   "label": "As it is",
+   "kind": "note",
+   "audio": "audio/ab-mid-as-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the audience"
+  },
+  "ab-mid-soft-au": {
+   "id": "ab-mid-soft-au",
+   "label": "The hammer felt half as stiff (longer contact)",
+   "kind": "note",
+   "audio": "audio/ab-mid-soft-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.8,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the audience"
+  },
+  "ab-mid-hr14-au": {
+   "id": "ab-mid-hr14-au",
+   "label": "Round 14's hammer table (before the lighter hammer reached C8)",
+   "kind": "note",
+   "audio": "audio/ab-mid-hr14-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the audience"
+  },
+  "ab-mid-noduplex-au": {
+   "id": "ab-mid-noduplex-au",
+   "label": "No duplex lengths",
+   "kind": "note",
+   "audio": "audio/ab-mid-noduplex-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the audience"
+  },
+  "ab-mid-noroom-au": {
+   "id": "ab-mid-noroom-au",
+   "label": "No room",
+   "kind": "note",
+   "audio": "audio/ab-mid-noroom-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.3,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the audience"
+  },
+  "ab-mid-notilt-au": {
+   "id": "ab-mid-notilt-au",
+   "label": "The audience's +12 dB over 3 kHz off (audience only)",
+   "kind": "note",
+   "audio": "audio/ab-mid-notilt-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the audience"
+  },
+  "ab-mid-flattrim-au": {
+   "id": "ab-mid-flattrim-au",
+   "label": "Every key's loudness trim at its neighbours' (the per-key trims flattened)",
+   "kind": "note",
+   "audio": "audio/ab-mid-flattrim-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.0,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the audience"
+  },
+  "ab-mid-notone-au": {
+   "id": "ab-mid-notone-au",
+   "label": "No treble voicing table (every key's shelves flat)",
+   "kind": "note",
+   "audio": "audio/ab-mid-notone-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.9,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the audience"
+  },
+  "ab-mid-noknock-au": {
+   "id": "ab-mid-noknock-au",
+   "label": "No keybed knock and no thump under the fundamental",
+   "kind": "note",
+   "audio": "audio/ab-mid-noknock-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.8,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the audience"
+  },
+  "ab-mid-nodry-au": {
+   "id": "ab-mid-nodry-au",
+   "label": "No direct string sound (the board alone)",
+   "kind": "note",
+   "audio": "audio/ab-mid-nodry-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the audience"
+  },
+  "ab-mid-nohalo-au": {
+   "id": "ab-mid-nohalo-au",
+   "label": "No undamped treble strings",
+   "kind": "note",
+   "audio": "audio/ab-mid-nohalo-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.1,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the audience"
+  },
+  "ab-mid-nolowmean-au": {
+   "id": "ab-mid-nolowmean-au",
+   "label": "Round 15's thump split off",
+   "kind": "note",
+   "audio": "audio/ab-mid-nolowmean-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.8,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s), at the audience"
+  },
+  "ab-mid2-as-pl": {
+   "id": "ab-mid2-as-pl",
+   "label": "As it is",
+   "kind": "note",
+   "audio": "audio/ab-mid2-as-pl.mp3",
+   "lufs": -29.0,
+   "peak": -15.6,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the player"
+  },
+  "ab-mid2-soft-pl": {
+   "id": "ab-mid2-soft-pl",
+   "label": "The hammer felt half as stiff (longer contact)",
+   "kind": "note",
+   "audio": "audio/ab-mid2-soft-pl.mp3",
+   "lufs": -29.0,
+   "peak": -15.5,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the player"
+  },
+  "ab-mid2-hr14-pl": {
+   "id": "ab-mid2-hr14-pl",
+   "label": "Round 14's hammer table (before the lighter hammer reached C8)",
+   "kind": "note",
+   "audio": "audio/ab-mid2-hr14-pl.mp3",
+   "lufs": -29.0,
+   "peak": -15.6,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the player"
+  },
+  "ab-mid2-noduplex-pl": {
+   "id": "ab-mid2-noduplex-pl",
+   "label": "No duplex lengths",
+   "kind": "note",
+   "audio": "audio/ab-mid2-noduplex-pl.mp3",
+   "lufs": -29.0,
+   "peak": -15.7,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the player"
+  },
+  "ab-mid2-noroom-pl": {
+   "id": "ab-mid2-noroom-pl",
+   "label": "No room",
+   "kind": "note",
+   "audio": "audio/ab-mid2-noroom-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the player"
+  },
+  "ab-mid2-flattrim-pl": {
+   "id": "ab-mid2-flattrim-pl",
+   "label": "Every key's loudness trim at its neighbours' (the per-key trims flattened)",
+   "kind": "note",
+   "audio": "audio/ab-mid2-flattrim-pl.mp3",
+   "lufs": -29.0,
+   "peak": -13.5,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the player"
+  },
+  "ab-mid2-notone-pl": {
+   "id": "ab-mid2-notone-pl",
+   "label": "No treble voicing table (every key's shelves flat)",
+   "kind": "note",
+   "audio": "audio/ab-mid2-notone-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.3,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the player"
+  },
+  "ab-mid2-noknock-pl": {
+   "id": "ab-mid2-noknock-pl",
+   "label": "No keybed knock and no thump under the fundamental",
+   "kind": "note",
+   "audio": "audio/ab-mid2-noknock-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.3,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the player"
+  },
+  "ab-mid2-nodry-pl": {
+   "id": "ab-mid2-nodry-pl",
+   "label": "No direct string sound (the board alone)",
+   "kind": "note",
+   "audio": "audio/ab-mid2-nodry-pl.mp3",
+   "lufs": -29.0,
+   "peak": -15.6,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the player"
+  },
+  "ab-mid2-nohalo-pl": {
+   "id": "ab-mid2-nohalo-pl",
+   "label": "No undamped treble strings",
+   "kind": "note",
+   "audio": "audio/ab-mid2-nohalo-pl.mp3",
+   "lufs": -29.0,
+   "peak": -15.6,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the player"
+  },
+  "ab-mid2-nolowmean-pl": {
+   "id": "ab-mid2-nolowmean-pl",
+   "label": "Round 15's thump split off",
+   "kind": "note",
+   "audio": "audio/ab-mid2-nolowmean-pl.mp3",
+   "lufs": -29.0,
+   "peak": -15.9,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the player"
+  },
+  "ab-mid2-as-au": {
+   "id": "ab-mid2-as-au",
+   "label": "As it is",
+   "kind": "note",
+   "audio": "audio/ab-mid2-as-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the audience"
+  },
+  "ab-mid2-soft-au": {
+   "id": "ab-mid2-soft-au",
+   "label": "The hammer felt half as stiff (longer contact)",
+   "kind": "note",
+   "audio": "audio/ab-mid2-soft-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.4,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the audience"
+  },
+  "ab-mid2-hr14-au": {
+   "id": "ab-mid2-hr14-au",
+   "label": "Round 14's hammer table (before the lighter hammer reached C8)",
+   "kind": "note",
+   "audio": "audio/ab-mid2-hr14-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the audience"
+  },
+  "ab-mid2-noduplex-au": {
+   "id": "ab-mid2-noduplex-au",
+   "label": "No duplex lengths",
+   "kind": "note",
+   "audio": "audio/ab-mid2-noduplex-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the audience"
+  },
+  "ab-mid2-noroom-au": {
+   "id": "ab-mid2-noroom-au",
+   "label": "No room",
+   "kind": "note",
+   "audio": "audio/ab-mid2-noroom-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.1,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the audience"
+  },
+  "ab-mid2-notilt-au": {
+   "id": "ab-mid2-notilt-au",
+   "label": "The audience's +12 dB over 3 kHz off (audience only)",
+   "kind": "note",
+   "audio": "audio/ab-mid2-notilt-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.4,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the audience"
+  },
+  "ab-mid2-flattrim-au": {
+   "id": "ab-mid2-flattrim-au",
+   "label": "Every key's loudness trim at its neighbours' (the per-key trims flattened)",
+   "kind": "note",
+   "audio": "audio/ab-mid2-flattrim-au.mp3",
+   "lufs": -29.0,
+   "peak": -12.9,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the audience"
+  },
+  "ab-mid2-notone-au": {
+   "id": "ab-mid2-notone-au",
+   "label": "No treble voicing table (every key's shelves flat)",
+   "kind": "note",
+   "audio": "audio/ab-mid2-notone-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.9,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the audience"
+  },
+  "ab-mid2-noknock-au": {
+   "id": "ab-mid2-noknock-au",
+   "label": "No keybed knock and no thump under the fundamental",
+   "kind": "note",
+   "audio": "audio/ab-mid2-noknock-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the audience"
+  },
+  "ab-mid2-nodry-au": {
+   "id": "ab-mid2-nodry-au",
+   "label": "No direct string sound (the board alone)",
+   "kind": "note",
+   "audio": "audio/ab-mid2-nodry-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the audience"
+  },
+  "ab-mid2-nohalo-au": {
+   "id": "ab-mid2-nohalo-au",
+   "label": "No undamped treble strings",
+   "kind": "note",
+   "audio": "audio/ab-mid2-nohalo-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.0,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the audience"
+  },
+  "ab-mid2-nolowmean-au": {
+   "id": "ab-mid2-nolowmean-au",
+   "label": "Round 15's thump split off",
+   "kind": "note",
+   "audio": "audio/ab-mid2-nolowmean-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock), at the audience"
+  },
+  "ab-top-as-pl": {
+   "id": "ab-top-as-pl",
+   "label": "As it is",
+   "kind": "note",
+   "audio": "audio/ab-top-as-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.8,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "ab-top-soft-pl": {
+   "id": "ab-top-soft-pl",
+   "label": "The hammer felt half as stiff (longer contact)",
+   "kind": "note",
+   "audio": "audio/ab-top-soft-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.2,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "ab-top-hr14-pl": {
+   "id": "ab-top-hr14-pl",
+   "label": "Round 14's hammer table (before the lighter hammer reached C8)",
+   "kind": "note",
+   "audio": "audio/ab-top-hr14-pl.mp3",
+   "lufs": -29.0,
+   "peak": -13.3,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "ab-top-noduplex-pl": {
+   "id": "ab-top-noduplex-pl",
+   "label": "No duplex lengths",
+   "kind": "note",
+   "audio": "audio/ab-top-noduplex-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.9,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "ab-top-noroom-pl": {
+   "id": "ab-top-noroom-pl",
+   "label": "No room",
+   "kind": "note",
+   "audio": "audio/ab-top-noroom-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.2,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "ab-top-flattrim-pl": {
+   "id": "ab-top-flattrim-pl",
+   "label": "Every key's loudness trim at its neighbours' (the per-key trims flattened)",
+   "kind": "note",
+   "audio": "audio/ab-top-flattrim-pl.mp3",
+   "lufs": -29.0,
+   "peak": -13.7,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "ab-top-notone-pl": {
+   "id": "ab-top-notone-pl",
+   "label": "No treble voicing table (every key's shelves flat)",
+   "kind": "note",
+   "audio": "audio/ab-top-notone-pl.mp3",
+   "lufs": -29.0,
+   "peak": -13.6,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "ab-top-noknock-pl": {
+   "id": "ab-top-noknock-pl",
+   "label": "No keybed knock and no thump under the fundamental",
+   "kind": "note",
+   "audio": "audio/ab-top-noknock-pl.mp3",
+   "lufs": -29.0,
+   "peak": -15.5,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "ab-top-nodry-pl": {
+   "id": "ab-top-nodry-pl",
+   "label": "No direct string sound (the board alone)",
+   "kind": "note",
+   "audio": "audio/ab-top-nodry-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.8,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "ab-top-nohalo-pl": {
+   "id": "ab-top-nohalo-pl",
+   "label": "No undamped treble strings",
+   "kind": "note",
+   "audio": "audio/ab-top-nohalo-pl.mp3",
+   "lufs": -29.0,
+   "peak": -15.5,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "ab-top-nolowmean-pl": {
+   "id": "ab-top-nolowmean-pl",
+   "label": "Round 15's thump split off",
+   "kind": "note",
+   "audio": "audio/ab-top-nolowmean-pl.mp3",
+   "lufs": -29.0,
+   "peak": -13.2,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the player"
+  },
+  "ab-top-as-au": {
+   "id": "ab-top-as-au",
+   "label": "As it is",
+   "kind": "note",
+   "audio": "audio/ab-top-as-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.3,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the audience"
+  },
+  "ab-top-soft-au": {
+   "id": "ab-top-soft-au",
+   "label": "The hammer felt half as stiff (longer contact)",
+   "kind": "note",
+   "audio": "audio/ab-top-soft-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.5,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the audience"
+  },
+  "ab-top-hr14-au": {
+   "id": "ab-top-hr14-au",
+   "label": "Round 14's hammer table (before the lighter hammer reached C8)",
+   "kind": "note",
+   "audio": "audio/ab-top-hr14-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.7,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the audience"
+  },
+  "ab-top-noduplex-au": {
+   "id": "ab-top-noduplex-au",
+   "label": "No duplex lengths",
+   "kind": "note",
+   "audio": "audio/ab-top-noduplex-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.3,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the audience"
+  },
+  "ab-top-noroom-au": {
+   "id": "ab-top-noroom-au",
+   "label": "No room",
+   "kind": "note",
+   "audio": "audio/ab-top-noroom-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.1,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the audience"
+  },
+  "ab-top-notilt-au": {
+   "id": "ab-top-notilt-au",
+   "label": "The audience's +12 dB over 3 kHz off (audience only)",
+   "kind": "note",
+   "audio": "audio/ab-top-notilt-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.8,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the audience"
+  },
+  "ab-top-flattrim-au": {
+   "id": "ab-top-flattrim-au",
+   "label": "Every key's loudness trim at its neighbours' (the per-key trims flattened)",
+   "kind": "note",
+   "audio": "audio/ab-top-flattrim-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.2,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the audience"
+  },
+  "ab-top-notone-au": {
+   "id": "ab-top-notone-au",
+   "label": "No treble voicing table (every key's shelves flat)",
+   "kind": "note",
+   "audio": "audio/ab-top-notone-au.mp3",
+   "lufs": -29.0,
+   "peak": -12.5,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the audience"
+  },
+  "ab-top-noknock-au": {
+   "id": "ab-top-noknock-au",
+   "label": "No keybed knock and no thump under the fundamental",
+   "kind": "note",
+   "audio": "audio/ab-top-noknock-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.0,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the audience"
+  },
+  "ab-top-nodry-au": {
+   "id": "ab-top-nodry-au",
+   "label": "No direct string sound (the board alone)",
+   "kind": "note",
+   "audio": "audio/ab-top-nodry-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.3,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the audience"
+  },
+  "ab-top-nohalo-au": {
+   "id": "ab-top-nohalo-au",
+   "label": "No undamped treble strings",
+   "kind": "note",
+   "audio": "audio/ab-top-nohalo-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.4,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the audience"
+  },
+  "ab-top-nolowmean-au": {
+   "id": "ab-top-nolowmean-au",
+   "label": "Round 15's thump split off",
+   "kind": "note",
+   "audio": "audio/ab-top-nolowmean-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.8,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s), at the audience"
+  },
+  "ab-top2-as-pl": {
+   "id": "ab-top2-as-pl",
+   "label": "As it is",
+   "kind": "note",
+   "audio": "audio/ab-top2-as-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the player"
+  },
+  "ab-top2-soft-pl": {
+   "id": "ab-top2-soft-pl",
+   "label": "The hammer felt half as stiff (longer contact)",
+   "kind": "note",
+   "audio": "audio/ab-top2-soft-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.2,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the player"
+  },
+  "ab-top2-hr14-pl": {
+   "id": "ab-top2-hr14-pl",
+   "label": "Round 14's hammer table (before the lighter hammer reached C8)",
+   "kind": "note",
+   "audio": "audio/ab-top2-hr14-pl.mp3",
+   "lufs": -29.0,
+   "peak": -15.6,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the player"
+  },
+  "ab-top2-noduplex-pl": {
+   "id": "ab-top2-noduplex-pl",
+   "label": "No duplex lengths",
+   "kind": "note",
+   "audio": "audio/ab-top2-noduplex-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the player"
+  },
+  "ab-top2-noroom-pl": {
+   "id": "ab-top2-noroom-pl",
+   "label": "No room",
+   "kind": "note",
+   "audio": "audio/ab-top2-noroom-pl.mp3",
+   "lufs": -29.0,
+   "peak": -15.9,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the player"
+  },
+  "ab-top2-flattrim-pl": {
+   "id": "ab-top2-flattrim-pl",
+   "label": "Every key's loudness trim at its neighbours' (the per-key trims flattened)",
+   "kind": "note",
+   "audio": "audio/ab-top2-flattrim-pl.mp3",
+   "lufs": -29.0,
+   "peak": -12.7,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the player"
+  },
+  "ab-top2-notone-pl": {
+   "id": "ab-top2-notone-pl",
+   "label": "No treble voicing table (every key's shelves flat)",
+   "kind": "note",
+   "audio": "audio/ab-top2-notone-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.8,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the player"
+  },
+  "ab-top2-noknock-pl": {
+   "id": "ab-top2-noknock-pl",
+   "label": "No keybed knock and no thump under the fundamental",
+   "kind": "note",
+   "audio": "audio/ab-top2-noknock-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.3,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the player"
+  },
+  "ab-top2-nodry-pl": {
+   "id": "ab-top2-nodry-pl",
+   "label": "No direct string sound (the board alone)",
+   "kind": "note",
+   "audio": "audio/ab-top2-nodry-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.2,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the player"
+  },
+  "ab-top2-nohalo-pl": {
+   "id": "ab-top2-nohalo-pl",
+   "label": "No undamped treble strings",
+   "kind": "note",
+   "audio": "audio/ab-top2-nohalo-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the player"
+  },
+  "ab-top2-nolowmean-pl": {
+   "id": "ab-top2-nolowmean-pl",
+   "label": "Round 15's thump split off",
+   "kind": "note",
+   "audio": "audio/ab-top2-nolowmean-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the player"
+  },
+  "ab-top2-as-au": {
+   "id": "ab-top2-as-au",
+   "label": "As it is",
+   "kind": "note",
+   "audio": "audio/ab-top2-as-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.5,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the audience"
+  },
+  "ab-top2-soft-au": {
+   "id": "ab-top2-soft-au",
+   "label": "The hammer felt half as stiff (longer contact)",
+   "kind": "note",
+   "audio": "audio/ab-top2-soft-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.2,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the audience"
+  },
+  "ab-top2-hr14-au": {
+   "id": "ab-top2-hr14-au",
+   "label": "Round 14's hammer table (before the lighter hammer reached C8)",
+   "kind": "note",
+   "audio": "audio/ab-top2-hr14-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.7,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the audience"
+  },
+  "ab-top2-noduplex-au": {
+   "id": "ab-top2-noduplex-au",
+   "label": "No duplex lengths",
+   "kind": "note",
+   "audio": "audio/ab-top2-noduplex-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.5,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the audience"
+  },
+  "ab-top2-noroom-au": {
+   "id": "ab-top2-noroom-au",
+   "label": "No room",
+   "kind": "note",
+   "audio": "audio/ab-top2-noroom-au.mp3",
+   "lufs": -29.0,
+   "peak": -10.9,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the audience"
+  },
+  "ab-top2-notilt-au": {
+   "id": "ab-top2-notilt-au",
+   "label": "The audience's +12 dB over 3 kHz off (audience only)",
+   "kind": "note",
+   "audio": "audio/ab-top2-notilt-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.5,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the audience"
+  },
+  "ab-top2-flattrim-au": {
+   "id": "ab-top2-flattrim-au",
+   "label": "Every key's loudness trim at its neighbours' (the per-key trims flattened)",
+   "kind": "note",
+   "audio": "audio/ab-top2-flattrim-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.5,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the audience"
+  },
+  "ab-top2-notone-au": {
+   "id": "ab-top2-notone-au",
+   "label": "No treble voicing table (every key's shelves flat)",
+   "kind": "note",
+   "audio": "audio/ab-top2-notone-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.3,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the audience"
+  },
+  "ab-top2-noknock-au": {
+   "id": "ab-top2-noknock-au",
+   "label": "No keybed knock and no thump under the fundamental",
+   "kind": "note",
+   "audio": "audio/ab-top2-noknock-au.mp3",
+   "lufs": -29.0,
+   "peak": -12.1,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the audience"
+  },
+  "ab-top2-nodry-au": {
+   "id": "ab-top2-nodry-au",
+   "label": "No direct string sound (the board alone)",
+   "kind": "note",
+   "audio": "audio/ab-top2-nodry-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.5,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the audience"
+  },
+  "ab-top2-nohalo-au": {
+   "id": "ab-top2-nohalo-au",
+   "label": "No undamped treble strings",
+   "kind": "note",
+   "audio": "audio/ab-top2-nohalo-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.3,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the audience"
+  },
+  "ab-top2-nolowmean-au": {
+   "id": "ab-top2-nolowmean-au",
+   "label": "Round 15's thump split off",
+   "kind": "note",
+   "audio": "audio/ab-top2-nolowmean-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.7,
+   "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the audience"
+  }
+ },
+ "parts": [
+  [
+   "as",
+   "",
+   "As it is"
+  ],
+  [
+   "soft",
+   "+feltk=0.5",
+   "The hammer felt half as stiff (longer contact)"
+  ],
+  [
+   "hr14",
+   "+hr=lt14",
+   "Round 14's hammer table (before the lighter hammer reached C8)"
+  ],
+  [
+   "noduplex",
+   "+-duplex",
+   "No duplex lengths"
+  ],
+  [
+   "noroom",
+   "+-room=studio14+-rm14",
+   "No room"
+  ],
+  [
+   "notilt",
+   "+atilt=-10",
+   "The audience's +12 dB over 3 kHz off (audience only)"
+  ],
+  [
+   "flattrim",
+   "+trimnb16",
+   "Every key's loudness trim at its neighbours' (the per-key trims flattened)"
+  ],
+  [
+   "notone",
+   "+-tone=t16",
+   "No treble voicing table (every key's shelves flat)"
+  ],
+  [
+   "noknock",
+   "+noknock16+nolow16",
+   "No keybed knock and no thump under the fundamental"
+  ],
+  [
+   "nodry",
+   "+dry=-200",
+   "No direct string sound (the board alone)"
+  ],
+  [
+   "nohalo",
+   "+nohalo",
+   "No undamped treble strings"
+  ],
+  [
+   "nolowmean",
+   "+-lowmean",
+   "Round 15's thump split off"
+  ]
+ ],
+ "clipset": [
+  [
+   "mid",
+   60,
+   "The mid figure as written: listen to C5, the last note (down at 1.08 s)",
+   "knocks"
+  ],
+  [
+   "mid2",
+   62,
+   "The mid figure up a tone: listen to D4, the first note (down at 0.00 s), and D5, the last (1.08 s, no knock)",
+   "knocks (D4)"
+  ],
+  [
+   "top",
+   72,
+   "The top figure as written: listen to C5, the first note (down at 0.00 s)",
+   "knocks"
+  ],
+  [
+   "top2",
+   74,
+   "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock",
+   "no knock"
+  ]
+ ]
+}
