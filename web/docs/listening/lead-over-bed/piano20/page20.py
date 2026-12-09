@@ -45,7 +45,7 @@ near C5, but not about what the sound is. As with the squeak in round 17: <b>a c
 W["wab"] = """<p>Four clips at mf, at both points. Three knock: the mid figure as written (C5, last), the mid figure up a tone (D4, first), and the top figure as written (C5, first).
 One does not: the top figure up a tone, with D5 first. That one is the control: a part that takes the knock out of the other three should leave it as it was. In each group,
 number 1 is the base as it is, and every other clip has one part taken out, everything else the base, each clip matched for loudness. The sympathetic bank is not among them. Without
-the pedal its strings are all damped, so taking it out changes nothing in these clips.</p>"""
+the pedal its strings are all damped, so taking it out changes nothing in these clips. Number 3, round 14's hammer table, is the same file as number 1 in the two mid figures: that table differs from today's only from C6 up, so it reaches only the top figures' C6 and D6.</p>"""
 W["wsearch"] = """<p><b>No measure found ranks the clips your way.</b> Seven features were tried at the note you named, each against your labels. These were the first 10 ms against the clip's other notes
 (round 19's, the null), and the jump from the 30 ms before in four bands. They also included the attack against the body, and the lows against the mids. The best reaches about 0.5, no better than the null.
 The jumps are swamped by notes that start after silence, so a first note always jumps. With eleven labels, a search through more features would find one by luck, so it stopped here.

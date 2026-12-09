@@ -1838,3 +1838,29 @@ to the bit, so there is no blind section.
   - **The ear test.** It moves the trim onto the fundamental. Nothing is fixed until the owner hears it.
 
 Costs, a pedalled passage at 16 / 32 / 64 voices: round 19's base 44.2 / 53.6 / 68.4 per cent of a core; round 17's, measured beside it, 47.4 / 56.4 / 68.4.
+
+## Round 20 of the piano
+
+9 Dec. Nothing under `core/` or `web/scope.html` moved; the base is round 19's to the bit. The page is
+`web/docs/listening/lead-over-bed/piano20/index.html`.
+
+**Round 19's C5 measure was wrong.** The owner's answers contradict it: moved, C#5 measured loudest and knocks least, while B4, A#4 and D4
+measured little and knock. A check that agrees on where is not proof of what.
+
+So round 20 takes parts out one at a time, the method that found the squeak in round 18. It has three knocking clips (the mid figure, the mid figure up a tone with D4
+first, the top figure) and a control (the top figure up a tone, D5 first), at both points. The eleven parts:
+- the felt softened
+- round 14's hammer table
+- the duplex
+- the room
+- the audience's tilt
+- the per-key trims flattened
+- the treble voicing table
+- the knock and thump
+- the direct string sound
+- the undamped treble
+- round 15's thump split
+
+No measure ranks round 19's clips as the owner did: the best of seven onset features reaches a rank correlation of about 0.5, no better than round 19's own. So the ears decide, and no fix is offered.
+
+The damper's two ways (the base, and the bounce kept) are offered side by side for the owner to choose.

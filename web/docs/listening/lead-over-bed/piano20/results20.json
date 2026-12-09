@@ -1170,6 +1170,60 @@
    "lufs": -29.0,
    "peak": -11.7,
    "what": "The top figure up a tone: listen to D5, the first note (down at 0.00 s) - the control, no knock, at the audience"
+  },
+  "dm-ch-base": {
+   "id": "dm-ch-base",
+   "label": "The base: the contact smoothed, no bounce",
+   "kind": "note",
+   "audio": "audio/dm-ch-base.mp3",
+   "lufs": -23.0,
+   "peak": -5.1,
+   "what": "The four chords at the audience, no pedal"
+  },
+  "dm-chp-base": {
+   "id": "dm-chp-base",
+   "label": "The base: the contact smoothed, no bounce",
+   "kind": "note",
+   "audio": "audio/dm-chp-base.mp3",
+   "lufs": -23.0,
+   "peak": -7.1,
+   "what": "The four chords at the audience, pedalled"
+  },
+  "dm-ph-base": {
+   "id": "dm-ph-base",
+   "label": "The base: the contact smoothed, no bounce",
+   "kind": "note",
+   "audio": "audio/dm-ph-base.mp3",
+   "lufs": -23.0,
+   "peak": -5.5,
+   "what": "The phrase at the audience"
+  },
+  "dm-ch-bounce": {
+   "id": "dm-ch-bounce",
+   "label": "The contact smoothed, the bounce kept (round 18's ablation 12)",
+   "kind": "note",
+   "audio": "audio/dm-ch-bounce.mp3",
+   "lufs": -23.0,
+   "peak": -5.0,
+   "what": "The four chords at the audience, no pedal"
+  },
+  "dm-chp-bounce": {
+   "id": "dm-chp-bounce",
+   "label": "The contact smoothed, the bounce kept (round 18's ablation 12)",
+   "kind": "note",
+   "audio": "audio/dm-chp-bounce.mp3",
+   "lufs": -23.0,
+   "peak": -6.5,
+   "what": "The four chords at the audience, pedalled"
+  },
+  "dm-ph-bounce": {
+   "id": "dm-ph-bounce",
+   "label": "The contact smoothed, the bounce kept (round 18's ablation 12)",
+   "kind": "note",
+   "audio": "audio/dm-ph-bounce.mp3",
+   "lufs": -23.0,
+   "peak": -5.5,
+   "what": "The phrase at the audience"
   }
  },
  "parts": [
