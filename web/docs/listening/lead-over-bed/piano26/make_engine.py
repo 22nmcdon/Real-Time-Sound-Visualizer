@@ -43,7 +43,7 @@ struct Sw {
   double onsetG = 1;        // every note's first 30 ms (round 24's onset24)
   double feltK = 1, mass = 1, brightDb = 0;   // the hammer's felt stiffness and mass, scaled; brightness added to the base's shelf (dB); at the next note-on
   int solo = 0;             // 0 the whole sound, 1 the string only, 2 the thump only, 3 the knock only, 4 the ring only, 5 the room only
-  int fix27 = 0;            // round 27: C5 and C#5 given their neighbours' (B4's and D5's, by a straight line): 1 the loudness trims, 2 the treble voicing, 4 the hammer; 8 their trim moved onto the fundamental (the proposed fix); at the next note-on
+  int fix27 = 0;            // round 27: C5 and C#5 given their neighbours' (B4's and D5's, by a straight line): 1 the loudness trims, 2 the treble voicing, 4 the hammer; 8 their trim moved onto the fundamental (the proposed fix), 16 the board driven from B4's and D5's places (at once); the rest at the next note-on
 };
 struct Ctl {
   std::string model; double fs = 44100;
@@ -133,6 +133,10 @@ rep('      live.push_back(std::move(l)); next++; changed = true;',
         const double w = (n.key - 71) / 3.0, lineDb = piano4::trimDb(n.key) + (1 - w) * trimAt(71, n.vel) + w * trimAt(74, n.vel), gl = std::pow(10.0, lineDb / 20);
         const double db = 20 * std::log10(l.g / gl); l.g = gl; l.fund.make(fs, piano::hzOf(n.key), db, 4.0); l.fundOn = true; }
       live.push_back(std::move(l)); next++; changed = true;''')
+# Round 27's addendum (switch 16, bit 16): C5 and C#5 drive the board from B4's and D5's places on the bridge (the plate table's rows), at
+# once - the board's low modes are what make the string solo's thud (the voice's own part under 0.7 f0 is 50 dB under its body).
+rep('          sd.add(l.v->key, 0.7071 * l.g * rest); sd.addLow(0.7071 * l.gs * lowPart);',
+    '          sd.add((SW.fix27 & 16) && (l.v->key == 72 || l.v->key == 73) ? (l.v->key == 72 ? 71 : 74) : l.v->key, 0.7071 * l.g * rest); sd.addLow(0.7071 * l.gs * lowPart);   // Round 27')
 # the knock's timing (at the next note-on)
 rep('      if (keyKnock && kkT24) l.kk.t0', '      if (keyKnock && (kkT24 || SW.knockPublished)) l.kk.t0')
 # every onset (at once)

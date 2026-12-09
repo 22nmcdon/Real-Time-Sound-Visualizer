@@ -2029,3 +2029,9 @@ make up a dip at those fundamentals at the player with a gain on the whole voice
 at the fundamental. It brings the thud level with the neighbours (within 1.3 dB) and keeps the body where it was. It is a switch on the
 page, not built into the base until the owner hears it. `test26.py` now holds 71 checks, all passing.
 
+**Round 27's addendum.** The owner heard no change with the trims or the voicing flat, and was right. A trim is one gain on the thud and
+the note alike, and C5's and C#5's thud over their own bodies is the same flat or not (31 and 30 dB at the player, against at most 25 for
+the rest of A4 to E5). The string voice's own output is clean at every key. What differs is the path from the bridge to the player's ear:
+C5's and C#5's fundamentals arrive 8 and 10 dB down, so their notes are quiet under a thud that is not. The proposed fix lifts only the
+fundamental, which is why it works (14 and 16 dB). The trims and voicing are marked ruled out on the page.
+

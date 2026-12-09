@@ -97,7 +97,7 @@ SWITCHES = [("thump new", "0=1"), ("thump off", "0=2"), ("new thump -25", "0=1,1
             ("solo string", "15=1"), ("solo thump", "15=2"), ("solo knock", "15=3"), ("solo ring", "15=4"), ("solo room", "15=5"),
             # round 27's: C5 and C#5 (the fixture's C5 is struck in both figures)
             ("C5/C#5 trims from the neighbours", "16=1"), ("C5/C#5 voicing from the neighbours", "16=2"), ("C5/C#5 hammer from the neighbours", "16=4"),
-            ("C5/C#5 trim on the fundamental (the proposed fix)", "16=8")]
+            ("C5/C#5 trim on the fundamental (the proposed fix)", "16=8"), ("C5/C#5 board driven from the neighbours' places", "16=16")]
 def switches():
     n = fig(60) + [(t + 3.0, d, k, v) for t, d, k, v in fig(72)]; p = [("pedal", 3.0, 1.0)]; secs = 6.5
     base = api(MODEL, n, p, secs); out = {}
@@ -138,6 +138,18 @@ def thud():
             if pt == "player" and fix == "16=0":
                 w = r[71] + 15 - 0.5 * (r[70] + r[72]); check("thud null: B4 made 15 dB louder reads as standing out", w > 0, "%+.1f dB over A#4/C5" % w)
 
+def thud_own():
+    """Round 27's addendum: the knock as the ear judges it - each note's thud (its first 40 ms under 0.7 f0) over its own body (0.2 to 0.4 s),
+    in the string solo at the player. C5 and C#5 must stand over every other key from A4 to E5 as built, and with flat trims (the owner heard
+    no change, and a trim is one gain on the thud and the body alike), and must not with the proposed fix."""
+    sys.path.insert(0, os.path.join(LOB, "piano27")); import measure27 as M
+    for name, sw, want in (("as built", "16=0", True), ("flat trims (the null the owner heard)", "9=1", True), ("the proposed fix", "16=8", False)):
+        r = {}
+        for k in range(69, 77): x = M.render(MODEL, k, "15=1," + sw); r[k] = M.lowband(x, k) - M.read(x)["body"]
+        others = max(v for k, v in r.items() if k not in (72, 73)); worst = min(r[72], r[73]) if want else max(r[72], r[73])
+        ok = worst > others if want else worst <= others
+        check("thud over its own body, %s: C5 and C#5 %s the rest of A4-E5" % (name, "over" if want else "within"), ok, "C5 %.1f, C#5 %.1f dB; the other six at most %.1f" % (r[72], r[73], others))
+
 def cost(url):
     heavy = [[0, 1], [3, 1], [11, 0.501]]
     runs = [{"voices": 0, "seconds": 30, "label": "idle"}] + [{"voices": v, "seconds": 30, "label": "base"} for v in (8, 16, 32)] + [
@@ -156,7 +168,7 @@ def cost(url):
 
 def main():
     url = serve()
-    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); parity(url); RESULTS["_cost"] = cost(url)
+    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); parity(url); RESULTS["_cost"] = cost(url)
     json.dump(RESULTS, open(os.path.join(HERE, "test26.json"), "w"), indent=1, default=float)
     print("%d checks, %d failed" % (len([k for k in RESULTS if not k.startswith("_")]), len(FAILS)))
     sys.exit(1 if FAILS else 0)

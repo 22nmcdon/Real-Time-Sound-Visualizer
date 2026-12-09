@@ -69,7 +69,7 @@ where it was (-1.6 / -5.1 dB, as built -1.2 / -4.8) and removes the thud's exces
 - B4 made 15 dB louder in the analysis reads +2.0 dB over its neighbours against its -13.0: the measure flags a known-wrong input.
 - The suspects swapped from the neighbours stop standing out (the table).
 
-## 3. It is a fault, not a voicing choice
+## 3. It is a fault, not a voicing choice (see the addendum: the fault is the path, not the trims)
 
 The loudness fit corrects a narrow dip at the listening point with a broad gain on the whole voice. That fills the dip, but it also
 lifts everything the dip did not take, at those two keys by 15 dB. The voicing's floor is the fit hitting its limit for the same reason.
@@ -80,3 +80,55 @@ fundamental (Q 4), as round 19's `fund19` did but to the neighbours' line rather
 It is the playable page's switch "C5 and C#5: trim on the fundamental" → *Fixed*, beside the three suspects as switches of their own. It
 is not in the base until the owner hears it. If they accept it, the same reasoning applies to any key whose trim stands far off its
 neighbours'; this round looked only at the two they named.
+
+## Addendum: the owner ruled out the trims and the voicing, and was right
+
+The owner, playing the string solo: "Loudness trims: Flat" and "Treble voicing: Flat" do not change C5's and C#5's knock. **Both are ruled
+out**, and so is the conclusion above that the trims are the cause. Section 2 measured each note's thud against its neighbours' thuds,
+which a trim moves. The ear judges a note's thud against the note itself. A trim is one gain on both, so it cannot move that, and does not:
+
+| Thud (first 40 ms under 0.7 f0) over its own body (0.2 to 0.4 s), string solo, player, dB | A4 | A#4 | B4 | **C5** | **C#5** | D5 | D#5 | E5 |
+|---|---|---|---|---|---|---|---|---|
+| As built | 17.5 | 23.9 | 15.5 | **31.2** | **30.1** | 8.5 | 18.7 | 25.4 |
+| Trims flat (the owner's null) | 17.5 | 23.9 | 15.5 | **31.2** | **30.1** | 8.5 | 18.7 | 25.4 |
+| Board driven from B4's and D5's places | | | | 33.6 | 24.0 | | | |
+| **The proposed fix** | | | | **14.3** | **16.3** | | | |
+
+**The string voice itself is clean.** Its own output, before the render adds anything (the bridge force), has its thud a flat -51 to
+-52 dB under its body at every key from A4 to E5, and its fundamental decays smoothly. That clears every input listed above:
+- the dispersion fit;
+- the strings and their detuning;
+- the strike point and the hammer;
+- the loop filter.
+
+The thud heard in the solo is the board's low modes ringing from the string's attack.
+
+**What differs at C5 and C#5 is the path to the player's ear at their fundamentals.** Through the board and the player's weights, with
+the trims and voicing flat, the gain at each key's fundamental against the median:
+
+| | F#4 | G4 | G#4 | A4 | A#4 | B4 | **C5** | **C#5** | D5 | D#5 | E5 | F5 | F#5 | G5 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Player | +11 | +12 | -6 | +4 | 0 | -2 | **-8** | **-10** | +6 | 0 | -5 | +7 | +10 | -1 |
+
+So their bodies reach the player weak while the thud, from the board's low modes, does not. The note is quiet and its thud is not. That
+is also why the loudness fit put +15 dB on them: it was filling this dip, and could not fix the ratio.
+
+**The proposed fix still stands, for this reason:** it lifts only the fundamental, so it raises the body in the dip without raising the
+thud. Under it, C5's and C#5's thud over their bodies (14.3 and 16.3 dB) fall within the rest of A4 to E5.
+
+A deeper fix would be the board's response at the player, smoothed at 520 to 560 Hz. That is a change to the board or the listening point,
+not to the string, and it is not offered until the owner hears this one. The dip is one of several in a ragged modal response (G#4 -6,
+E5 -5), so this is a property of the modelled board at that point, not a table typo.
+
+On the page:
+- The trims and voicing switches say "ruled out".
+- "C5 and C#5: lift only the fundamental" is the proposed fix.
+- "...: board driven from the neighbours' places" is offered as a further suspect, since it moved C#5 a little (30 to 24).
+
+`test26.py` (75 checks) holds the thud over its own body:
+- over the rest of A4 to E5 as built, and with the trims flat (the owner's null);
+- within the rest with the fix.
+
+In the last run, one check failed: a single underrun with the engine idle and nothing playing. That is this machine's scheduling and is
+reported as it is.
+

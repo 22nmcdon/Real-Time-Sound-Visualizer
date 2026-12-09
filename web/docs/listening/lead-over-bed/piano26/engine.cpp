@@ -81,7 +81,7 @@ struct Sw {
   double onsetG = 1;        // every note's first 30 ms (round 24's onset24)
   double feltK = 1, mass = 1, brightDb = 0;   // the hammer's felt stiffness and mass, scaled; brightness added to the base's shelf (dB); at the next note-on
   int solo = 0;             // 0 the whole sound, 1 the string only, 2 the thump only, 3 the knock only, 4 the ring only, 5 the room only
-  int fix27 = 0;            // round 27: C5 and C#5 given their neighbours' (B4's and D5's, by a straight line): 1 the loudness trims, 2 the treble voicing, 4 the hammer; 8 their trim moved onto the fundamental (the proposed fix); at the next note-on
+  int fix27 = 0;            // round 27: C5 and C#5 given their neighbours' (B4's and D5's, by a straight line): 1 the loudness trims, 2 the treble voicing, 4 the hammer; 8 their trim moved onto the fundamental (the proposed fix), 16 the board driven from B4's and D5's places (at once); the rest at the next note-on
 };
 struct Ctl {
   std::string model; double fs = 44100;
@@ -697,7 +697,7 @@ Gen engineRun(Ctl* ctl) {
       // harder (plate9.py), so a bass key drives the board about as the base's does.
       if (plate.K) {
         if (smooth && lowMean) {   // ... and it reaches the board through the mean drive, the rest through the key's own
-          sd.add(l.v->key, 0.7071 * l.g * rest); sd.addLow(0.7071 * l.gs * lowPart);
+          sd.add((SW.fix27 & 16) && (l.v->key == 72 || l.v->key == 73) ? (l.v->key == 72 ? 71 : 74) : l.v->key, 0.7071 * l.g * rest); sd.addLow(0.7071 * l.gs * lowPart);   // Round 27
         } else if (smooth) sd.add(l.v->key, 0.7071 * yv); else plate.add(l.v->key, 0.7071 * yv);
       }
       // Round 4 left the blow untrimmed; t1 trims it with the strings (and k3, k6 add to it).
