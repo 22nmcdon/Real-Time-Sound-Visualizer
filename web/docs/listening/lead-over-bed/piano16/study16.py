@@ -217,7 +217,7 @@ def main():
             lo_ = float(np.mean([dg[k] for k in ("24", "28", "33", "36")])); hi_ = float(np.mean([dg[k] for k in ("84", "86")]))
             # the null: the struck strings damped with no sympathetic bank to ring on (nothing damped was tried first, and passed at C6,
             # whose own note falls nearly 45 dB in 3 s: that null could not tell damping from decay at the top)
-            nd = {k: MS.damped_group(C16.any_piano(m.replace("+bank15=2", ""), [(0.0, 4.0, int(k), 80)], 4.0, [("pedal", 0.0, 1), ("damp", 1.5, int(k))])) for k in ("28", "84")}
+            nd = {k: MS.damped_group(C16.any_piano(m + "+-bank15=2", [(0.0, 4.0, int(k), 80)], 4.0, [("pedal", 0.0, 1), ("damp", 1.5, int(k))])) for k in ("28", "84")}
             ck.append(check("The struck strings damped under the pedal, A0 to C2: 3 s against 0.2 s, mean, dB (Lehtonen 2007: about -30)", lo_, abs(lo_ + 30) <= 5, nd["28"], abs(nd["28"] + 30) <= 5, "-30 within 5"))
             ck.append(check("... C6 and D6, mean, dB (about -45)", hi_, abs(hi_ + 45) <= 5, nd["84"], abs(nd["84"] + 45) <= 5, "-45 within 5"))
             for k in ("48", "60", "72"):
@@ -269,16 +269,16 @@ def main():
     me["clicks_pedal"] = {"four chords held by the pedal": S7.clicks_of(fx["chords"]["down"], fx["chords"]["notes"]),
                           "a chord let go, pedal down": S7.clicks_of(fx["letgo"]["down"], fx["letgo"]["notes"]),
                           "pedal pressed and let go mid-note": S7.clicks_of(C16.any_piano(BEST, chord, 2.5, midnote), chord),
-                          "16 voices stolen (a dense pedalled passage)": S7.clicks_of(C16.any_piano(BEST.replace("voices=64", "voices=16"), dense, 6.0, [("pedal", 0.0, 1)]), dense)}
+                          "16 voices stolen (a dense pedalled passage)": S7.clicks_of(C16.any_piano(BEST + "+voices=16", dense, 6.0, [("pedal", 0.0, 1)]), dense)}
     save(); print("checks", flush=True)
     # costs: per rung over the base (16 voices held), a pedalled passage at 16, 32 and 64 voices, the bank single and paired
     held = [(0.0, 10.0, 36 + 3 * i, 90) for i in range(16)]
     base = C16.cost(L["b16"], held, 10); me["cost"] = {"base": base, "base_per_voice": base / 16}
     for nm in ("n1", "n2", "n4", "n5"): me["cost"][nm] = C16.cost(L[nm], held, 10) - base
     passage = [(0.05 * i, 1.2, 28 + (i * 5) % 64, 55 + (i * 11) % 50) for i in range(200)]
-    me["cost_pedal"] = {str(v): C16.cost(BEST.replace("voices=64", "voices=%d" % v), passage, 10.0, [("pedal", 0.0, 1)]) for v in (16, 32, 64)}
-    me["cost_pedal_r15"] = {str(v): C16.cost(R15.replace("voices=64", "voices=%d" % v), passage, 10.0, [("pedal", 0.0, 1)]) for v in (16, 32, 64)}
-    nob = BEST.replace("+bank15=2", "")
+    me["cost_pedal"] = {str(v): C16.cost(BEST + "+voices=%d" % v, passage, 10.0, [("pedal", 0.0, 1)]) for v in (16, 32, 64)}
+    me["cost_pedal_r15"] = {str(v): C16.cost(R15 + "+voices=%d" % v, passage, 10.0, [("pedal", 0.0, 1)]) for v in (16, 32, 64)}
+    nob = BEST + "+-bank15=2"   # (the base's tokens are taken out by "-", never by replacing text the model string does not hold)
     me["cost_pedal"]["bank_pairs"] = C16.cost(BEST, held, 10, [("pedal", 0.0, 1)]) - C16.cost(nob, held, 10, [("pedal", 0.0, 1)])
     me["cost_pedal"]["bank_single"] = C16.cost(BEST.replace("+bankpair", ""), held, 10, [("pedal", 0.0, 1)]) - C16.cost(nob.replace("+bankpair", ""), held, 10, [("pedal", 0.0, 1)])
     me["cost_pedal"]["duplex"] = C16.cost(BEST, held, 10) - C16.cost(BEST + "+-duplex", held, 10)
