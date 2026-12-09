@@ -1823,3 +1823,18 @@ changed eleven ways. Then the measure, the candidate fix with a blind test, and 
   pp, mf and ff at both points (positions 1 to 7, phrase at the player: -45.2 to -16.7 dB over 2 kHz).
 
 Costs, per cent of a core. A pedalled passage at 16, 32 and 64 voices: round 17's best 42.2, 50.2 and 61.0; round 18's 43.6, 52.3 and 66.6.
+
+## Round 19 of the piano
+
+9 Dec. Nothing under `core/` or `web/scope.html` moved. The page is `web/docs/listening/lead-over-bed/piano19/index.html`. It leads with C5: the
+figures moved down and up a semitone and a tone, C5 in other contexts, each clip naming the note to hear. The base sound is round 18's best
+to the bit, so there is no blind section.
+
+- **The damper.** Round 18's best is the base. Computing its smoothing once takes its cost from 44.3 to 39.9 per cent of a core over 16 held voices (round 17's 40.0).
+  - **The checks.** Round 18's squeak checks pass, and their nulls on round 17's best fail.
+  - **Part-pedalling.** The three stages are held by a new check: at pedal 0.2, G2 and G3 fall 2.4 times faster than at full pedal; with no damper the ratio is 1.0. The range widens on G2 but still brackets Lehtonen's 0.5 mm.
+- **C5 follows the key, with C#5.** These are the two keys whose treble voicing hit the fit's floor. Their trims lift the attack with the body.
+  - **At the audience** the attack stands 7 to 8 dB over its neighbours' while the body stands 8 under.
+  - **The ear test.** It moves the trim onto the fundamental. Nothing is fixed until the owner hears it.
+
+Costs, a pedalled passage at 16 / 32 / 64 voices: round 19's base 44.2 / 53.6 / 68.4 per cent of a core; round 17's, measured beside it, 47.4 / 56.4 / 68.4.
