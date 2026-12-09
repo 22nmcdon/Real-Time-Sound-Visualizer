@@ -2328,7 +2328,479 @@
     "null": -61.164298918576264,
     "bound": "-70 dB"
    }
-  ]
+  ],
+  "partpedal": {
+   "r17 43 0.00": {
+    "fall_first": -106.54537455840837,
+    "tail_at_1.4": -59.07449210683771
+   },
+   "r17 43 0.35": {
+    "fall_first": -15.269380301301172,
+    "tail_at_1.4": -7.283488657893461
+   },
+   "r17 43 1.00": {
+    "fall_first": -16.054061917717906,
+    "tail_at_1.4": -7.158775484252461
+   },
+   "r17 55 0.00": {
+    "fall_first": -101.17909920076552,
+    "tail_at_1.4": -62.25854509508329
+   },
+   "r17 55 0.35": {
+    "fall_first": -24.156983838890064,
+    "tail_at_1.4": -17.87973315898259
+   },
+   "r17 55 1.00": {
+    "fall_first": -24.298837111603678,
+    "tail_at_1.4": -18.017489495568633
+   },
+   "fix 43 0.00": {
+    "fall_first": -93.78614289932072,
+    "tail_at_1.4": -56.81669161294131
+   },
+   "fix 43 0.35": {
+    "fall_first": -42.596221354885515,
+    "tail_at_1.4": -15.783678995255848
+   },
+   "fix 43 1.00": {
+    "fall_first": -10.843280438804447,
+    "tail_at_1.4": -5.7519856320359395
+   },
+   "fix 55 0.00": {
+    "fall_first": -94.81011625507362,
+    "tail_at_1.4": -61.49726677629
+   },
+   "fix 55 0.35": {
+    "fall_first": -17.335134137288897,
+    "tail_at_1.4": -16.109403043740894
+   },
+   "fix 55 1.00": {
+    "fall_first": -12.810300326568047,
+    "tail_at_1.4": -14.479780312521893
+   }
+  },
+  "control": [
+   {
+    "K": 0.16,
+    "shelf": -12,
+    "player": {
+     "phrase": [
+      -45.222134355663,
+      282.1011048527399
+     ],
+     "lufs": -21.275862570204186,
+     "figure": {
+      "45": [
+       -62.06128984482632,
+       374.9478324799937
+      ],
+      "70": [
+       -40.78991719091327,
+       405.6273680522089
+      ],
+      "100": [
+       -31.812973872011842,
+       442.12299690901983
+      ]
+     }
+    },
+    "audience": {
+     "phrase": [
+      -46.4979971127908,
+      242.12009580839688
+     ],
+     "lufs": -16.75695931524137,
+     "figure": {
+      "45": [
+       -56.81769690222147,
+       344.8144763690827
+      ],
+      "70": [
+       -35.279949267178964,
+       466.43366136100997
+      ],
+      "100": [
+       -27.422065165318237,
+       625.8055101261391
+      ]
+     }
+    }
+   },
+   {
+    "K": 0.16,
+    "shelf": -6,
+    "player": {
+     "phrase": [
+      -41.06506685013355,
+      284.16486897939853
+     ],
+     "lufs": -21.255760601995544,
+     "figure": {
+      "45": [
+       -57.345107491734055,
+       375.4154025769192
+      ],
+      "70": [
+       -36.89567983114189,
+       407.2653341850776
+      ],
+      "100": [
+       -27.848193379303186,
+       449.8061972566963
+      ]
+     }
+    },
+    "audience": {
+     "phrase": [
+      -42.33160470916546,
+      245.4602122681971
+     ],
+     "lufs": -16.73680797217511,
+     "figure": {
+      "45": [
+       -52.20167006130632,
+       346.57006391096746
+      ],
+      "70": [
+       -31.425063913815766,
+       473.7735605537927
+      ],
+      "100": [
+       -23.594657143512844,
+       653.3403349346208
+      ]
+     }
+    }
+   },
+   {
+    "K": 0.4,
+    "shelf": 0,
+    "player": {
+     "phrase": [
+      -30.416087249789847,
+      323.8995878924717
+     ],
+     "lufs": -20.738673686735247,
+     "figure": {
+      "45": [
+       -41.98225395580049,
+       402.51969292513485
+      ],
+      "70": [
+       -24.428284728714548,
+       453.28394120339556
+      ],
+      "100": [
+       -14.86130626821833,
+       554.4033218734345
+      ]
+     }
+    },
+    "audience": {
+     "phrase": [
+      -28.743936314770323,
+      309.02651740303446
+     ],
+     "lufs": -16.379625998035646,
+     "figure": {
+      "45": [
+       -36.32044989435153,
+       441.6049392177306
+      ],
+      "70": [
+       -20.212342087586812,
+       647.1245660021082
+      ],
+      "100": [
+       -11.903836417554261,
+       847.299706805296
+      ]
+     }
+    }
+   },
+   {
+    "K": 1.0,
+    "shelf": 0,
+    "player": {
+     "phrase": [
+      -23.16537327268007,
+      384.8078805526837
+     ],
+     "lufs": -20.359718809014538,
+     "figure": {
+      "45": [
+       -24.11037623045334,
+       446.5651857764671
+      ],
+      "70": [
+       -17.807790461803904,
+       524.4516607721049
+      ],
+      "100": [
+       -10.602040144626253,
+       682.8075515136187
+      ]
+     }
+    },
+    "audience": {
+     "phrase": [
+      -23.107999706106902,
+      387.34754752049116
+     ],
+     "lufs": -16.020724242071328,
+     "figure": {
+      "45": [
+       -19.94048106404911,
+       606.3393860735324
+      ],
+      "70": [
+       -14.660667155624157,
+       784.2083816929328
+      ],
+      "100": [
+       -8.243096003397813,
+       1021.3869398134884
+      ]
+     }
+    }
+   },
+   {
+    "K": 1.5874,
+    "shelf": 2,
+    "player": {
+     "phrase": [
+      -19.57628134064612,
+      444.05595604581924
+     ],
+     "lufs": -20.094721560860513,
+     "figure": {
+      "45": [
+       -22.431838257902882,
+       478.07286574194023
+      ],
+      "70": [
+       -12.720396069905874,
+       615.6805228579046
+      ],
+      "100": [
+       -8.448011299523774,
+       798.4420742012276
+      ]
+     }
+    },
+    "audience": {
+     "phrase": [
+      -19.617395832240305,
+      453.76307907130735
+     ],
+     "lufs": -15.724879993318982,
+     "figure": {
+      "45": [
+       -18.688746066097917,
+       695.8665882192353
+      ],
+      "70": [
+       -10.131535175093259,
+       920.9304947997921
+      ],
+      "100": [
+       -6.453162050720344,
+       1174.488291734416
+      ]
+     }
+    }
+   },
+   {
+    "K": 2.5198,
+    "shelf": 2,
+    "player": {
+     "phrase": [
+      -17.923198492667748,
+      490.2128043252473
+     ],
+     "lufs": -19.906808687979705,
+     "figure": {
+      "45": [
+       -18.300969586427712,
+       521.3422464138094
+      ],
+      "70": [
+       -10.296913523207147,
+       702.5732232837066
+      ],
+      "100": [
+       -7.774381652936152,
+       853.4415804746611
+      ]
+     }
+    },
+    "audience": {
+     "phrase": [
+      -17.788169221902773,
+      508.62395583520725
+     ],
+     "lufs": -15.499910044001544,
+     "figure": {
+      "45": [
+       -15.17755878379601,
+       772.712631993328
+      ],
+      "70": [
+       -8.039558104778719,
+       1031.8246537803554
+      ],
+      "100": [
+       -5.949425015661217,
+       1244.2143137655298
+      ]
+     }
+    }
+   },
+   {
+    "K": 4.0,
+    "shelf": 2,
+    "player": {
+     "phrase": [
+      -16.66252264641124,
+      532.5429143709977
+     ],
+     "lufs": -19.739808740375306,
+     "figure": {
+      "45": [
+       -13.84663659679789,
+       591.9980390234329
+      ],
+      "70": [
+       -8.771155327179779,
+       784.986457184521
+      ],
+      "100": [
+       -7.343322523676412,
+       896.8666971488448
+      ]
+     }
+    },
+    "audience": {
+     "phrase": [
+      -16.188153765880593,
+      563.3783848297521
+     ],
+     "lufs": -15.27934649620962,
+     "figure": {
+      "45": [
+       -11.213376989324377,
+       873.7932145301468
+      ],
+      "70": [
+       -6.777858751330561,
+       1132.7090125223829
+      ],
+      "100": [
+       -5.659789961050979,
+       1300.043433744189
+      ]
+     }
+    }
+   }
+  ],
+  "control_monotone": {
+   "player 45": {
+    "row": [
+     -62.06128984482632,
+     -57.345107491734055,
+     -41.98225395580049,
+     -24.11037623045334,
+     -22.431838257902882,
+     -18.300969586427712,
+     -13.84663659679789
+    ],
+    "monotone": true
+   },
+   "player 70": {
+    "row": [
+     -40.78991719091327,
+     -36.89567983114189,
+     -24.428284728714548,
+     -17.807790461803904,
+     -12.720396069905874,
+     -10.296913523207147,
+     -8.771155327179779
+    ],
+    "monotone": true
+   },
+   "player 100": {
+    "row": [
+     -31.812973872011842,
+     -27.848193379303186,
+     -14.86130626821833,
+     -10.602040144626253,
+     -8.448011299523774,
+     -7.774381652936152,
+     -7.343322523676412
+    ],
+    "monotone": true
+   },
+   "player phrase": {
+    "row": [
+     -45.222134355663,
+     -41.06506685013355,
+     -30.416087249789847,
+     -23.16537327268007,
+     -19.57628134064612,
+     -17.923198492667748,
+     -16.66252264641124
+    ],
+    "monotone": true
+   },
+   "audience 45": {
+    "row": [
+     -56.81769690222147,
+     -52.20167006130632,
+     -36.32044989435153,
+     -19.94048106404911,
+     -18.688746066097917,
+     -15.17755878379601,
+     -11.213376989324377
+    ],
+    "monotone": true
+   },
+   "audience 70": {
+    "row": [
+     -35.279949267178964,
+     -31.425063913815766,
+     -20.212342087586812,
+     -14.660667155624157,
+     -10.131535175093259,
+     -8.039558104778719,
+     -6.777858751330561
+    ],
+    "monotone": true
+   },
+   "audience 100": {
+    "row": [
+     -27.422065165318237,
+     -23.594657143512844,
+     -11.903836417554261,
+     -8.243096003397813,
+     -6.453162050720344,
+     -5.949425015661217,
+     -5.659789961050979
+    ],
+    "monotone": true
+   },
+   "audience phrase": {
+    "row": [
+     -46.4979971127908,
+     -42.33160470916546,
+     -28.743936314770323,
+     -23.107999706106902,
+     -19.617395832240305,
+     -17.788169221902773,
+     -16.188153765880593
+    ],
+    "monotone": true
+   }
+  }
  },
  "clips": {
   "ab-ch-as": {
@@ -2762,6 +3234,738 @@
    "lufs": -23.0,
    "peak": -9.2,
    "what": "The mid figure at mf, at the audience"
+  },
+  "la-b18-pl-ph": {
+   "id": "la-b18-pl-ph",
+   "label": "Base: round 17's best",
+   "kind": "alone",
+   "audio": "audio/la-b18-pl-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.3,
+   "what": "The phrase"
+  },
+  "la-b18-pl-mid": {
+   "id": "la-b18-pl-mid",
+   "label": "Base: round 17's best",
+   "kind": "midmf",
+   "audio": "audio/la-b18-pl-mid.mp3",
+   "lufs": -29.0,
+   "peak": -16.9,
+   "what": "The middle, mf"
+  },
+  "la-b18-pl-lows": {
+   "id": "la-b18-pl-lows",
+   "label": "Base: round 17's best",
+   "kind": "lows",
+   "audio": "audio/la-b18-pl-lows.mp3",
+   "lufs": -29.0,
+   "peak": -17.1,
+   "what": "Low notes alone"
+  },
+  "la-b18-pl-top": {
+   "id": "la-b18-pl-top",
+   "label": "Base: round 17's best",
+   "kind": "top",
+   "audio": "audio/la-b18-pl-top.mp3",
+   "lufs": -23.0,
+   "peak": -3.6,
+   "what": "Top two octaves"
+  },
+  "la-n1-pl-ph": {
+   "id": "la-n1-pl-ph",
+   "label": "+ 1, the damper's contact smoothed and its bounce taken out: the best",
+   "kind": "alone",
+   "audio": "audio/la-n1-pl-ph.mp3",
+   "lufs": -23.0,
+   "peak": -6.6,
+   "what": "The phrase"
+  },
+  "la-n1-pl-mid": {
+   "id": "la-n1-pl-mid",
+   "label": "+ 1, the damper's contact smoothed and its bounce taken out: the best",
+   "kind": "midmf",
+   "audio": "audio/la-n1-pl-mid.mp3",
+   "lufs": -29.0,
+   "peak": -16.8,
+   "what": "The middle, mf"
+  },
+  "la-n1-pl-lows": {
+   "id": "la-n1-pl-lows",
+   "label": "+ 1, the damper's contact smoothed and its bounce taken out: the best",
+   "kind": "lows",
+   "audio": "audio/la-n1-pl-lows.mp3",
+   "lufs": -29.0,
+   "peak": -17.2,
+   "what": "Low notes alone"
+  },
+  "la-n1-pl-top": {
+   "id": "la-n1-pl-top",
+   "label": "+ 1, the damper's contact smoothed and its bounce taken out: the best",
+   "kind": "top",
+   "audio": "audio/la-n1-pl-top.mp3",
+   "lufs": -23.0,
+   "peak": -3.6,
+   "what": "Top two octaves"
+  },
+  "fx-ch-pl": {
+   "id": "fx-ch-pl",
+   "label": "Round 18's best",
+   "kind": "alone",
+   "audio": "audio/fx-ch-pl.mp3",
+   "lufs": -23.0,
+   "peak": -6.1,
+   "what": "The four chords, no pedal"
+  },
+  "fx-chp-pl": {
+   "id": "fx-chp-pl",
+   "label": "Round 18's best",
+   "kind": "alone",
+   "audio": "audio/fx-chp-pl.mp3",
+   "lufs": -23.0,
+   "peak": -8.8,
+   "what": "The four chords, pedalled"
+  },
+  "fx-c5-pl": {
+   "id": "fx-c5-pl",
+   "label": "Round 18's best",
+   "kind": "alone",
+   "audio": "audio/fx-c5-pl.mp3",
+   "lufs": -23.0,
+   "peak": -6.9,
+   "what": "C5 alone at mf, let go at 0.7 s"
+  },
+  "fx-mid-pl": {
+   "id": "fx-mid-pl",
+   "label": "Round 18's best",
+   "kind": "alone",
+   "audio": "audio/fx-mid-pl.mp3",
+   "lufs": -23.0,
+   "peak": -10.0,
+   "what": "The mid figure at mf"
+  },
+  "la-b18-au-ph": {
+   "id": "la-b18-au-ph",
+   "label": "Base: round 17's best",
+   "kind": "alone",
+   "audio": "audio/la-b18-au-ph.mp3",
+   "lufs": -23.0,
+   "peak": -5.3,
+   "what": "The phrase"
+  },
+  "la-b18-au-mid": {
+   "id": "la-b18-au-mid",
+   "label": "Base: round 17's best",
+   "kind": "midmf",
+   "audio": "audio/la-b18-au-mid.mp3",
+   "lufs": -29.0,
+   "peak": -15.1,
+   "what": "The middle, mf"
+  },
+  "la-b18-au-lows": {
+   "id": "la-b18-au-lows",
+   "label": "Base: round 17's best",
+   "kind": "lows",
+   "audio": "audio/la-b18-au-lows.mp3",
+   "lufs": -29.0,
+   "peak": -15.8,
+   "what": "Low notes alone"
+  },
+  "la-b18-au-top": {
+   "id": "la-b18-au-top",
+   "label": "Base: round 17's best",
+   "kind": "top",
+   "audio": "audio/la-b18-au-top.mp3",
+   "lufs": -23.0,
+   "peak": -2.2,
+   "what": "Top two octaves"
+  },
+  "la-n1-au-ph": {
+   "id": "la-n1-au-ph",
+   "label": "+ 1, the damper's contact smoothed and its bounce taken out: the best",
+   "kind": "alone",
+   "audio": "audio/la-n1-au-ph.mp3",
+   "lufs": -23.0,
+   "peak": -5.5,
+   "what": "The phrase"
+  },
+  "la-n1-au-mid": {
+   "id": "la-n1-au-mid",
+   "label": "+ 1, the damper's contact smoothed and its bounce taken out: the best",
+   "kind": "midmf",
+   "audio": "audio/la-n1-au-mid.mp3",
+   "lufs": -29.0,
+   "peak": -14.9,
+   "what": "The middle, mf"
+  },
+  "la-n1-au-lows": {
+   "id": "la-n1-au-lows",
+   "label": "+ 1, the damper's contact smoothed and its bounce taken out: the best",
+   "kind": "lows",
+   "audio": "audio/la-n1-au-lows.mp3",
+   "lufs": -29.0,
+   "peak": -15.8,
+   "what": "Low notes alone"
+  },
+  "la-n1-au-top": {
+   "id": "la-n1-au-top",
+   "label": "+ 1, the damper's contact smoothed and its bounce taken out: the best",
+   "kind": "top",
+   "audio": "audio/la-n1-au-top.mp3",
+   "lufs": -23.0,
+   "peak": -2.2,
+   "what": "Top two octaves"
+  },
+  "fx-ch-au": {
+   "id": "fx-ch-au",
+   "label": "Round 18's best",
+   "kind": "alone",
+   "audio": "audio/fx-ch-au.mp3",
+   "lufs": -23.0,
+   "peak": -5.1,
+   "what": "The four chords, no pedal"
+  },
+  "fx-chp-au": {
+   "id": "fx-chp-au",
+   "label": "Round 18's best",
+   "kind": "alone",
+   "audio": "audio/fx-chp-au.mp3",
+   "lufs": -23.0,
+   "peak": -7.1,
+   "what": "The four chords, pedalled"
+  },
+  "fx-c5-au": {
+   "id": "fx-c5-au",
+   "label": "Round 18's best",
+   "kind": "alone",
+   "audio": "audio/fx-c5-au.mp3",
+   "lufs": -23.0,
+   "peak": -6.3,
+   "what": "C5 alone at mf, let go at 0.7 s"
+  },
+  "fx-mid-au": {
+   "id": "fx-mid-au",
+   "label": "Round 18's best",
+   "kind": "alone",
+   "audio": "audio/fx-mid-au.mp3",
+   "lufs": -23.0,
+   "peak": -9.2,
+   "what": "The mid figure at mf"
+  },
+  "br-0-player": {
+   "id": "br-0-player",
+   "label": "Position 1",
+   "kind": "alone",
+   "audio": "audio/br-0-player.mp3",
+   "lufs": -23.0,
+   "peak": -7.2,
+   "what": "The phrase"
+  },
+  "bf-0-player-pp": {
+   "id": "bf-0-player-pp",
+   "label": "Position 1, pp",
+   "kind": "note",
+   "audio": "audio/bf-0-player-pp.mp3",
+   "lufs": -35.0,
+   "peak": -21.8,
+   "what": "C4, E4, G4, C5 at 45"
+  },
+  "bf-0-player-mf": {
+   "id": "bf-0-player-mf",
+   "label": "Position 1, mf",
+   "kind": "note",
+   "audio": "audio/bf-0-player-mf.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "C4, E4, G4, C5 at 70"
+  },
+  "bf-0-player-ff": {
+   "id": "bf-0-player-ff",
+   "label": "Position 1, ff",
+   "kind": "note",
+   "audio": "audio/bf-0-player-ff.mp3",
+   "lufs": -23.0,
+   "peak": -10.0,
+   "what": "C4, E4, G4, C5 at 100"
+  },
+  "br-0-audience": {
+   "id": "br-0-audience",
+   "label": "Position 1",
+   "kind": "alone",
+   "audio": "audio/br-0-audience.mp3",
+   "lufs": -23.0,
+   "peak": -8.2,
+   "what": "The phrase"
+  },
+  "bf-0-audience-pp": {
+   "id": "bf-0-audience-pp",
+   "label": "Position 1, pp",
+   "kind": "note",
+   "audio": "audio/bf-0-audience-pp.mp3",
+   "lufs": -35.0,
+   "peak": -19.5,
+   "what": "C4, E4, G4, C5 at 45"
+  },
+  "bf-0-audience-mf": {
+   "id": "bf-0-audience-mf",
+   "label": "Position 1, mf",
+   "kind": "note",
+   "audio": "audio/bf-0-audience-mf.mp3",
+   "lufs": -29.0,
+   "peak": -14.3,
+   "what": "C4, E4, G4, C5 at 70"
+  },
+  "bf-0-audience-ff": {
+   "id": "bf-0-audience-ff",
+   "label": "Position 1, ff",
+   "kind": "note",
+   "audio": "audio/bf-0-audience-ff.mp3",
+   "lufs": -23.0,
+   "peak": -8.6,
+   "what": "C4, E4, G4, C5 at 100"
+  },
+  "br-1-player": {
+   "id": "br-1-player",
+   "label": "Position 2",
+   "kind": "alone",
+   "audio": "audio/br-1-player.mp3",
+   "lufs": -23.0,
+   "peak": -7.1,
+   "what": "The phrase"
+  },
+  "bf-1-player-pp": {
+   "id": "bf-1-player-pp",
+   "label": "Position 2, pp",
+   "kind": "note",
+   "audio": "audio/bf-1-player-pp.mp3",
+   "lufs": -35.0,
+   "peak": -21.8,
+   "what": "C4, E4, G4, C5 at 45"
+  },
+  "bf-1-player-mf": {
+   "id": "bf-1-player-mf",
+   "label": "Position 2, mf",
+   "kind": "note",
+   "audio": "audio/bf-1-player-mf.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "C4, E4, G4, C5 at 70"
+  },
+  "bf-1-player-ff": {
+   "id": "bf-1-player-ff",
+   "label": "Position 2, ff",
+   "kind": "note",
+   "audio": "audio/bf-1-player-ff.mp3",
+   "lufs": -23.0,
+   "peak": -10.0,
+   "what": "C4, E4, G4, C5 at 100"
+  },
+  "br-1-audience": {
+   "id": "br-1-audience",
+   "label": "Position 2",
+   "kind": "alone",
+   "audio": "audio/br-1-audience.mp3",
+   "lufs": -23.0,
+   "peak": -8.1,
+   "what": "The phrase"
+  },
+  "bf-1-audience-pp": {
+   "id": "bf-1-audience-pp",
+   "label": "Position 2, pp",
+   "kind": "note",
+   "audio": "audio/bf-1-audience-pp.mp3",
+   "lufs": -35.0,
+   "peak": -19.5,
+   "what": "C4, E4, G4, C5 at 45"
+  },
+  "bf-1-audience-mf": {
+   "id": "bf-1-audience-mf",
+   "label": "Position 2, mf",
+   "kind": "note",
+   "audio": "audio/bf-1-audience-mf.mp3",
+   "lufs": -29.0,
+   "peak": -14.3,
+   "what": "C4, E4, G4, C5 at 70"
+  },
+  "bf-1-audience-ff": {
+   "id": "bf-1-audience-ff",
+   "label": "Position 2, ff",
+   "kind": "note",
+   "audio": "audio/bf-1-audience-ff.mp3",
+   "lufs": -23.0,
+   "peak": -8.5,
+   "what": "C4, E4, G4, C5 at 100"
+  },
+  "br-2-player": {
+   "id": "br-2-player",
+   "label": "Position 3",
+   "kind": "alone",
+   "audio": "audio/br-2-player.mp3",
+   "lufs": -23.0,
+   "peak": -6.7,
+   "what": "The phrase"
+  },
+  "bf-2-player-pp": {
+   "id": "bf-2-player-pp",
+   "label": "Position 3, pp",
+   "kind": "note",
+   "audio": "audio/bf-2-player-pp.mp3",
+   "lufs": -35.0,
+   "peak": -21.4,
+   "what": "C4, E4, G4, C5 at 45"
+  },
+  "bf-2-player-mf": {
+   "id": "bf-2-player-mf",
+   "label": "Position 3, mf",
+   "kind": "note",
+   "audio": "audio/bf-2-player-mf.mp3",
+   "lufs": -29.0,
+   "peak": -16.2,
+   "what": "C4, E4, G4, C5 at 70"
+  },
+  "bf-2-player-ff": {
+   "id": "bf-2-player-ff",
+   "label": "Position 3, ff",
+   "kind": "note",
+   "audio": "audio/bf-2-player-ff.mp3",
+   "lufs": -23.0,
+   "peak": -9.7,
+   "what": "C4, E4, G4, C5 at 100"
+  },
+  "br-2-audience": {
+   "id": "br-2-audience",
+   "label": "Position 3",
+   "kind": "alone",
+   "audio": "audio/br-2-audience.mp3",
+   "lufs": -23.0,
+   "peak": -6.7,
+   "what": "The phrase"
+  },
+  "bf-2-audience-pp": {
+   "id": "bf-2-audience-pp",
+   "label": "Position 3, pp",
+   "kind": "note",
+   "audio": "audio/bf-2-audience-pp.mp3",
+   "lufs": -35.0,
+   "peak": -20.1,
+   "what": "C4, E4, G4, C5 at 45"
+  },
+  "bf-2-audience-mf": {
+   "id": "bf-2-audience-mf",
+   "label": "Position 3, mf",
+   "kind": "note",
+   "audio": "audio/bf-2-audience-mf.mp3",
+   "lufs": -29.0,
+   "peak": -14.8,
+   "what": "C4, E4, G4, C5 at 70"
+  },
+  "bf-2-audience-ff": {
+   "id": "bf-2-audience-ff",
+   "label": "Position 3, ff",
+   "kind": "note",
+   "audio": "audio/bf-2-audience-ff.mp3",
+   "lufs": -23.0,
+   "peak": -8.1,
+   "what": "C4, E4, G4, C5 at 100"
+  },
+  "br-3-player": {
+   "id": "br-3-player",
+   "label": "Position 4",
+   "kind": "alone",
+   "audio": "audio/br-3-player.mp3",
+   "lufs": -23.0,
+   "peak": -6.6,
+   "what": "The phrase"
+  },
+  "bf-3-player-pp": {
+   "id": "bf-3-player-pp",
+   "label": "Position 4, pp",
+   "kind": "note",
+   "audio": "audio/bf-3-player-pp.mp3",
+   "lufs": -35.0,
+   "peak": -21.5,
+   "what": "C4, E4, G4, C5 at 45"
+  },
+  "bf-3-player-mf": {
+   "id": "bf-3-player-mf",
+   "label": "Position 4, mf",
+   "kind": "note",
+   "audio": "audio/bf-3-player-mf.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "C4, E4, G4, C5 at 70"
+  },
+  "bf-3-player-ff": {
+   "id": "bf-3-player-ff",
+   "label": "Position 4, ff",
+   "kind": "note",
+   "audio": "audio/bf-3-player-ff.mp3",
+   "lufs": -23.0,
+   "peak": -9.4,
+   "what": "C4, E4, G4, C5 at 100"
+  },
+  "br-3-audience": {
+   "id": "br-3-audience",
+   "label": "Position 4",
+   "kind": "alone",
+   "audio": "audio/br-3-audience.mp3",
+   "lufs": -23.0,
+   "peak": -5.5,
+   "what": "The phrase"
+  },
+  "bf-3-audience-pp": {
+   "id": "bf-3-audience-pp",
+   "label": "Position 4, pp",
+   "kind": "note",
+   "audio": "audio/bf-3-audience-pp.mp3",
+   "lufs": -35.0,
+   "peak": -20.7,
+   "what": "C4, E4, G4, C5 at 45"
+  },
+  "bf-3-audience-mf": {
+   "id": "bf-3-audience-mf",
+   "label": "Position 4, mf",
+   "kind": "note",
+   "audio": "audio/bf-3-audience-mf.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "C4, E4, G4, C5 at 70"
+  },
+  "bf-3-audience-ff": {
+   "id": "bf-3-audience-ff",
+   "label": "Position 4, ff",
+   "kind": "note",
+   "audio": "audio/bf-3-audience-ff.mp3",
+   "lufs": -23.0,
+   "peak": -8.1,
+   "what": "C4, E4, G4, C5 at 100"
+  },
+  "br-4-player": {
+   "id": "br-4-player",
+   "label": "Position 5",
+   "kind": "alone",
+   "audio": "audio/br-4-player.mp3",
+   "lufs": -23.0,
+   "peak": -6.7,
+   "what": "The phrase"
+  },
+  "bf-4-player-pp": {
+   "id": "bf-4-player-pp",
+   "label": "Position 5, pp",
+   "kind": "note",
+   "audio": "audio/bf-4-player-pp.mp3",
+   "lufs": -35.0,
+   "peak": -21.7,
+   "what": "C4, E4, G4, C5 at 45"
+  },
+  "bf-4-player-mf": {
+   "id": "bf-4-player-mf",
+   "label": "Position 5, mf",
+   "kind": "note",
+   "audio": "audio/bf-4-player-mf.mp3",
+   "lufs": -29.0,
+   "peak": -15.7,
+   "what": "C4, E4, G4, C5 at 70"
+  },
+  "bf-4-player-ff": {
+   "id": "bf-4-player-ff",
+   "label": "Position 5, ff",
+   "kind": "note",
+   "audio": "audio/bf-4-player-ff.mp3",
+   "lufs": -23.0,
+   "peak": -9.2,
+   "what": "C4, E4, G4, C5 at 100"
+  },
+  "br-4-audience": {
+   "id": "br-4-audience",
+   "label": "Position 5",
+   "kind": "alone",
+   "audio": "audio/br-4-audience.mp3",
+   "lufs": -23.0,
+   "peak": -4.9,
+   "what": "The phrase"
+  },
+  "bf-4-audience-pp": {
+   "id": "bf-4-audience-pp",
+   "label": "Position 5, pp",
+   "kind": "note",
+   "audio": "audio/bf-4-audience-pp.mp3",
+   "lufs": -35.0,
+   "peak": -20.6,
+   "what": "C4, E4, G4, C5 at 45"
+  },
+  "bf-4-audience-mf": {
+   "id": "bf-4-audience-mf",
+   "label": "Position 5, mf",
+   "kind": "note",
+   "audio": "audio/bf-4-audience-mf.mp3",
+   "lufs": -29.0,
+   "peak": -14.9,
+   "what": "C4, E4, G4, C5 at 70"
+  },
+  "bf-4-audience-ff": {
+   "id": "bf-4-audience-ff",
+   "label": "Position 5, ff",
+   "kind": "note",
+   "audio": "audio/bf-4-audience-ff.mp3",
+   "lufs": -23.0,
+   "peak": -8.0,
+   "what": "C4, E4, G4, C5 at 100"
+  },
+  "br-5-player": {
+   "id": "br-5-player",
+   "label": "Position 6",
+   "kind": "alone",
+   "audio": "audio/br-5-player.mp3",
+   "lufs": -23.0,
+   "peak": -6.9,
+   "what": "The phrase"
+  },
+  "bf-5-player-pp": {
+   "id": "bf-5-player-pp",
+   "label": "Position 6, pp",
+   "kind": "note",
+   "audio": "audio/bf-5-player-pp.mp3",
+   "lufs": -35.0,
+   "peak": -21.9,
+   "what": "C4, E4, G4, C5 at 45"
+  },
+  "bf-5-player-mf": {
+   "id": "bf-5-player-mf",
+   "label": "Position 6, mf",
+   "kind": "note",
+   "audio": "audio/bf-5-player-mf.mp3",
+   "lufs": -29.0,
+   "peak": -15.6,
+   "what": "C4, E4, G4, C5 at 70"
+  },
+  "bf-5-player-ff": {
+   "id": "bf-5-player-ff",
+   "label": "Position 6, ff",
+   "kind": "note",
+   "audio": "audio/bf-5-player-ff.mp3",
+   "lufs": -23.0,
+   "peak": -9.1,
+   "what": "C4, E4, G4, C5 at 100"
+  },
+  "br-5-audience": {
+   "id": "br-5-audience",
+   "label": "Position 6",
+   "kind": "alone",
+   "audio": "audio/br-5-audience.mp3",
+   "lufs": -23.0,
+   "peak": -4.5,
+   "what": "The phrase"
+  },
+  "bf-5-audience-pp": {
+   "id": "bf-5-audience-pp",
+   "label": "Position 6, pp",
+   "kind": "note",
+   "audio": "audio/bf-5-audience-pp.mp3",
+   "lufs": -35.0,
+   "peak": -20.5,
+   "what": "C4, E4, G4, C5 at 45"
+  },
+  "bf-5-audience-mf": {
+   "id": "bf-5-audience-mf",
+   "label": "Position 6, mf",
+   "kind": "note",
+   "audio": "audio/bf-5-audience-mf.mp3",
+   "lufs": -29.0,
+   "peak": -14.7,
+   "what": "C4, E4, G4, C5 at 70"
+  },
+  "bf-5-audience-ff": {
+   "id": "bf-5-audience-ff",
+   "label": "Position 6, ff",
+   "kind": "note",
+   "audio": "audio/bf-5-audience-ff.mp3",
+   "lufs": -23.0,
+   "peak": -8.1,
+   "what": "C4, E4, G4, C5 at 100"
+  },
+  "br-6-player": {
+   "id": "br-6-player",
+   "label": "Position 7",
+   "kind": "alone",
+   "audio": "audio/br-6-player.mp3",
+   "lufs": -23.0,
+   "peak": -6.8,
+   "what": "The phrase"
+  },
+  "bf-6-player-pp": {
+   "id": "bf-6-player-pp",
+   "label": "Position 7, pp",
+   "kind": "note",
+   "audio": "audio/bf-6-player-pp.mp3",
+   "lufs": -35.0,
+   "peak": -21.8,
+   "what": "C4, E4, G4, C5 at 45"
+  },
+  "bf-6-player-mf": {
+   "id": "bf-6-player-mf",
+   "label": "Position 7, mf",
+   "kind": "note",
+   "audio": "audio/bf-6-player-mf.mp3",
+   "lufs": -29.0,
+   "peak": -15.5,
+   "what": "C4, E4, G4, C5 at 70"
+  },
+  "bf-6-player-ff": {
+   "id": "bf-6-player-ff",
+   "label": "Position 7, ff",
+   "kind": "note",
+   "audio": "audio/bf-6-player-ff.mp3",
+   "lufs": -23.0,
+   "peak": -9.0,
+   "what": "C4, E4, G4, C5 at 100"
+  },
+  "br-6-audience": {
+   "id": "br-6-audience",
+   "label": "Position 7",
+   "kind": "alone",
+   "audio": "audio/br-6-audience.mp3",
+   "lufs": -23.0,
+   "peak": -4.2,
+   "what": "The phrase"
+  },
+  "bf-6-audience-pp": {
+   "id": "bf-6-audience-pp",
+   "label": "Position 7, pp",
+   "kind": "note",
+   "audio": "audio/bf-6-audience-pp.mp3",
+   "lufs": -35.0,
+   "peak": -20.4,
+   "what": "C4, E4, G4, C5 at 45"
+  },
+  "bf-6-audience-mf": {
+   "id": "bf-6-audience-mf",
+   "label": "Position 7, mf",
+   "kind": "note",
+   "audio": "audio/bf-6-audience-mf.mp3",
+   "lufs": -29.0,
+   "peak": -14.5,
+   "what": "C4, E4, G4, C5 at 70"
+  },
+  "bf-6-audience-ff": {
+   "id": "bf-6-audience-ff",
+   "label": "Position 7, ff",
+   "kind": "note",
+   "audio": "audio/bf-6-audience-ff.mp3",
+   "lufs": -23.0,
+   "peak": -8.4,
+   "what": "C4, E4, G4, C5 at 100"
   }
- }
+ },
+ "rungs": [
+  [
+   "b18",
+   "r18",
+   "Base: round 17's best"
+  ],
+  [
+   "n1",
+   "r18+qsm18=0.003+nobounce18",
+   "+ 1, the damper's contact smoothed and its bounce taken out: the best"
+  ]
+ ]
 }
