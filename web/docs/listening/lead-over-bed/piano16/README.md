@@ -34,3 +34,9 @@ Found on the way:
 - **The knock measure did not name C5**, as designed nor as a second, cleaner measure; B's first run left the partials in its band 3
   (against its own definition) and read C5's fundamental as knock - fixed, run once more.
 - **ISO 226's numbers in the brief were low**: by the standard's formula 24.4 dB at 100 Hz and 5.0 at 400 Hz at 40 phon, 12.5 at 80.
+- **Text replacement cannot take a base token out of an "r16" model**: the bank and the voice limit live in the base, so `.replace("voices=64",
+  ...)` changed nothing (the pedalled passage's 16 and 32 voices ran at 64) and the damped-group null kept its bank. Base tokens come out by
+  `+-token`, and a value by naming it again (`+voices=16`).
+- **A null of "nothing damped" passes at C6**, whose own note falls nearly 45 dB in 3 s: the damped-group check's null is the bank taken out.
+- **The legato check as written cannot show the blur**: the bar's last 0.35 s is the note being played. It fails and is reported; a
+  measure in the residual of the sounding note would be the fix.
