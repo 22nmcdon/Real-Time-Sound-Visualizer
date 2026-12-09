@@ -111,7 +111,7 @@ def run(kit):
     nodl = dict({k: v for k, v in base17.items() if not k.startswith("dl1.")}, rack="pl1 sp1 eq1 ph1 ch1 rv1")
     deleted, _ = render(exe, c, [["control", "rackEdit", nodl["rack"]]])
     check("a deleted module is the same to the bit as never having had it", deleted == render(exe, code(nodl, 17))[0])
-    kept, _ = render(exe, code(dict(nodl, rack="pl1 sp1 eq1 ph1 ch1 dl1 rv1", **{"dl1.mix": 1}), 17))
+    kept, _ = render(exe, code(dict(nodl, rack="pl1 sp1 eq1 ph1 ch1 dl1 ro1 rv1", **{"dl1.mix": 1}), 17))
     null("one left in at Mix 0.01 plays otherwise", kept != deleted)
 
     # The Picture's push moves to the next first-made.
@@ -205,11 +205,13 @@ def run(kit):
     run_rack = float(re.search(r"kRackRunCost = ([0-9.]+)", text).group(1))
     run_pair = float(re.search(r"kRackRunPairCost = ([0-9.]+)", text).group(1))
     ticks, pairs = sum(table("kRackTick")), sum(table("kRackPair"))
-    every = {"sp1.width": 130, "eq1.on": True, "eq1.low": 30, "ph1.mix": 50, "ch1.mix": 50, "dl1.mix": 30, "rv1.mix": 20}
-    rest = {"sp1.width": 100, "sp1.turn": 0, "eq1.on": False, "ph1.mix": 0, "ch1.mix": 0, "dl1.mix": 0, "rv1.mix": 0}
+    # One of each is eight types since the Rotary (8 Dec): its terms in rack_places.h were measured with budget_cpp
+    # as the other types' were (the comment over kRackRunCost), and the sums below are read from the header, not typed.
+    every = {"sp1.width": 130, "eq1.on": True, "eq1.low": 30, "ph1.mix": 50, "ch1.mix": 50, "dl1.mix": 30, "ro1.mix": 100, "rv1.mix": 20}
+    rest = {"sp1.width": 100, "sp1.turn": 0, "eq1.on": False, "ph1.mix": 0, "ch1.mix": 0, "dl1.mix": 0, "ro1.mix": 0, "rv1.mix": 0}
     def asked(exe_, fields, two, hands=()):
         stem = os.path.join(BUILD, "rackedit-each-" + hashlib.md5((exe_ + json.dumps(fields) + str(two) + json.dumps(hands)).encode()).hexdigest()[:8])
-        lines = [["make", RATE, code(dict(base17, rack="pl1 sp1 eq1 ph1 ch1 dl1 rv1", **dict(fields, **({"layers": "layer"} if two else {}))), 17)]] \
+        lines = [["make", RATE, code(dict(base17, rack="pl1 sp1 eq1 ph1 ch1 dl1 ro1 rv1", **dict(fields, **({"layers": "layer"} if two else {}))), 17)]] \
                 + list(hands) + [["midi", 0x90, 45, 100], ["to", 0.3], ["read", "budget"]]
         with open(stem + ".s", "w") as f: f.write("\n".join(json.dumps(l) for l in lines) + "\n")
         out = subprocess.run([exe_, stem + ".s"], check=True, capture_output=True, text=True).stdout
@@ -239,7 +241,7 @@ def run(kit):
     # A module switched off while a note plays stops being asked for at the next block: the phaser's terms go.
     stem = os.path.join(BUILD, "rackedit-switchoff")
     with open(stem + ".s", "w") as f:
-        f.write("\n".join(json.dumps(l) for l in [["make", RATE, code(dict(base17, rack="pl1 sp1 eq1 ph1 ch1 dl1 rv1", **every), 17)],
+        f.write("\n".join(json.dumps(l) for l in [["make", RATE, code(dict(base17, rack="pl1 sp1 eq1 ph1 ch1 dl1 ro1 rv1", **every), 17)],
                                                  ["midi", 0x90, 45, 100], ["to", 0.3], ["read", "budget"], ["slider", "ph1-mix", "0"],
                                                  ["to", 0.6], ["read", "budget"]]) + "\n")
     was, now = [float(v) for v in re.findall(r"budget (\S+)", subprocess.run([exe, stem + ".s"], check=True, capture_output=True, text=True).stdout)]
@@ -270,12 +272,13 @@ def run(kit):
     page = open(os.path.join(CORE, "..", "web", "scope.html"), encoding="utf-8").read()
     rc = re.search(r"const RACK_COST = \{([^}]*)\}", page).group(1)
     page_cost = {k.strip(): float(v) for k, v in (p.split(":") for p in rc.split(","))}
-    names = ["plane", "space", "eq", "phaser", "chorus", "delay", "reverb"]
+    names = ["plane", "space", "eq", "phaser", "chorus", "delay", "reverb", "rotary"]
     core_cost = dict(zip(names, table("kRackCost")))
     check("the page's RACK_COST is the core's kRackCost, so Add greys a type where the core would put it over", page_cost == core_cost,
           "%s %s" % (page_cost, core_cost))
     null("R4's table, which the page held until 4 Dec, fails the same comparison",
-         dict(zip(names, [0, 14, 12, 20, 13, 14, 21])) != core_cost)
+         dict(zip(names, [0, 14, 12, 20, 13, 14, 21, core_cost["rotary"]])) != core_cost)
+    # The Rotary given its own cost there, so the null fails on R4's seven alone and not on a missing eighth.
     page_ceiling = float(re.search(r"const RACK_CEILING = ([0-9.]+)", page).group(1))
     check("and the page's RACK_CEILING is the core's kRackCeiling", page_ceiling == ceiling_now, "%s %s" % (page_ceiling, ceiling_now))
     null("the 175 both held until 5 Dec fails it", 175 != ceiling_now)

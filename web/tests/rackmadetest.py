@@ -102,9 +102,40 @@ with sync_playwright() as pw:
       return rackModules.map((m) => [m.inst, m.type, f([m.root, m.inst, m === rackFirst.plane ? ['rotateRow', 'rotate', 'rotateValue'] : []])]);
     }""", JUDGE)
     print("    %s" % [(i, t, r["ok"]) for i, t, r in made])
-    check("today's seven, one of each type in today's order, each its first", [(i, t) for i, t, _ in made] ==
-          [("pl1", "plane"), ("sp1", "space"), ("eq1", "eq"), ("ph1", "phaser"), ("ch1", "chorus"), ("dl1", "delay"), ("rv1", "reverb")]
-          and p.evaluate("() => Object.values(rackFirst).every((m) => rackModules.includes(m))"), str([(i, t) for i, t, _ in made]))
+    check("today's seven, one of each type in today's order", [(i, t) for i, t, _ in made] ==
+          [("pl1", "plane"), ("sp1", "space"), ("eq1", "eq"), ("ph1", "phaser"), ("ch1", "chorus"), ("dl1", "delay"), ("rv1", "reverb")],
+          str([(i, t) for i, t, _ in made]))
+    # Since the Rotary (8 Dec) there is a type the rack does not start with, so "every first is in the rack" no longer
+    # holds; it became two clauses that together say more. A type the rack holds has as its first the module made
+    # first of it, shown; a type it does not hold has its stand-in - numbered 0, never entered, never shown - so the
+    # face's code that writes a type's first-made has somewhere to write that nobody sees.
+    FIRSTS = """(swap) => {
+      const firsts = Object.assign({}, rackFirst, swap ? swap() : {});
+      const shown = new Set(Array.from(document.querySelectorAll('#rackList > .fx-module')));
+      const held = [], absent = [];
+      for (const type of Object.keys(RACK_CODE)) {
+        const mine = rackModules.filter((m) => m.type === type)
+          .sort((a, b) => Number(a.inst.slice(2)) - Number(b.inst.slice(2)));
+        const f = firsts[type];
+        if (mine.length) { if (!(f === mine[0] && shown.has(f.root))) held.push(type); }
+        else if (!(f && f === rackStandIn[type] && f.standIn && f.inst === RACK_CODE[type] + '0'
+                   && !rackModules.includes(f) && !rackMade[f.inst] && !shown.has(f.root) && !f.root.isConnected
+                   && !(f.root.offsetParent))) absent.push(type);
+      }
+      return { held, absent, types: Object.keys(RACK_CODE).filter((t) => !rackModules.some((m) => m.type === t)) };
+    }"""
+    firsts = p.evaluate("(src) => eval(src)(null)", FIRSTS)
+    check("every type the rack holds has the module made first of it as its first, shown in the rack", firsts["held"] == [], str(firsts))
+    check("every type it does not hold has its stand-in as its first, numbered 0 and not in the visible rack",
+          firsts["absent"] == [] and firsts["types"] == ["rotary"], str(firsts))
+    held_null = p.evaluate("""(src) => eval(src)(() => ({ delay: { inst: 'dl0', type: 'delay', standIn: true,
+      root: document.createElement('div') } }))""", FIRSTS)
+    null("a held type answered by a stand-in instead of its module is caught", held_null["held"] == ["delay"], str(held_null))
+    absent_null = p.evaluate("(src) => eval(src)(() => ({ rotary: rackFirst.delay }))", FIRSTS)
+    null("a type not held answered by a module in the rack is caught", absent_null["absent"] == ["rotary"], str(absent_null))
+    shown_null = p.evaluate("""(src) => { const s = rackStandIn.rotary.root, list = document.getElementById('rackList');
+      list.appendChild(s); const out = eval(src)(null); s.remove(); return out; }""", FIRSTS)
+    null("and a stand-in put into the visible rack is caught", shown_null["absent"] == ["rotary"], str(shown_null))
     check("each module's ids its instance's, its labels and rows naming its own controls, its elements its template's in order",
           all(r["ok"] for _, _, r in made), str([(i, r) for i, _, r in made if not r["ok"]][:2]))
     copied = p.evaluate("""(judge) => {
@@ -144,17 +175,18 @@ with sync_playwright() as pw:
 
     print("\n--- fxControl, the first made of a type ---")
     fx = p.evaluate("""() => {
-      const named = Object.keys(rackFirst).map((t) => [t, fxControl(t, ''), fxControl(t, 'link')]);
+      const named = Object.keys(rackFirst).filter((t) => !rackFirst[t].standIn).map((t) => [t, fxControl(t, ''), fxControl(t, 'link')]);
       // Refused in its own words, naming what it has not got - not by a TypeError on the way to a name it never had.
       const throws = (t, n) => { try { fxControl(t, n); return false; } catch (e) { return /^(no |the )/.test(e.message) && e.message.includes(n && t !== 'flanger' ? n : t); } };
       return { named, mix: fxControl('delay', 'mix'), inFirst: rackFirst.delay.root.contains(el[fxControl('delay', 'mix')]),
-               wrongName: throws('delay', 'mixx'), wrongType: throws('flanger', 'mix'), rightName: throws('delay', 'mix') };
+               wrongName: throws('delay', 'mixx'), wrongType: throws('flanger', 'mix'), absent: (() => { try { fxControl('rotary', 'mix'); return false; } catch (e) { return e.message === 'no rotary in the rack'; } })(), rightName: throws('delay', 'mix') };
     }""")
     print("    %s" % fx)
     check("each type's id and link name its first-made instance", fx["named"] == [[t, i, i + "-link"] for t, i in
           [("plane", "pl1"), ("space", "sp1"), ("eq", "eq1"), ("phaser", "ph1"), ("chorus", "ch1"), ("delay", "dl1"), ("reverb", "rv1")]]
           and fx["mix"] == "dl1-mix" and fx["inFirst"], str(fx["named"]))
-    check("and a name or a type it has not got throws, rather than naming nothing", fx["wrongName"] and fx["wrongType"])
+    check("and a name or a type it has not got throws, rather than naming nothing, a type the rack does not hold (the Rotary) included",
+          fx["wrongName"] and fx["wrongType"] and fx["absent"])
     null("a name it has got does not throw", not fx["rightName"])
 
     print("\n--- the morph's sliders from the rack ---")

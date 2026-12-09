@@ -113,11 +113,12 @@ std::pair<double, double> twice(double ms, double ref) {
   scope::PlaneTone second = t;
   second.delayMs = ref;
   std::array<scope::PlaneLayerTone, scope::kRackSlots> extraA {}, extraB {};
-  extraA[7] = t; extraA[7].delayMs = ms;
+  // The first slot after the types' own, wherever that is as types are added (the Rotary, 8 Dec, moved it from 7).
+  extraA[scope::kRackPlaces] = t; extraA[scope::kRackPlaces].delayMs = ms;
   scope::Rack::warm(kRate, scope::kRackDelay, 2);
   scope::Rack one(kRate), first(kRate), next(kRate);
   one.setExtraTones(extraA.data(), extraB.data());
-  const scope::Rack::Entry two[2] = { { scope::kRackDelay, scope::kRackDelay, 1 }, { 7, scope::kRackDelay, 2 } };
+  const scope::Rack::Entry two[2] = { { scope::kRackDelay, scope::kRackDelay, 1 }, { scope::kRackPlaces, scope::kRackDelay, 2 } };
   one.setOrder(two, 2);
   const int delay[1] = { scope::kRackDelay };
   first.setOrder(delay, 1); next.setOrder(delay, 1);

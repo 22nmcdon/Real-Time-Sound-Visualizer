@@ -940,8 +940,8 @@ with sync_playwright() as pw:
       ({ item: b.dataset.item, off: b.disabled, why: b.title }))""")
     plane = next((m for m in menu if m["item"] == "plane"), {})
     # Since R5 a Plane is offered while the rack has fewer than four (the Planes' section, below).
-    check("Add's menu offers the seven types, none greyed in today's rack, the Plane among them",
-          [m["item"] for m in menu] == ["plane", "space", "eq", "phaser", "chorus", "delay", "reverb"]
+    check("Add's menu offers the eight types, the Rotary between the Delay and the Reverb, none greyed in today's rack, the Plane among them",
+          [m["item"] for m in menu] == ["plane", "space", "eq", "phaser", "chorus", "delay", "rotary", "reverb"]
           and not any(m["off"] for m in menu), str(menu))
     check("null: and the reading would see a greyed Plane: R4's menu greyed it", plane.get("off") is False)
     p.click(".rack-menu [data-item=delay]"); settle()
