@@ -29,13 +29,13 @@ def tab(head, rows):
 RUNGS = R.get("rungs", []); MINUS = R.get("minus", []); LAB = {n: lab for n, _, lab in RUNGS + MINUS}
 
 def blind():
-    """Round 15's best and round 16's at each point, one of them twice (chosen by the page's seed, not said), under letters, matched for
+    """Round 15's best and round 16's at each point, one of them twice (chosen by the page's seed, not said, and seeded so the two points differ), under letters, matched for
     loudness, copied to neutral names with their level lines left off; the key closed at the end."""
     out, key = "", []
     for pt, pn in (("pl", "the player"), ("au", "the audience")):
         ids = {"b16": "la-b16-%s-ph" % pt, "n5": "la-n5-%s-ph" % pt}
         if not all(i in CL for i in ids.values()): return PENDING
-        rnd = random.Random(1616 + ord(pt[0])); twice = rnd.choice(sorted(ids)); seq = sorted(ids) + [twice]; rnd.shuffle(seq)
+        rnd = random.Random(404 + ord(pt[0])); twice = rnd.choice(sorted(ids)); seq = sorted(ids) + [twice]; rnd.shuffle(seq)
         cards = []
         for n, who in enumerate(seq):
             letter = "ABC"[n]; c = dict(CL[ids[who]]); dst = "audio/blind-%s-%s.mp3" % (pt, letter.lower())
