@@ -518,6 +518,24 @@ Round 17 (9 Dec; `web/docs/listening/lead-over-bed/piano17/`, its brief `researc
 - **Donald E. Hall**, "The hammer and the string", in Askenfelt (ed.), *Five Lectures on the Acoustics of the Piano* (KTH,
   1990), and the brief's toy hammer after him: a felt change moves soft blows most - the brightness control as the felt's K.
 
+Round 24 (9 Dec; `web/docs/listening/lead-over-bed/piano24/research.md`, which says how each number was reached - search
+extracts and later papers' accounts, the primary pages not being reachable from the session):
+
+- **Anders Askenfelt**, "Observations on the transient components of the piano tone" (above): the touch-dependent noises
+  (finger-key and key bottom) about 25 dB under the touch-independent string precursor, the structure's resonances
+  (soundboard about 100 Hz, keybed 95 and 330, rim 250) as the thump - round 24's keybed knock lowered to 25 dB under the
+  string's onset (`kk=-2.69`) and its thump kept under 330 Hz (`thumplp24`).
+- **Anders Askenfelt and Erik V. Jansson** (above) and **Werner Goebl, Roberto Bresin and Alexander Galembo** (above): the
+  keybed reached 12 ms after the string is struck at 1 m/s and 3 ms before at 5 m/s, for the keybed knock's timing (`kkt24`).
+- **Anders Askenfelt and Alexander Galembo**, "The touch precursor of the piano tone", *JASA* 100(4) Suppl. 2779 (1996,
+  abstract): the finger-key precursor, only in a struck touch, longer as the level falls - which this model does not have.
+- **Werner Goebl, Roberto Bresin and Ichiro Fujinaga**, "Perception of touch quality in piano tones", *JASA* 136(5) (2014),
+  and **Goebl and Fujinaga**, "Do key-bottom sounds distinguish piano tones?", ICMPC 10 (2008): listeners tell touches apart
+  by their finger-key noise - why the precursor is named as the missing part.
+- **Federico Fontana, Hanna Järveläinen, Stefano Papetti and Yuri De Pra**, "Acoustic cues of keyboard mechanics enable
+  auditory localization of upright piano tones", *JASA* 156(1) (2024): the precursor about 20 to 25 ms long, with a thud from
+  the keybed.
+
 
 ## The screen as memory; scanned synthesis; wave terrain
 

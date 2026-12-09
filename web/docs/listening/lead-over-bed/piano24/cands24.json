@@ -1,0 +1,30 @@
+[
+ {
+  "id": "kl",
+  "tokens": "+kk=-2.69",
+  "label": "The keybed knock 11 dB lower (25 dB under the string's onset)"
+ },
+ {
+  "id": "kt",
+  "tokens": "+kkt24",
+  "label": "The keybed knock when the key reaches the keybed (Askenfelt and Jansson's timing)"
+ },
+ {
+  "id": "tl",
+  "tokens": "+thumplp24=330",
+  "label": "The thump kept under 330 Hz (the structure's published resonances)"
+ },
+ {
+  "id": "all",
+  "tokens": "+kk=-2.69+kkt24+thumplp24=330",
+  "label": "All three together",
+  "blind": true
+ },
+ {
+  "id": "a6",
+  "tokens": "+onset24=-6",
+  "label": "Every onset -6 dB ((a), in the blind only)",
+  "blind": true,
+  "blind_only": true
+ }
+]

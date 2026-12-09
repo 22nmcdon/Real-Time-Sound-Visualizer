@@ -113,7 +113,7 @@ int main(int argc, char** argv) {
   };
   std::size_t nextPedal = 0; bool pedal = false, pedalWas = false;
   struct Live { int idx; std::unique_ptr<piano2::Voice> v; double g; std::array<double, 32> kb{}; int kw = 0; piano12::KnockKey kk; double tG = 0, tLp = 0, tLp2 = 0;
-                 piano15::Damper dmp; piano12::LR4 lowLR, highLR; double restPart = 0; double lowLp = 0, lowA = 0, lowB = 0, lowC = 0, lvl = 0, fadeG = 1, gs = 1; bool fading = false; piano14::Room14::Shelf bright, warm, atk; double qs = 0; bool atkOn = false, fundOn = false; piano19::Peak fund; };
+                 piano15::Damper dmp; piano12::LR4 lowLR, highLR, thLp24; double restPart = 0; double lowLp = 0, lowA = 0, lowB = 0, lowC = 0, lvl = 0, fadeG = 1, gs = 1; bool fading = false; piano14::Room14::Shelf bright, warm, atk; double qs = 0; bool atkOn = false, fundOn = false; piano19::Peak fund; };
   std::vector<Live> live;
   piano4::Board4 board(fs, true, true), knockBoard(fs, true, true);
   { const auto dp = model.find("dense="); if (dp != std::string::npos) piano8::densify(board, std::stoi(model.substr(dp + 6)), fs); }
@@ -314,6 +314,10 @@ int main(int argc, char** argv) {
   // the inverse of round 23's body23, on every note, so that none stands out.
   const double onset24G = has("onset24=") ? std::pow(10.0, std::atof(named("onset24=").c_str()) / 20) : 1.0;
   auto onset24At = [&](double ta) { return ta < 0.03 ? onset24G : ta < 0.04 ? onset24G + (1 - onset24G) * (ta - 0.03) / 0.01 : 1.0; };
+  // Round 24's (3b): "kkt24" the keybed knock's timing by the published law (below), "thumpLp24=Hz" the thump (the voice's part under 0.7 f0)
+  // low-passed again at Hz (24 dB an octave), so that it lies where Askenfelt (1993) found the structure's resonances - the soundboard about
+  // 100 Hz, the keybed 95 and 330, the rim 250 - and not up to 0.7 f0 and the fundamental's own leak through the split.
+  const bool kkT24 = has("+kkt24"); const double thumpLp24 = has("thumplp24=") ? std::atof(named("thumplp24=").c_str()) : 0.0;
   std::vector<int> body23; double body23G = 1;
   if (has("body23=")) { const std::string b = named("body23="); const auto c = b.find(':'); std::stringstream ss(b.substr(0, c)); std::string t; while (std::getline(ss, t, ',')) body23.push_back(std::atoi(t.c_str())); body23G = std::pow(10.0, std::atof(b.substr(c + 1).c_str()) / 20); }
   const bool kkFlat22 = has("+kkflat22"), thumpSm22 = has("+thumpsm22");
@@ -517,6 +521,12 @@ int main(int argc, char** argv) {
       if (fir17 && piano::damped(n.key)) piano17::firDamper(*l.v);   // round 17's 1: the damper's FIR (piano17.h)
       if (noOff) for (auto& st : l.v->u) st.offset = 0; else if (offScale != 1) for (auto& st : l.v->u) st.offset *= offScale;
       if (keyKnock) l.kk.start(kkFlat22 ? 72 : setK(n.key), speedOf(n.vel), fs);   // round 22's null: every key's knock C5's own ("kkflat22")
+      // Round 24's (3b) "kkt24": the key reaches the keybed when Askenfelt and Jansson found it does, against the hammer reaching the string -
+      // 12 ms after at 1 m/s, 3 ms before at 5 m/s, linear in the hammer's speed between (as the voice's own laid-on knock already has it) -
+      // in place of KnockKey's own law (20 ms after at 0.5 m/s, with it from about 1.9 m/s). The knock cannot come before the note starts in
+      // this renderer, so where the law says before (over 4.2 m/s) it comes with it, at most 3 ms out.
+      if (keyKnock && kkT24) l.kk.t0 = std::clamp(12.0 - 15.0 * (speedOf(n.vel) - 1.0) / 4.0, 0.0, 35.0) * 1e-3;
+      if (thumpLp24 > 0) l.thLp24.make(fs, std::min(thumpLp24, 0.7 * piano::hzOf(n.key)), false);
       { const auto t = toneDb.find(setK(n.key)); double db = (t != toneDb.end() ? t->second : 0.0) + toneAll;
         if (toneNb18 && keyOKx(n.key)) { const auto a = toneDb.find(n.key - 1), b = toneDb.find(n.key + 1); if (a != toneDb.end() && b != toneDb.end()) db = 0.5 * (a->second + b->second) + toneAll; } l.tG = db != 0 ? std::pow(10.0, db / 40) - 1 : 0.0; }   // half the dB in each of two shelves
       if (brightDb != 0) l.bright.make(fs, 1800, brightDb, true);
@@ -575,6 +585,7 @@ int main(int argc, char** argv) {
         // not reach what its neighbours' trim then carried); a low pass subtracted from the sound left the thump in the rest by its phase.
         lowPart = l.lowLR.step(yv0); rest = l.highLR.step(yv0);
         if (noLow16) lowPart = 0;
+        if (thumpLp24 > 0) lowPart = l.thLp24.step(lowPart);   // round 24's (3b): the thump kept under the structure's published resonances
       }
       const double yv = l.g * rest + l.gs * lowPart; mono += yv; regDrive[piano12::Occlusion::bus(l.v->key)] += yv;
       l.lvl = 0.999 * l.lvl + 0.001 * yv * yv;

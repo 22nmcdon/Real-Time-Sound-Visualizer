@@ -270,6 +270,294 @@
    "lufs": -23.0,
    "peak": -7.1,
    "what": "The four chords, pedalled"
+  },
+  "b-run-kl-pl": {
+   "id": "b-run-kl-pl",
+   "label": "The keybed knock 11 dB lower (25 dB under the string's onset)",
+   "kind": "note",
+   "audio": "audio/b-run-kl-pl.mp3",
+   "lufs": -29.0,
+   "peak": -17.1,
+   "what": "A4, B4, C5, C#5, D5, 0.4 s apart"
+  },
+  "b-run-kt-pl": {
+   "id": "b-run-kt-pl",
+   "label": "The keybed knock when the key reaches the keybed (Askenfelt and Jansson's timing)",
+   "kind": "note",
+   "audio": "audio/b-run-kt-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.8,
+   "what": "A4, B4, C5, C#5, D5, 0.4 s apart"
+  },
+  "b-run-tl-pl": {
+   "id": "b-run-tl-pl",
+   "label": "The thump kept under 330 Hz (the structure's published resonances)",
+   "kind": "note",
+   "audio": "audio/b-run-tl-pl.mp3",
+   "lufs": -29.0,
+   "peak": -17.3,
+   "what": "A4, B4, C5, C#5, D5, 0.4 s apart"
+  },
+  "b-run-all-pl": {
+   "id": "b-run-all-pl",
+   "label": "All three together",
+   "kind": "note",
+   "audio": "audio/b-run-all-pl.mp3",
+   "lufs": -29.0,
+   "peak": -17.1,
+   "what": "A4, B4, C5, C#5, D5, 0.4 s apart"
+  },
+  "b-run-kl-au": {
+   "id": "b-run-kl-au",
+   "label": "The keybed knock 11 dB lower (25 dB under the string's onset)",
+   "kind": "note",
+   "audio": "audio/b-run-kl-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.7,
+   "what": "A4, B4, C5, C#5, D5, 0.4 s apart"
+  },
+  "b-run-kt-au": {
+   "id": "b-run-kt-au",
+   "label": "The keybed knock when the key reaches the keybed (Askenfelt and Jansson's timing)",
+   "kind": "note",
+   "audio": "audio/b-run-kt-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.5,
+   "what": "A4, B4, C5, C#5, D5, 0.4 s apart"
+  },
+  "b-run-tl-au": {
+   "id": "b-run-tl-au",
+   "label": "The thump kept under 330 Hz (the structure's published resonances)",
+   "kind": "note",
+   "audio": "audio/b-run-tl-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.6,
+   "what": "A4, B4, C5, C#5, D5, 0.4 s apart"
+  },
+  "b-run-all-au": {
+   "id": "b-run-all-au",
+   "label": "All three together",
+   "kind": "note",
+   "audio": "audio/b-run-all-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.7,
+   "what": "A4, B4, C5, C#5, D5, 0.4 s apart"
+  },
+  "b-mid-kl-pl": {
+   "id": "b-mid-kl-pl",
+   "label": "The keybed knock 11 dB lower (25 dB under the string's onset)",
+   "kind": "note",
+   "audio": "audio/b-mid-kl-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "The mid figure, C4 E4 G4 C5 (C5 last, down at 1.08 s)"
+  },
+  "b-mid-kt-pl": {
+   "id": "b-mid-kt-pl",
+   "label": "The keybed knock when the key reaches the keybed (Askenfelt and Jansson's timing)",
+   "kind": "note",
+   "audio": "audio/b-mid-kt-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "The mid figure, C4 E4 G4 C5 (C5 last, down at 1.08 s)"
+  },
+  "b-mid-tl-pl": {
+   "id": "b-mid-tl-pl",
+   "label": "The thump kept under 330 Hz (the structure's published resonances)",
+   "kind": "note",
+   "audio": "audio/b-mid-tl-pl.mp3",
+   "lufs": -29.0,
+   "peak": -15.0,
+   "what": "The mid figure, C4 E4 G4 C5 (C5 last, down at 1.08 s)"
+  },
+  "b-mid-all-pl": {
+   "id": "b-mid-all-pl",
+   "label": "All three together",
+   "kind": "note",
+   "audio": "audio/b-mid-all-pl.mp3",
+   "lufs": -29.0,
+   "peak": -15.0,
+   "what": "The mid figure, C4 E4 G4 C5 (C5 last, down at 1.08 s)"
+  },
+  "b-mid-kl-au": {
+   "id": "b-mid-kl-au",
+   "label": "The keybed knock 11 dB lower (25 dB under the string's onset)",
+   "kind": "note",
+   "audio": "audio/b-mid-kl-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.1,
+   "what": "The mid figure, C4 E4 G4 C5 (C5 last, down at 1.08 s)"
+  },
+  "b-mid-kt-au": {
+   "id": "b-mid-kt-au",
+   "label": "The keybed knock when the key reaches the keybed (Askenfelt and Jansson's timing)",
+   "kind": "note",
+   "audio": "audio/b-mid-kt-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.9,
+   "what": "The mid figure, C4 E4 G4 C5 (C5 last, down at 1.08 s)"
+  },
+  "b-mid-tl-au": {
+   "id": "b-mid-tl-au",
+   "label": "The thump kept under 330 Hz (the structure's published resonances)",
+   "kind": "note",
+   "audio": "audio/b-mid-tl-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.5,
+   "what": "The mid figure, C4 E4 G4 C5 (C5 last, down at 1.08 s)"
+  },
+  "b-mid-all-au": {
+   "id": "b-mid-all-au",
+   "label": "All three together",
+   "kind": "note",
+   "audio": "audio/b-mid-all-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.6,
+   "what": "The mid figure, C4 E4 G4 C5 (C5 last, down at 1.08 s)"
+  },
+  "b-top-kl-pl": {
+   "id": "b-top-kl-pl",
+   "label": "The keybed knock 11 dB lower (25 dB under the string's onset)",
+   "kind": "note",
+   "audio": "audio/b-top-kl-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.5,
+   "what": "The top figure, C5 E5 G5 C6 (C5 first)"
+  },
+  "b-top-kt-pl": {
+   "id": "b-top-kt-pl",
+   "label": "The keybed knock when the key reaches the keybed (Askenfelt and Jansson's timing)",
+   "kind": "note",
+   "audio": "audio/b-top-kt-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.0,
+   "what": "The top figure, C5 E5 G5 C6 (C5 first)"
+  },
+  "b-top-tl-pl": {
+   "id": "b-top-tl-pl",
+   "label": "The thump kept under 330 Hz (the structure's published resonances)",
+   "kind": "note",
+   "audio": "audio/b-top-tl-pl.mp3",
+   "lufs": -29.0,
+   "peak": -13.7,
+   "what": "The top figure, C5 E5 G5 C6 (C5 first)"
+  },
+  "b-top-all-pl": {
+   "id": "b-top-all-pl",
+   "label": "All three together",
+   "kind": "note",
+   "audio": "audio/b-top-all-pl.mp3",
+   "lufs": -29.0,
+   "peak": -13.8,
+   "what": "The top figure, C5 E5 G5 C6 (C5 first)"
+  },
+  "b-top-kl-au": {
+   "id": "b-top-kl-au",
+   "label": "The keybed knock 11 dB lower (25 dB under the string's onset)",
+   "kind": "note",
+   "audio": "audio/b-top-kl-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.3,
+   "what": "The top figure, C5 E5 G5 C6 (C5 first)"
+  },
+  "b-top-kt-au": {
+   "id": "b-top-kt-au",
+   "label": "The keybed knock when the key reaches the keybed (Askenfelt and Jansson's timing)",
+   "kind": "note",
+   "audio": "audio/b-top-kt-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.2,
+   "what": "The top figure, C5 E5 G5 C6 (C5 first)"
+  },
+  "b-top-tl-au": {
+   "id": "b-top-tl-au",
+   "label": "The thump kept under 330 Hz (the structure's published resonances)",
+   "kind": "note",
+   "audio": "audio/b-top-tl-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.2,
+   "what": "The top figure, C5 E5 G5 C6 (C5 first)"
+  },
+  "b-top-all-au": {
+   "id": "b-top-all-au",
+   "label": "All three together",
+   "kind": "note",
+   "audio": "audio/b-top-all-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.1,
+   "what": "The top figure, C5 E5 G5 C6 (C5 first)"
+  },
+  "bl-ph-all-pl": {
+   "id": "bl-ph-all-pl",
+   "label": "all",
+   "kind": "note",
+   "audio": "audio/bl-ph-all-pl.mp3",
+   "lufs": -23.0,
+   "peak": -7.4,
+   "what": "The phrase"
+  },
+  "bl-ch-all-pl": {
+   "id": "bl-ch-all-pl",
+   "label": "all",
+   "kind": "note",
+   "audio": "audio/bl-ch-all-pl.mp3",
+   "lufs": -23.0,
+   "peak": -7.9,
+   "what": "The four chords, pedalled"
+  },
+  "bl-ph-a6-pl": {
+   "id": "bl-ph-a6-pl",
+   "label": "a6",
+   "kind": "note",
+   "audio": "audio/bl-ph-a6-pl.mp3",
+   "lufs": -23.0,
+   "peak": -7.0,
+   "what": "The phrase"
+  },
+  "bl-ch-a6-pl": {
+   "id": "bl-ch-a6-pl",
+   "label": "a6",
+   "kind": "note",
+   "audio": "audio/bl-ch-a6-pl.mp3",
+   "lufs": -23.0,
+   "peak": -8.7,
+   "what": "The four chords, pedalled"
+  },
+  "bl-ph-all-au": {
+   "id": "bl-ph-all-au",
+   "label": "all",
+   "kind": "note",
+   "audio": "audio/bl-ph-all-au.mp3",
+   "lufs": -23.0,
+   "peak": -4.6,
+   "what": "The phrase"
+  },
+  "bl-ch-all-au": {
+   "id": "bl-ch-all-au",
+   "label": "all",
+   "kind": "note",
+   "audio": "audio/bl-ch-all-au.mp3",
+   "lufs": -23.0,
+   "peak": -6.2,
+   "what": "The four chords, pedalled"
+  },
+  "bl-ph-a6-au": {
+   "id": "bl-ph-a6-au",
+   "label": "a6",
+   "kind": "note",
+   "audio": "audio/bl-ph-a6-au.mp3",
+   "lufs": -23.0,
+   "peak": -5.9,
+   "what": "The phrase"
+  },
+  "bl-ch-a6-au": {
+   "id": "bl-ch-a6-au",
+   "label": "a6",
+   "kind": "note",
+   "audio": "audio/bl-ch-a6-au.mp3",
+   "lufs": -23.0,
+   "peak": -8.8,
+   "what": "The four chords, pedalled"
   }
  },
  "scan": [
@@ -442,7 +730,36 @@
    41.5
   ]
  ],
- "cands": [],
+ "cands": [
+  {
+   "id": "kl",
+   "tokens": "+kk=-2.69",
+   "label": "The keybed knock 11 dB lower (25 dB under the string's onset)"
+  },
+  {
+   "id": "kt",
+   "tokens": "+kkt24",
+   "label": "The keybed knock when the key reaches the keybed (Askenfelt and Jansson's timing)"
+  },
+  {
+   "id": "tl",
+   "tokens": "+thumplp24=330",
+   "label": "The thump kept under 330 Hz (the structure's published resonances)"
+  },
+  {
+   "id": "all",
+   "tokens": "+kk=-2.69+kkt24+thumplp24=330",
+   "label": "All three together",
+   "blind": true
+  },
+  {
+   "id": "a6",
+   "tokens": "+onset24=-6",
+   "label": "Every onset -6 dB ((a), in the blind only)",
+   "blind": true,
+   "blind_only": true
+  }
+ ],
  "fix": [
   [
    "run",

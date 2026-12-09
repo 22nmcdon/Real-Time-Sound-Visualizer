@@ -1915,3 +1915,27 @@ the knock is in C5's first 30 ms or in the hollow body after it.
    loudness up to 10.4 dB uneven, because they correct a jagged instrument. Both are heard as ear tests and blind on the phrase and the four chords.
 
 No check or bound changed.
+
+## Round 24 of the piano
+
+9 Dec. Nothing under `core/` or `web/scope.html` moved; the base is round 23's to the bit. The page is
+`web/docs/listening/lead-over-bed/piano24/index.html`.
+
+**The knock is not a C5 fault.** The owner heard D5 knock with either onset and every note of the A4 to D5 run knock: it is how notes in
+this register start. Rounds 19 to 23 treated C5 as the odd one out. Measured, C5 is the most prominent because its string onset is the
+quietest at the player, 29.6 dB down at mf against 21.5 to 26.2 for its neighbours, with its thump only 2.4 dB under that.
+
+The owner judged ours too loud and the wrong kind against a real piano. So this round:
+
+- reads the literature on the onset's transients (`piano24/research.md`, from search extracts and later papers' accounts; the primary pages could
+  not be reached);
+- takes our onset apart into its string, thump and keybed knock, G4 to E5 at three touches and both points;
+- offers, on every key:
+  - (a) every onset 3, 6 or 9 dB lower;
+  - (b) the parts found outside the published range brought into it, one at a time and together: the knock 11 dB lower, the knock at
+    Askenfelt and Jansson's timing, and the thump kept under 330 Hz;
+- adds a chromatic scan from G3 to C7.
+
+No transient's level against the tone is published, so "too loud" is left to the ear. The touch precursor is missing from the model and not
+invented, since its spectrum is not published. (a) at -6 and (b) together are heard blind on the phrase and the chords. No check or bound changed.
+

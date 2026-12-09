@@ -33,7 +33,8 @@ def main():
     def put(cid, x, label, what, target=-29):
         if cid not in clips or not os.path.exists(os.path.join(HERE, clips[cid]["audio"])): clips[cid] = S7.clip(cid, S7.safe(x, target), label, "note", what=what)
     cn, cs, cped = S16.chords_short(); ph = C.phrase()
-    models = [BASE + ex for _, ex in A] + [BASE + c["tokens"] for c in CANDS]
+    EAR = [c for c in CANDS if not c.get("blind_only")]
+    models = [BASE + ex for _, ex in A] + [BASE + c["tokens"] for c in EAR]
     jobs = [(m + mic, n, s, ()) for m in models for _, n, s, _ in FIX for mic in ("", AUD)] + [(BASE + mic, SCAN, SCAN_S, ()) for mic in ("", AUD)]
     blind = [c for c in CANDS if c.get("blind")]
     jobs += [(m + mic, nn, ss, pp) for m in [BASE] + [BASE + c["tokens"] for c in blind] for mic in ("", AUD) for nn, ss, pp in ((ph, C.PHRASE_S, ()), (cn, cs, tuple(cped)))]
@@ -43,7 +44,7 @@ def main():
     for fx, n, s, what in FIX:
         for pt, mic in (("pl", ""), ("au", AUD)):
             for db, ex in A: put("a-%s-%d-%s" % (fx, db, pt), C24.any_piano(BASE + ex + mic, n, s), "As it is" if db == 0 else "Every onset -%d dB" % db, what)
-            for c in CANDS: put("b-%s-%s-%s" % (fx, c["id"], pt), C24.any_piano(BASE + c["tokens"] + mic, n, s), c["label"], what)
+            for c in EAR: put("b-%s-%s-%s" % (fx, c["id"], pt), C24.any_piano(BASE + c["tokens"] + mic, n, s), c["label"], what)
     for pt, mic in (("pl", ""), ("au", AUD)):
         for v, m in [("base", BASE)] + [(c["id"], BASE + c["tokens"]) for c in blind]:
             put("bl-ph-%s-%s" % (v, pt), C24.any_piano(m + mic, ph), v, "The phrase", -23); put("bl-ch-%s-%s" % (v, pt), C24.any_piano(m + mic, cn, cs, cped), v, "The four chords, pedalled", -23)
