@@ -1,0 +1,147 @@
+"""Round 26's tests: the study piano, held to round 25's renderer, every switch, the solos, and its cost in Chromium.
+
+    python3 web/docs/listening/lead-over-bed/piano26/build.py
+    CHROME=/opt/pw-browsers/chromium python3 web/docs/listening/lead-over-bed/piano26/test26.py     # test26.json; exits 1 on any failure
+
+Each check is written against its failure, and each has its null, run alongside it and required to fail:
+
+  1. Parity. Three sequences (the mid figure, the top figure, a pedalled chord), at both points:
+     - the engine natively (api, in 128-frame blocks) against round 25's offline renderer (piano25_render): the same to the bit;
+       its null: the engine with one switch moved (the ring off) must differ;
+     - the worklet in Chromium (an OfflineAudioContext) against the engine natively: within one float32 step at the clip's peak (peak
+       times 2^-23, about 5e-8 here), the output format's own resolution. Not to the bit, because the WebAssembly build links WASI's maths
+       library and the native one glibc's, whose pow, exp and sin differ in the last place: measured, 2e-13 to 9e-10. (A bound of 1e-9 was
+       chosen before the audience was measured and was met by 9.3e-10 - too near to mean anything; this one is the format's.) Its null:
+       the worklet with the ring off must exceed it.
+  2. Every switch moves the sound: each option rendered against the base on a fixture that has the part in it (round 25's mid and top
+     figures, pedal down for the ring); a difference under -100 dB against the base's level is "moves nothing" and fails. Its null: a
+     switch number the engine does not have, which must be found to move nothing.
+  3. The solos sum to the whole: at the audience, where every path after the voices is linear, the string, the thump and the knock alone
+     (each without the ring and the room) and the ring and the room alone add to the whole sound, with either thump, within 1e-6 of its
+     level (the mid channel and the side alike). At the player the occlusion stage's gain follows the level, so the sum is reported there, not held. Its null: the
+     sum without the ring must miss.
+  4. The cost in Chromium: the worklet in a running AudioContext at 8, 16 and 32 voices, the keys struck again and again under the pedal for
+     30 s, and the heaviest switches at 16 and 32; its load (the time inside process() over the audio's time) and Chrome's own underrun
+     count (AudioContext.playbackStats, behind the AudioContextPlaybackStats flag) taken after the engine's set-up. No underrun is allowed
+     while playing at the page's default voice limit (16) or under it; over it the count is reported, not held (32 underran in one run of
+     two on this machine: that is why the default is 16). Its null: five blocks made 60 ms late on purpose must be counted. (A new engine was the first null tried, and was not
+     counted: the dispersion fits are kept between engines, so a new one - the listening point - is quick.)
+"""
+import json, os, socket, subprocess, sys, threading, http.server, functools
+import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__)); LOB = os.path.dirname(HERE); sys.path.insert(0, os.path.join(LOB, "piano25"))
+import common25 as C25
+DEFAULT_VOICES = 16   # the page's (index.html's VOICES): the most that played without an underrun here in every run; 32 underran in one of two
+FS = 44100; API = os.path.abspath(os.path.join(LOB, "..", "..", "..", "..", "core", "build", "piano26", "api"))
+TMP = os.path.join(C25.BUILD, "t26"); os.makedirs(TMP, exist_ok=True)
+MODEL = C25.full("r25"); AUD = MODEL.replace("mic=playerR", "mic=audR")
+def fig(root, v=70): return [(0.36 * i, 2.4 - 0.36 * i, root + d, v) for i, d in enumerate((0, 4, 7, 12))]
+CHORD = ([(0.1, 0.15, k, 72) for k in (48, 60, 64, 67)], [("pedal", 0.18, 1.0)])
+SEQ = {"mid": (fig(60), [], 3.0), "top": (fig(72), [], 3.0), "chord": (CHORD[0], CHORD[1], 3.0)}
+RESULTS = {}; FAILS = []
+def check(name, ok, detail):
+    RESULTS[name] = {"ok": bool(ok), "detail": detail}; print(("ok   " if ok else "FAIL ") + name, detail, flush=True)
+    if not ok: FAILS.append(name)
+def notes_file(notes, pedals):
+    p = os.path.join(TMP, "n-%d.txt" % (abs(hash((tuple(notes), tuple(pedals)))) % 10 ** 9))
+    open(p, "w").write("".join("%r %r %d %d\n" % n for n in notes) + "".join("pedal %r %r\n" % (t, v) for _, t, v in pedals)); return p
+def api(model, notes, pedals, secs, switches=""):
+    out = os.path.join(TMP, "a-%d.f32" % os.getpid())
+    subprocess.run([API, model, str(FS), str(secs), notes_file(notes, pedals), out, "128"] + ([switches] if switches else []), check=True)
+    return np.fromfile(out, np.float32).reshape(-1, 2).astype(np.float64)
+def offline(model, notes, pedals, secs):
+    out = os.path.join(TMP, "o-%d.f32" % os.getpid())
+    subprocess.run([C25.build(), "render", model, str(FS), str(secs), notes_file(notes, pedals), out], check=True, env=C25.env())
+    return np.fromfile(out, np.float32).reshape(-1, 2).astype(np.float64)
+def db(x, ref): return 20 * np.log10(np.sqrt(np.mean(x ** 2)) / np.sqrt(np.mean(ref ** 2)) + 1e-300)
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+def serve():
+    s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", port), functools.partial(Quiet, directory=HERE))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start(); return "http://127.0.0.1:%d/index.html" % port
+def browser(url, mode, spec, outdir=None):
+    p = os.path.join(TMP, "spec.json"); json.dump(spec, open(p, "w"))
+    env = dict(os.environ); env["NODE_PATH"] = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip()
+    r = subprocess.run(["node", os.path.join(HERE, "browser26.js"), url, mode, p] + ([outdir] if outdir else []), capture_output=True, text=True, env=env, timeout=3600)
+    if r.returncode: raise RuntimeError(r.stderr[-2000:])
+    return [l for l in r.stdout.splitlines() if l.strip()]
+
+def parity(url):
+    for pt, model in (("player", MODEL), ("audience", AUD)):
+        for name, (n, p, secs) in SEQ.items():
+            a = offline(model, n, p, secs); b = api(model, n, p, secs)
+            check("parity native %s %s" % (name, pt), np.abs(a - b).max() == 0, "largest difference %.3g" % np.abs(a - b).max())
+        n, p, secs = SEQ["mid"]; b = api(model, n, p, secs, "4=1")
+        check("parity native null (ring off) %s" % pt, np.abs(offline(model, n, p, secs) - b).max() > 0, "largest difference %.3g (must not be nought)" % np.abs(offline(model, n, p, secs) - b).max())
+    jobs = []
+    for pt, model in (("player", MODEL), ("audience", AUD)):
+        for name, (n, p, secs) in SEQ.items():
+            jobs.append({"name": "%s-%s" % (name, pt), "model": model, "seconds": secs, "sequence": [["note", *x] for x in n] + [["pedal", 0, t, v] for _, t, v in p]})
+    n, p, secs = SEQ["mid"]; jobs.append({"name": "null-player", "model": MODEL, "seconds": secs, "switches": [[4, 1]], "sequence": [["note", *x] for x in n]})
+    browser(url, "parity", {"model": MODEL, "jobs": jobs}, TMP)
+    for j in jobs:
+        w = np.fromfile(os.path.join(TMP, j["name"] + ".f32"), np.float32).reshape(-1, 2).astype(np.float64)
+        nm, pt = j["name"].split("-"); model = MODEL if pt == "player" else AUD
+        ref = api(model, *SEQ["mid" if nm == "null" else nm][:2], j["seconds"]) if nm != "null" else api(MODEL, n, p, secs)
+        d = np.abs(w - ref).max()
+        tol = np.abs(ref).max() * 2.0 ** -23
+        if nm == "null": check("parity worklet null (ring off on the worklet's side)", d > tol, "largest difference %.3g (must exceed %.2g)" % (d, tol))
+        else: check("parity worklet %s %s" % (nm, pt), d <= tol, "largest difference %.3g, within %.2g (a float32 step at the peak %.3f)" % (d, tol, np.abs(ref).max()))
+
+SWITCHES = [("thump new", "0=1"), ("thump off", "0=2"), ("new thump -25", "0=1,1=0.733"), ("new thump -15", "0=1,1=2.31"), ("new thump -10", "0=1,1=4.12"),
+            ("knock -11", "2=0.282"), ("knock off", "2=0"), ("knock time published", "3=1"), ("ring off", "4=1"), ("room off", "5=1"),
+            ("room early off", "6=1"), ("room tail off", "7=1"), ("duplex off", "8=1"), ("trims flat", "9=1"), ("trims smoothed", "9=2"), ("trims refit", "9=3"),
+            ("voicing flat", "10=1"), ("voicing smoothed", "10=2"), ("onset -3", "11=0.708"), ("onset -6", "11=0.501"), ("onset -9", "11=0.355"),
+            ("felt 0.5", "12=0.5"), ("felt 2", "12=2"), ("mass 0.7", "13=0.7"), ("mass 1.5", "13=1.5"), ("bright -6", "14=-6"), ("bright +6", "14=6"),
+            ("solo string", "15=1"), ("solo thump", "15=2"), ("solo knock", "15=3"), ("solo ring", "15=4"), ("solo room", "15=5")]
+def switches():
+    n = fig(60) + [(t + 3.0, d, k, v) for t, d, k, v in fig(72)]; p = [("pedal", 3.0, 1.0)]; secs = 6.5
+    base = api(MODEL, n, p, secs); out = {}
+    for name, sw in SWITCHES:
+        x = api(MODEL, n, p, secs, sw); d = db(x - base, base); out[name] = d
+        ref = api(MODEL, n, p, secs, "0=1") if name.startswith("new thump") else None   # a rung against the new thump at its default rung
+        if ref is not None: d = db(x - ref, ref)
+        check("switch moves the sound: %s" % name, d > -100, "difference %.1f dB against the base" % d)
+    x = api(AUD, n, p, secs); check("switch moves the sound: listening point audience", db(x - base, base) > -100, "difference %.1f dB" % db(x - base, base))
+    x = api(MODEL, n, p, secs, "99=1"); d = db(x - base, base)
+    check("switch check's null: a switch the engine does not have reads as moving nothing", d < -100, "difference %.1f dB (must be under -100)" % d)
+    return out
+
+def solos():
+    n, p, secs = fig(60) + [(t + 3.0, d, k, v) for t, d, k, v in fig(72)], [("pedal", 3.0, 1.0)], 6.5
+    out = {}
+    for pt, model in (("audience", AUD), ("player", MODEL)):
+        for th in (0, 1):
+            whole = api(model, n, p, secs, "0=%d" % th); parts = [api(model, n, p, secs, "0=%d,15=%d" % (th, s)) for s in range(1, 6)]
+            err = db(sum(parts) - whole, whole); err4 = db(sum(parts[:3]) + parts[4] - whole, whole)
+            out["%s thump %s" % (pt, "new" if th else "old")] = err
+            if pt == "audience":
+                check("solos sum to the whole, audience, thump %s" % ("new" if th else "old"), err < -120, "the sum less the whole %.1f dB against it" % err)
+                check("solos' null: the sum without the ring misses, thump %s" % ("new" if th else "old"), err4 > -120, "%.1f dB (must be over -120)" % err4)
+            else: RESULTS["solos sum at the player (reported, not held: the occlusion stage follows the level), thump %s" % ("new" if th else "old")] = {"ok": True, "detail": "%.1f dB" % err}; print("     player sum, thump", th, "%.1f dB" % err)
+    return out
+
+def cost(url):
+    heavy = [[0, 1], [3, 1], [11, 0.501]]
+    runs = [{"voices": 0, "seconds": 30, "label": "idle"}] + [{"voices": v, "seconds": 30, "label": "base"} for v in (8, 16, 32)] + [
+           {"voices": 16, "seconds": 30, "label": "heaviest (new thump, knock at the published time, every onset -6)", "switches": heavy},
+           {"voices": 32, "seconds": 30, "label": "heaviest (new thump, knock at the published time, every onset -6)", "switches": heavy},
+           {"voices": 8, "seconds": 5, "label": "null: five blocks made 60 ms late", "stall": True}]
+    res = json.loads(browser(url, "cost", {"model": MODEL, "runs": runs})[0]); out = []
+    for r, run in zip(res, runs):
+        audio = r["blocks"] * 128 / FS; a, b = r["playoutStart"], r["playoutEnd"]; und = b["underrunEvents"] - a["underrunEvents"]
+        row = {"voices": r["voices"], "label": run["label"], "load_percent": 100 * r["work"] / 1000 / max(audio, 1e-9), "underruns": und, "underrun_s": b["underrunDuration"] - a["underrunDuration"], "seconds": b["totalDuration"] - a["totalDuration"]}
+        out.append(row)
+        if run.get("stall"): check("cost null: a stalled thread is counted", und > 0, "%d underruns (must be some)" % und)
+        elif r["voices"] <= DEFAULT_VOICES: check("no underrun while playing: %d voices, %s" % (r["voices"], run["label"]), und == 0, "load %.0f%%, %d underruns in %.1f s" % (row["load_percent"], und, row["seconds"]))
+        else: RESULTS["over the default (reported, not held): %d voices, %s" % (r["voices"], run["label"])] = {"ok": True, "detail": "load %.0f%%, %d underruns in %.1f s" % (row["load_percent"], und, row["seconds"])}; print("     over the default:", r["voices"], run["label"], "load %.0f%%, %d underruns" % (row["load_percent"], und))
+    return out
+
+def main():
+    url = serve()
+    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); parity(url); RESULTS["_cost"] = cost(url)
+    json.dump(RESULTS, open(os.path.join(HERE, "test26.json"), "w"), indent=1, default=float)
+    print("%d checks, %d failed" % (len([k for k in RESULTS if not k.startswith("_")]), len(FAILS)))
+    sys.exit(1 if FAILS else 0)
+if __name__ == "__main__": main()

@@ -1,0 +1,348 @@
+{
+ "switch moves the sound: thump new": {
+  "ok": true,
+  "detail": "difference -7.7 dB against the base"
+ },
+ "switch moves the sound: thump off": {
+  "ok": true,
+  "detail": "difference -7.7 dB against the base"
+ },
+ "switch moves the sound: new thump -25": {
+  "ok": true,
+  "detail": "difference -37.9 dB against the base"
+ },
+ "switch moves the sound: new thump -15": {
+  "ok": true,
+  "detail": "difference -32.9 dB against the base"
+ },
+ "switch moves the sound: new thump -10": {
+  "ok": true,
+  "detail": "difference -24.0 dB against the base"
+ },
+ "switch moves the sound: knock -11": {
+  "ok": true,
+  "detail": "difference -30.0 dB against the base"
+ },
+ "switch moves the sound: knock off": {
+  "ok": true,
+  "detail": "difference -27.1 dB against the base"
+ },
+ "switch moves the sound: knock time published": {
+  "ok": true,
+  "detail": "difference -23.4 dB against the base"
+ },
+ "switch moves the sound: ring off": {
+  "ok": true,
+  "detail": "difference -7.5 dB against the base"
+ },
+ "switch moves the sound: room off": {
+  "ok": true,
+  "detail": "difference -7.5 dB against the base"
+ },
+ "switch moves the sound: room early off": {
+  "ok": true,
+  "detail": "difference -10.8 dB against the base"
+ },
+ "switch moves the sound: room tail off": {
+  "ok": true,
+  "detail": "difference -11.0 dB against the base"
+ },
+ "switch moves the sound: duplex off": {
+  "ok": true,
+  "detail": "difference -43.3 dB against the base"
+ },
+ "switch moves the sound: trims flat": {
+  "ok": true,
+  "detail": "difference 3.9 dB against the base"
+ },
+ "switch moves the sound: trims smoothed": {
+  "ok": true,
+  "detail": "difference 2.1 dB against the base"
+ },
+ "switch moves the sound: trims refit": {
+  "ok": true,
+  "detail": "difference -1.4 dB against the base"
+ },
+ "switch moves the sound: voicing flat": {
+  "ok": true,
+  "detail": "difference -5.4 dB against the base"
+ },
+ "switch moves the sound: voicing smoothed": {
+  "ok": true,
+  "detail": "difference -3.0 dB against the base"
+ },
+ "switch moves the sound: onset -3": {
+  "ok": true,
+  "detail": "difference -16.8 dB against the base"
+ },
+ "switch moves the sound: onset -6": {
+  "ok": true,
+  "detail": "difference -12.2 dB against the base"
+ },
+ "switch moves the sound: onset -9": {
+  "ok": true,
+  "detail": "difference -9.9 dB against the base"
+ },
+ "switch moves the sound: felt 0.5": {
+  "ok": true,
+  "detail": "difference -10.4 dB against the base"
+ },
+ "switch moves the sound: felt 2": {
+  "ok": true,
+  "detail": "difference -10.3 dB against the base"
+ },
+ "switch moves the sound: mass 0.7": {
+  "ok": true,
+  "detail": "difference -9.4 dB against the base"
+ },
+ "switch moves the sound: mass 1.5": {
+  "ok": true,
+  "detail": "difference -6.1 dB against the base"
+ },
+ "switch moves the sound: bright -6": {
+  "ok": true,
+  "detail": "difference -14.5 dB against the base"
+ },
+ "switch moves the sound: bright +6": {
+  "ok": true,
+  "detail": "difference -13.2 dB against the base"
+ },
+ "switch moves the sound: solo string": {
+  "ok": true,
+  "detail": "difference -4.2 dB against the base"
+ },
+ "switch moves the sound: solo thump": {
+  "ok": true,
+  "detail": "difference 0.1 dB against the base"
+ },
+ "switch moves the sound: solo knock": {
+  "ok": true,
+  "detail": "difference 0.0 dB against the base"
+ },
+ "switch moves the sound: solo ring": {
+  "ok": true,
+  "detail": "difference -3.2 dB against the base"
+ },
+ "switch moves the sound: solo room": {
+  "ok": true,
+  "detail": "difference -0.6 dB against the base"
+ },
+ "switch moves the sound: listening point audience": {
+  "ok": true,
+  "detail": "difference 3.9 dB"
+ },
+ "switch check's null: a switch the engine does not have reads as moving nothing": {
+  "ok": true,
+  "detail": "difference -6000.0 dB (must be under -100)"
+ },
+ "_switch_db": {
+  "thump new": -7.7231391061882135,
+  "thump off": -7.7385514323356706,
+  "new thump -25": -7.735284270951636,
+  "new thump -15": -7.6809768214576675,
+  "new thump -10": -7.542131318993956,
+  "knock -11": -29.96941942991186,
+  "knock off": -27.09190833715152,
+  "knock time published": -23.366587651520202,
+  "ring off": -7.531845092707698,
+  "room off": -7.512708993995167,
+  "room early off": -10.83691750167466,
+  "room tail off": -10.950373612651985,
+  "duplex off": -43.28137141977418,
+  "trims flat": 3.923873147416458,
+  "trims smoothed": 2.143850290840118,
+  "trims refit": -1.4363911697944651,
+  "voicing flat": -5.449322888894673,
+  "voicing smoothed": -3.034794076483314,
+  "onset -3": -16.80830184203445,
+  "onset -6": -12.153973614643851,
+  "onset -9": -9.92478939529818,
+  "felt 0.5": -10.429863937760294,
+  "felt 2": -10.331058769549948,
+  "mass 0.7": -9.36091300370615,
+  "mass 1.5": -6.068601579538731,
+  "bright -6": -14.497615609261825,
+  "bright +6": -13.168469345766729,
+  "solo string": -4.175702200541609,
+  "solo thump": 0.060436618766261746,
+  "solo knock": 0.006683193954668983,
+  "solo ring": -3.2117925443410087,
+  "solo room": -0.5709710827135359
+ },
+ "solos sum to the whole, audience, thump old": {
+  "ok": true,
+  "detail": "the sum less the whole -149.3 dB against it"
+ },
+ "solos' null: the sum without the ring misses, thump old": {
+  "ok": true,
+  "detail": "-12.9 dB (must be over -120)"
+ },
+ "solos sum to the whole, audience, thump new": {
+  "ok": true,
+  "detail": "the sum less the whole -149.5 dB against it"
+ },
+ "solos' null: the sum without the ring misses, thump new": {
+  "ok": true,
+  "detail": "-12.9 dB (must be over -120)"
+ },
+ "solos sum at the player (reported, not held: the occlusion stage follows the level), thump old": {
+  "ok": true,
+  "detail": "-70.4 dB"
+ },
+ "solos sum at the player (reported, not held: the occlusion stage follows the level), thump new": {
+  "ok": true,
+  "detail": "-89.3 dB"
+ },
+ "_solo_db": {
+  "audience thump old": -149.33624531945662,
+  "audience thump new": -149.4666368419848,
+  "player thump old": -70.39031777908478,
+  "player thump new": -89.2546883012225
+ },
+ "parity native mid player": {
+  "ok": true,
+  "detail": "largest difference 0"
+ },
+ "parity native top player": {
+  "ok": true,
+  "detail": "largest difference 0"
+ },
+ "parity native chord player": {
+  "ok": true,
+  "detail": "largest difference 0"
+ },
+ "parity native null (ring off) player": {
+  "ok": true,
+  "detail": "largest difference 0.0874 (must not be nought)"
+ },
+ "parity native mid audience": {
+  "ok": true,
+  "detail": "largest difference 0"
+ },
+ "parity native top audience": {
+  "ok": true,
+  "detail": "largest difference 0"
+ },
+ "parity native chord audience": {
+  "ok": true,
+  "detail": "largest difference 0"
+ },
+ "parity native null (ring off) audience": {
+  "ok": true,
+  "detail": "largest difference 0.0506 (must not be nought)"
+ },
+ "parity worklet mid player": {
+  "ok": true,
+  "detail": "largest difference 5.82e-11, within 2.7e-08 (a float32 step at the peak 0.227)"
+ },
+ "parity worklet top player": {
+  "ok": true,
+  "detail": "largest difference 3.64e-12, within 2.2e-08 (a float32 step at the peak 0.184)"
+ },
+ "parity worklet chord player": {
+  "ok": true,
+  "detail": "largest difference 2.27e-13, within 5.1e-08 (a float32 step at the peak 0.432)"
+ },
+ "parity worklet mid audience": {
+  "ok": true,
+  "detail": "largest difference 2.33e-10, within 2.5e-08 (a float32 step at the peak 0.209)"
+ },
+ "parity worklet top audience": {
+  "ok": true,
+  "detail": "largest difference 9.31e-10, within 4.3e-08 (a float32 step at the peak 0.362)"
+ },
+ "parity worklet chord audience": {
+  "ok": true,
+  "detail": "largest difference 9.31e-10, within 5e-08 (a float32 step at the peak 0.417)"
+ },
+ "parity worklet null (ring off on the worklet's side)": {
+  "ok": true,
+  "detail": "largest difference 0.0874 (must exceed 2.7e-08)"
+ },
+ "no underrun while playing: 0 voices, idle": {
+  "ok": true,
+  "detail": "load 30%, 0 underruns in 30.1 s"
+ },
+ "no underrun while playing: 8 voices, base": {
+  "ok": false,
+  "detail": "load 35%, 1 underruns in 30.1 s"
+ },
+ "no underrun while playing: 16 voices, base": {
+  "ok": true,
+  "detail": "load 39%, 0 underruns in 30.0 s"
+ },
+ "over the default (reported, not held): 32 voices, base": {
+  "ok": true,
+  "detail": "load 57%, 0 underruns in 30.0 s"
+ },
+ "no underrun while playing: 16 voices, heaviest (new thump, knock at the published time, every onset -6)": {
+  "ok": true,
+  "detail": "load 44%, 0 underruns in 30.0 s"
+ },
+ "over the default (reported, not held): 32 voices, heaviest (new thump, knock at the published time, every onset -6)": {
+  "ok": true,
+  "detail": "load 59%, 137 underruns in 31.4 s"
+ },
+ "cost null: a stalled thread is counted": {
+  "ok": true,
+  "detail": "35 underruns (must be some)"
+ },
+ "_cost": [
+  {
+   "voices": 0,
+   "label": "idle",
+   "load_percent": 29.52982143720975,
+   "underruns": 0,
+   "underrun_s": 0.0,
+   "seconds": 30.050200000000004
+  },
+  {
+   "voices": 8,
+   "label": "base",
+   "load_percent": 34.71935218052738,
+   "underruns": 1,
+   "underrun_s": 0.009999999999999953,
+   "seconds": 30.0573
+  },
+  {
+   "voices": 16,
+   "label": "base",
+   "load_percent": 39.48676351579863,
+   "underruns": 0,
+   "underrun_s": 0.0,
+   "seconds": 30.0445
+  },
+  {
+   "voices": 32,
+   "label": "base",
+   "load_percent": 57.47070218137018,
+   "underruns": 0,
+   "underrun_s": 0.0,
+   "seconds": 30.0473
+  },
+  {
+   "voices": 16,
+   "label": "heaviest (new thump, knock at the published time, every onset -6)",
+   "load_percent": 44.13048301217038,
+   "underruns": 0,
+   "underrun_s": 0.0,
+   "seconds": 30.038599999999995
+  },
+  {
+   "voices": 32,
+   "label": "heaviest (new thump, knock at the published time, every onset -6)",
+   "load_percent": 58.99261536511157,
+   "underruns": 137,
+   "underrun_s": 1.37,
+   "seconds": 31.420199999999998
+  },
+  {
+   "voices": 8,
+   "label": "null: five blocks made 60 ms late",
+   "load_percent": 32.88611778846153,
+   "underruns": 35,
+   "underrun_s": 0.35000000000000003,
+   "seconds": 10.362
+  }
+ ]
+}

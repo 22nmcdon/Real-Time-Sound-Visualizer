@@ -39,6 +39,7 @@
 #pragma once
 #include "../piano.h"
 #include <array>
+#include <map>
 #include "fit_table.h"
 
 namespace piano2 {
@@ -214,6 +215,8 @@ struct Voice {
   double hK3 = 0, hAlpha3 = 0, hMass = 0, strikeOverride = -1; bool recontactHold = false;
   double lastSep = -1; bool wasOn = false;
   double tStrike = 0, tKnock = 0;   // when the hammer meets the string and the key the keybed, from the voice's start
+  static inline bool fitCache = false;   // round 26: keep the dispersion fit's answers (start(), below)
+  static std::map<std::array<double, 5>, double>& fitMemo() { static std::map<std::array<double, 5>, double> m; return m; }
   void start(int k, double vel, double rate, Hammer h, bool withRest, Probe* pr = nullptr) {
     key = k; v = vel; fs = rate; law = h; full = withRest; probe = pr;
     // Round 3's stretch option: Rigaud, David and Daudet's treble law, B = exp(0.0926 m - 13.64), from
@@ -278,7 +281,13 @@ struct Voice {
     }
     const double la = 0.5 * (lo + hi);
     double bestA = 0, bestE = 1e30;
-    for (double da = 0; da >= -0.92; da -= 0.02) {
+    // Round 26 (the playable study piano): the dispersion fit below is a pure function of these five numbers, and the costliest part of
+    // a voice's start (about 2 ms natively), so a real-time engine keeps its answers, per key, made once as it starts ("fitCache", off by
+    // default: every earlier round runs the search as it did). A kept answer is the search's own, so a voice is the same to the bit.
+    const std::array<double, 5> fitKey{ f0, fs, la, B, static_cast<double>(fitTo) };
+    const auto cached = fitCache ? fitMemo().find(fitKey) : fitMemo().end();
+    if (cached != fitMemo().end()) { bestA = cached->second; bestE = -1; }
+    if (bestE > 0) for (double da = 0; da >= -0.92; da -= 0.02) {
       int n; double fa; piano::GuideVoice::tune(f0, fs, da, la, n, fa);
       if (n < 4) break;
       double e = 0;
@@ -290,6 +299,7 @@ struct Voice {
       }
       if (e < bestE) { bestE = e; bestA = da; }
     }
+    if (fitCache && bestE >= 0) fitMemo()[fitKey] = bestA;
     // The units: a lone string's two polarisations, or two or three strings.
     struct Spec { double cents, w, share, offset; };
     std::vector<Spec> specs;

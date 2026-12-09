@@ -1,0 +1,221 @@
+<title>Study Piano Bench</title>
+<meta name="claude:search" content="A playable study piano: a physical-model grand piano running in the browser, played from the computer keyboard, the on-screen keys or a MIDI keyboard. Every part of the model the knock study took apart has a switch beside the keys - the thump, the keybed knock, the sympathetic ring, the room, the trims, the hammer - and a solo for each part, with a line of the active switches to copy. A workbench for finding a sound by ear.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: a technician's bench, plain and exact
+   IDEA a precision instrument: the keyboard as its scale, the switches as its labelled controls
+   PICTURE the keyboard itself, G3 to C7, full width, keys lighting as they sound
+   COLOUR aluminium ground, black ink, one orange pointer for what is pressed or changed
+   TYPE system sans, tabular figures for readouts
+   LAYOUT title and status across the top, the keys full width, the switches in a grid under them; a phone stacks the same */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f6f6f7,#1c1d20);--ink:light-dark(#111214,#ececee);--soft:light-dark(#5b5e66,#a2a5ad);--rule:light-dark(#c9cbd0,#33353a);--hot:#ff4f00;--white:light-dark(#fbfbfb,#e7e7e9);--black:light-dark(#17181b,#050506)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141517;--panel:#1c1d20;--ink:#ececee;--soft:#a2a5ad;--rule:#33353a;--white:#e7e7e9;--black:#050506}}
+:root[data-theme=dark]{--bg:#141517;--panel:#1c1d20;--ink:#ececee;--soft:#a2a5ad;--rule:#33353a;--white:#e7e7e9;--black:#050506}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding-block:20px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.sub{color:var(--soft);margin:6px 0 0;max-width:62ch}
+.status{font-variant-numeric:tabular-nums;color:var(--soft);font-size:14px;text-align:right}
+.status b{color:var(--ink)}
+button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:8px 14px;min-height:40px;cursor:pointer}
+button:hover{border-color:var(--soft)}
+button.go{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600}
+.keys{position:relative;height:clamp(150px,22vw,230px);user-select:none;touch-action:none;margin-top:14px}
+.key{position:absolute;top:0;border:1px solid var(--rule);border-radius:0 0 5px 5px}
+.key.w{height:100%;background:var(--white);z-index:1}
+.key.b{height:62%;background:var(--black);z-index:2;border-color:var(--black)}
+.key.on{background:var(--hot)!important;border-color:var(--hot)}
+.key span{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:11px;color:#777;pointer-events:none}
+.play{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:12px;font-size:14px;color:var(--soft)}
+.play label{display:flex;gap:8px;align-items:center}
+.play b{color:var(--ink);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;border:1px solid var(--rule)}
+.pill.on{border-color:var(--hot);color:var(--hot)}
+.copy{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.copy code{flex:1 1 320px;background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:9px 12px;font:14px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.sw{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px}
+.sw h3{font-size:15px;margin:0}
+.sw p{margin:3px 0 10px;color:var(--soft);font-size:13px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg span{display:block;padding:6px 10px;border:1px solid var(--rule);border-radius:6px;font-size:14px;white-space:nowrap}
+.seg input:checked+span{border-color:var(--hot);color:var(--hot);font-weight:600}
+.seg input:focus-visible+span{outline:2px solid var(--hot)}
+.rng{display:flex;gap:10px;align-items:center}
+.rng input{flex:1;accent-color:var(--hot)}
+.rng output{font-variant-numeric:tabular-nums;min-width:5.5em;text-align:right;font-size:14px}
+.note{color:var(--soft);font-size:13px;margin-top:16px;max-width:80ch}
+h2{font-size:18px;margin:0 0 10px}
+</style>
+
+<div class="band">
+  <div class="top">
+    <div>
+      <h1>Study piano</h1>
+      <p class="sub">Round 25's piano, playable. Every part the knock study took apart is a switch below; change them while you play, and copy the line under the keys into chat to say what you heard.</p>
+    </div>
+    <div class="status" id="status"><button class="go" id="start">Start the piano</button></div>
+  </div>
+  <div class="keys" id="keys" aria-label="Piano keys, G3 to C7"></div>
+  <div class="play">
+    <label>Velocity <input type="range" id="vel" min="10" max="127" value="80"> <b id="velv">80</b></label>
+    <span>Octave <b id="oct">C4</b> <button id="octdn" aria-label="Octave down">&minus;</button> <button id="octup" aria-label="Octave up">+</button></span>
+    <span class="pill" id="ped">Sustain (space)</span>
+    <button class="pill" id="soft">Una corda</button>
+    <label>Voices <select id="voices" aria-label="Voice limit"><option>8</option><option selected>16</option><option>24</option><option>32</option></select></label>
+    <span id="midi">MIDI: not connected</span>
+  </div>
+  <div class="copy"><code id="line">the base</code><button id="copy">Copy</button><button id="reset">Reset to the base</button></div>
+  <p class="note">Keys: Z to M and S D G H J play an octave from the shown C; Q to U and 2 3 5 6 7 the octave above, I O P on. Minus and equals move the octave; space is the sustain pedal. On the screen, a key pressed nearer its front plays louder. A MIDI keyboard plays with its velocity, its sustain (CC64) and its soft pedal (CC67). Voices: 16 played without a break on the test machine; more may crackle on a slower one, and changing it starts a new instrument.</p>
+</div>
+
+<div class="band" style="padding-top:0">
+  <h2>Switches</h2>
+  <div class="grid" id="grid"></div>
+  <p class="note" id="foot"></p>
+</div>
+
+<script>
+{
+const MODEL = "base+phantom+duplex+refl+vrange+d+i+eta2+alloc+plate=24+voiced+cs=s1+kn=-20+dhp+dry=-30.39+bd=0.012+rad=sg+mic=playerR+kp+hb=1200+occ+lid12=open+kk=8.41+offs=0.17+smooth+smband+aud6+img8+hbw=0.3+colo+tune14+room=studio14+rm14+ptilt=-10+audg=-15.822+atilt=12+hr=lt15+lowmean+rmdec=2+ped15+bank15=2+bankl=0.25+bankfc=550+voices=64+land=0+bucz=0+dxg=-30+bankpair+bankc=3+tone=t16+bright=6.235+warm=7.475+vt=n5+fir17+qsm18=0.003+nobounce18";
+let VOICES = 16;   // the most that played 30 s without an underrun in every run in headless Chromium here (test26.py); 32 underran once in two
+// Each switch: its engine id (api.cpp's setSwitch), its options as [label, value, words for the copied line], when it acts.
+const SW = [
+  {k:"thump", id:0, t:"Thump", p:"The low blow under each note. Old: the voice's own part under 0.7 of its fundamental (the base). New: the hammer's blow ringing the soundboard, keybed and rim (round 25). Acts at once.",
+   o:[["Old",0,"thump old"],["New",1,"thump new"],["Off",2,"thump off"]]},
+  {k:"thumpg", id:1, t:"New thump's level", p:"Under the string's onset (round 25's ladder). Only heard with the new thump.",
+   o:[["-25 dB",0.733,"thump new -25"],["-20 dB",1.30,"thump new -20"],["-15 dB",2.31,"thump new -15"],["-10 dB",4.12,"thump new -10"]], d:1},
+  {k:"knock", id:2, t:"Keybed knock", p:"The key hitting the keybed: its level. Acts at once.", o:[["As is",1,"knock as is"],["-11 dB",0.282,"knock -11"],["Off",0,"knock off"]]},
+  {k:"ktime", id:3, t:"Knock's timing", p:"As is, or when the key reaches the keybed by Askenfelt and Jansson's measurements. From the next note.", o:[["As is",0,"knock time as is"],["Published",1,"knock time published"]]},
+  {k:"ring", id:4, t:"Sympathetic ring", p:"The undamped top strings (G#6 up) ringing in sympathy (round 4's halo). Acts at once.", o:[["On",0,"ring on"],["Off",1,"ring off"]]},
+  {k:"room", id:5, t:"Room", p:"The studio around the piano, all of it. Acts at once.", o:[["On",0,"room on"],["Off",1,"room off"]]},
+  {k:"early", id:6, t:"Room: early reflections", p:"The first reflections, from the floor, walls and ceiling.", o:[["On",0,"early on"],["Off",1,"early off"]]},
+  {k:"tail", id:7, t:"Room: tail", p:"The room's reverberation after them.", o:[["On",0,"tail on"],["Off",1,"tail off"]]},
+  {k:"duplex", id:8, t:"Duplex", p:"The string lengths beyond the bridge and the agraffe, ringing faintly with the note.", o:[["On",0,"duplex on"],["Off",1,"duplex off"]]},
+  {k:"trims", id:9, t:"Loudness trims", p:"Each key's level by touch. Flat: each key at its seven neighbours' median. Smoothed: round 23's smooth curve (uneven by up to 10 dB). Refit: fitted to the smoothed voicing. From the next note.",
+   o:[["As is",0,"trims as is"],["Flat",1,"trims flat"],["Smoothed",2,"trims smoothed"],["Refit",3,"trims refit"]]},
+  {k:"tone", id:10, t:"Treble voicing", p:"Each key's treble, as a technician voices hammers (two shelves over 1.2 kHz). From the next note.", o:[["As is",0,"voicing as is"],["Flat",1,"voicing flat"],["Smoothed",2,"voicing smoothed"]]},
+  {k:"onset", id:11, t:"Every onset", p:"Each note's first 30 ms, then back by 40 ms (round 24's test a). Acts at once.", o:[["As is",1,"onset as is"],["-3 dB",0.708,"onset -3"],["-6 dB",0.501,"onset -6"],["-9 dB",0.355,"onset -9"]]},
+  {k:"felt", id:12, t:"Hammer felt stiffness", p:"Harder felt, a brighter, harder blow. From the next note.", r:[0.25,4,1,"x"]},
+  {k:"mass", id:13, t:"Hammer mass", p:"A heavier hammer stays on the string longer: darker. From the next note.", r:[0.5,2,1,"x"]},
+  {k:"bright", id:14, t:"Brightness", p:"Added to the base's shelf at 1.8 kHz on every voice. From the next note.", r:[-12,12,0,"dB"]},
+  {k:"solo", id:15, t:"Solo", p:"Hear one part alone. The string, the thump and the knock dry; the ring and the room as the whole sound drives them.",
+   o:[["Whole",0,"whole"],["String",1,"solo string"],["Thump",2,"solo thump"],["Knock",3,"solo knock"],["Ring",4,"solo ring"],["Room",5,"solo room"]]},
+  {k:"point", t:"Listening point", p:"Where you hear from: at the keys, or ten metres out. Changing it starts a new instrument (sounding notes stop).", o:[["Player","playerR","player"],["Audience","audR","audience"]]},
+];
+const state = {}; SW.forEach(s => state[s.k] = s.o ? s.o[s.d || 0][1] : s.r[2]);
+const BASE = {...state};
+let ctx = null, node = null;
+const $ = id => document.getElementById(id);
+const grid = $("grid");
+grid.innerHTML = SW.map(s => `<div class="sw"><h3>${s.t}</h3><p>${s.p}</p>${s.o ? `<div class="seg" role="radiogroup" aria-label="${s.t}">${s.o.map((o, i) =>
+  `<label><input type="radio" name="${s.k}" id="${s.k}-${i}" value="${i}"><span>${o[0]}</span></label>`).join("")}</div>` :
+  `<div class="rng"><input type="range" id="${s.k}" min="${s.r[0]}" max="${s.r[1]}" step="${s.r[3] === "dB" ? 0.5 : 0.01}" aria-label="${s.t}"><output id="${s.k}-v"></output></div>`}</div>`).join("");
+function fmt(s, v) { return s.r[3] === "dB" ? (v > 0 ? "+" : "") + (+v).toFixed(1) + " dB" : (+v).toFixed(2) + " x"; }
+function show() {
+  SW.forEach(s => {
+    if (s.o) s.o.forEach((o, i) => { $(`${s.k}-${i}`).checked = o[1] === state[s.k]; });
+    else { $(s.k).value = state[s.k]; $(`${s.k}-v`).textContent = fmt(s, state[s.k]); }
+  });
+  const words = SW.filter(s => s.k === "thumpg" ? state.thump === 1 : s.k === "thump" ? state[s.k] !== BASE[s.k] && state.thump !== 1 : state[s.k] !== BASE[s.k])
+    .map(s => s.o ? s.o.find(o => o[1] === state[s.k])[2] : s.t.toLowerCase() + " " + fmt(s, state[s.k]));
+  $("line").textContent = words.length ? words.join(", ") : "the base";
+}
+function send(s) { if (node && s.id !== undefined) node.port.postMessage({type:"switch", id:s.id, value:state[s.k]}); }
+function allSwitches() { return SW.filter(s => s.id !== undefined).map(s => [s.id, state[s.k]]); }
+function model() { return MODEL.replace("mic=playerR", "mic=" + state.point); }
+grid.addEventListener("input", e => {
+  const s = SW.find(x => x.k === e.target.name || x.k === e.target.id); if (!s) return;
+  state[s.k] = s.o ? s.o[+e.target.value][1] : +e.target.value;
+  if (s.k === "point") { if (node) node.port.postMessage({type:"engine", model:model(), switches:allSwitches()}); }
+  else send(s);
+  show();
+});
+$("reset").onclick = () => { const was = state.point; Object.assign(state, BASE); SW.forEach(send); if (node && was !== state.point) node.port.postMessage({type:"engine", model:model(), switches:allSwitches()}); show(); };
+$("copy").onclick = async () => { try { await navigator.clipboard.writeText($("line").textContent); $("copy").textContent = "Copied"; } catch (e) { $("copy").textContent = "Select and copy"; } setTimeout(() => $("copy").textContent = "Copy", 1500); };
+show();
+
+// the keys, G3 to C7
+const LO = 55, HI = 96, NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"], isB = k => [1,3,6,8,10].includes(k % 12);
+const whites = []; for (let k = LO; k <= HI; k++) if (!isB(k)) whites.push(k);
+const kb = $("keys"), W = 100 / whites.length;
+kb.innerHTML = Array.from({length: HI - LO + 1}, (_, i) => LO + i).map(k => {
+  if (!isB(k)) { const x = whites.indexOf(k) * W; return `<div class="key w" data-k="${k}" style="left:${x}%;width:${W}%">${k % 12 === 0 ? `<span>C${k / 12 - 1}</span>` : ""}</div>`; }
+  const x = (whites.indexOf(k - 1) + 1) * W - W * 0.3; return `<div class="key b" data-k="${k}" style="left:${x}%;width:${W * 0.6}%"></div>`;
+}).join("");
+const down = new Map();   // key -> what holds it (pointer, letter, midi)
+function lit(k, on) { const el = kb.querySelector(`[data-k="${k}"]`); if (el) el.classList.toggle("on", on); }
+function noteOn(k, v, who) { if (!node || down.has(k)) return; down.set(k, who); lit(k, true); node.port.postMessage({type:"on", key:k, vel:v}); }
+function noteOff(k, who) { if (!node || down.get(k) !== who) return; down.delete(k); lit(k, false); node.port.postMessage({type:"off", key:k}); }
+kb.addEventListener("pointerdown", e => {
+  const el = e.target.closest(".key"); if (!el) return; kb.setPointerCapture(e.pointerId);
+  const r = el.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+  const k = +el.dataset.k; noteOn(k, Math.round(25 + 102 * f), "p" + e.pointerId);
+  const up = ev => { if (ev.pointerId !== e.pointerId) return; noteOff(k, "p" + e.pointerId); kb.removeEventListener("pointerup", up); kb.removeEventListener("pointercancel", up); };
+  kb.addEventListener("pointerup", up); kb.addEventListener("pointercancel", up);
+});
+// the computer keyboard: two rows, octave by minus and equals, space the sustain pedal
+const LOWER = "zsxdcvgbhnjm,l.;/", UPPER = "q2w3er5t6y7ui9o0p[=]";
+let base = 60, sustain = false, soft = false;
+$("vel").oninput = () => $("velv").textContent = $("vel").value;
+const octShow = () => $("oct").textContent = "C" + (base / 12 - 1);
+$("octdn").onclick = () => { base = Math.max(36, base - 12); octShow(); };
+$("octup").onclick = () => { base = Math.min(84, base + 12); octShow(); };
+function keyOf(c) { let i = LOWER.indexOf(c); if (i >= 0) return base + i; i = UPPER.indexOf(c); if (i >= 0 && c !== "=") return base + 12 + i; return -1; }
+function setSustain(v) { sustain = v > 0.5; $("ped").classList.toggle("on", sustain); if (node) node.port.postMessage({type:"pedal", value:v}); }
+function setSoft(on) { soft = on; $("soft").classList.toggle("on", on); if (node) node.port.postMessage({type:"soft", on}); }
+$("soft").onclick = () => setSoft(!soft);
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input[type=range]") && e.key.startsWith("Arrow")) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat && e.key !== " ") return;
+  if (e.key === " ") { e.preventDefault(); if (!e.repeat) setSustain(1); return; }
+  if (e.key === "-") { $("octdn").click(); return; } if (e.key === "=") { $("octup").click(); return; }
+  const k = keyOf(e.key.toLowerCase()); if (k >= 21 && k <= 108) { e.preventDefault(); noteOn(k, +$("vel").value, "c" + e.key.toLowerCase()); }
+});
+document.addEventListener("keyup", e => {
+  if (e.key === " ") { setSustain(0); return; }
+  const k = keyOf(e.key.toLowerCase()); if (k >= 0) noteOff(k, "c" + e.key.toLowerCase());
+});
+// MIDI, where the browser allows it; refused or absent, the computer keyboard still plays
+function midi() {
+  if (!navigator.requestMIDIAccess) { $("midi").textContent = "MIDI: not in this browser"; return; }
+  navigator.requestMIDIAccess().then(acc => {
+    const hook = () => { let n = 0; acc.inputs.forEach(inp => { n++; inp.onmidimessage = m => {
+      const [st, a, b] = m.data, c = st & 0xf0;
+      if (c === 0x90 && b > 0) noteOn(a, b, "m"); else if (c === 0x80 || (c === 0x90 && b === 0)) noteOff(a, "m");
+      else if (c === 0xb0 && a === 64) setSustain(b / 127); else if (c === 0xb0 && a === 67) setSoft(b >= 64);
+    }; }); $("midi").textContent = n ? `MIDI: ${n} input${n > 1 ? "s" : ""}` : "MIDI: no input found"; };
+    hook(); acc.onstatechange = hook;
+  }).catch(() => { $("midi").textContent = "MIDI: not allowed (the keyboard still plays)"; });
+}
+// the audio
+async function start() {
+  $("status").textContent = "Loading the piano...";
+  try {
+    try { ctx = new AudioContext({sampleRate:44100, latencyHint:"interactive"}); }
+    catch (e) { ctx = new AudioContext({latencyHint:"interactive"}); }
+    const bytes = await (await fetch("piano.wasm")).arrayBuffer();
+    await ctx.audioWorklet.addModule("worklet.js");
+    node = new AudioWorkletNode(ctx, "study-piano", {numberOfInputs:0, outputChannelCount:[2], processorOptions:{wasm:bytes, model:model(), voices:VOICES, switches:allSwitches()}});
+    node.connect(ctx.destination);
+    node.port.onmessage = m => {
+      const d = m.data;
+      if (d.type === "ready") $("foot").textContent = d.ok ? "" : "The engine did not start: " + d.log;
+      if (d.type === "stats") {
+        const audio = d.blocks * 128 / ctx.sampleRate * 1000, load = audio ? 100 * d.work / audio : 0;
+        $("status").innerHTML = `<b>${ctx.sampleRate}</b> Hz${ctx.sampleRate !== 44100 ? " (the model was voiced at 44100)" : ""} &middot; up to <b>${VOICES}</b> voices &middot; load <b>${load.toFixed(0)}%</b>`;
+      }
+    };
+    await ctx.resume(); setInterval(() => node.port.postMessage({type:"stats"}), 2000); midi();
+  } catch (e) { $("status").textContent = "The piano could not start: " + e.message; }
+}
+$("start").onclick = start;
+$("voices").onchange = () => { VOICES = +$("voices").value; if (node) node.port.postMessage({type:"engine", model:model(), voices:VOICES, switches:allSwitches()}); };
+}
+</script>

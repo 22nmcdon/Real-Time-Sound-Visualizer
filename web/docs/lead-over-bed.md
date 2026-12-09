@@ -1973,3 +1973,37 @@ rounds 16 to 24's thump readings by up to 1.6 dB and changed no conclusion.
 
 No check or bound changed.
 
+## Round 26 of the piano
+
+9 Dec. Nothing under `core/` or `web/scope.html` moved. The page is `web/docs/listening/lead-over-bed/piano26/index.html`, a playable
+study piano.
+
+The new thump did not take the knock away at any rung, and blind the owner could no longer choose: "it's getting very hard to choose when
+I can't actually play it myself." So the knock rounds stop here. Round 25's piano is now playable in the browser, with every part they
+took apart on a switch, so the owner can find the knock by ear while playing:
+- the thump (old, new with its level, or off);
+- the keybed knock's level and timing;
+- the sympathetic ring;
+- the room, with its early reflections and tail;
+- the duplex;
+- the trims and the treble voicing (as is, flat, or smoothed);
+- every onset lowered;
+- the hammer's felt and mass, and brightness;
+- the listening point;
+- a solo for each part.
+
+**How it is built.** Round 25's renderer is made a block engine by a generator, `make_engine.py`. Its `main()` becomes a C++20 coroutine
+that yields after each block, so the engine is the renderer's own text. It runs as WebAssembly in an AudioWorklet.
+
+**The tests** (`test26.py`, 62 checks, each nulled):
+- The native engine matches round 25's renderer to the bit. The worklet in Chromium matches the native engine within a float32 step,
+  differing by 9e-10 at most, because WASI's maths library differs from glibc's.
+- Every switch moves the sound.
+- The solos sum to the whole within -149 dB at the audience.
+- At 16 voices, Chromium counted no underrun in 30 s in every run after the worklet's fixes. 32 underran, so 16 is the default.
+
+**One shared header changed:** `piano2.h` gains a dispersion-fit cache, off by default, which leaves every earlier round the same to
+the bit.
+
+No check or bound changed.
+
