@@ -303,6 +303,7 @@ int main(int argc, char** argv) {
     if (!tin) { std::fprintf(stderr, "no tone table\n"); return 2; } int k; double d; while (tin >> k >> d) toneDb[k] = d; }
   // Round 14's diagnosis: "spd=" strikes every note at that hammer speed (m/s) whatever its velocity, so a sweep keeps each trim.
   const double spdFix = has("spd=") ? std::atof(named("spd=").c_str()) : 0.0;
+  const double feltK17 = has("feltk=") ? std::atof(named("feltk=").c_str()) : 1.0;
   // One voice set up as the render sets them (the probe uses it too).
   auto setup = [&](piano2::Voice& v, int key, int vel) {
     v.topT60 = 1.5; v.rigaudB = true; v.topHard = 1.5; v.topLight = 1.0; v.bensa = true;
@@ -319,6 +320,7 @@ int main(int argc, char** argv) {
     { const auto c = cs.find(key); if (c != cs.end()) v.coupleScale = c->second[0]; }
     { const auto h = hr.find(key); if (h != hr.end()) { v.hK3 = h->second[0]; v.hP = h->second[1]; v.hAlpha3 = h->second[2]; v.hMass = h->second[3];
                                                        v.strikeOverride = h->second[4]; v.recontactHold = true; } }
+    if (feltK17 != 1) v.hK3 *= feltK17;   // round 17's 3: the brightness control as the felt's stiffness, every hammer's K scaled
   };
   // Round 13's diagnosis of the touch-blind treble: "nooff" puts the unison's strings at one height (their offsets nought), and the
   // probe2 verb writes, a sample a frame, each string's force from the hammer and the voice's force on the bridge, 0.4 s.

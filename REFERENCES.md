@@ -502,6 +502,22 @@ Round 16 (9 Dec; `web/docs/listening/lead-over-bed/piano16/`, its brief `researc
   a scatter on the bank's strings; it made the bed no less regular, so it is not in the model.
 - **Gabriel Weinreich** (above): the unison's mistuning, which the bank's strings now have as pairs, so the pedal's bed
   beats as the struck strings do.
+Round 17 (9 Dec; `web/docs/listening/lead-over-bed/piano17/`, its brief `research.md`):
+
+- **Cumhur Erkut, Vesa Välimäki, Matti Karjalainen and Mikael Laurson**, "Extraction of physical and expressive parameters
+  for model-based sound synthesis of the classical guitar", AES 108th Convention, preprint 5114 (2000), §3.1, and **Mikael
+  Laurson, Erkut, Välimäki and Mika Kuuskankare**, *Computer Music Journal* 25(3) (2001): a damped string's loop filter
+  changed by its gain alone, its coefficient kept - the diagnosis (`lpfix17`) that found the squeak.
+- **Julius O. Smith III**, the CCRMA pages on the two-zero (symmetric FIR) string damping filter: a loop filter whose delay
+  does not move with its brightness - round 17's damper.
+- **Hanna Järveläinen**, *Perception of attributes in real and synthetic string instrument sounds* (doctoral thesis, HUT,
+  2003), with Järveläinen and Välimäki (ICMC 2001): about 0.1 ERB for an initial pitch glide in a string tone - the bound the
+  squeak's check is set well under.
+- **Brian R. Glasberg and Brian C. J. Moore** (1990): the ERB, by which that threshold is in cents.
+- **Jyri Pakarinen**, flageolet tones (EUSIPCO 2005) and dissertation (TKK, 2008): a point damper inside the string, not tried.
+- **Donald E. Hall**, "The hammer and the string", in Askenfelt (ed.), *Five Lectures on the Acoustics of the Piano* (KTH,
+  1990), and the brief's toy hammer after him: a felt change moves soft blows most - the brightness control as the felt's K.
+
 
 ## The screen as memory; scanned synthesis; wave terrain
 
