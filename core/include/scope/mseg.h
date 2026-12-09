@@ -67,6 +67,47 @@ inline double msegStretchMs(const EnvelopeTone& t, int s) {
    it is not shorter so a bass's level is not walked in a few of its cycles. */
 inline constexpr double kVelocityGlideMs = 10;
 
+/* A strike over a sounding voice (8 Dec, the owner's: "Round bass still
+   makes a click, so does Harmonic tone ... still not on poly"): what an
+   envelope puts out is carried from where it was into the new strike's
+   shape along a smooth step (3x^2 - 2x^3) over kStrikeMs, so neither the
+   level nor its slope steps where a note is struck over one still heard -
+   Dyad's and Mono's every note over a release, a Retrigger, a key struck
+   again under the pedal in Poly. Two things stepped there that the
+   velocity's glide (above) did not reach: a filter envelope's attack of
+   0 ms, which took the cutoff to its peak in one sample at the voice's full
+   level (Round bass, and every sound with a 0 ms filter attack played in
+   Mono or Dyad), and the attack's start, which turned a falling level into
+   a rising one in one sample, a corner a fold makes louder (Harmonic tone).
+   A Poly voice has neither, since it starts from nought. It sits outside
+   the envelope, at what reads it, so the envelope's own law - the old
+   envelope's to the bit, which mseg.py holds - is not touched, and the
+   strike is still a strike: the attack that follows is the shape's own. 1,
+   2, 3 and 5 ms measured alike on the bank (strikeover.py's both-ways
+   measure) but for Drawbar organ played detached, at 0.0009 under 3; and at
+   3 exactly Round bass's bite in Dyad, played detached in leaps, read 0.0030
+   from 4 to 15 kHz (clicks.py's low band, whose bound is 0.003), where 1.5,
+   2, 4, 5 and 6 read nothing there. 4 is the shortest clean on both, so a
+   strike stays as sharp as it can. */
+inline constexpr double kStrikeMs = 4;
+
+struct StrikeSmooth {
+  double from = 0, out = 0;
+  int left = 0, n = 0;
+  // Armed at a strike, before the envelope is struck: from the last value put out.
+  void arm(double rate) {
+    n = std::max(1, static_cast<int>(std::lround(kStrikeMs * rate / 1000)));
+    left = n; from = out;
+  }
+  double operator()(double v) {
+    if (left > 0) {
+      const double x = static_cast<double>(n - --left) / n;
+      v = from + (v - from) * x * x * (3 - 2 * x);
+    }
+    return out = v;
+  }
+};
+
 class Mseg {
  public:
   using Stage = Envelope::Stage;

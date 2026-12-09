@@ -164,6 +164,8 @@ struct Voice {
   double stillQuarter = -1;
   // The drawn envelopes (18 Nov, mseg.h): the amplifier's and the filter's, on the layer's shapes.
   Mseg env, fenv;
+  // What each put out, carried smoothly into a strike over the sounding voice (mseg.h).
+  StrikeSmooth envSmooth, fenvSmooth;
   /* Each note's bend (30 Nov): the Plane's bend on this voice's heard pair,
      before the sum, in an oversampler of its own (bend.h). `bendMode` is how
      it last ran - nought not yet, 1 stepped down by the governor (late at the
@@ -400,6 +402,7 @@ inline void reconcileVoices(std::vector<Voice>& voices, const std::vector<NoteWa
     if (voice != nullptr && voice->strike != want.strike) {
       voice->strike = want.strike;
       voice->restruck = ++c.restrikes;
+      voice->envSmooth.arm(c.rate); voice->fenvSmooth.arm(c.rate);  // over a sounding voice (mseg.h, StrikeSmooth)
       voice->env.restrike(want.velocity);
       voice->fenv.restrike(want.velocity);
       const double malletAt = kOrbitMalletTurn * struckTogether++;
@@ -670,9 +673,9 @@ inline void sound(std::vector<Voice>& voices, const LayerTone& tone, const WaveT
       w = switchBlend(w, voice.shp->step(w, c.shaping), vx.shapeW);
     }
     if (vx.crushing) w = crushStep(voice.cr, w, tone, vx, c.rate);
-    if (vx.filtering) w = svfStep(voice.vcf, w, vcfCoef(voice.vcf, tone, f, voice.fenv.step(), vx.vcfPush, vx.cut, c.rate), vx.vcfK, tone.vcfType);
+    if (vx.filtering) w = svfStep(voice.vcf, w, vcfCoef(voice.vcf, tone, f, voice.fenvSmooth(voice.fenv.step()), vx.vcfPush, vx.cut, c.rate), vx.vcfK, tone.vcfType);
     // The voice's level and amp envelope by name, which the Mallet's burst follows: the same product, to the bit.
-    const double amp = vx.level * duck * voice.env.step();
+    const double amp = vx.level * duck * voice.envSmooth(voice.env.step());
     double a = amp * w;
     // A voice born or sounding while Orbit is out is never struck late, when Orbit comes in.
     if (!orbiting) voice.mallet.age = -1;

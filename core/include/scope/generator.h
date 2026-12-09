@@ -173,6 +173,8 @@ struct Route {
 
 // LOOP_GLIDE_MS: how long the picture's pushes take to arrive, the page's tone says why.
 constexpr double kLoopGlideMs = 20;
+// Whether the held routes' walk is a smooth step rather than a straight line (Generator::sumRoutes says why).
+constexpr bool kHeldSmooth = true;
 
 // S10's report of the last block.
 struct Budget {
@@ -260,7 +262,7 @@ class Generator {
         genMod_(static_cast<std::size_t>(std::max(slots, slot::Used)), 0.0f), genModB_(genMod_),
         loopNow_(genMod_.size(), 0.0), loopNowB_(genMod_.size(), 0.0), loopOn_(genMod_.size(), 0), loopSeen_(genMod_.size(), 0),
         heldNow_(genMod_.size(), 0.0), heldNowB_(genMod_.size(), 0.0), heldTo_(genMod_.size(), 0.0), heldToB_(genMod_.size(), 0.0),
-        heldStep_(genMod_.size(), 0.0), heldStepB_(genMod_.size(), 0.0), heldMoving_(genMod_.size(), 0),
+        heldFrom_(genMod_.size(), 0.0), heldFromB_(genMod_.size(), 0.0), heldMoving_(genMod_.size(), 0),
         env_(rate, a_.env), fenv_(rate, a_.fenv), menv_(rate, a_.menv), plane_(rate), planeH_(rate), ctx_(rate),
         scoreAttack_(1 / std::max(1.0, jsRound(0.002 * rate))),
         shapeL_(2, ctx_.taps2), shapeR_(2, ctx_.taps2),
@@ -443,7 +445,11 @@ class Generator {
      was, which no setup could rely on. */
   void gate(bool open, double velocity) {
     if (open && env_.stage() == Mseg::Stage::Idle) reswing();
+    const bool sounding = env_.stage() != Mseg::Stage::Idle;
+    const unsigned was = env_.starts(), fwas = fenv_.starts();
     env_.gate(open, velocity); fenv_.gate(open, velocity); menvGate(open);
+    if (sounding && env_.starts() != was) envSmooth_.arm(rate_);
+    if (sounding && fenv_.starts() != fwas) fenvSmooth_.arm(rate_);
     if (open) struck_[0] = fenv_.velocity();
   }
   /* The velocity of each hand's newest note as its filter's envelope took it
@@ -458,6 +464,7 @@ class Generator {
      dropping to nought. */
   void retrigger(double velocity) {
     if (!gated_) return;
+    envSmooth_.arm(rate_); fenvSmooth_.arm(rate_);
     env_.restrike(velocity); fenv_.restrike(velocity);
     struck_[0] = fenv_.velocity();
   }
@@ -472,7 +479,17 @@ class Generator {
      every key, Each phrase on a key struck with no other down, as the
      Envelope's Each phrase reckons it. */
   void lfoStrike(bool fresh) {
-    for (Lfo& l : lfos_) if (l.starts == 'n' || (l.starts == 'p' && fresh)) lfoRestart(l);
+    for (std::size_t k = 0; k < lfos_.size(); k++) {
+      Lfo& l = lfos_[k];
+      if (!(l.starts == 'n' || (l.starts == 'p' && fresh))) continue;
+      /* Begun again from where it was heard (8 Dec): the cycle starts afresh, and what it
+         puts out is carried there over kStrikeMs (mseg.h, StrikeSmooth), since the jump from
+         wherever it had got to was a step on every sounding voice it moved - 0.0014 on the
+         both-ways measure in clicks.py on a tremolo and a filter sweep, against 0.0003
+         running free. Poly's sounding voices took it too. */
+      if (k < lfoEase_.size()) lfoEase_[k].arm(rate_);
+      lfoRestart(l);
+    }
   }
 
   void setGated(bool on) {
@@ -711,6 +728,8 @@ class Generator {
     for (int i = 0; i < n; i++) {
       lfoStep(lfos_[0], rate_, random_);
       lfoStep(lfos_[1], rate_, random_);
+      lfos_[0].value = lfoEase_[0](lfos_[0].value);
+      lfos_[1].value = lfoEase_[1](lfos_[1].value);
       sumRoutes();
       if (planeOn) {
         planeTick(dt);
@@ -857,6 +876,8 @@ class Generator {
     for (int i = 0; i < n; i++) {
       lfoStep(lfos_[0], rate_, random_);
       lfoStep(lfos_[1], rate_, random_);
+      lfos_[0].value = lfoEase_[0](lfos_[0].value);
+      lfos_[1].value = lfoEase_[1](lfos_[1].value);
       scanAdvance();
       sumRoutes();
       if (gated_) menv_.step();  // the Envelope card's own, as the page's
@@ -882,6 +903,23 @@ class Generator {
            met (keytest.py's glide arrived 18 ms late). */
         slewLeft_ = a_.glideMs <= 0 && !ctx_.qMask && sounding && freqAim_ > 0 && dyadRatio_ != 0 && dyadBase == dyadRatio_
                     ? noteSlewSamples : 0;
+        /* Further than an octave, the slide is no way to get there (8 Dec, the
+           owner's clicks on Harmonic tone, still in Dyad and Mono and not in
+           Poly): two milliseconds across two octaves, through a fold, was a
+           burst the both-ways measure in clicks.py read at 0.09 where Poly
+           makes 0.013, since Poly's new note never slides - it starts beside
+           the old one, which goes on at its own pitch. So a leap is a new
+           note beside the old as the dyad's change of interval already makes
+           one: the pitch lands at once and the lower place and the right are
+           crossfaded over kDyadFadeMs (`noteLeap_`, the handover's path
+           below). Within an octave the slide stays: there it measured clean,
+           and the crossfade did not (two notes a few semitones apart through
+           the fold for 30 ms read 0.004 to 0.016, Poly's own figure). */
+        if (slewLeft_ > 0 && std::fabs(std::log2(a_.freq / freqNow_)) > kNoteLeapOctaves) {
+          slewLeft_ = 0;
+          freqNow_ = a_.freq;
+          noteLeap_ = true;
+        }
         slewFrom_ = freqNow_;
         freqAim_ = a_.freq;
       }
@@ -899,7 +937,7 @@ class Generator {
       vibPhase_ += kTwoPi * kVibratoHz * dt;
       if (vibPhase_ >= kTwoPi) vibPhase_ -= kTwoPi;
       const double pitchOct = (bendNow_ + (vibNow_ != 0 ? vibNow_ * std::sin(vibPhase_) : 0)) / 12;
-      const double level = gated_ ? env_.step() : 1;
+      const double level = gated_ ? envSmooth_(env_.step()) : 1;
       const double freq = freqNow_ * std::pow(2.0, mod(slot::Freq) + pitchOct);
       const double amp = vxA_.level * (1 - mod(slot::Amp)) * level;
       const double phase = a_.phase + mod(slot::Phase) * kPi;
@@ -955,6 +993,7 @@ class Generator {
       if (planeOn || eachLiveA || eachLiveB || moreLiveA || moreLiveB) planeTick(dt, twoPlanes);
 
       if (poly) {
+        noteLeap_ = false;
         eachWalk(0, eachA, eachLiveA, switchStep, switchPrime);
         spinWalk(0, spinA, spinLiveA, switchStep, switchPrime);
         orbitWalk(0, orbitA, orbitLiveA, switchStep);
@@ -983,7 +1022,7 @@ class Generator {
            would click. Not on noise, which has no figure to come back to, and
            whose second stream would draw from the random sequence. */
         if (dyadRatio_ == 0) dyadRatio_ = dyadBase;
-        if (dyadBase != dyadRatio_ && !a_.noise) {
+        if ((dyadBase != dyadRatio_ || noteLeap_) && !a_.noise) {
           /* A note that goes on through the change moves between the dyad's
              two places (16 Nov, the owner's pop): the lower of two let go, and
              the upper is the lone note now, so its pitch is the left's; or a
@@ -1000,6 +1039,15 @@ class Generator {
              sides of the change, left to run on. Within a quarter-tone, since
              a just interval's upper note is not the equal-tempered key's. */
           const double was = dyadRatio_;
+          /* A leap's filter follows the notes across (8 Dec): the pitch it tracks goes from the
+             old note's to the new along the crossfade's curve, as the two swap, rather than in the
+             sample the pitch lands. Landing, it took a keytracked cutoff to the new note's at once
+             with the old note still at full in it - Felt piano's leaps in Mono dropped the leaving
+             note by a third in a sample (0.0036 on the both-ways measure, Poly's sharpest 0.0011). */
+          if (noteLeap_ && prevHz > 0 && hz > 0) {
+            trackOct_ = trackOct_ * (1 - handCurve(trackX_)) + std::log2(prevHz / hz);
+            trackX_ = 0;
+          }
           // The ghosts keep their own pitches through the change, as the right's old note does.
           for (auto& g : ghosts_) if (g.x < 1) g.ratio *= prevHz / hz;
           const auto near = [](double a, double b) { return a > 0 && b > 0 && std::fabs(std::log2(a / b)) < 1.0 / 24; };
@@ -1052,15 +1100,23 @@ class Generator {
                from where it was as a ghost, and the note that was arriving is
                the old one now, from the gain it had (24 Nov). */
             if (dyadX_ < 1) {
-              const double out = std::cos(kPi / 2 * dyadX_), ratio = oldRatio_ * prevHz / hz;
+              const double out = rightOnHand_ ? 1 - handCurve(dyadX_) : std::cos(kPi / 2 * dyadX_), ratio = oldRatio_ * prevHz / hz;
               ghost(Ghost::Right, ratio, oldPhase_, out * oldScale_, oldOsc_, oldOsc_, oldOsc_);
               if (oldUpper_) ghost(Ghost::Upper, ratio, oldPhase_, out * oldGain_, oldOsc_, heardDyad_[1].oscOld, heardDyad_[2].oscOld);
-              oldScale_ = std::sin(kPi / 2 * dyadX_);
+              oldScale_ = rightOnHand_ ? handCurve(dyadX_) : std::sin(kPi / 2 * dyadX_);
             } else {
               oldScale_ = 1;
             }
             // The old right at its own pitch against the new, as it was before the change.
             oldRatio_ = was * prevHz / hz; oldPhase_ = phaseR_; dyadX_ = 0; oldUpper_ = oldRatio_ != 1;
+            /* A lone note's leap (8 Dec): the right is the same note as the left on both sides of
+               it, so it is crossfaded on the handover's line, in step with the left and with the
+               heard right, which is the lower note turned - and its old note is no upper note.
+               On the equal-power curve, as a change of interval's right is, a lone note's figure
+               was heard apart from its picture for the crossfade's 30 ms (core_tests.py's
+               dyad-drawn), and the old note was heard a second time in the upper slots. */
+            rightOnHand_ = noteLeap_ && was == 1 && dyadBase == 1;
+            if (rightOnHand_) oldUpper_ = false;
             /* From the gain it had: an upper note still arriving by a handover,
                or itself fading in, is faded out from where it got to, not
                from full - which was a step in the heard upper slots (24 Nov). */
@@ -1078,6 +1134,12 @@ class Generator {
           }
         }
         dyadRatio_ = dyadBase;
+        double tracked = 1;  // what the filter's pitch is of the note's, while a leap's crossfade carries it across
+        if (trackX_ < 1) {
+          trackX_ = std::fmin(1.0, trackX_ + 1000 * dt / kDyadFadeMs);
+          tracked = std::exp2(trackOct_ * (1 - handCurve(trackX_)));
+        }
+        noteLeap_ = false;
         phaseL_ += kTwoPi * hz * dt;
         phaseR_ += kTwoPi * hz * ratio * dt;
         if (phaseL_ >= kPhaseWrap) phaseL_ -= kPhaseWrap;
@@ -1092,8 +1154,12 @@ class Generator {
           if (oldPhase_ >= kPhaseWrap) oldPhase_ -= kPhaseWrap;
           dyadX_ = std::fmin(1.0, dyadX_ + 1000 * dt / kDyadFadeMs);
         }
-        const double fadeIn = fading ? std::sin(kPi / 2 * dyadX_) : 1, fadeOut = fading ? std::cos(kPi / 2 * dyadX_) : 0;
-        // The handover's straight line: the lower place's arriving note at `handIn`, its leaving one at 1 - handIn.
+        const double fadeIn = !fading ? 1 : rightOnHand_ ? handCurve(dyadX_) : std::sin(kPi / 2 * dyadX_);
+        const double fadeOut = !fading ? 0 : rightOnHand_ ? 1 - handCurve(dyadX_) : std::cos(kPi / 2 * dyadX_);
+        /* The handover's line: the lower place's arriving note at `handIn`, its leaving one at 1 - handIn.
+           A smooth step since 8 Dec, not a straight line: the line's corners, where the leaving note
+           starts to fall at its full level, read 0.0042 on the both-ways measure (clicks.py) in
+           Harmonic tone's leaps in Mono, which cross over here (noteLeap_), and 0.0004 smoothed. */
         const bool handing = handX_ < 1;
         const double stepHand = std::fabs(hz * handRatio_) / rate_;
         if (handing) {
@@ -1102,7 +1168,7 @@ class Generator {
           if (handPhase_ < 0) handPhase_ += kPhaseWrap;
           handX_ = std::fmin(1.0, handX_ + 1000 * dt / kDyadFadeMs);
         }
-        const double handIn = handing ? handX_ : 1;
+        const double handIn = handing ? handCurve(handX_) : 1;
         // The plain wave with Scan over it, at a phase: what the dyad's heard voices read.
         const auto plain = [&](double at, double step) {
           const double w = waveAt(a_.shape, at, step, bars, amount);
@@ -1189,10 +1255,10 @@ class Generator {
           wr = switchBlend(wr, shapeR_.step(wr, ctx_.shaping), vxA_.shapeW);
         }
         if (vxA_.crushing) { wl = crushStep(crushL_, wl, a_, vxA_, rate_); wr = crushStep(crushR_, wr, a_, vxA_, rate_); }
-        const double fl = vxA_.filtering && gated_ ? fenv_.step() : 0;
+        const double fl = vxA_.filtering && gated_ ? fenvSmooth_(fenv_.step()) : 0;
         if (vxA_.filtering) {
-          wl = svfStep(vcfL_, wl, vcfCoef(vcfL_, a_, hz, fl, vxA_.vcfPush, vxA_.cut, rate_), vxA_.vcfK, a_.vcfType);
-          wr = svfStep(vcfR_, wr, vcfCoef(vcfR_, a_, hz * ratio, fl, vxA_.vcfPush, vxA_.cut, rate_), vxA_.vcfK, a_.vcfType);
+          wl = svfStep(vcfL_, wl, vcfCoef(vcfL_, a_, hz * tracked, fl, vxA_.vcfPush, vxA_.cut, rate_), vxA_.vcfK, a_.vcfType);
+          wr = svfStep(vcfR_, wr, vcfCoef(vcfR_, a_, hz * ratio * tracked, fl, vxA_.vcfPush, vxA_.cut, rate_), vxA_.vcfK, a_.vcfType);
         }
         l = amp * wl;
         r = amp * wr;
@@ -1204,7 +1270,7 @@ class Generator {
             hr = width == 1 ? r : (width * r + u * l) / std::sqrt(width * width + u * u);
           } else {
             bool run[3] = { true, upper || upperWas || upperLeaving || ghostUpper, upper || upperWas || upperLeaving || ghostUpper };
-            const double f[3] = { hz, hz * ratio, hz * ratio };
+            const double f[3] = { hz * tracked, hz * ratio * tracked, hz * ratio * tracked };
             for (std::size_t s = 0; s < 3; s++) {
               auto& h = heardDyad_[s];
               /* The upper note's slots stop when it has gone. Until 24 Nov they
@@ -1220,6 +1286,13 @@ class Generator {
                 h.tail = kHeardTail;
               } else if (h.tail > 0) {
                 h.tail--;
+                run[s] = true;
+              } else if (vxA_.filtering && std::fabs(h.vcf.ic1) + std::fabs(h.vcf.ic2) > kHeardRing) {
+                /* And on past the tail while its filter still rings (8 Dec): a resonant
+                   filter low down rings for longer than the tail's 128 samples, and the
+                   slot stopped dead in its ring 2.7 ms after a handover, Bass under the
+                   pad's upper note let go over a held one (0.0091 on the both-ways
+                   measure in Dyad, where Poly's sharpest moment is 0.0055). */
                 run[s] = true;
               }
               h.ran = run[s];
@@ -1656,21 +1729,42 @@ class Generator {
         heldNow_[s] = heldTo_[s]; heldNowB_[s] = heldToB_[s];
       }
       if (heldNow_[s] == heldTo_[s] && heldNowB_[s] == heldToB_[s]) continue;
-      heldStep_[s] = (heldTo_[s] - heldNow_[s]) / ramp;
-      heldStepB_[s] = (heldToB_[s] - heldNowB_[s]) / ramp;
+      heldFrom_[s] = heldNow_[s];
+      heldFromB_[s] = heldNowB_[s];
       heldMoving_[heldMoves_++] = static_cast<int>(s);
     }
     heldStarted_ = true;
     heldLeft_ = heldMoves_ > 0 ? ramp : 0;
+    heldRampN_ = ramp;
   }
 
   void sumRoutes() {
+    /* The walk is a smooth step over the block since 8 Dec, not a straight
+       line. The line turned a step at the block's top into a slope, but a
+       line has a corner at each end, and on the FM depth a corner is heard:
+       in Dyad and Mono, where the voice sounding is the one whose index a
+       new note's velocity or envelope moves, Bass under the felt piano's Key
+       and Envelope routes read 0.0046 on the both-ways measure (clicks.py)
+       where Poly, whose new voice starts from nought, reads nothing, and
+       smooth 0.0001. A one-pole after the line rounded the corners as well,
+       but never arrived: a block on, the sound was still 0.13 from the
+       step's through a fold (core_tests.py's held walk). The smooth step
+       arrives where the line did, at the block's end exactly, and is
+       steepest in its middle at one and a half times the line's slope. */
     if (heldLeft_ > 0) {
       heldLeft_--;
+      const double x = static_cast<double>(heldRampN_ - heldLeft_) / heldRampN_;
+      const double c = x * x * (3 - 2 * x);
       for (std::size_t m = 0; m < heldMoves_; m++) {
         const auto s = static_cast<std::size_t>(heldMoving_[m]);
         if (heldLeft_ == 0) { heldNow_[s] = heldTo_[s]; heldNowB_[s] = heldToB_[s]; }
-        else { heldNow_[s] += heldStep_[s]; heldNowB_[s] += heldStepB_[s]; }
+        else if (kHeldSmooth) {
+          heldNow_[s] = heldFrom_[s] + (heldTo_[s] - heldFrom_[s]) * c;
+          heldNowB_[s] = heldFromB_[s] + (heldToB_[s] - heldFromB_[s]) * c;
+        } else {  // the line as it was walked until 8 Dec, a step a sample, to the bit
+          heldNow_[s] += (heldTo_[s] - heldFrom_[s]) / heldRampN_;
+          heldNowB_[s] += (heldToB_[s] - heldFromB_[s]) / heldRampN_;
+        }
       }
     }
     for (std::size_t s = 0; s < genMod_.size(); s++) {
@@ -2319,8 +2413,9 @@ class Generator {
   std::vector<double> loopNow_, loopNowB_;
   std::vector<char> loopOn_, loopSeen_;
   double loopGlide_ = 1;
-  // Where each slot's held routes have walked to, where they are going, by how much a sample, and which are moving (the page's heldNow).
-  std::vector<double> heldNow_, heldNowB_, heldTo_, heldToB_, heldStep_, heldStepB_;
+  // Where each slot's held routes have walked to, where they are going, where they set out from, and which are moving (the page's heldNow).
+  std::vector<double> heldNow_, heldNowB_, heldTo_, heldToB_, heldFrom_, heldFromB_;
+  int heldRampN_ = 1;  // how many samples the walk under way takes
   std::vector<int> heldMoving_;
   std::size_t heldMoves_ = 0;
   int heldLeft_ = 0;
@@ -2334,12 +2429,15 @@ class Generator {
   static constexpr double kDyadFadeMs = 30;
   double dyadRatio_ = 0, oldRatio_ = 1, oldPhase_ = 0, dyadX_ = 1;
   bool oldUpper_ = false;  // whether the right's old note was an upper note, heard as one, when its crossfade began
+  bool rightOnHand_ = false;  // whether the right's crossfade is a lone note's leap, on the handover's line
   // The heard upper note's gain last sample, and the old upper's when its crossfade began (24 Nov).
   double upperGain_ = 1, oldGain_ = 1;
   Osc oldOsc_;
   // A note handed between the dyad's places (16 Nov): the lower place's leaving note, its pitch against
   // the new and its oscillators, how far through (one is done), and whether it was the lower let go.
   double handPhase_ = 0, handRatio_ = 1, handX_ = 1;
+  // How far the handover's arriving note is in at handX_ of the way: a smooth step, with no corner at either end.
+  static double handCurve(double x) { return x * x * (3 - 2 * x); }
   bool handDown_ = false;
   bool handLower_ = false;  // a handover of the lower place alone, the upper's crossfade its own (24 Nov)
   /* The gains a crossfade's leaving note and the right's old note start
@@ -2374,8 +2472,8 @@ class Generator {
      gain it had reached. */
   void handOver(double prevHz, double hz) {
     if (handX_ < 1) {
-      ghost(Ghost::Lower, handRatio_ * prevHz / hz, handPhase_, (1 - handX_) * handScale_, handOscL_, handOscR_, handOscR_);
-      handScale_ = handX_;
+      ghost(Ghost::Lower, handRatio_ * prevHz / hz, handPhase_, (1 - handCurve(handX_)) * handScale_, handOscL_, handOscR_, handOscR_);
+      handScale_ = handCurve(handX_);
     } else {
       handScale_ = 1;
     }
@@ -2397,12 +2495,16 @@ class Generator {
   /* How long a slot runs on: the shaper's two histories, 32 samples of input
      and 32 of the oversampled, and as long again for the filter's ring. */
   static constexpr int kHeardTail = 128;
+  // And how quiet a slot's filter has to be before the slot stops, once its tail is out.
+  static constexpr double kHeardRing = 1e-6;
   std::array<HeardVoice, 3> heardDyad_;
   const float* inBuf_ = nullptr;
   int inLen_ = 0;
   struct { bool low = true; long since = 0, period = 0; } clock_;
   bool gated_ = false;
   Mseg env_, fenv_;
+  StrikeSmooth envSmooth_, fenvSmooth_;
+  std::array<StrikeSmooth, 2> lfoEase_ {};  // each LFO begun again on a note, carried from where it was (lfoStrike)
   std::array<double, 2> struck_ {};
   Mseg menv_;          // the Envelope card's own, one for the generator
   bool menvHeld_ = false;  // and whether it is open, so a gate is sent only on a change
@@ -2417,8 +2519,12 @@ class Generator {
   // The pitch last asked for, and whether the way to it is a new note's slew (see the loop).
   double freqAim_ = 0, slewFrom_ = 0;
   int slewLeft_ = 0;
+  double trackOct_ = 0, trackX_ = 1;  // a leap's filter pitch, octaves off the note's, and how far across
+  bool noteLeap_ = false;  // a new note further than kNoteLeapOctaves, crossfaded as a change of interval is
   // A note's slew where nothing glides it: under any glide anyone would hear as one, over the slope's step.
   static constexpr double kNoteSlewMs = 2;
+  // How far a new note may slide; further, it is crossfaded in beside the old (see the loop).
+  static constexpr double kNoteLeapOctaves = 1;
   std::array<double, 2> glideFrom_ {};  // each layer's last note's pitch, for Poly's glide out of silence
   double bendNow_ = 0, vibNow_ = 0, vibPhase_ = 0;  // the bend and the vibrato as they glide, and its cycle
   VcfState vcfL_, vcfR_;

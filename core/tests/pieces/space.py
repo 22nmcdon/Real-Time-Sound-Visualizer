@@ -10,7 +10,8 @@ What would go wrong, and what is checked for it, each with its null:
   and leaning" (its Scale and Shear), heard and drawn, hashed and held to the
   hashes the core at testing f7db33d made of the same scripts (space.json), Harmonic tone, Round bass and Wide
   and leaning rewritten 2 Dec when a Dyad or Mono note from silence began
-  starting at nought (lonenote.py):
+  starting at nought (lonenote.py), and Wide and leaning again 8 Dec for the
+  strike's change, a Dyad leap's crossfade (strikeover.py):
   none names Space, and the Plane's matrix still acts where it acted. The null
   is one of them with Space's Width at 101, which must not match. A change
   meant to move one rewrites them: SPACE_RECORD=1 PIECES_INCLUDE=<that core's
@@ -152,7 +153,7 @@ def run(kit):
     rec = json.load(open(os.path.join(HERE, "space.json")))
     grid = {name: (setup, notes) for name, setup, notes in recorded_grid()}
     moved = [k for k in rec if hashlib.sha1(raw(script(*grid[k.split("|")[0]], k.split("|")[1], where, off=1.4, end=1.6))).hexdigest()[:16] != rec[k]]
-    check("every bank preset, the owner's code and Wide and leaning render as the core at testing f7db33d did, and the lone note's change: %d renders, "
+    check("every bank preset, the owner's code and Wide and leaning render as the core at testing f7db33d did, and the lone note's change, and the strike's change (8 Dec): Dyad and Mono, and held routes' walk in any mode: %d renders, "
           "heard and drawn, to the bit" % len(rec), not moved, str(moved))
     s, n = grid["owner"]
     wider = hashlib.sha1(raw(script(dict(s, spaceWidth=101), n, "prelimit", where, off=1.4, end=1.6))).hexdigest()[:16]

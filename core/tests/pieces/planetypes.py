@@ -9,7 +9,9 @@ wrong, and what is checked for it, each with its null:
   heard pair and the drawn lanes hashed, held to the hashes the core at
   testing dc54959 made of the same scripts (planetypes.json), the 184 in Dyad
   and Mono rewritten 2 Dec when a note from silence began starting at nought
-  (lonenote.py). The null: the
+  (lonenote.py), and 197 rewritten 8 Dec for the strike's change
+  (strikeover.py): 174 in Dyad and Mono, and 23 in Poly, split or layered
+  moved by the held routes' walk alone, a smooth step now. The null: the
   same scripts with the type laid over as Spin, which must change the ones
   that bend. A change meant to move one of these sounds rewrites them with
   `PLANETYPES_RECORD=1 PIECES_INCLUDE=<that core's include> python3
@@ -150,7 +152,7 @@ def run(kit):
     rec = json.load(open(os.path.join(HERE, "planetypes.json")))
     now = hashes(exe, work)
     differ = sorted(k for k in rec if now.get(k) != rec[k])
-    check("every older sound plays to the bit: %d setups, the heard pair and the lanes as testing dc54959 made them, and the lone note's change" % len(rec),
+    check("every older sound plays to the bit: %d setups, the heard pair and the lanes as testing dc54959 made them, and the lone note's change, and the strike's change (8 Dec): Dyad and Mono, and held routes' walk in any mode" % len(rec),
           not differ and len(rec) >= 280, str(differ[:8]))
     spun = hashes(exe, work + "-spin", {"planeType": "spin"})
     moved = sorted(k for k in rec if spun.get(k) != rec[k])
