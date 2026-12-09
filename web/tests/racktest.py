@@ -944,6 +944,14 @@ with sync_playwright() as pw:
           [m["item"] for m in menu] == ["plane", "space", "eq", "phaser", "chorus", "delay", "rotary", "reverb"]
           and not any(m["off"] for m in menu), str(menu))
     check("null: and the reading would see a greyed Plane: R4's menu greyed it", plane.get("off") is False)
+    # The Rotary is charged against the ceiling as a further module, first-made or not (8 Dec, the owner's; the core's
+    # rackByRight, held by its pieces/rackedit.py): after a further reverb it is the one over, and beside one Add greys it.
+    ro = p.evaluate("""() => ({ over: rackOverOf(['pl1', 'rv1', 'rv2', 'ro1']),
+      besideReverb: rackFitsOf(['pl1', 'rv1', 'rv2'], 'rotary'), today: rackFitsOf(['pl1', 'sp1', 'eq1', 'ph1', 'ch1', 'dl1', 'rv1'], 'rotary'),
+      firstByOld: rackIsFirst(['pl1', 'rv1', 'rv2', 'ro1'], 'ro1') })""")
+    check("the page charges the Rotary as the core does: after a further reverb it is over, beside one Add greys it, in today's rack it fits",
+          ro["over"] == [False, False, False, True] and ro["besideReverb"] is False and ro["today"] is True, str(ro))
+    check("null: the first-made test alone, the rule before, would have kept it by right", ro["firstByOld"] is True)
     p.click(".rack-menu [data-item=delay]"); settle()
     added = p.evaluate(READ)
     on2 = p.evaluate("() => withInstance('dl2', () => fxOn('delay'))")

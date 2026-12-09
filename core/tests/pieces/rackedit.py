@@ -27,7 +27,9 @@ what is checked for it, each with its null:
   worst passes play nothing, from the end of the chain, as setup.h's rackOver
   says - checked against this file's own sum of the costs; and a rack of them
   plays the same rack without them. The null: a core with no ceiling plays
-  them.
+  them. The Rotary, first-made or not, is charged as a further module (8 Dec):
+  a first-made Rotary after a further reverb plays nothing. The null: the
+  rule that kept it by right plays it.
 - The governor not told: each further module on asks its type's cost
   (kRackCost) on top of what one of each asked, and one off asks nothing. The
   null: a governor that costs only the lump.
@@ -63,13 +65,14 @@ def costs():
     cost = [float(v) for v in re.search(r"kRackCost\[kRackPlaces\] = \{([^}]*)\}", text).group(1).split(",")]
     ceiling = float(re.search(r"kRackCeiling = ([0-9.]+)", text).group(1))
     passes = int(re.search(r"kRackWorstPasses = ([0-9]+)", text).group(1))
-    return dict(zip(["pl", "sp", "eq", "ph", "ch", "dl", "rv"], cost)), ceiling, passes
+    return dict(zip(["pl", "sp", "eq", "ph", "ch", "dl", "rv", "ro"], cost)), ceiling, passes
 
 
-def over_of(ids):
-    """The ceiling, by this file's own sum: the further modules (not their type's lowest number) from the chain's end."""
+def over_of(ids, rotary_by_right=False):
+    """The ceiling, by this file's own sum: the further modules (not their type's lowest number) from the chain's end,
+    and the Rotary whatever its number (8 Dec); rotary_by_right is the rule before, for the null."""
     cost, ceiling, passes = costs()
-    first = lambda i: not any(e[:2] == i[:2] and int(e[2:]) < int(i[2:]) for e in ids)
+    first = lambda i: (rotary_by_right or i[:2] != "ro") and not any(e[:2] == i[:2] and int(e[2:]) < int(i[2:]) for e in ids)
     total = sum(passes * cost[i[:2]] for i in ids if not first(i))
     over = [False] * len(ids)
     for k in range(len(ids) - 1, -1, -1):
@@ -140,7 +143,8 @@ def run(kit):
     # The ceiling.
     racks = ["pl1 sp1 eq1 ph1 ch1 dl1 dl2 dl3 rv1", "pl1 dl1 dl2 dl3 dl4", "pl1 rv1 rv2 rv3", "pl1 sp1 sp2 sp3 sp4 eq1 eq2",
              "pl1 dl1 rv1 dl2 rv2 dl3", "pl1 sp1 eq1 ph1 ch1 dl1 rv1", "pl1 rv1 rv2 rv3 rv4 rv5",
-             "pl1 eq1 dl1 dl2 dl3 dl4 dl5 dl6 dl7 dl8 dl9 rv1 rv2"]
+             "pl1 eq1 dl1 dl2 dl3 dl4 dl5 dl6 dl7 dl8 dl9 rv1 rv2", "pl1 ro1 rv1 rv2", "pl1 rv1 rv2 ro1",
+             "pl1 dl1 dl2 dl3 dl4 ro1", "pl1 sp1 eq1 ph1 ch1 dl1 ro1 rv1"]
     seen = []
     for r in racks:
         ids = r.split()
@@ -153,6 +157,10 @@ def run(kit):
         seen.append((r, len(playing), want_n))
     check("the ceiling: each rack plays the modules this file's own sum of the costs leaves under it, the further ones from the end going first",
           all(n == w for _, n, w in seen) and any(n < len(r.split()) for r, n, _ in seen), str(seen))
+    # The Rotary charged as a further module (8 Dec): first-made after a further reverb, it is the one over, and plays nothing.
+    lateRo = [n for r, n, _ in seen if r == "pl1 rv1 rv2 ro1"][0]
+    check("a first-made Rotary after a further reverb is over the ceiling and plays nothing: the rack plays three", lateRo == 3, str(lateRo))
+    null("the rule that kept the Rotary by right would play all four", sum(1 for o in over_of("pl1 rv1 rv2 ro1".split(), True) if not o) == 4)
     # As many further delays as the ceiling holds, by this file's own sum (seven since 4 Dec, three in R4), and one more.
     cost, ceiling, passes = costs()
     fit = int(ceiling // (passes * cost["dl"]))
@@ -252,17 +260,34 @@ def run(kit):
     # With the upper hand's own delay, every module ticks once a hand (Rack::tick's second loop), so the ticks are asked twice.
     # The upper hand's own delay as a hand makes it: its link pressed, and its Mix moved off the lower's.
     own = (["click", "editHandB"], ["click", "dl1-link"], ["slider", "dl1-mix", "20"])
-    sum3 = asked(exe, every, True, own) - asked(exe, rest, True)
-    want3 = 2 * (run_rack + 2 * ticks) + 4 * (run_pair + pairs)
-    check("and with the upper hand's own delay, every module's tick asked once a hand: %.0f" % want3, abs(sum3 - want3) < 1e-9, str(sum3))
-    null("the same reading with the ticks asked once tells the two apart", abs(sum2 - want3) > 1, "%s %s" % (sum2, want3))
+    # One of each by right is the seven types (8 Dec): the Rotary is charged against the ceiling as a further module
+    # (setup.h's rackByRight), so here it is off, and its own share is read below. With it on, one of each at the
+    # worst passes asked 389 of the 350 with a note a hand, and the governor stepped a copy down under the reading.
+    seven = dict(every, **{"ro1.mix": 0})
+    ticks7, pairs7 = sum(table("kRackTick")[:7]), sum(table("kRackPair")[:7])
+    sum3 = asked(exe, seven, True, own) - asked(exe, rest, True)
+    want3 = 2 * (run_rack + 2 * ticks7) + 4 * (run_pair + pairs7)
+    check("and with the upper hand's own delay, every module's tick of the seven asked once a hand: %.0f" % want3, abs(sum3 - want3) < 1e-9, str(sum3))
+    null("the same reading with the ticks asked once tells the two apart", abs(sum3 - (2 * (run_rack + ticks7) + 4 * (run_pair + pairs7))) > 1,
+         "%s %s" % (sum3, 2 * (run_rack + ticks7) + 4 * (run_pair + pairs7)))
+    # The Rotary at the worst passes, as the governor asks it: its tick twice and its step on four pairs, over the same
+    # two hands with the upper's own delay (so the rack already runs), which the ceiling's charge has to cover.
+    roRest = dict(rest, **{"ro1.mix": 100})
+    roWorst = asked(exe, roRest, True, own) - asked(exe, rest, True, own)
+    roWant = 2 * 2 * table("kRackTick")[7] + 4 * table("kRackPair")[7]
+    _, ceiling_now, passes_now = costs()
+    roCharged = passes_now * costs()[0]["ro"]
+    check("the Rotary at the worst passes asks %.0f, within the %.0f the ceiling charges it" % (roWant, roCharged),
+          abs(roWorst - roWant) < 1e-9 and roWorst <= roCharged, "%s" % roWorst)
+    null("by right it would be charged nothing, which does not cover it", roWorst > 0)
     # The ceiling (5 Dec): one of each at the worst passes - two hands, the upper with its own, as just read off the
     # governor - and the further modules up to the ceiling leave a plain note in each hand room under the budget.
-    _, ceiling_now, _ = costs()
     plain = 2 * 4.5   # a plain sine voice a hand, as the governor costs it (generator.h's voiceCost: 2.5 and a copy's 2)
     check("one of each at the worst passes (%.0f) and the ceiling's further modules (%.0f) leave a plain note a hand room under 350"
           % (sum3, ceiling_now), sum3 + ceiling_now + plain <= 350, "%.1f" % (sum3 + ceiling_now + plain))
     null("half the budget, the ceiling until 5 Dec, does not", sum3 + 175 + plain > 350, "%.1f" % (sum3 + 175 + plain))
+    null("nor the Rotary as an eighth by right, its share on top of the seven's", sum3 + roWorst + ceiling_now + plain > 350,
+         "%.1f" % (sum3 + roWorst + ceiling_now + plain))
     old = mutant(kit, "lump", "generator.h", "rackPairCost())\n                                       + (twoPlanes ? 2 : 1) * rackTickCost())",
                  "(plane_.timeOn() ? 5.3 : 0)))", "render_cpp")
     lumped = asked(old, every, False) - asked(old, rest, False)

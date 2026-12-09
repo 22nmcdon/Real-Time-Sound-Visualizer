@@ -114,7 +114,11 @@ static_assert(kRackCost[1] == kRackFurtherTick[1] + kRackFurtherPair[1] && kRack
    of each: 350 - 208 - 2 x 4.5 = 133, set at 132, 33 a pass (the owner's
    call, 5 Dec). What it costs: one further reverb still fits (112), three
    further delays where four did (36 each), four Spaces, five EQs, two
-   phasers, four choruses. */
+   phasers, four choruses. The Rotary (8 Dec) is not one of each by right:
+   as an eighth, one of each asked 260 at the worst passes, over the budget
+   with a note a hand, so it is charged its further share (64 of the 132)
+   wherever it stands, first-made or not (setup.h's rackByRight; the owner's
+   call over a ceiling of 81, which a further reverb would not have fitted). */
 inline constexpr double kRackCeiling = 132;
 inline constexpr int kRackWorstPasses = 4;
 

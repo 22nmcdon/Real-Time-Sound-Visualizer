@@ -9768,3 +9768,9 @@ that apply beyond it:
   adjusted.** `brainReadingsFrom` works the LFOs' levels out as what is left of the packet, so anything
   after them changes that subtraction, and the worklet's copy of the function needs every constant it
   names bound into its module (`generatorModuleSource`).
+- **A new type is not one of each by right without checking the ceiling's arithmetic.** The ceiling
+  (132, `kRackCeiling`) is what one of each of the seven leaves of the 350 at the worst passes with a
+  plain note a hand. An eighth by right asked 260 there, 389 with the notes, and the governor stepped
+  a copy down under the reading, so the check of the governor's terms read 4.5 short rather than red
+  for the right reason. The Rotary is charged its further share wherever it stands
+  (`rackByRight`, the page's `rackByRightOf`; the owner's call, 8 Dec, over a ceiling of 81).

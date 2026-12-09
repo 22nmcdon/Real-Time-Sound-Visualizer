@@ -299,12 +299,25 @@ inline std::vector<int> rackSlotsOf(const std::vector<RackId>& entries) {
    core plays such a module as nothing and the face says so on its line;
    the page's rackOverOf is this. Over is a property of the rack alone, not of
    any setting, so a module switched on later cannot take a rack over. */
+/* Whether a module is the rack's by right, never counted against the ceiling:
+   its type's first-made - but not the Rotary's (8 Dec, the owner's). One of
+   each of the seven types at the worst passes is what the ceiling was set
+   against on 5 Dec (rack_places.h); with the Rotary as an eighth by right, one
+   of each asked 260 of the 350 there, and with a plain note a hand the
+   governor could not bring it under. So the Rotary, first-made or not, is
+   charged its further share like any further module, and the ceiling stays
+   132. What it costs: a Rotary takes 64 of the 132, so beside it one further
+   reverb no longer fits, and a Rotary after enough further modules plays
+   nothing, as they would. */
+inline bool rackByRight(const std::vector<RackId>& entries, const RackId& e) {
+  return e.place != kRackRotary && rackFirstMade(entries, e);
+}
 inline std::vector<bool> rackOver(const std::vector<RackId>& entries) {
   std::vector<bool> over(entries.size(), false);
   double cost = 0;
-  for (const auto& e : entries) if (!rackFirstMade(entries, e)) cost += kRackWorstPasses * kRackCost[e.place];
+  for (const auto& e : entries) if (!rackByRight(entries, e)) cost += kRackWorstPasses * kRackCost[e.place];
   for (std::size_t k = entries.size(); k-- > 0 && cost > kRackCeiling;) {
-    if (rackFirstMade(entries, entries[k])) continue;
+    if (rackByRight(entries, entries[k])) continue;
     over[k] = true;
     cost -= kRackWorstPasses * kRackCost[entries[k].place];
   }
@@ -315,19 +328,19 @@ inline double rackRoom(const std::vector<RackId>& entries) {
   const std::vector<bool> over = rackOver(entries);
   double cost = 0;
   for (std::size_t k = 0; k < entries.size(); k++)
-    if (!over[k] && !rackFirstMade(entries, entries[k])) cost += kRackWorstPasses * kRackCost[entries[k].place];
+    if (!over[k] && !rackByRight(entries, entries[k])) cost += kRackWorstPasses * kRackCost[entries[k].place];
   return kRackCeiling - cost;
 }
 /* Whether a module of a type may be added (Add's menu greys it otherwise):
    room under the cap, fewer than four Planes (R5; one in R4), and room under the ceiling - a
    type the rack has none of yet is its first-made, which the ceiling does
-   not count. The page's rackFits. */
+   not count - but for the Rotary (rackByRight). The page's rackFits. */
 inline bool rackFits(const std::vector<RackId>& entries, int place) {
   if (static_cast<int>(entries.size()) >= kRackCap) return false;
   const bool has = rackInstance(entries, place).has_value();
   // Planes (R5) by their own cap: each is costed on each note by the governor, never by the ceiling.
   if (place == kRackPlane) return std::count_if(entries.begin(), entries.end(), [](const RackId& r) { return r.place == kRackPlane; }) < kRackPlanes;
-  return !has || kRackWorstPasses * kRackCost[place] <= rackRoom(entries) + 1e-9;
+  return (!has && place != kRackRotary) || kRackWorstPasses * kRackCost[place] <= rackRoom(entries) + 1e-9;
 }
 
 /* Where Add (R4) will put a new instance of `place` in a rack: the rules
