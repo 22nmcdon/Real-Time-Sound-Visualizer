@@ -58,7 +58,9 @@ def blind():
         rnd = random.Random(seed); twice = rnd.choice(sorted(ids)); seq = sorted(ids) + [twice]; rnd.shuffle(seq); cards = []
         for n, who in enumerate(seq):
             letter = "ABCD"[n]; c = dict(CL[ids[who]]); dst = "audio/blind-%s-%s.mp3" % (pt, letter.lower())
-            shutil.copyfile(os.path.join(HERE, c["audio"]), os.path.join(HERE, dst)); c["audio"] = dst
+            src = os.path.join(HERE, c["audio"])
+            if os.path.exists(src): shutil.copyfile(src, os.path.join(HERE, dst))   # (the sources are removed below, so a rebuild reuses the neutral copies)
+            c["audio"] = dst
             cards.append(card(c, letter, lvl=False))
             key.append("%s, %s: %s" % (pn.capitalize(), letter, {"base": "the base", "c": "c, the treble voicing without its floor", "d": "d, a and c"}[who]))
         out += '<h3>%s</h3><div class="clips">%s</div>' % (E("Blind, at %s: the phrase" % pn), "".join(cards))
@@ -81,7 +83,9 @@ W["wiso"] = """<p><b>The part you named, on its own.</b> The knock and thump alo
 <li><b>It does not single C5 out.</b> C5's thump stands 2 to 3 dB over its neighbours', and more against its own note, but F#5's, C4's and C6's stand out more.</li>
 <li><b>The null changes nothing:</b> giving every key C5's own knock moves almost nothing. The thump's shape by key comes from the board's drive, not from the knock's own parameters.</li>
 </ul>
-<p>So this measure agrees on the part, the thump, but not on the key: it does not say why C5. The ears decide. In the stripped render's table, C5 stands out in its first 10 ms; that table is where the small residue you hear with everything stripped would show.</p>"""
+<p>So this measure agrees on the part, the thump, but not on the key: it does not say why C5. The ears decide. <p><b>The residue with everything stripped</b> (the last tables). C5's first 10 ms is level with its neighbours' (-0.4 dB at the player, +0.4 at the audience). Its body,
+0.2 to 0.4 s on, stands 9.5 dB under theirs at the player (2.8 over at the audience). So what is left at the player may be a normal attack over a weak body, the imbalance round 19 found, rather than a louder attack.
+C#5's body stands 9 to 17 dB under at both points. That is a reading, not a finding until your ear agrees.</p>"""
 W["wcand"] = """<p><b>Four candidates, as ear tests beside the base</b>, each numbered and matched for loudness, the control last. Each candidate that changes the voicing has its own loudness fit:</p>
 <ul>
 <li>a: the thump's level is a smooth curve through every key's trim, so no key's own trim and no neighbour's reaches it.</li>
@@ -117,4 +121,6 @@ page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 </main></body></html>
 """
 open(os.path.join(HERE, "index.html"), "w").write(page % dict(W, css=CSS, cand=candidates(), blind=blind(), iso=isolated()))
+for f in os.listdir(os.path.join(HERE, "audio")):   # the blind's sources, once copied to neutral names: every file on disk is on the page
+    if f.startswith("bl-"): os.remove(os.path.join(HERE, "audio", f))
 print("index.html")

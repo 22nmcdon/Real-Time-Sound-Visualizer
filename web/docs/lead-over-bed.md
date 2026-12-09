@@ -1877,3 +1877,22 @@ The room there is strong and early: within 50 ms its reflections carry about the
 much at the control as at C5, so no measure built on it is trusted. At the player, round 20's nine parts are stripped at once and put back one at a
 time, and the voice's core is changed one thing at a time (hammer mass, the felt's exponent, the radiation shaping, the player's tilt and
 occlusion). No fix; the ears decide.
+
+## Round 22 of the piano
+
+9 Dec. Nothing under `core/` or `web/scope.html` moved; the base is round 21's to the bit. The page is
+`web/docs/listening/lead-over-bed/piano22/index.html`.
+
+The owner's ladder in round 21 named the per-key trims and, most, the keybed knock and thump. The code shows neither is scaled by the
+key's own trim. The knock has one level for the keyboard; the thump takes the median of the seven trims around it.
+
+Measured on its own, the knock is negligible (20 dB under the thump). The thump does not single out C5: F#5, C4 and C6 stand out more, and a
+null giving every key C5's knock changes nothing. With everything stripped, C5's attack is level with its neighbours' and its body 9.5 dB under at the player.
+
+Four candidates are offered as ear tests on three knocking clips and the control:
+- a, the thump's level smooth across the keys;
+- b, a and 6 dB lower;
+- c, the treble voicing without its floor, which cut C5 to the new limit instead and left its loudness fit 4.7 dB off;
+- d, a and c.
+
+c and d are also heard blind against the base on the phrase. No check or bound changed.
