@@ -277,8 +277,10 @@ UNFIX = {
     "heard slots": [("generator.h", "              if (run[s]) {\n                if (!h.ran)",
                      "              if (false) {\n                if (!h.ran)"),
                     ("generator.h", "              } else if (h.tail > 0) {", "              } else if (false) {")],
-    "shaper's past": [("voices.h", "        if (tone.noise) voice.shp->prime(w, c.shaping);\n        else {",
-                       "        if (true) {} else {")],
+    # Since 9 Dec the past is run by runOverPast, which Dyad's and Mono's reswing uses too (fromsilence.py);
+    # this takes out Poly's call of it alone, as before.
+    "shaper's past": [("voices.h", "        if (tone.noise) voice.shp->prime(w, c.shaping);\n        else runOverPast(",
+                       "        if (true) {} else runOverPast(")],
     "tails faded": [("voices.h", "    if (!v.held && !v.gone && v.fade == 0) { v.fade = c.cutSamples; tails--; }",
                      "    if (!v.held && !v.gone && v.fade == 0) { v.gone = true; tails--; }")],
     # The slew, and since 8 Dec the leap's crossfade with it: past an octave a new note no longer slides

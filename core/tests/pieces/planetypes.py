@@ -152,7 +152,7 @@ def run(kit):
     rec = json.load(open(os.path.join(HERE, "planetypes.json")))
     now = hashes(exe, work)
     differ = sorted(k for k in rec if now.get(k) != rec[k])
-    check("every older sound plays to the bit: %d setups, the heard pair and the lanes as testing dc54959 made them, and the lone note's change, and the strike's change (8 Dec): Dyad and Mono, and held routes' walk in any mode" % len(rec),
+    check("every older sound plays to the bit: %d setups, the heard pair and the lanes as testing dc54959 made them, and the lone note's change, and the strike's change (8 Dec): Dyad and Mono, and held routes' walk in any mode, and the shaper's past from silence (9 Dec): Dyad and Mono" % len(rec),
           not differ and len(rec) >= 280, str(differ[:8]))
     spun = hashes(exe, work + "-spin", {"planeType": "spin"})
     moved = sorted(k for k in rec if spun.get(k) != rec[k])
