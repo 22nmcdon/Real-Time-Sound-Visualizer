@@ -43,7 +43,19 @@ struct Sw {
   double onsetG = 1;        // every note's first 30 ms (round 24's onset24)
   double feltK = 1, mass = 1, brightDb = 0;   // the hammer's felt stiffness and mass, scaled; brightness added to the base's shelf (dB); at the next note-on
   int solo = 0;             // 0 the whole sound, 1 the string only, 2 the thump only, 3 the knock only, 4 the ring only, 5 the room only
+  double c5Db = 0, cs5Db = 0;   // round 28: a plain gain on C5's and C#5's voice (dB), at the next note-on - rung 1's level
+  double fillDb = 0, fillHz = 540, fillQ = 4;   // round 28: the dip fill, a gentle peaking EQ on the board's sound at the listening point (rung 2), at once
+  bool impulse = false;     // round 28: a diagnosis - each voice a unit impulse into the board at its key's place, so the render is the board-to-ear path
   int fix27 = 0;            // round 27: C5 and C#5 given their neighbours' (B4's and D5's, by a straight line): 1 the loudness trims, 2 the treble voicing, 4 the hammer; 8 their trim moved onto the fundamental (the proposed fix), 16 the board driven from B4's and D5's places (at once); the rest at the next note-on
+};
+// Round 28: the dip fill's filter (Bristow-Johnson's peaking EQ), its state kept when its settings change.
+struct Peak26 {
+  double b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0, x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  void make(double fs, double f, double q, double db) {
+    const double A = std::pow(10.0, db / 40), w = 2 * 3.14159265358979323846 * f / fs, al = std::sin(w) / (2 * q), c = std::cos(w), a0 = 1 + al / A;
+    b0 = (1 + al * A) / a0; b1 = -2 * c / a0; b2 = (1 - al * A) / a0; a1 = -2 * c / a0; a2 = (1 - al / A) / a0;
+  }
+  double step(double x) { const double y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; }
 };
 struct Ctl {
   std::string model; double fs = 44100;
@@ -129,7 +141,9 @@ rep('    if (feltK17 != 1) v.hK3 *= feltK17;\n    if (hMass21 != 1) v.hMass *= h
 # fund19 did, but to the line B4's and D5's trims make, not to the seven keys' median, which sits 8 dB over it): the voice at the line, the
 # difference a peak at f0 (Q 4), so the dip at the fundamental is still filled and the blow's own low end is not lifted 15 dB with it.
 rep('      live.push_back(std::move(l)); next++; changed = true;',
-    '''      if ((SW.fix27 & 8) && (n.key == 72 || n.key == 73) && !l.fundOn) {   // Round 27: the voice at the trim on B4's and D5's line, the rest of its own a peak at f0
+    '''      if (n.key == 72 && SW.c5Db != 0) l.g *= std::pow(10.0, SW.c5Db / 20);   // Round 28: rung 1's plain level for C5 and C#5
+      if (n.key == 73 && SW.cs5Db != 0) l.g *= std::pow(10.0, SW.cs5Db / 20);
+      if ((SW.fix27 & 8) && (n.key == 72 || n.key == 73) && !l.fundOn) {   // Round 27: the voice at the trim on B4's and D5's line, the rest of its own a peak at f0
         const double w = (n.key - 71) / 3.0, lineDb = piano4::trimDb(n.key) + (1 - w) * trimAt(71, n.vel) + w * trimAt(74, n.vel), gl = std::pow(10.0, lineDb / 20);
         const double db = 20 * std::log10(l.g / gl); l.g = gl; l.fund.make(fs, piano::hzOf(n.key), db, 4.0); l.fundOn = true; }
       live.push_back(std::move(l)); next++; changed = true;''')
@@ -147,7 +161,10 @@ rep('        if (onset24G != 1) { const double g = onset24At(t - n.on);', '     
 # the thump and the string's share (at once), and the solos' gains
 rep('''        if (noLow16 || thump25) lowPart = 0;''', '''        if (noLow16 || thump25 || SW.thump != 0) lowPart = 0;   // Round 26: the new thump or none drops the old''')
 rep('''      const double yv = l.g * rest + l.gs * lowPart; mono''', '''      rest *= gStr26; lowPart *= gOld26;   // Round 26: the solos (the string's share, the old thump's)
+      if (SW.impulse) { rest = t - n.on < 0.5 / fs ? 1.0 / l.g : 0.0; lowPart = 0; }   // Round 28: the diagnosis - a unit impulse at the key's place
       const double yv = l.g * rest + l.gs * lowPart; mono''')
+# round 28: the board's sound at the point, the dip filled (rung 2)
+rep('          bl = xlL.step(a) + hl; br = xlR.step(b) + hr;', '          bl = xlL.step(a) + hl; br = xlR.step(b) + hr;\n          if (SW.fillDb != 0) { bl = fill26L.step(bl); br = fill26R.step(br); }   // Round 28: the dip fill')
 rep('      if (thump25) blow25 += l.v->hammerF;', '      blow25 += l.v->hammerF;   // Round 26: always gathered, so the new thump can be switched in while notes sound')
 rep('      if (thump25) { double y = 0; for (auto& b : th25) y += b.step(blow25); M += thump25G * y; }',
     '      if (thump25 || SW.thump == 1) { double y = 0; for (auto& b : th25) y += b.step(blow25); M += (thump25 ? thump25G : SW.thumpNewG) * gNew26 * y; }   // Round 26')
@@ -168,7 +185,10 @@ rep('    if (roomOn) { double L = M + S, R = M - S; roomStep(ownMono, L, R); M =
 rep('  std::vector<float> out(static_cast<std::size_t>(total) * 2);\n', '''  (void)total;
   // Round 26: the solos' gains, set as each block begins (below), from the switches.
   double gStr26 = 1, gOld26 = 1, gNew26 = 1, gKn26 = 1; bool ringIn26 = true, roomIn26 = true;
+  Peak26 fill26L, fill26R; double fillWas[3] = { 0, 0, 0 };
   auto apply26 = [&]() {
+    if (SW.fillDb != fillWas[0] || SW.fillHz != fillWas[1] || SW.fillQ != fillWas[2]) {   // Round 28: redesigned only when moved, its state kept
+      fill26L.make(fs, SW.fillHz, SW.fillQ, SW.fillDb); fill26R.make(fs, SW.fillHz, SW.fillQ, SW.fillDb); fillWas[0] = SW.fillDb; fillWas[1] = SW.fillHz; fillWas[2] = SW.fillQ; }
     const int so = SW.solo;
     gStr26 = so == 0 || so >= 4 || so == 1 ? 1.0 : 0.0;
     gOld26 = so == 0 || so >= 4 || so == 2 ? 1.0 : 0.0;

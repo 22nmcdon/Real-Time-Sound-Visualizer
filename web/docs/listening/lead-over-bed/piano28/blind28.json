@@ -1,0 +1,106 @@
+{
+ "groups": [
+  {
+   "title": "Blind, the phrase, at the player",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind28-ph-pl-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind28-ph-pl-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind28-ph-pl-c.mp3"
+    },
+    {
+     "letter": "D",
+     "audio": "audio/blind28-ph-pl-d.mp3"
+    }
+   ]
+  },
+  {
+   "title": "Blind, the four chords, pedalled, at the player",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind28-ch-pl-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind28-ch-pl-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind28-ch-pl-c.mp3"
+    },
+    {
+     "letter": "D",
+     "audio": "audio/blind28-ch-pl-d.mp3"
+    }
+   ]
+  },
+  {
+   "title": "Blind, the phrase, at the audience",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind28-ph-au-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind28-ph-au-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind28-ph-au-c.mp3"
+    },
+    {
+     "letter": "D",
+     "audio": "audio/blind28-ph-au-d.mp3"
+    }
+   ]
+  },
+  {
+   "title": "Blind, the four chords, pedalled, at the audience",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind28-ch-au-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind28-ch-au-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind28-ch-au-c.mp3"
+    },
+    {
+     "letter": "D",
+     "audio": "audio/blind28-ch-au-d.mp3"
+    }
+   ]
+  }
+ ],
+ "key": [
+  "The phrase, at the player, A: the base",
+  "The phrase, at the player, B: rung 3, both",
+  "The phrase, at the player, C: rung 3, both",
+  "The phrase, at the player, D: rung 2, the dip fill",
+  "The four chords, pedalled, at the player, A: the base",
+  "The four chords, pedalled, at the player, B: rung 2, the dip fill",
+  "The four chords, pedalled, at the player, C: rung 3, both",
+  "The four chords, pedalled, at the player, D: rung 2, the dip fill",
+  "The phrase, at the audience, A: rung 3, both",
+  "The phrase, at the audience, B: rung 3, both",
+  "The phrase, at the audience, C: the base",
+  "The phrase, at the audience, D: rung 2, the dip fill",
+  "The four chords, pedalled, at the audience, A: rung 3, both",
+  "The four chords, pedalled, at the audience, B: the base",
+  "The four chords, pedalled, at the audience, C: rung 2, the dip fill",
+  "The four chords, pedalled, at the audience, D: rung 3, both"
+ ]
+}

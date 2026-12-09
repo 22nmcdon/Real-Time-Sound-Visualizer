@@ -2035,3 +2035,28 @@ the rest of A4 to E5). The string voice's own output is clean at every key. What
 C5's and C#5's fundamentals arrive 8 and 10 dB down, so their notes are quiet under a thud that is not. The proposed fix lifts only the
 fundamental, which is why it works (14 and 16 dB). The trims and voicing are marked ruled out on the page.
 
+## Round 28 of the piano
+
+9 Dec. Nothing under `core/` or `web/scope.html` moved. The write-up is `web/docs/listening/lead-over-bed/piano28/README.md`; the ladder,
+a trill player and a blind are on the playable page.
+
+The owner found round 27's lift-the-fundamental removed the knock but made C5 and C#5 sound "more like an EP" and jump in level in a
+trill, and the neighbours' trims made them too quiet. The measures agree:
+- the fundamental 34.7 dB over its next partials, against 1.8 to 22 for the neighbours;
+- trill steps of 4.4 dB, against 0.3 to 0.6 as built.
+
+So the fix was sought in the board's path, keeping the notes level, as a ladder:
+1. **C5 and C#5 drive the board from the neighbours' places, with a plain level.**
+2. **The dip in the board's response at the point gently filled for every key.** It is one peaking EQ read off our own board model:
+   +8.2 dB at 515 Hz at the player.
+3. **Both.**
+
+**None removes the knock by the measure** (the thud over the note's own body). The dip fill brings C5 within the rest of A4 to E5
+(31 to 24 in the string solo) without turning it fundamental-heavy. It cannot reach C#5, whose dip is at 554 Hz at its own place on the
+bridge, invisible in the average over places. The rungs keep the notes level (trill steps of 0.2 to 2 dB).
+
+The brief's rung 1 rested on reading the owner's "trims from the neighbours" as the places switch; the write-up says so.
+
+The next step, not yet taken, is a less ragged board response near 500 to 600 Hz, so that no drive point falls in a narrow notch. No
+check or bound changed.
+

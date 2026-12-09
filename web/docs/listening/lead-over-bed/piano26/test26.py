@@ -97,7 +97,9 @@ SWITCHES = [("thump new", "0=1"), ("thump off", "0=2"), ("new thump -25", "0=1,1
             ("solo string", "15=1"), ("solo thump", "15=2"), ("solo knock", "15=3"), ("solo ring", "15=4"), ("solo room", "15=5"),
             # round 27's: C5 and C#5 (the fixture's C5 is struck in both figures)
             ("C5/C#5 trims from the neighbours", "16=1"), ("C5/C#5 voicing from the neighbours", "16=2"), ("C5/C#5 hammer from the neighbours", "16=4"),
-            ("C5/C#5 trim on the fundamental (the proposed fix)", "16=8"), ("C5/C#5 board driven from the neighbours' places", "16=16")]
+            ("C5/C#5 trim on the fundamental (the proposed fix)", "16=8"), ("C5/C#5 board driven from the neighbours' places", "16=16"),
+            # round 28's: C5's plain level, and the dip fill at the player (piano28/fill28.json's)
+            ("C5 level +3 dB (rung 1's gain)", "17=3"), ("the dip fill (rung 2)", "19=8.174,20=515.09,21=9.798")]
 def switches():
     n = fig(60) + [(t + 3.0, d, k, v) for t, d, k, v in fig(72)]; p = [("pedal", 3.0, 1.0)]; secs = 6.5
     base = api(MODEL, n, p, secs); out = {}
@@ -150,6 +152,17 @@ def thud_own():
         ok = worst > others if want else worst <= others
         check("thud over its own body, %s: C5 and C#5 %s the rest of A4-E5" % (name, "over" if want else "within"), ok, "C5 %.1f, C#5 %.1f dB; the other six at most %.1f" % (r[72], r[73], others))
 
+def round28():
+    """Round 28: C#5's plain level (switch 18) moves a C#5; the trill's level step reads as the owner heard it - under 1 dB as built at the
+    player, over 3 dB with round 27's lift-the-fundamental (its null: the jump the owner named)."""
+    sys.path.insert(0, os.path.join(LOB, "piano28")); import study28 as S
+    n = [(0.1, 0.9, 73, 70)]; a = api(MODEL, n, [], 1.2); b = api(MODEL, n, [], 1.2, "18=3")
+    check("switch moves the sound: C#5 level +3 dB (rung 1's gain)", db(b - a, a) > -100, "difference %.1f dB" % db(b - a, a))
+    for name, sw, want in (("as built", "16=0", "under"), ("lift the fundamental (the null)", "16=8", "over")):
+        st = {p: S.trill(MODEL, sw, x, y)["mean |step|"] for p, (x, y) in (("B4-C5", (71, 72)), ("C5-D5", (72, 74)))}
+        ok = max(st.values()) < 1 if want == "under" else min(st.values()) > 3
+        check("trill level step at the player, %s: %s %s dB" % (name, want, "1" if want == "under" else "3"), ok, ", ".join("%s %.1f dB" % kv for kv in st.items()))
+
 def cost(url):
     heavy = [[0, 1], [3, 1], [11, 0.501]]
     runs = [{"voices": 0, "seconds": 30, "label": "idle"}] + [{"voices": v, "seconds": 30, "label": "base"} for v in (8, 16, 32)] + [
@@ -168,7 +181,7 @@ def cost(url):
 
 def main():
     url = serve()
-    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); parity(url); RESULTS["_cost"] = cost(url)
+    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); parity(url); RESULTS["_cost"] = cost(url)
     json.dump(RESULTS, open(os.path.join(HERE, "test26.json"), "w"), indent=1, default=float)
     print("%d checks, %d failed" % (len([k for k in RESULTS if not k.startswith("_")]), len(FAILS)))
     sys.exit(1 if FAILS else 0)

@@ -52,6 +52,9 @@ button.go{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:6
 .rng output{font-variant-numeric:tabular-nums;min-width:5.5em;text-align:right;font-size:14px}
 .note{color:var(--soft);font-size:13px;margin-top:16px;max-width:80ch}
 h2{font-size:18px;margin:0 0 10px}
+.blind{display:grid;gap:8px}
+.blind div{display:flex;gap:10px;align-items:center}
+.blind audio{flex:1;min-width:0;height:36px}
 </style>
 
 <div class="band">
@@ -71,6 +74,12 @@ h2{font-size:18px;margin:0 0 10px}
     <label>Voices <select id="voices" aria-label="Voice limit"><option>8</option><option selected>16</option><option>24</option><option>32</option></select></label>
     <span id="midi">MIDI: not connected</span>
   </div>
+  <div class="play">
+    <span><b>Trill</b></span>
+    <label>Pair <select id="trpair" aria-label="Trill pair"><option value="71,72">B4 C5</option><option value="72,74">C5 D5</option><option value="73,74">C#5 D5</option><option value="73,72">C#5 C5</option><option value="69,71">A4 B4 (no suspect)</option></select></label>
+    <label>Speed <input type="range" id="trspeed" min="2" max="14" step="1" value="6"> <b id="trspeedv">6</b> notes/s</label>
+    <button id="trill">Play the trill</button>
+  </div>
   <div class="copy"><code id="line">the base</code><button id="copy">Copy</button><button id="reset">Reset to the base</button></div>
   <p class="note">Keys: Z to M and S D G H J play an octave from the shown C; Q to U and 2 3 5 6 7 the octave above, I O P on. Minus and equals move the octave; space is the sustain pedal. On the screen, a key pressed nearer its front plays louder. A MIDI keyboard plays with its velocity, its sustain (CC64) and its soft pedal (CC67). Voices: 16 played without a break on the test machine; more may crackle on a slower one, and changing it starts a new instrument.</p>
 </div>
@@ -79,6 +88,13 @@ h2{font-size:18px;margin:0 0 10px}
   <h2>Switches</h2>
   <div class="grid" id="grid"></div>
   <p class="note" id="foot"></p>
+</div>
+
+<div class="band" style="padding-top:0">
+  <h2>Blind: the base and round 28's rungs 2 and 3</h2>
+  <p class="note">The dip fill changes every key, so here it is blind, on music that is not the knock's: the base, rung 2 (the dip fill) and rung 3 (both), one of them twice, each matched to -23 LUFS, in orders that differ between the points and the pieces. Which do you prefer? Is any the same as another to you?</p>
+  <div class="grid"><div class="sw"><h3>Blind, the phrase, at the player</h3><div class="blind"><div><b>A</b><audio controls preload="none" src="audio/blind28-ph-pl-a.mp3"></audio></div><div><b>B</b><audio controls preload="none" src="audio/blind28-ph-pl-b.mp3"></audio></div><div><b>C</b><audio controls preload="none" src="audio/blind28-ph-pl-c.mp3"></audio></div><div><b>D</b><audio controls preload="none" src="audio/blind28-ph-pl-d.mp3"></audio></div></div></div><div class="sw"><h3>Blind, the four chords, pedalled, at the player</h3><div class="blind"><div><b>A</b><audio controls preload="none" src="audio/blind28-ch-pl-a.mp3"></audio></div><div><b>B</b><audio controls preload="none" src="audio/blind28-ch-pl-b.mp3"></audio></div><div><b>C</b><audio controls preload="none" src="audio/blind28-ch-pl-c.mp3"></audio></div><div><b>D</b><audio controls preload="none" src="audio/blind28-ch-pl-d.mp3"></audio></div></div></div><div class="sw"><h3>Blind, the phrase, at the audience</h3><div class="blind"><div><b>A</b><audio controls preload="none" src="audio/blind28-ph-au-a.mp3"></audio></div><div><b>B</b><audio controls preload="none" src="audio/blind28-ph-au-b.mp3"></audio></div><div><b>C</b><audio controls preload="none" src="audio/blind28-ph-au-c.mp3"></audio></div><div><b>D</b><audio controls preload="none" src="audio/blind28-ph-au-d.mp3"></audio></div></div></div><div class="sw"><h3>Blind, the four chords, pedalled, at the audience</h3><div class="blind"><div><b>A</b><audio controls preload="none" src="audio/blind28-ch-au-a.mp3"></audio></div><div><b>B</b><audio controls preload="none" src="audio/blind28-ch-au-b.mp3"></audio></div><div><b>C</b><audio controls preload="none" src="audio/blind28-ch-au-c.mp3"></audio></div><div><b>D</b><audio controls preload="none" src="audio/blind28-ch-au-d.mp3"></audio></div></div></div></div>
+  <details class="note"><summary>The key (open after listening)</summary><ul><li>The phrase, at the player, A: the base</li><li>The phrase, at the player, B: rung 3, both</li><li>The phrase, at the player, C: rung 3, both</li><li>The phrase, at the player, D: rung 2, the dip fill</li><li>The four chords, pedalled, at the player, A: the base</li><li>The four chords, pedalled, at the player, B: rung 2, the dip fill</li><li>The four chords, pedalled, at the player, C: rung 3, both</li><li>The four chords, pedalled, at the player, D: rung 2, the dip fill</li><li>The phrase, at the audience, A: rung 3, both</li><li>The phrase, at the audience, B: rung 3, both</li><li>The phrase, at the audience, C: the base</li><li>The phrase, at the audience, D: rung 2, the dip fill</li><li>The four chords, pedalled, at the audience, A: rung 3, both</li><li>The four chords, pedalled, at the audience, B: the base</li><li>The four chords, pedalled, at the audience, C: rung 2, the dip fill</li><li>The four chords, pedalled, at the audience, D: rung 3, both</li></ul></details>
 </div>
 
 <script>
@@ -107,6 +123,8 @@ const SW = [
   {k:"bright", id:14, t:"Brightness", p:"Added to the base's shelf at 1.8 kHz on every voice. From the next note.", r:[-12,12,0,"dB"]},
   {k:"solo", id:15, t:"Solo", p:"Hear one part alone. The string, the thump and the knock dry; the ring and the room as the whole sound drives them.",
    o:[["Whole",0,"whole"],["String",1,"solo string"],["Thump",2,"solo thump"],["Knock",3,"solo knock"],["Ring",4,"solo ring"],["Room",5,"solo room"]]},
+  {k:"rung", t:"C5 and C#5: board fix (round 28)", p:"Fixes in the board's path, not the voice. 1: C5 and C#5 drive the board from B4's and D5's places, with a plain level to match them. 2: the dip in the board's response at your listening point gently filled, for every key (from our own board model). 3: both. Measured, none removes the knock fully: 2 helps C5 most. Acts at once (the levels from the next note).",
+   o:[["None",0,"board fix none"],["1: places + level",1,"board fix 1"],["2: dip fill",2,"board fix 2"],["3: both",3,"board fix 3"]]},
   {k:"fixF", bit:8, t:"C5 and C#5: lift only the fundamental (the proposed fix)", p:"Round 27: at the player their fundamentals reach you 8 to 10 dB down (a dip in the board's response there), so the blow's thud stands over a quiet note. Fixed: the note's level from its neighbours and the rest of its lift on the fundamental alone. From the next note.", o:[["As is",0,"C5/C#5 as is"],["Fixed",1,"C5/C#5 fundamental lifted"]]},
   {k:"fixP", bit:16, t:"C5 and C#5: board driven from the neighbours' places", p:"Round 27's suspect: where on the bridge they push the board (B4's and D5's places instead). Acts at once.", o:[["As is",0,"C5/C#5 board place as is"],["Neighbours'",1,"C5/C#5 board place from neighbours"]]},
   {k:"fixH", bit:4, t:"C5 and C#5: hammer from the neighbours", p:"Round 27's suspect: their hammer (felt, mass, strike point) on the line from B4's to D5's. From the next note.", o:[["As is",0,"C5/C#5 hammer as is"],["Neighbours'",1,"C5/C#5 hammer from neighbours"]]},
@@ -132,10 +150,21 @@ function show() {
     .map(s => s.o ? s.o.find(o => o[1] === state[s.k])[2] : s.t.toLowerCase() + " " + fmt(s, state[s.k]));
   $("line").textContent = words.length ? words.join(", ") : "the base";
 }
-// Round 27's four C5/C#5 switches are one engine value (api.cpp's switch 16), a bit each.
-const fixMask = () => SW.filter(s => s.bit).reduce((m, s) => m | (state[s.k] ? s.bit : 0), 0);
-function send(s) { if (!node) return; if (s.bit) node.port.postMessage({type:"switch", id:16, value:fixMask()}); else if (s.id !== undefined) node.port.postMessage({type:"switch", id:s.id, value:state[s.k]}); }
-function allSwitches() { return SW.filter(s => s.id !== undefined).map(s => [s.id, state[s.k]]).concat([[16, fixMask()]]); }
+// Round 27's four C5/C#5 switches are one engine value (api.cpp's switch 16), a bit each; round 28's rungs 1 and 3 add the places bit.
+// Round 28's rungs, by listening point (piano28/study28.json, fill28.json): the dip fill [dB, Hz, Q] from our own board model, and C5's
+// and C#5's plain levels (dB) that bring their loudness level with B4's and D5's, solved for rung 1 and again with the fill for rung 3.
+const RUNGS = {playerR:{fill:[8.174,515.09,9.798], r1:[0.224,4.793], r3:[-3.88,3.757]}, audR:{fill:[7.848,464.13,5.693], r1:[0.627,-3.739], r3:[0.491,-3.732]}};
+const fixMask = () => SW.filter(s => s.bit).reduce((m, s) => m | (state[s.k] ? s.bit : 0), 0) | (state.rung === 1 || state.rung === 3 ? 16 : 0);
+function rungSwitches() {
+  const r = RUNGS[state.point], g = state.rung, lv = g === 1 ? r.r1 : g === 3 ? r.r3 : [0, 0], f = g >= 2 ? r.fill : [0, 540, 4];
+  return [[16, fixMask()], [17, lv[0]], [18, lv[1]], [19, f[0]], [20, f[1]], [21, f[2]]];
+}
+function send(s) {
+  if (!node) return;
+  if (s.bit || s.k === "rung") rungSwitches().forEach(([id, value]) => node.port.postMessage({type:"switch", id, value}));
+  else if (s.id !== undefined) node.port.postMessage({type:"switch", id:s.id, value:state[s.k]});
+}
+function allSwitches() { return SW.filter(s => s.id !== undefined).map(s => [s.id, state[s.k]]).concat(rungSwitches()); }
 function model() { return MODEL.replace("mic=playerR", "mic=" + state.point); }
 grid.addEventListener("input", e => {
   const s = SW.find(x => x.k === e.target.name || x.k === e.target.id); if (!s) return;
@@ -223,6 +252,17 @@ async function start() {
   } catch (e) { $("status").textContent = "The piano could not start: " + e.message; }
 }
 $("start").onclick = start;
+// Round 28: the trill player - two notes alternating at the chosen speed, the velocity slider's, until pressed again.
+let trTimer = null, trI = 0;
+$("trspeed").oninput = () => { $("trspeedv").textContent = $("trspeed").value; if (trTimer) { stopTrill(); startTrill(); } };
+function stopTrill() { clearInterval(trTimer); trTimer = null; [71, 72, 73, 74, 69].forEach(k => noteOff(k, "trill")); $("trill").textContent = "Play the trill"; }
+function startTrill() {
+  if (!node) return; const pair = $("trpair").value.split(",").map(Number), ms = 1000 / +$("trspeed").value; let last = null; trI = 0;
+  trTimer = setInterval(() => { const k = pair[trI++ % 2]; if (last !== null) noteOff(last, "trill"); noteOn(k, +$("vel").value, "trill"); last = k; }, ms);
+  $("trill").textContent = "Stop the trill";
+}
+$("trill").onclick = () => trTimer ? stopTrill() : startTrill();
+$("trpair").onchange = () => { if (trTimer) { stopTrill(); startTrill(); } };
 $("voices").onchange = () => { VOICES = +$("voices").value; if (node) node.port.postMessage({type:"engine", model:model(), voices:VOICES, switches:allSwitches()}); };
 }
 </script>

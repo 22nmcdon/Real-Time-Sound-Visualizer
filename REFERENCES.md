@@ -548,6 +548,11 @@ Round 25 (9 Dec; `web/docs/listening/lead-over-bed/piano25/`):
   driving-point mobility, real and flat in frequency, which a finite plate's tends to over its modal overlap - the reasoning behind
   `bite25`, the board's high band without its modes' build-up (which turned out not to be the cause).
 
+Round 28 (9 Dec; `web/docs/listening/lead-over-bed/piano28/`):
+
+- **Robert Bristow-Johnson** (above), the cookbook's peaking EQ: rung 2's dip fill, one filter at the listening point whose centre, gain
+  and Q are read off our own board model's response (`fill28.py`), not from any recording.
+
 
 ## The screen as memory; scanned synthesis; wave terrain
 
