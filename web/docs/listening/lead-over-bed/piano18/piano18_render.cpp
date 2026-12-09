@@ -112,7 +112,7 @@ int main(int argc, char** argv) {
   };
   std::size_t nextPedal = 0; bool pedal = false, pedalWas = false;
   struct Live { int idx; std::unique_ptr<piano2::Voice> v; double g; std::array<double, 32> kb{}; int kw = 0; piano12::KnockKey kk; double tG = 0, tLp = 0, tLp2 = 0;
-                 piano15::Damper dmp; piano12::LR4 lowLR, highLR; double restPart = 0; double lowLp = 0, lowA = 0, lowB = 0, lowC = 0, lvl = 0, fadeG = 1, gs = 1; bool fading = false; piano14::Room14::Shelf bright, warm; double qs = 0; };
+                 piano15::Damper dmp; piano12::LR4 lowLR, highLR; double restPart = 0; double lowLp = 0, lowA = 0, lowB = 0, lowC = 0, lvl = 0, fadeG = 1, gs = 1; bool fading = false; piano14::Room14::Shelf bright, warm, atk; double qs = 0; bool atkOn = false; };
   std::vector<Live> live;
   piano4::Board4 board(fs, true, true), knockBoard(fs, true, true);
   { const auto dp = model.find("dense="); if (dp != std::string::npos) piano8::densify(board, std::stoi(model.substr(dp + 6)), fs); }
@@ -211,7 +211,7 @@ int main(int argc, char** argv) {
   // Round 16's measure B: "noknock16" silences the keybed's knock (its own bank, shank, tick and board share) and "nolow16" each voice's part
   // under 0.7 of its fundamental, its thump, so that a render less one without them is exactly what they add (the paths are linear).
   const bool noKnock16 = has("+noknock16"), noLow16 = has("+nolow16"), trimNb16 = has("+trimnb16");
-  const bool keyKnock = has("kk="); const double kkG = keyKnock && !noKnock16 ? std::pow(10.0, std::atof(named("kk=").c_str()) / 20) : 0.0, kkBoard = 0.3;
+  const bool keyKnock = has("kk="); const double kkG = keyKnock && !(noKnock16 && !has("only18=")) ? std::pow(10.0, std::atof(named("kk=").c_str()) / 20) : 0.0, kkBoard = 0.3;
   if (has("kblow=")) piano12::KeybedBank::lowGain = std::atof(named("kblow=").c_str());
   piano12::KeybedBank keybed; keybed.make(fs);
   // The cost study (measure only; the defaults unchanged): each part of the knock by key skipped in turn, and the board reached by
@@ -305,6 +305,8 @@ int main(int argc, char** argv) {
   // Round 14's diagnosis: "spd=" strikes every note at that hammer speed (m/s) whatever its velocity, so a sweep keeps each trim.
   const double spdFix = has("spd=") ? std::atof(named("spd=").c_str()) : 0.0;
   const double feltK17 = has("feltk=") ? std::atof(named("feltk=").c_str()) : 1.0;
+  const bool hamNb18 = has("+hamnb18"), toneNb18 = has("+tonenb18"); const double atkHb18 = has("atkhb18=") ? std::atof(named("atkhb18=").c_str()) : 0.0;
+  const int only18x = has("only18=") ? std::atoi(named("only18=").c_str()) : 0; auto keyOKx = [&](int k) { return only18x == 0 || k == only18x; };
   // One voice set up as the render sets them (the probe uses it too).
   auto setup = [&](piano2::Voice& v, int key, int vel) {
     v.topT60 = 1.5; v.rigaudB = true; v.topHard = 1.5; v.topLight = 1.0; v.bensa = true;
@@ -321,6 +323,11 @@ int main(int argc, char** argv) {
     { const auto c = cs.find(key); if (c != cs.end()) v.coupleScale = c->second[0]; }
     { const auto h = hr.find(key); if (h != hr.end()) { v.hK3 = h->second[0]; v.hP = h->second[1]; v.hAlpha3 = h->second[2]; v.hMass = h->second[3];
                                                        v.strikeOverride = h->second[4]; v.recontactHold = true; } }
+    if (hamNb18 && keyOKx(key)) {   // round 18: the key's hammer as its neighbours' (K by its log, the rest by their mean)
+      const auto a = hr.find(key - 1), b = hr.find(key + 1);
+      if (a != hr.end() && b != hr.end()) { v.hK3 = std::sqrt(a->second[0] * b->second[0]); v.hP = 0.5 * (a->second[1] + b->second[1]); v.hAlpha3 = 0.5 * (a->second[2] + b->second[2]);
+                                            v.hMass = 0.5 * (a->second[3] + b->second[3]); v.strikeOverride = 0.5 * (a->second[4] + b->second[4]); }
+    }
     if (feltK17 != 1) v.hK3 *= feltK17;   // round 17's 3: the brightness control as the felt's stiffness, every hammer's K scaled
   };
   // Round 13's diagnosis of the touch-blind treble: "nooff" puts the unison's strings at one height (their offsets nought), and the
@@ -408,7 +415,11 @@ int main(int argc, char** argv) {
   const bool fir17 = has("+fir17");
   // Round 18's diagnoses: "nodamper18" (no damper falls: every note rings on), "nobounce18" (the damper lands without bouncing),
   // "qsm18=s" (the damper's contact smoothed by a one-pole of s seconds).
-  const bool noDamper18 = has("+nodamper18"); piano15::Damper::noBounce = has("+nobounce18");
+  const bool noDamper18 = has("+nodamper18"), noBounce18 = has("+nobounce18");
+  // "only18=K": the per-voice diagnoses (no damper, no bounce, the contact smoothed, the trim at the neighbours', no knock, and C5's
+  // own below) act on key K alone, so a figure can be heard with one note changed.
+  const int only18 = has("only18=") ? std::atoi(named("only18=").c_str()) : 0;
+  auto keyOK = [&](int k) { return only18 == 0 || k == only18; };
   const double qSmooth18 = has("qsm18=") ? std::atof(named("qsm18=").c_str()) : 0.0;
   const int vlimit = has("voices=") ? std::atoi(named("voices=").c_str()) : 0;
   const double kBuzz = has("bucz=") ? std::atof(named("bucz=").c_str()) : 0.05, kLand = has("land=") ? std::atof(named("land=").c_str()) : 0.05;
@@ -483,13 +494,15 @@ int main(int argc, char** argv) {
       if (fir17 && piano::damped(n.key)) piano17::firDamper(*l.v);   // round 17's 1: the damper's FIR (piano17.h)
       if (noOff) for (auto& st : l.v->u) st.offset = 0; else if (offScale != 1) for (auto& st : l.v->u) st.offset *= offScale;
       if (keyKnock) l.kk.start(n.key, speedOf(n.vel), fs);
-      { const auto t = toneDb.find(n.key); const double db = (t != toneDb.end() ? t->second : 0.0) + toneAll; l.tG = db != 0 ? std::pow(10.0, db / 40) - 1 : 0.0; }   // half the dB in each of two shelves
+      { const auto t = toneDb.find(n.key); double db = (t != toneDb.end() ? t->second : 0.0) + toneAll;
+        if (toneNb18 && keyOKx(n.key)) { const auto a = toneDb.find(n.key - 1), b = toneDb.find(n.key + 1); if (a != toneDb.end() && b != toneDb.end()) db = 0.5 * (a->second + b->second) + toneAll; } l.tG = db != 0 ? std::pow(10.0, db / 40) - 1 : 0.0; }   // half the dB in each of two shelves
       if (brightDb != 0) l.bright.make(fs, 1800, brightDb, true);
+      if (atkHb18 != 0 && keyOKx(n.key)) { l.atk.make(fs, 2000, atkHb18, true); l.atkOn = true; }   // round 18: the attack's high band cut, 40 ms, faded by 80
       if (warmDb != 0) l.warm.make(fs, 300, warmDb, false);
       if (lowMean) { l.lowLR.make(fs, 0.7 * piano::hzOf(n.key), false); l.highLR.make(fs, 0.7 * piano::hzOf(n.key), true); }
       l.g = std::pow(10.0, (piano4::trimDb(n.key) + (!vt.empty() ? trimAt(n.key, n.vel) : voiced ? plate9::voicingDb(n.key) : 0.0)) / 20);
       l.gs = !vt.empty() ? smoothTrim(n.key, n.vel) : l.g;
-      if (trimNb16) l.g = l.gs;   // round 16's diagnosis: the whole voice at its neighbours' trim, not only its thump
+      if (trimNb16 && keyOK(n.key)) l.g = l.gs;   // round 16's diagnosis: the whole voice at its neighbours' trim, not only its thump
       live.push_back(std::move(l)); next++; changed = true;
     }
     double mono = 0, kn = 0, knR = 0, fin = 0, xr[piano7::Regions::kPoints] = {}, regDrive[3] = {};
@@ -500,9 +513,10 @@ int main(int argc, char** argv) {
       if (ped15) {
         // the damper's target: a key down lifts it clear; else the larger of the pedal and the sostenuto
         const bool keyDown = t < n.on + n.len;
-        const double target = noDamper18 ? 10.0 : dampKey[static_cast<std::size_t>(l.v->key)] ? 0.0 : keyDown || sostKey[static_cast<std::size_t>(l.v->key)] ? 10.0 : pedalVal;
+        const double target = noDamper18 && keyOK(l.v->key) ? 10.0 : dampKey[static_cast<std::size_t>(l.v->key)] ? 0.0 : keyDown || sostKey[static_cast<std::size_t>(l.v->key)] ? 10.0 : pedalVal;
+        piano15::Damper::noBounce = noBounce18 && keyOK(l.v->key);
         qRub = piano::damped(l.v->key) ? l.dmp.step(*l.v, target, fs) : 0.0;
-        if (qSmooth18 > 0) { l.qs += (1 - std::exp(-1 / (qSmooth18 * fs))) * (qRub - l.qs); qRub = l.qs; }   // round 18's diagnosis: the contact smoothed gapMm = l.dmp.h * piano15::Damper::kFullMm;
+        if (qSmooth18 > 0 && keyOK(l.v->key)) { l.qs += (1 - std::exp(-1 / (qSmooth18 * fs))) * (qRub - l.qs); qRub = l.qs; }   // round 18's diagnosis: the contact smoothed gapMm = l.dmp.h * piano15::Damper::kFullMm;
         // Round 17's diagnosis: "lpfix17" holds the loop's low pass where it was struck (the damper moves the gain only), "gfix17" the gain.
         for (auto& st : l.v->u) { if (!gFix17) st.g = st.g0 + (st.gD - st.g0) * qRub;
                                   if (st.fq >= 0) st.fq = qRub; else if (!lpFix17) st.lpA = st.lp0 + (st.lpD - st.lp0) * qRub; }
@@ -514,6 +528,7 @@ int main(int argc, char** argv) {
       if (warmDb != 0) yv0 = l.warm.step(yv0);
       if (l.fading) { yv0 *= l.fadeG; l.fadeG *= aFade; if (l.fadeG < 1e-4) l.v->done = true; }
       if (l.tG != 0) { l.tLp += toneA * (yv0 - l.tLp); yv0 += l.tG * (yv0 - l.tLp); l.tLp2 += toneA * (yv0 - l.tLp2); yv0 += l.tG * (yv0 - l.tLp2); }   // round 14's 2: the key's treble voiced
+      if (l.atkOn) { const double ta = t - n.on, e = ta < 0.04 ? 1.0 : ta < 0.08 ? (0.08 - ta) / 0.04 : 0.0; const double ys = l.atk.step(yv0); yv0 += e * (ys - yv0); if (ta > 0.1) l.atkOn = false; }
       double lowPart = 0;
       double rest = yv0;
       if (lowMean) {   // round 15's 3: the key's sound split at 0.7 of its fundamental (a Linkwitz-Riley pair, which sums flat): the part
@@ -533,7 +548,7 @@ int main(int argc, char** argv) {
         } else if (smooth) sd.add(l.v->key, 0.7071 * yv); else plate.add(l.v->key, 0.7071 * yv);
       }
       // Round 4 left the blow untrimmed; t1 trims it with the strings (and k3, k6 add to it).
-      if (keyKnock && l.kk.on) {
+      if (keyKnock && l.kk.on && !(noKnock16 && has("only18=") && l.v->key == std::atoi(named("only18=").c_str()))) {
         double pl, pr, el, er; l.kk.step(fs, pl, pr, el, er);
         if (!kkNoBank) for (int m = 0; m < piano12::KeybedBank::kModes; m++) { kbInL[m] += l.kk.w[m] * pl; kbInR[m] += l.kk.w[m] * pr; }
         kkEL += el; kkER += er;

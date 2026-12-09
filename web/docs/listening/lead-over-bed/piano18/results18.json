@@ -2800,6 +2800,736 @@
     ],
     "monotone": true
    }
+  },
+  "clicks": {
+   "r18": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "chords": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "chords pedalled": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "r18+qsm18=0.003+nobounce18": {
+    "phrase": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "chords": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "chords pedalled": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   }
+  },
+  "stereo": {
+   "r18": {
+    "player": 0.2745471927820091,
+    "audience": 0.27504088142953975
+   },
+   "r18+qsm18=0.003+nobounce18": {
+    "player": 0.2745493856671395,
+    "audience": 0.28791738793930577
+   }
+  },
+  "cost": {
+   "base": 0.353555,
+   "n1": 0.046348,
+   "releases": 0.005106000000000055
+  },
+  "cost_pedal": {
+   "r17": {
+    "16": 0.421817,
+    "32": 0.502198,
+    "64": 0.610256
+   },
+   "r18": {
+    "16": 0.435617,
+    "32": 0.522665,
+    "64": 0.665547
+   }
+  },
+  "c5": {
+   "timeline": {
+    "as mf": "C4 down 0.00 s, up 2.40 s; E4 down 0.36 s, up 2.40 s; G4 down 0.72 s, up 2.40 s; C5 down 1.08 s, up 2.40 s",
+    "held mf": "C4 down 0.00 s, up 2.40 s; E4 down 0.36 s, up 2.40 s; G4 down 0.72 s, up 2.40 s; C5 down 1.08 s, up 3.08 s",
+    "alone mf": "C5 down 0.30 s, up 2.30 s",
+    "as ff": "C4 down 0.00 s, up 2.40 s; E4 down 0.36 s, up 2.40 s; G4 down 0.72 s, up 2.40 s; C5 down 1.08 s, up 2.40 s",
+    "held ff": "C4 down 0.00 s, up 2.40 s; E4 down 0.36 s, up 2.40 s; G4 down 0.72 s, up 2.40 s; C5 down 1.08 s, up 3.08 s",
+    "alone ff": "C5 down 0.30 s, up 2.30 s"
+   },
+   "onset": {
+    "player 45": {
+     "l10": {
+      "C5": -32.76037281555371,
+      "over": 2.2170095689099583,
+      "keys": {
+       "69": -35.58521750011438,
+       "70": -34.242439047478264,
+       "71": -34.36954726881296,
+       "72": -32.76037281555371,
+       "73": -34.03254000309952,
+       "74": -39.64360505202167,
+       "75": -35.62070557149626,
+       "76": -38.84415380329601
+      }
+     },
+     "l30": {
+      "C5": -30.748987339276795,
+      "over": 1.3998203543984786,
+      "keys": {
+       "69": -32.41371210636784,
+       "70": -31.883903280982704,
+       "71": -32.680802254708716,
+       "72": -30.748987339276795,
+       "73": -30.044136700271405,
+       "74": -32.65906783131267,
+       "75": -31.541359644522643,
+       "76": -32.859990356466376
+      }
+     },
+     "l60": {
+      "C5": -31.084937058503115,
+      "over": 0.7376666186003789,
+      "keys": {
+       "69": -31.093521366566357,
+       "70": -32.118133906812155,
+       "71": -33.953676554089554,
+       "72": -31.084937058503115,
+       "73": -31.04634590728334,
+       "74": -31.527073447394834,
+       "75": -32.19237427495351,
+       "76": -33.57770308277037
+      }
+     },
+     "s10": {
+      "C5": -34.5331903901519,
+      "over": -3.9752213519543034,
+      "keys": {
+       "69": -38.370472677991394,
+       "70": -33.90678832298734,
+       "71": -31.01955799851558,
+       "72": -34.5331903901519,
+       "73": -29.8317586787607,
+       "74": -30.096380077879616,
+       "75": -24.85826982626621,
+       "76": -21.819357857186674
+      }
+     },
+     "s30": {
+      "C5": -35.08504007538296,
+      "over": -5.613989180128815,
+      "keys": {
+       "69": -36.73180091782606,
+       "70": -29.132352392059836,
+       "71": -27.923939405186605,
+       "72": -35.08504007538296,
+       "73": -34.71986873073715,
+       "74": -29.80974939844846,
+       "75": -27.63695297984659,
+       "76": -24.258334434966223
+      }
+     },
+     "s60": {
+      "C5": -25.529877555275156,
+      "over": 3.6896201266325335,
+      "keys": {
+       "69": -34.067536990984664,
+       "70": -28.565761069525163,
+       "71": -24.181423471327108,
+       "72": -25.529877555275156,
+       "73": -29.873234294290214,
+       "74": -30.291057885593293,
+       "75": -26.98392604216157,
+       "76": -26.335031434797994
+      }
+     },
+     "atk_body": {
+      "C5": 6.251113818993851,
+      "over": 0.6823414568537416,
+      "keys": {
+       "69": 4.2304197327166335,
+       "70": 3.829064353751548,
+       "71": 5.039482219902418,
+       "72": 6.251113818993851,
+       "73": 6.727676185956263,
+       "74": 6.0980625043778005,
+       "75": 7.431283373942151,
+       "76": 13.341956269380674
+      }
+     }
+    },
+    "audience 45": {
+     "l10": {
+      "C5": -29.447775157214874,
+      "over": 7.529590446474675,
+      "keys": {
+       "69": -37.926766180152846,
+       "70": -36.02796502722625,
+       "71": -38.09485885111457,
+       "72": -29.447775157214874,
+       "73": -30.92371010306595,
+       "74": -41.04783780285764,
+       "75": -35.29415408234076,
+       "76": -37.59982022858186
+      }
+     },
+     "l30": {
+      "C5": -31.19393548631145,
+      "over": 1.1585535312158264,
+      "keys": {
+       "69": -34.35325695620553,
+       "70": -30.529380856655557,
+       "71": -34.17559717839899,
+       "72": -31.19393548631145,
+       "73": -28.576953244629163,
+       "74": -36.232226097083156,
+       "75": -29.212221644797545,
+       "76": -38.90513596589386
+      }
+     },
+     "l60": {
+      "C5": -30.606884768037176,
+      "over": -1.7083192372122262,
+      "keys": {
+       "69": -31.972839869444893,
+       "70": -26.324000066884636,
+       "71": -30.84096783164116,
+       "72": -30.606884768037176,
+       "73": -26.886568844376207,
+       "74": -34.44689836830983,
+       "75": -26.95616323000874,
+       "76": -35.41169705237136
+      }
+     },
+     "s10": {
+      "C5": -36.88171233407322,
+      "over": -9.938576567838354,
+      "keys": {
+       "69": -37.34962073765313,
+       "70": -27.918294100414638,
+       "71": -23.24914427690759,
+       "72": -36.88171233407322,
+       "73": -36.17244304763856,
+       "74": -25.967977432055097,
+       "75": -21.562828303119147,
+       "76": -24.18801779292385
+      }
+     },
+     "s30": {
+      "C5": -20.65664573100017,
+      "over": 4.402834432202557,
+      "keys": {
+       "69": -28.174517988320584,
+       "70": -25.574834864536534,
+       "71": -19.448408611162417,
+       "72": -20.65664573100017,
+       "73": -29.429823782633076,
+       "74": -24.544125461868923,
+       "75": -21.32546991338814,
+       "76": -15.902069180875738
+      }
+     },
+     "s60": {
+      "C5": -16.296736916390973,
+      "over": 9.965777335862448,
+      "keys": {
+       "69": -28.777535515197332,
+       "70": -26.618379674487038,
+       "71": -20.11317646819725,
+       "72": -16.296736916390973,
+       "73": -31.54789104595948,
+       "74": -25.906648830019805,
+       "75": -24.071379980686004,
+       "76": -14.933376063213817
+      }
+     },
+     "atk_body": {
+      "C5": 9.649830120478903,
+      "over": 5.865079082676077,
+      "keys": {
+       "69": 4.094056527159967,
+       "70": 1.4763757336320822,
+       "71": 0.1720549501394153,
+       "72": 9.649830120478903,
+       "73": 6.207379710097911,
+       "74": 7.191541690525867,
+       "75": 3.475445548445684,
+       "76": 5.542459949531839
+      }
+     }
+    },
+    "player 70": {
+     "l10": {
+      "C5": -25.68457193348874,
+      "over": 2.3702400369225387,
+      "keys": {
+       "69": -28.88637706953653,
+       "70": -27.517986480517912,
+       "71": -28.2870589599955,
+       "72": -25.68457193348874,
+       "73": -26.6061516512157,
+       "74": -32.250227491469595,
+       "75": -27.822564980827064,
+       "76": -30.96013200313908
+      }
+     },
+     "l30": {
+      "C5": -24.22640528069294,
+      "over": 1.2910579708606846,
+      "keys": {
+       "69": -25.81751097280657,
+       "70": -25.937486684969556,
+       "71": -26.967111251743585,
+       "72": -24.22640528069294,
+       "73": -22.76746393416184,
+       "74": -25.21741553030068,
+       "75": -23.964183508781247,
+       "76": -25.071120285677594
+      }
+     },
+     "l60": {
+      "C5": -24.543756203898273,
+      "over": -0.10875433856915251,
+      "keys": {
+       "69": -24.255971546129004,
+       "70": -25.81674284708197,
+       "71": -27.837693654570224,
+       "72": -24.543756203898273,
+       "73": -23.713643357338434,
+       "74": -23.90919202066813,
+       "75": -24.614032184529236,
+       "76": -25.688912937100653
+      }
+     },
+     "s10": {
+      "C5": -26.990863658397835,
+      "over": -5.6229253159232755,
+      "keys": {
+       "69": -28.260253707564623,
+       "70": -21.252735291113467,
+       "71": -20.739262887964607,
+       "72": -26.990863658397835,
+       "73": -22.493336907102368,
+       "74": -21.483141393835652,
+       "75": -19.31216211391465,
+       "76": -18.138234430095327
+      }
+     },
+     "s30": {
+      "C5": -24.465591144316683,
+      "over": -2.532263029154471,
+      "keys": {
+       "69": -25.7281215215106,
+       "70": -15.996907946587084,
+       "71": -16.989699100451066,
+       "72": -24.465591144316683,
+       "73": -27.077947379708633,
+       "74": -22.51761035860348,
+       "75": -21.349045871720946,
+       "76": -20.76609526339719
+      }
+     },
+     "s60": {
+      "C5": -17.288891947931436,
+      "over": 3.945586885759152,
+      "keys": {
+       "69": -23.793291625451648,
+       "70": -15.22439802400436,
+       "71": -11.709757466221106,
+       "72": -17.288891947931436,
+       "73": -22.826016804904803,
+       "74": -23.304699024037347,
+       "75": -19.642940862476372,
+       "76": -21.615444935364057
+      }
+     },
+     "atk_body": {
+      "C5": 5.75113645574606,
+      "over": 0.22439080484929796,
+      "keys": {
+       "69": 3.6496148566893716,
+       "70": 3.873719233764806,
+       "71": 5.031221903785124,
+       "72": 5.75113645574606,
+       "73": 6.596791650702315,
+       "74": 6.022269398008401,
+       "75": 7.517876463437695,
+       "76": 12.813403912313788
+      }
+     }
+    },
+    "audience 70": {
+     "l10": {
+      "C5": -22.232324429158,
+      "over": 6.648530110716269,
+      "keys": {
+       "69": -29.71634858780048,
+       "70": -28.045360491948056,
+       "71": -32.1619259455929,
+       "72": -22.232324429158,
+       "73": -22.869939585359916,
+       "74": -33.17785740124973,
+       "75": -27.078247314231554,
+       "76": -29.63091156845078
+      }
+     },
+     "l30": {
+      "C5": -23.402785674884186,
+      "over": 1.1060425483390333,
+      "keys": {
+       "69": -26.492871072526505,
+       "70": -22.524785373919933,
+       "71": -27.583493597204274,
+       "72": -23.402785674884186,
+       "73": -20.452164859595715,
+       "74": -28.309696057759176,
+       "75": -21.398918898218987,
+       "76": -29.38262548372753
+      }
+     },
+     "l60": {
+      "C5": -23.265753278899012,
+      "over": -1.5933990611316773,
+      "keys": {
+       "69": -24.901983261025784,
+       "70": -18.99445097027272,
+       "71": -24.095556324452208,
+       "72": -23.265753278899012,
+       "73": -18.934417889880176,
+       "74": -26.785053235410814,
+       "75": -19.249152111082463,
+       "76": -27.028491440221195
+      }
+     },
+     "s10": {
+      "C5": -26.12278091132793,
+      "over": -9.81403434838306,
+      "keys": {
+       "69": -27.627997250220044,
+       "70": -17.566339971368738,
+       "71": -12.364498879449135,
+       "72": -26.12278091132793,
+       "73": -25.80382534805608,
+       "74": -15.051153154521003,
+       "75": -14.668779144315977,
+       "76": -15.301519288246999
+      }
+     },
+     "s30": {
+      "C5": -14.4523508586853,
+      "over": 0.8939127829779281,
+      "keys": {
+       "69": -19.377846764255565,
+       "70": -16.450911512227695,
+       "71": -9.42388212183213,
+       "72": -14.4523508586853,
+       "73": -20.84229854599853,
+       "74": -14.241615771098761,
+       "75": -14.109446070343878,
+       "76": -9.636191751649802
+      }
+     },
+     "s60": {
+      "C5": -11.440804467359563,
+      "over": 3.8903990088139544,
+      "keys": {
+       "69": -19.19243035405423,
+       "70": -15.575166279300701,
+       "71": -9.550081984219329,
+       "72": -11.440804467359563,
+       "73": -24.030554113124705,
+       "74": -14.210834152871435,
+       "75": -15.087240673046335,
+       "76": -9.116175068851406
+      }
+     },
+     "atk_body": {
+      "C5": 9.31088199641301,
+      "over": 5.112690629459422,
+      "keys": {
+       "69": 4.711064213421821,
+       "70": 1.7709600883718366,
+       "71": 0.3251629953990296,
+       "72": 9.31088199641301,
+       "73": 5.518449306142884,
+       "74": 7.4361196734868145,
+       "75": 3.685318520485353,
+       "76": 6.1001845581759895
+      }
+     }
+    },
+    "player 100": {
+     "l10": {
+      "C5": -18.72629197558639,
+      "over": 2.1836454545679693,
+      "keys": {
+       "69": -21.212028981828727,
+       "70": -20.607845878479985,
+       "71": -21.26573998160184,
+       "72": -18.72629197558639,
+       "73": -18.972065022841967,
+       "74": -23.665639068180894,
+       "75": -19.45719473799087,
+       "76": -22.376811280755838
+      }
+     },
+     "l30": {
+      "C5": -17.532344769989898,
+      "over": 0.10453847623251988,
+      "keys": {
+       "69": -18.415117619585843,
+       "70": -19.04659063424534,
+       "71": -19.961585878556534,
+       "72": -17.532344769989898,
+       "73": -15.178198020933172,
+       "74": -16.858648872858996,
+       "75": -15.946989613120072,
+       "76": -16.713858136681537
+      }
+     },
+     "l60": {
+      "C5": -17.509540530653187,
+      "over": -0.885008413981776,
+      "keys": {
+       "69": -16.70170072776071,
+       "70": -18.12945780490951,
+       "71": -20.19476864052974,
+       "72": -17.509540530653187,
+       "73": -15.929693864670302,
+       "74": -15.562656478729998,
+       "75": -16.54736350558211,
+       "76": -17.04670890017548
+      }
+     },
+     "s10": {
+      "C5": -19.018920069876653,
+      "over": -4.050105519578171,
+      "keys": {
+       "69": -22.63327168990895,
+       "70": -15.589627675857676,
+       "71": -16.162121968353482,
+       "72": -19.018920069876653,
+       "73": -14.348001424739289,
+       "74": -12.436114607310724,
+       "75": -12.866389892943983,
+       "76": -13.587876393641876
+      }
+     },
+     "s30": {
+      "C5": -17.9726519618754,
+      "over": -4.503402903531516,
+      "keys": {
+       "69": -20.408536235840835,
+       "70": -12.380797936017384,
+       "71": -13.006789814490842,
+       "72": -17.9726519618754,
+       "73": -19.290764822596344,
+       "74": -13.711328036548053,
+       "75": -13.227170080139716,
+       "76": -16.72798977523003
+      }
+     },
+     "s60": {
+      "C5": -10.019672195820384,
+      "over": 3.282421636326333,
+      "keys": {
+       "69": -18.762624097431416,
+       "70": -12.53227932425468,
+       "71": -9.67737106145545,
+       "72": -10.019672195820384,
+       "73": -14.8646913984675,
+       "74": -14.071908340038755,
+       "75": -12.018652107072112,
+       "76": -14.21318970831516
+      }
+     },
+     "atk_body": {
+      "C5": 5.400888415346454,
+      "over": -0.0009030873579867205,
+      "keys": {
+       "69": 3.2100893922374745,
+       "70": 4.407023335201654,
+       "71": 4.609929793839221,
+       "72": 5.400888415346454,
+       "73": 6.404756667127135,
+       "74": 6.193653211569661,
+       "75": 7.838224350002324,
+       "76": 12.302956751407038
+      }
+     }
+    },
+    "audience 100": {
+     "l10": {
+      "C5": -15.011428209061904,
+      "over": 5.22252158897156,
+      "keys": {
+       "69": -20.83656089335976,
+       "70": -19.631338702707165,
+       "71": -23.623899395231263,
+       "72": -15.011428209061904,
+       "73": -14.564049783977392,
+       "74": -24.089427967581805,
+       "75": -17.635501034023484,
+       "76": -20.51283391296332
+      }
+     },
+     "l30": {
+      "C5": -15.204860275664231,
+      "over": 0.8840002824498718,
+      "keys": {
+       "69": -17.842366886685955,
+       "70": -14.33535422954225,
+       "71": -18.71729446616279,
+       "72": -15.204860275664231,
+       "73": -12.050308574653316,
+       "74": -19.522658680783703,
+       "75": -12.924870081254806,
+       "76": -19.122614544612105
+      }
+     },
+     "l60": {
+      "C5": -14.894180102371294,
+      "over": -1.5860084778500152,
+      "keys": {
+       "69": -16.966571299745915,
+       "70": -11.284049981835675,
+       "71": -15.332293267206882,
+       "72": -14.894180102371294,
+       "73": -10.600238745072406,
+       "74": -18.060805438093404,
+       "75": -10.983566511691,
+       "76": -17.23976425671001
+      }
+     },
+     "s10": {
+      "C5": -17.574117950619268,
+      "over": -9.204362459121386,
+      "keys": {
+       "69": -19.232876466240533,
+       "70": -8.757407486891788,
+       "71": -5.8120433637526965,
+       "72": -17.574117950619268,
+       "73": -17.350853746548317,
+       "74": -7.982103496103977,
+       "75": -6.639028933179353,
+       "76": -7.633349228432235
+      }
+     },
+     "s30": {
+      "C5": -6.991292676828773,
+      "over": 1.769046808657543,
+      "keys": {
+       "69": -15.500370843741422,
+       "70": -9.123625448212875,
+       "71": -4.810966023679065,
+       "72": -6.991292676828773,
+       "73": -14.671533578534978,
+       "74": -8.397053522759755,
+       "75": -6.693275548018246,
+       "76": -5.093635337613791
+      }
+     },
+     "s60": {
+      "C5": -5.372669206289713,
+      "over": 4.927671148614387,
+      "keys": {
+       "69": -14.405547791277751,
+       "70": -11.355183579726681,
+       "71": -7.090761191048224,
+       "72": -5.372669206289713,
+       "73": -16.97556153170019,
+       "74": -9.245497130081517,
+       "75": -8.72458400924625,
+       "76": -4.979387923160096
+      }
+     },
+     "atk_body": {
+      "C5": 9.281737151880886,
+      "over": 4.643291966248464,
+      "keys": {
+       "69": 5.155830927767141,
+       "70": 2.192897540238656,
+       "71": 1.514239711698668,
+       "72": 9.281737151880886,
+       "73": 4.967374124325056,
+       "74": 7.749061608939325,
+       "75": 4.309516246939788,
+       "76": 7.447797864199508
+      }
+     }
+    }
+   },
+   "atk_cut": -0.0,
+   "ablations": [
+    [
+     "as",
+     "",
+     "As it is"
+    ],
+    [
+     "hamnb",
+     "+only18=72+hamnb18",
+     "C5's hammer as its neighbours'"
+    ],
+    [
+     "tonenb",
+     "+only18=72+tonenb18",
+     "C5's treble voicing at its neighbours' line"
+    ],
+    [
+     "trimnb",
+     "+only18=72+trimnb16",
+     "C5's loudness trim at its neighbours' (in the figure)"
+    ],
+    [
+     "atk",
+     "+only18=72+atkhb18=-6",
+     "C5's attack high band cut to its neighbours' level"
+    ],
+    [
+     "nobounce",
+     "+only18=72+nobounce18",
+     "C5's damper without its bounce"
+    ],
+    [
+     "nodamper",
+     "+only18=72+nodamper18",
+     "No damper on C5 (it rings on)"
+    ],
+    [
+     "qsm",
+     "+only18=72+qsm18=0.003",
+     "C5's damper contact smoothed"
+    ],
+    [
+     "nobank",
+     "+-bank15=2",
+     "No sympathetic bank (all keys)"
+    ],
+    [
+     "noduplex",
+     "+-duplex",
+     "No duplex lengths (all keys)"
+    ],
+    [
+     "roomfull",
+     "+rmdec=1",
+     "The room's tail at the full rate (all keys)"
+    ]
+   ],
+   "times mid": "C4 down 0.00 s, up 2.40 s; E4 down 0.36 s, up 2.40 s; G4 down 0.72 s, up 2.40 s; C5 down 1.08 s, up 2.40 s",
+   "times top": "C5 down 0.00 s, up 2.40 s; E5 down 0.36 s, up 2.40 s; G5 down 0.72 s, up 2.40 s; C6 down 1.08 s, up 2.40 s",
+   "times run": "A4 down 0.00 s, up 0.60 s; B4 down 0.70 s, up 1.30 s; C5 down 1.40 s, up 2.00 s; C#5 down 2.10 s, up 2.70 s; D5 down 2.80 s, up 3.40 s"
   }
  },
  "clips": {
@@ -3954,6 +4684,708 @@
    "lufs": -23.0,
    "peak": -8.4,
    "what": "C4, E4, G4, C5 at 100"
+  },
+  "c5t-as-mf-pl": {
+   "id": "c5t-as-mf-pl",
+   "label": "The mid figure as written, mf, at the player",
+   "kind": "note",
+   "audio": "audio/c5t-as-mf-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "The mid figure as written"
+  },
+  "c5t-as-mf-au": {
+   "id": "c5t-as-mf-au",
+   "label": "The mid figure as written, mf, at the audience",
+   "kind": "note",
+   "audio": "audio/c5t-as-mf-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The mid figure as written"
+  },
+  "c5t-held-mf-pl": {
+   "id": "c5t-held-mf-pl",
+   "label": "The mid figure, C5 held 2 s, nothing after, mf, at the player",
+   "kind": "note",
+   "audio": "audio/c5t-held-mf-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.3,
+   "what": "The mid figure, C5 held 2 s, nothing after"
+  },
+  "c5t-held-mf-au": {
+   "id": "c5t-held-mf-au",
+   "label": "The mid figure, C5 held 2 s, nothing after, mf, at the audience",
+   "kind": "note",
+   "audio": "audio/c5t-held-mf-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.4,
+   "what": "The mid figure, C5 held 2 s, nothing after"
+  },
+  "c5t-alone-mf-pl": {
+   "id": "c5t-alone-mf-pl",
+   "label": "C5 alone, held 2 s, mf, at the player",
+   "kind": "note",
+   "audio": "audio/c5t-alone-mf-pl.mp3",
+   "lufs": -29.0,
+   "peak": -9.6,
+   "what": "C5 alone, held 2 s"
+  },
+  "c5t-alone-mf-au": {
+   "id": "c5t-alone-mf-au",
+   "label": "C5 alone, held 2 s, mf, at the audience",
+   "kind": "note",
+   "audio": "audio/c5t-alone-mf-au.mp3",
+   "lufs": -29.0,
+   "peak": -8.9,
+   "what": "C5 alone, held 2 s"
+  },
+  "c5t-as-ff-pl": {
+   "id": "c5t-as-ff-pl",
+   "label": "The mid figure as written, ff, at the player",
+   "kind": "note",
+   "audio": "audio/c5t-as-ff-pl.mp3",
+   "lufs": -23.0,
+   "peak": -9.4,
+   "what": "The mid figure as written"
+  },
+  "c5t-as-ff-au": {
+   "id": "c5t-as-ff-au",
+   "label": "The mid figure as written, ff, at the audience",
+   "kind": "note",
+   "audio": "audio/c5t-as-ff-au.mp3",
+   "lufs": -23.0,
+   "peak": -8.1,
+   "what": "The mid figure as written"
+  },
+  "c5t-held-ff-pl": {
+   "id": "c5t-held-ff-pl",
+   "label": "The mid figure, C5 held 2 s, nothing after, ff, at the player",
+   "kind": "note",
+   "audio": "audio/c5t-held-ff-pl.mp3",
+   "lufs": -23.0,
+   "peak": -7.6,
+   "what": "The mid figure, C5 held 2 s, nothing after"
+  },
+  "c5t-held-ff-au": {
+   "id": "c5t-held-ff-au",
+   "label": "The mid figure, C5 held 2 s, nothing after, ff, at the audience",
+   "kind": "note",
+   "audio": "audio/c5t-held-ff-au.mp3",
+   "lufs": -23.0,
+   "peak": -6.4,
+   "what": "The mid figure, C5 held 2 s, nothing after"
+  },
+  "c5t-alone-ff-pl": {
+   "id": "c5t-alone-ff-pl",
+   "label": "C5 alone, held 2 s, ff, at the player",
+   "kind": "note",
+   "audio": "audio/c5t-alone-ff-pl.mp3",
+   "lufs": -23.0,
+   "peak": -3.6,
+   "what": "C5 alone, held 2 s"
+  },
+  "c5t-alone-ff-au": {
+   "id": "c5t-alone-ff-au",
+   "label": "C5 alone, held 2 s, ff, at the audience",
+   "kind": "note",
+   "audio": "audio/c5t-alone-ff-au.mp3",
+   "lufs": -23.0,
+   "peak": -3.7,
+   "what": "C5 alone, held 2 s"
+  },
+  "c5a-mid-as-pl": {
+   "id": "c5a-mid-as-pl",
+   "label": "As it is",
+   "kind": "note",
+   "audio": "audio/c5a-mid-as-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "The mid figure at mf (C4, E4, G4, C5) at the player; the clip matched as a whole"
+  },
+  "c5a-mid-as-au": {
+   "id": "c5a-mid-as-au",
+   "label": "As it is",
+   "kind": "note",
+   "audio": "audio/c5a-mid-as-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The mid figure at mf (C4, E4, G4, C5) at the audience; the clip matched as a whole"
+  },
+  "c5a-mid-hamnb-pl": {
+   "id": "c5a-mid-hamnb-pl",
+   "label": "C5's hammer as its neighbours'",
+   "kind": "note",
+   "audio": "audio/c5a-mid-hamnb-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "The mid figure at mf (C4, E4, G4, C5) at the player; the clip matched as a whole"
+  },
+  "c5a-mid-hamnb-au": {
+   "id": "c5a-mid-hamnb-au",
+   "label": "C5's hammer as its neighbours'",
+   "kind": "note",
+   "audio": "audio/c5a-mid-hamnb-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The mid figure at mf (C4, E4, G4, C5) at the audience; the clip matched as a whole"
+  },
+  "c5a-mid-tonenb-pl": {
+   "id": "c5a-mid-tonenb-pl",
+   "label": "C5's treble voicing at its neighbours' line",
+   "kind": "note",
+   "audio": "audio/c5a-mid-tonenb-pl.mp3",
+   "lufs": -29.0,
+   "peak": -15.7,
+   "what": "The mid figure at mf (C4, E4, G4, C5) at the player; the clip matched as a whole"
+  },
+  "c5a-mid-tonenb-au": {
+   "id": "c5a-mid-tonenb-au",
+   "label": "C5's treble voicing at its neighbours' line",
+   "kind": "note",
+   "audio": "audio/c5a-mid-tonenb-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.0,
+   "what": "The mid figure at mf (C4, E4, G4, C5) at the audience; the clip matched as a whole"
+  },
+  "c5a-mid-trimnb-pl": {
+   "id": "c5a-mid-trimnb-pl",
+   "label": "C5's loudness trim at its neighbours' (in the figure)",
+   "kind": "note",
+   "audio": "audio/c5a-mid-trimnb-pl.mp3",
+   "lufs": -29.0,
+   "peak": -15.5,
+   "what": "The mid figure at mf (C4, E4, G4, C5) at the player; the clip matched as a whole"
+  },
+  "c5a-mid-trimnb-au": {
+   "id": "c5a-mid-trimnb-au",
+   "label": "C5's loudness trim at its neighbours' (in the figure)",
+   "kind": "note",
+   "audio": "audio/c5a-mid-trimnb-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.0,
+   "what": "The mid figure at mf (C4, E4, G4, C5) at the audience; the clip matched as a whole"
+  },
+  "c5a-mid-atk-pl": {
+   "id": "c5a-mid-atk-pl",
+   "label": "C5's attack high band cut to its neighbours' level",
+   "kind": "note",
+   "audio": "audio/c5a-mid-atk-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "The mid figure at mf (C4, E4, G4, C5) at the player; the clip matched as a whole"
+  },
+  "c5a-mid-atk-au": {
+   "id": "c5a-mid-atk-au",
+   "label": "C5's attack high band cut to its neighbours' level",
+   "kind": "note",
+   "audio": "audio/c5a-mid-atk-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.0,
+   "what": "The mid figure at mf (C4, E4, G4, C5) at the audience; the clip matched as a whole"
+  },
+  "c5a-mid-nobounce-pl": {
+   "id": "c5a-mid-nobounce-pl",
+   "label": "C5's damper without its bounce",
+   "kind": "note",
+   "audio": "audio/c5a-mid-nobounce-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "The mid figure at mf (C4, E4, G4, C5) at the player; the clip matched as a whole"
+  },
+  "c5a-mid-nobounce-au": {
+   "id": "c5a-mid-nobounce-au",
+   "label": "C5's damper without its bounce",
+   "kind": "note",
+   "audio": "audio/c5a-mid-nobounce-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The mid figure at mf (C4, E4, G4, C5) at the audience; the clip matched as a whole"
+  },
+  "c5a-mid-nodamper-pl": {
+   "id": "c5a-mid-nodamper-pl",
+   "label": "No damper on C5 (it rings on)",
+   "kind": "note",
+   "audio": "audio/c5a-mid-nodamper-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "The mid figure at mf (C4, E4, G4, C5) at the player; the clip matched as a whole"
+  },
+  "c5a-mid-nodamper-au": {
+   "id": "c5a-mid-nodamper-au",
+   "label": "No damper on C5 (it rings on)",
+   "kind": "note",
+   "audio": "audio/c5a-mid-nodamper-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The mid figure at mf (C4, E4, G4, C5) at the audience; the clip matched as a whole"
+  },
+  "c5a-mid-qsm-pl": {
+   "id": "c5a-mid-qsm-pl",
+   "label": "C5's damper contact smoothed",
+   "kind": "note",
+   "audio": "audio/c5a-mid-qsm-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "The mid figure at mf (C4, E4, G4, C5) at the player; the clip matched as a whole"
+  },
+  "c5a-mid-qsm-au": {
+   "id": "c5a-mid-qsm-au",
+   "label": "C5's damper contact smoothed",
+   "kind": "note",
+   "audio": "audio/c5a-mid-qsm-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The mid figure at mf (C4, E4, G4, C5) at the audience; the clip matched as a whole"
+  },
+  "c5a-mid-nobank-pl": {
+   "id": "c5a-mid-nobank-pl",
+   "label": "No sympathetic bank (all keys)",
+   "kind": "note",
+   "audio": "audio/c5a-mid-nobank-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "The mid figure at mf (C4, E4, G4, C5) at the player; the clip matched as a whole"
+  },
+  "c5a-mid-nobank-au": {
+   "id": "c5a-mid-nobank-au",
+   "label": "No sympathetic bank (all keys)",
+   "kind": "note",
+   "audio": "audio/c5a-mid-nobank-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The mid figure at mf (C4, E4, G4, C5) at the audience; the clip matched as a whole"
+  },
+  "c5a-mid-noduplex-pl": {
+   "id": "c5a-mid-noduplex-pl",
+   "label": "No duplex lengths (all keys)",
+   "kind": "note",
+   "audio": "audio/c5a-mid-noduplex-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "The mid figure at mf (C4, E4, G4, C5) at the player; the clip matched as a whole"
+  },
+  "c5a-mid-noduplex-au": {
+   "id": "c5a-mid-noduplex-au",
+   "label": "No duplex lengths (all keys)",
+   "kind": "note",
+   "audio": "audio/c5a-mid-noduplex-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The mid figure at mf (C4, E4, G4, C5) at the audience; the clip matched as a whole"
+  },
+  "c5a-mid-roomfull-pl": {
+   "id": "c5a-mid-roomfull-pl",
+   "label": "The room's tail at the full rate (all keys)",
+   "kind": "note",
+   "audio": "audio/c5a-mid-roomfull-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.2,
+   "what": "The mid figure at mf (C4, E4, G4, C5) at the player; the clip matched as a whole"
+  },
+  "c5a-mid-roomfull-au": {
+   "id": "c5a-mid-roomfull-au",
+   "label": "The room's tail at the full rate (all keys)",
+   "kind": "note",
+   "audio": "audio/c5a-mid-roomfull-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.8,
+   "what": "The mid figure at mf (C4, E4, G4, C5) at the audience; the clip matched as a whole"
+  },
+  "c5a-top-as-pl": {
+   "id": "c5a-top-as-pl",
+   "label": "As it is",
+   "kind": "note",
+   "audio": "audio/c5a-top-as-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.8,
+   "what": "The top figure at mf (C5, E5, G5, C6) at the player; the clip matched as a whole"
+  },
+  "c5a-top-as-au": {
+   "id": "c5a-top-as-au",
+   "label": "As it is",
+   "kind": "note",
+   "audio": "audio/c5a-top-as-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.3,
+   "what": "The top figure at mf (C5, E5, G5, C6) at the audience; the clip matched as a whole"
+  },
+  "c5a-top-hamnb-pl": {
+   "id": "c5a-top-hamnb-pl",
+   "label": "C5's hammer as its neighbours'",
+   "kind": "note",
+   "audio": "audio/c5a-top-hamnb-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.9,
+   "what": "The top figure at mf (C5, E5, G5, C6) at the player; the clip matched as a whole"
+  },
+  "c5a-top-hamnb-au": {
+   "id": "c5a-top-hamnb-au",
+   "label": "C5's hammer as its neighbours'",
+   "kind": "note",
+   "audio": "audio/c5a-top-hamnb-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.3,
+   "what": "The top figure at mf (C5, E5, G5, C6) at the audience; the clip matched as a whole"
+  },
+  "c5a-top-tonenb-pl": {
+   "id": "c5a-top-tonenb-pl",
+   "label": "C5's treble voicing at its neighbours' line",
+   "kind": "note",
+   "audio": "audio/c5a-top-tonenb-pl.mp3",
+   "lufs": -29.0,
+   "peak": -13.5,
+   "what": "The top figure at mf (C5, E5, G5, C6) at the player; the clip matched as a whole"
+  },
+  "c5a-top-tonenb-au": {
+   "id": "c5a-top-tonenb-au",
+   "label": "C5's treble voicing at its neighbours' line",
+   "kind": "note",
+   "audio": "audio/c5a-top-tonenb-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.3,
+   "what": "The top figure at mf (C5, E5, G5, C6) at the audience; the clip matched as a whole"
+  },
+  "c5a-top-trimnb-pl": {
+   "id": "c5a-top-trimnb-pl",
+   "label": "C5's loudness trim at its neighbours' (in the figure)",
+   "kind": "note",
+   "audio": "audio/c5a-top-trimnb-pl.mp3",
+   "lufs": -29.0,
+   "peak": -13.8,
+   "what": "The top figure at mf (C5, E5, G5, C6) at the player; the clip matched as a whole"
+  },
+  "c5a-top-trimnb-au": {
+   "id": "c5a-top-trimnb-au",
+   "label": "C5's loudness trim at its neighbours' (in the figure)",
+   "kind": "note",
+   "audio": "audio/c5a-top-trimnb-au.mp3",
+   "lufs": -29.0,
+   "peak": -12.9,
+   "what": "The top figure at mf (C5, E5, G5, C6) at the audience; the clip matched as a whole"
+  },
+  "c5a-top-atk-pl": {
+   "id": "c5a-top-atk-pl",
+   "label": "C5's attack high band cut to its neighbours' level",
+   "kind": "note",
+   "audio": "audio/c5a-top-atk-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.8,
+   "what": "The top figure at mf (C5, E5, G5, C6) at the player; the clip matched as a whole"
+  },
+  "c5a-top-atk-au": {
+   "id": "c5a-top-atk-au",
+   "label": "C5's attack high band cut to its neighbours' level",
+   "kind": "note",
+   "audio": "audio/c5a-top-atk-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.3,
+   "what": "The top figure at mf (C5, E5, G5, C6) at the audience; the clip matched as a whole"
+  },
+  "c5a-top-nobounce-pl": {
+   "id": "c5a-top-nobounce-pl",
+   "label": "C5's damper without its bounce",
+   "kind": "note",
+   "audio": "audio/c5a-top-nobounce-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.8,
+   "what": "The top figure at mf (C5, E5, G5, C6) at the player; the clip matched as a whole"
+  },
+  "c5a-top-nobounce-au": {
+   "id": "c5a-top-nobounce-au",
+   "label": "C5's damper without its bounce",
+   "kind": "note",
+   "audio": "audio/c5a-top-nobounce-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.3,
+   "what": "The top figure at mf (C5, E5, G5, C6) at the audience; the clip matched as a whole"
+  },
+  "c5a-top-nodamper-pl": {
+   "id": "c5a-top-nodamper-pl",
+   "label": "No damper on C5 (it rings on)",
+   "kind": "note",
+   "audio": "audio/c5a-top-nodamper-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.8,
+   "what": "The top figure at mf (C5, E5, G5, C6) at the player; the clip matched as a whole"
+  },
+  "c5a-top-nodamper-au": {
+   "id": "c5a-top-nodamper-au",
+   "label": "No damper on C5 (it rings on)",
+   "kind": "note",
+   "audio": "audio/c5a-top-nodamper-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.3,
+   "what": "The top figure at mf (C5, E5, G5, C6) at the audience; the clip matched as a whole"
+  },
+  "c5a-top-qsm-pl": {
+   "id": "c5a-top-qsm-pl",
+   "label": "C5's damper contact smoothed",
+   "kind": "note",
+   "audio": "audio/c5a-top-qsm-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.8,
+   "what": "The top figure at mf (C5, E5, G5, C6) at the player; the clip matched as a whole"
+  },
+  "c5a-top-qsm-au": {
+   "id": "c5a-top-qsm-au",
+   "label": "C5's damper contact smoothed",
+   "kind": "note",
+   "audio": "audio/c5a-top-qsm-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.3,
+   "what": "The top figure at mf (C5, E5, G5, C6) at the audience; the clip matched as a whole"
+  },
+  "c5a-top-nobank-pl": {
+   "id": "c5a-top-nobank-pl",
+   "label": "No sympathetic bank (all keys)",
+   "kind": "note",
+   "audio": "audio/c5a-top-nobank-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.8,
+   "what": "The top figure at mf (C5, E5, G5, C6) at the player; the clip matched as a whole"
+  },
+  "c5a-top-nobank-au": {
+   "id": "c5a-top-nobank-au",
+   "label": "No sympathetic bank (all keys)",
+   "kind": "note",
+   "audio": "audio/c5a-top-nobank-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.3,
+   "what": "The top figure at mf (C5, E5, G5, C6) at the audience; the clip matched as a whole"
+  },
+  "c5a-top-noduplex-pl": {
+   "id": "c5a-top-noduplex-pl",
+   "label": "No duplex lengths (all keys)",
+   "kind": "note",
+   "audio": "audio/c5a-top-noduplex-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.9,
+   "what": "The top figure at mf (C5, E5, G5, C6) at the player; the clip matched as a whole"
+  },
+  "c5a-top-noduplex-au": {
+   "id": "c5a-top-noduplex-au",
+   "label": "No duplex lengths (all keys)",
+   "kind": "note",
+   "audio": "audio/c5a-top-noduplex-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.3,
+   "what": "The top figure at mf (C5, E5, G5, C6) at the audience; the clip matched as a whole"
+  },
+  "c5a-top-roomfull-pl": {
+   "id": "c5a-top-roomfull-pl",
+   "label": "The room's tail at the full rate (all keys)",
+   "kind": "note",
+   "audio": "audio/c5a-top-roomfull-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.6,
+   "what": "The top figure at mf (C5, E5, G5, C6) at the player; the clip matched as a whole"
+  },
+  "c5a-top-roomfull-au": {
+   "id": "c5a-top-roomfull-au",
+   "label": "The room's tail at the full rate (all keys)",
+   "kind": "note",
+   "audio": "audio/c5a-top-roomfull-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.7,
+   "what": "The top figure at mf (C5, E5, G5, C6) at the audience; the clip matched as a whole"
+  },
+  "c5a-run-as-pl": {
+   "id": "c5a-run-as-pl",
+   "label": "As it is",
+   "kind": "note",
+   "audio": "audio/c5a-run-as-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "A4, B4, C5, C#5, D5 at mf at the player; the clip matched as a whole"
+  },
+  "c5a-run-as-au": {
+   "id": "c5a-run-as-au",
+   "label": "As it is",
+   "kind": "note",
+   "audio": "audio/c5a-run-as-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.3,
+   "what": "A4, B4, C5, C#5, D5 at mf at the audience; the clip matched as a whole"
+  },
+  "c5a-run-hamnb-pl": {
+   "id": "c5a-run-hamnb-pl",
+   "label": "C5's hammer as its neighbours'",
+   "kind": "note",
+   "audio": "audio/c5a-run-hamnb-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "A4, B4, C5, C#5, D5 at mf at the player; the clip matched as a whole"
+  },
+  "c5a-run-hamnb-au": {
+   "id": "c5a-run-hamnb-au",
+   "label": "C5's hammer as its neighbours'",
+   "kind": "note",
+   "audio": "audio/c5a-run-hamnb-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.3,
+   "what": "A4, B4, C5, C#5, D5 at mf at the audience; the clip matched as a whole"
+  },
+  "c5a-run-tonenb-pl": {
+   "id": "c5a-run-tonenb-pl",
+   "label": "C5's treble voicing at its neighbours' line",
+   "kind": "note",
+   "audio": "audio/c5a-run-tonenb-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.1,
+   "what": "A4, B4, C5, C#5, D5 at mf at the player; the clip matched as a whole"
+  },
+  "c5a-run-tonenb-au": {
+   "id": "c5a-run-tonenb-au",
+   "label": "C5's treble voicing at its neighbours' line",
+   "kind": "note",
+   "audio": "audio/c5a-run-tonenb-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.3,
+   "what": "A4, B4, C5, C#5, D5 at mf at the audience; the clip matched as a whole"
+  },
+  "c5a-run-trimnb-pl": {
+   "id": "c5a-run-trimnb-pl",
+   "label": "C5's loudness trim at its neighbours' (in the figure)",
+   "kind": "note",
+   "audio": "audio/c5a-run-trimnb-pl.mp3",
+   "lufs": -29.0,
+   "peak": -15.4,
+   "what": "A4, B4, C5, C#5, D5 at mf at the player; the clip matched as a whole"
+  },
+  "c5a-run-trimnb-au": {
+   "id": "c5a-run-trimnb-au",
+   "label": "C5's loudness trim at its neighbours' (in the figure)",
+   "kind": "note",
+   "audio": "audio/c5a-run-trimnb-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.8,
+   "what": "A4, B4, C5, C#5, D5 at mf at the audience; the clip matched as a whole"
+  },
+  "c5a-run-atk-pl": {
+   "id": "c5a-run-atk-pl",
+   "label": "C5's attack high band cut to its neighbours' level",
+   "kind": "note",
+   "audio": "audio/c5a-run-atk-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "A4, B4, C5, C#5, D5 at mf at the player; the clip matched as a whole"
+  },
+  "c5a-run-atk-au": {
+   "id": "c5a-run-atk-au",
+   "label": "C5's attack high band cut to its neighbours' level",
+   "kind": "note",
+   "audio": "audio/c5a-run-atk-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.2,
+   "what": "A4, B4, C5, C#5, D5 at mf at the audience; the clip matched as a whole"
+  },
+  "c5a-run-nobounce-pl": {
+   "id": "c5a-run-nobounce-pl",
+   "label": "C5's damper without its bounce",
+   "kind": "note",
+   "audio": "audio/c5a-run-nobounce-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "A4, B4, C5, C#5, D5 at mf at the player; the clip matched as a whole"
+  },
+  "c5a-run-nobounce-au": {
+   "id": "c5a-run-nobounce-au",
+   "label": "C5's damper without its bounce",
+   "kind": "note",
+   "audio": "audio/c5a-run-nobounce-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.3,
+   "what": "A4, B4, C5, C#5, D5 at mf at the audience; the clip matched as a whole"
+  },
+  "c5a-run-nodamper-pl": {
+   "id": "c5a-run-nodamper-pl",
+   "label": "No damper on C5 (it rings on)",
+   "kind": "note",
+   "audio": "audio/c5a-run-nodamper-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "A4, B4, C5, C#5, D5 at mf at the player; the clip matched as a whole"
+  },
+  "c5a-run-nodamper-au": {
+   "id": "c5a-run-nodamper-au",
+   "label": "No damper on C5 (it rings on)",
+   "kind": "note",
+   "audio": "audio/c5a-run-nodamper-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.3,
+   "what": "A4, B4, C5, C#5, D5 at mf at the audience; the clip matched as a whole"
+  },
+  "c5a-run-qsm-pl": {
+   "id": "c5a-run-qsm-pl",
+   "label": "C5's damper contact smoothed",
+   "kind": "note",
+   "audio": "audio/c5a-run-qsm-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "A4, B4, C5, C#5, D5 at mf at the player; the clip matched as a whole"
+  },
+  "c5a-run-qsm-au": {
+   "id": "c5a-run-qsm-au",
+   "label": "C5's damper contact smoothed",
+   "kind": "note",
+   "audio": "audio/c5a-run-qsm-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.3,
+   "what": "A4, B4, C5, C#5, D5 at mf at the audience; the clip matched as a whole"
+  },
+  "c5a-run-nobank-pl": {
+   "id": "c5a-run-nobank-pl",
+   "label": "No sympathetic bank (all keys)",
+   "kind": "note",
+   "audio": "audio/c5a-run-nobank-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "A4, B4, C5, C#5, D5 at mf at the player; the clip matched as a whole"
+  },
+  "c5a-run-nobank-au": {
+   "id": "c5a-run-nobank-au",
+   "label": "No sympathetic bank (all keys)",
+   "kind": "note",
+   "audio": "audio/c5a-run-nobank-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.3,
+   "what": "A4, B4, C5, C#5, D5 at mf at the audience; the clip matched as a whole"
+  },
+  "c5a-run-noduplex-pl": {
+   "id": "c5a-run-noduplex-pl",
+   "label": "No duplex lengths (all keys)",
+   "kind": "note",
+   "audio": "audio/c5a-run-noduplex-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.2,
+   "what": "A4, B4, C5, C#5, D5 at mf at the player; the clip matched as a whole"
+  },
+  "c5a-run-noduplex-au": {
+   "id": "c5a-run-noduplex-au",
+   "label": "No duplex lengths (all keys)",
+   "kind": "note",
+   "audio": "audio/c5a-run-noduplex-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.3,
+   "what": "A4, B4, C5, C#5, D5 at mf at the audience; the clip matched as a whole"
+  },
+  "c5a-run-roomfull-pl": {
+   "id": "c5a-run-roomfull-pl",
+   "label": "The room's tail at the full rate (all keys)",
+   "kind": "note",
+   "audio": "audio/c5a-run-roomfull-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.2,
+   "what": "A4, B4, C5, C#5, D5 at mf at the player; the clip matched as a whole"
+  },
+  "c5a-run-roomfull-au": {
+   "id": "c5a-run-roomfull-au",
+   "label": "The room's tail at the full rate (all keys)",
+   "kind": "note",
+   "audio": "audio/c5a-run-roomfull-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.4,
+   "what": "A4, B4, C5, C#5, D5 at mf at the audience; the clip matched as a whole"
   }
  },
  "rungs": [

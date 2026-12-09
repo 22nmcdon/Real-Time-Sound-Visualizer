@@ -100,6 +100,36 @@ def control():
             ids = ["bf-%d-%s-%s" % (p, pt, dyn) for p in range(7)]; out += group("... the figure C4, E4, G4, C5 at %s, %s" % (pn, dyn), ids, {i: lab(p) + ", " + dyn for p, i in enumerate(ids)})
     return out
 
+def c5():
+    c = M.get("c5", {})
+    if "timeline" not in c: return PENDING
+    out = "<h3>First: at the press or the release?</h3>"
+    for dyn in ("mf", "ff"):
+        for lab, t in (("as", "The mid figure as written"), ("held", "The mid figure, C5 held 2 s and nothing after"), ("alone", "C5 alone, held 2 s")):
+            out += group("%s, %s" % (t, dyn), ["c5t-%s-%s-pl" % (lab, dyn), "c5t-%s-%s-au" % (lab, dyn)], {"c5t-%s-%s-pl" % (lab, dyn): "At the player", "c5t-%s-%s-au" % (lab, dyn): "At the audience"})
+            out += '<p class="soft">Keys: %s.</p>' % E(c["timeline"]["%s %s" % (lab, dyn)])
+    on = c.get("onset")
+    if on:
+        rows = []
+        for key, lab in (("l10", "Level, first 10 ms"), ("l30", "Level, first 30 ms"), ("l60", "Level, first 60 ms"), ("s10", "Share over 2 kHz, 10 ms"), ("s30", "Share over 2 kHz, 30 ms"), ("s60", "Share over 2 kHz, 60 ms"), ("atk_body", "Attack (60 ms) less body (200 to 300 ms)")):
+            rows.append([lab] + ["%+.1f" % on["%s %d" % (pt, v)][key]["over"] for pt in ("player", "audience") for v in (45, 70, 100)])
+        out += "<h3>C5's onset against its neighbours (A4 to E5 without it, their median)</h3>"
+        out += tab(["C5 over its neighbours, dB", "Player pp", "mf", "ff", "Audience pp", "mf", "ff"], rows)
+        out += """<p><b>What sets C5 apart.</b> Its first 10 ms is louder than its neighbours' at every velocity, 2 dB at the player and 5 to 7 at the audience, and darker
+(its share over 2 kHz 4 to 10 dB under theirs). By 60 ms its level is level with theirs. So C5's onset is not brighter: it starts louder and lower, and then the board takes some of it away.
+That fits its +6 dB loudness trim. The trim is there because C5's fundamental falls in a dip at the player, so it lifts the note's start before the board's dip has shaped it.
+Number 4 below (the trim at its neighbours', in the figure) tests that by ear. Number 5 cuts C5's attack above 2 kHz by 6 dB; the measure says C5's attack is not too bright, so
+that one is a guess the measure does not support. Nothing is fixed until your ear agrees.</p>"""
+    abl = c.get("ablations")
+    if abl:
+        out += "<h3>Which one loses the C5 sound? C5 alone changed, in the figure; each clip matched as a whole</h3>"
+        for fx, t in (("mid", "The mid figure at mf (C4, E4, G4, C5)"), ("top", "The top figure at mf (C5, E5, G5, C6)"), ("run", "A4, B4, C5, C#5, D5 at mf")):
+            for pt, pn in (("pl", "the player"), ("au", "the audience")):
+                ids = ["c5a-%s-%s-%s" % (fx, lab, pt) for lab, _, _ in abl]
+                out += group("%s, at %s" % (t, pn), ids, {i: "%d. %s" % (n + 1, abl[n][2]) for n, i in enumerate(ids)})
+            out += '<p class="soft">Keys: %s.</p>' % E(c.get("times " + fx, ""))
+    return out
+
 def costs():
     co, cp, cl, st = M.get("cost"), M.get("cost_pedal"), M.get("clicks"), M.get("stereo")
     if not (co and cp): return PENDING
@@ -130,7 +160,13 @@ string's loss is switched at audio rates. That makes new partials: a buzz, which
 ablations 2, 3 and 12. <b>Whether it is your sound is your call, from the clips above.</b></p>"""
 W["wfix"] = """<p><b>A candidate fix.</b> The damper's contact is smoothed over 3 ms and it lands without a bounce. It is measured, with its check null-tested on round 17's best. Every release then adds
 nothing between the partials that the measure can see, pedalled or not. It is offered as round 18's best for the blind test and the clips. Part-pedalling's three stages are kept
-(the table). If your ear says the squeak is still there, this fix, like round 17's, is not the answer, and the ablations say where to look next.</p>"""
+(the table), with one change: at G2 with the pedal at 0.35 the first fall is faster (43 dB/s against 15) and the tail lower (-16 dB against -7). It also costs more than it should:
+4.6 per cent of a core over 16 held voices, and a pedalled passage at 64 voices 66.6 per cent against 61.0. The study code recomputes an exponential every sample for every voice, which a port would compute once.
+If your ear says the squeak is still there, this fix, like round 17's, is not the answer, and the ablations say where to look next.</p>"""
+W["wc5"] = """<p>You hear C5 stand out in the figures, not alone. Round 16's four C5s were each played alone and matched for loudness, so "its trim at its neighbours'"
+could not be heard: the trim scales the whole note, and the match undid it. That test could not show the trim. Here C5 is changed inside the figure, and each clip is matched as a whole.
+First, three clips that separate the press from the release, with the key times under each. Then C5's onset measured against its neighbours. Then the figures with C5 changed one way at a time:
+its onset (hammer, treble voicing, trim, attack) and its release (its damper's bounce, its damper, its contact). Numbers 9 to 11 change shared parts, so they change every note.</p>"""
 W["wbr"] = """<p><b>A lower dark end, and every step one way.</b> In round 17 the felt's stiffness alone zigzagged at pp. Every note came out darker at a quarter and two fifths of
 the default stiffness than at the values around them, most likely as the felt's contact time crossed the string's reflections. So below a sixth of the default stiffness, the darkest two positions use round 16's
 treble shelf as well, 12 and 6 dB down. That makes the dark end some 12 to 14 dB lower than round 17's in the figure. It stands for the hammers' voicing taken past what the felt alone
@@ -148,10 +184,14 @@ page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 <h2>Questions for you</h2>
 <div class="box decide-box"><ol>
 <li><b>In each of the four ablation groups, which numbered clip loses the squeak?</b> Is it more than one, or none?</li>
-<li><b>C5:</b> which clip loses the C5 sound, and does it come at the start of the note or the end?</li>
+<li><b>C5, first:</b> in the three "at the press or the release?" clips, does the C5 sound come when C5 goes down or when it comes up? (The key times are under each clip.)</li>
+<li><b>C5, then:</b> which numbered clip, with only C5 changed in the figure, loses it?</li>
 <li><b>The candidate fix</b> (below, and the blind test): is the squeak gone, at the audience especially?</li>
 <li><b>The brightness:</b> is the dark end dark enough now, and does every step change the sound?</li>
 </ol></div>
+<h2>C5, on its own</h2>
+%(wc5)s
+%(c5)s
 <h2>What the measure found</h2>
 %(wm)s
 %(meas)s
@@ -169,6 +209,6 @@ page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 %(costs)s
 </main></body></html>
 """
-fill = dict(W); fill.update(css=CSS, ab=ablations(), meas=measure(), fix=fix(), blind=blind(), ladder=ladder(), ct=control(), costs=costs())
+fill = dict(W); fill.update(c5=c5(), css=CSS, ab=ablations(), meas=measure(), fix=fix(), blind=blind(), ladder=ladder(), ct=control(), costs=costs())
 open(os.path.join(HERE, "index.html"), "w").write(page % fill)
 print("index.html")

@@ -1803,3 +1803,23 @@ Questions for the owner on the page:
 - Is the legato line right now?
 - Are the brightness's ends a real dark and a real bright piano?
 - Does C5's table match what you hear?
+
+## Round 18 of the piano
+
+9 Dec. A diagnosis round; nothing under `core/` or `web/scope.html` moved. The page is `web/docs/listening/lead-over-bed/piano18/index.html`.
+It leads with the ablations: the four chords at the audience (no pedal and pedalled), C5 alone and the mid figure, each with one of twelve
+things taken out, for the owner to say which loses the sound. Then the questions. Then C5 on its own: clips that separate the press from the release, its onset measured, and the figures with C5 alone
+changed eleven ways. Then the measure, the candidate fix with a blind test, and the brightness.
+
+- **The measure.** Every release since round 15 adds treble between the partials (3.2 to 6.4 kHz, peaks near 4 kHz, the loudest 35 to 40 dB
+  under the chord's peak). Round 14's does not. It goes with the damper's contact smoothed over 3 ms or its bounce taken out, and with no damper.
+  - **The check.** The candidate fix (both) leaves nothing measurable. Its check: the four chords' releases and C5's add nothing between the
+    partials above -70 dB (nulls on round 17's best: -37.5 and -61.2).
+  - **What it costs.** It changes part-pedalling at G2, and costs more than it should (an exponential a sample in the study code).
+  - **What the measure cannot do.** Pedalled, it cannot see the landings, so the pedalled clips rest on the ear.
+- **C5.** Its first 10 ms is 2 dB louder than its neighbours' at the player and 5 to 7 at the audience, and darker, at every velocity. That fits its +6 dB
+  trim. Round 16's test, each C5 matched alone, could not show the trim.
+- **The brightness.** The dark end is 12 to 14 dB lower, using round 16's shelf below a sixth of the felt's stiffness. Every step moves one way at
+  pp, mf and ff at both points (positions 1 to 7, phrase at the player: -45.2 to -16.7 dB over 2 kHz).
+
+Costs, per cent of a core. A pedalled passage at 16, 32 and 64 voices: round 17's best 42.2, 50.2 and 61.0; round 18's 43.6, 52.3 and 66.6.
