@@ -1864,3 +1864,16 @@ first, the top figure) and a control (the top figure up a tone, D5 first), at bo
 No measure ranks round 19's clips as the owner did: the best of seven onset features reaches a rank correlation of about 0.5, no better than round 19's own. So the ears decide, and no fix is offered.
 
 The damper's two ways (the base, and the bounce kept) are offered side by side for the owner to choose.
+
+## Round 21 of the piano
+
+9 Dec. Nothing under `core/` or `web/scope.html` moved; the base is round 20's to the bit. The page is
+`web/docs/listening/lead-over-bed/piano21/index.html`.
+
+The owner's round 20 had no room take most of the knock away at the audience and nothing help at the player. This round splits the room at the
+audience, on the mid and top figures with the up-a-tone control: its early reflections, tail, shelves, level and resampling.
+
+The room there is strong and early: within 50 ms its reflections carry about the direct sound's energy, at 6.5, 9.3 and 17.4 ms. But it adds as
+much at the control as at C5, so no measure built on it is trusted. At the player, round 20's nine parts are stripped at once and put back one at a
+time, and the voice's core is changed one thing at a time (hammer mass, the felt's exponent, the radiation shaping, the player's tilt and
+occlusion). No fix; the ears decide.
