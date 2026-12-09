@@ -215,7 +215,9 @@ def main():
         out["release_gap"] = rg; pd[nm] = out
         if nm == "n5":
             lo_ = float(np.mean([dg[k] for k in ("24", "28", "33", "36")])); hi_ = float(np.mean([dg[k] for k in ("84", "86")]))
-            nd = {k: MS.damped_group(C16.any_piano(m, [(0.0, 4.0, int(k), 80)], 4.0, [("pedal", 0.0, 1)])) for k in ("28", "84")}   # the null: nothing damped
+            # the null: the struck strings damped with no sympathetic bank to ring on (nothing damped was tried first, and passed at C6,
+            # whose own note falls nearly 45 dB in 3 s: that null could not tell damping from decay at the top)
+            nd = {k: MS.damped_group(C16.any_piano(m.replace("+bank15=2", ""), [(0.0, 4.0, int(k), 80)], 4.0, [("pedal", 0.0, 1), ("damp", 1.5, int(k))])) for k in ("28", "84")}
             ck.append(check("The struck strings damped under the pedal, A0 to C2: 3 s against 0.2 s, mean, dB (Lehtonen 2007: about -30)", lo_, abs(lo_ + 30) <= 5, nd["28"], abs(nd["28"] + 30) <= 5, "-30 within 5"))
             ck.append(check("... C6 and D6, mean, dB (about -45)", hi_, abs(hi_ + 45) <= 5, nd["84"], abs(nd["84"] + 45) <= 5, "-45 within 5"))
             for k in ("48", "60", "72"):
