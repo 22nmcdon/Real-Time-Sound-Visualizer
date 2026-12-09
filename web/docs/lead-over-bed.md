@@ -1949,3 +1949,27 @@ its partials. Its bite over 2 kHz swells in over about 9 ms, up to 30 at E5, whe
 So (a), which lowers the whole start, helps the thump and harms the partials. The thump under 330 Hz acts on the right part. Nothing was fixed
 from these numbers.
 
+## Round 25 of the piano
+
+9 Dec. Nothing under `core/` or `web/scope.html` moved; the base is round 24's to the bit. The page is
+`web/docs/listening/lead-over-bed/piano25/index.html`.
+
+The owner's scan put the knock at A#4 to C5, where round 24's diagnosis found ours furthest over the Steinway. The ear and the measure agree.
+Nothing in round 24 moved the knock, because our thump was the voice's own part under 0.7 f0: it followed the note and, around B4 and C5, took in
+the string's own onset.
+
+**The thump, rebuilt as the structure's response.** The hammer's contact force drives four resonators at Askenfelt's structural frequencies
+(100, 95, 330 and 250 Hz), whatever the key, and the voice's old part is dropped. It is offered as a ladder of four levels for the ear.
+- G4 to E5's low band falls from 8 to 16 dB under the partials (the Steinway: 22), and B4 from +3 to -13.
+- What is left is mostly the keybed knock. With it 11 dB lower too, G4 to E5 reads 20 dB under.
+- The band still does not rise across the register as a real one does.
+
+**The late bite is not a bug, and round 24 named the wrong part.** The voice's bite is prompt. The late energy over 2 kHz is the undamped
+strings' sympathetic ring and the room's reflections together; with both out the bite is prompt. They are offered as diagnoses, since the room
+is the listening point's.
+
+**An older confound.** Round 16's `nolow16` also silenced the board's modes under 150 Hz, through the renderer's substring switches. It moved
+rounds 16 to 24's thump readings by up to 1.6 dB and changed no conclusion.
+
+No check or bound changed.
+

@@ -540,6 +540,14 @@ extracts and later papers' accounts, the primary pages not being reachable from 
   repository and deleted after. It showed which parts of our onset differ from a real one's - the thump's level and its trend across the
   register, the partials' start, the bite's arrival. Nothing was derived from it and none of its audio is in the repository.
 
+Round 25 (9 Dec; `web/docs/listening/lead-over-bed/piano25/`):
+
+- **Anders Askenfelt**, "Observations on the transient components of the piano tone" (above): the structure's resonances in the bridge's
+  vibration - the soundboard about 100 Hz, the keybed 95 and 330, the rim 250 - the frequencies of the rebuilt thump's bank (`thump25`).
+- **Lothar Cremer, Manfred Heckl and Björn A. T. Petersson**, *Structure-Borne Sound* (Springer, 3rd ed. 2005): an infinite plate's
+  driving-point mobility, real and flat in frequency, which a finite plate's tends to over its modal overlap - the reasoning behind
+  `bite25`, the board's high band without its modes' build-up (which turned out not to be the cause).
+
 
 ## The screen as memory; scanned synthesis; wave terrain
 
