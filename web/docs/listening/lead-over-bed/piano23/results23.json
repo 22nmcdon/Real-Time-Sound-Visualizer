@@ -1,0 +1,1342 @@
+{
+ "measures": {
+  "swap_clicks": {
+   "C5 mid pl": {
+    "as": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "graft": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "C5 mid au": {
+    "as": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "graft": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "C5 top pl": {
+    "as": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "graft": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "C5 top au": {
+    "as": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "graft": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "C5 alone pl": {
+    "as": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "graft": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "C5 alone au": {
+    "as": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "graft": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "D5 mid pl": {
+    "as": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "graft": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "D5 mid au": {
+    "as": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "graft": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "D5 top pl": {
+    "as": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "graft": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "D5 top au": {
+    "as": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "graft": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "D5 alone pl": {
+    "as": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "graft": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   },
+   "D5 alone au": {
+    "as": {
+     "every": 0,
+     "fast_broadband": 0
+    },
+    "graft": {
+     "every": 0,
+     "fast_broadband": 0
+    }
+   }
+  },
+  "tables": {
+   "tone_t16": {
+    "36": 7.569,
+    "37": 0.997,
+    "38": 0.621,
+    "39": 9.769,
+    "40": 6.281,
+    "41": 0.225,
+    "42": -8.131,
+    "43": -7.975,
+    "44": -12.876,
+    "45": 0.639,
+    "46": -13.782,
+    "47": -3.317,
+    "48": 2.318,
+    "49": -1.941,
+    "50": -15.0,
+    "51": -10.824,
+    "52": -6.37,
+    "53": 5.974,
+    "54": 4.232,
+    "55": 6.115,
+    "56": 5.384,
+    "57": 10.775,
+    "58": 6.54,
+    "59": 3.544,
+    "60": 9.029,
+    "61": 12.877,
+    "62": -15.0,
+    "63": 2.214,
+    "64": 7.298,
+    "65": -0.003,
+    "66": 20.0,
+    "67": 14.665,
+    "68": 3.964,
+    "69": -11.875,
+    "70": 4.601,
+    "71": 17.298,
+    "72": -15.0,
+    "73": -15.0,
+    "74": 3.229,
+    "75": 6.816,
+    "76": 4.733,
+    "77": 3.092,
+    "78": 14.38,
+    "79": -15.0,
+    "80": -8.731,
+    "81": -1.329,
+    "82": -0.43,
+    "83": -10.901,
+    "84": 20.0
+   },
+   "tone_s23": {
+    "36": 2.674,
+    "37": 1.725,
+    "38": 0.91,
+    "39": 0.222,
+    "40": -0.344,
+    "41": -0.797,
+    "42": -1.142,
+    "43": -1.385,
+    "44": -1.535,
+    "45": -1.597,
+    "46": -1.577,
+    "47": -1.484,
+    "48": -1.322,
+    "49": -1.099,
+    "50": -0.821,
+    "51": -0.495,
+    "52": -0.128,
+    "53": 0.274,
+    "54": 0.704,
+    "55": 1.156,
+    "56": 1.623,
+    "57": 2.098,
+    "58": 2.575,
+    "59": 3.047,
+    "60": 3.508,
+    "61": 3.95,
+    "62": 4.368,
+    "63": 4.754,
+    "64": 5.103,
+    "65": 5.407,
+    "66": 5.66,
+    "67": 5.855,
+    "68": 5.986,
+    "69": 6.045,
+    "70": 6.028,
+    "71": 5.925,
+    "72": 5.732,
+    "73": 5.442,
+    "74": 5.047,
+    "75": 4.542,
+    "76": 3.92,
+    "77": 3.173,
+    "78": 2.296,
+    "79": 1.282,
+    "80": 0.124,
+    "81": -1.184,
+    "82": -2.649,
+    "83": -4.278,
+    "84": -6.077
+   },
+   "vt_n5": {
+    "21": -18.3121,
+    "22": -11.4654,
+    "23": -14.9369,
+    "24": -17.6385,
+    "25": -12.3311,
+    "26": -13.3188,
+    "27": -14.9987,
+    "28": -15.293,
+    "29": -14.6356,
+    "30": -16.3927,
+    "31": -21.9916,
+    "32": -20.4305,
+    "33": -18.7042,
+    "34": -19.6523,
+    "35": -20.4958,
+    "36": -18.778,
+    "37": -15.697,
+    "38": -13.52,
+    "39": -18.2341,
+    "40": -12.9995,
+    "41": -9.8387,
+    "42": -9.0081,
+    "43": -7.6847,
+    "44": -8.5201,
+    "45": -19.2386,
+    "46": -5.0053,
+    "47": -7.7506,
+    "48": -10.3853,
+    "49": -11.2833,
+    "50": 3.2012,
+    "51": -4.0904,
+    "52": -5.1537,
+    "53": -7.9324,
+    "54": -4.3925,
+    "55": -2.0824,
+    "56": -3.5507,
+    "57": -10.7304,
+    "58": -8.1097,
+    "59": -5.3116,
+    "60": -13.7022,
+    "61": -8.0446,
+    "62": 1.2097,
+    "63": -4.2876,
+    "64": -6.7399,
+    "65": -7.6016,
+    "66": -19.0213,
+    "67": -11.714,
+    "68": -3.9886,
+    "69": 1.307,
+    "70": -1.1613,
+    "71": -13.5127,
+    "72": 7.2567,
+    "73": 5.2485,
+    "74": -7.9781,
+    "75": -4.6142,
+    "76": -6.643,
+    "77": -11.1318,
+    "78": -30.7967,
+    "79": 1.0722,
+    "80": -1.852,
+    "81": -3.303,
+    "82": -6.8603,
+    "83": 2.8389,
+    "84": -21.7319,
+    "85": 2.1688,
+    "86": -3.1678,
+    "87": -0.2928,
+    "88": -17.6972,
+    "89": -10.0954,
+    "90": -12.8668,
+    "91": -2.1066,
+    "92": -9.4555,
+    "93": -2.7796,
+    "94": -14.0004,
+    "95": -5.7237,
+    "96": -13.1699,
+    "97": -14.0521,
+    "98": -25.0831,
+    "99": -15.1307,
+    "100": -17.6254,
+    "101": -18.4113,
+    "102": -13.4248,
+    "103": -18.9505,
+    "104": -15.8541,
+    "105": -15.7146,
+    "106": -12.7972,
+    "107": -13.9592,
+    "108": -10.9522
+   },
+   "vt_s23": {
+    "21": -18.312,
+    "22": -11.4654,
+    "23": -14.9368,
+    "24": -17.6384,
+    "25": -12.3311,
+    "26": -13.3188,
+    "27": -14.9988,
+    "28": -15.2929,
+    "29": -14.6357,
+    "30": -16.3928,
+    "31": -21.9917,
+    "32": -20.4305,
+    "33": -18.7042,
+    "34": -19.6522,
+    "35": -20.4959,
+    "36": -18.4992,
+    "37": -15.7154,
+    "38": -13.5277,
+    "39": -18.1141,
+    "40": -12.8991,
+    "41": -9.814,
+    "42": -9.069,
+    "43": -7.8196,
+    "44": -8.6542,
+    "45": -19.1801,
+    "46": -5.2075,
+    "47": -7.791,
+    "48": -10.2097,
+    "49": -11.1479,
+    "50": 2.5042,
+    "51": -4.2864,
+    "52": -5.2377,
+    "53": -7.4818,
+    "54": -3.9805,
+    "55": -1.7579,
+    "56": -3.3201,
+    "57": -10.1844,
+    "58": -7.7907,
+    "59": -4.9545,
+    "60": -14.3148,
+    "61": -5.6838,
+    "62": -0.3572,
+    "63": -4.6405,
+    "64": -6.3604,
+    "65": -8.1761,
+    "66": -12.4073,
+    "67": -9.8946,
+    "68": -4.7743,
+    "69": -2.0856,
+    "70": -1.7708,
+    "71": -5.4506,
+    "72": -0.2344,
+    "73": -0.4917,
+    "74": -8.6175,
+    "75": -3.8329,
+    "76": -6.3282,
+    "77": -11.1922,
+    "78": -16.3859,
+    "79": -4.791,
+    "80": -5.6045,
+    "81": -2.9381,
+    "82": -5.4546,
+    "83": -0.2594,
+    "84": -6.5316,
+    "85": 2.168,
+    "86": -3.1677,
+    "87": -0.4545,
+    "88": -17.6261,
+    "89": -10.0946,
+    "90": -12.8581,
+    "91": -2.1079,
+    "92": -9.4555,
+    "93": -2.781,
+    "94": -13.9979,
+    "95": -5.7246,
+    "96": -13.1698,
+    "97": -14.0523,
+    "98": -25.0554,
+    "99": -15.1307,
+    "100": -17.6254,
+    "101": -18.4112,
+    "102": -13.4253,
+    "103": -18.947,
+    "104": -15.8561,
+    "105": -15.7126,
+    "106": -12.7976,
+    "107": -13.9593,
+    "108": -10.9522
+   },
+   "vt_s23m": {
+    "21": -18.6043,
+    "22": -18.25,
+    "23": -17.8917,
+    "24": -17.5298,
+    "25": -17.1648,
+    "26": -16.797,
+    "27": -16.4269,
+    "28": -16.055,
+    "29": -15.6817,
+    "30": -15.3074,
+    "31": -14.9326,
+    "32": -14.5577,
+    "33": -14.1832,
+    "34": -13.8095,
+    "35": -13.437,
+    "36": -13.0662,
+    "37": -12.6975,
+    "38": -12.3314,
+    "39": -11.9684,
+    "40": -11.6087,
+    "41": -11.253,
+    "42": -10.9016,
+    "43": -10.5549,
+    "44": -10.2135,
+    "45": -9.8777,
+    "46": -9.548,
+    "47": -9.2249,
+    "48": -8.9088,
+    "49": -8.6,
+    "50": -8.2991,
+    "51": -8.0066,
+    "52": -7.7227,
+    "53": -7.4481,
+    "54": -7.1831,
+    "55": -6.9281,
+    "56": -6.6836,
+    "57": -6.4501,
+    "58": -6.228,
+    "59": -6.0177,
+    "60": -5.8197,
+    "61": -5.6344,
+    "62": -5.4623,
+    "63": -5.3037,
+    "64": -5.1592,
+    "65": -5.0292,
+    "66": -4.9141,
+    "67": -4.8143,
+    "68": -4.7304,
+    "69": -4.6626,
+    "70": -4.6116,
+    "71": -4.5777,
+    "72": -4.5614,
+    "73": -4.563,
+    "74": -4.5831,
+    "75": -4.6221,
+    "76": -4.6804,
+    "77": -4.7585,
+    "78": -4.8568,
+    "79": -4.9758,
+    "80": -5.1159,
+    "81": -5.2774,
+    "82": -5.461,
+    "83": -5.667,
+    "84": -5.8958,
+    "85": -6.148,
+    "86": -6.4238,
+    "87": -6.7239,
+    "88": -7.0486,
+    "89": -7.3983,
+    "90": -7.7736,
+    "91": -8.1748,
+    "92": -8.6023,
+    "93": -9.0568,
+    "94": -9.5384,
+    "95": -10.0478,
+    "96": -10.5854,
+    "97": -11.1515,
+    "98": -11.7467,
+    "99": -12.3713,
+    "100": -13.0258,
+    "101": -13.7108,
+    "102": -14.4265,
+    "103": -15.1734,
+    "104": -15.952,
+    "105": -16.7628,
+    "106": -17.6061,
+    "107": -18.4824,
+    "108": -19.3922
+   }
+  },
+  "smooth": {
+   "fit_left": {
+    "40": 0.3014064569520656,
+    "80": 0.10160023009432706,
+    "110": 0.053037088991356285
+   },
+   "smoothed_trims_left": {
+    "40": 10.456364717264762,
+    "80": 10.396663637098367,
+    "110": 10.340826830661516
+   }
+  }
+ },
+ "clips": {
+  "sw-C5-mid-as-pl": {
+   "id": "sw-C5-mid-as-pl",
+   "label": "C5 as it is",
+   "kind": "note",
+   "audio": "audio/sw-C5-mid-as-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "C5 last in the mid figure (C5 down at 1.08 s)"
+  },
+  "sw-C5-mid-gr-pl": {
+   "id": "sw-C5-mid-gr-pl",
+   "label": "C5 with D5's onset (its first 30 ms)",
+   "kind": "note",
+   "audio": "audio/sw-C5-mid-gr-pl.mp3",
+   "lufs": -29.0,
+   "peak": -15.9,
+   "what": "C5 last in the mid figure (C5 down at 1.08 s)"
+  },
+  "sw-C5-mid-as-au": {
+   "id": "sw-C5-mid-as-au",
+   "label": "C5 as it is",
+   "kind": "note",
+   "audio": "audio/sw-C5-mid-as-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "C5 last in the mid figure (C5 down at 1.08 s)"
+  },
+  "sw-C5-mid-gr-au": {
+   "id": "sw-C5-mid-gr-au",
+   "label": "C5 with D5's onset (its first 30 ms)",
+   "kind": "note",
+   "audio": "audio/sw-C5-mid-gr-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.5,
+   "what": "C5 last in the mid figure (C5 down at 1.08 s)"
+  },
+  "sw-C5-top-as-pl": {
+   "id": "sw-C5-top-as-pl",
+   "label": "C5 as it is",
+   "kind": "note",
+   "audio": "audio/sw-C5-top-as-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.8,
+   "what": "C5 first in the top figure (down at 0.00 s)"
+  },
+  "sw-C5-top-gr-pl": {
+   "id": "sw-C5-top-gr-pl",
+   "label": "C5 with D5's onset (its first 30 ms)",
+   "kind": "note",
+   "audio": "audio/sw-C5-top-gr-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.7,
+   "what": "C5 first in the top figure (down at 0.00 s)"
+  },
+  "sw-C5-top-as-au": {
+   "id": "sw-C5-top-as-au",
+   "label": "C5 as it is",
+   "kind": "note",
+   "audio": "audio/sw-C5-top-as-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.3,
+   "what": "C5 first in the top figure (down at 0.00 s)"
+  },
+  "sw-C5-top-gr-au": {
+   "id": "sw-C5-top-gr-au",
+   "label": "C5 with D5's onset (its first 30 ms)",
+   "kind": "note",
+   "audio": "audio/sw-C5-top-gr-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.3,
+   "what": "C5 first in the top figure (down at 0.00 s)"
+  },
+  "sw-C5-alone-as-pl": {
+   "id": "sw-C5-alone-as-pl",
+   "label": "C5 as it is",
+   "kind": "note",
+   "audio": "audio/sw-C5-alone-as-pl.mp3",
+   "lufs": -29.0,
+   "peak": -11.4,
+   "what": "C5 alone (down at 0.30 s)"
+  },
+  "sw-C5-alone-gr-pl": {
+   "id": "sw-C5-alone-gr-pl",
+   "label": "C5 with D5's onset (its first 30 ms)",
+   "kind": "note",
+   "audio": "audio/sw-C5-alone-gr-pl.mp3",
+   "lufs": -29.0,
+   "peak": -10.8,
+   "what": "C5 alone (down at 0.30 s)"
+  },
+  "sw-C5-alone-as-au": {
+   "id": "sw-C5-alone-as-au",
+   "label": "C5 as it is",
+   "kind": "note",
+   "audio": "audio/sw-C5-alone-as-au.mp3",
+   "lufs": -29.0,
+   "peak": -10.7,
+   "what": "C5 alone (down at 0.30 s)"
+  },
+  "sw-C5-alone-gr-au": {
+   "id": "sw-C5-alone-gr-au",
+   "label": "C5 with D5's onset (its first 30 ms)",
+   "kind": "note",
+   "audio": "audio/sw-C5-alone-gr-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.3,
+   "what": "C5 alone (down at 0.30 s)"
+  },
+  "sw-D5-mid-as-pl": {
+   "id": "sw-D5-mid-as-pl",
+   "label": "D5 as it is",
+   "kind": "note",
+   "audio": "audio/sw-D5-mid-as-pl.mp3",
+   "lufs": -29.0,
+   "peak": -15.6,
+   "what": "D5 last in the mid figure up a tone (D5 down at 1.08 s)"
+  },
+  "sw-D5-mid-gr-pl": {
+   "id": "sw-D5-mid-gr-pl",
+   "label": "D5 with C5's onset (its first 30 ms)",
+   "kind": "note",
+   "audio": "audio/sw-D5-mid-gr-pl.mp3",
+   "lufs": -29.0,
+   "peak": -8.9,
+   "what": "D5 last in the mid figure up a tone (D5 down at 1.08 s)"
+  },
+  "sw-D5-mid-as-au": {
+   "id": "sw-D5-mid-as-au",
+   "label": "D5 as it is",
+   "kind": "note",
+   "audio": "audio/sw-D5-mid-as-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "D5 last in the mid figure up a tone (D5 down at 1.08 s)"
+  },
+  "sw-D5-mid-gr-au": {
+   "id": "sw-D5-mid-gr-au",
+   "label": "D5 with C5's onset (its first 30 ms)",
+   "kind": "note",
+   "audio": "audio/sw-D5-mid-gr-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.3,
+   "what": "D5 last in the mid figure up a tone (D5 down at 1.08 s)"
+  },
+  "sw-D5-top-as-pl": {
+   "id": "sw-D5-top-as-pl",
+   "label": "D5 as it is",
+   "kind": "note",
+   "audio": "audio/sw-D5-top-as-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "D5 first in the top figure up a tone (down at 0.00 s)"
+  },
+  "sw-D5-top-gr-pl": {
+   "id": "sw-D5-top-gr-pl",
+   "label": "D5 with C5's onset (its first 30 ms)",
+   "kind": "note",
+   "audio": "audio/sw-D5-top-gr-pl.mp3",
+   "lufs": -29.0,
+   "peak": -7.6,
+   "what": "D5 first in the top figure up a tone (down at 0.00 s)"
+  },
+  "sw-D5-top-as-au": {
+   "id": "sw-D5-top-as-au",
+   "label": "D5 as it is",
+   "kind": "note",
+   "audio": "audio/sw-D5-top-as-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.5,
+   "what": "D5 first in the top figure up a tone (down at 0.00 s)"
+  },
+  "sw-D5-top-gr-au": {
+   "id": "sw-D5-top-gr-au",
+   "label": "D5 with C5's onset (its first 30 ms)",
+   "kind": "note",
+   "audio": "audio/sw-D5-top-gr-au.mp3",
+   "lufs": -29.0,
+   "peak": -12.1,
+   "what": "D5 first in the top figure up a tone (down at 0.00 s)"
+  },
+  "sw-D5-alone-as-pl": {
+   "id": "sw-D5-alone-as-pl",
+   "label": "D5 as it is",
+   "kind": "note",
+   "audio": "audio/sw-D5-alone-as-pl.mp3",
+   "lufs": -29.0,
+   "peak": -13.1,
+   "what": "D5 alone (down at 0.30 s)"
+  },
+  "sw-D5-alone-gr-pl": {
+   "id": "sw-D5-alone-gr-pl",
+   "label": "D5 with C5's onset (its first 30 ms)",
+   "kind": "note",
+   "audio": "audio/sw-D5-alone-gr-pl.mp3",
+   "lufs": -29.0,
+   "peak": -6.2,
+   "what": "D5 alone (down at 0.30 s)"
+  },
+  "sw-D5-alone-as-au": {
+   "id": "sw-D5-alone-as-au",
+   "label": "D5 as it is",
+   "kind": "note",
+   "audio": "audio/sw-D5-alone-as-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.2,
+   "what": "D5 alone (down at 0.30 s)"
+  },
+  "sw-D5-alone-gr-au": {
+   "id": "sw-D5-alone-gr-au",
+   "label": "D5 with C5's onset (its first 30 ms)",
+   "kind": "note",
+   "audio": "audio/sw-D5-alone-gr-au.mp3",
+   "lufs": -29.0,
+   "peak": -7.1,
+   "what": "D5 alone (down at 0.30 s)"
+  },
+  "bd-mid-0-pl": {
+   "id": "bd-mid-0-pl",
+   "label": "C5's and C#5's body as it is",
+   "kind": "note",
+   "audio": "audio/bd-mid-0-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s)"
+  },
+  "bd-mid-0-au": {
+   "id": "bd-mid-0-au",
+   "label": "C5's and C#5's body as it is",
+   "kind": "note",
+   "audio": "audio/bd-mid-0-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s)"
+  },
+  "bd-mid-3-pl": {
+   "id": "bd-mid-3-pl",
+   "label": "C5's and C#5's body +3 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-mid-3-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.2,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s)"
+  },
+  "bd-mid-3-au": {
+   "id": "bd-mid-3-au",
+   "label": "C5's and C#5's body +3 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-mid-3-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.9,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s)"
+  },
+  "bd-mid-6-pl": {
+   "id": "bd-mid-6-pl",
+   "label": "C5's and C#5's body +6 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-mid-6-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.4,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s)"
+  },
+  "bd-mid-6-au": {
+   "id": "bd-mid-6-au",
+   "label": "C5's and C#5's body +6 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-mid-6-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.5,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s)"
+  },
+  "bd-mid-9-pl": {
+   "id": "bd-mid-9-pl",
+   "label": "C5's and C#5's body +9 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-mid-9-pl.mp3",
+   "lufs": -29.0,
+   "peak": -12.8,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s)"
+  },
+  "bd-mid-9-au": {
+   "id": "bd-mid-9-au",
+   "label": "C5's and C#5's body +9 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-mid-9-au.mp3",
+   "lufs": -29.0,
+   "peak": -12.6,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s)"
+  },
+  "bd-top-0-pl": {
+   "id": "bd-top-0-pl",
+   "label": "C5's and C#5's body as it is",
+   "kind": "note",
+   "audio": "audio/bd-top-0-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.8,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s)"
+  },
+  "bd-top-0-au": {
+   "id": "bd-top-0-au",
+   "label": "C5's and C#5's body as it is",
+   "kind": "note",
+   "audio": "audio/bd-top-0-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.3,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s)"
+  },
+  "bd-top-3-pl": {
+   "id": "bd-top-3-pl",
+   "label": "C5's and C#5's body +3 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-top-3-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.3,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s)"
+  },
+  "bd-top-3-au": {
+   "id": "bd-top-3-au",
+   "label": "C5's and C#5's body +3 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-top-3-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.6,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s)"
+  },
+  "bd-top-6-pl": {
+   "id": "bd-top-6-pl",
+   "label": "C5's and C#5's body +6 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-top-6-pl.mp3",
+   "lufs": -29.0,
+   "peak": -12.8,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s)"
+  },
+  "bd-top-6-au": {
+   "id": "bd-top-6-au",
+   "label": "C5's and C#5's body +6 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-top-6-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.1,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s)"
+  },
+  "bd-top-9-pl": {
+   "id": "bd-top-9-pl",
+   "label": "C5's and C#5's body +9 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-top-9-pl.mp3",
+   "lufs": -29.0,
+   "peak": -11.8,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s)"
+  },
+  "bd-top-9-au": {
+   "id": "bd-top-9-au",
+   "label": "C5's and C#5's body +9 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-top-9-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.1,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s)"
+  },
+  "bd-run-0-pl": {
+   "id": "bd-run-0-pl",
+   "label": "C5's and C#5's body as it is",
+   "kind": "note",
+   "audio": "audio/bd-run-0-pl.mp3",
+   "lufs": -29.0,
+   "peak": -17.3,
+   "what": "A4, B4, C5, C#5, D5: listen to C5 (down at 0.80 s) and C#5 (1.20 s)"
+  },
+  "bd-run-0-au": {
+   "id": "bd-run-0-au",
+   "label": "C5's and C#5's body as it is",
+   "kind": "note",
+   "audio": "audio/bd-run-0-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.7,
+   "what": "A4, B4, C5, C#5, D5: listen to C5 (down at 0.80 s) and C#5 (1.20 s)"
+  },
+  "bd-run-3-pl": {
+   "id": "bd-run-3-pl",
+   "label": "C5's and C#5's body +3 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-run-3-pl.mp3",
+   "lufs": -29.0,
+   "peak": -17.1,
+   "what": "A4, B4, C5, C#5, D5: listen to C5 (down at 0.80 s) and C#5 (1.20 s)"
+  },
+  "bd-run-3-au": {
+   "id": "bd-run-3-au",
+   "label": "C5's and C#5's body +3 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-run-3-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.6,
+   "what": "A4, B4, C5, C#5, D5: listen to C5 (down at 0.80 s) and C#5 (1.20 s)"
+  },
+  "bd-run-6-pl": {
+   "id": "bd-run-6-pl",
+   "label": "C5's and C#5's body +6 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-run-6-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "A4, B4, C5, C#5, D5: listen to C5 (down at 0.80 s) and C#5 (1.20 s)"
+  },
+  "bd-run-6-au": {
+   "id": "bd-run-6-au",
+   "label": "C5's and C#5's body +6 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-run-6-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.8,
+   "what": "A4, B4, C5, C#5, D5: listen to C5 (down at 0.80 s) and C#5 (1.20 s)"
+  },
+  "bd-run-9-pl": {
+   "id": "bd-run-9-pl",
+   "label": "C5's and C#5's body +9 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-run-9-pl.mp3",
+   "lufs": -29.0,
+   "peak": -15.1,
+   "what": "A4, B4, C5, C#5, D5: listen to C5 (down at 0.80 s) and C#5 (1.20 s)"
+  },
+  "bd-run-9-au": {
+   "id": "bd-run-9-au",
+   "label": "C5's and C#5's body +9 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-run-9-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.2,
+   "what": "A4, B4, C5, C#5, D5: listen to C5 (down at 0.80 s) and C#5 (1.20 s)"
+  },
+  "bd-ctl-0-pl": {
+   "id": "bd-ctl-0-pl",
+   "label": "C5's and C#5's body as it is",
+   "kind": "note",
+   "audio": "audio/bd-ctl-0-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s)"
+  },
+  "bd-ctl-0-au": {
+   "id": "bd-ctl-0-au",
+   "label": "C5's and C#5's body as it is",
+   "kind": "note",
+   "audio": "audio/bd-ctl-0-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.5,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s)"
+  },
+  "bd-ctl-3-pl": {
+   "id": "bd-ctl-3-pl",
+   "label": "C5's and C#5's body +3 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-ctl-3-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s)"
+  },
+  "bd-ctl-3-au": {
+   "id": "bd-ctl-3-au",
+   "label": "C5's and C#5's body +3 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-ctl-3-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.5,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s)"
+  },
+  "bd-ctl-6-pl": {
+   "id": "bd-ctl-6-pl",
+   "label": "C5's and C#5's body +6 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-ctl-6-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s)"
+  },
+  "bd-ctl-6-au": {
+   "id": "bd-ctl-6-au",
+   "label": "C5's and C#5's body +6 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-ctl-6-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.5,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s)"
+  },
+  "bd-ctl-9-pl": {
+   "id": "bd-ctl-9-pl",
+   "label": "C5's and C#5's body +9 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-ctl-9-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s)"
+  },
+  "bd-ctl-9-au": {
+   "id": "bd-ctl-9-au",
+   "label": "C5's and C#5's body +9 dB from 30 ms",
+   "kind": "note",
+   "audio": "audio/bd-ctl-9-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.5,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s)"
+  },
+  "sm-mid-base-pl": {
+   "id": "sm-mid-base-pl",
+   "label": "As it is (the base)",
+   "kind": "note",
+   "audio": "audio/sm-mid-base-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s)"
+  },
+  "sm-mid-base-au": {
+   "id": "sm-mid-base-au",
+   "label": "As it is (the base)",
+   "kind": "note",
+   "audio": "audio/sm-mid-base-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.2,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s)"
+  },
+  "sm-mid-s-pl": {
+   "id": "sm-mid-s-pl",
+   "label": "The treble voicing smoothed, the loudness fitted again",
+   "kind": "note",
+   "audio": "audio/sm-mid-s-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.4,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s)"
+  },
+  "sm-mid-s-au": {
+   "id": "sm-mid-s-au",
+   "label": "The treble voicing smoothed, the loudness fitted again",
+   "kind": "note",
+   "audio": "audio/sm-mid-s-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.0,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s)"
+  },
+  "sm-mid-sm-pl": {
+   "id": "sm-mid-sm-pl",
+   "label": "... and the loudness trims smoothed too",
+   "kind": "note",
+   "audio": "audio/sm-mid-sm-pl.mp3",
+   "lufs": -29.0,
+   "peak": -17.3,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s)"
+  },
+  "sm-mid-sm-au": {
+   "id": "sm-mid-sm-au",
+   "label": "... and the loudness trims smoothed too",
+   "kind": "note",
+   "audio": "audio/sm-mid-sm-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.8,
+   "what": "The mid figure as written: listen to C5, the last note (down at 1.08 s)"
+  },
+  "sm-top-base-pl": {
+   "id": "sm-top-base-pl",
+   "label": "As it is (the base)",
+   "kind": "note",
+   "audio": "audio/sm-top-base-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.8,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s)"
+  },
+  "sm-top-base-au": {
+   "id": "sm-top-base-au",
+   "label": "As it is (the base)",
+   "kind": "note",
+   "audio": "audio/sm-top-base-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.3,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s)"
+  },
+  "sm-top-s-pl": {
+   "id": "sm-top-s-pl",
+   "label": "The treble voicing smoothed, the loudness fitted again",
+   "kind": "note",
+   "audio": "audio/sm-top-s-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.9,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s)"
+  },
+  "sm-top-s-au": {
+   "id": "sm-top-s-au",
+   "label": "The treble voicing smoothed, the loudness fitted again",
+   "kind": "note",
+   "audio": "audio/sm-top-s-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.4,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s)"
+  },
+  "sm-top-sm-pl": {
+   "id": "sm-top-sm-pl",
+   "label": "... and the loudness trims smoothed too",
+   "kind": "note",
+   "audio": "audio/sm-top-sm-pl.mp3",
+   "lufs": -29.0,
+   "peak": -12.9,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s)"
+  },
+  "sm-top-sm-au": {
+   "id": "sm-top-sm-au",
+   "label": "... and the loudness trims smoothed too",
+   "kind": "note",
+   "audio": "audio/sm-top-sm-au.mp3",
+   "lufs": -29.0,
+   "peak": -13.4,
+   "what": "The top figure as written: listen to C5, the first note (down at 0.00 s)"
+  },
+  "sm-run-base-pl": {
+   "id": "sm-run-base-pl",
+   "label": "As it is (the base)",
+   "kind": "note",
+   "audio": "audio/sm-run-base-pl.mp3",
+   "lufs": -29.0,
+   "peak": -17.3,
+   "what": "A4, B4, C5, C#5, D5: listen to C5 (down at 0.80 s) and C#5 (1.20 s)"
+  },
+  "sm-run-base-au": {
+   "id": "sm-run-base-au",
+   "label": "As it is (the base)",
+   "kind": "note",
+   "audio": "audio/sm-run-base-au.mp3",
+   "lufs": -29.0,
+   "peak": -15.7,
+   "what": "A4, B4, C5, C#5, D5: listen to C5 (down at 0.80 s) and C#5 (1.20 s)"
+  },
+  "sm-run-s-pl": {
+   "id": "sm-run-s-pl",
+   "label": "The treble voicing smoothed, the loudness fitted again",
+   "kind": "note",
+   "audio": "audio/sm-run-s-pl.mp3",
+   "lufs": -29.0,
+   "peak": -17.7,
+   "what": "A4, B4, C5, C#5, D5: listen to C5 (down at 0.80 s) and C#5 (1.20 s)"
+  },
+  "sm-run-s-au": {
+   "id": "sm-run-s-au",
+   "label": "The treble voicing smoothed, the loudness fitted again",
+   "kind": "note",
+   "audio": "audio/sm-run-s-au.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "A4, B4, C5, C#5, D5: listen to C5 (down at 0.80 s) and C#5 (1.20 s)"
+  },
+  "sm-run-sm-pl": {
+   "id": "sm-run-sm-pl",
+   "label": "... and the loudness trims smoothed too",
+   "kind": "note",
+   "audio": "audio/sm-run-sm-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.4,
+   "what": "A4, B4, C5, C#5, D5: listen to C5 (down at 0.80 s) and C#5 (1.20 s)"
+  },
+  "sm-run-sm-au": {
+   "id": "sm-run-sm-au",
+   "label": "... and the loudness trims smoothed too",
+   "kind": "note",
+   "audio": "audio/sm-run-sm-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.6,
+   "what": "A4, B4, C5, C#5, D5: listen to C5 (down at 0.80 s) and C#5 (1.20 s)"
+  },
+  "sm-ctl-base-pl": {
+   "id": "sm-ctl-base-pl",
+   "label": "As it is (the base)",
+   "kind": "note",
+   "audio": "audio/sm-ctl-base-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.1,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s)"
+  },
+  "sm-ctl-base-au": {
+   "id": "sm-ctl-base-au",
+   "label": "As it is (the base)",
+   "kind": "note",
+   "audio": "audio/sm-ctl-base-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.5,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s)"
+  },
+  "sm-ctl-s-pl": {
+   "id": "sm-ctl-s-pl",
+   "label": "The treble voicing smoothed, the loudness fitted again",
+   "kind": "note",
+   "audio": "audio/sm-ctl-s-pl.mp3",
+   "lufs": -29.0,
+   "peak": -16.0,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s)"
+  },
+  "sm-ctl-s-au": {
+   "id": "sm-ctl-s-au",
+   "label": "The treble voicing smoothed, the loudness fitted again",
+   "kind": "note",
+   "audio": "audio/sm-ctl-s-au.mp3",
+   "lufs": -29.0,
+   "peak": -11.7,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s)"
+  },
+  "sm-ctl-sm-pl": {
+   "id": "sm-ctl-sm-pl",
+   "label": "... and the loudness trims smoothed too",
+   "kind": "note",
+   "audio": "audio/sm-ctl-sm-pl.mp3",
+   "lufs": -29.0,
+   "peak": -14.1,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s)"
+  },
+  "sm-ctl-sm-au": {
+   "id": "sm-ctl-sm-au",
+   "label": "... and the loudness trims smoothed too",
+   "kind": "note",
+   "audio": "audio/sm-ctl-sm-au.mp3",
+   "lufs": -29.0,
+   "peak": -14.0,
+   "what": "The control, the top figure up a tone: listen to D5, the first note (down at 0.00 s)"
+  },
+  "bl-ph-base-pl": {
+   "id": "bl-ph-base-pl",
+   "label": "base",
+   "kind": "note",
+   "audio": "audio/bl-ph-base-pl.mp3",
+   "lufs": -23.0,
+   "peak": -6.6,
+   "what": "The phrase"
+  },
+  "bl-ch-base-pl": {
+   "id": "bl-ch-base-pl",
+   "label": "base",
+   "kind": "note",
+   "audio": "audio/bl-ch-base-pl.mp3",
+   "lufs": -23.0,
+   "peak": -8.8,
+   "what": "The four chords, pedalled"
+  },
+  "bl-ph-base-au": {
+   "id": "bl-ph-base-au",
+   "label": "base",
+   "kind": "note",
+   "audio": "audio/bl-ph-base-au.mp3",
+   "lufs": -23.0,
+   "peak": -5.5,
+   "what": "The phrase"
+  },
+  "bl-ch-base-au": {
+   "id": "bl-ch-base-au",
+   "label": "base",
+   "kind": "note",
+   "audio": "audio/bl-ch-base-au.mp3",
+   "lufs": -23.0,
+   "peak": -7.1,
+   "what": "The four chords, pedalled"
+  },
+  "bl-ph-s-pl": {
+   "id": "bl-ph-s-pl",
+   "label": "s",
+   "kind": "note",
+   "audio": "audio/bl-ph-s-pl.mp3",
+   "lufs": -23.0,
+   "peak": -7.2,
+   "what": "The phrase"
+  },
+  "bl-ch-s-pl": {
+   "id": "bl-ch-s-pl",
+   "label": "s",
+   "kind": "note",
+   "audio": "audio/bl-ch-s-pl.mp3",
+   "lufs": -23.0,
+   "peak": -9.3,
+   "what": "The four chords, pedalled"
+  },
+  "bl-ph-s-au": {
+   "id": "bl-ph-s-au",
+   "label": "s",
+   "kind": "note",
+   "audio": "audio/bl-ph-s-au.mp3",
+   "lufs": -23.0,
+   "peak": -6.0,
+   "what": "The phrase"
+  },
+  "bl-ch-s-au": {
+   "id": "bl-ch-s-au",
+   "label": "s",
+   "kind": "note",
+   "audio": "audio/bl-ch-s-au.mp3",
+   "lufs": -23.0,
+   "peak": -6.8,
+   "what": "The four chords, pedalled"
+  },
+  "bl-ph-sm-pl": {
+   "id": "bl-ph-sm-pl",
+   "label": "sm",
+   "kind": "note",
+   "audio": "audio/bl-ph-sm-pl.mp3",
+   "lufs": -23.0,
+   "peak": -8.6,
+   "what": "The phrase"
+  },
+  "bl-ch-sm-pl": {
+   "id": "bl-ch-sm-pl",
+   "label": "sm",
+   "kind": "note",
+   "audio": "audio/bl-ch-sm-pl.mp3",
+   "lufs": -23.0,
+   "peak": -9.4,
+   "what": "The four chords, pedalled"
+  },
+  "bl-ph-sm-au": {
+   "id": "bl-ph-sm-au",
+   "label": "sm",
+   "kind": "note",
+   "audio": "audio/bl-ph-sm-au.mp3",
+   "lufs": -23.0,
+   "peak": -8.1,
+   "what": "The phrase"
+  },
+  "bl-ch-sm-au": {
+   "id": "bl-ch-sm-au",
+   "label": "sm",
+   "kind": "note",
+   "audio": "audio/bl-ch-sm-au.mp3",
+   "lufs": -23.0,
+   "peak": -7.7,
+   "what": "The four chords, pedalled"
+  }
+ }
+}

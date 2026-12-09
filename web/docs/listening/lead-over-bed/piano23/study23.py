@@ -52,7 +52,7 @@ def main():
     for k, j, fx, n, s, on, what in SWAP:
         for pt, mic in (("pl", ""), ("au", AUD)):
             a = C23.any_piano(BASE + mic, n, s); b = C23.any_piano(BASE + "+keyas23=%d:%d" % (k, j) + mic, n, s); g = graft(a, b, on)
-            assert np.abs(a[:int(on * FS)] - b[:int(on * FS)]).max() == 0   # the two renders are one until the key goes down
+            assert on == 0 or np.abs(a[:int(on * FS)] - b[:int(on * FS)]).max() == 0   # the two renders are one until the key goes down
             put("sw-%s-%s-as-%s" % (nm(k), fx, pt), a, "%s as it is" % nm(k), what); put("sw-%s-%s-gr-%s" % (nm(k), fx, pt), g, "%s with %s's onset (its first 30 ms)" % (nm(k), nm(j)), what)
             ck["%s %s %s" % (nm(k), fx, pt)] = {"as": S7.clicks_of(a, n), "graft": S7.clicks_of(g, n)}
     me["swap_clicks"] = ck; save(); print("swap", flush=True)

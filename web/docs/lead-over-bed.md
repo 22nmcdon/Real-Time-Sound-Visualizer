@@ -1896,3 +1896,22 @@ Four candidates are offered as ear tests on three knocking clips and the control
 - d, a and c.
 
 c and d are also heard blind against the base on the phrase. No check or bound changed.
+
+## Round 23 of the piano
+
+9 Dec. Nothing under `core/` or `web/scope.html` moved; the base is round 22's to the bit. The page is
+`web/docs/listening/lead-over-bed/piano23/index.html`.
+
+Round 22's candidates changed nothing, and the owner could not tell the base, c and d apart blind, so they are dropped. This round asks whether
+the knock is in C5's first 30 ms or in the hollow body after it.
+
+1. **The onsets swapped.** C5 is rendered struck with D5's settings and D5 with C5's, each keeping its own strings and pitch. The first 30 ms is
+   joined to the key's own body by an equal-power crossfade, with no click. Heard alone and in both figures, at both points. Most of what moves
+   is level: C5's trim is +7 and D5's -8, so C5's onset with D5's settings is 8.6 dB quieter, and D5's with C5's 11.8 dB louder.
+2. **The hollow filled.** C5's and C#5's body is raised +3, +6 and +9 dB from 30 ms, the onset untouched. Heard on the two figures and
+   A4 to D5, with the control.
+3. **The voicing smoothed.** A seven-key median, then a cubic, through the treble voicing; the loudness refitted, leaving at most 0.3 dB, where the
+   base leaves 1.6. C5's and C#5's treble rises 20 dB off its floor, and C5's trim falls from +7.3 to -0.2. Smoothing the trims as well leaves the
+   loudness up to 10.4 dB uneven, because they correct a jagged instrument. Both are heard as ear tests and blind on the phrase and the four chords.
+
+No check or bound changed.
