@@ -2007,3 +2007,25 @@ the bit.
 
 No check or bound changed.
 
+## Round 27 of the piano
+
+9 Dec. Nothing under `core/` or `web/scope.html` moved. The write-up is `web/docs/listening/lead-over-bed/piano27/README.md`; the
+switches are on round 26's playable page.
+
+Playing round 26's string solo, the owner found the knock in minutes: "The string on exactly C5 and Db5 have a much much louder knock than
+anything else does." Every per-key input of the string voice was listed side by side, B4 to D5.
+- **The dispersion fit converged** and is not peaky there.
+- **The loop filter, the hammer's stiffness and the strike point** change from C#5 up, so they take in D5 too.
+- **Only the loudness trims and the treble voicing jump at exactly C5 and C#5:** the trims 15 dB over B4's and D5's, and the voicing on
+  its -15 dB floor.
+
+**What the ear named, measured.** In the string solo, C5's and C#5's first 40 ms under 0.7 f0 (the blow's own low thud, which the string
+keeps through its split) stand 18 and 13 dB over B4's and D5's, at both points, while their bodies are level. The cause is the trims. They
+make up a dip at those fundamentals at the player with a gain on the whole voice, so the thud, which is not in the dip, is lifted 15 dB.
+- The neighbours' trims remove the thud's excess but leave the notes 19 dB weak.
+- The neighbours' voicing or hammer change nothing.
+
+**A fault, not a voicing choice.** The proposed fix puts the two keys' voice on their neighbours' line and the rest of the trim as a peak
+at the fundamental. It brings the thud level with the neighbours (within 1.3 dB) and keeps the body where it was. It is a switch on the
+page, not built into the base until the owner hears it. `test26.py` now holds 71 checks, all passing.
+
