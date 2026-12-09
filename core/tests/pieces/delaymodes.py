@@ -133,7 +133,7 @@ def run(kit):
     rec = json.load(open(os.path.join(HERE, "delaymodes.json")))
     now = hashes(kit, exe, work)
     differ = sorted(k for k in rec if now.get(k) != rec[k])
-    check("Even and the Chorus are today's sound to the bit: %d setups, the heard pair and the lanes as testing 816cb57 made them, and the lone note's change, and the strike's change (8 Dec): Dyad and Mono, and held routes' walk in any mode"
+    check("Even and the Chorus are today's sound to the bit: %d setups, the heard pair and the lanes as testing 816cb57 made them, and the lone note's change, and the strike's change (8 Dec): Dyad and Mono, and held routes' walk in any mode, and the shaper's past from silence (9 Dec): Dyad and Mono"
           % len(rec), not differ and len(rec) >= 290, str(differ[:8]))
     laid = hashes(kit, exe, work + "-modes", {"delayFade": "phosphor", "chorusMode": "drift", "delayShift": 70})
     moved = sorted(k for k in rec if laid.get(k) != rec[k])

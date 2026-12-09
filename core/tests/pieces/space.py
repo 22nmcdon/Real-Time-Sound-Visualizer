@@ -153,7 +153,7 @@ def run(kit):
     rec = json.load(open(os.path.join(HERE, "space.json")))
     grid = {name: (setup, notes) for name, setup, notes in recorded_grid()}
     moved = [k for k in rec if hashlib.sha1(raw(script(*grid[k.split("|")[0]], k.split("|")[1], where, off=1.4, end=1.6))).hexdigest()[:16] != rec[k]]
-    check("every bank preset, the owner's code and Wide and leaning render as the core at testing f7db33d did, and the lone note's change, and the strike's change (8 Dec): Dyad and Mono, and held routes' walk in any mode: %d renders, "
+    check("every bank preset, the owner's code and Wide and leaning render as the core at testing f7db33d did, and the lone note's change, and the strike's change (8 Dec): Dyad and Mono, and held routes' walk in any mode, and the shaper's past from silence (9 Dec): Dyad and Mono: %d renders, "
           "heard and drawn, to the bit" % len(rec), not moved, str(moved))
     s, n = grid["owner"]
     wider = hashlib.sha1(raw(script(dict(s, spaceWidth=101), n, "prelimit", where, off=1.4, end=1.6))).hexdigest()[:16]
