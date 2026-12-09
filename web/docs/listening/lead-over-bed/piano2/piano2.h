@@ -143,12 +143,18 @@ struct Unit {
   double g0 = 1, lp0 = 0;  // its undamped loop gain and low pass, for a re-strike after the damper began
   double vin = 0;        // what arrived at the bridge this sample
   double G = 0, uPrev = 0, dPrev = 0;   // its felt's memory (Stulov) and last squeeze (Hunt and Crossley)
+  // Round 17's damper (study-only; off, fq < 0, every earlier round plays to the bit): a symmetric five-tap FIR after the low pass, its
+  // delay two samples at every frequency and every setting, crossfaded from a pure delay (fq 0) to the damped string's (fq 1), so the
+  // damper darkens the loop without moving its phase. Its two samples are taken from Bf when it is switched on (piano17.h).
+  double fq = -1, fa0 = 1, fa1 = 0, fa2 = 0, fx[5] = {};
   double bridgeIn() {
     double x = Bf.read(nBf);
     x = frac.step(x);
     for (auto& d : disp) x = d.step(x);
     lpY = (1 - lpA) * x + lpA * lpY;
-    vin = g * lpY;
+    if (fq < 0) { vin = g * lpY; return vin; }
+    fx[4] = fx[3]; fx[3] = fx[2]; fx[2] = fx[1]; fx[1] = fx[0]; fx[0] = lpY;
+    vin = g * ((1 - fq) * fx[2] + fq * (fa0 * fx[2] + fa1 * (fx[1] + fx[3]) + fa2 * (fx[0] + fx[4])));
     return vin;
   }
 };
