@@ -1,7 +1,9 @@
-# The piano, round 30: B6's knock, the listener averaged over a small area (10 Dec)
+# The piano, round 30: every key swept, B6's knock, the listener averaged over a small area (10 Dec)
 
     python3 web/docs/listening/lead-over-bed/piano30/plate30.py      # the averaged listening points' tables: tables/mic_*A5.txt, *A10.txt
-    python3 web/docs/listening/lead-over-bed/piano30/study30.py      # every measure below: study30.json, about 40 minutes
+    python3 web/docs/listening/lead-over-bed/piano30/study30.py      # sections 1 and 2: study30.json, about 40 minutes
+    python3 web/docs/listening/lead-over-bed/piano30/sweep30.py      # section 0, the sweep: sweep30.json and flags30.json, about 25 minutes
+    python3 web/docs/listening/lead-over-bed/piano30/page30.py       # the sweep onto the playable page
 
 The owner, on round 29:
 > "C6 to E6 don't stick out that much anymore, but now I realize that B6 has a similar issue to C5. and C#5"
@@ -9,6 +11,88 @@ The owner, on round 29:
 **The base is now round 29's crossfaded hammer** (switch 24 = 2, the page's default; *As is* is still there). The owner's message
 gave no preference between the versions in round 29's two blind treble sections, so which one they preferred is not known.
 Above G6 the crossfade is complete, so every B6 reading is the same with either hammer.
+
+## 0. Every key, swept: a list to confirm by ear
+
+The owner asked for a sweep of all 88 keys for the causes behind C5, rather than finding them one at a time by ear. It is
+`sweep30.py` (about 25 minutes on four cores; `--flags` redoes the flags without rendering). It is on the playable page as a figure
+and a table, and the flagged keys are in the trill player, each against a neighbour.
+
+**The measures.** Every key, at both points, with the crossfaded hammer:
+
+- **thud:** round 27's thud over the note's own body, in the string solo and in the whole sound;
+- **onset:** the onset over the tail, the measure that found B6;
+- **loud:** the loudness;
+- **thud, onset and loudness at three velocities:** p (40), mf (70) and f (110);
+- **bright:** the brightness (the centroid over f0);
+- **decay:** the fundamental's decay (T60 from the string solo's slope, 0.15 to 1.9 s);
+- **board:** the gain at the played fundamental and its 2nd and 3rd partials, from the key's own drive place, through the board alone,
+  at each ear;
+- **room:** the same at the fundamental, through the room alone;
+- **contact:** the hammer's contact time from round 15's probe, with the crossfade applied to its table as the engine applies it.
+
+**The rule.** Each measure's deviation is how far a key lies off a straight line fitted to its twelve neighbours, in units of that
+measure's own robust spread over the keyboard (1.4826 times the median absolute deviation, Hampel's). A step is flagged when it is
+over 3 times the median of the twelve steps around it and over 2 robust spreads of all the steps. A key is listed for any of:
+
+- **cause and effect:** its path at the fundamental (the board's or the room's, both ears' power) is over **2** spreads off its line, or
+  steps, and its thud or onset moves the matching way by over **0.5** spread (a dip with more thud, a peak with less);
+- **heard alone:** its loudness, brightness, decay, thud or onset is over **3** spreads off its line;
+- **the hammer:** its contact time steps by over 5 per cent.
+
+All of it is at mf.
+
+**Getting there.** The first rule, 3 spreads on every measure with each velocity and each ear apart, flagged 69 of 88 keys. With about
+ten measures, each two-sided, chance alone gives about 40. The paths at the 2nd and 3rd partials, the ears apart and the bass contact
+times did most of the flagging. The bass hammer table is made in pieces, and its steps bend any line fitted across them. So those
+measures are drawn but list nothing, contact time flags only on its steps, and the thresholds were lowered until the known keys flagged.
+
+That is a fit to four keys. B6 sits exactly on it (room -2.0 spreads, onset +1.0), so the edge is soft and a key just under it is not
+cleared.
+
+**The checks.**
+
+- **The four known keys flag:**
+  - C5: board -3.3, with thud +2.3;
+  - C#5: board -2.5, with thud +2.0;
+  - D5: a 13.8 dB step up in the board path, with thud -1.9;
+  - B6: room -2.0, with onset +1.0.
+- **The null:** with the paths taken from the key an octave up, none of the four flags.
+- **The splice:** C6 flags on the hammer as it was (a 50% contact step) and not with the crossfade.
+
+Taking the *thud and onset* from an octave away still flags C5 and C#5. So what singles them out is the path, not the result. **C5 and
+C#5 have the two deepest board dips of all 88 keys at the player.** The next three are D3 (-2.3), B5 (-2.3) and D2 (-2.2).
+
+**Flagged at the player: 33 keys**, ranked here by what we would listen to first:
+
+| Key | What flags it | Likely cause |
+|---|---|---|
+| **F#6** | loudness -10.7 spreads: **about 4.5 dB under its neighbours** | the voicing or the trims - the largest standout on the keyboard |
+| **A1** | the hammer's contact steps **+63%** (2.50 to 4.08 ms) | a boundary in the bass hammer table - larger than C6's splice was |
+| **C5, C#5** | board -3.3, -2.5, more thud | a cancellation in the board path at their drive place (known) |
+| **B5** | board -2.3 and room -3.1, thud +1.9 and +2.2, onset +1.6 | C5's kind and B6's together: the likeliest new knock |
+| **D3, D2** | board -2.3 and -2.2, onset +2.5 and +1.4 | C5's kind, in the bass |
+| **G#3, A4** | room -3.7 and -2.3, a little more thud | B6's kind |
+| **D5, G5** | the board path steps (+13.8, -11.5 dB) | D5 the thudless one beside C#5 (known); G5 its opposite |
+| **F#2, C#3, A#5** | the hammer's contact steps +14%, -17%, -12% | boundaries in the hammer table |
+| **C1, C2, C#2** | decay +6.8, +5.3, +4.6 spreads (longer) | the strings' own loss in the bass |
+| **D#2, E2, A3, F#4, G4, F5, F#5, C2, D#6** | a peak in the board or room path, less thud or onset | the other side of C5: a thudless, fuller note |
+| **C6, E6, A6, F#7, A#7, B7** | loudness off its line (-4.4 to +5.0 spreads, 1.3 to 2.1 dB) | the trims |
+| **F7** | onset -3.1 | (unexplained) |
+
+**At the audience: 24 keys.** C#5 flags there too (C5 does not), along with A4, D6 and A6 (C5's kind), and G#3, C3 and C4 (B6's
+kind). The hammer's steps are the same at both points.
+
+**The averaged listener against the sweep.** The same rule, on the measures that depend on where you stand:
+
+| | Flags (base on the same measures) | Cleared | Added |
+|---|---|---|---|
+| player, 10 cm | 42 (44) | 2: A3's onset, F7's onset | 0 |
+| player, 20 cm | 44 (44) | the same 2 | 2: B4's thud, C6's board |
+| audience, 10 cm | 30 (29) | 3: A4, A6, D6 (board) | 4: A#3, A#6, A5, E5 (board) |
+| audience, 20 cm | 31 (29) | 4: A4, A6, D6 (board), A6's thud | 6 |
+
+It clears nothing of C5's kind at the player and moves the audience's flags about rather than removing them, so it is not proposed.
 
 ## 1. B6: mostly the room, a notch at its fundamental at the player
 
@@ -146,7 +230,10 @@ still needed**: at the player, C5's string-solo thud over body is 31 without it 
 - The crossfaded hammer is the default.
 - Four averaged listening points sit beside Player and Audience.
 - *Room: its tail drawn again* is a probe, not a proposal.
-- The trill player has A#6-B6 and B6-C7.
+- The trill player has A#6-B6 and B6-C7, and a group of the 33 flagged keys, each against a neighbour (its stop now lets go of
+  every key any pair plays).
+- *Every key, swept*: the figure (each measure's deviation per key, the flags in orange, each bar's number on hover) and the table of
+  flagged keys with their likely causes.
 
 **No blind this round.** Nothing new is proposed for the base. The crossfaded hammer was blinded in round 29's treble sections,
 and its preference there is still to hear.
@@ -157,3 +244,7 @@ and its preference there is still to hear.
 - **The page's new options:** their null is an option the page lacks.
 - **The averaged tables:** they differ from their point's own. Their null is a table against itself.
 - **Switch 25 and the four points move the sound.**
+- **The sweep:** the four known keys flag; with the paths taken an octave away none does (its null); the C6 splice flags on the
+  hammer as it was and not crossfaded; the flagged list and the trill player's group agree.
+- **The page's script parses** (`node --check`). This round's own edit had put a comment that swallowed the end of `stopTrill`, and
+  nothing caught it. Its null: the script cut in half does not parse.

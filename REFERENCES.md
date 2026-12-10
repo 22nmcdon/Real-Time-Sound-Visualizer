@@ -568,6 +568,8 @@ Round 30 (10 Dec; `web/docs/listening/lead-over-bed/piano30/`):
   1987), and **Schroeder and K. H. Kuttruff**, "On frequency response curves in rooms", *JASA* 34 (1962): a room's response to a held tone
   is a random curve, its deep notches as common as its peaks and about as wide as the inverse of its decay. That reading of B6's knock -
   its fundamental in a notch of our short room tail at the player - and the reason another seed only moves the notches.
+- **Frank R. Hampel**, "The influence curve and its role in robust estimation", *JASA* 69 (1974): the median absolute deviation, scaled
+  by 1.4826, as a spread that a few outliers do not inflate - the unit of `sweep30.py`'s flags, each measure's own.
 
 
 ## The screen as memory; scanned synthesis; wave terrain

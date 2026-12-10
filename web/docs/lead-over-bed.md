@@ -2080,6 +2080,22 @@ Both are switches on the playable page, with B5-C6 and E6-F6 in the trill player
 ## Round 30 of the piano
 
 10 Dec. Nothing under `core/` or `web/scope.html` moved. The write-up is `web/docs/listening/lead-over-bed/piano30/README.md`.
+
+**Every key, swept** (`sweep30.py`, the owner's ask: a list to confirm by ear rather than a search). Every key at both points was
+measured for thud, onset, loudness, brightness, decay, board and room path at its fundamental, and hammer contact. A key is flagged
+for a path dip or peak with the thud moving to match, for a heard measure far off its neighbours' line, or for a step in its hammer.
+
+The four known keys flag. The null (paths an octave away) does not, and the C6 splice flags only with the hammer as it was.
+C5 and C#5 have the two deepest board dips on the keyboard at the player.
+
+33 keys flag at the player. New and largest:
+- **F#6**, about 4.5 dB under its neighbours;
+- **A1**, whose hammer contact steps up 63%, more than C6's splice did;
+- **B5**, C5's kind and B6's together;
+- **D3** and **D2**, C5's kind in the bass;
+- hammer-table steps at **F#2**, **C#3** and **A#5**.
+
+They are on the page as a figure and a table, and in the trill player.
 Round 29's crossfaded hammer is now the base, with *As is* kept as a switch. Which of round 29's blind treble versions the owner
 preferred is not known.
 

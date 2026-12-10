@@ -201,6 +201,20 @@ def round30():
     for mic in ("playerA5", "playerA10", "audA5", "audA10"):
         a = np.loadtxt(os.path.join(LOB, "piano30", "tables", "mic_%s.txt" % mic)); b = np.loadtxt(os.path.join(LOB, "piano25", "tables", "mic_%sR.txt" % mic[:-2 if mic.endswith("10") else -1].rstrip("A")))
         check("averaged table %s is not its point's own" % mic, np.abs(a - b).max() > 0, "largest difference %.3g" % np.abs(a - b).max())
+    # round 30's sweep (piano30/sweep30.py's flags30.json): the four known keys flag at the player, and with the paths taken an octave
+    # away (each key judged by another key's board and room) none of them does; C6's splice flags on the hammer as it was and not crossfaded
+    F = json.load(open(os.path.join(LOB, "piano30", "flags30.json"))); ck = F["check"]
+    for k in ("C5", "C#5", "D5", "B6"): check("sweep flags %s at the player" % k, bool(ck["known_flag_at_player"][k]), json.dumps(ck["known_flag_at_player"][k]))
+    check("sweep's null: with the paths an octave away the four do not flag", not any(ck["null_paths_an_octave_away"].values()), json.dumps(ck["null_paths_an_octave_away"]))
+    check("sweep flags the C6 splice on the hammer as it was, not crossfaded", "C6" in ck["splice_contact_flags_as_is"] and not ck["splice_contact_flags_crossfaded"], "as is %s, crossfaded %s" % (ck["splice_contact_flags_as_is"], ck["splice_contact_flags_crossfaded"]))
+    check("the flagged keys are in the trill player", page.count("(flagged)</option>") == len(F["points"]["player"]["flagged"]), "%d options for %d keys" % (page.count("(flagged)</option>"), len(F["points"]["player"]["flagged"])))
+    # the page's script parses (round 30 found a comment that had swallowed the end of a function); its null, the script cut short
+    import re
+    js = re.findall(r"<script[^>]*>(.*?)</script>", page, flags=re.S)[-1]
+    def parses(src):
+        f = os.path.join(TMP, "page30.js"); open(f, "w").write(src); return subprocess.run(["node", "--check", f], capture_output=True).returncode == 0
+    check("the page's script parses", parses(js), "node --check")
+    check("script check's null: the script cut short does not parse", not parses(js[:len(js) // 2]), "half of it")
     b = np.loadtxt(os.path.join(LOB, "piano25", "tables", "mic_playerR.txt"))
     check("averaged table check's null: the point's own table against itself reads as the same", np.abs(b - b).max() == 0, "largest difference %.3g" % np.abs(b - b).max())
 
