@@ -206,6 +206,8 @@ class Rack {
  public:
   // A pair a layer: since P4 the heard pair is the layers' pictures summed.
   enum Pair { A = 0, B = 1 };
+  // The banks warmed for one instrument's racks (the store, below): public, so an instrument can hold them.
+  struct Stores;
 
   // A layer's shape as `setup` and `tick` work it out: the page's `planeOf`.
   struct Shape {
@@ -363,13 +365,13 @@ class Rack {
     for (int k = 0; k < count_; k++) {
       const auto at = static_cast<std::size_t>(order_[static_cast<std::size_t>(k)]);
       switch (kindAt_[at]) {
-        case kRackSpace: if (!spaceAt_[at] && !(spaceAt_[at] = space_.take(rate_))) wanting_[kRackSpace]++; break;
-        case kRackEq: if (!eqAt_[at] && !(eqAt_[at] = eq_.take(rate_))) wanting_[kRackEq]++; break;
-        case kRackPhaser: if (!phaserAt_[at] && !(phaserAt_[at] = phaser_.take(rate_))) wanting_[kRackPhaser]++; break;
-        case kRackChorus: if (!chorusAt_[at] && !(chorusAt_[at] = chorus_.take(rate_))) wanting_[kRackChorus]++; break;
-        case kRackDelay: if (!delayAt_[at] && !(delayAt_[at] = delay_.take(rate_))) wanting_[kRackDelay]++; break;
-        case kRackReverb: if (!reverbAt_[at] && !(reverbAt_[at] = reverb_.take(rate_))) wanting_[kRackReverb]++; break;
-        case kRackRotary: if (!rotaryAt_[at] && !(rotaryAt_[at] = rotary_.take(rate_))) wanting_[kRackRotary]++; break;
+        case kRackSpace: if (!spaceAt_[at] && !(spaceAt_[at] = space_.take(rate_, stores_ ? &stores_->space : nullptr))) wanting_[kRackSpace]++; break;
+        case kRackEq: if (!eqAt_[at] && !(eqAt_[at] = eq_.take(rate_, stores_ ? &stores_->eq : nullptr))) wanting_[kRackEq]++; break;
+        case kRackPhaser: if (!phaserAt_[at] && !(phaserAt_[at] = phaser_.take(rate_, stores_ ? &stores_->phaser : nullptr))) wanting_[kRackPhaser]++; break;
+        case kRackChorus: if (!chorusAt_[at] && !(chorusAt_[at] = chorus_.take(rate_, stores_ ? &stores_->chorus : nullptr))) wanting_[kRackChorus]++; break;
+        case kRackDelay: if (!delayAt_[at] && !(delayAt_[at] = delay_.take(rate_, stores_ ? &stores_->delay : nullptr))) wanting_[kRackDelay]++; break;
+        case kRackReverb: if (!reverbAt_[at] && !(reverbAt_[at] = reverb_.take(rate_, stores_ ? &stores_->reverb : nullptr))) wanting_[kRackReverb]++; break;
+        case kRackRotary: if (!rotaryAt_[at] && !(rotaryAt_[at] = rotary_.take(rate_, stores_ ? &stores_->rotary : nullptr))) wanting_[kRackRotary]++; break;
         default: break;
       }
     }
@@ -1152,20 +1154,36 @@ class Rack {
   }
 
   /* The store (R4, the design's warmed pool): banks made off the audio
-     thread for the rate they are for, one store a type for every rack in the
-     process, guarded by a flag the audio thread only tries - so a block that
-     finds it busy takes nothing this time and plays the new module a block
-     later, rather than waiting. Made where `warm` is called: the plugin's
-     message thread before a setup or a rack edit is queued, the worklet's
-     message handler before it hands one over, a harness before it plays. */
+     thread for the rate they are for, a store a type, guarded by a flag the
+     audio thread only tries - so an order set while it is busy takes nothing,
+     rather than waiting, and the module plays nothing until its order is set
+     again (wanting): a setup or a rack edit, which warms first. Made where
+     `warm` is called: the plugin's message thread before a setup or a rack
+     edit is queued, the worklet's message handler before it hands one over,
+     a harness before it plays.
+
+     Each instrument's own since 10 Dec (`Stores`, Instrument's rackStores_):
+     until then there was one a type for every rack in the process, and
+     warming stopped once it held as many as asked, so two plugin instances
+     each warming two Delays shared two banks between them - the one that
+     took second played its further Delays not at all. The process's store
+     is kept for a rack with none of its own - a harness making a Rack
+     alone, or a lone instrument warmed by the free `warmRack` - and a rack
+     takes from its own first. */
   template <class Bank> struct Store {
     std::atomic_flag busy = ATOMIC_FLAG_INIT;
     struct Shelf { double rate = 0; std::vector<std::unique_ptr<Bank>> banks; };
     std::vector<Shelf> shelves;
   };
   template <class Bank> static Store<Bank>& store() { static Store<Bank> s; return s; }
-  template <class Bank, class Make> static void warmStore(double rate, int count, Make make) {
-    auto& s = store<Bank>();
+ public:
+  struct Stores {
+    Store<SpaceBank> space; Store<EqBank> eq; Store<PhaserBank> phaser; Store<ChorusBank> chorus;
+    Store<DelayBank> delay; Store<ReverbBank> reverb; Store<RotaryBank> rotary;
+  };
+
+ private:
+  template <class Bank, class Make> static void warmStore(Store<Bank>& s, double rate, int count, Make make) {
     for (;;) {
       while (s.busy.test_and_set(std::memory_order_acquire)) {}
       std::size_t have = 0;
@@ -1181,8 +1199,7 @@ class Rack {
       s.busy.clear(std::memory_order_release);
     }
   }
-  template <class Bank> static std::unique_ptr<Bank> fromStore(double rate) {
-    auto& s = store<Bank>();
+  template <class Bank> static std::unique_ptr<Bank> fromStore(Store<Bank>& s, double rate) {
     if (s.busy.test_and_set(std::memory_order_acquire)) return nullptr;
     std::unique_ptr<Bank> out;
     for (auto& shelf : s.shelves)
@@ -1203,11 +1220,12 @@ class Rack {
       banks[static_cast<std::size_t>(n)] = std::move(b);
       used[static_cast<std::size_t>(n++)] = false;
     }
-    Bank* take(double rate) {
+    Bank* take(double rate, Store<Bank>* own) {
       for (int k = 0; k < n; k++)
         if (!used[static_cast<std::size_t>(k)]) { used[static_cast<std::size_t>(k)] = true; return banks[static_cast<std::size_t>(k)].get(); }
       if (n == kRackCap) return nullptr;
-      auto b = fromStore<Bank>(rate);
+      auto b = own ? fromStore<Bank>(*own, rate) : nullptr;
+      if (!b) b = fromStore<Bank>(store<Bank>(), rate);
       if (!b) return nullptr;
       Bank* raw = b.get();
       adopt(std::move(b));
@@ -1229,19 +1247,22 @@ class Rack {
      calling thread, which must not be the audio thread's: the store keeps
      them until a rack takes one. A rack takes one for each pair it runs, and
      the generator has two racks (the picture's and the heard pair's), so a
-     module wants two. The Plane has none to make. */
-  static void warm(double rate, int kind, int count) {
+     module wants two. The Plane has none to make. Into `into`, an
+     instrument's own stores, or the process's with none. */
+  static void warm(double rate, int kind, int count, Stores* into = nullptr) {
     switch (kind) {
-      case kRackSpace: warmStore<SpaceBank>(rate, count, makeSpaceBank); break;
-      case kRackEq: warmStore<EqBank>(rate, count, makeEqBank); break;
-      case kRackPhaser: warmStore<PhaserBank>(rate, count, makePhaserBank); break;
-      case kRackChorus: warmStore<ChorusBank>(rate, count, makeChorusBank); break;
-      case kRackDelay: warmStore<DelayBank>(rate, count, makeDelayBank); break;
-      case kRackReverb: warmStore<ReverbBank>(rate, count, makeReverbBank); break;
-      case kRackRotary: warmStore<RotaryBank>(rate, count, makeRotaryBank); break;
+      case kRackSpace: warmStore(into ? into->space : store<SpaceBank>(), rate, count, makeSpaceBank); break;
+      case kRackEq: warmStore(into ? into->eq : store<EqBank>(), rate, count, makeEqBank); break;
+      case kRackPhaser: warmStore(into ? into->phaser : store<PhaserBank>(), rate, count, makePhaserBank); break;
+      case kRackChorus: warmStore(into ? into->chorus : store<ChorusBank>(), rate, count, makeChorusBank); break;
+      case kRackDelay: warmStore(into ? into->delay : store<DelayBank>(), rate, count, makeDelayBank); break;
+      case kRackReverb: warmStore(into ? into->reverb : store<ReverbBank>(), rate, count, makeReverbBank); break;
+      case kRackRotary: warmStore(into ? into->rotary : store<RotaryBank>(), rate, count, makeRotaryBank); break;
       default: break;
     }
   }
+  // The stores this rack takes from first (an instrument's own), set before its first order is.
+  void useStores(Stores* stores) { stores_ = stores; }
 
  private:
 
@@ -1483,6 +1504,8 @@ class Rack {
     // Tone and low cut in the loop, skipped open and off, as the page's.
     if (T.toneA > 0) { p.tl += T.toneA * (echoL - p.tl); p.tr += T.toneA * (echoR - p.tr); echoL = p.tl; echoR = p.tr; }
     if (T.cutA > 0) { p.hl += T.cutA * (echoL - p.hl); p.hr += T.cutA * (echoR - p.hr); echoL -= p.hl; echoR -= p.hr; }
+    // Their states held off the subnormals a silence would decay them through (10 Dec), as every other one-pole here is.
+    for (double* v : { &p.tl, &p.tr, &p.hl, &p.hr }) if (std::fabs(*v) < 1e-30) *v = 0;
     /* Shift each repeat (1 Dec), before it is heard and fed back; not run
        at all at nought and faded out, so the old Delay is the same to the bit. */
     p.rs.step(t.delayShiftHz, rate_, switchStep_, echoL, echoR);
@@ -1545,6 +1568,7 @@ class Rack {
   int switchPrime_ = 0;
   // Each time stage's state for each pair: an instance's (R1, one a type).
   // Each type's banks, and the one standing in each slot (none for a slot of another type, or one waiting).
+  Stores* stores_ = nullptr;
   Holding<SpaceBank> space_;
   Holding<EqBank> eq_;
   Holding<PhaserBank> phaser_;

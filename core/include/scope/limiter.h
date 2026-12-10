@@ -248,6 +248,18 @@ class Limiter {
     clamp_ = clampCurve();
   }
 
+  /* Settled, as after a long silence (10 Dec): the detector at one, no
+     attenuation, and the meter at nought dB. The node opens as `prepare`
+     leaves it, its detector at nought and its meter at one (a gain, which
+     this reads as decibels), so at its first sample it pulls its gain down as
+     if limiting hard, reports -14.3 dB and takes two seconds to come back,
+     and a first note within 50 ms of it is up to 2.5 dB quiet. The heard
+     limiter keeps the node's opening, which core_tests.py holds it to sample
+     for sample; the picture's meter, never heard, is settled
+     (Instrument::prepare), since its reading under -6 dB is the verdict's
+     "running away" and held the picture's push at every start. */
+  void settle() { detector_ = 1; gain_ = 1; metering_ = 0; maxAttack_ = -1; }
+
   // How late it puts the sound: the lookahead, in frames.
   int latency() const { return delay_; }
   /* How hard it works, in dB: the node's `reduction`, nought or below once

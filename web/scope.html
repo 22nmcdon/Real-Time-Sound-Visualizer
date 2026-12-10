@@ -11808,7 +11808,10 @@ function midiApplyNotesTo() {
    dropped by version 9's decode pass. The monitor line still shows any. */
 function midiControl(number, raw) {
   /* 120 is "all sound off" and 123 "all notes off": a panic button, and on
-     some keyboards a patch change. */
+     some keyboards a patch change. Here, the face's stack, both are a panic;
+     the instrument, which hears the same bytes, also cuts what is still
+     sounding on 120 and puts the bend, pedal, wheel and pressure back at
+     rest on 121 (keyboard.h's control, 10 Dec). */
   if (number === 120 || number === 123) { midiPanic(); return; }
   // 64 is the sustain pedal: it holds notes.
   if (number === 64) { midiSetPedal(raw / 127); return; }

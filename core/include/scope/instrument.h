@@ -52,14 +52,14 @@ namespace scope {
    for each of the generator's two racks. On the calling thread, which must
    not be an audio thread: the plugin's message thread before it queues a
    setup or a rack edit, the worklet between its blocks (warmsItself). */
-inline void warmRack(double rate, const std::vector<RackId>& entries) {
+inline void warmRack(double rate, const std::vector<RackId>& entries, Rack::Stores* into = nullptr) {
   std::array<int, kRackPlaces> count {};
   for (const auto& e : entries) if (e.place >= 0 && e.place < kRackPlaces) count[static_cast<std::size_t>(e.place)]++;
   for (int k = 0; k < kRackPlaces; k++)
-    if (count[static_cast<std::size_t>(k)] > 1) Rack::warm(rate, k, 2 * (count[static_cast<std::size_t>(k)] - 1));
+    if (count[static_cast<std::size_t>(k)] > 1) Rack::warm(rate, k, 2 * (count[static_cast<std::size_t>(k)] - 1), into);
 }
-inline void warmRack(double rate, const Json& setup) {
-  warmRack(rate, rackEntries(setup.type == Json::Type::Object ? setup.get("rack") : nullptr));
+inline void warmRack(double rate, const Json& setup, Rack::Stores* into = nullptr) {
+  warmRack(rate, rackEntries(setup.type == Json::Type::Object ? setup.get("rack") : nullptr), into);
 }
 
 class Instrument {
@@ -173,6 +173,7 @@ class Instrument {
     for (int k = 0; k < static_cast<int>(kCycleSlots); k++) CycleCache::shared().warm(cycleDefault(k));
     warmCycles(setup);
     core_ = std::make_unique<Generator>(sampleRate, slot::Used, lfos_);
+    core_->useStores(&rackStores_);
     notes_ = std::make_unique<GeneratorNotes>(*core_);
     brain_ = std::make_unique<Brain>();
     clockIn_ = std::make_unique<ClockIn>(brain_->clock);
@@ -235,7 +236,7 @@ class Instrument {
        ring held the picture from before, at the rate from before, and the new
        phosphor drew it: the sound parted from the same state reopened 22 ms in
        (the shell test, 6 Nov). */
-    picture_.fill(0.0f);
+    for (auto& v : picture_) v = 0.0f;
     pictureAt_.store(0);
     bandMemory_ = {};
     bandFilters();
@@ -284,6 +285,7 @@ class Instrument {
     pictureBL_.assign(size, 0.0f); pictureBR_.assign(size, 0.0f);
     meterL_.assign(size, 0.0f); meterR_.assign(size, 0.0f);
     meterLimiter_.prepare(sampleRate);
+    meterLimiter_.settle();  // not at the node's -14 dB, which read as "running away" for the first frames (Limiter::settle)
     // The limiter starts as the page's node does when its chain is made: open, and its lookahead empty.
     limiter_.prepare(sampleRate);
   }
@@ -312,9 +314,16 @@ class Instrument {
      render - and false in the plugin, whose audio thread applies them, and
      which warms on its message thread before it queues them (warmRack). */
   bool warmsItself = true;
+  /* The banks a setup's rack or a rack edit wants, warmed into this
+     instrument's own stores (10 Dec) on the calling thread, never the audio
+     thread: what the plugin's message thread calls, for its own instance,
+     at the rate it is about to play at. The free `warmRack` warms the
+     process's store, which any rack takes from after its own. */
+  void warmRack(double rate, const Json& setup) { scope::warmRack(rate, setup, &rackStores_); }
+  void warmRack(double rate, const std::vector<RackId>& entries) { scope::warmRack(rate, entries, &rackStores_); }
   // A setup loaded as a preset is: the core restored, the hands on it since put back.
   void load(const Json& setup, bool fromHost) {
-    if (warmsItself) warmRack(rate_, setup);
+    if (warmsItself) warmRack(rate_, setup);  // this instrument's own
     setup_ = setup;
     hands_.clear();
     restoreSetup(setup_, *brain_, *core_, *keyboard_, *matrix_, lfos_);
@@ -937,13 +946,25 @@ class Instrument {
      own cells (brain_grid), the plugin's this copy (grid.bin), kept so the
      editor's thread reads a whole frame, never one half laid. */
   static constexpr std::size_t kGridServed = static_cast<std::size_t>(kPhosphorN) * kPhosphorN;
-  // Into out, kGridServed floats; false if a frame was being written throughout.
+  /* Into out, kGridServed floats; false if a frame was being written throughout.
+
+     The three copies served this way (the grid, the paint map, the fade) are
+     seqlocks: an odd count while the audio thread writes. Each side has a
+     fence where the count alone is not enough (10 Dec, for the plugin on an
+     M4, whose ARM64 reorders what x86 does not): the writer's release fence
+     after the first count keeps the values it writes from being seen before
+     the count went odd, and the reader's acquire fence before its second
+     look keeps the values it copied from being read after it. Without them
+     a reader could pass both looks with a copy half of one frame and half
+     the next - an acquire on the second load orders only what comes after
+     it, and an acq_rel increment only what came before. */
   bool gridServed(float* out) const {
     for (int tries = 0; tries < 4; ++tries) {
       const unsigned before = gridSeq_.load(std::memory_order_acquire);
       if (before & 1u) continue;
       for (std::size_t i = 0; i < kGridServed; ++i) out[i] = gridServed_[i].load(std::memory_order_relaxed);
-      if (gridSeq_.load(std::memory_order_acquire) == before) return true;
+      std::atomic_thread_fence(std::memory_order_acquire);  // the copy before the second look (seqlockServed says why)
+      if (gridSeq_.load(std::memory_order_relaxed) == before) return true;
     }
     return false;
   }
@@ -968,8 +989,11 @@ class Instrument {
       const std::size_t at = static_cast<std::size_t>((from + k) % kPaintServed) * kStampFloats;
       for (std::size_t f = 0; f < kStampFloats; f++) out[k * kStampFloats + f] = paintRing_[at + f].load(std::memory_order_relaxed);
     }
-    // Overwritten while it was copied: what is left whole is from the oldest the writer has not reached.
-    const std::uint64_t after = paintCount_.load(std::memory_order_acquire);
+    /* Overwritten while it was copied: what is left whole is from the oldest
+       the writer has not reached - counted by its claim, which it makes
+       before it writes (publishPaint), read after the copy. */
+    std::atomic_thread_fence(std::memory_order_acquire);
+    const std::uint64_t after = paintWriting_.load(std::memory_order_relaxed);
     if (after > from + kPaintServed) {
       const std::uint64_t lost = after - kPaintServed - from;
       if (lost >= n) return 0;
@@ -989,7 +1013,8 @@ class Instrument {
       const unsigned before = paintMapSeq_.load(std::memory_order_acquire);
       if (before & 1u) continue;
       for (std::size_t i = 0; i < kPaintMapServed; ++i) out[i] = paintMap_[i].load(std::memory_order_relaxed);
-      if (paintMapSeq_.load(std::memory_order_acquire) == before) return true;
+      std::atomic_thread_fence(std::memory_order_acquire);
+      if (paintMapSeq_.load(std::memory_order_relaxed) == before) return true;
     }
     return false;
   }
@@ -1005,7 +1030,8 @@ class Instrument {
       if (before & 1u) continue;
       const std::size_t n = std::min(room, fadeLength_.load(std::memory_order_relaxed));
       for (std::size_t i = 0; i < n; ++i) out[i] = fadeServed_[i].load(std::memory_order_relaxed);
-      if (fadeSeq_.load(std::memory_order_acquire) == before) return n;
+      std::atomic_thread_fence(std::memory_order_acquire);
+      if (fadeSeq_.load(std::memory_order_relaxed) == before) return n;
     }
     return 0;
   }
@@ -1362,7 +1388,7 @@ class Instrument {
      since the setup's rack now says the order too. */
   void rackEditFrom(const std::u16string& text) {
     const RackEditText edit = rackEditRead(text);
-    if (warmsItself) warmRack(rate_, edit.entries);
+    if (warmsItself) warmRack(rate_, edit.entries);  // this instrument's own
     const std::vector<RackId> before = rackList(*brain_);
     if (!rackEdit(*brain_, *core_, *keyboard_, *matrix_, text)) return;
     const std::vector<RackId> after = rackList(*brain_);
@@ -1767,6 +1793,13 @@ class Instrument {
   // The frame's stamps into the face's ring, and every third frame the map (paintServed, paintMapServed).
   void publishPaint() {
     std::uint64_t count = paintCount_.load(std::memory_order_relaxed);
+    /* The stamps about to be written claimed first (10 Dec): a reader that
+       copies a slot this overwrites sees the claim after its copy (its fence
+       and this one), and drops what it took. Until then the count moved only
+       after the slots were written, so a copy of the oldest stamps made
+       while they were overwritten was taken whole. */
+    paintWriting_.store(count + painter_->stamps().size(), std::memory_order_relaxed);
+    std::atomic_thread_fence(std::memory_order_release);
     for (const PaintStamp& st : painter_->stamps()) {
       const std::size_t at = static_cast<std::size_t>(count % kPaintServed) * kStampFloats;
       const float row[kStampFloats] = { st.x, st.y, st.dx, st.dy, st.w, st.p, st.t, st.per,
@@ -1779,12 +1812,13 @@ class Instrument {
     paintCount_.store(count, std::memory_order_release);
     if (++paintFrames_ % 3 != 0) return;
     const PaintMap& m = painter_->map();
-    paintMapSeq_.fetch_add(1, std::memory_order_acq_rel);
+    paintMapSeq_.fetch_add(1, std::memory_order_relaxed);
+    std::atomic_thread_fence(std::memory_order_release);  // gridServed says why
     for (std::size_t i = 0; i < PaintMap::kCells; ++i) {
       paintMap_[i].store(m.thick[i], std::memory_order_relaxed);
       paintMap_[PaintMap::kCells + i].store(m.wet[i], std::memory_order_relaxed);
     }
-    paintMapSeq_.fetch_add(1, std::memory_order_acq_rel);
+    paintMapSeq_.fetch_add(1, std::memory_order_release);
   }
 
   /* Trace to Paint or back (step 2). On: the stage reads the paint, and no
@@ -1986,9 +2020,10 @@ class Instrument {
       };
       for (std::size_t i = 0; i < kFaceServed; ++i) faceServed_[i].store(face[i], std::memory_order_relaxed);
       const auto& cells = run.phosphor().grid();
-      gridSeq_.fetch_add(1, std::memory_order_acq_rel);
+      gridSeq_.fetch_add(1, std::memory_order_relaxed);
+      std::atomic_thread_fence(std::memory_order_release);  // gridServed says why
       for (std::size_t i = 0; i < kGridServed; ++i) gridServed_[i].store(cells[i], std::memory_order_relaxed);
-      gridSeq_.fetch_add(1, std::memory_order_acq_rel);
+      gridSeq_.fetch_add(1, std::memory_order_release);
     }
     {
       /* Into a buffer of the block's own: no allocation on the audio thread.
@@ -2011,10 +2046,11 @@ class Instrument {
           n += static_cast<std::size_t>(wrote);
         });
       }
-      fadeSeq_.fetch_add(1, std::memory_order_acq_rel);
+      fadeSeq_.fetch_add(1, std::memory_order_relaxed);
+      std::atomic_thread_fence(std::memory_order_release);  // gridServed says why
       for (std::size_t i = 0; i < n; ++i) fadeServed_[i].store(text[i], std::memory_order_relaxed);
       fadeLength_.store(n, std::memory_order_relaxed);
-      fadeSeq_.fetch_add(1, std::memory_order_acq_rel);
+      fadeSeq_.fetch_add(1, std::memory_order_release);
     }
     pictureAt_.store(ring, std::memory_order_release);
   }
@@ -2036,7 +2072,7 @@ class Instrument {
         core_->block(pictureL_.data(), pictureR_.data(), n);
         std::size_t ring = pictureAt_.load(std::memory_order_relaxed);
         for (int k = 0; k < n; ++k) {
-          float* row = &picture_[ring * kRingLanes];
+          RingValue* row = &picture_[ring * kRingLanes];
           const float xl = inL ? inL[k] : 0.0f, xr = inR ? inR[k] : xl;
           double hl = 0, hr = 0;
           for (int c = 0; c < kRingLanes; ++c) {
@@ -2086,7 +2122,7 @@ class Instrument {
       layOutPicture(lay);
       std::size_t ring = pictureAt_.load(std::memory_order_relaxed);
       for (int k = 0; k < n; ++k) {
-        float* row = &picture_[ring * kRingLanes];
+        RingValue* row = &picture_[ring * kRingLanes];
         const std::size_t i = static_cast<std::size_t>(k);
         if (lay == Layout::Against) {
           row[0] = std::fmax(-1.0f, std::fmin(1.0f, pictureL_[i] + pictureBL_[i]));
@@ -2167,14 +2203,15 @@ class Instrument {
   // Painting (paint.h): made by setPainting, nothing while the trace is shown; and each layer's hold as last sent.
   std::unique_ptr<Painter> painter_;
   PaintParams paintParams_;
-  bool paintOn_ = false;
+  // Read by the plugin's message thread (painting(), bands(), lanes()), so atomic: a plain bool read there raced (10 Dec).
+  std::atomic<bool> paintOn_ { false };
   int lineId_ = 0;  // Mono's and Dyad's notes counted, each a brush of its own
   std::array<PaintNote, kPaintNotesMost> paintNotes_ {};
   // What the face reads of the painting (paintServed, paintMapServed): made with the instrument, a few hundred kilobytes.
   std::unique_ptr<std::array<std::atomic<float>, kPaintServed * kStampFloats>> paintRingStore_ =
       std::make_unique<std::array<std::atomic<float>, kPaintServed * kStampFloats>>();
   std::array<std::atomic<float>, kPaintServed * kStampFloats>& paintRing_ = *paintRingStore_;
-  std::atomic<std::uint64_t> paintCount_ { 0 };
+  std::atomic<std::uint64_t> paintCount_ { 0 }, paintWriting_ { 0 };
   std::unique_ptr<std::array<std::atomic<float>, kPaintMapServed>> paintMapStore_ =
       std::make_unique<std::array<std::atomic<float>, kPaintMapServed>>();
   std::array<std::atomic<float>, kPaintMapServed>& paintMap_ = *paintMapStore_;
@@ -2192,6 +2229,9 @@ class Instrument {
   std::size_t captureMost_ = 0;  // the most a capture asks of the ring, which its lanes are made room for
 
   std::vector<Lfo> lfos_;
+  /* The rack's banks warmed for this instrument (plane.h's store), declared
+     before the generator whose racks take from them, so they outlive it. */
+  Rack::Stores rackStores_;
   std::unique_ptr<Generator> core_;
   std::unique_ptr<GeneratorNotes> notes_;
   std::unique_ptr<Keyboard> keyboard_;
@@ -2226,7 +2266,7 @@ class Instrument {
   std::vector<float> meterL_, meterR_;  // the drawn pair as it was heard, for the meter's limiter (16 Nov)
   const Input* input_ = nullptr;  // this block's, while it is rendered
   bool drawsInput_ = false;       // drawing the input rather than the generator
-  bool bands_ = false;            // the input split into four bands, drawn as lanes
+  std::atomic<bool> bands_ { false };  // the input split into four bands, drawn as lanes (atomic: paintOn_ says why)
   // The alignment's delay lines, a frame of every lane at a time, and how far back each lane is read.
   // A biquad's memory as the browser keeps it: doubles, fed and feeding back float samples.
   struct BiquadMemory {
@@ -2240,7 +2280,18 @@ class Instrument {
   std::array<Biquad, kBandCount> bandHp_ {}, bandLp_ {};
   std::array<std::array<std::array<BiquadMemory, 2>, 2>, kBandCount> bandMemory_ {};  // band, channel, stage
   std::array<double, kBandCount> bandGain_ { 1, 1, 1, 1 };
-  std::array<float, kPictureFrames * kRingLanes> picture_ {};
+  /* Written sample by sample on the audio thread and copied whole by the
+     plugin's message thread (pictureServed): each value atomic (10 Dec), so
+     the copy may mix two blocks, as it always could, but never reads a value
+     mid-write, which with plain floats was a data race, however well it
+     behaved on the hardware. A relaxed store or load of an aligned float is
+     the plain instruction on x86, ARM64 and WebAssembly. */
+  struct RingValue {
+    std::atomic<float> v { 0.0f };
+    RingValue& operator=(float x) { v.store(x, std::memory_order_relaxed); return *this; }
+    operator float() const { return v.load(std::memory_order_relaxed); }
+  };
+  std::array<RingValue, kPictureFrames * kRingLanes> picture_ {};
   std::atomic<std::size_t> pictureAt_ { 0 };
   std::array<std::atomic<double>, 6> lfosServed_ {};
   std::array<std::atomic<double>, 11 + kBudgetServed> envServed_ {};

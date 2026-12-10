@@ -383,6 +383,7 @@ class Generator {
 
   // The chord: a list of notes, or none for no chord on that layer.
   void setVoices(const std::vector<NoteWant>* list, int layer = 0) {
+    if (hushing()) hushed();
     LayerSettings& t = layer == 1 ? static_cast<LayerSettings&>(b_) : a_;
     if (list == nullptr) t.voices.reset(); else t.voices = *list;
     const int before = ctx_.births, againBefore = ctx_.restrikes;
@@ -453,6 +454,7 @@ class Generator {
      No decode pass: the old start depended on how long ago the last note
      was, which no setup could rely on. */
   void gate(bool open, double velocity) {
+    if (open && hushing()) hushed();
     if (open && env_.stage() == Mseg::Stage::Idle) reswing();
     const bool sounding = env_.stage() != Mseg::Stage::Idle;
     const unsigned was = env_.starts(), fwas = fenv_.starts();
@@ -476,6 +478,19 @@ class Generator {
     envSmooth_.arm(rate_); fenvSmooth_.arm(rate_);
     env_.restrike(velocity); fenv_.restrike(velocity);
     struck_[0] = fenv_.velocity();
+  }
+  /* All Sound Off (CC 120, 10 Dec): what is still sounding of the notes cut
+     at once, after the keyboard has let them all go - each voice's release,
+     the rings and Orbit tails let-go voices left, the dyad's ghosts, the
+     amp envelope, and the score's voices. Faded over kHushMs rather than
+     dropped in a sample, which would click, and emptied at the end of the
+     block it reaches nought in; a note arriving first empties it at once and
+     plays from silence. The rack's tails - the delay's repeats, the reverb,
+     a Plane's ring on the pair in Mono and Dyad - are the rack's and ring
+     on: emptying every module's lines is a change of its own. */
+  void soundOff() {
+    hushLen_ = std::max(1, static_cast<int>(std::lround(kHushMs * rate_ / 1000)));
+    hushLeft_ = hushLen_;
   }
   // A key gone down: the Envelope's own, on Every note, starts its attack again from where it is.
   void noteDown() {
@@ -646,7 +661,9 @@ class Generator {
   /* Banks for `count` modules of a type beyond what the racks hold, warmed
      on the calling thread (never the audio thread): two a module, one for
      each of the generator's racks. */
-  void warmRack(int kind, int count) const { Rack::warm(rate_, kind, 2 * count); }
+  void warmRack(int kind, int count) const { Rack::warm(rate_, kind, 2 * count, stores_); }
+  // The instrument's own stores, which both racks take from first (plane.h's store says why).
+  void useStores(Rack::Stores* stores) { stores_ = stores; plane_.useStores(stores); planeH_.useStores(stores); }
   // How many of a type wait for a bank, in either rack.
   int rackWanting(int kind) const { return std::max(plane_.wanting(kind), planeH_.wanting(kind)); }
   /* A further module's setting (R4): the field as `set` names it for a
@@ -1353,6 +1370,9 @@ class Generator {
         l *= g; r *= g; hl *= g; hr *= g;
       }
 
+      // All Sound Off's fade (soundOff), on both hands' sound and the score's before the plane.
+      if (hushLeft_ > 0) { hushNow_ = --hushLeft_ / static_cast<double>(hushLen_); if (hushLeft_ == 0) hushNow_ = 0; }
+      if (hushNow_ != 1) { l *= hushNow_; r *= hushNow_; hl *= hushNow_; hr *= hushNow_; }
       // A hand muted (23 Nov): the lower hand's sound out before the plane, so neither heard nor drawn.
       if (layered && muteNow_[0] != 1) { const double g = muteNow_[0]; l *= g; r *= g; hl *= g; hr *= g; }
 
@@ -1399,6 +1419,7 @@ class Generator {
         if (ctx_.each) eachMatch(1, hbx, hby);
         if (ctx_.moreCount > 0) moreMatch(1, hbx, hby);
         if (muteNow_[1] != 1) { const double g = muteNow_[1]; bx *= g; by *= g; hbx *= g; hby *= g; }
+        if (hushNow_ != 1) { bx *= hushNow_; by *= hushNow_; hbx *= hushNow_; hby *= hushNow_; }
         if (drawB) { bx = hbx; by = hby; }
         if (planeOn) {
           plane_.step(Rack::B, bx, by, true); bx = plane_.x; by = plane_.y;
@@ -1416,7 +1437,7 @@ class Generator {
           sum += scoreVoice(v);
           if (v.env > 0) live++;
         }
-        scored = a_.scoreLevel * sum / 2;
+        scored = a_.scoreLevel * sum / 2 * hushNow_;
         if (live == 0) scoreStruck_ = 0;
       }
 
@@ -1440,6 +1461,7 @@ class Generator {
       }
     }
 
+    if (hushing() && hushLeft_ == 0) hushed();
     for (auto* pool : { &voices_, &voicesB_ }) {
       RingTails* tails = pool == &voices_ ? &tailsA_ : &tailsB_;
       for (std::size_t v = pool->size(); v-- > 0;) {
@@ -2491,6 +2513,31 @@ class Generator {
     Osc osc[3];
   };
   std::array<Ghost, 4> ghosts_ {};
+  // All Sound Off (soundOff): its fade's length and what is left of it, in samples, and the gain this sample.
+  static constexpr double kHushMs = 3;
+  int hushLen_ = 1, hushLeft_ = 0;
+  double hushNow_ = 1;
+  bool hushing() const { return hushLeft_ > 0 || hushNow_ != 1; }
+  // The fade done, or a note come first: everything soundOff names emptied, and the gain back to one.
+  void hushed() {
+    for (auto* pool : { &voices_, &voicesB_ }) {
+      for (auto& v : *pool) retireVoice(v, ctx_);
+      pool->clear();
+    }
+    for (auto* t : { &tailsA_, &tailsB_ }) {
+      for (auto& tail : t->list)
+        if (ctx_.spareRings.size() < ctx_.spareRings.capacity()) ctx_.spareRings.push_back(std::move(tail.ring));
+      t->list.clear();
+    }
+    for (auto& t : orbitTails_) t.clear();
+    for (auto& unit : more_) for (auto& h : unit) h.tails.clear();
+    for (auto& g : ghosts_) { g.x = 1; g.now = 0; }
+    env_.reset(0); fenv_.reset(0);
+    for (auto& v : score_) { v.env = 0; v.attacking = false; }
+    scoreStruck_ = 0;
+    hushLeft_ = 0;
+    hushNow_ = 1;
+  }
   // A ghost made: in a free place, or over the quietest, whose drop is the least.
   void ghost(Ghost::Where where, double ratio, double phase, double gain, const Osc& a, const Osc& b, const Osc& c) {
     if (!(std::fabs(gain) > 1e-6)) return;
@@ -2566,6 +2613,7 @@ class Generator {
   VcfState vcfL_, vcfR_;
   std::vector<Voice> voices_, voicesB_;
   RingTails tailsA_, tailsB_;  // each layer's rings let go, heard out on the left (16 Nov)
+  Rack::Stores* stores_ = nullptr;
   Rack plane_;
   Rack planeH_;  // what is heard, set and ticked as plane_ is (16 Nov)
   // The further modules' tones (R4), by slot, each hand's, which both racks read; and their pushes this sample.

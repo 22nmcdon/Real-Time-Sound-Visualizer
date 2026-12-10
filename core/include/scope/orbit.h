@@ -340,9 +340,16 @@ inline Cplx orbitRing(const OrbitSettings& s, OrbitState& st, double noteHz, dou
   const double f0 = st.hz;
   Cplx wet = 0;
   for (int k = 1; k <= kOrbitModes; k++) {
-    if (k * f0 >= nyq) break;
     const double high = k > 4 ? s.highW : 1;
-    if (high <= 0) break;
+    /* A mode at or past 0.49 of the rate, or one of the upper four the
+       governor has taken out, is not run - and its ring emptied (10 Dec),
+       with every mode above it: until then it was left as it stood, and a
+       note bent or glided back down under the limit, or the upper four given
+       back, rang it on from the moment it was skipped. */
+    if (k * f0 >= nyq || high <= 0) {
+      for (int j = 2 * k - 2; j < 2 * kOrbitModes; j++) st.y[static_cast<std::size_t>(j)] = 0;
+      break;
+    }
     Cplx& a = st.y[static_cast<std::size_t>(2 * k - 2)];
     Cplx& b = st.y[static_cast<std::size_t>(2 * k - 1)];
     a = g * z + pole(k * f0 + s.splitHz) * a;
