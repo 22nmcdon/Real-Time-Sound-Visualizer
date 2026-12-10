@@ -208,7 +208,13 @@ def round30():
     for k in ("C5", "C#5", "D5", "B6"): check("sweep flags %s at the player" % k, bool(ck["known_flag_at_player"][k]), json.dumps(ck["known_flag_at_player"][k]))
     check("sweep's null: with the paths an octave away the four do not flag", not any(ck["null_paths_an_octave_away"].values()), json.dumps(ck["null_paths_an_octave_away"]))
     check("sweep flags the C6 splice on the hammer as it was, not crossfaded", "C6" in ck["splice_contact_flags_as_is"] and not ck["splice_contact_flags_crossfaded"], "as is %s, crossfaded %s" % (ck["splice_contact_flags_as_is"], ck["splice_contact_flags_crossfaded"]))
-    check("the flagged keys are in the trill player", page.count("(flagged)</option>") == len(F["points"]["player"]["flagged"]), "%d options for %d keys" % (page.count("(flagged)</option>"), len(F["points"]["player"]["flagged"])))
+    # round 31's sweep (piano31/flags31.json): the keys the owner's ear confirmed flag at the player, and F7, which the ear cleared,
+    # does not under the corrected rule (its null: round 30's rule, which flagged it); the trill player holds round 31's list
+    G = json.load(open(os.path.join(LOB, "piano31", "flags31.json")))["points"]["player"]["base"]["flagged"]
+    for k in ("D2", "C5", "E6", "F#6", "B6"): check("round 31's sweep flags %s at the player (the ear confirmed it)" % k, k in G, json.dumps(G.get(k)))
+    check("round 31's sweep no longer flags F7 (the ear cleared it)", "F7" not in G, json.dumps(G.get("F7")))
+    check("F7 check's null: round 30's rule flagged it", "F7" in F["points"]["player"]["flagged"], json.dumps(F["points"]["player"]["flagged"].get("F7")))
+    check("the flagged keys are in the trill player", page.count("(flagged)</option>") == len(G), "%d options for %d keys" % (page.count("(flagged)</option>"), len(G)))
     # the page's script parses (round 30 found a comment that had swallowed the end of a function); its null, the script cut short
     import re
     js = re.findall(r"<script[^>]*>(.*?)</script>", page, flags=re.S)[-1]

@@ -15,7 +15,50 @@ The owner, on the sweep's flagged keys:
 The ear confirmed D2 (the strongest yet), C5 (less than before), F#6 and B6 (a little), and heard E6 as quieter; it cleared B5 and F7.
 Everything here was measured on our own model; nothing is fitted to any recording.
 
-@@SWEEP@@
+## 0. The sweep, corrected by the ear, and run with each switch
+
+Round 30's sweep (`sweep31.py`) gains the **release**: the whole sound after key-up, no pedal, held 0.5 s. It is read as the time to
+fall 20 dB and how far it has fallen 150 ms after. A line fitted to the decay, tried first, read the damper's landing (about 100 ms after
+key-up) as part of a slow slope.
+
+The rule changes in two ways:
+- **The onset no longer flags a key alone:** F7, its one such flag, the ear heard as right.
+- **The release joins the heard measures:** alone, and by its steps, which is how the damper's edge shows.
+
+**B5 still flags.** The ear cleared it, but its numbers (board -2.3 and room -3.1 spreads, with more thud) are stronger than B6's, which
+the ear kept. No threshold on these measures parts them, so it stays listed, and that is a known false alarm.
+
+**Round 30's "decay" was wrong for damped keys.** Its notes were let go after 0.9 s, so for damped keys the fundamental's decay included
+the damper. That is why it read C6 to E6 at 0.8-1.0 s against F6 up at 2.0 s. Held throughout, they decay alike. Its decay flags in the
+bass (C1, C2, C#2) may be the same artefact. The decay now reads the same way and is kept for the figure.
+
+**Against the ear, at the player, the base flags all five it confirmed:**
+- **D2:** board -2.2 spreads, with more onset;
+- **C5:** board -3.3;
+- **E6:** the quickest release of the keyboard's top, -3.2 spreads; its loudness is +5.0, louder rather than quieter by the meter;
+- **F#6:** loudness -10.7;
+- **B6:** room -2.0.
+
+F7 is no longer flagged, and **F6 is flagged as the damper's step** (+0.73 in log10 of the time to fall 20 dB). The player has 33 keys,
+the audience 27.
+
+**Each switch against the sweep** (keys flagged at the player, base 33):
+
+| Switch on | Keys | Clears | Adds |
+|---|---|---|---|
+| C2-C4 fill, half | 34 | D2's board flag; loudness flags at C6, F#5, F#7, A#7 | D2 now loud, C#2, A1, E3 loud, A#4 and D4 board |
+| C2-C4 fill, full | 35 | D2's and D3's board flags, C#2's room flag; the treble loudness flags | D2 loud and thuddy, A#0, C1, C2, C#2, F1 release or decay, ... |
+| the break blended | 33 | D2's board flag, D#2's brightness | C#2 and E2 loudness, C2 and B4 thud, A#4 and D4 board |
+| dampers tapered 0.6 s | 33 | none | none |
+| dampers tapered 1.5 s | 34 | none | E6's release as a step, F1's release |
+| dampers tapered 4 s | 35 | E6's release alone | A#0 and A1 decay, C2 and F1 release |
+| F#6 trimmed (and with the fall eased) | 32 | F#6's loudness | none |
+| the room moving | 29 | A4's room flag; loudness at C6, F#5, F#7, A#7, B7 | F1's release |
+
+**Flags far from a switch's reach are not its doing.** Each measure's threshold is its spread over the whole keyboard, so a switch that
+moves one register moves the threshold everywhere, and keys near it flip: A#0's decay under a damper change in the treble, A#4's and D4's
+board under a fill at D2 and D3. The full lists are in `flags31.json`. At the audience (base 27) the fills add 5 to 8 keys, the blend
+2, the tapers clear D6's and D#6's release flags, and F#6's trim is neutral there.
 
 ## 1. D2: the bass bridge's break
 
@@ -55,7 +98,21 @@ break between the bass and the tenor is where real pianos are hardest to make ev
   stronger at the player (-32.8 and -36.2); D#2's peak is shared out. It is a change to the drive, like round 27's C5 from its
   neighbours' places: not a law of any piano, a way to make the break less abrupt.
 
-@@D2TABLE@@
+**What each does at the player** (the board path at the fundamental, both ears' power, dB; loudness, LUFS; thud over body, string solo):
+
+| | C#2 | D2 | D#2 | E2 | D3 | loudness C#2 | D2 | D#2 | D3 | thud D2 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| base | -38 | **-44** | -14 | -20 | -46 | -24.6 | **-24.3** | -24.2 | -23.3 | 4 |
+| fill, half | -37 | -39 | -13 | -19 | -41 | -23.4 | -21.8 | -23.3 | -22.6 | 1 |
+| fill, full | -36 | -35 | -12 | -19 | -36 | -22.0 | **-17.7** | -22.1 | -20.7 | -4 |
+| break blended | -36 | **-34** | -18 | -22 | -46 | -26.9 | -25.4 | -25.7 | -23.3 | -1 |
+
+The fill lifts D2's fundamental, and with it **D2's loudness**: +2.5 dB at half and **+6.6 dB at full**. The sweep then flags D2 as
+too loud, because a bass note's loudness is mostly its fundamental here. So the full fill is too much for D2 as a whole note; half, or
+the fill with D2's trim taken down by what it adds, is the reasonable form. The break's blend lifts D2's fundamental 10 dB and leaves its
+loudness near its neighbours' (-25.4 against -24.2 and -24.9). D2's thud over its body falls from 4 to -1. D#2's peak gives some of
+itself up (-14 to -18), and C#2 ends 2.3 dB quieter. **On the numbers, the blend is the better of the two for D2; the fill is the one
+for D3** (lifted 10 dB at full, its loudness +2.6). Each is in the blind, on low voicings through the break.
 
 **The rest of C2 to C4** that the sweep flagged:
 
@@ -94,7 +151,20 @@ eased towards the undamped string's by the same share. The felt still takes more
 within 3 to 4 dB of E6 held over the first 250 ms. E6 is still damped and F6 still not, but the edge becomes a slope over the top
 damped octave.
 
-@@RELEASE@@
+**The release at the player, the whole sound** (time to fall 20 dB after key-up, s; fallen 150 ms after, dB):
+
+| | C6 | C#6 | D6 | D#6 | E6 | **F6** | F#6 | G6 | G#6 |
+|---|---|---|---|---|---|---|---|---|---|
+| as is | 0.16 / 14 | 0.24 / 13 | 0.31 / 12 | 0.24 / 13 | **0.16 / 15** | **0.86 / 3** | 0.60 / 8 | 0.98 / -2 | 0.80 / 4 |
+| taper 0.6 s | 0.24 / 13 | 0.24 / 12 | 0.31 / 12 | 0.31 / 10 | 0.16 / 15 | 0.86 / 3 | 0.60 / 8 | 0.98 / -2 | 0.80 / 4 |
+| taper 1.5 s | 0.31 / 13 | 0.31 / 12 | 0.31 / 11 | 0.39 / 7 | 0.16 / 14 | 0.86 / 3 | 0.60 / 8 | 0.98 / -2 | 0.80 / 4 |
+| taper 4 s | 0.38 / 12 | 0.39 / 10 | 0.39 / 11 | 0.47 / 6 | 0.31 / 14 | 0.86 / 3 | 0.60 / 8 | 0.98 / -2 | 0.80 / 4 |
+
+The taper lengthens C6 to D#6's release step by step: D#6 falls 6 dB in 150 ms at 4 s, against 13 as is. **E6 resists.** Even
+tapered to 4 s it falls 14 dB in 150 ms, because, held, E6 itself drops about 16 dB in that stretch: its strings' two-stage decay and
+beating dip there, while F6's rise. So part of the edge between E6 and F6 is how their unisons happen to beat, not their dampers. A
+tapered damper softens it; it cannot remove that part. The next thing to try there is E6's unison detuning, which this round did not
+touch.
 
 **E6 "quieter".** By loudness at mf, E6 is not quieter than its neighbours at the player: -28.2 LUFS against -29.4 (D#6) and -30.0
 (F6). It is at the audience (-29.3 against -21.2 and -19.4), where every treble key's level swings by 6 dB or more. Played briefly, E6
@@ -126,7 +196,10 @@ one notch, and a seed of its own only moved the notches elsewhere. **The moving 
 cosine), as if the listener leaned a few centimetres. A note in one draw's notch is not in it for long, and its average is the two
 draws' mean power. Its cost is a second room, about 1 per cent of a core.
 
-@@ROOM@@
+**Against the sweep:** at the player it clears 5 loudness flags in the treble and A4's room flag, and adds F1's release (a threshold
+flip). B6's onset over its tail falls from 9.1 to 8.6 dB (+1.0 to +0.7 spreads), a little. The room's path in the sweep is measured by
+an impulse, which a moving room has no single answer to. So the sweep reuses the base's paths under this switch, and B6's room flag
+stays by construction: its effect is read on the onset only. The ear is the judge of this one.
 
 ## 5. The page
 

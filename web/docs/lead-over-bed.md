@@ -2116,3 +2116,24 @@ halves C#5's standout.
 
 On the page: both ball sizes at each point, the room's seed as a probe, and A#6-B6 and B6-C7 in the trill player. There is no
 blind, since nothing new is proposed for the base.
+
+## Round 31 of the piano
+
+11 Dec. Nothing under `core/` or `web/scope.html` moved. The write-up is `web/docs/listening/lead-over-bed/piano31/README.md`.
+
+The owner listened through the sweep's flags. They confirmed D2 (the strongest yet), C5, E6, F#6 and B6, and cleared B5 and F7. They
+also asked why everything from F6 up rings after release when E6 and below cut off at once. The sweep gained the release, dropped the
+onset as a flag on its own, and now flags all five confirmed keys and not F7.
+
+- **D2 is the last string on our bass bridge,** with D#2 the first on the long one. From the bass bridge's end the board answers D2's
+  fundamental about 30 dB under D#2's. There are two switches. The C2-C4 fill (round 28's, over the owner's range) lifts D2 and D3 about
+  10 dB but makes D2 6.6 dB louder at full. The break's blend lifts D2's fundamental 10 dB with its loudness kept; on the numbers it is
+  the better fix for D2, and the fill the better for D3.
+- **E6 is our last damped string,** and every damper from C4 up stopped its string in the same 0.12 s. A taper of the top damped
+  octave (0.6, 1.5 and 4 s) lengthens C6 to D#6's release step by step. E6 resists, because its own strings' beating dips just after
+  its release while F6's rise; part of the edge is that, not the dampers.
+- **F#6 is 4.2 dB under its neighbours,** and a trim brings it level. By the meter, the treble falls more gently than the middle, so the
+  steeper fall the ear hears is offered as a ladder (1 or 2 dB an octave over C6). E6 measures no quieter; its cut-off is the suspect.
+- **The room moving** (two draws of the tail crossfaded at 0.4 Hz) clears five treble loudness flags and eases B6 a little.
+
+All of it is on the page as switches, the sweep with each switch, a release player and a blind of each change.
