@@ -58,6 +58,7 @@ struct Sw {
   double a2Db = 0, a3Db = 0;                 // round 32: A2's and A3's plain levels (dB), from the next note
   double roomSeed = 0;      // round 30: the room's tail drawn from this seed (0 the shipped one, which differs by point); at once, the room's sound so far let go
   double boardLoss = 1;     // round 29: the board's modes near 500-600 Hz given this many times their loss (a raised-cosine window, 380-760 Hz), each mode's power kept; at once
+  int boardLow33 = 0;       // round 33: the board's modes under 350 Hz (fading out by 500) given 2, 3 or 5 times their loss (rungs 1-3), their drive and radiation as they were; at once
   int bridge33 = 0;         // round 33: the bridge (piano2.h's bridgeAlt) - its conductance falling with frequency, the same law at every key in place of round 10's bass share, each string's horizontal polarisation on its other direction; 1, 2, 3 the prompt stage at that many times the usual coupling; the coupling at once on sounding voices, the polarisations from the next note
   int ear = 0;              // round 33: which listening point is heard - 0 the one the engine was made at, 1 the other (player and audience swapped), crossfaded over 0.3 s; at once, notes sounding
   int hammer29 = 0;         // round 29: the hammer's felt from C6 up - 1 carried on from B5's (the research hammer's slope from C5 to B5), 2 that crossfaded into round 15's refit by G6; at the next note-on     // round 28: a diagnosis - each voice a unit impulse into the board at its key's place, so the render is the board-to-ear path
@@ -411,6 +412,22 @@ rep("    double mono = 0, kn = 0, knR = 0, fin = 0,", "    double voice33 = 0;  
 rep("      double yv0 = l.v->step();", "      double yv0 = l.v->step(); voice33 += yv0;")
 rep("    ctl->out[static_cast<std::size_t>(i - ctl->from) * 2] = static_cast<float>((M + S) * 0.004);",
     "    if (SW.solo == 6) { M = voice33; S = 0; }   // Round 33: the voices' raw bridge force\n    ctl->out[static_cast<std::size_t>(i - ctl->from) * 2] = static_cast<float>((M + S) * 0.004);")
+
+# Round 33's board (switch 40): the low modes' loss raised, through round 29's machinery (each mode's pole radius to the power of its loss
+# factor's scale); unlike round 29's, its gains are left as they were - a mode's drive and radiation do not change with its loss, so a
+# lossier mode rings less and radiates less in all - with both ears' weights alike.
+rep("  auto applyLoss29 = [&](double X) {   // Round 29: eta times 1 + (X - 1) w(f), w a raised cosine full from 460 to 640 Hz, nought under 380 and over 760\n",
+    """  std::vector<double> mLr29_b = mLr_b, mLi29_b = mLi_b, mRr29_b = mRr_b, mRi29_b = mRi_b; int low33at = 0;   // Round 33: the other ear's weights as made, and the board's low rung applied
+  // Round 33: the low modes' loss scale, by rung (1 none, 2, 3, 5), full under 350 Hz and falling by a raised cosine to nothing at 500.
+  auto low33 = [&](double f) { const double X = SW.boardLow33 == 1 ? 2.0 : SW.boardLow33 == 2 ? 3.0 : SW.boardLow33 == 3 ? 5.0 : 1.0;
+    const double w = f < 350 ? 1.0 : f < 500 ? 0.5 + 0.5 * std::cos(3.14159265358979323846 * (f - 350) / 150) : 0.0; return 1 + (X - 1) * w; };
+  auto applyLoss29 = [&](double X) {   // Round 29: eta times 1 + (X - 1) w(f), w a raised cosine full from 460 to 640 Hz, nought under 380 and over 760
+""")
+rep("      const double sc = 1 + (X - 1) * w, r = std::pow(r29[i], sc), c = std::sqrt((1 - r * r) / (1 - r29[i] * r29[i]));",
+    "      const double sc29 = 1 + (X - 1) * w, sc = sc29 * (SW.boardLow33 ? low33(f) : 1.0), r = std::pow(r29[i], sc), r9 = std::pow(r29[i], sc29), c = std::sqrt((1 - r9 * r9) / (1 - r29[i] * r29[i]));   // Round 33: and the low modes' (round 29's power kept for its own scale only: a mode's gains are its drive and radiation, which its loss does not change)")
+rep("      if (i < mLr.size()) { mLr[i] = mLr29[i] * c; mLi[i] = mLi29[i] * c; mRr[i] = mRr29[i] * c; mRi[i] = mRi29[i] * c; }\n    }\n    loss29 = X; };",
+    "      if (i < mLr.size()) { mLr[i] = mLr29[i] * c; mLi[i] = mLi29[i] * c; mRr[i] = mRr29[i] * c; mRi[i] = mRi29[i] * c; }\n      if (i < mLr_b.size()) { mLr_b[i] = mLr29_b[i] * c; mLi_b[i] = mLi29_b[i] * c; mRr_b[i] = mRr29_b[i] * c; mRi_b[i] = mRi29_b[i] * c; }   // Round 33\n    }\n    loss29 = X; low33at = SW.boardLow33; };")
+rep("if (SW.boardLoss != loss29) applyLoss29(SW.boardLoss);", "if (SW.boardLoss != loss29 || SW.boardLow33 != low33at) applyLoss29(SW.boardLoss);")
 
 # after the loop: nothing is reached; the file's end is the coroutine's
 i = s.index("  const double work = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();")

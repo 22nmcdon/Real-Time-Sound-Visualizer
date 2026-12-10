@@ -74,6 +74,7 @@ EXPORT(setSwitch) void setSwitch(int id, double v) {
     case 36: s.a2Db = v; break;           case 37: s.a3Db = v; break;
     case 38: s.ear = i; break;
     case 39: s.bridge33 = i; break;
+    case 40: s.boardLow33 = i; break;
     default: break;
   }
 }

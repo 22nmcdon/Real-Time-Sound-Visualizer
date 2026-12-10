@@ -96,6 +96,7 @@ struct Sw {
   double a2Db = 0, a3Db = 0;                 // round 32: A2's and A3's plain levels (dB), from the next note
   double roomSeed = 0;      // round 30: the room's tail drawn from this seed (0 the shipped one, which differs by point); at once, the room's sound so far let go
   double boardLoss = 1;     // round 29: the board's modes near 500-600 Hz given this many times their loss (a raised-cosine window, 380-760 Hz), each mode's power kept; at once
+  int boardLow33 = 0;       // round 33: the board's modes under 350 Hz (fading out by 500) given 2, 3 or 5 times their loss (rungs 1-3), their drive and radiation as they were; at once
   int bridge33 = 0;         // round 33: the bridge (piano2.h's bridgeAlt) - its conductance falling with frequency, the same law at every key in place of round 10's bass share, each string's horizontal polarisation on its other direction; 1, 2, 3 the prompt stage at that many times the usual coupling; the coupling at once on sounding voices, the polarisations from the next note
   int ear = 0;              // round 33: which listening point is heard - 0 the one the engine was made at, 1 the other (player and audience swapped), crossfaded over 0.3 s; at once, notes sounding
   int hammer29 = 0;         // round 29: the hammer's felt from C6 up - 1 carried on from B5's (the research hammer's slope from C5 to B5), 2 that crossfaded into round 15's refit by G6; at the next note-on     // round 28: a diagnosis - each voice a unit impulse into the board at its key's place, so the render is the board-to-ear path
@@ -696,16 +697,21 @@ Gen engineRun(Ctl* ctl) {
   std::vector<double> r29, w29, gm29 = board.gm, gs29 = board.gs, gl29 = board.gl, gr29 = board.gr, mLr29 = mLr, mLi29 = mLi, mRr29 = mRr, mRi29 = mRi;
   for (std::size_t i = 0; i < board.m.size(); i++) { r29.push_back(std::hypot(board.m.pr[i], board.m.pi[i])); w29.push_back(std::atan2(board.m.pi[i], board.m.pr[i])); }
   double loss29 = 1;
+  std::vector<double> mLr29_b = mLr_b, mLi29_b = mLi_b, mRr29_b = mRr_b, mRi29_b = mRi_b; int low33at = 0;   // Round 33: the other ear's weights as made, and the board's low rung applied
+  // Round 33: the low modes' loss scale, by rung (1 none, 2, 3, 5), full under 350 Hz and falling by a raised cosine to nothing at 500.
+  auto low33 = [&](double f) { const double X = SW.boardLow33 == 1 ? 2.0 : SW.boardLow33 == 2 ? 3.0 : SW.boardLow33 == 3 ? 5.0 : 1.0;
+    const double w = f < 350 ? 1.0 : f < 500 ? 0.5 + 0.5 * std::cos(3.14159265358979323846 * (f - 350) / 150) : 0.0; return 1 + (X - 1) * w; };
   auto applyLoss29 = [&](double X) {   // Round 29: eta times 1 + (X - 1) w(f), w a raised cosine full from 460 to 640 Hz, nought under 380 and over 760
     for (std::size_t i = 0; i < board.m.size(); i++) {
       const double f = board.m.f[i]; double w = 0;
       if (f > 380 && f < 760) w = f < 460 ? 0.5 - 0.5 * std::cos(3.14159265358979323846 * (f - 380) / 80) : f > 640 ? 0.5 + 0.5 * std::cos(3.14159265358979323846 * (f - 640) / 120) : 1.0;
-      const double sc = 1 + (X - 1) * w, r = std::pow(r29[i], sc), c = std::sqrt((1 - r * r) / (1 - r29[i] * r29[i]));
+      const double sc29 = 1 + (X - 1) * w, sc = sc29 * (SW.boardLow33 ? low33(f) : 1.0), r = std::pow(r29[i], sc), r9 = std::pow(r29[i], sc29), c = std::sqrt((1 - r9 * r9) / (1 - r29[i] * r29[i]));   // Round 33: and the low modes' (round 29's power kept for its own scale only: a mode's gains are its drive and radiation, which its loss does not change)
       board.m.pr[i] = r * std::cos(w29[i]); board.m.pi[i] = r * std::sin(w29[i]);
       board.gm[i] = gm29[i] * c; board.gs[i] = gs29[i] * c; board.gl[i] = gl29[i] * c; board.gr[i] = gr29[i] * c;
       if (i < mLr.size()) { mLr[i] = mLr29[i] * c; mLi[i] = mLi29[i] * c; mRr[i] = mRr29[i] * c; mRi[i] = mRi29[i] * c; }
+      if (i < mLr_b.size()) { mLr_b[i] = mLr29_b[i] * c; mLi_b[i] = mLi29_b[i] * c; mRr_b[i] = mRr29_b[i] * c; mRi_b[i] = mRi29_b[i] * c; }   // Round 33
     }
-    loss29 = X; };
+    loss29 = X; low33at = SW.boardLow33; };
   if (bBass) for (auto* bd : { &board, &knockBoard }) for (std::size_t i = 0; i < bd->m.size(); i++) if (bd->m.f[i] < 70) bd->gm[i] *= 0.3;
   std::unique_ptr<piano5::SideBound> bound;
   if (e1 || e2) bound = std::make_unique<piano5::SideBound>(fs, e2 ? 10.0 : 6.0);
@@ -755,7 +761,7 @@ Gen engineRun(Ctl* ctl) {
       if (ear33 && (SW.ear ? 1 : 0) != earGoal) {   // Round 33: the ear asked for; before any sample at once, else the incoming one put back to silence unless still heard
         const int g = SW.ear ? 1 : 0;
         if (i == 0) earW = g; else if (earW == (g ? 0.0 : 1.0)) earSilence(g);
-        earGoal = g; } if (SW.boardLoss != loss29) applyLoss29(SW.boardLoss); if (SW.roomMove && !made31 && rm15) { room15b = room15; room15b.make(fs, ls30, 3u); made31 = true; } if (SW.roomSeed != seed30 && rm15) { seed30 = SW.roomSeed; room15.make(fs, ls30, seed30 > 0 ? static_cast<uint32_t>(seed30) : (atPlayer ? 0x51ED270Bu : 0x2545F491u)); } }   // Round 26: the block is made; the next resumes here, with the switches as they now are (round 29: and the board's loss, when moved)
+        earGoal = g; } if (SW.boardLoss != loss29 || SW.boardLow33 != low33at) applyLoss29(SW.boardLoss); if (SW.roomMove && !made31 && rm15) { room15b = room15; room15b.make(fs, ls30, 3u); made31 = true; } if (SW.roomSeed != seed30 && rm15) { seed30 = SW.roomSeed; room15.make(fs, ls30, seed30 > 0 ? static_cast<uint32_t>(seed30) : (atPlayer ? 0x51ED270Bu : 0x2545F491u)); } }   // Round 26: the block is made; the next resumes here, with the switches as they now are (round 29: and the board's loss, when moved)
     const double t = i / fs;
     bool changed = false;
     while (nextPedal < pedals.size() && pedals[nextPedal].t <= t) {
