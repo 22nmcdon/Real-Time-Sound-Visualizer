@@ -336,17 +336,17 @@
   "ok": true,
   "detail": "room -1.5, board -3.6 dB (must not read as a notch)"
  },
- "the page sends the accepted base (hammer crossfaded, dampers tapered 1.5 s)": {
+ "the page sends the accepted base (hammer crossfaded, dampers tapered 1.5 s, bridge x2, board x3)": {
   "ok": true,
   "detail": "found"
  },
  "the page offers no switch outside this round's list": {
   "ok": true,
-  "detail": "offered ['board', 'bridge', 'point', 'solo']"
+  "detail": "offered ['ladder34', 'point', 'solo']"
  },
  "switch-list check's null: a page with an old switch put back fails it": {
   "ok": true,
-  "detail": "offered ['board', 'bridge', 'ham29', 'point', 'solo']"
+  "detail": "offered ['ham29', 'ladder34', 'point', 'solo']"
  },
  "the trill pairs are this round's keys": {
   "ok": true,
@@ -720,9 +720,9 @@
   "ok": true,
   "detail": "[{\"type\": \"switch\", \"id\": 38, \"value\": 1}]"
  },
- "page: the bridge and the board change with a key held, no engine started, nothing let go": {
+ "page: round 34's ladder, pressed with a key held, sends its switches, no engine started, nothing let go": {
   "ok": true,
-  "detail": "[[{\"type\": \"switch\", \"id\": 39, \"value\": 2}], [{\"type\": \"switch\", \"id\": 40, \"value\": 2}]]"
+  "detail": "[[{\"type\": \"switch\", \"id\": 44, \"value\": 0.7}, {\"type\": \"switch\", \"id\": 45, \"value\": 1.84}, {\"type\": \"switch\", \"id\": 46, \"value\": 1}, {\"type\": \"switch\", \"id\": 47, \"value\": 2}, {\"type\": \"switch\", \"id\": 49, \"value\": 1}, {\"type\": \"switch\", \"id\": 50, \"value\": 3}, {\"type\": \"switch\", \"id\": 51, \"value\": 1}]"
  },
  "page null: round 32's page reaches neither end": {
   "ok": true,
@@ -809,95 +809,151 @@
   ]
  },
  "_round33_native_cost": {
-  "base idle": 27.578037215789664,
-  "base 16": 46.34331165789742,
-  "candidate idle": 28.001393694735032,
-  "candidate 16": 48.7270028631572
+  "base idle": 28.98587652105466,
+  "base 16": 44.49995684736725,
+  "candidate idle": 27.82119539473761,
+  "candidate 16": 48.50870575789582
+ },
+ "round 34: the ring from the board barely changes with the listening point": {
+  "ok": true,
+  "detail": "0.51 dB"
+ },
+ "round 34 null: the ring from the listener's signal does": {
+  "ok": true,
+  "detail": "1.96 dB"
+ },
+ "round 34: with the dampers to G6, G6 falls 3 dB more after release": {
+  "ok": true,
+  "detail": "+4.5 dB"
+ },
+ "round 34 null: G#6, undamped either way, does not change": {
+  "ok": true,
+  "detail": "+0.0 dB"
+ },
+ "round 34: the cheaper board idles under 0.8 of the base's native cost": {
+  "ok": true,
+  "detail": "22.4% against 28.3%"
+ },
+ "round 34 null: one listener without the modes cut does not": {
+  "ok": true,
+  "detail": "28.8% against 28.3%"
+ },
+ "round 34: the hammer law steps by at most 15 per cent between neighbours": {
+  "ok": true,
+  "detail": "7%"
+ },
+ "round 34 null: the base's hammer steps by over 50 per cent": {
+  "ok": true,
+  "detail": "76%"
+ },
+ "round 34: the dispersion reaches A0's B": {
+  "ok": true,
+  "detail": "1.81e-04"
+ },
+ "round 34 null: the base's falls short": {
+  "ok": true,
+  "detail": "4.10e-05"
+ },
+ "round 34: the tuners' stretch takes A0 under -8 cents": {
+  "ok": true,
+  "detail": "-13.2 cents"
+ },
+ "round 34 null: the base's is barely stretched": {
+  "ok": true,
+  "detail": "-2.4 cents"
+ },
+ "round 34: the smooth tables even the keyboard's loudness (spread under 0.7 of the base's)": {
+  "ok": true,
+  "detail": "3.9 against 8.1"
+ },
+ "round 34 null: the same structure with the base's tables does not": {
+  "ok": true,
+  "detail": "8.9 against 8.1"
  },
  "no underrun while playing: 0 voices, idle": {
-  "ok": true,
-  "detail": "load 40%, 0 underruns in 30.1 s"
+  "ok": false,
+  "detail": "load 35%, 9 underruns in 30.1 s"
  },
  "no underrun while playing: 8 voices, base": {
   "ok": false,
-  "detail": "load 50%, 1 underruns in 30.1 s"
+  "detail": "load 53%, 1 underruns in 30.1 s"
  },
  "no underrun while playing: 16 voices, base": {
   "ok": false,
-  "detail": "load 54%, 15 underruns in 30.2 s"
+  "detail": "load 64%, 15 underruns in 30.2 s"
  },
  "over the default (reported, not held): 32 voices, base": {
   "ok": true,
-  "detail": "load 70%, 0 underruns in 30.0 s"
+  "detail": "load 91%, 1544 underruns in 44.5 s"
  },
  "no underrun while playing: 16 voices, heaviest (new thump, knock at the published time, every onset -6)": {
   "ok": false,
-  "detail": "load 57%, 11 underruns in 30.2 s"
+  "detail": "load 66%, 33 underruns in 30.3 s"
  },
  "over the default (reported, not held): 32 voices, heaviest (new thump, knock at the published time, every onset -6)": {
   "ok": true,
-  "detail": "load 75%, 16 underruns in 30.2 s"
+  "detail": "load 89%, 1449 underruns in 44.3 s"
  },
  "cost null: a stalled thread is counted": {
   "ok": true,
-  "detail": "49 underruns (must be some)"
+  "detail": "60 underruns (must be some)"
  },
  "_cost": [
   {
    "voices": 0,
    "label": "idle",
-   "load_percent": 40.453088719040245,
-   "underruns": 0,
-   "underrun_s": 0.0,
-   "seconds": 30.050200000000004
+   "load_percent": 35.226229265402836,
+   "underruns": 9,
+   "underrun_s": 0.09000000000000008,
+   "seconds": 30.148999999999994
   },
   {
    "voices": 8,
    "label": "base",
-   "load_percent": 50.25300886824324,
+   "load_percent": 52.90730464223638,
    "underruns": 1,
-   "underrun_s": 0.010000000000000009,
-   "seconds": 30.0515
+   "underrun_s": 0.009999999999999898,
+   "seconds": 30.060299999999998
   },
   {
    "voices": 16,
    "label": "base",
-   "load_percent": 54.1582099145423,
+   "load_percent": 63.836480978260866,
    "underruns": 15,
    "underrun_s": 0.15000000000000002,
-   "seconds": 30.174100000000003
+   "seconds": 30.194399999999998
   },
   {
    "voices": 32,
    "label": "base",
-   "load_percent": 69.50153082770271,
-   "underruns": 0,
-   "underrun_s": 0.0,
-   "seconds": 30.041500000000003
+   "load_percent": 91.37090829352046,
+   "underruns": 1544,
+   "underrun_s": 15.439999999999998,
+   "seconds": 44.518100000000004
   },
   {
    "voices": 16,
    "label": "heaviest (new thump, knock at the published time, every onset -6)",
-   "load_percent": 56.97274677723059,
-   "underruns": 11,
-   "underrun_s": 0.10999999999999999,
-   "seconds": 30.163200000000003
+   "load_percent": 65.58614893437077,
+   "underruns": 33,
+   "underrun_s": 0.32999999999999996,
+   "seconds": 30.348300000000002
   },
   {
    "voices": 32,
    "label": "heaviest (new thump, knock at the published time, every onset -6)",
-   "load_percent": 74.82476191338354,
-   "underruns": 16,
-   "underrun_s": 0.16000000000000003,
-   "seconds": 30.2102
+   "load_percent": 88.78922940134007,
+   "underruns": 1449,
+   "underrun_s": 14.49,
+   "seconds": 44.3486
   },
   {
    "voices": 8,
    "label": "null: five blocks made 60 ms late",
-   "load_percent": 49.02217511432927,
-   "underruns": 49,
-   "underrun_s": 0.49,
-   "seconds": 10.499
+   "load_percent": 54.92938701923076,
+   "underruns": 60,
+   "underrun_s": 0.5999999999999999,
+   "seconds": 10.603200000000001
   }
  ]
 }
