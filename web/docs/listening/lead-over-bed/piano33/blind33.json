@@ -1,0 +1,86 @@
+{
+ "groups": [
+  {
+   "title": "Blind, the bass, held notes and a voicing, at the player",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind33-bs-pl-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind33-bs-pl-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind33-bs-pl-c.mp3"
+    }
+   ]
+  },
+  {
+   "title": "Blind, staccato low notes and a line around C5, at the player",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind33-bd-pl-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind33-bd-pl-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind33-bd-pl-c.mp3"
+    }
+   ]
+  },
+  {
+   "title": "Blind, the bass, held notes and a voicing, at the audience",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind33-bs-au-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind33-bs-au-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind33-bs-au-c.mp3"
+    }
+   ]
+  },
+  {
+   "title": "Blind, staccato low notes and a line around C5, at the audience",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind33-bd-au-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind33-bd-au-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind33-bd-au-c.mp3"
+    }
+   ]
+  }
+ ],
+ "key": [
+  "The bass, held notes and a voicing, at the player, A: the bridge at x2",
+  "The bass, held notes and a voicing, at the player, B: the bridge at x2",
+  "The bass, held notes and a voicing, at the player, C: the base",
+  "Staccato low notes and a line around c5, at the player, A: the board's low modes at x3",
+  "Staccato low notes and a line around c5, at the player, B: the base",
+  "Staccato low notes and a line around c5, at the player, C: the base",
+  "The bass, held notes and a voicing, at the audience, A: the base",
+  "The bass, held notes and a voicing, at the audience, B: the bridge at x2",
+  "The bass, held notes and a voicing, at the audience, C: the bridge at x2",
+  "Staccato low notes and a line around c5, at the audience, A: the base",
+  "Staccato low notes and a line around c5, at the audience, B: the base",
+  "Staccato low notes and a line around c5, at the audience, C: the board's low modes at x3"
+ ]
+}

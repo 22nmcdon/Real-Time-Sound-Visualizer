@@ -342,19 +342,19 @@
  },
  "the page offers no switch outside this round's list": {
   "ok": true,
-  "detail": "offered ['a2', 'c5', 'move', 'point', 'solo', 'treble']"
+  "detail": "offered ['board', 'bridge', 'point', 'solo']"
  },
  "switch-list check's null: a page with an old switch put back fails it": {
   "ok": true,
-  "detail": "offered ['a2', 'c5', 'ham29', 'move', 'point', 'solo', 'treble']"
+  "detail": "offered ['board', 'bridge', 'ham29', 'point', 'solo']"
  },
  "the trill pairs are this round's keys": {
   "ok": true,
-  "detail": "keys [44, 45, 46, 56, 57, 71, 72, 73, 74, 88, 89, 90, 91, 94, 95, 96]"
+  "detail": "keys [44, 45, 46, 56, 57, 59, 60, 71, 72, 73, 74]"
  },
  "trill check's null: a page with an old pair put back fails it": {
   "ok": true,
-  "detail": "keys [37, 38, 44, 45, 46, 56, 57, 71, 72, 73, 74, 88, 89, 90, 91, 94, 95, 96]"
+  "detail": "keys [37, 38, 44, 45, 46, 56, 57, 59, 60, 71, 72, 73, 74]"
  },
  "averaged table playerA5 is not its point's own": {
   "ok": true,
@@ -620,90 +620,284 @@
   "ok": true,
   "detail": "largest difference 0.0874 (must exceed 2.7e-08)"
  },
+ "headroom: ten notes ff under the pedal peak under 0 dBFS on the page's path, player": {
+  "ok": true,
+  "detail": "-1.00 dBFS"
+ },
+ "headroom null: the same chord on the raw path goes over 0 dBFS, player": {
+  "ok": true,
+  "detail": "+10.8 dBFS"
+ },
+ "headroom: ten notes ff under the pedal peak under 0 dBFS on the page's path, audience": {
+  "ok": true,
+  "detail": "-1.00 dBFS"
+ },
+ "headroom null: the same chord on the raw path goes over 0 dBFS, audience": {
+  "ok": true,
+  "detail": "+17.8 dBFS"
+ },
+ "headroom: where nothing is limited the page plays the engine times a half, 63 samples late": {
+  "ok": true,
+  "detail": "largest difference 2.91e-11, within 1.4e-08"
+ },
+ "headroom null: the raw path is not the half": {
+  "ok": true,
+  "detail": "largest difference 0.272 (must exceed 1.4e-08)"
+ },
+ "ear: the other point's ear, steady, is the engine made there, mid player": {
+  "ok": true,
+  "detail": "largest difference 0"
+ },
+ "ear null: not switched, it differs, player": {
+  "ok": true,
+  "detail": "largest difference 0.343"
+ },
+ "ear: the other point's ear, steady, is the engine made there, mid audience": {
+  "ok": true,
+  "detail": "largest difference 0"
+ },
+ "ear null: not switched, it differs, audience": {
+  "ok": true,
+  "detail": "largest difference 0.343"
+ },
+ "ear: the other point's ear, steady, is the engine made there, top player": {
+  "ok": true,
+  "detail": "largest difference 0"
+ },
+ "ear: the other point's ear, steady, is the engine made there, top audience": {
+  "ok": true,
+  "detail": "largest difference 0"
+ },
+ "ear: the other point's ear, steady, is the engine made there, chord player": {
+  "ok": true,
+  "detail": "largest difference 0"
+ },
+ "ear: the other point's ear, steady, is the engine made there, chord audience": {
+  "ok": true,
+  "detail": "largest difference 0"
+ },
+ "ear: a held chord sounds as the audience's own after the change there": {
+  "ok": true,
+  "detail": "+0.03 dB"
+ },
+ "ear: ... and as the player's own after the change back": {
+  "ok": true,
+  "detail": "-0.04 dB"
+ },
+ "ear null: a new engine at the change (the old way) is far under": {
+  "ok": true,
+  "detail": "-42.4 dB"
+ },
+ "ear: no gap in the crossfade at 1.45 s": {
+  "ok": true,
+  "detail": "quietest 10 ms -1.6 dB against the quieter point's own"
+ },
+ "ear: no gap in the crossfade at 2.95 s": {
+  "ok": true,
+  "detail": "quietest 10 ms +2.4 dB against the quieter point's own"
+ },
+ "ear null: 20 ms of silence in the crossfade is found": {
+  "ok": true,
+  "detail": "-265.7 dB"
+ },
+ "ear: the worklet with the change scripted matches the native engine": {
+  "ok": true,
+  "detail": "largest difference 4.66e-10, within 5.4e-08"
+ },
+ "ear null: the worklet not switched does not": {
+  "ok": true,
+  "detail": "largest difference 0.194"
+ },
+ "page: A0 plays from the computer's keys and the screen's": {
+  "ok": true,
+  "detail": "keys [21], screen [21]"
+ },
+ "page: C8 plays from the computer's keys and the screen's": {
+  "ok": true,
+  "detail": "keys [108], screen [108]"
+ },
+ "page: changing the listening point with a key held changes the ear, starts no engine, lets go of nothing": {
+  "ok": true,
+  "detail": "[{\"type\": \"switch\", \"id\": 38, \"value\": 1}]"
+ },
+ "page: the bridge and the board change with a key held, no engine started, nothing let go": {
+  "ok": true,
+  "detail": "[[{\"type\": \"switch\", \"id\": 39, \"value\": 2}], [{\"type\": \"switch\", \"id\": 40, \"value\": 2}]]"
+ },
+ "page null: round 32's page reaches neither end": {
+  "ok": true,
+  "detail": "low False, high False"
+ },
+ "page null: round 32's page starts a new engine at a point change": {
+  "ok": true,
+  "detail": "[{\"type\": \"engine\", \"model\": \"base+phantom+duplex+refl+vrange+d+i+eta2+alloc+plate=24+voiced+cs=s1+kn=-20+dhp+dry=-30.39+bd=0.012+rad=sg+mic=audR+kp+hb=1200+occ+lid12=open+kk=8.41+offs=0.17+smooth+smb"
+ },
+ "page null: round 32's page has neither switch": {
+  "ok": true,
+  "detail": "[]"
+ },
+ "round 33: measure33's nulls": {
+  "ok": true,
+  "detail": "ISO 226, loudness, decay"
+ },
+ "round 33: two stages at every key A0-C4 with the bridge at rung 2": {
+  "ok": true,
+  "detail": "failing: []"
+ },
+ "round 33 null: the base fails at most of them": {
+  "ok": true,
+  "detail": "33 of 40 fail"
+ },
+ "round 33: no step in the held decay C3-A3 (neighbours within a quarter)": {
+  "ok": true,
+  "detail": "largest neighbour ratio 1.11"
+ },
+ "round 33 null: the base steps by more": {
+  "ok": true,
+  "detail": "largest neighbour ratio 1.42"
+ },
+ "round 33: the upper partials keep their fall (the candidate over the base, median)": {
+  "ok": true,
+  "detail": "1.03 over 10 keys"
+ },
+ "round 33 null: the resistive bridge (no fall in frequency) is over 1.5": {
+  "ok": true,
+  "detail": "2.53"
+ },
+ "round 33: the board takes C5's boom down 15 dB or more": {
+  "ok": true,
+  "detail": "-27.3 to -53.7 dB"
+ },
+ "round 33: ... and leaves its bright attack within 1 dB": {
+  "ok": true,
+  "detail": "5.4 to 5.5 dB"
+ },
+ "round 33 null: the boom measure sees 250 Hz laid on the base": {
+  "ok": true,
+  "detail": "2.0 against -27.3 dB"
+ },
+ "round 33: the board takes the hum after a staccato C1 down 8 dB or more": {
+  "ok": true,
+  "detail": "-10.2 to -23.3 dB"
+ },
+ "round 33: the board takes the hum after a staccato D#1 down 8 dB or more": {
+  "ok": true,
+  "detail": "-12.0 to -32.8 dB"
+ },
+ "round 33: the board takes the hum after a staccato C2 down 8 dB or more": {
+  "ok": true,
+  "detail": "-23.1 to -36.7 dB"
+ },
+ "round 33: the board takes the hum after a staccato D#2 down 8 dB or more": {
+  "ok": true,
+  "detail": "-10.1 to -32.1 dB"
+ },
+ "round 33 null: the hum measure reads a held C1 as loud": {
+  "ok": true,
+  "detail": "5.9 dB"
+ },
+ "_round33_cluster": {
+  "base": [
+   18.509832550960194,
+   19.715272968773355,
+   17.23340802967736
+  ],
+  "board 2": [
+   12.838753451137189,
+   16.13117896369939,
+   12.950558609102435
+  ]
+ },
+ "_round33_native_cost": {
+  "base idle": 27.578037215789664,
+  "base 16": 46.34331165789742,
+  "candidate idle": 28.001393694735032,
+  "candidate 16": 48.7270028631572
+ },
  "no underrun while playing: 0 voices, idle": {
-  "ok": false,
-  "detail": "load 39%, 5 underruns in 30.1 s"
+  "ok": true,
+  "detail": "load 40%, 0 underruns in 30.1 s"
  },
  "no underrun while playing: 8 voices, base": {
   "ok": false,
-  "detail": "load 55%, 4 underruns in 30.0 s"
+  "detail": "load 50%, 1 underruns in 30.1 s"
  },
  "no underrun while playing: 16 voices, base": {
   "ok": false,
-  "detail": "load 68%, 86 underruns in 30.8 s"
+  "detail": "load 54%, 15 underruns in 30.2 s"
  },
  "over the default (reported, not held): 32 voices, base": {
   "ok": true,
-  "detail": "load 84%, 860 underruns in 38.5 s"
+  "detail": "load 70%, 0 underruns in 30.0 s"
  },
  "no underrun while playing: 16 voices, heaviest (new thump, knock at the published time, every onset -6)": {
   "ok": false,
-  "detail": "load 65%, 188 underruns in 31.9 s"
+  "detail": "load 57%, 11 underruns in 30.2 s"
  },
  "over the default (reported, not held): 32 voices, heaviest (new thump, knock at the published time, every onset -6)": {
   "ok": true,
-  "detail": "load 89%, 1398 underruns in 43.1 s"
+  "detail": "load 75%, 16 underruns in 30.2 s"
  },
  "cost null: a stalled thread is counted": {
   "ok": true,
-  "detail": "108 underruns (must be some)"
+  "detail": "49 underruns (must be some)"
  },
  "_cost": [
   {
    "voices": 0,
    "label": "idle",
-   "load_percent": 38.9478813559322,
-   "underruns": 5,
-   "underrun_s": 0.050000000000000044,
-   "seconds": 30.0625
+   "load_percent": 40.453088719040245,
+   "underruns": 0,
+   "underrun_s": 0.0,
+   "seconds": 30.050200000000004
   },
   {
    "voices": 8,
    "label": "base",
-   "load_percent": 54.90966796875,
-   "underruns": 4,
-   "underrun_s": 0.040000000000000036,
-   "seconds": 30.0147
+   "load_percent": 50.25300886824324,
+   "underruns": 1,
+   "underrun_s": 0.010000000000000009,
+   "seconds": 30.0515
   },
   {
    "voices": 16,
    "label": "base",
-   "load_percent": 67.93065724398758,
-   "underruns": 86,
-   "underrun_s": 0.8600000000000001,
-   "seconds": 30.771
+   "load_percent": 54.1582099145423,
+   "underruns": 15,
+   "underrun_s": 0.15000000000000002,
+   "seconds": 30.174100000000003
   },
   {
    "voices": 32,
    "label": "base",
-   "load_percent": 83.82423580786026,
-   "underruns": 860,
-   "underrun_s": 8.600000000000001,
-   "seconds": 38.5342
+   "load_percent": 69.50153082770271,
+   "underruns": 0,
+   "underrun_s": 0.0,
+   "seconds": 30.041500000000003
   },
   {
    "voices": 16,
    "label": "heaviest (new thump, knock at the published time, every onset -6)",
-   "load_percent": 64.91168478260869,
-   "underruns": 188,
-   "underrun_s": 1.88,
-   "seconds": 31.904100000000003
+   "load_percent": 56.97274677723059,
+   "underruns": 11,
+   "underrun_s": 0.10999999999999999,
+   "seconds": 30.163200000000003
   },
   {
    "voices": 32,
    "label": "heaviest (new thump, knock at the published time, every onset -6)",
-   "load_percent": 89.26863313711911,
-   "underruns": 1398,
-   "underrun_s": 13.98,
-   "seconds": 43.1306
+   "load_percent": 74.82476191338354,
+   "underruns": 16,
+   "underrun_s": 0.16000000000000003,
+   "seconds": 30.2102
   },
   {
    "voices": 8,
    "label": "null: five blocks made 60 ms late",
-   "load_percent": 58.90779962618248,
-   "underruns": 108,
-   "underrun_s": 1.0799999999999998,
-   "seconds": 11.1151
+   "load_percent": 49.02217511432927,
+   "underruns": 49,
+   "underrun_s": 0.49,
+   "seconds": 10.499
   }
  ]
 }
