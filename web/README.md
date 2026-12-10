@@ -9825,6 +9825,33 @@ round very fast, clicked. `heldunder.py` (the core's pieces) is the check. What 
 - Mono and Poly never take this path and are the same to the bit with the fix; so are Dyad's detached and
   legato passages, where the old upper note never becomes the lower one.
 
+## Space's link never reached the instrument (10 Dec)
+
+From Space's arrival (30 Nov) to 10 Dec its hand link, `sp1-link`, was missing from `HOST_CLICKS`, the
+presses the face passes to the instrument. Every other section's link was there; the core knew this one
+(`handSections`, bit 32) and would have answered it. Pressed with two hands, the face parted the hands and
+the instrument did not, so a Space knob moved on one hand moved both in what was heard and drawn, and
+linking again left the instrument on whatever the last hand set. Measured on the shipped page (two hands
+split, Space's Width at nought for a diagonal, the upper hand's own Turn of 40): the face said the lower
+hand was at nought, but the instrument turned it to 0.087 left over right where it should be 1. A setup
+code, undo (`putBack`) and a project reopened each send or replay the whole setup, so they agreed again:
+only a live press was lost. `layerplanetest.py` holds it, with the shipped page as its null.
+
+- **A new module's link is two lists, not one.** The core's `handSections` and the page's `HAND_SECTIONS`
+  were both written for Space, and `HOST_CLICKS` was not. The check now reads every `.hand-link` on the face
+  against `HOST_CLICKS` (via `rackHostId`), so the next module's link fails it on the day it is added.
+- **The core's tests cannot see this kind of gap.** Its hand runs hand a press straight to the core's
+  `controlClick` and to the page's recorded handlers, never through the bridge between them, so a press the
+  page never sends is invisible there. Only a test in the page that reads the instrument back (its
+  `pluginHands`, its lanes) can find it.
+- **The sweep that looked for others.** Every button on the face pressed once with two hands, flagging
+  any press that moved the face's setup while the instrument heard nothing: besides `sp1-link`, only the
+  page's own by design - the beam's inks (`beamInk`, `bInk`: the view, left out of `HOST_CONTROLS` with its
+  reason), *Speakers get* (`fHear`, the page's own monitoring of a live input, which the core has no handler
+  for), and `linkGenWave`, the Generator's second pill, kept out of sight. A first read flagged `drawPaint`
+  too, which the instrument does take; the sweep had read it 250 ms after the press, before the worklet
+  posted it.
+
 ## The clicks left from 7 to 9 Dec, measured (10 Dec)
 
 The two items 7 Dec's session left: the bass FM band, and clicks in the old library (`library-p8f.json`)
