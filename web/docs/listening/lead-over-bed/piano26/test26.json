@@ -336,29 +336,25 @@
   "ok": true,
   "detail": "room -1.5, board -3.6 dB (must not read as a notch)"
  },
- "the crossfaded hammer is the page's base": {
+ "the page sends the accepted base (hammer crossfaded, dampers tapered 1.5 s)": {
   "ok": true,
   "detail": "found"
  },
- "the averaged points are on the page": {
+ "the page offers no switch outside this round's list": {
   "ok": true,
-  "detail": "found"
+  "detail": "offered ['a2', 'c5', 'move', 'point', 'solo', 'treble']"
  },
- "the trill A#6-B6 is on the page": {
+ "switch-list check's null: a page with an old switch put back fails it": {
   "ok": true,
-  "detail": "found"
+  "detail": "offered ['a2', 'c5', 'ham29', 'move', 'point', 'solo', 'treble']"
  },
- "the trill B6-C7 is on the page": {
+ "the trill pairs are this round's keys": {
   "ok": true,
-  "detail": "found"
+  "detail": "keys [44, 45, 46, 56, 57, 71, 72, 73, 74, 88, 89, 90, 91, 94, 95, 96]"
  },
- "the room's seed is on the page": {
+ "trill check's null: a page with an old pair put back fails it": {
   "ok": true,
-  "detail": "found"
- },
- "page check's null: an option the page lacks reads as missing": {
-  "ok": true,
-  "detail": "a B6-C#7 trill is not there"
+  "detail": "keys [37, 38, 44, 45, 46, 56, 57, 71, 72, 73, 74, 88, 89, 90, 91, 94, 95, 96]"
  },
  "averaged table playerA5 is not its point's own": {
   "ok": true,
@@ -427,10 +423,6 @@
  "F7 check's null: round 30's rule flagged it": {
   "ok": true,
   "detail": "[[\"heard alone\", \"onset\", \"-3.1\"]]"
- },
- "the flagged keys are in the trill player": {
-  "ok": true,
-  "detail": "33 options for 33 keys"
  },
  "the page's script parses": {
   "ok": true,
@@ -512,6 +504,62 @@
   "ok": true,
   "detail": "-4.22 dB"
  },
+ "the C5 fix brings C5's thud over its body under 22 dB": {
+  "ok": true,
+  "detail": "19.3 dB"
+ },
+ "C5 fix check's null: the base's is over 28": {
+  "ok": true,
+  "detail": "31.2 dB"
+ },
+ "the C5 fix gives C5 no EP colour (within A4 to E5's others)": {
+  "ok": true,
+  "detail": "C5 15.3, the others 1.8 to 22.8"
+ },
+ "the C5 fix keeps the trill's steps at C5 under 2 dB": {
+  "ok": true,
+  "detail": "largest 0.8 dB"
+ },
+ "the A2 fix brings A2's onset within 3 dB of its neighbours'": {
+  "ok": false,
+  "detail": "+3.5 dB"
+ },
+ "A2 fix check's null: the base's is over 5 dB under": {
+  "ok": true,
+  "detail": "-9.8 dB"
+ },
+ "switch moves the sound: unison along the bridge": {
+  "ok": true,
+  "detail": "difference -28.7 dB"
+ },
+ "switch moves the sound: unison and across": {
+  "ok": true,
+  "detail": "difference -20.8 dB"
+ },
+ "switch moves the sound: trim above the split": {
+  "ok": true,
+  "detail": "difference -7.3 dB"
+ },
+ "switch moves the sound: attack at the smooth trim": {
+  "ok": true,
+  "detail": "difference -18.1 dB"
+ },
+ "switch moves the sound: every attack at the smooth trim": {
+  "ok": true,
+  "detail": "difference -13.2 dB"
+ },
+ "switch moves the sound: the cut": {
+  "ok": true,
+  "detail": "difference -1.7 dB"
+ },
+ "switch moves the sound: A2's level": {
+  "ok": true,
+  "detail": "difference -12.2 dB"
+ },
+ "switch moves the sound: A3's level": {
+  "ok": true,
+  "detail": "difference -11.9 dB"
+ },
  "parity native mid player": {
   "ok": true,
   "detail": "largest difference 0"
@@ -574,88 +622,88 @@
  },
  "no underrun while playing: 0 voices, idle": {
   "ok": true,
-  "detail": "load 54%, 0 underruns in 30.0 s"
+  "detail": "load 51%, 0 underruns in 30.0 s"
  },
  "no underrun while playing: 8 voices, base": {
   "ok": false,
-  "detail": "load 70%, 12 underruns in 30.2 s"
+  "detail": "load 68%, 8 underruns in 30.1 s"
  },
  "no underrun while playing: 16 voices, base": {
   "ok": false,
-  "detail": "load 91%, 1433 underruns in 44.2 s"
+  "detail": "load 89%, 785 underruns in 37.8 s"
  },
  "over the default (reported, not held): 32 voices, base": {
   "ok": true,
-  "detail": "load 110%, 2906 underruns in 55.7 s"
+  "detail": "load 98%, 2908 underruns in 58.8 s"
  },
  "no underrun while playing: 16 voices, heaviest (new thump, knock at the published time, every onset -6)": {
   "ok": false,
-  "detail": "load 91%, 1420 underruns in 44.1 s"
+  "detail": "load 75%, 158 underruns in 31.6 s"
  },
  "over the default (reported, not held): 32 voices, heaviest (new thump, knock at the published time, every onset -6)": {
   "ok": true,
-  "detail": "load 108%, 2908 underruns in 56.1 s"
+  "detail": "load 99%, 2835 underruns in 57.7 s"
  },
  "cost null: a stalled thread is counted": {
   "ok": true,
-  "detail": "123 underruns (must be some)"
+  "detail": "69 underruns (must be some)"
  },
  "_cost": [
   {
    "voices": 0,
    "label": "idle",
-   "load_percent": 53.95734597156398,
+   "load_percent": 51.391439573459714,
    "underruns": 0,
    "underrun_s": 0.0,
-   "seconds": 30.035600000000006
+   "seconds": 30.035800000000002
   },
   {
    "voices": 8,
    "label": "base",
-   "load_percent": 70.17699382060442,
-   "underruns": 12,
-   "underrun_s": 0.12,
-   "seconds": 30.176000000000002
+   "load_percent": 67.85394113667118,
+   "underruns": 8,
+   "underrun_s": 0.08000000000000007,
+   "seconds": 30.124399999999998
   },
   {
    "voices": 16,
    "label": "base",
-   "load_percent": 91.41553578364731,
-   "underruns": 1433,
-   "underrun_s": 14.33,
-   "seconds": 44.2031
+   "load_percent": 89.32945983697756,
+   "underruns": 785,
+   "underrun_s": 7.8500000000000005,
+   "seconds": 37.848099999999995
   },
   {
    "voices": 32,
    "label": "base",
-   "load_percent": 110.32619368567988,
-   "underruns": 2906,
-   "underrun_s": 29.060000000000002,
-   "seconds": 55.7033
-  },
-  {
-   "voices": 16,
-   "label": "heaviest (new thump, knock at the published time, every onset -6)",
-   "load_percent": 91.38163517019007,
-   "underruns": 1420,
-   "underrun_s": 14.2,
-   "seconds": 44.13699999999999
-  },
-  {
-   "voices": 32,
-   "label": "heaviest (new thump, knock at the published time, every onset -6)",
-   "load_percent": 108.1551431801055,
+   "load_percent": 98.19917356890807,
    "underruns": 2908,
-   "underrun_s": 29.080000000000002,
-   "seconds": 56.1382
+   "underrun_s": 29.08,
+   "seconds": 58.764500000000005
+  },
+  {
+   "voices": 16,
+   "label": "heaviest (new thump, knock at the published time, every onset -6)",
+   "load_percent": 75.31984708409772,
+   "underruns": 158,
+   "underrun_s": 1.5799999999999998,
+   "seconds": 31.6128
+  },
+  {
+   "voices": 32,
+   "label": "heaviest (new thump, knock at the published time, every onset -6)",
+   "load_percent": 99.24577300674336,
+   "underruns": 2835,
+   "underrun_s": 28.349999999999998,
+   "seconds": 57.70960000000001
   },
   {
    "voices": 8,
    "label": "null: five blocks made 60 ms late",
-   "load_percent": 72.67472502291474,
-   "underruns": 123,
-   "underrun_s": 1.23,
-   "seconds": 11.239
+   "load_percent": 66.15884223189734,
+   "underruns": 69,
+   "underrun_s": 0.69,
+   "seconds": 10.696099999999998
   }
  ]
 }
