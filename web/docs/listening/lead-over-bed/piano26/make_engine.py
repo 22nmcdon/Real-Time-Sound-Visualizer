@@ -201,7 +201,8 @@ rep('  const bool rm15 = rm14 && has("rmdec="); piano15::Room15 room15; int ls30
     '  const bool rm15 = rm14 && has("rmdec="); piano15::Room15 room15; int ls30 = 0; double seed30 = 0;   // Round 30: the room again, from another seed\n  piano15::Room15 room15b; bool made31 = false; double mv31 = 0;   // Round 31: the second draw, for the moving listener')
 rep('  auto roomStep = [&](double x, double& L, double& R) { if (rm15) room15.step(x, L, R);',
     """  auto roomStep = [&](double x, double& L, double& R) {
-    if (rm15 && SW.roomMove && made31) {   // Round 31: two draws, power-complementary weights swung at 0.4 Hz, so a held tone in one's notch is not in it for long
+    if (rm15 && !SW.roomMove) { room15.step(x, L, R); return; }   // the base's path first, as it was
+    if (rm15 && made31) {   // Round 31: two draws, power-complementary weights swung at 0.4 Hz, so a held tone in one's notch is not in it for long
       double aL = 0, aR = 0, bL = 0, bR = 0; room15.step(x, aL, aR); room15b.step(x, bL, bR);
       mv31 += 2 * 3.14159265358979323846 * 0.4 / fs; if (mv31 > 2 * 3.14159265358979323846) mv31 -= 2 * 3.14159265358979323846;
       const double w = 0.5 - 0.5 * std::cos(mv31), ca = std::cos(w * 1.5707963267948966), cb = std::sin(w * 1.5707963267948966);
@@ -248,10 +249,10 @@ rep('  std::vector<float> out(static_cast<std::size_t>(total) * 2);\n', '''  (vo
   Peak26 fill26L, fill26R; double fillWas[3] = { 0, 0, 0 };
   Peak26 f31L[8], f31R[8]; int n31 = 0, fill31Was = 0;   // Round 31: the bass fill
   auto add31 = [&](int key, double x) {   // Round 31: across the bass bridge's break (A0-D2 on it, D#2 up on the long bridge), C#2 to E2 partly from the other side
-    if (SW.breakBlend && key >= 37 && key <= 40) {
+    if (!SW.breakBlend || key < 37 || key > 40) { sd.add(key, x); return; }
+    {
       static const int other[4] = { 39, 39, 38, 38 }; static const double w[4] = { 0.2, 0.4, 0.4, 0.2 };
-      const int i = key - 37; sd.add(key, (1 - w[i]) * x); sd.add(other[i], w[i] * x); }
-    else sd.add(key, x); };
+      const int i = key - 37; sd.add(key, (1 - w[i]) * x); sd.add(other[i], w[i] * x); } };
   auto apply26 = [&]() {
     if (SW.bassFill != fill31Was) {   // Round 31: the bass fill, redesigned only when moved, its state kept
       const bool pl = atPlayer; const double (*b)[3] = SW.bassFill == 1 ? (pl ? f31Pl1 : f31Au1) : (pl ? f31Pl2 : f31Au2);

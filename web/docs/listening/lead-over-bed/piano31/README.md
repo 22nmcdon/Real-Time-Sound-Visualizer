@@ -220,3 +220,12 @@ stays by construction: its effect is read on the onset only. The ear is the judg
 
 **The owner's open questions** (round 29's blind treble preference, and room seed 11 for B6) are still open. The moving room, if
 liked, would make the seed question moot.
+
+**Cost.** The first build of round 31's engine ran 4.5 per cent slower natively than round 30's on the same notes (60 notes, 16 s: 5.68
+against 5.42 s), with every switch off. The room's per-sample lambda and the board's drive had each gained a branch for their new
+switches ahead of the base's path. With the base's path first, the two are level: medians 5.86 and 5.87 s over six alternating runs,
+and the output the same to the bit.
+
+The browser's cost checks underran in this session for round 30's own page and engine as much as for round 31's (round 30's: idle
+load 47%, 16 voices 141 underruns, against 34% and none when it passed this morning). The container had restarted slower; no bound
+was changed.

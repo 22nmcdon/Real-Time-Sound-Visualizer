@@ -400,6 +400,34 @@
   "ok": true,
   "detail": "as is ['C6'], crossfaded []"
  },
+ "round 31's sweep flags D2 at the player (the ear confirmed it)": {
+  "ok": true,
+  "detail": "[[\"cause and effect\", \"board1\", \"-2.2 -> onset +1.4\"]]"
+ },
+ "round 31's sweep flags C5 at the player (the ear confirmed it)": {
+  "ok": true,
+  "detail": "[[\"cause and effect\", \"board1\", \"-3.3 -> thud_solo +2.3, thud_full +1.0, onset +0.6\"]]"
+ },
+ "round 31's sweep flags E6 at the player (the ear confirmed it)": {
+  "ok": true,
+  "detail": "[[\"heard alone\", \"loud\", \"+5.0\"], [\"heard alone\", \"release\", \"-3.2\"]]"
+ },
+ "round 31's sweep flags F#6 at the player (the ear confirmed it)": {
+  "ok": true,
+  "detail": "[[\"heard alone\", \"loud\", \"-10.7\"]]"
+ },
+ "round 31's sweep flags B6 at the player (the ear confirmed it)": {
+  "ok": true,
+  "detail": "[[\"cause and effect\", \"room1\", \"-2.0 -> onset +1.0\"]]"
+ },
+ "round 31's sweep no longer flags F7 (the ear cleared it)": {
+  "ok": true,
+  "detail": "null"
+ },
+ "F7 check's null: round 30's rule flagged it": {
+  "ok": true,
+  "detail": "[[\"heard alone\", \"onset\", \"-3.1\"]]"
+ },
  "the flagged keys are in the trill player": {
   "ok": true,
   "detail": "33 options for 33 keys"
@@ -415,6 +443,74 @@
  "averaged table check's null: the point's own table against itself reads as the same": {
   "ok": true,
   "detail": "largest difference 0"
+ },
+ "switch moves the sound: C2-C4 fill half": {
+  "ok": true,
+  "detail": "difference -7.2 dB"
+ },
+ "switch moves the sound: C2-C4 fill full": {
+  "ok": true,
+  "detail": "difference 2.0 dB"
+ },
+ "switch moves the sound: the break blended": {
+  "ok": true,
+  "detail": "difference -5.3 dB"
+ },
+ "switch moves the sound: dampers tapered 0.6 s": {
+  "ok": true,
+  "detail": "difference -48.2 dB"
+ },
+ "switch moves the sound: dampers tapered 1.5 s": {
+  "ok": true,
+  "detail": "difference -43.4 dB"
+ },
+ "switch moves the sound: dampers tapered 4 s": {
+  "ok": true,
+  "detail": "difference -40.1 dB"
+ },
+ "switch moves the sound: F#6 trimmed": {
+  "ok": true,
+  "detail": "difference -18.3 dB"
+ },
+ "switch moves the sound: treble eased 1": {
+  "ok": true,
+  "detail": "difference -16.8 dB"
+ },
+ "switch moves the sound: treble eased 2": {
+  "ok": true,
+  "detail": "difference -15.1 dB"
+ },
+ "switch moves the sound: room moving": {
+  "ok": true,
+  "detail": "difference -5.8 dB"
+ },
+ "the C2-C4 fill, full lifts D2's fundamental through the board at the player": {
+  "ok": true,
+  "detail": "+9.1 dB (over 5)"
+ },
+ "the break blended lifts D2's fundamental through the board at the player": {
+  "ok": true,
+  "detail": "+9.7 dB (over 3)"
+ },
+ "fill check's null: rung nought lifts nothing": {
+  "ok": true,
+  "detail": "+0.000 dB"
+ },
+ "the dampers' taper keeps E6 ringing after its release": {
+  "ok": true,
+  "detail": "fallen 14.8 dB 150 ms after as is, 14.0 tapered; to -20 dB in 0.16 s and 0.31 s"
+ },
+ "taper check's null: F6, undamped, is as it was": {
+  "ok": true,
+  "detail": "fallen 3.09 and 3.09 dB"
+ },
+ "F#6 trimmed: within 1 dB of F6's and G6's mean": {
+  "ok": true,
+  "detail": "-0.08 dB"
+ },
+ "trim check's null: as is, F#6 lies over 3 dB under": {
+  "ok": true,
+  "detail": "-4.22 dB"
  },
  "parity native mid player": {
   "ok": true,
@@ -478,88 +574,88 @@
  },
  "no underrun while playing: 0 voices, idle": {
   "ok": true,
-  "detail": "load 39%, 0 underruns in 30.1 s"
+  "detail": "load 52%, 0 underruns in 30.0 s"
  },
  "no underrun while playing: 8 voices, base": {
-  "ok": true,
-  "detail": "load 48%, 0 underruns in 30.1 s"
+  "ok": false,
+  "detail": "load 60%, 4 underruns in 30.1 s"
  },
  "no underrun while playing: 16 voices, base": {
   "ok": false,
-  "detail": "load 65%, 8 underruns in 30.1 s"
+  "detail": "load 80%, 249 underruns in 32.5 s"
  },
  "over the default (reported, not held): 32 voices, base": {
   "ok": true,
-  "detail": "load 81%, 91 underruns in 31.0 s"
+  "detail": "load 94%, 1820 underruns in 47.9 s"
  },
  "no underrun while playing: 16 voices, heaviest (new thump, knock at the published time, every onset -6)": {
   "ok": false,
-  "detail": "load 64%, 40 underruns in 30.4 s"
+  "detail": "load 81%, 337 underruns in 33.4 s"
  },
  "over the default (reported, not held): 32 voices, heaviest (new thump, knock at the published time, every onset -6)": {
   "ok": true,
-  "detail": "load 82%, 157 underruns in 31.6 s"
+  "detail": "load 100%, 2812 underruns in 57.3 s"
  },
  "cost null: a stalled thread is counted": {
   "ok": true,
-  "detail": "52 underruns (must be some)"
+  "detail": "67 underruns (must be some)"
  },
  "_cost": [
   {
    "voices": 0,
    "label": "idle",
-   "load_percent": 38.60643321884675,
+   "load_percent": 52.25635067966331,
    "underruns": 0,
    "underrun_s": 0.0,
-   "seconds": 30.0503
+   "seconds": 30.0473
   },
   {
    "voices": 8,
    "label": "base",
-   "load_percent": 47.981385869565216,
-   "underruns": 0,
-   "underrun_s": 0.0,
-   "seconds": 30.0502
+   "load_percent": 60.473504056795136,
+   "underruns": 4,
+   "underrun_s": 0.039999999999999925,
+   "seconds": 30.101899999999997
   },
   {
    "voices": 16,
    "label": "base",
-   "load_percent": 65.0659229208925,
-   "underruns": 8,
-   "underrun_s": 0.07999999999999996,
-   "seconds": 30.1303
+   "load_percent": 79.58685234102366,
+   "underruns": 249,
+   "underrun_s": 2.4899999999999998,
+   "seconds": 32.4793
   },
   {
    "voices": 32,
    "label": "base",
-   "load_percent": 80.77654258400926,
-   "underruns": 91,
-   "underrun_s": 0.9099999999999999,
-   "seconds": 30.957300000000004
+   "load_percent": 93.89737042682927,
+   "underruns": 1820,
+   "underrun_s": 18.2,
+   "seconds": 47.934
   },
   {
    "voices": 16,
    "label": "heaviest (new thump, knock at the published time, every onset -6)",
-   "load_percent": 63.98960597826086,
-   "underruns": 40,
-   "underrun_s": 0.4,
-   "seconds": 30.444399999999998
+   "load_percent": 81.47252665876778,
+   "underruns": 337,
+   "underrun_s": 3.37,
+   "seconds": 33.359300000000005
   },
   {
    "voices": 32,
    "label": "heaviest (new thump, knock at the published time, every onset -6)",
-   "load_percent": 82.42250157020003,
-   "underruns": 157,
-   "underrun_s": 1.5699999999999998,
-   "seconds": 31.611500000000003
+   "load_percent": 100.15219236915702,
+   "underruns": 2812,
+   "underrun_s": 28.119999999999997,
+   "seconds": 57.2502
   },
   {
    "voices": 8,
    "label": "null: five blocks made 60 ms late",
-   "load_percent": 57.698733597802864,
-   "underruns": 52,
-   "underrun_s": 0.52,
-   "seconds": 10.5348
+   "load_percent": 66.70823317307692,
+   "underruns": 67,
+   "underrun_s": 0.6699999999999999,
+   "seconds": 10.6819
   }
  ]
 }
