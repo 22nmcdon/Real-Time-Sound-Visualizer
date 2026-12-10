@@ -787,7 +787,7 @@ Gen engineRun(Ctl* ctl) {
       // harder (plate9.py), so a bass key drives the board about as the base's does.
       if (plate.K) {
         if (smooth && lowMean) {   // ... and it reaches the board through the mean drive, the rest through the key's own
-          add31((SW.fix27 & 16) && (l.v->key == 72 || l.v->key == 73) ? (l.v->key == 72 ? 71 : 74) : l.v->key, 0.7071 * restG32); sd.addLow(0.7071 * l.gs * lowPart);   // Round 27
+          add31((SW.fix27 & 16) && (l.v->key == 72 || l.v->key == 73) ? (l.v->key == 72 ? 71 : 74) : l.v->key, SW.trimSplit ? 0.7071 * restG32 : 0.7071 * l.g * rest); sd.addLow(0.7071 * l.gs * lowPart);   // Round 27
         } else if (smooth) sd.add(l.v->key, 0.7071 * yv); else plate.add(l.v->key, 0.7071 * yv);
       }
       // Round 4 left the blow untrimmed; t1 trims it with the strings (and k3, k6 add to it).

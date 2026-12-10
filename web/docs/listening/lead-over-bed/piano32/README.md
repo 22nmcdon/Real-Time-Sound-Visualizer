@@ -126,7 +126,8 @@ attacks come back. A short note's loudness is matched, as the trill hears it.
 - **Against the sweep:** A3's flag clears, but A2 now flags as 1.5 dB quiet over 0.8 s and thuddier in the whole sound, and five bass
   keys' release flags flip, since the cut takes some of the room's bass tail.
 
-The ear decides.
+It also **overshoots**: test26.py's check (A2's onset within 3 dB of its neighbours' mean) reads +3.5 and fails; the bound was set
+before it ran and is not changed. A smaller re-level might land it. The ear decides.
 
 ## 4. Still from round 31
 

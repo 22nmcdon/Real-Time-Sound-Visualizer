@@ -221,7 +221,7 @@ rep('#include "plate10_table.h"', '#include "plate10_table.h"\n#include "piano32
 # Round 27's addendum (switch 16, bit 16): C5 and C#5 drive the board from B4's and D5's places on the bridge (the plate table's rows), at
 # once - the board's low modes are what make the string solo's thud (the voice's own part under 0.7 f0 is 50 dB under its body).
 rep('          sd.add(l.v->key, 0.7071 * l.g * rest); sd.addLow(0.7071 * l.gs * lowPart);',
-    '          add31((SW.fix27 & 16) && (l.v->key == 72 || l.v->key == 73) ? (l.v->key == 72 ? 71 : 74) : l.v->key, 0.7071 * restG32); sd.addLow(0.7071 * l.gs * lowPart);   // Round 27')
+    '          add31((SW.fix27 & 16) && (l.v->key == 72 || l.v->key == 73) ? (l.v->key == 72 ? 71 : 74) : l.v->key, SW.trimSplit ? 0.7071 * restG32 : 0.7071 * l.g * rest); sd.addLow(0.7071 * l.gs * lowPart);   // Round 27')
 # the knock's timing (at the next note-on)
 rep('      if (keyKnock && kkT24) l.kk.t0', '      if (keyKnock && (kkT24 || SW.knockPublished)) l.kk.t0')
 # every onset (at once)
