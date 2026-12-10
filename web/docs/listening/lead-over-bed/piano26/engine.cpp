@@ -105,6 +105,7 @@ struct Sw {
   double bite34 = 0;        // round 34, for calibration: rung 2's high band gain from the drive (0: the calibrated default)
   int hammer34 = 0;         // round 34: one smooth hammer law (piano34/hammer34.py, tables hr_s34): contact time, exponent, mass and the felt's hysteresis smooth across the keyboard, the table what plays (no topHard, topLight, round 29's splice or relevel); from the next note
   int tuning34 = 0;         // round 34, the bass's tuning: 1 the dispersion reaching its B (more allpass stages in the bass, 6 at C3 to 24 at A0); 2 that and the stretch tuners use (octaves matched 6:3 below C3, 4:2 from C3 to C4, on the strings' own B); 3 that and the unisons' detuning from the research (0.3 to 2 cents a key); from the next note
+  int tables34 = 0;         // round 34: the trims and the voicing from smooth design curves fitted on round 34's structure (piano34/tables34.py: vt_s34, tone_s34), piano4's per-key trim off; from the next note
   int bridge33 = 0;         // round 33: the bridge (piano2.h's bridgeAlt) - its conductance falling with frequency, the same law at every key in place of round 10's bass share, each string's horizontal polarisation on its other direction; 1, 2, 3 the prompt stage at that many times the usual coupling; the coupling at once on sounding voices, the polarisations from the next note
   int ear = 0;              // round 33: which listening point is heard - 0 the one the engine was made at, 1 the other (player and audience swapped), crossfaded over 0.3 s; at once, notes sounding
   int hammer29 = 0;         // round 29: the hammer's felt from C6 up - 1 carried on from B5's (the research hammer's slope from C5 to B5), 2 that crossfaded into round 15's refit by G6; at the next note-on     // round 28: a diagnosis - each voice a unit impulse into the board at its key's place, so the render is the board-to-ear path
@@ -256,8 +257,10 @@ Gen engineRun(Ctl* ctl) {
   std::map<int, int> keyAs23; if (has("keyas23=")) { std::stringstream ss(named("keyas23=")); std::string t; while (std::getline(ss, t, ',')) { const auto c = t.find(':'); keyAs23[std::atoi(t.substr(0, c).c_str())] = std::atoi(t.substr(c + 1).c_str()); } }
   auto setK = [&](int k) { const auto it = keyAs23.find(k); return it == keyAs23.end() ? k : it->second; };
   // The trim at a velocity: linear between 40, 80 and 110, held beyond them.
+  const auto vtS34 = table("vt_", "s34");   // Round 34: the smooth trims
+  auto trimDb34 = [&](int k) { return SW.tables34 ? 0.0 : piano4::trimDb(k); };   // Round 34: piano4's per-key trim, off with the smooth tables
   auto trimAt = [&](int key, int vel) {
-    const auto& VT = SW.trims == 2 ? vtSm : SW.trims == 3 ? vtRe : vt;   // Round 26
+    const auto& VT = SW.tables34 ? vtS34 : SW.trims == 2 ? vtSm : SW.trims == 3 ? vtRe : vt;   // Round 26 (round 34: the smooth trims)
     auto one = [&](int kk) { const auto it = VT.find(kk); if (it == VT.end()) return 0.0; const auto& t = it->second;
       if (vel <= 40) return t[0]; if (vel >= 110) return t[2];
       return vel <= 80 ? t[0] + (t[1] - t[0]) * (vel - 40) / 40.0 : t[1] + (t[2] - t[1]) * (vel - 80) / 30.0; };
@@ -270,7 +273,7 @@ Gen engineRun(Ctl* ctl) {
   // trim makes up a key whose fundamental falls in a dip at the player, and must not lift its attack's thump with it (C5's +7.8 dB
   // between B4's -2.4 and D5's -7.3 was the knock the owner heard).
   auto smoothTrim = [&](int key, int vel) {
-    std::vector<double> v; for (int k = key - 3; k <= key + 3; k++) if (k >= 21 && k <= 108) v.push_back(piano4::trimDb(k) + trimAt(k, vel));
+    std::vector<double> v; for (int k = key - 3; k <= key + 3; k++) if (k >= 21 && k <= 108) v.push_back(trimDb34(k) + trimAt(k, vel));
     std::nth_element(v.begin(), v.begin() + v.size() / 2, v.end()); return std::pow(10.0, v[v.size() / 2] / 20); };
   const bool dryStudy = has("dry=");
   // Round 11.
@@ -531,6 +534,7 @@ Gen engineRun(Ctl* ctl) {
   if (has("tone=")) { const char* dir = std::getenv("PIANO10_TABLES"); TableIn tin(std::string(dir ? dir : "tables") + "/tone_" + named("tone=") + ".txt");
     if (!tin) { std::fprintf(stderr, "no tone table\n"); co_return; } int k; double d; while (tin >> k >> d) toneDb[k] = d; }
   std::map<int, double> toneSm; { TableIn tsm("tables/tone_s23.txt"); int k; double d; while (tsm >> k >> d) toneSm[k] = d; }   // Round 26: the smoothed voicing
+  std::map<int, double> toneS34; { TableIn tsm("tables/tone_s34.txt"); int k; double d; while (tsm >> k >> d) toneS34[k] = d; }   // Round 34: the voicing's smooth curve
   // Round 14's diagnosis: "spd=" strikes every note at that hammer speed (m/s) whatever its velocity, so a sweep keeps each trim.
   const double spdFix = has("spd=") ? std::atof(named("spd=").c_str()) : 0.0;
   const double feltK17 = has("feltk=") ? std::atof(named("feltk=").c_str()) : 1.0;
@@ -823,7 +827,7 @@ Gen engineRun(Ctl* ctl) {
         if (same) {
           same->v->restrike(n.vel / 127.0, spdFix > 0 ? spdFix : vmap ? seSpeed(n.key, n.vel) : speedOf(n.vel));
           // A trim by touch follows the new strike (the strings it struck again are the same ones, louder or softer).
-          if (!vt.empty()) { same->g = std::pow(10.0, (piano4::trimDb(n.key) + trimAt(n.key, n.vel)) / 20); same->gs = smoothTrim(n.key, n.vel); }
+          if (!vt.empty()) { same->g = std::pow(10.0, (trimDb34(n.key) + trimAt(n.key, n.vel)) / 20); same->gs = smoothTrim(n.key, n.vel); }
           if (keyKnock) same->kk.start(n.key, speedOf(n.vel), fs);
           same->idx = static_cast<int>(next); next++; changed = true; continue;
         }
@@ -857,18 +861,18 @@ Gen engineRun(Ctl* ctl) {
       // this renderer, so where the law says before (over 4.2 m/s) it comes with it, at most 3 ms out.
       if (keyKnock && (kkT24 || SW.knockPublished)) l.kk.t0 = std::clamp(12.0 - 15.0 * (speedOf(n.vel) - 1.0) / 4.0, 0.0, 35.0) * 1e-3;
       if (thumpLp24 > 0) l.thLp24.make(fs, std::min(thumpLp24, 0.7 * piano::hzOf(n.key)), false);
-      { const auto& TD = SW.tone == 2 ? toneSm : toneDb; const auto t = TD.find(setK(n.key)); double db = (SW.tone != 1 && t != TD.end() ? t->second : 0.0) + toneAll;   // Round 26
+      { const auto& TD = SW.tables34 ? toneS34 : SW.tone == 2 ? toneSm : toneDb; const auto t = TD.find(setK(n.key)); double db = (SW.tone != 1 && t != TD.end() ? t->second : 0.0) + toneAll;   // Round 26
         if ((SW.fix27 & 2) && SW.tone != 1 && (n.key == 72 || n.key == 73) && TD.count(71) && TD.count(74)) { const double w = (n.key - 71) / 3.0; db = (1 - w) * TD.at(71) + w * TD.at(74) + toneAll; }   // Round 27
         if (toneNb18 && keyOKx(n.key)) { const auto a = toneDb.find(n.key - 1), b = toneDb.find(n.key + 1); if (a != toneDb.end() && b != toneDb.end()) db = 0.5 * (a->second + b->second) + toneAll; } l.tG = db != 0 ? std::pow(10.0, db / 40) - 1 : 0.0; }   // half the dB in each of two shelves
       if (brightDb != 0) l.bright.make(fs, 1800, brightDb + SW.brightDb, true);   // Round 26: the brightness switch added
       if (atkHb18 != 0 && keyOKx(n.key)) { l.atk.make(fs, 2000, atkHb18, true); l.atkOn = true; }   // round 18: the attack's high band cut, 40 ms, faded by 80
       if (warmDb != 0) l.warm.make(fs, 300, warmDb, false);
       if (lowMean) { l.lowLR.make(fs, 0.7 * piano::hzOf(n.key), false); l.highLR.make(fs, 0.7 * piano::hzOf(n.key), true); l.hp32.make(fs, 0.6 * piano::hzOf(n.key), true); l.lp32.make(fs, 0.6 * piano::hzOf(n.key), false); }
-      l.g = std::pow(10.0, (piano4::trimDb(setK(n.key)) + (!vt.empty() ? trimAt(setK(n.key), n.vel) : voiced ? plate9::voicingDb(setK(n.key)) : 0.0)) / 20);
+      l.g = std::pow(10.0, (trimDb34(setK(n.key)) + (!vt.empty() ? trimAt(setK(n.key), n.vel) : voiced ? plate9::voicingDb(setK(n.key)) : 0.0)) / 20);
       l.gs = !vt.empty() ? smoothTrim(setK(n.key), n.vel) : l.g;
       if (thumpSm22 && !vt.empty()) {   // round 22's (a): the thump's level a smooth function of key - a cubic through every key's trim at this touch
         double S[4][5] = {};
-        for (int k = 21; k <= 108; k++) { const double x = (k - 64.5) / 43.5, y = piano4::trimDb(k) + trimAt(k, n.vel); double p[4] = { 1, x, x * x, x * x * x };
+        for (int k = 21; k <= 108; k++) { const double x = (k - 64.5) / 43.5, y = trimDb34(k) + trimAt(k, n.vel); double p[4] = { 1, x, x * x, x * x * x };
           for (int i = 0; i < 4; i++) { for (int j = 0; j < 4; j++) S[i][j] += p[i] * p[j]; S[i][4] += p[i] * y; } }
         for (int i = 0; i < 4; i++) { int b = i; for (int r = i + 1; r < 4; r++) if (std::fabs(S[r][i]) > std::fabs(S[b][i])) b = r; for (int c = 0; c < 5; c++) std::swap(S[i][c], S[b][c]);
           for (int r = 0; r < 4; r++) if (r != i) { const double f = S[r][i] / S[i][i]; for (int c = 0; c < 5; c++) S[r][c] -= f * S[i][c]; } }
@@ -878,7 +882,7 @@ Gen engineRun(Ctl* ctl) {
       l.gs *= thumpG22;   // (b): the thump lower
       if (SW.trimCurve33 && !vt.empty()) {   // Round 33: the trims from one cubic through the keyboard's (a diagnosis)
         double S[4][5] = {};
-        for (int k = 21; k <= 108; k++) { const double x = (k - 64.5) / 43.5, y = piano4::trimDb(k) + trimAt(k, n.vel); double p[4] = { 1, x, x * x, x * x * x };
+        for (int k = 21; k <= 108; k++) { const double x = (k - 64.5) / 43.5, y = trimDb34(k) + trimAt(k, n.vel); double p[4] = { 1, x, x * x, x * x * x };
           for (int i = 0; i < 4; i++) { for (int j = 0; j < 4; j++) S[i][j] += p[i] * p[j]; S[i][4] += p[i] * y; } }
         for (int i = 0; i < 4; i++) { int b = i; for (int r = i + 1; r < 4; r++) if (std::fabs(S[r][i]) > std::fabs(S[b][i])) b = r; for (int c = 0; c < 5; c++) std::swap(S[i][c], S[b][c]);
           for (int r = 0; r < 4; r++) if (r != i) { const double f = S[r][i] / S[i][i]; for (int c = 0; c < 5; c++) S[r][c] -= f * S[i][c]; } }
@@ -899,7 +903,7 @@ Gen engineRun(Ctl* ctl) {
       if (n.key == 72 && SW.c5Db != 0) l.g *= std::pow(10.0, SW.c5Db / 20);   // Round 28: rung 1's plain level for C5 and C#5
       if (n.key == 73 && SW.cs5Db != 0) l.g *= std::pow(10.0, SW.cs5Db / 20);
       if ((SW.fix27 & 8) && (n.key == 72 || n.key == 73) && !l.fundOn) {   // Round 27: the voice at the trim on B4's and D5's line, the rest of its own a peak at f0
-        const double w = (n.key - 71) / 3.0, lineDb = piano4::trimDb(n.key) + (1 - w) * trimAt(71, n.vel) + w * trimAt(74, n.vel), gl = std::pow(10.0, lineDb / 20);
+        const double w = (n.key - 71) / 3.0, lineDb = trimDb34(n.key) + (1 - w) * trimAt(71, n.vel) + w * trimAt(74, n.vel), gl = std::pow(10.0, lineDb / 20);
         const double db = 20 * std::log10(l.g / gl); l.g = gl; l.fund.make(fs, piano::hzOf(n.key), db, 4.0); l.fundOn = true; }
       live.push_back(std::move(l)); next++; changed = true;
     }

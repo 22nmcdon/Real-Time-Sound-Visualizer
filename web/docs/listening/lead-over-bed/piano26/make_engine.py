@@ -67,6 +67,7 @@ struct Sw {
   double bite34 = 0;        // round 34, for calibration: rung 2's high band gain from the drive (0: the calibrated default)
   int hammer34 = 0;         // round 34: one smooth hammer law (piano34/hammer34.py, tables hr_s34): contact time, exponent, mass and the felt's hysteresis smooth across the keyboard, the table what plays (no topHard, topLight, round 29's splice or relevel); from the next note
   int tuning34 = 0;         // round 34, the bass's tuning: 1 the dispersion reaching its B (more allpass stages in the bass, 6 at C3 to 24 at A0); 2 that and the stretch tuners use (octaves matched 6:3 below C3, 4:2 from C3 to C4, on the strings' own B); 3 that and the unisons' detuning from the research (0.3 to 2 cents a key); from the next note
+  int tables34 = 0;         // round 34: the trims and the voicing from smooth design curves fitted on round 34's structure (piano34/tables34.py: vt_s34, tone_s34), piano4's per-key trim off; from the next note
   int bridge33 = 0;         // round 33: the bridge (piano2.h's bridgeAlt) - its conductance falling with frequency, the same law at every key in place of round 10's bass share, each string's horizontal polarisation on its other direction; 1, 2, 3 the prompt stage at that many times the usual coupling; the coupling at once on sounding voices, the polarisations from the next note
   int ear = 0;              // round 33: which listening point is heard - 0 the one the engine was made at, 1 the other (player and audience swapped), crossfaded over 0.3 s; at once, notes sounding
   int hammer29 = 0;         // round 29: the hammer's felt from C6 up - 1 carried on from B5's (the research hammer's slope from C5 to B5), 2 that crossfaded into round 15's refit by G6; at the next note-on     // round 28: a diagnosis - each voice a unit impulse into the board at its key's place, so the render is the board-to-ear path
@@ -538,6 +539,21 @@ rep("  auto setup = [&](piano2::Voice& v, int key, int vel) {\n", """  // Round 
   auto setup = [&](piano2::Voice& v, int key, int vel) {
 """)
 
+# --- Round 34: the trims and the voicing from smooth curves (switch 51), piano4's per-key trim table off with them.
+rep("  auto trimAt = [&](int key, int vel) {\n    const auto& VT = SW.trims == 2 ? vtSm : SW.trims == 3 ? vtRe : vt;   // Round 26\n",
+    """  const auto vtS34 = table("vt_", "s34");   // Round 34: the smooth trims
+  auto trimDb34 = [&](int k) { return SW.tables34 ? 0.0 : piano4::trimDb(k); };   // Round 34: piano4's per-key trim, off with the smooth tables
+  auto trimAt = [&](int key, int vel) {
+    const auto& VT = SW.tables34 ? vtS34 : SW.trims == 2 ? vtSm : SW.trims == 3 ? vtRe : vt;   // Round 26 (round 34: the smooth trims)
+""")
+s = s
+rep("  std::map<int, double> toneSm; { TableIn tsm(\"tables/tone_s23.txt\"); int k; double d; while (tsm >> k >> d) toneSm[k] = d; }   // Round 26: the smoothed voicing\n",
+    "  std::map<int, double> toneSm; { TableIn tsm(\"tables/tone_s23.txt\"); int k; double d; while (tsm >> k >> d) toneSm[k] = d; }   // Round 26: the smoothed voicing\n  std::map<int, double> toneS34; { TableIn tsm(\"tables/tone_s34.txt\"); int k; double d; while (tsm >> k >> d) toneS34[k] = d; }   // Round 34: the voicing's smooth curve\n")
+rep("{ const auto& TD = SW.tone == 2 ? toneSm : toneDb;", "{ const auto& TD = SW.tables34 ? toneS34 : SW.tone == 2 ? toneSm : toneDb;")
+
+i34 = s.index("  auto trimDb34 = [&](int k)"); j34 = s.index("\n", i34)
+s = s[:j34] + s[j34:].replace("piano4::trimDb(", "trimDb34(")
+
 # after the loop: nothing is reached; the file's end is the coroutine's
 i = s.index("  const double work = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();")
 s = s[:i] + "}\n"
@@ -554,7 +570,7 @@ for t in TABLES:
     body = open(os.path.join(TAB, t + ".txt")).read()
     inc.append('  { "%s.txt", R"TBL(%s)TBL" },' % (t, body))
 # Round 30: the listener averaged over a small sphere (piano30/plate30.py), each point's tables by radius
-for t in ("hr_s34",):   # Round 34: the smooth hammer law's table (piano34/hammer34.py)
+for t in ("hr_s34", "vt_s34", "tone_s34"):   # Round 34: the smooth hammer law's table (piano34/hammer34.py)
     body = open(os.path.join(LOB, "piano34", "tables", t + ".txt")).read()
     inc.append('  { "%s.txt", R"TBL(%s)TBL" },' % (t, body))
 for t in ("mic_playerA5", "mic_playerA10", "mic_audA5", "mic_audA10"):
