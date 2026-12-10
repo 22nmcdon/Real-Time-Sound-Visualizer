@@ -160,7 +160,10 @@ Gen engineRun(Ctl* ctl) {
   const bool info = false;
   const std::string verb = "render", model = ctl->model;
   const double fs = ctl->fs, secs = 0.0;
-  auto has = [&](const char* t) { return model.find(t) != std::string::npos; };
+  // Round 34: whole tokens (above)
+  std::vector<std::string> tokens34; { std::size_t a = 0; while (a <= model.size()) { const auto b = model.find('+', a); tokens34.push_back(model.substr(a, b == std::string::npos ? std::string::npos : b - a)); if (b == std::string::npos) break; a = b + 1; } }
+  auto has = [&](const char* t) { std::string x = t; if (!x.empty() && x[0] == '+') x.erase(0, 1);
+    for (const auto& k : tokens34) { if (!x.empty() && x.back() == '=' ? k.rfind(x, 0) == 0 : k == x) return true; } return false; };
   // Round 5's best, always.
   const bool e1 = true, e2 = false, e3 = true, t1 = true, t2 = true, t3 = true;
   const double kLevel = 1.0;
@@ -229,8 +232,8 @@ Gen engineRun(Ctl* ctl) {
   }
   piano9::PlateDrive plate; const bool voiced = has("voiced");
   // Round 10's tables, by name from the model ("vt=v1" reads tables/vt_v1.txt): a line a key, the key first.
-  auto named = [&](const char* tag) { const auto p = model.find(tag); if (p == std::string::npos) return std::string();
-    const auto e = model.find('+', p); return model.substr(p + std::strlen(tag), e == std::string::npos ? std::string::npos : e - p - std::strlen(tag)); };
+  auto named = [&](const char* tag) { std::string x = tag; if (!x.empty() && x[0] == '+') x.erase(0, 1);   // Round 34: whole tokens
+    for (const auto& k : tokens34) if (k.rfind(x, 0) == 0) return k.substr(x.size()); return std::string(); };
   auto table = [&](const char* prefix, const std::string& name) {
     std::map<int, std::vector<double>> t; if (name.empty()) return t;
     const char* dir = std::getenv("PIANO10_TABLES");
@@ -298,7 +301,7 @@ Gen engineRun(Ctl* ctl) {
   piano12::LR4 xlL, xlR, xhL, xhR; piano12::Occlusion occ;
   // Round 15's 2 ("tilt=dB"): the point's high band tilted over 3 kHz (a shelf, both ears): the audience's up and the player's down,
   // so that the player hears the treble under the audience at 4 kHz, as the research has it (5 to 12 dB) and round 14 did not.
-  piano14::Room14::Shelf tiltL, tiltR, tiltH; if (has("tilt=")) { const double td = std::atof(named(atAud ? "atilt=" : "ptilt=").c_str()); tiltL.make(fs, 3000, td, true); tiltR.make(fs, 3000, td, true); tiltH.make(fs, 3000, td, true); }
+  piano14::Room14::Shelf tiltL, tiltR, tiltH; if ((has("ptilt=") || has("atilt="))) { const double td = std::atof(named(atAud ? "atilt=" : "ptilt=").c_str()); tiltL.make(fs, 3000, td, true); tiltR.make(fs, 3000, td, true); tiltH.make(fs, 3000, td, true); }
   // ... and the undamped strings' ring with it: they radiate through the board, so the point hears their treble as it hears the board's
   // (round 13's phrase took 65 of its 66 dB over 2 kHz at the player from them; unshaded, the player could not hear less of it).
   if (highBand) { xlL.make(fs, hbHz, false); xlR.make(fs, hbHz, false); xhL.make(fs, hbHz, true); xhR.make(fs, hbHz, true); }
@@ -409,7 +412,7 @@ Gen engineRun(Ctl* ctl) {
   piano12::LR4 xlL_b, xlR_b, xhL_b, xhR_b; piano12::Occlusion occ_b;
   // Round 15's 2 ("tilt=dB"): the point's high band tilted over 3 kHz (a shelf, both ears): the audience's up and the player's down,
   // so that the player hears the treble under the audience at 4 kHz, as the research has it (5 to 12 dB) and round 14 did not.
-  piano14::Room14::Shelf tiltL_b, tiltR_b, tiltH_b; if (has("tilt=")) { const double td = std::atof(named(atAud_b ? "atilt=" : "ptilt=").c_str()); tiltL_b.make(fs, 3000, td, true); tiltR_b.make(fs, 3000, td, true); tiltH_b.make(fs, 3000, td, true); }
+  piano14::Room14::Shelf tiltL_b, tiltR_b, tiltH_b; if ((has("ptilt=") || has("atilt="))) { const double td = std::atof(named(atAud_b ? "atilt=" : "ptilt=").c_str()); tiltL_b.make(fs, 3000, td, true); tiltR_b.make(fs, 3000, td, true); tiltH_b.make(fs, 3000, td, true); }
   // ... and the undamped strings' ring with it: they radiate through the board, so the point hears their treble as it hears the board's
   // (round 13's phrase took 65 of its 66 dB over 2 kHz at the player from them; unshaded, the player could not hear less of it).
   if (highBand_b) { xlL_b.make(fs, hbHz_b, false); xlR_b.make(fs, hbHz_b, false); xhL_b.make(fs, hbHz_b, true); xhR_b.make(fs, hbHz_b, true); }

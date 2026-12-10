@@ -22,3 +22,15 @@ Relayed by the orchestrating session; the owner's words in quotes.
 - whether the staccato hum is gone;
 - whether to take bridge x2 and board x3 into the base;
 - the list of tests to retire.
+
+## The owner's answers on the follow-up (10 Dec), and the round 34 brief
+
+- **C5:** "trims and voicing smooth" removed the boom: "Yeah that did remove it."
+- **Into the base:** "lets take the bridges into the base, 3x does remove the hum." So bridge x2 (switch 39=2) and board x3 (40=2) go
+  into the base.
+- **The headphones:** some differences may be inaudible on the owner's current headphones. Lean on measurements, and say what each
+  change should sound like.
+- **The low notes' knocks:** "all of the 'knocks' for the lower notes feel too loud, lets not try and address any of that sort of issue
+  until after round 34, where we have one smooth hammer, a listening point, the pedals ring from the strings not from where you listen,
+  the dampers ending where the cited source says, and the cheaper board, etc."
+- **Round 34 next:** "we should go to round 34, where we remove the per note patches before doing anything about it."

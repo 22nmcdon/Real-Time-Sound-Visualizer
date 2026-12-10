@@ -444,6 +444,22 @@ rep("      if ((trimNb16 || SW.trims == 1) && keyOK(n.key)) l.g = l.gs;   // Rou
       }
       if ((trimNb16 || SW.trims == 1) && keyOK(n.key)) l.g = l.gs;   // Round 26: \"flat\", each key at its neighbours'\n""")
 
+# --- Round 34: the model string read by whole token (the review's finding 10). It was read by substring, so "+d" was true for "+dhp",
+# "+i" for "+img8", "kknob" for "kknobank", "tilt=" for "ptilt=" and "atilt=". Now a token is the text between two '+': has("x") is
+# true for a token "x"; has("x=") for a token starting "x="; has("x=v") for the token "x=v"; a leading '+' is ignored; named("x=") reads
+# the value of the token starting "x=". The one place the substring was meant ("tilt=", standing for "ptilt=" or "atilt=") says so. The
+# base renders to the bit as before (test26.py's parity, against the offline renderer, which still reads by substring).
+rep("  auto has = [&](const char* t) { return model.find(t) != std::string::npos; };\n", """  // Round 34: whole tokens (above)
+  std::vector<std::string> tokens34; { std::size_t a = 0; while (a <= model.size()) { const auto b = model.find('+', a); tokens34.push_back(model.substr(a, b == std::string::npos ? std::string::npos : b - a)); if (b == std::string::npos) break; a = b + 1; } }
+  auto has = [&](const char* t) { std::string x = t; if (!x.empty() && x[0] == '+') x.erase(0, 1);
+    for (const auto& k : tokens34) { if (!x.empty() && x.back() == '=' ? k.rfind(x, 0) == 0 : k == x) return true; } return false; };
+""")
+rep("""  auto named = [&](const char* tag) { const auto p = model.find(tag); if (p == std::string::npos) return std::string();
+    const auto e = model.find('+', p); return model.substr(p + std::strlen(tag), e == std::string::npos ? std::string::npos : e - p - std::strlen(tag)); };""",
+    """  auto named = [&](const char* tag) { std::string x = tag; if (!x.empty() && x[0] == '+') x.erase(0, 1);   // Round 34: whole tokens
+    for (const auto& k : tokens34) if (k.rfind(x, 0) == 0) return k.substr(x.size()); return std::string(); };""")
+rep('has("tilt=")', '(has("ptilt=") || has("atilt="))', count=2)
+
 # after the loop: nothing is reached; the file's end is the coroutine's
 i = s.index("  const double work = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();")
 s = s[:i] + "}\n"
