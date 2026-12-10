@@ -1,0 +1,136 @@
+{
+ "groups": [
+  {
+   "title": "Blind, the phrase, at the player",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind29-ph-pl-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind29-ph-pl-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind29-ph-pl-c.mp3"
+    }
+   ]
+  },
+  {
+   "title": "Blind, the four chords, pedalled, at the player",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind29-ch-pl-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind29-ch-pl-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind29-ch-pl-c.mp3"
+    }
+   ]
+  },
+  {
+   "title": "Blind, the treble line, at the player",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind29-tr-pl-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind29-tr-pl-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind29-tr-pl-c.mp3"
+    },
+    {
+     "letter": "D",
+     "audio": "audio/blind29-tr-pl-d.mp3"
+    }
+   ]
+  },
+  {
+   "title": "Blind, the phrase, at the audience",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind29-ph-au-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind29-ph-au-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind29-ph-au-c.mp3"
+    }
+   ]
+  },
+  {
+   "title": "Blind, the four chords, pedalled, at the audience",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind29-ch-au-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind29-ch-au-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind29-ch-au-c.mp3"
+    }
+   ]
+  },
+  {
+   "title": "Blind, the treble line, at the audience",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind29-tr-au-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind29-tr-au-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind29-tr-au-c.mp3"
+    },
+    {
+     "letter": "D",
+     "audio": "audio/blind29-tr-au-d.mp3"
+    }
+   ]
+  }
+ ],
+ "key": [
+  "The phrase, at the player, A: the base",
+  "The phrase, at the player, B: the base",
+  "The phrase, at the player, C: the board's loss x6",
+  "The four chords, pedalled, at the player, A: the board's loss x6",
+  "The four chords, pedalled, at the player, B: the base",
+  "The four chords, pedalled, at the player, C: the board's loss x6",
+  "The treble line, at the player, A: the base",
+  "The treble line, at the player, B: the hammer from C6 crossfaded (re-levelled)",
+  "The treble line, at the player, C: the hammer from C6 carried on (re-levelled)",
+  "The treble line, at the player, D: the hammer from C6 carried on (re-levelled)",
+  "The phrase, at the audience, A: the base",
+  "The phrase, at the audience, B: the board's loss x6",
+  "The phrase, at the audience, C: the base",
+  "The four chords, pedalled, at the audience, A: the board's loss x6",
+  "The four chords, pedalled, at the audience, B: the base",
+  "The four chords, pedalled, at the audience, C: the base",
+  "The treble line, at the audience, A: the base",
+  "The treble line, at the audience, B: the hammer from C6 carried on (re-levelled)",
+  "The treble line, at the audience, C: the base",
+  "The treble line, at the audience, D: the hammer from C6 crossfaded (re-levelled)"
+ ]
+}

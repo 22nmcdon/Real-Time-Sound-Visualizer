@@ -14,11 +14,12 @@ The changes, all marked "Round 26" in the output:
   - the switches (Sw) are read where each acts, so each takes effect at once, or at the next note-on where the renderer sets that part up
     as a note starts (the README lists which).
 """
-import os
+import json, os
 HERE = os.path.dirname(os.path.abspath(__file__)); LOB = os.path.dirname(HERE)
 SRC = os.path.join(LOB, "piano25", "piano25_render.cpp"); TAB = os.path.join(LOB, "piano25", "tables")
 TABLES = ["vt_n5", "vt_s23", "vt_s23m", "hr_lt15", "cs_s1", "mic_playerR", "mic_audR", "lid12_params", "lid12_res", "room_studio14", "tone_t16", "tone_s23"]
 s = open(SRC).read()
+RL = json.load(open(os.path.join(LOB, "piano29", "relevel29.json")))   # round 29: the re-levels for the hammer rungs
 def rep(a, b, count=1):
     global s
     n = s.count(a); assert n == count, (n, a[:80]); s = s.replace(a, b)
@@ -45,7 +46,9 @@ struct Sw {
   int solo = 0;             // 0 the whole sound, 1 the string only, 2 the thump only, 3 the knock only, 4 the ring only, 5 the room only
   double c5Db = 0, cs5Db = 0;   // round 28: a plain gain on C5's and C#5's voice (dB), at the next note-on - rung 1's level
   double fillDb = 0, fillHz = 540, fillQ = 4;   // round 28: the dip fill, a gentle peaking EQ on the board's sound at the listening point (rung 2), at once
-  bool impulse = false;     // round 28: a diagnosis - each voice a unit impulse into the board at its key's place, so the render is the board-to-ear path
+  bool impulse = false;
+  double boardLoss = 1;     // round 29: the board's modes near 500-600 Hz given this many times their loss (a raised-cosine window, 380-760 Hz), each mode's power kept; at once
+  int hammer29 = 0;         // round 29: the hammer's felt from C6 up - 1 carried on from B5's (the research hammer's slope from C5 to B5), 2 that crossfaded into round 15's refit by G6; at the next note-on     // round 28: a diagnosis - each voice a unit impulse into the board at its key's place, so the render is the board-to-ear path
   int fix27 = 0;            // round 27: C5 and C#5 given their neighbours' (B4's and D5's, by a straight line): 1 the loudness trims, 2 the treble voicing, 4 the hammer; 8 their trim moved onto the fundamental (the proposed fix), 16 the board driven from B4's and D5's places (at once); the rest at the next note-on
 };
 // Round 28: the dip fill's filter (Bristow-Johnson's peaking EQ), its state kept when its settings change.
@@ -132,7 +135,10 @@ rep('''      { const auto t = toneDb.find(setK(n.key)); double db = (t != toneDb
 # brightness and the hammer (at the next note-on)
 rep('      if (brightDb != 0) l.bright.make(fs, 1800, brightDb, true);', '      if (brightDb != 0) l.bright.make(fs, 1800, brightDb + SW.brightDb, true);   // Round 26: the brightness switch added')
 rep('    if (feltK17 != 1) v.hK3 *= feltK17;\n    if (hMass21 != 1) v.hMass *= hMass21;',
-    '''    if ((SW.fix27 & 4) && (key == 72 || key == 73) && hr.count(71) && hr.count(74)) {   // Round 27: the hammer by a line from B4's to D5's (K by its log)
+    '''    if (SW.hammer29 && key >= 84 && hr.count(72) && hr.count(83)) {   // Round 29: round 15's splice at C6 - 1: K on from B5's at the C5-B5 slope; 2: that crossfaded (in log) into round 15's own by G6
+      const double ks = std::log(hr.at(83)[0] / hr.at(72)[0]) / 11.0, kb = hr.at(83)[0] * std::exp(ks * (key - 83));
+      const double w = SW.hammer29 == 2 ? std::clamp((key - 84) / 7.0, 0.0, 1.0) : 0.0; v.hK3 = std::exp((1 - w) * std::log(kb) + w * std::log(v.hK3)); }
+    if ((SW.fix27 & 4) && (key == 72 || key == 73) && hr.count(71) && hr.count(74)) {   // Round 27: the hammer by a line from B4's to D5's (K by its log)
       const auto& a = hr.at(71); const auto& b = hr.at(74); const double w = (key - 71) / 3.0;
       v.hK3 = std::exp((1 - w) * std::log(a[0]) + w * std::log(b[0])); v.hP = (1 - w) * a[1] + w * b[1]; v.hAlpha3 = (1 - w) * a[2] + w * b[2];
       v.hMass = (1 - w) * a[3] + w * b[3]; v.strikeOverride = (1 - w) * a[4] + w * b[4]; }
@@ -141,12 +147,32 @@ rep('    if (feltK17 != 1) v.hK3 *= feltK17;\n    if (hMass21 != 1) v.hMass *= h
 # fund19 did, but to the line B4's and D5's trims make, not to the seven keys' median, which sits 8 dB over it): the voice at the line, the
 # difference a peak at f0 (Q 4), so the dip at the fundamental is still filled and the blow's own low end is not lifted 15 dB with it.
 rep('      live.push_back(std::move(l)); next++; changed = true;',
-    '''      if (n.key == 72 && SW.c5Db != 0) l.g *= std::pow(10.0, SW.c5Db / 20);   // Round 28: rung 1's plain level for C5 and C#5
+    '''      if (SW.hammer29 && n.key >= 84 && n.key <= 108) {   // Round 29: the trims re-levelled for the changed hammer (piano29/relevel29.json, at mf), so each key keeps its loudness
+        static const double rl1[25] = { ''' + ", ".join("%g" % v for v in RL["1"]) + ''' }, rl2[25] = { ''' + ", ".join("%g" % v for v in RL["2"]) + ''' };
+        l.g *= std::pow(10.0, -(SW.hammer29 == 1 ? rl1 : rl2)[n.key - 84] / 20); }
+      if (n.key == 72 && SW.c5Db != 0) l.g *= std::pow(10.0, SW.c5Db / 20);   // Round 28: rung 1's plain level for C5 and C#5
       if (n.key == 73 && SW.cs5Db != 0) l.g *= std::pow(10.0, SW.cs5Db / 20);
       if ((SW.fix27 & 8) && (n.key == 72 || n.key == 73) && !l.fundOn) {   // Round 27: the voice at the trim on B4's and D5's line, the rest of its own a peak at f0
         const double w = (n.key - 71) / 3.0, lineDb = piano4::trimDb(n.key) + (1 - w) * trimAt(71, n.vel) + w * trimAt(74, n.vel), gl = std::pow(10.0, lineDb / 20);
         const double db = 20 * std::log10(l.g / gl); l.g = gl; l.fund.make(fs, piano::hzOf(n.key), db, 4.0); l.fundOn = true; }
       live.push_back(std::move(l)); next++; changed = true;''')
+# Round 29's board change (switch 23): kept copies of each mode's pole and weights, and the loss window applied from them when the switch
+# moves (at a block's start), so the board is the base's to the bit at 1.
+rep('  if (bBass) for (auto* bd : { &board, &knockBoard })',
+    '''  std::vector<double> r29, w29, gm29 = board.gm, gs29 = board.gs, gl29 = board.gl, gr29 = board.gr, mLr29 = mLr, mLi29 = mLi, mRr29 = mRr, mRi29 = mRi;
+  for (std::size_t i = 0; i < board.m.size(); i++) { r29.push_back(std::hypot(board.m.pr[i], board.m.pi[i])); w29.push_back(std::atan2(board.m.pi[i], board.m.pr[i])); }
+  double loss29 = 1;
+  auto applyLoss29 = [&](double X) {   // Round 29: eta times 1 + (X - 1) w(f), w a raised cosine full from 460 to 640 Hz, nought under 380 and over 760
+    for (std::size_t i = 0; i < board.m.size(); i++) {
+      const double f = board.m.f[i]; double w = 0;
+      if (f > 380 && f < 760) w = f < 460 ? 0.5 - 0.5 * std::cos(3.14159265358979323846 * (f - 380) / 80) : f > 640 ? 0.5 + 0.5 * std::cos(3.14159265358979323846 * (f - 640) / 120) : 1.0;
+      const double sc = 1 + (X - 1) * w, r = std::pow(r29[i], sc), c = std::sqrt((1 - r * r) / (1 - r29[i] * r29[i]));
+      board.m.pr[i] = r * std::cos(w29[i]); board.m.pi[i] = r * std::sin(w29[i]);
+      board.gm[i] = gm29[i] * c; board.gs[i] = gs29[i] * c; board.gl[i] = gl29[i] * c; board.gr[i] = gr29[i] * c;
+      if (i < mLr.size()) { mLr[i] = mLr29[i] * c; mLi[i] = mLi29[i] * c; mRr[i] = mRr29[i] * c; mRi[i] = mRi29[i] * c; }
+    }
+    loss29 = X; };
+  if (bBass) for (auto* bd : { &board, &knockBoard })''')
 # Round 27's addendum (switch 16, bit 16): C5 and C#5 drive the board from B4's and D5's places on the bridge (the plate table's rows), at
 # once - the board's low modes are what make the string solo's thud (the voice's own part under 0.7 f0 is 50 dB under its body).
 rep('          sd.add(l.v->key, 0.7071 * l.g * rest); sd.addLow(0.7071 * l.gs * lowPart);',
@@ -204,7 +230,7 @@ rep('  std::vector<float> out(static_cast<std::size_t>(total) * 2);\n', '''  (vo
   for (int k = 21; k <= 108; k++) { piano2::Voice v; setup(v, k, 64); v.start(k, 0.5, fs, piano2::Hammer::Fit, noise); }
 ''')
 rep('  for (long i = 0; i < total; i++) {\n    const double t = i / fs;', '''  for (long i = 0; ; i++) {
-    if (i == ctl->until) { co_yield 0; apply26(); }   // Round 26: the block is made; the next resumes here, with the switches as they now are
+    if (i == ctl->until) { co_yield 0; apply26(); if (SW.boardLoss != loss29) applyLoss29(SW.boardLoss); }   // Round 26: the block is made; the next resumes here, with the switches as they now are (round 29: and the board's loss, when moved)
     const double t = i / fs;''')
 rep('    out[static_cast<std::size_t>(i) * 2] = static_cast<float>((M + S) * 0.004);\n    out[static_cast<std::size_t>(i) * 2 + 1] = static_cast<float>((M - S) * 0.004);',
     '    ctl->out[static_cast<std::size_t>(i - ctl->from) * 2] = static_cast<float>((M + S) * 0.004);\n    ctl->out[static_cast<std::size_t>(i - ctl->from) * 2 + 1] = static_cast<float>((M - S) * 0.004);')

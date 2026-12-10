@@ -65,6 +65,7 @@ EXPORT(setSwitch) void setSwitch(int id, double v) {
     case 15: s.solo = i; break;           case 16: s.fix27 = i; break;
     case 17: s.c5Db = v; break;           case 18: s.cs5Db = v; break;         case 19: s.fillDb = v; break;
     case 20: s.fillHz = v; break;         case 21: s.fillQ = v; break;         case 22: s.impulse = i; break;
+    case 23: s.boardLoss = v; break;      case 24: s.hammer29 = i; break;
     default: break;
   }
 }

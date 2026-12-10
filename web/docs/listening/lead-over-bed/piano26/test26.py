@@ -99,7 +99,9 @@ SWITCHES = [("thump new", "0=1"), ("thump off", "0=2"), ("new thump -25", "0=1,1
             ("C5/C#5 trims from the neighbours", "16=1"), ("C5/C#5 voicing from the neighbours", "16=2"), ("C5/C#5 hammer from the neighbours", "16=4"),
             ("C5/C#5 trim on the fundamental (the proposed fix)", "16=8"), ("C5/C#5 board driven from the neighbours' places", "16=16"),
             # round 28's: C5's plain level, and the dip fill at the player (piano28/fill28.json's)
-            ("C5 level +3 dB (rung 1's gain)", "17=3"), ("the dip fill (rung 2)", "19=8.174,20=515.09,21=9.798")]
+            ("C5 level +3 dB (rung 1's gain)", "17=3"), ("the dip fill (rung 2)", "19=8.174,20=515.09,21=9.798"),
+            # round 29's: the board's loss near 500-600 Hz, and the hammer from C6 (the fixture's top figure strikes C6)
+            ("board loss x3", "23=3"), ("board loss x6", "23=6"), ("hammer from C6 carried on from B5", "24=1"), ("hammer from C6 crossfaded by G6", "24=2")]
 def switches():
     n = fig(60) + [(t + 3.0, d, k, v) for t, d, k, v in fig(72)]; p = [("pedal", 3.0, 1.0)]; secs = 6.5
     base = api(MODEL, n, p, secs); out = {}

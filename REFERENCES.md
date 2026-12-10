@@ -553,6 +553,12 @@ Round 28 (9 Dec; `web/docs/listening/lead-over-bed/piano28/`):
 - **Robert Bristow-Johnson** (above), the cookbook's peaking EQ: rung 2's dip fill, one filter at the listening point whose centre, gain
   and Q are read off our own board model's response (`fill28.py`), not from any recording.
 
+Round 29 (10 Dec; `web/docs/listening/lead-over-bed/piano29/`):
+
+- **Lothar Cremer, Manfred Heckl and Björn A. T. Petersson** (above): modal overlap - a band's modes broadened until they overlap smooth
+  its response - the reasoning behind round 29's board loss near 500-600 Hz, which measured otherwise at C5 (its dip a cancellation between
+  modes of opposite sign, which broader modes deepen).
+
 
 ## The screen as memory; scanned synthesis; wave terrain
 

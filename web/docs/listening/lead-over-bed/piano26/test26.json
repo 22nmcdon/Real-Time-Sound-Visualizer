@@ -155,6 +155,22 @@
   "ok": true,
   "detail": "difference -6.2 dB against the base"
  },
+ "switch moves the sound: board loss x3": {
+  "ok": true,
+  "detail": "difference -11.0 dB against the base"
+ },
+ "switch moves the sound: board loss x6": {
+  "ok": true,
+  "detail": "difference -6.0 dB against the base"
+ },
+ "switch moves the sound: hammer from C6 carried on from B5": {
+  "ok": true,
+  "detail": "difference -12.2 dB against the base"
+ },
+ "switch moves the sound: hammer from C6 crossfaded by G6": {
+  "ok": true,
+  "detail": "difference -12.2 dB against the base"
+ },
  "switch moves the sound: listening point audience": {
   "ok": true,
   "detail": "difference 3.9 dB"
@@ -202,7 +218,11 @@
   "C5/C#5 trim on the fundamental (the proposed fix)": -1.5458366674092145,
   "C5/C#5 board driven from the neighbours' places": -12.943039040619952,
   "C5 level +3 dB (rung 1's gain)": -15.828114369394402,
-  "the dip fill (rung 2)": -6.243969802438918
+  "the dip fill (rung 2)": -6.243969802438918,
+  "board loss x3": -11.010193757276028,
+  "board loss x6": -5.971015174003616,
+  "hammer from C6 carried on from B5": -12.216125578992589,
+  "hammer from C6 crossfaded by G6": -12.216125578992589
  },
  "solos sum to the whole, audience, thump old": {
   "ok": true,
@@ -339,89 +359,89 @@
   "detail": "largest difference 0.0874 (must exceed 2.7e-08)"
  },
  "no underrun while playing: 0 voices, idle": {
-  "ok": true,
-  "detail": "load 25%, 0 underruns in 30.0 s"
+  "ok": false,
+  "detail": "load 31%, 1 underruns in 30.0 s"
  },
  "no underrun while playing: 8 voices, base": {
   "ok": true,
-  "detail": "load 25%, 0 underruns in 30.0 s"
+  "detail": "load 43%, 0 underruns in 30.0 s"
  },
  "no underrun while playing: 16 voices, base": {
-  "ok": true,
-  "detail": "load 39%, 0 underruns in 30.0 s"
+  "ok": false,
+  "detail": "load 51%, 1 underruns in 30.0 s"
  },
  "over the default (reported, not held): 32 voices, base": {
   "ok": true,
-  "detail": "load 53%, 0 underruns in 30.0 s"
+  "detail": "load 67%, 12 underruns in 30.2 s"
  },
  "no underrun while playing: 16 voices, heaviest (new thump, knock at the published time, every onset -6)": {
   "ok": true,
-  "detail": "load 43%, 0 underruns in 30.0 s"
+  "detail": "load 56%, 0 underruns in 30.0 s"
  },
  "over the default (reported, not held): 32 voices, heaviest (new thump, knock at the published time, every onset -6)": {
   "ok": true,
-  "detail": "load 51%, 0 underruns in 30.0 s"
+  "detail": "load 72%, 25 underruns in 30.3 s"
  },
  "cost null: a stalled thread is counted": {
   "ok": true,
-  "detail": "34 underruns (must be some)"
+  "detail": "42 underruns (must be some)"
  },
  "_cost": [
   {
    "voices": 0,
    "label": "idle",
-   "load_percent": 24.643184319369194,
-   "underruns": 0,
-   "underrun_s": 0.0,
-   "seconds": 30.0416
+   "load_percent": 30.93872602441151,
+   "underruns": 1,
+   "underrun_s": 0.010000000000000009,
+   "seconds": 30.0109
   },
   {
    "voices": 8,
    "label": "base",
-   "load_percent": 24.995991847826087,
+   "load_percent": 42.98234581843656,
    "underruns": 0,
    "underrun_s": 0.0,
-   "seconds": 30.047400000000003
+   "seconds": 30.044399999999996
   },
   {
    "voices": 16,
    "label": "base",
-   "load_percent": 38.88880666441137,
-   "underruns": 0,
-   "underrun_s": 0.0,
-   "seconds": 30.047400000000003
+   "load_percent": 51.248482349956504,
+   "underruns": 1,
+   "underrun_s": 0.010000000000000009,
+   "seconds": 30.0428
   },
   {
    "voices": 32,
    "label": "base",
-   "load_percent": 52.78286637931034,
-   "underruns": 0,
-   "underrun_s": 0.0,
-   "seconds": 30.047299999999996
+   "load_percent": 67.26182065217391,
+   "underruns": 12,
+   "underrun_s": 0.12,
+   "seconds": 30.161500000000007
   },
   {
    "voices": 16,
    "label": "heaviest (new thump, knock at the published time, every onset -6)",
-   "load_percent": 43.297847598105555,
-   "underruns": 0,
-   "underrun_s": 0.0,
-   "seconds": 30.0416
-  },
-  {
-   "voices": 32,
-   "label": "heaviest (new thump, knock at the published time, every onset -6)",
-   "load_percent": 51.20195791863948,
+   "load_percent": 55.712428112313944,
    "underruns": 0,
    "underrun_s": 0.0,
    "seconds": 30.038600000000002
   },
   {
+   "voices": 32,
+   "label": "heaviest (new thump, knock at the published time, every onset -6)",
+   "load_percent": 71.82758719665475,
+   "underruns": 25,
+   "underrun_s": 0.25,
+   "seconds": 30.2973
+  },
+  {
    "voices": 8,
    "label": "null: five blocks made 60 ms late",
-   "load_percent": 30.952090326518153,
-   "underruns": 34,
-   "underrun_s": 0.34,
-   "seconds": 10.3519
+   "load_percent": 44.1269477543538,
+   "underruns": 42,
+   "underrun_s": 0.42000000000000004,
+   "seconds": 10.431799999999999
   }
  ]
 }

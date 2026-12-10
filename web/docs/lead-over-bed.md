@@ -2060,3 +2060,19 @@ The brief's rung 1 rested on reading the owner's "trims from the neighbours" as 
 The next step, not yet taken, is a less ragged board response near 500 to 600 Hz, so that no drive point falls in a narrow notch. No
 check or bound changed.
 
+## Round 29 of the piano
+
+10 Dec. Nothing under `core/` or `web/scope.html` moved. The write-up is `web/docs/listening/lead-over-bed/piano29/README.md`.
+
+**The board's loss near 500-600 Hz** (every key, each mode's power kept) does not fix C5 and helps C#5 only part way. At ×6, in the string
+solo at the player, C#5 goes from 30 to 23 and C5 from 31 to 34. C5's dip is a cancellation between modes of opposite sign at its place
+and the player's ears, which broader modes deepen. Round 28's fill is still needed. The way left that is not key-specific is a listener
+averaged over a small area, in place of round 11's two points.
+
+**C6 to E6 had no knock because of round 15's hammer splice at C6.** Its felt there is ten times softer, matched to the old heavy hammer's
+contact time, so C6 to E6 are struck by a blow half as long again as B5's (1.12 against 0.75 ms), softer and darker, until G6. The proposed
+fix crossfades the felt from B5's into round 15's by G6. The contact is then continuous (the largest step 0.04 ms), with the trims
+re-levelled to keep each key's loudness.
+
+Both are switches on the playable page, with B5-C6 and E6-F6 in the trill player and a blind of each.
+
