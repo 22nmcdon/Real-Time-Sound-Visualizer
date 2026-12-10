@@ -559,6 +559,16 @@ Round 29 (10 Dec; `web/docs/listening/lead-over-bed/piano29/`):
   its response - the reasoning behind round 29's board loss near 500-600 Hz, which measured otherwise at C5 (its dip a cancellation between
   modes of opposite sign, which broader modes deepen).
 
+Round 30 (10 Dec; `web/docs/listening/lead-over-bed/piano30/`):
+
+- **Lord Rayleigh**, *The Theory of Sound* (1877-78), the baffled-plate integral already behind round 11's listening points (`plate11.py`):
+  `plate30.py` sums its complex pressures over 33 points filling a ball of 5 or 10 cm radius, the listener averaged over a small area. It
+  moved no key's dip, since C5's is in the board's drive, not at the ear.
+- **Manfred R. Schroeder**, "Die statistischen Parameter der Frequenzkurven von grossen Räumen", *Acustica* 4 (1954) (in English, *J. Audio Eng. Soc.* 35,
+  1987), and **Schroeder and K. H. Kuttruff**, "On frequency response curves in rooms", *JASA* 34 (1962): a room's response to a held tone
+  is a random curve, its deep notches as common as its peaks and about as wide as the inverse of its decay. That reading of B6's knock -
+  its fundamental in a notch of our short room tail at the player - and the reason another seed only moves the notches.
+
 
 ## The screen as memory; scanned synthesis; wave terrain
 

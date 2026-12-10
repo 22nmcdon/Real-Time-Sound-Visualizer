@@ -84,6 +84,7 @@ struct Sw {
   double c5Db = 0, cs5Db = 0;   // round 28: a plain gain on C5's and C#5's voice (dB), at the next note-on - rung 1's level
   double fillDb = 0, fillHz = 540, fillQ = 4;   // round 28: the dip fill, a gentle peaking EQ on the board's sound at the listening point (rung 2), at once
   bool impulse = false;
+  double roomSeed = 0;      // round 30: the room's tail drawn from this seed (0 the shipped one, which differs by point); at once, the room's sound so far let go
   double boardLoss = 1;     // round 29: the board's modes near 500-600 Hz given this many times their loss (a raised-cosine window, 380-760 Hz), each mode's power kept; at once
   int hammer29 = 0;         // round 29: the hammer's felt from C6 up - 1 carried on from B5's (the research hammer's slope from C5 to B5), 2 that crossfaded into round 15's refit by G6; at the next note-on     // round 28: a diagnosis - each voice a unit impulse into the board at its key's place, so the render is the board-to-ear path
   int fix27 = 0;            // round 27: C5 and C#5 given their neighbours' (B4's and D5's, by a straight line): 1 the loudness trims, 2 the treble voicing, 4 the hammer; 8 their trim moved onto the fundamental (the proposed fix), 16 the board driven from B4's and D5's places (at once); the rest at the next note-on
@@ -324,7 +325,7 @@ Gen engineRun(Ctl* ctl) {
   // Round 14's 3 ("rm14"): the same room through piano14.h's Room14 - cheaper, the floor in phase over 250 Hz, the ceiling's send moved.
   const bool rm14 = has("+rm14"); piano14::Room14 room14;
   // Round 15's 4 ("rmdec=2"): the same studio through Room15, its tail at half the rate and low-passed at 9.5 kHz (piano15.h).
-  const bool rm15 = rm14 && has("rmdec="); piano15::Room15 room15;
+  const bool rm15 = rm14 && has("rmdec="); piano15::Room15 room15; int ls30 = 0; double seed30 = 0;   // Round 30: the room again, from another seed
   auto roomStep = [&](double x, double& L, double& R) { if (rm15) room15.step(x, L, R); else if (rm14) room14.step(x, L, R); else room.step(x, L, R); };
   if (roomOn) {
     const char* dir = std::getenv("PIANO10_TABLES");
@@ -338,7 +339,7 @@ Gen engineRun(Ctl* ctl) {
       else if (kind == "tap") { int q; piano13::Room13::Tap t; double gdb; ls >> q >> t.cls >> t.d >> gdb >> t.lpHz >> t.ild >> t.itd >> t.spread; t.g = std::pow(10.0, gdb / 20); if (q == pt) room.taps.push_back(t); }
     }
     const int ls_ = lid12Name == "half" ? 1 : lid12Name == "closed" ? 2 : lid12Name == "removed" ? 3 : 0;
-    room.make(fs, ls_, atPlayer ? 0x51ED270Bu : 0x2545F491u);
+    room.make(fs, ls_, atPlayer ? 0x51ED270Bu : 0x2545F491u); ls30 = ls_;
     if (rm14) { room14.taps = room.taps; room14.T = room.T; room14.tailDb = room.tailDb; if (has("ceil=")) room14.ceilDb = std::atof(named("ceil=").c_str());
                 if (has("rmcls=")) room14.onlyCls = std::atoi(named("rmcls=").c_str()); room14.noTail = has("+rmnotail"); room14.noTaps = has("+rmnotaps"); if (has("tailx=")) room14.tailX = std::atof(named("tailx=").c_str()); if (has("tlp=")) room14.lpHz = std::atof(named("tlp=").c_str()); if (has("flx=")) room14.floorX = std::atof(named("flx=").c_str()); if (has("itds=")) room14.itdScale = std::atof(named("itds=").c_str());
                 room14.make(fs, ls_, atPlayer ? 0x51ED270Bu : 0x2545F491u);
@@ -606,7 +607,7 @@ Gen engineRun(Ctl* ctl) {
   std::size_t next = 0; std::vector<int> sounding;
   const auto t0 = std::chrono::steady_clock::now();
   for (long i = 0; ; i++) {
-    if (i == ctl->until) { co_yield 0; apply26(); if (SW.boardLoss != loss29) applyLoss29(SW.boardLoss); }   // Round 26: the block is made; the next resumes here, with the switches as they now are (round 29: and the board's loss, when moved)
+    if (i == ctl->until) { co_yield 0; apply26(); if (SW.boardLoss != loss29) applyLoss29(SW.boardLoss); if (SW.roomSeed != seed30 && rm15) { seed30 = SW.roomSeed; room15.make(fs, ls30, seed30 > 0 ? static_cast<uint32_t>(seed30) : (atPlayer ? 0x51ED270Bu : 0x2545F491u)); } }   // Round 26: the block is made; the next resumes here, with the switches as they now are (round 29: and the board's loss, when moved)
     const double t = i / fs;
     bool changed = false;
     while (nextPedal < pedals.size() && pedals[nextPedal].t <= t) {

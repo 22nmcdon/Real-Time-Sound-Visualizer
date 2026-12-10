@@ -20,7 +20,10 @@ Each check is written against its failure, and each has its null, run alongside 
      (each without the ring and the room) and the ring and the room alone add to the whole sound, with either thump, within 1e-6 of its
      level (the mid channel and the side alike). At the player the occlusion stage's gain follows the level, so the sum is reported there, not held. Its null: the
      sum without the ring must miss.
-  4. The cost in Chromium: the worklet in a running AudioContext at 8, 16 and 32 voices, the keys struck again and again under the pedal for
+  4. Round 30: B6's fundamental in the room's notch at the player and not in the board's, against the audience as the null; the page's
+     round 30 options, against an option it lacks; the averaged listener's tables differ from their point's (plate30.py holds them to it at
+     a radius of nought).
+  5. The cost in Chromium: the worklet in a running AudioContext at 8, 16 and 32 voices, the keys struck again and again under the pedal for
      30 s, and the heaviest switches at 16 and 32; its load (the time inside process() over the audio's time) and Chrome's own underrun
      count (AudioContext.playbackStats, behind the AudioContextPlaybackStats flag) taken after the engine's set-up. No underrun is allowed
      while playing at the page's default voice limit (16) or under it; over it the count is reported, not held (32 underran in one run of
@@ -101,7 +104,9 @@ SWITCHES = [("thump new", "0=1"), ("thump off", "0=2"), ("new thump -25", "0=1,1
             # round 28's: C5's plain level, and the dip fill at the player (piano28/fill28.json's)
             ("C5 level +3 dB (rung 1's gain)", "17=3"), ("the dip fill (rung 2)", "19=8.174,20=515.09,21=9.798"),
             # round 29's: the board's loss near 500-600 Hz, and the hammer from C6 (the fixture's top figure strikes C6)
-            ("board loss x3", "23=3"), ("board loss x6", "23=6"), ("hammer from C6 carried on from B5", "24=1"), ("hammer from C6 crossfaded by G6", "24=2")]
+            ("board loss x3", "23=3"), ("board loss x6", "23=6"), ("hammer from C6 carried on from B5", "24=1"), ("hammer from C6 crossfaded by G6", "24=2"),
+            # round 30's: the room's tail drawn from another seed
+            ("room tail from seed 11", "25=11"), ("room tail from seed 3", "25=3")]
 def switches():
     n = fig(60) + [(t + 3.0, d, k, v) for t, d, k, v in fig(72)]; p = [("pedal", 3.0, 1.0)]; secs = 6.5
     base = api(MODEL, n, p, secs); out = {}
@@ -111,6 +116,9 @@ def switches():
         if ref is not None: d = db(x - ref, ref)
         check("switch moves the sound: %s" % name, d > -100, "difference %.1f dB against the base" % d)
     x = api(AUD, n, p, secs); check("switch moves the sound: listening point audience", db(x - base, base) > -100, "difference %.1f dB" % db(x - base, base))
+    for mic in ("playerA5", "playerA10", "audA5", "audA10"):   # round 30: the listener averaged over a ball, against its own point
+        ref = base if mic.startswith("player") else api(AUD, n, p, secs); x = api(MODEL.replace("mic=playerR", "mic=" + mic), n, p, secs)
+        check("switch moves the sound: listening point %s" % mic, db(x - ref, ref) > -100, "difference %.1f dB against its point" % db(x - ref, ref))
     x = api(MODEL, n, p, secs, "99=1"); d = db(x - base, base)
     check("switch check's null: a switch the engine does not have reads as moving nothing", d < -100, "difference %.1f dB (must be under -100)" % d)
     return out
@@ -165,6 +173,37 @@ def round28():
         ok = max(st.values()) < 1 if want == "under" else min(st.values()) > 3
         check("trill level step at the player, %s: %s %s dB" % (name, want, "1" if want == "under" else "3"), ok, ", ".join("%s %.1f dB" % kv for kv in st.items()))
 
+def round30():
+    """Round 30: B6's knock is mostly the room's - its fundamental, as played, falls in a notch of the room's response at the player (the
+    room alone, driven from B6's place by round 28's impulse, at each ear at least 8 dB under A#6's and C7's at theirs, and over 5 dB deeper
+    than the board alone, which brings it 5 dB under theirs at the left ear and 3 over at the right). Its null: the same reading at the audience, where there is no notch, must not read as one. And
+    the page's round 30: the crossfaded hammer its base, the averaged points and the two trill pairs on it; its null, an option it lacks."""
+    sys.path.insert(0, os.path.join(LOB, "piano28")); import study28 as S
+    F = np.fft.rfftfreq(1 << 18, 1 / FS)
+    def played(k):
+        x = S.note(MODEL, k, "15=1,24=2").mean(1); seg = x[int(0.2 * FS):int(0.9 * FS)]; f0 = 440 * 2 ** ((k - 69) / 12)
+        P = np.abs(np.fft.rfft(seg * np.hanning(len(seg)), 1 << 18)) ** 2; w = (F > f0 * 0.97) & (F < f0 * 1.03); return F[w][np.argmax(P[w])]
+    fp = {k: played(k) for k in (94, 95, 96)}
+    def gain(model, k, solo, ear):
+        x = S.note(model, k, "15=%d,22=1,24=2" % solo, secs=4.0)[int(0.1 * FS):, ear]; P = np.abs(np.fft.rfft(x, 1 << 18)) ** 2
+        return 10 * np.log10(P[(F > fp[k] - 2.5) & (F < fp[k] + 2.5)].mean())
+    def under(model, solo, ear): return 0.5 * (gain(model, 94, solo, ear) + gain(model, 96, solo, ear)) - gain(model, 95, solo, ear)
+    for ear in (0, 1):
+        u, b = under(MODEL, 5, ear), under(MODEL, 1, ear)
+        check("B6's fundamental in a notch of the room at the player (%s ear), deeper than the board's by over 5 dB" % "LR"[ear], u > 8 and u - b > 5, "room %.1f, board %.1f dB under A#6's and C7's (the room over 8 and over the board's by 5)" % (u, b))
+    u, b = under(AUD, 5, 0), under(AUD, 1, 0)
+    check("B6 room notch null: the audience, where there is none, does not read as one", not (u > 8 and u - b > 5), "room %.1f, board %.1f dB (must not read as a notch)" % (u, b))
+    page = open(os.path.join(HERE, "index.html")).read()
+    for what, text in (("the crossfaded hammer is the page's base", 'by G6. From the next note.", d:2,'), ("the averaged points are on the page", '"playerA10"'),
+                       ("the trill A#6-B6 is on the page", 'value="94,95"'), ("the trill B6-C7 is on the page", 'value="95,96"'), ("the room's seed is on the page", 'id:25,')):
+        check(what, text in page, "found" if text in page else "missing")
+    check("page check's null: an option the page lacks reads as missing", 'value="95,97"' not in page, "a B6-C#7 trill is not there")
+    for mic in ("playerA5", "playerA10", "audA5", "audA10"):
+        a = np.loadtxt(os.path.join(LOB, "piano30", "tables", "mic_%s.txt" % mic)); b = np.loadtxt(os.path.join(LOB, "piano25", "tables", "mic_%sR.txt" % mic[:-2 if mic.endswith("10") else -1].rstrip("A")))
+        check("averaged table %s is not its point's own" % mic, np.abs(a - b).max() > 0, "largest difference %.3g" % np.abs(a - b).max())
+    b = np.loadtxt(os.path.join(LOB, "piano25", "tables", "mic_playerR.txt"))
+    check("averaged table check's null: the point's own table against itself reads as the same", np.abs(b - b).max() == 0, "largest difference %.3g" % np.abs(b - b).max())
+
 def cost(url):
     heavy = [[0, 1], [3, 1], [11, 0.501]]
     runs = [{"voices": 0, "seconds": 30, "label": "idle"}] + [{"voices": v, "seconds": 30, "label": "base"} for v in (8, 16, 32)] + [
@@ -183,7 +222,7 @@ def cost(url):
 
 def main():
     url = serve()
-    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); parity(url); RESULTS["_cost"] = cost(url)
+    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); round30(); parity(url); RESULTS["_cost"] = cost(url)
     json.dump(RESULTS, open(os.path.join(HERE, "test26.json"), "w"), indent=1, default=float)
     print("%d checks, %d failed" % (len([k for k in RESULTS if not k.startswith("_")]), len(FAILS)))
     sys.exit(1 if FAILS else 0)

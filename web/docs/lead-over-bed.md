@@ -2076,3 +2076,27 @@ re-levelled to keep each key's loudness.
 
 Both are switches on the playable page, with B5-C6 and E6-F6 in the trill player and a blind of each.
 
+
+## Round 30 of the piano
+
+10 Dec. Nothing under `core/` or `web/scope.html` moved. The write-up is `web/docs/listening/lead-over-bed/piano30/README.md`.
+Round 29's crossfaded hammer is now the base, with *As is* kept as a switch. Which of round 29's blind treble versions the owner
+preferred is not known.
+
+**B6's knock is mostly the room's.** At the player, its fundamental (1984.8 Hz as played) falls in a notch of the room's response:
+11 dB under its neighbours' at the left ear and 7 at the right. The board's own path costs it 4 dB at the left ear and nothing at
+the right. In the treble the room carries much of the sustain, so B6 keeps its onset and loses part of its body: C5's shape, by
+another path. It is not the hammer's crossfade (complete at G6), the halo, or the dampers.
+
+The notch comes from the room's short, fixed tail. Every held tone meets a gain of its own there, and C5 also sits in one at the
+player (-11 dB), on top of its board dip. Another seed moves the notches, but across ten seeds the shipped one is the most even.
+The page offers seeds 11 and 3 as a probe, not a fix. A real fix would smooth the room's response to a held tone; that is for a
+later round.
+
+**The listener averaged over a small area** (a ball 10 or 20 cm across, round 11's Rayleigh integral over 33 points) changes no
+key's loudness by more than 1 dB and leaves the top octave's brightness alone. It does not reach C5's and C#5's dips at the player,
+which are cancellations at their drive places on the bridge, so round 28's fill is still needed. At the audience, the 20 cm ball
+halves C#5's standout.
+
+On the page: both ball sizes at each point, the room's seed as a probe, and A#6-B6 and B6-C7 in the trill player. There is no
+blind, since nothing new is proposed for the base.

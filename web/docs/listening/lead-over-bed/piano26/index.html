@@ -76,7 +76,7 @@ h2{font-size:18px;margin:0 0 10px}
   </div>
   <div class="play">
     <span><b>Trill</b></span>
-    <label>Pair <select id="trpair" aria-label="Trill pair"><option value="71,72">B4 C5</option><option value="72,74">C5 D5</option><option value="73,74">C#5 D5</option><option value="73,72">C#5 C5</option><option value="69,71">A4 B4 (no suspect)</option><option value="83,84">B5 C6 (round 29)</option><option value="88,89">E6 F6 (round 29)</option></select></label>
+    <label>Pair <select id="trpair" aria-label="Trill pair"><option value="71,72">B4 C5</option><option value="72,74">C5 D5</option><option value="73,74">C#5 D5</option><option value="73,72">C#5 C5</option><option value="69,71">A4 B4 (no suspect)</option><option value="83,84">B5 C6 (round 29)</option><option value="88,89">E6 F6 (round 29)</option><option value="94,95">A#6 B6 (round 30)</option><option value="95,96">B6 C7 (round 30)</option></select></label>
     <label>Speed <input type="range" id="trspeed" min="2" max="14" step="1" value="6"> <b id="trspeedv">6</b> notes/s</label>
     <button id="trill">Play the trill</button>
   </div>
@@ -131,7 +131,8 @@ const SW = [
   {k:"solo", id:15, t:"Solo", p:"Hear one part alone. The string, the thump and the knock dry; the ring and the room as the whole sound drives them.",
    o:[["Whole",0,"whole"],["String",1,"solo string"],["Thump",2,"solo thump"],["Knock",3,"solo knock"],["Ring",4,"solo ring"],["Room",5,"solo room"]]},
   {k:"loss29", id:23, t:"Board: more loss near 500-600 Hz (round 29)", p:"The soundboard's modes between 380 and 760 Hz given more damping, each keeping its power, for every key. Measured: it helps C#5's knock part way and makes C5's worse - C5's dip is a cancellation at its own place that broader modes deepen. Acts at once.", o:[["As is",1,"board loss as is"],["x3",3,"board loss x3"],["x6",6,"board loss x6"]]},
-  {k:"ham29", id:24, t:"Hammer from C6 up (round 29)", p:"Round 15 spliced a softer felt onto the hammer table at C6, so C6 to E6 are struck by a blow 50% longer than B5's (1.12 ms against 0.75): a softer strike. Carried on: the felt continues B5's. Crossfaded (the proposed fix): continues B5's and blends back into round 15's by G6. From the next note.", o:[["As is",0,"hammer C6 as is"],["Carried on",1,"hammer C6 carried on"],["Crossfaded",2,"hammer C6 crossfaded"]]},
+  {k:"ham29", id:24, t:"Hammer from C6 up (round 29)", p:"Round 15 spliced a softer felt onto the hammer table at C6, so C6 to E6 are struck by a blow 50% longer than B5's (1.12 ms against 0.75): a softer strike. Carried on: the felt continues B5's. Crossfaded, the base since round 30 (you accepted it): continues B5's and blends back into round 15's by G6. From the next note.", d:2, o:[["As is",0,"hammer C6 as is"],["Carried on",1,"hammer C6 carried on"],["Crossfaded",2,"hammer C6 crossfaded"]]},
+  {k:"seed30", id:25, t:"Room: its tail drawn again (round 30, a probe)", p:"B6's fundamental falls in a notch of the room's response at the player, 11 dB under its neighbours' at the left ear and 7 at the right; the board's own path costs it 4 at the left and nothing at the right. The room's tail is a fixed 65 ms filter, so every held note meets a gain of its own; another draw moves the notches. Seed 11 lifts B6's (and C5's) out of one but puts others elsewhere: across the keyboard the shipped draw is the most even of ten. Here to hear whether B6 is the room (Room: Off is the other way to ask). Acts at once; the room's sound so far stops.", o:[["Shipped",0,"room tail shipped"],["Seed 11",11,"room tail seed 11"],["Seed 3",3,"room tail seed 3"]]},
   {k:"rung", t:"C5 and C#5: board fix (round 28)", p:"Fixes in the board's path, not the voice. 1: C5 and C#5 drive the board from B4's and D5's places, with a plain level to match them. 2: the dip in the board's response at your listening point gently filled, for every key (from our own board model). 3: both. Measured, none removes the knock fully: 2 helps C5 most. Acts at once (the levels from the next note).",
    o:[["None",0,"board fix none"],["1: places + level",1,"board fix 1"],["2: dip fill",2,"board fix 2"],["3: both",3,"board fix 3"]]},
   {k:"fixF", bit:8, t:"C5 and C#5: lift only the fundamental (the proposed fix)", p:"Round 27: at the player their fundamentals reach you 8 to 10 dB down (a dip in the board's response there), so the blow's thud stands over a quiet note. Fixed: the note's level from its neighbours and the rest of its lift on the fundamental alone. From the next note.", o:[["As is",0,"C5/C#5 as is"],["Fixed",1,"C5/C#5 fundamental lifted"]]},
@@ -139,7 +140,7 @@ const SW = [
   {k:"fixH", bit:4, t:"C5 and C#5: hammer from the neighbours", p:"Round 27's suspect: their hammer (felt, mass, strike point) on the line from B4's to D5's. From the next note.", o:[["As is",0,"C5/C#5 hammer as is"],["Neighbours'",1,"C5/C#5 hammer from neighbours"]]},
   {k:"fixT", bit:1, t:"C5 and C#5: trims from the neighbours", p:"Ruled out by your ear and by the measure: a trim moves the thud and the note together. Kept to hear it again. From the next note.", o:[["As is",0,"C5/C#5 trims as is"],["Neighbours'",1,"C5/C#5 trims from neighbours"]]},
   {k:"fixV", bit:2, t:"C5 and C#5: voicing from the neighbours", p:"Ruled out by your ear and by the measure: the voicing acts over 1.2 kHz, above the thud. From the next note.", o:[["As is",0,"C5/C#5 voicing as is"],["Neighbours'",1,"C5/C#5 voicing from neighbours"]]},
-  {k:"point", t:"Listening point", p:"Where you hear from: at the keys, or ten metres out. Changing it starts a new instrument (sounding notes stop).", o:[["Player","playerR","player"],["Audience","audR","audience"]]},
+  {k:"point", t:"Listening point", p:"Where you hear from: at the keys, or ten metres out. Round 30: each also averaged over a ball 10 or 20 cm across (5 and 10 cm radius; 20 is about a head), the board's sound reaching each of 33 points in it added (piano30/plate30.py). Measured, it moves no key's loudness by more than 1 dB, and C5's and C#5's dips at the player stay: they are in the board's drive, not where you stand (at the audience the 20 cm ball halves C#5's). Round 28's fill is the point's own. Changing it starts a new instrument (sounding notes stop).", o:[["Player","playerR","player"],["Player, 10 cm across","playerA5","player averaged 10 cm"],["Player, 20 cm across","playerA10","player averaged 20 cm"],["Audience","audR","audience"],["Audience, 10 cm across","audA5","audience averaged 10 cm"],["Audience, 20 cm across","audA10","audience averaged 20 cm"]]},
 ];
 const state = {}; SW.forEach(s => state[s.k] = s.o ? s.o[s.d || 0][1] : s.r[2]);
 const BASE = {...state};
@@ -165,7 +166,7 @@ function show() {
 const RUNGS = {playerR:{fill:[8.174,515.09,9.798], r1:[0.224,4.793], r3:[-3.88,3.757]}, audR:{fill:[7.848,464.13,5.693], r1:[0.627,-3.739], r3:[0.491,-3.732]}};
 const fixMask = () => SW.filter(s => s.bit).reduce((m, s) => m | (state[s.k] ? s.bit : 0), 0) | (state.rung === 1 || state.rung === 3 ? 16 : 0);
 function rungSwitches() {
-  const r = RUNGS[state.point], g = state.rung, lv = g === 1 ? r.r1 : g === 3 ? r.r3 : [0, 0], f = g >= 2 ? r.fill : [0, 540, 4];
+  const r = RUNGS[state.point.replace(/A(5|10)$/, "R")], g = state.rung, lv = g === 1 ? r.r1 : g === 3 ? r.r3 : [0, 0], f = g >= 2 ? r.fill : [0, 540, 4];
   return [[16, fixMask()], [17, lv[0]], [18, lv[1]], [19, f[0]], [20, f[1]], [21, f[2]]];
 }
 function send(s) {
@@ -264,7 +265,7 @@ $("start").onclick = start;
 // Round 28: the trill player - two notes alternating at the chosen speed, the velocity slider's, until pressed again.
 let trTimer = null, trI = 0;
 $("trspeed").oninput = () => { $("trspeedv").textContent = $("trspeed").value; if (trTimer) { stopTrill(); startTrill(); } };
-function stopTrill() { clearInterval(trTimer); trTimer = null; [69, 71, 72, 73, 74, 83, 84, 88, 89].forEach(k => noteOff(k, "trill")); $("trill").textContent = "Play the trill"; }
+function stopTrill() { clearInterval(trTimer); trTimer = null; [69, 71, 72, 73, 74, 83, 84, 88, 89, 94, 95, 96].forEach(k => noteOff(k, "trill")); $("trill").textContent = "Play the trill"; }
 function startTrill() {
   if (!node) return; const pair = $("trpair").value.split(",").map(Number), ms = 1000 / +$("trspeed").value; let last = null; trI = 0;
   trTimer = setInterval(() => { const k = pair[trI++ % 2]; if (last !== null) noteOff(last, "trill"); noteOn(k, +$("vel").value, "trill"); last = k; }, ms);

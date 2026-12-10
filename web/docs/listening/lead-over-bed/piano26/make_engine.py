@@ -47,6 +47,7 @@ struct Sw {
   double c5Db = 0, cs5Db = 0;   // round 28: a plain gain on C5's and C#5's voice (dB), at the next note-on - rung 1's level
   double fillDb = 0, fillHz = 540, fillQ = 4;   // round 28: the dip fill, a gentle peaking EQ on the board's sound at the listening point (rung 2), at once
   bool impulse = false;
+  double roomSeed = 0;      // round 30: the room's tail drawn from this seed (0 the shipped one, which differs by point); at once, the room's sound so far let go
   double boardLoss = 1;     // round 29: the board's modes near 500-600 Hz given this many times their loss (a raised-cosine window, 380-760 Hz), each mode's power kept; at once
   int hammer29 = 0;         // round 29: the hammer's felt from C6 up - 1 carried on from B5's (the research hammer's slope from C5 to B5), 2 that crossfaded into round 15's refit by G6; at the next note-on     // round 28: a diagnosis - each voice a unit impulse into the board at its key's place, so the render is the board-to-ear path
   int fix27 = 0;            // round 27: C5 and C#5 given their neighbours' (B4's and D5's, by a straight line): 1 the loudness trims, 2 the treble voicing, 4 the hammer; 8 their trim moved onto the fundamental (the proposed fix), 16 the board driven from B4's and D5's places (at once); the rest at the next note-on
@@ -173,6 +174,11 @@ rep('  if (bBass) for (auto* bd : { &board, &knockBoard })',
     }
     loss29 = X; };
   if (bBass) for (auto* bd : { &board, &knockBoard })''')
+# Round 30 (switch 25): the room's tail drawn again from another seed. Its velvet tail is a fixed 65 ms filter, so a sustained partial
+# meets a gain of its own at each frequency, and B6's fundamental at the player falls in one of its notches; the seed moves them.
+rep('  const bool rm15 = rm14 && has("rmdec="); piano15::Room15 room15;',
+    '  const bool rm15 = rm14 && has("rmdec="); piano15::Room15 room15; int ls30 = 0; double seed30 = 0;   // Round 30: the room again, from another seed')
+rep('    room.make(fs, ls_, atPlayer ? 0x51ED270Bu : 0x2545F491u);', '    room.make(fs, ls_, atPlayer ? 0x51ED270Bu : 0x2545F491u); ls30 = ls_;')
 # Round 27's addendum (switch 16, bit 16): C5 and C#5 drive the board from B4's and D5's places on the bridge (the plate table's rows), at
 # once - the board's low modes are what make the string solo's thud (the voice's own part under 0.7 f0 is 50 dB under its body).
 rep('          sd.add(l.v->key, 0.7071 * l.g * rest); sd.addLow(0.7071 * l.gs * lowPart);',
@@ -230,7 +236,7 @@ rep('  std::vector<float> out(static_cast<std::size_t>(total) * 2);\n', '''  (vo
   for (int k = 21; k <= 108; k++) { piano2::Voice v; setup(v, k, 64); v.start(k, 0.5, fs, piano2::Hammer::Fit, noise); }
 ''')
 rep('  for (long i = 0; i < total; i++) {\n    const double t = i / fs;', '''  for (long i = 0; ; i++) {
-    if (i == ctl->until) { co_yield 0; apply26(); if (SW.boardLoss != loss29) applyLoss29(SW.boardLoss); }   // Round 26: the block is made; the next resumes here, with the switches as they now are (round 29: and the board's loss, when moved)
+    if (i == ctl->until) { co_yield 0; apply26(); if (SW.boardLoss != loss29) applyLoss29(SW.boardLoss); if (SW.roomSeed != seed30 && rm15) { seed30 = SW.roomSeed; room15.make(fs, ls30, seed30 > 0 ? static_cast<uint32_t>(seed30) : (atPlayer ? 0x51ED270Bu : 0x2545F491u)); } }   // Round 26: the block is made; the next resumes here, with the switches as they now are (round 29: and the board's loss, when moved)
     const double t = i / fs;''')
 rep('    out[static_cast<std::size_t>(i) * 2] = static_cast<float>((M + S) * 0.004);\n    out[static_cast<std::size_t>(i) * 2 + 1] = static_cast<float>((M - S) * 0.004);',
     '    ctl->out[static_cast<std::size_t>(i - ctl->from) * 2] = static_cast<float>((M + S) * 0.004);\n    ctl->out[static_cast<std::size_t>(i - ctl->from) * 2 + 1] = static_cast<float>((M - S) * 0.004);')
@@ -242,6 +248,10 @@ open(os.path.join(HERE, "engine.cpp"), "w").write(s)
 inc = []
 for t in TABLES:
     body = open(os.path.join(TAB, t + ".txt")).read()
+    inc.append('  { "%s.txt", R"TBL(%s)TBL" },' % (t, body))
+# Round 30: the listener averaged over a small sphere (piano30/plate30.py), each point's tables by radius
+for t in ("mic_playerA5", "mic_playerA10", "mic_audA5", "mic_audA10"):
+    body = open(os.path.join(LOB, "piano30", "tables", t + ".txt")).read()
     inc.append('  { "%s.txt", R"TBL(%s)TBL" },' % (t, body))
 open(os.path.join(HERE, "tables.inc"), "w").write("\n".join(inc) + "\n")
 print("engine.cpp", len(s), "tables.inc", len(TABLES))
