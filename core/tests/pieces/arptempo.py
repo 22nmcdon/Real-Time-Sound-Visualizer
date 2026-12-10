@@ -53,7 +53,8 @@ def run(kit):
 
     def gaps(times, after):
         """The gaps between steps, the first being the one across `after`."""
-        i = next(k for k, t in enumerate(times) if t > after)
+        i = next((k for k, t in enumerate(times) if t > after), None)
+        if i is None: return [float("inf")]  # no step at all after the change: a stall longer than the run
         return [b - a for a, b in zip(times[i - 1:], times[i:])]
 
     quaver = lambda bpm: 0.5 * 60000 / bpm
