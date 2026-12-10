@@ -103,6 +103,7 @@ struct Sw {
   int dampers34 = 0;        // round 34: the dampers to G6, as the halo's source (Haigh, Dunkerley and Rogers) has them, where the base stops at E6; round 31's taper moved up with them; from the next note
   int listener34 = 0;       // round 34: 1 one listener through D6 - the handover from the modal listener to the board's own high band moved from 1.2 kHz to 2 kHz; 2 that and the cheaper board, its modes over 2 kHz not run and the high band from the strings' drive; at once
   double bite34 = 0;        // round 34, for calibration: rung 2's high band gain from the drive (0: the calibrated default)
+  int hammer34 = 0;         // round 34: one smooth hammer law (piano34/hammer34.py, tables hr_s34): contact time, exponent, mass and the felt's hysteresis smooth across the keyboard, the table what plays (no topHard, topLight, round 29's splice or relevel); from the next note
   int bridge33 = 0;         // round 33: the bridge (piano2.h's bridgeAlt) - its conductance falling with frequency, the same law at every key in place of round 10's bass share, each string's horizontal polarisation on its other direction; 1, 2, 3 the prompt stage at that many times the usual coupling; the coupling at once on sounding voices, the polarisations from the next note
   int ear = 0;              // round 33: which listening point is heard - 0 the one the engine was made at, 1 the other (player and audience swapped), crossfaded over 0.3 s; at once, notes sounding
   int hammer29 = 0;         // round 29: the hammer's felt from C6 up - 1 carried on from B5's (the research hammer's slope from C5 to B5), 2 that crossfaded into round 15's refit by G6; at the next note-on     // round 28: a diagnosis - each voice a unit impulse into the board at its key's place, so the render is the board-to-ear path
@@ -248,6 +249,7 @@ Gen engineRun(Ctl* ctl) {
     return t; };
   const auto vtSm = table("vt_", "s23m"), vtRe = table("vt_", "s23");   // Round 26: the trims' other tables, for the switch
   const auto vt = table("vt_", named("vt=")), hm = table("hm_", named("hm=")), cs = table("cs_", named("cs=")), hr = table("hr_", named("hr="));
+  const auto hs34 = table("hr_", "s34");   // Round 34: the smooth hammer law's table
   // Round 23's (1): "keyas23=K:J,..." - key K struck with key J's settings (its hammer, treble voicing, loudness trims, thump trim and keybed
   // knock), its strings and pitch its own: the onset of one key on another's body, rendered, for the swap.
   std::map<int, int> keyAs23; if (has("keyas23=")) { std::stringstream ss(named("keyas23=")); std::string t; while (std::getline(ss, t, ',')) { const auto c = t.find(':'); keyAs23[std::atoi(t.substr(0, c).c_str())] = std::atoi(t.substr(c + 1).c_str()); } }
@@ -590,6 +592,9 @@ Gen engineRun(Ctl* ctl) {
       const auto& a = hr.at(71); const auto& b = hr.at(74); const double w = (key - 71) / 3.0;
       v.hK3 = std::exp((1 - w) * std::log(a[0]) + w * std::log(b[0])); v.hP = (1 - w) * a[1] + w * b[1]; v.hAlpha3 = (1 - w) * a[2] + w * b[2];
       v.hMass = (1 - w) * a[3] + w * b[3]; v.strikeOverride = (1 - w) * a[4] + w * b[4]; }
+    if (SW.hammer34 && !hs34.empty()) {   // Round 34: the smooth law, the table what plays
+      const auto h = hs34.find(key); if (h != hs34.end()) { v.hK3 = h->second[0]; v.hP = h->second[1]; v.hAlpha3 = h->second[2]; v.hMass = h->second[3]; v.strikeOverride = h->second[4]; v.recontactHold = true; }
+      v.topHard = 0; v.topLight = 0; }
     if (feltK17 * SW.feltK != 1) v.hK3 *= feltK17 * SW.feltK;
     if (hMass21 * SW.mass != 1) v.hMass *= hMass21 * SW.mass;   // Round 26: the hammer switches
     if (hExp21 != 0) { v.hK3 *= std::pow(1e-3, -hExp21); v.hP += hExp21; }   // round 17's 3: the brightness control as the felt's stiffness, every hammer's K scaled
@@ -871,7 +876,7 @@ Gen engineRun(Ctl* ctl) {
       if ((trimNb16 || SW.trims == 1) && keyOK(n.key)) l.g = l.gs;   // Round 26: "flat", each key at its neighbours'
       if (std::find(fund19.begin(), fund19.end(), n.key) != fund19.end()) {   // round 19's diagnosis: the trim moved onto the fundamental
         const double db = 20 * std::log10(l.g / l.gs); l.g = l.gs; l.fund.make(fs, piano::hzOf(n.key), db, 4.0); l.fundOn = true; }   // round 16's diagnosis: the whole voice at its neighbours' trim, not only its thump
-      if (SW.hammer29 && n.key >= 84 && n.key <= 108) {   // Round 29: the trims re-levelled for the changed hammer (piano29/relevel29.json, at mf), so each key keeps its loudness
+      if (SW.hammer29 && !SW.hammer34 && n.key >= 84 && n.key <= 108) {   // Round 29: the trims re-levelled for the changed hammer (piano29/relevel29.json, at mf), so each key keeps its loudness
         static const double rl1[25] = { 6.358, 10.835, 9.835, 6.615, 3.652, 4.767, 4.187, 5.218, 4.417, 6.546, 4.214, 5.257, 3.96, 4.062, 4.148, 4.314, 4.386, 4.508, 4.651, 4.651, 4.693, 4.711, 4.862, 4.967, 5.285 }, rl2[25] = { 6.358, 9.726, 7.465, 3.898, 2.123, 1.72, 0.966, 0, 0, -0, -0, 0, -0, 0, 0, 0, 0, 0, 0, -0, -0, -0, 0, 0, 0 };
         l.g *= std::pow(10.0, -(SW.hammer29 == 1 ? rl1 : rl2)[n.key - 84] / 20); }
       if (SW.treble31) {   // Round 31: F#6 to its neighbours (piano31/treble31.json), and the fall over C6 eased

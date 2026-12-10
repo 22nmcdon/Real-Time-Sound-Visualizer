@@ -65,6 +65,7 @@ struct Sw {
   int dampers34 = 0;        // round 34: the dampers to G6, as the halo's source (Haigh, Dunkerley and Rogers) has them, where the base stops at E6; round 31's taper moved up with them; from the next note
   int listener34 = 0;       // round 34: 1 one listener through D6 - the handover from the modal listener to the board's own high band moved from 1.2 kHz to 2 kHz; 2 that and the cheaper board, its modes over 2 kHz not run and the high band from the strings' drive; at once
   double bite34 = 0;        // round 34, for calibration: rung 2's high band gain from the drive (0: the calibrated default)
+  int hammer34 = 0;         // round 34: one smooth hammer law (piano34/hammer34.py, tables hr_s34): contact time, exponent, mass and the felt's hysteresis smooth across the keyboard, the table what plays (no topHard, topLight, round 29's splice or relevel); from the next note
   int bridge33 = 0;         // round 33: the bridge (piano2.h's bridgeAlt) - its conductance falling with frequency, the same law at every key in place of round 10's bass share, each string's horizontal polarisation on its other direction; 1, 2, 3 the prompt stage at that many times the usual coupling; the coupling at once on sounding voices, the polarisations from the next note
   int ear = 0;              // round 33: which listening point is heard - 0 the one the engine was made at, 1 the other (player and audience swapped), crossfaded over 0.3 s; at once, notes sounding
   int hammer29 = 0;         // round 29: the hammer's felt from C6 up - 1 carried on from B5's (the research hammer's slope from C5 to B5), 2 that crossfaded into round 15's refit by G6; at the next note-on     // round 28: a diagnosis - each voice a unit impulse into the board at its key's place, so the render is the board-to-ear path
@@ -508,6 +509,17 @@ rep("  int listenerAt34 = 0; constexpr double kBite34 = 0.0;   // the drive's ga
     "  int listenerAt34 = 0; double bite34G = 7.99;   // the drive's gain for rung 2's high band: +18 dB keeps rung 1's 2-8 kHz level at the player (the mean of a bass, a middle and a treble figure, which needed 16.7, 17.6 and 19.8); switch 48 overrides it\n")
 rep("if (SW.listener34 != listenerAt34) listener34(SW.listener34);", "if (SW.listener34 != listenerAt34) listener34(SW.listener34); if (SW.bite34 > 0) bite34G = SW.bite34;")
 
+# --- Round 34: one smooth hammer law (switch 49): the table hr_s34, written by piano34/hammer34.py, is what plays.
+rep("    if (feltK17 * SW.feltK != 1) v.hK3 *= feltK17 * SW.feltK;\n", """    if (SW.hammer34 && !hs34.empty()) {   // Round 34: the smooth law, the table what plays
+      const auto h = hs34.find(key); if (h != hs34.end()) { v.hK3 = h->second[0]; v.hP = h->second[1]; v.hAlpha3 = h->second[2]; v.hMass = h->second[3]; v.strikeOverride = h->second[4]; v.recontactHold = true; }
+      v.topHard = 0; v.topLight = 0; }
+    if (feltK17 * SW.feltK != 1) v.hK3 *= feltK17 * SW.feltK;
+""")
+rep("""  const auto vt = table("vt_", named("vt=")), hm = table("hm_", named("hm=")), cs = table("cs_", named("cs=")), hr = table("hr_", named("hr="));""",
+    """  const auto vt = table("vt_", named("vt=")), hm = table("hm_", named("hm=")), cs = table("cs_", named("cs=")), hr = table("hr_", named("hr="));
+  const auto hs34 = table("hr_", "s34");   // Round 34: the smooth hammer law's table""")
+rep("if (SW.hammer29 && n.key >= 84 && n.key <= 108)", "if (SW.hammer29 && !SW.hammer34 && n.key >= 84 && n.key <= 108)")
+
 # after the loop: nothing is reached; the file's end is the coroutine's
 i = s.index("  const double work = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();")
 s = s[:i] + "}\n"
@@ -524,6 +536,9 @@ for t in TABLES:
     body = open(os.path.join(TAB, t + ".txt")).read()
     inc.append('  { "%s.txt", R"TBL(%s)TBL" },' % (t, body))
 # Round 30: the listener averaged over a small sphere (piano30/plate30.py), each point's tables by radius
+for t in ("hr_s34",):   # Round 34: the smooth hammer law's table (piano34/hammer34.py)
+    body = open(os.path.join(LOB, "piano34", "tables", t + ".txt")).read()
+    inc.append('  { "%s.txt", R"TBL(%s)TBL" },' % (t, body))
 for t in ("mic_playerA5", "mic_playerA10", "mic_audA5", "mic_audA10"):
     body = open(os.path.join(LOB, "piano30", "tables", t + ".txt")).read()
     inc.append('  { "%s.txt", R"TBL(%s)TBL" },' % (t, body))
