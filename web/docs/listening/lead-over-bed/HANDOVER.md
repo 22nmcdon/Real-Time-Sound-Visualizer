@@ -4,6 +4,31 @@ This is for a session that has seen none of the earlier conversations. Each roun
 summary is a section of `web/docs/lead-over-bed.md`. This file says where things stand. Where a line is my reading rather than a
 measurement, it says so ("reading"). Numbers come from the scripts named beside them, and each script writes a JSON file you can check.
 
+## 0. Since round 33 (read this first; sections 1 to 6 are as round 32 left them, corrected where marked)
+
+- **The review.** An independent review of the model is in `review33/REVIEW.md`, with its scripts. Its plan for rounds 33 to 35 is the
+  owner's. The owner's answers on round 32 are in `piano32/owner-answers.md`: none of round 32's candidates was accepted, and B6 was B5.
+- **The base is unchanged** (24=2, 28=2).
+- **The engine's new switches** (`api.cpp`):
+  - **38:** the listening point as a second ear. 0 is the point the engine was made at, 1 the other, crossfaded.
+  - **39:** the bass's bridge, rungs 1-3.
+  - **40:** the board's low modes, x2 / x3 / x5 their loss.
+  - **41:** a diagnosis, the new bridge's corner.
+  - **Solo 6:** a diagnosis, the voices' raw bridge force (the review's voice dump, through the engine).
+- **The page** makes its engine at the player always and sends 38 for the point. Its worklet adds headroom (a half, then a limiter at
+  -1 dBFS, 63 samples late). A job or option with `raw` gets the engine's own output.
+- **Timed switches.** The native CLI's notes file and the worklet's scripted sequence take `switch TIME ID VALUE`.
+- **The measures** are `piano33/measure33.py`:
+  - loudness by ISO 226 contours at a stated level;
+  - the knock split into thud, boom and bright attack;
+  - decay early and late from solo 6;
+  - the cluster, the hum, the native cost.
+  - Use these, not K-weighted loudness over 0.8 s or thud over body alone (the review's reasons).
+- **scipy** is needed by the decay measures (pip install scipy).
+- **test26.py takes about 15 minutes** in this container, not 40 (corrected).
+- **The browser's cost checks** at 8 and 16 voices fail here on a quiet machine too (load average under 1). It is not only a slowed
+  machine (corrected).
+
 ## 1. The base, exactly as it is now
 
 The instrument is **round 25's piano** (`piano25/piano25_render.cpp`, the model string `common25.full("r25")`, at the player:

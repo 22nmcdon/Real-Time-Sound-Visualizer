@@ -593,6 +593,23 @@ Round 32 (11 Dec; `web/docs/listening/lead-over-bed/piano32/`):
   41 cm long).
 - **Robert Bristow-Johnson** (above), the peaking filter again, negative: A2's fix, the board's peak at 219.9 Hz cut at the point.
 
+Round 33 (11 Dec; `web/docs/listening/lead-over-bed/piano33/`, after an independent review, `review33/REVIEW.md`):
+
+- **Gabriel Weinreich** (above): the second stage needs a motion the bridge barely damps. A bass unison's out-of-phase motion is one, but
+  at hundredths of a hertz of mistuning it is heard only over tens of seconds (measured here). So each string got its horizontal
+  polarisation on the bridge's other direction, which is the second stage switch 39 makes.
+- **Kerem Ege, Xavier Boutillon and Marc Rébillat** (above): the board's mean loss factor on an assembled upright is about 2 per cent (1
+  to 3), with more only at the lowest resonances, probably the rim. That is the figure switch 40's ladder starts from: the model already
+  has it.
+- **Hideo Suzuki** (above), as reported by **J. Miranda Valiente, G. Squicciarini and D. J. Thompson** (University of Southampton,
+  eprints.soton.ac.uk/497574): 0.032 for the board's first mode and 0.01-0.015 above, and their own range for a finished board in a
+  piano, 0.007-0.047. That bounds the ladder: x2 inside it, x3 the review's figure, x5 past it.
+- **ISO 226:2003**, the equal-loudness contours (its Table 1 and its formulas): the loudness `measure33.py` reads, at a stated playback
+  level, in place of a K-weighted meter that the review showed credits a 110 Hz fundamental the ear barely hears. ISO 532-1 (Zwicker)
+  was wanted; its library could not be installed in the session.
+- **Julien Bensa et al.** (above) and round 10's measure of them (`piano8/bass8.py`): the upper partials' fall the new bridge is held
+  to, against the resistive bridge, which falls 2.5 times faster.
+
 
 ## The screen as memory; scanned synthesis; wave terrain
 

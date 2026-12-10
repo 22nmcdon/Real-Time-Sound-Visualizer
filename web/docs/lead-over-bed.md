@@ -2171,3 +2171,40 @@ most.
 A3 were trimmed down for it and lost their attacks: A2's onset is -8.8 dB against about -1. The fix cuts the peak and brings A2 and A3
 back to their neighbours' loudness, which restores their attacks. The costs: trill steps of about 4 dB at A2, and 1.2 dB off the
 neighbours.
+
+## Round 33 of the piano
+
+11 Dec. Nothing under `core/` or `web/scope.html` moved. The write-up is `web/docs/listening/lead-over-bed/piano33/README.md`. The round
+follows an independent review of the model (`review33/REVIEW.md`), whose plan for rounds 33 to 35 the owner approved, with a rule of
+their own: no per-key patching. The base is unchanged; every change is a switch.
+
+**Headroom.** A forte chord no longer clips. The worklet plays the engine times a half through a lookahead limiter at -1 dBFS: ten notes
+at v127 under the pedal had peaked at +18 dBFS at the audience.
+
+**The page.**
+- Every key from A0 to C8 plays.
+- The listening point changes while notes sound: the engine now holds both points' ears and crossfades them, steady on either one to
+  the bit.
+- This round's switches act on held notes.
+- A Figures row plays the review's listening list.
+
+**The bass's bridge** (switch 39, three rungs).
+- Round 10 had cut the bass's coupling to a twentieth, and the bass lost its two-stage decay.
+- A bridge whose loss falls with frequency, at one law for every key, does not bring the second stage back by itself, and neither does an
+  unequal strike (measured). A bass unison's out-of-phase motion turns audible only over tens of seconds.
+- What does: each string's horizontal polarisation, on the bridge's other direction. Rung 2 gives two stages at every key from A0 to C4,
+  takes away the step across C#3-G3, and keeps the upper partials' fall.
+
+**The board's low modes** (switch 40: x2, x3, x5 their loss).
+- The model's 1-3 per cent loss factor is already the published mean for an assembled piano; the review's figure, x3, is at the top of
+  the published spread for these modes.
+- Rung 2 (x3) takes C5's boom down 26 dB and the hum after staccato low notes down 13 to 22 dB.
+- It leaves the 220-260 Hz cluster at +13 to +16 dB over its band at the player (the review's target was 6-8). That height is the
+  point's, not the modes' Q: round 34.
+- A2, A3 and C4, trimmed against the cluster, come out 5 to 9 dB quieter. The trims are round 35's.
+
+**Measures.**
+- Loudness from ISO 226's contours at a stated level, in place of a K-weighted meter.
+- The knock split into thud, boom and bright attack.
+- The native cost: idle 26-28 per cent of a core here, 45-49 at 16 voices, about three times that on a Raspberry Pi 5 (assumed): too
+  much for one core either way.
