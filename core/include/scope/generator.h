@@ -1079,8 +1079,15 @@ class Generator {
               handPhase_ = phaseL_; handRatio_ = prevHz / hz;
               phaseL_ = phaseR_;
             } else {
-              // The lone note leaving the lower place for the upper, where the right already is it.
-              handPhase_ = phaseR_; handRatio_ = intervalRatio(a_.interval, a_.just) * octave;
+              /* The lone note leaving the lower place for the upper, where the right already is it.
+                 It leaves the left from the left's own phase (10 Dec): it was taken from the
+                 right's, which is the same to the bit for a lone note, until the ratio is
+                 routed - an LFO or the photocell on gen.ratio runs the right at its own pitch
+                 and phase - and then the left jumped to the right's phase at full level on
+                 every key struck under a lone note (Tumbling, Jitter and Pendulums bent by
+                 the light in the old library, played overlapping in Dyad, 0.36 to 0.97 on
+                 strikeover.py's measure against Poly's 0.0023). */
+              handPhase_ = phaseL_; handRatio_ = intervalRatio(a_.interval, a_.just) * octave;
               heardDyad_[1].osc = oscL_; heardDyad_[2].osc = heardDyad_[0].osc;
             }
             oscL_.n = 0; heardDyad_[0].osc.n = 0;
