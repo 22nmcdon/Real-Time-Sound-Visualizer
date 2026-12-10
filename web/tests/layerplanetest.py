@@ -381,6 +381,65 @@ with sync_playwright() as pw:
     check("null: the echo's link read with the wait cut to nothing holds B's echo still, and fails the check above",
           abs(inst["eCut"]["b"] / ed["b"] - 1) > 0.3, "%.3f" % (inst["eCut"]["b"] / ed["b"]))
 
+    # Space's link (10 Dec). Until then the face parted the hands on a press of sp1-link and the
+    # instrument never heard it (it was not in HOST_CLICKS), so a Turn set on the upper hand turned
+    # both: the lower read 0.087 here where it should read 1. The fixture is a diagonal - Space's
+    # Width at nought, linked, makes each hand's pair one signal - since a turn leaves the base's
+    # circle as it was, and both hands' lanes are read, the left's RMS over the right's.
+    sp = p.evaluate("""async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const handsTaken = async () => { const s = await scopeHost.call('scopeState'); return s && s.code ? JSON.parse(atob(s.code)).pluginHands || [] : []; };
+      const tailIs = (hands, tail) => JSON.stringify(hands.slice(-tail.length)) === JSON.stringify(tail);
+      const heard = async (tail) => { const t0 = performance.now();
+        while (!tailIs(await handsTaken(), tail)) { if (performance.now() - t0 > 20000) return false; await wait(10); }
+        await waitHeard(500); return true; };
+      const rms = (a) => Math.sqrt(a.reduce((s, x) => s + x * x, 0) / a.length);
+      const lr = () => { const w = state.source.getLatestWindow(16384); return [rms(w[0]) / rms(w[1]), rms(w[2]) / rms(w[3])]; };
+      const hand = (h) => document.getElementById(h ? 'editHandB' : 'editHandA').click();
+      const press = (id) => document.getElementById(id).click();
+      const slide = (id, v) => { el[id].value = String(v); el[id].dispatchEvent(new Event('input', { bubbles: true })); };
+      const link = fxControl('space', 'link'), turn = fxControl('space', 'turn'), width = fxControl('space', 'width');
+      midiNoteOn(48, 100); midiNoteOn(72, 100);
+      hand(0); slide(width, 0);
+      const flat = await heard([['s', width, '0']]) ? lr() : null;
+      // The upper hand's own Space, turned; only the turn is waited for, so the shipped page is read too.
+      hand(1); press(link); slide(turn, 40);
+      const ownHeard = await heard([['s', turn, '40']]), own = lr();
+      const ownHands = (await handsTaken()).slice(-3), face = faceSetupOf(snapshot());
+      // Linked again from the lower hand, whose Turn is nought: both back to the diagonal.
+      hand(0); press(link);
+      const backHeard = await heard([['k', 'editHandA'], ['k', link]]), back = lr();
+      midiPanic();
+      return { flat, own, ownHeard, ownHands, back, backHeard, face: [face.spaceTurn, face.bSpaceTurn], linkedAfter: linked('space') };
+    }""")
+    print("    Space's link: left over right, lower and upper: linked flat %s; upper's own turned %s; linked again %s"
+          % (sp["flat"], sp["own"], sp["back"]))
+    check("the face holds the upper's own Space Turn and leaves the lower's", sp["face"] == [0, 40], str(sp["face"]))
+    check("on the instrument, a press of Space's link reaches it, before the Turn moved on the upper hand",
+          sp["ownHands"] == [["k", "editHandB"], ["k", "sp1-link"], ["s", "sp1-turn", "40"]], str(sp["ownHands"]))
+    check("and the Turn turns the upper hand's lanes and leaves the lower's as the face says, a diagonal",
+          sp["ownHeard"] and sp["flat"] and abs(sp["own"][0] - 1) < 0.02 and abs(sp["own"][1] - 1) > 0.5,
+          str(sp["own"]))
+    check("null: the linked diagonal before the press is flat in both, so the read can see a turn",
+          sp["flat"] is not None and abs(sp["flat"][0] - 1) < 0.02 and abs(sp["flat"][1] - 1) < 0.02 and abs(sp["own"][1] - sp["flat"][1]) > 0.5,
+          str(sp["flat"]))
+    check("linked again from the lower hand, the instrument hears it and both hands are the lower's diagonal",
+          sp["backHeard"] and sp["linkedAfter"] and abs(sp["back"][0] - 1) < 0.02 and abs(sp["back"][1] - 1) < 0.02, str(sp["back"]))
+
+    # Every section's link a hand can press is one the instrument hears: a module added
+    # later without its link in HOST_CLICKS is how Space's went unheard for ten days. Thirteen
+    # on the base: the six sections' and the seven modules' of the rack it opens with.
+    # linkGenWave is the Generator's second pill, kept out of sight for checks (19 Nov).
+    lk = p.evaluate("""() => {
+      const ids = [...document.querySelectorAll('button.hand-link[id]')].map((b) => b.id).filter((id) => id !== 'linkGenWave');
+      const unheard = (set) => ids.filter((id) => !set.has(rackHostId(id)));
+      const cut = new Set(HOST_CLICKS); cut.delete('sp1-link');
+      return { ids, unheard: unheard(HOST_CLICKS), cutUnheard: unheard(cut) };
+    }""")
+    check("every one of the %d section links on the face is a press the instrument hears" % len(lk["ids"]),
+          lk["unheard"] == [] and len(lk["ids"]) >= 13 and "sp1-link" in lk["ids"], str(lk["unheard"]))
+    check("null: the list without Space's link names it", lk["cutUnheard"] == ["sp1-link"], str(lk["cutUnheard"]))
+
     check("no page errors", not bad, "; ".join(bad[:3]))
     b.close()
 

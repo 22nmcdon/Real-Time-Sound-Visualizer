@@ -26351,7 +26351,11 @@ const HOST_CLICKS = new Set(["srcTone", "srcMic", "tuneJust", "tuneEqual", "widt
                              "morphStoreA", "morphStoreB",
                              // The hands (G6): the header's Editing, and each section's link.
                              "editHandA", "editHandB", "linkGen", "linkAmpEnv", "linkVcf", "linkOsc", "linkShp",
-                             "linkPicture", "pl1-link", "ph1-link", "ch1-link", "dl1-link", "rv1-link", "eq1-link", "ro1-link",
+                             "linkPicture", "pl1-link", "sp1-link", "ph1-link", "ch1-link", "dl1-link", "rv1-link", "eq1-link", "ro1-link",
+                             /* Space's (sp1-link) was missing from Space's arrival (30 Nov) to 10 Dec: the face parted
+                                the hands and the instrument never heard it, so a knob turned on the upper hand moved
+                                both (layerplanetest's Space rows). linkGenWave is the Generator's second pill, out of
+                                sight and never pressed by a hand, which the core does not know. */
                              "dispYT", "dispXY", "dispSpect", "drawPaint", "edgeRising", "edgeFalling", "modeAuto", "modeNormal",
                              "modeSingle", "lagAuto", "lagManual", "seeDry", "seeWet", "measurePre", "measurePost",
                              "layStack", "layOver", "trigSource0", "trigSource1", "trigSource2", "trigSource3",
