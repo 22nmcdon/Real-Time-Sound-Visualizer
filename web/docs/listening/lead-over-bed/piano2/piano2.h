@@ -143,6 +143,8 @@ struct Unit {
   double gD = 1, lpD = 0; // the damper's targets once released
   double g0 = 1, lp0 = 0;  // its undamped loop gain and low pass, for a re-strike after the damper began
   double vin = 0;        // what arrived at the bridge this sample
+  double kf = 1;         // round 33: this string's share of the felt's stiffness (1 unless the unison is struck unequally)
+  int of = 0;            // round 33: a horizontal polarisation's string (whose force it takes a share of; 0, the first, as before)
   double G = 0, uPrev = 0, dPrev = 0;   // its felt's memory (Stulov) and last squeeze (Hunt and Crossley)
   // Round 17's damper (study-only; off, fq < 0, every earlier round plays to the bit): a symmetric five-tap FIR after the low pass, its
   // delay two samples at every frequency and every setting, crossfaded from a pure delay (fq 0) to the damped string's (fq 1), so the
@@ -207,6 +209,35 @@ struct Voice {
   double hP = 0;            // > 0: the felt's exponent, in place of feltP's
   double hEps = -1, hTau = -1;   // >= 0 / > 0: Stulov's eps and tau0, in place of kStulovEps and kStulovTau
   double coupleScale = 1;   // the bridge's prompt stage, as a factor on its usual coupling (round 10's fitted bass share)
+  // Round 33's bridge (inert unless bridgeAlt is set, so every earlier round renders to the bit): the bridge's conductance falling with
+  // frequency - a one-pole low pass on the force the bridge moves by, its corner bridgeN33 times the string's fundamental - at the usual
+  // coupling (coupleScale 1) at every key. A resistive bridge takes the same loss a second from every partial, so round 10 could keep the
+  // bass's upper partials to Bensa's fall only by cutting the whole prompt stage to its floor (cs_s1, 0.05 from A0 to C3), and the bass
+  // lost its two-stage decay. Falling with frequency, the bridge takes the prompt stage's loss from the low partials, where Weinreich's
+  // two stages are heard, and little from the upper ones. A one-pole's real part is positive at every frequency, so the bridge stays
+  // passive; its phase moves the partials a little, as a real bridge's mass and spring do. gBalt and bA are made in start() whatever
+  // bridgeAlt is, so the switch can move a sounding voice.
+  static inline double bridgeN33 = 3.0, bridgeCs33 = 1.0;
+  // ... and with it the unison struck unequally (Weinreich 1977: the hammer's face meets a unison's strings unevenly, which with their
+  // mistuning puts energy into the motions the bridge barely damps - the aftersound). Each string's felt stiffness spread by +-strike33
+  // around the unison's mean (two strings +, -; three 0, +, -), the same at every key. Without it the strike is nearly symmetric (the
+  // strings' 20-30 um offsets) and a bass unison, detuned by hundredths of a hertz, keeps almost all its energy in the in-phase motion:
+  // one slope, however the bridge is made (measured, round 33).
+  static inline double strike33 = 0.0;
+  // ... and each string of a bichord or trichord given its horizontal polarisation, as a lone string already has (Weinreich 1977: the
+  // second stage comes from motions the bridge barely damps; a unison's out-of-phase motion is one, but a bass unison is mistuned by
+  // hundredths of a hertz, so it turns in-phase, and is heard, only over tens of seconds - measured, an unequal strike of +-90 per cent
+  // left C2's late decay unmoved). The twin is heard and coupled at pol33W of its string (so it loses pol33W^2 of the vertical's bridge
+  // loss), struck at pol33Share of its string's force, pol33Cents off it; pol33W full to C5 and falling to nought at C6, with no twin
+  // above (the treble's decay is its strings' own; and the cost). The vertical's prompt stage keeps its strength (normalised by the
+  // vertical strings alone).
+  // The twins meet the bridge in its other direction, a coordinate of its own with its own (smaller) conductance: pol33G of the vertical
+  // strings' loss to it as a group. (Joined to the vertical's one bridge point, they only joined the in-phase motion it damps, and the
+  // decay grew faster in one slope - measured.)
+  static inline double pol33W = 0.5, pol33Share = 0.4, pol33Cents = 0.3, pol33G = 0.05;
+  std::size_t nV33 = 0; double gH33 = 0;
+  double bridgeK = 1;   // round 33: the prompt stage's strength, a factor on the usual coupling (switch 39's rung), set while the voice sounds
+  bool bridgeAlt = false; double gBalt = 0, bA = 0, bY = 0;
   double epsS = kStulovEps, tauS = kStulovTau;   // what the felt uses, set in start()
   // Round 10's research hammer (piano10/research-hammers.md), inert unless hK3 > 0: Stulov's three-parameter felt,
   // F = K (u^p + alpha d(u^p)/dt), its K (N/m^p, against each string: the hammer's mass is whole and drives every string,
@@ -307,7 +338,8 @@ struct Voice {
     std::vector<Spec> specs;
     // A lone string's second polarisation: the hammer gives it half the vertical's swing and the bridge
     // feels 0.6 of it, so it is heard 10 dB under and loses a third of the vertical's to the bridge.
-    if (strings == 1) specs = { { 0.0, 1.0, 1.0, 0.0 }, { 0.35 + 0.15 * scatter(k, 9), 0.6, 0.5, 0.0 } };
+    if (strings == 1 && bridgeAlt) specs = { { 0.0, 1.0, 1.0, 0.0 } };   // round 33: its horizontal is the twin below, on the bridge's other direction
+    else if (strings == 1) specs = { { 0.0, 1.0, 1.0, 0.0 }, { 0.35 + 0.15 * scatter(k, 9), 0.6, 0.5, 0.0 } };
     else if (unisonWide) {
       // The research: 0.3 to 2 cents, drawn per key, and each string's share of it drawn too.
       const double d = 0.3 + 1.7 * std::fabs(scatter(k, 31)), a = 0.4 + 0.6 * std::fabs(scatter(k, 32));
@@ -318,7 +350,11 @@ struct Voice {
       specs = { { -d / 2, 1, 1, 0.0 }, { d / 2, 1, 1, 3.0e-5 } }; }
     else { const double d = 0.5 + 0.5 * std::fabs(scatter(k, 1));
       specs = { { 0.0, 1, 1, 0.0 }, { d, 1, 1, 3.0e-5 }, { -0.7 * d, 1, 1, -2.0e-5 } }; }
+    const std::size_t nV = specs.size();   // round 33: the horizontal twins after the strings, each its string's
+    { const double wh = bridgeAlt ? pol33W * std::clamp((84 - k) / 12.0, 0.0, 1.0) : 0.0;
+      if (wh > 0) for (std::size_t j = 0; j < nV; j++) specs.push_back({ specs[j].cents + (j % 2 ? -pol33Cents : pol33Cents), wh, pol33Share, specs[j].offset }); }
     u.assign(specs.size(), Unit());
+    for (std::size_t i = nV; i < u.size(); i++) u[i].of = static_cast<int>(i - nV);
     int nAcommon = -1; double sumW2 = 0;
     for (std::size_t i = 0; i < specs.size(); i++) {
       auto& st = u[i]; const auto& sp = specs[i];
@@ -346,6 +382,11 @@ struct Voice {
     // where Weinreich's lone strings show theirs in the first few.
     const double c = std::min(0.2, coupleScale * coupleFactor * s1 / f0);
     gB = c / (2 * R * sumW2);
+    for (std::size_t i = 0; i < u.size(); i++) u[i].kf = bridgeAlt && strings > 1 ? 1 + strike33 * (strings == 2 ? (i == 0 ? 1.0 : -1.0) : (i == 0 ? 0.0 : i == 1 ? 1.0 : -1.0)) : 1.0;   // round 33
+    double sumW2v = 0, sumW2h = 0; for (std::size_t i = 0; i < specs.size(); i++) (i < nV ? sumW2v : sumW2h) += specs[i].w * specs[i].w;
+    nV33 = nV;
+    gBalt = std::min(0.2, bridgeCs33 * coupleFactor * s1 / f0) / (2 * R * (nV < specs.size() ? sumW2v : sumW2));
+    gH33 = sumW2h > 0 ? pol33G * gBalt * sumW2v / sumW2h : 0.0; bA = std::exp(-2 * kPi * std::min(bridgeN33 * f0, 0.45 * fs) / fs); bY = 0;   // round 33
     // The hammer.
     const bool fit = h == Hammer::Fit;
     if (fit) h = Hammer::Stulov;
@@ -408,7 +449,7 @@ struct Voice {
     }
     const double up = std::pow(d, felt.p);
     if (hK3 > 0) {   // round 10's three-parameter felt
-      const double F = felt.K * (up + hAlpha3 * (up - st.uPrev) * fs);
+      const double F = felt.K * st.kf * (up + hAlpha3 * (up - st.uPrev) * fs);
       if (commit) st.uPrev = up;
       return std::max(0.0, F);
     }
@@ -485,7 +526,7 @@ struct Voice {
         if (probe) probe->maxSqueeze = std::max(probe->maxSqueeze, d0 > 0 ? d : 0.0);
       }
       // The horizontal polarisation of a lone string takes a little of the vertical's force.
-      for (std::size_t i = 0; i < u.size(); i++) if (u[i].share < 0.5) Fi[i] = u[i].share * Fi[0];
+      for (std::size_t i = 0; i < u.size(); i++) if (u[i].share < 0.5) Fi[i] = u[i].share * Fi[u[i].of];
       Ftot = Fsum; Fprev = Fsum; hammerF = Fsum;
       if (probe) {
         probe->force.push_back(static_cast<float>(Fsum)); probe->peak = std::max(probe->peak, Fsum);
@@ -515,9 +556,15 @@ struct Voice {
     }
     // The bridge.
     double Fb = 0;
+    if (bridgeAlt && nV33 > 0 && nV33 < u.size()) {   // round 33: the strings on the bridge's vertical, their twins on its other direction
+      double Fv = 0, Fh = 0; for (std::size_t i = 0; i < u.size(); i++) (i < nV33 ? Fv : Fh) += 2 * R * u[i].w * u[i].bridgeIn();
+      const double vv = bridgeK * gBalt * (bY = (1 - bA) * Fv + bA * bY), vh2 = gH33 * Fh; Fb = Fv + Fh;
+      for (std::size_t i = 0; i < u.size(); i++) u[i].Bb.write(u[i].w * (i < nV33 ? vv : vh2) - u[i].vin);
+    } else {
     for (auto& st : u) Fb += 2 * R * st.w * st.bridgeIn();
-    const double vb = gB * Fb;
+    const double vb = bridgeAlt ? bridgeK * gBalt * (bY = (1 - bA) * Fb + bA * bY) : gB * Fb;   // round 33's bridge, or the resistive one
     for (auto& st : u) st.Bb.write(st.w * vb - st.vin);
+    }
     // Scatter at the hammer: each way out is what came in from the other side, plus the force's share.
     // After the bridge has read Bf, so that each stretch is exactly its length (written first, the
     // read came a sample early and round 2's first renders ran 9.5 cents sharp at middle C).

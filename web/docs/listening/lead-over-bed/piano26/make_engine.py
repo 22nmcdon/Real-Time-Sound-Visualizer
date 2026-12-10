@@ -43,7 +43,7 @@ struct Sw {
   int tone = 0;             // the treble voicing: 0 as is (tone_t16), 1 flat, 2 smoothed (tone_s23)
   double onsetG = 1;        // every note's first 30 ms (round 24's onset24)
   double feltK = 1, mass = 1, brightDb = 0;   // the hammer's felt stiffness and mass, scaled; brightness added to the base's shelf (dB); at the next note-on
-  int solo = 0;             // 0 the whole sound, 1 the string only, 2 the thump only, 3 the knock only, 4 the ring only, 5 the room only
+  int solo = 0;             // 0 the whole sound, 1 the string only, 2 the thump only, 3 the knock only, 4 the ring only, 5 the room only, 6 (round 33, a diagnosis) the voices' raw bridge force summed, before any trim, board or listener
   double c5Db = 0, cs5Db = 0;   // round 28: a plain gain on C5's and C#5's voice (dB), at the next note-on - rung 1's level
   double fillDb = 0, fillHz = 540, fillQ = 4;   // round 28: the dip fill, a gentle peaking EQ on the board's sound at the listening point (rung 2), at once
   bool impulse = false;
@@ -58,6 +58,7 @@ struct Sw {
   double a2Db = 0, a3Db = 0;                 // round 32: A2's and A3's plain levels (dB), from the next note
   double roomSeed = 0;      // round 30: the room's tail drawn from this seed (0 the shipped one, which differs by point); at once, the room's sound so far let go
   double boardLoss = 1;     // round 29: the board's modes near 500-600 Hz given this many times their loss (a raised-cosine window, 380-760 Hz), each mode's power kept; at once
+  int bridge33 = 0;         // round 33: the bridge (piano2.h's bridgeAlt) - its conductance falling with frequency, the same law at every key in place of round 10's bass share, each string's horizontal polarisation on its other direction; 1, 2, 3 the prompt stage at that many times the usual coupling; the coupling at once on sounding voices, the polarisations from the next note
   int ear = 0;              // round 33: which listening point is heard - 0 the one the engine was made at, 1 the other (player and audience swapped), crossfaded over 0.3 s; at once, notes sounding
   int hammer29 = 0;         // round 29: the hammer's felt from C6 up - 1 carried on from B5's (the research hammer's slope from C5 to B5), 2 that crossfaded into round 15's refit by G6; at the next note-on     // round 28: a diagnosis - each voice a unit impulse into the board at its key's place, so the render is the board-to-ear path
   int fix27 = 0;            // round 27: C5 and C#5 given their neighbours' (B4's and D5's, by a straight line): 1 the loudness trims, 2 the treble voicing, 4 the hammer; 8 their trim moved onto the fundamental (the proposed fix), 16 the board driven from B4's and D5's places (at once); the rest at the next note-on
@@ -398,6 +399,18 @@ rep("""    if (roomOn && roomIn26) { double L = SW.solo == 5 ? 0.0 : M + S, R = 
       if (earW == earGoal) earSilence(earGoal ? 0 : 1);   // the ear let go, silent for when it is next heard
     }
 """)
+
+# Round 33's bridge (switch 39, piano2.h's bridgeAlt): set on each voice as it is made, and on every sounding voice at each block's start.
+rep("    { const auto c = cs.find(key); if (c != cs.end()) v.coupleScale = c->second[0]; }\n",
+    "    { const auto c = cs.find(key); if (c != cs.end()) v.coupleScale = c->second[0]; }\n    v.bridgeAlt = SW.bridge33 != 0; v.bridgeK = SW.bridge33 > 0 ? SW.bridge33 : 1;   // Round 33\n")
+rep("    if (i == ctl->until) { co_yield 0; apply26();", "    if (i == ctl->until) { co_yield 0; apply26(); for (auto& l : live) { l.v->bridgeAlt = SW.bridge33 != 0; l.v->bridgeK = SW.bridge33 > 0 ? SW.bridge33 : 1; }   // Round 33: the bridge, sounding voices too (its polarisations from the next note)\n")
+
+# Round 33's diagnosis (solo 6): the voices' raw bridge force, summed, as the output - the string measured apart from everything after it
+# (the review's voice dump, read through the engine itself, so test26.py needs no other build).
+rep("    double mono = 0, kn = 0, knR = 0, fin = 0,", "    double voice33 = 0;   // Round 33: solo 6\n    double mono = 0, kn = 0, knR = 0, fin = 0,")
+rep("      double yv0 = l.v->step();", "      double yv0 = l.v->step(); voice33 += yv0;")
+rep("    ctl->out[static_cast<std::size_t>(i - ctl->from) * 2] = static_cast<float>((M + S) * 0.004);",
+    "    if (SW.solo == 6) { M = voice33; S = 0; }   // Round 33: the voices' raw bridge force\n    ctl->out[static_cast<std::size_t>(i - ctl->from) * 2] = static_cast<float>((M + S) * 0.004);")
 
 # after the loop: nothing is reached; the file's end is the coroutine's
 i = s.index("  const double work = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();")
