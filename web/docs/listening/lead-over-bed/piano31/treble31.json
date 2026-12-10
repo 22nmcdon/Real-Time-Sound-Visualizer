@@ -1,0 +1,8 @@
+{
+ "F#6_db": 4.15,
+ "how": "F#6's loudness at mf, at the player (piano30/sweep30.json), to the mean of F6's and G6's: -34.4 against -30.0 and -30.5 LUFS. One trim for both points: a trim is the instrument's voicing, not where you stand.",
+ "fall_db_per_octave_over_C6": {
+  "2": 1.0,
+  "3": 2.0
+ }
+}

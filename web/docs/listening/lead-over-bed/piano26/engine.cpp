@@ -84,6 +84,11 @@ struct Sw {
   double c5Db = 0, cs5Db = 0;   // round 28: a plain gain on C5's and C#5's voice (dB), at the next note-on - rung 1's level
   double fillDb = 0, fillHz = 540, fillQ = 4;   // round 28: the dip fill, a gentle peaking EQ on the board's sound at the listening point (rung 2), at once
   bool impulse = false;
+  int bassFill = 0;         // round 31: the board's dips at the fundamentals C2 to C4 filled (piano31/fill31.json, each point its own): 1 half (at most 6 dB), 2 all (at most 12); at once
+  int breakBlend = 0;       // round 31: C#2 to E2 drive the board partly from across the bass bridge's break (D2's and D#2's places); at once
+  int damper31 = 0;         // round 31: the dampers of the top damped octave (F5 to E6) less effective, T60 rising from 0.12 s to 1 0.6 s, 2 1.5 s, 3 4 s at E6 (nominal: the felt's FIR takes more); at the next note-on
+  int treble31 = 0;         // round 31: 1 F#6 to its neighbours' loudness; 2 that and the fall over C6 eased by 1 dB an octave; 3 by 2; at the next note-on
+  int roomMove = 0;         // round 31: the room's tail heard from a listener moving a little - two draws of the tail crossfaded at 0.4 Hz, power kept; at once
   double roomSeed = 0;      // round 30: the room's tail drawn from this seed (0 the shipped one, which differs by point); at once, the room's sound so far let go
   double boardLoss = 1;     // round 29: the board's modes near 500-600 Hz given this many times their loss (a raised-cosine window, 380-760 Hz), each mode's power kept; at once
   int hammer29 = 0;         // round 29: the hammer's felt from C6 up - 1 carried on from B5's (the research hammer's slope from C5 to B5), 2 that crossfaded into round 15's refit by G6; at the next note-on     // round 28: a diagnosis - each voice a unit impulse into the board at its key's place, so the render is the board-to-ear path
@@ -98,6 +103,11 @@ struct Peak26 {
   }
   double step(double x) { const double y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; }
 };
+// Round 31: the bass fill's filters, by point and rung (piano31/fill31.json): Hz, Q, dB.
+static const double f31Pl1[][3] = { { 73.3475, 17.00, 5.870 }, { 109.8530, 17.00, 3.280 }, { 116.4139, 17.00, 1.060 }, { 123.3112, 17.00, 1.620 }, { 146.8632, 17.00, 5.500 }, { 164.6954, 17.00, 2.560 } }; static const int n31Pl1 = 6;
+static const double f31Pl2[][3] = { { 73.3475, 17.00, 11.650 }, { 109.8530, 17.00, 6.500 }, { 116.4139, 17.00, 2.050 }, { 123.3112, 17.00, 3.170 }, { 146.8632, 17.00, 11.060 }, { 164.6954, 17.00, 5.040 } }; static const int n31Pl2 = 6;
+static const double f31Au1[][3] = { { 73.3475, 17.00, 2.050 }, { 103.7968, 17.00, 2.060 }, { 109.8530, 17.00, 2.360 }, { 116.4139, 17.00, 1.380 }, { 184.8827, 17.00, 4.350 }, { 232.9960, 17.00, 2.120 } }; static const int n31Au1 = 6;
+static const double f31Au2[][3] = { { 73.3475, 17.00, 4.080 }, { 103.7968, 17.00, 4.080 }, { 109.8530, 17.00, 4.690 }, { 116.4139, 17.00, 2.720 }, { 184.8827, 17.00, 8.720 }, { 232.9960, 17.00, 4.230 } }; static const int n31Au2 = 6;
 struct Ctl {
   std::string model; double fs = 44100;
   std::vector<Note> notes; std::vector<Pedal> pedals; Sw sw;
@@ -326,7 +336,14 @@ Gen engineRun(Ctl* ctl) {
   const bool rm14 = has("+rm14"); piano14::Room14 room14;
   // Round 15's 4 ("rmdec=2"): the same studio through Room15, its tail at half the rate and low-passed at 9.5 kHz (piano15.h).
   const bool rm15 = rm14 && has("rmdec="); piano15::Room15 room15; int ls30 = 0; double seed30 = 0;   // Round 30: the room again, from another seed
-  auto roomStep = [&](double x, double& L, double& R) { if (rm15) room15.step(x, L, R); else if (rm14) room14.step(x, L, R); else room.step(x, L, R); };
+  piano15::Room15 room15b; bool made31 = false; double mv31 = 0;   // Round 31: the second draw, for the moving listener
+  auto roomStep = [&](double x, double& L, double& R) {
+    if (rm15 && SW.roomMove && made31) {   // Round 31: two draws, power-complementary weights swung at 0.4 Hz, so a held tone in one's notch is not in it for long
+      double aL = 0, aR = 0, bL = 0, bR = 0; room15.step(x, aL, aR); room15b.step(x, bL, bR);
+      mv31 += 2 * 3.14159265358979323846 * 0.4 / fs; if (mv31 > 2 * 3.14159265358979323846) mv31 -= 2 * 3.14159265358979323846;
+      const double w = 0.5 - 0.5 * std::cos(mv31), ca = std::cos(w * 1.5707963267948966), cb = std::sin(w * 1.5707963267948966);
+      L += ca * aL + cb * bL; R += ca * aR + cb * bR; return; }
+    if (rm15) room15.step(x, L, R); else if (rm14) room14.step(x, L, R); else room.step(x, L, R); };
   if (roomOn) {
     const char* dir = std::getenv("PIANO10_TABLES");
     TableIn rin(std::string(dir ? dir : "tables") + "/room_" + roomName + ".txt");
@@ -588,7 +605,18 @@ Gen engineRun(Ctl* ctl) {
   // Round 26: the solos' gains, set as each block begins (below), from the switches.
   double gStr26 = 1, gOld26 = 1, gNew26 = 1, gKn26 = 1; bool ringIn26 = true, roomIn26 = true;
   Peak26 fill26L, fill26R; double fillWas[3] = { 0, 0, 0 };
+  Peak26 f31L[8], f31R[8]; int n31 = 0, fill31Was = 0;   // Round 31: the bass fill
+  auto add31 = [&](int key, double x) {   // Round 31: across the bass bridge's break (A0-D2 on it, D#2 up on the long bridge), C#2 to E2 partly from the other side
+    if (SW.breakBlend && key >= 37 && key <= 40) {
+      static const int other[4] = { 39, 39, 38, 38 }; static const double w[4] = { 0.2, 0.4, 0.4, 0.2 };
+      const int i = key - 37; sd.add(key, (1 - w[i]) * x); sd.add(other[i], w[i] * x); }
+    else sd.add(key, x); };
   auto apply26 = [&]() {
+    if (SW.bassFill != fill31Was) {   // Round 31: the bass fill, redesigned only when moved, its state kept
+      const bool pl = atPlayer; const double (*b)[3] = SW.bassFill == 1 ? (pl ? f31Pl1 : f31Au1) : (pl ? f31Pl2 : f31Au2);
+      n31 = SW.bassFill == 0 ? 0 : SW.bassFill == 1 ? (pl ? n31Pl1 : n31Au1) : (pl ? n31Pl2 : n31Au2);
+      for (int j = 0; j < n31; j++) { f31L[j].make(fs, b[j][0], b[j][1], b[j][2]); f31R[j].make(fs, b[j][0], b[j][1], b[j][2]); }
+      fill31Was = SW.bassFill; }
     if (SW.fillDb != fillWas[0] || SW.fillHz != fillWas[1] || SW.fillQ != fillWas[2]) {   // Round 28: redesigned only when moved, its state kept
       fill26L.make(fs, SW.fillHz, SW.fillQ, SW.fillDb); fill26R.make(fs, SW.fillHz, SW.fillQ, SW.fillDb); fillWas[0] = SW.fillDb; fillWas[1] = SW.fillHz; fillWas[2] = SW.fillQ; }
     const int so = SW.solo;
@@ -607,7 +635,7 @@ Gen engineRun(Ctl* ctl) {
   std::size_t next = 0; std::vector<int> sounding;
   const auto t0 = std::chrono::steady_clock::now();
   for (long i = 0; ; i++) {
-    if (i == ctl->until) { co_yield 0; apply26(); if (SW.boardLoss != loss29) applyLoss29(SW.boardLoss); if (SW.roomSeed != seed30 && rm15) { seed30 = SW.roomSeed; room15.make(fs, ls30, seed30 > 0 ? static_cast<uint32_t>(seed30) : (atPlayer ? 0x51ED270Bu : 0x2545F491u)); } }   // Round 26: the block is made; the next resumes here, with the switches as they now are (round 29: and the board's loss, when moved)
+    if (i == ctl->until) { co_yield 0; apply26(); if (SW.boardLoss != loss29) applyLoss29(SW.boardLoss); if (SW.roomMove && !made31 && rm15) { room15b = room15; room15b.make(fs, ls30, 3u); made31 = true; } if (SW.roomSeed != seed30 && rm15) { seed30 = SW.roomSeed; room15.make(fs, ls30, seed30 > 0 ? static_cast<uint32_t>(seed30) : (atPlayer ? 0x51ED270Bu : 0x2545F491u)); } }   // Round 26: the block is made; the next resumes here, with the switches as they now are (round 29: and the board's loss, when moved)
     const double t = i / fs;
     bool changed = false;
     while (nextPedal < pedals.size() && pedals[nextPedal].t <= t) {
@@ -650,7 +678,11 @@ Gen engineRun(Ctl* ctl) {
         int struck = 0; for (auto& st : l.v->u) if (st.share >= 0.5) struck++;
         if (struck >= 2 && last >= 0) l.v->u[static_cast<std::size_t>(last)].share = 0.1;
       }
-      if (fir17 && piano::damped(n.key)) piano17::firDamper(*l.v);   // round 17's 1: the damper's FIR (piano17.h)
+      if (SW.damper31 && piano::damped(n.key) && n.key >= 77) {   // Round 31: the taper, before the damper's FIR is fitted to its low pass:
+        // the loop's loss in T and the felt's low pass eased towards the undamped string's by the same share (0.12 s over T)
+        const double T = 0.12 * std::pow((SW.damper31 == 1 ? 0.6 : SW.damper31 == 2 || SW.damper31 == 4 ? 1.5 : 4.0) / 0.12, (n.key - 76) / 12.0), sh = 0.12 / T;
+        for (auto& st : l.v->u) { st.gD = st.g0 * std::exp(-6.91 / T / l.v->fitF0); st.lpD = st.lp0 + (st.lpD - st.lp0) * sh; } }
+      if (fir17 && piano::damped(n.key) && !(SW.damper31 >= 4 && n.key >= 77)) piano17::firDamper(*l.v);   // round 17's 1: the damper's FIR (piano17.h) (round 31's 4 and 5, a diagnosis: the taper without it)
       if (noOff) for (auto& st : l.v->u) st.offset = 0; else if (offScale != 1) for (auto& st : l.v->u) st.offset *= offScale;
       if (keyKnock) l.kk.start(kkFlat22 ? 72 : setK(n.key), speedOf(n.vel), fs);   // round 22's null: every key's knock C5's own ("kkflat22")
       // Round 24's (3b) "kkt24": the key reaches the keybed when Askenfelt and Jansson found it does, against the hammer reaching the string -
@@ -684,6 +716,9 @@ Gen engineRun(Ctl* ctl) {
       if (SW.hammer29 && n.key >= 84 && n.key <= 108) {   // Round 29: the trims re-levelled for the changed hammer (piano29/relevel29.json, at mf), so each key keeps its loudness
         static const double rl1[25] = { 6.358, 10.835, 9.835, 6.615, 3.652, 4.767, 4.187, 5.218, 4.417, 6.546, 4.214, 5.257, 3.96, 4.062, 4.148, 4.314, 4.386, 4.508, 4.651, 4.651, 4.693, 4.711, 4.862, 4.967, 5.285 }, rl2[25] = { 6.358, 9.726, 7.465, 3.898, 2.123, 1.72, 0.966, 0, 0, -0, -0, 0, -0, 0, 0, 0, 0, 0, 0, -0, -0, -0, 0, 0, 0 };
         l.g *= std::pow(10.0, -(SW.hammer29 == 1 ? rl1 : rl2)[n.key - 84] / 20); }
+      if (SW.treble31) {   // Round 31: F#6 to its neighbours (piano31/treble31.json), and the fall over C6 eased
+        double db = n.key == 90 ? 4.15 : 0.0; if (SW.treble31 >= 2 && n.key > 84) db += (SW.treble31 == 2 ? 1.0 : 2.0) * (n.key - 84) / 12.0;
+        const double g = std::pow(10.0, db / 20); l.g *= g; l.gs *= g; }
       if (n.key == 72 && SW.c5Db != 0) l.g *= std::pow(10.0, SW.c5Db / 20);   // Round 28: rung 1's plain level for C5 and C#5
       if (n.key == 73 && SW.cs5Db != 0) l.g *= std::pow(10.0, SW.cs5Db / 20);
       if ((SW.fix27 & 8) && (n.key == 72 || n.key == 73) && !l.fundOn) {   // Round 27: the voice at the trim on B4's and D5's line, the rest of its own a peak at f0
@@ -737,7 +772,7 @@ Gen engineRun(Ctl* ctl) {
       // harder (plate9.py), so a bass key drives the board about as the base's does.
       if (plate.K) {
         if (smooth && lowMean) {   // ... and it reaches the board through the mean drive, the rest through the key's own
-          sd.add((SW.fix27 & 16) && (l.v->key == 72 || l.v->key == 73) ? (l.v->key == 72 ? 71 : 74) : l.v->key, 0.7071 * l.g * rest); sd.addLow(0.7071 * l.gs * lowPart);   // Round 27
+          add31((SW.fix27 & 16) && (l.v->key == 72 || l.v->key == 73) ? (l.v->key == 72 ? 71 : 74) : l.v->key, 0.7071 * l.g * rest); sd.addLow(0.7071 * l.gs * lowPart);   // Round 27
         } else if (smooth) sd.add(l.v->key, 0.7071 * yv); else plate.add(l.v->key, 0.7071 * yv);
       }
       // Round 4 left the blow untrimmed; t1 trims it with the strings (and k3, k6 add to it).
@@ -796,6 +831,7 @@ Gen engineRun(Ctl* ctl) {
           if (occOn) occ.shelf(hl, hr, occ.gain(regDrive));
           bl = xlL.step(a) + hl; br = xlR.step(b) + hr;
           if (SW.fillDb != 0) { bl = fill26L.step(bl); br = fill26R.step(br); }   // Round 28: the dip fill
+          for (int j = 0; j < n31; j++) { bl = f31L[j].step(bl); br = f31R[j].step(br); }   // Round 31: the bass fill
         }
       }
       knockBoard.step(kn, kl, kr);

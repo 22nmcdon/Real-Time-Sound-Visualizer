@@ -23,7 +23,8 @@ Each check is written against its failure, and each has its null, run alongside 
   4. Round 30: B6's fundamental in the room's notch at the player and not in the board's, against the audience as the null; the page's
      round 30 options, against an option it lacks; the averaged listener's tables differ from their point's (plate30.py holds them to it at
      a radius of nought).
-  5. The cost in Chromium: the worklet in a running AudioContext at 8, 16 and 32 voices, the keys struck again and again under the pedal for
+  5. Round 31: each new switch moves the sound on a fixture with its part in it, and does what it says (see round31()), each with a null.
+  6. The cost in Chromium: the worklet in a running AudioContext at 8, 16 and 32 voices, the keys struck again and again under the pedal for
      30 s, and the heaviest switches at 16 and 32; its load (the time inside process() over the audio's time) and Chrome's own underrun
      count (AudioContext.playbackStats, behind the AudioContextPlaybackStats flag) taken after the engine's set-up. No underrun is allowed
      while playing at the page's default voice limit (16) or under it; over it the count is reported, not held (32 underran in one run of
@@ -218,6 +219,31 @@ def round30():
     b = np.loadtxt(os.path.join(LOB, "piano25", "tables", "mic_playerR.txt"))
     check("averaged table check's null: the point's own table against itself reads as the same", np.abs(b - b).max() == 0, "largest difference %.3g" % np.abs(b - b).max())
 
+def round31():
+    """Round 31: each new switch moves the sound on a fixture that has its part in it (D2, D#6, F#6 and B6; the usual fixture has neither D2
+    nor F#6), and each does what it says, each with a null: the C2-C4 fill and the break's blend lift D2's fundamental at the player through
+    the board (by over 5 and over 3 dB), the fill at rung nought by nothing; the taper keeps E6 ringing after its release (fallen over 5 dB
+    less 150 ms after than as is), and leaves F6, undamped, as it was; F#6's trim brings it within 1 dB of F6's and G6's mean loudness, where
+    as is it lies over 3 under."""
+    sys.path.insert(0, os.path.join(LOB, "piano30")); sys.path.insert(0, os.path.join(LOB, "piano31")); import sweep30 as W, sweep31 as S31
+    n = [(0.1, 0.6, 38, 70), (0.4, 0.5, 87, 70), (0.7, 0.5, 90, 70), (1.0, 0.5, 95, 70)]; base = api(MODEL, n, [], 2.5)
+    for name, sw in (("C2-C4 fill half", "26=1"), ("C2-C4 fill full", "26=2"), ("the break blended", "27=1"), ("dampers tapered 0.6 s", "28=1"), ("dampers tapered 1.5 s", "28=2"),
+                     ("dampers tapered 4 s", "28=3"), ("F#6 trimmed", "29=1"), ("treble eased 1", "29=2"), ("treble eased 2", "29=3"), ("room moving", "30=1")):
+        x = api(MODEL, n, [], 2.5, sw); check("switch moves the sound: %s" % name, db(x - base, base) > -100, "difference %.1f dB" % db(x - base, base))
+    fp = W.key_solo(MODEL, 38, "24=2", 70)["fp"]; p0 = W.key_path(MODEL, 38, "24=2", fp)
+    g = lambda r: 10 * np.log10(0.5 * (10 ** (r["board1_L"] / 10) + 10 ** (r["board1_R"] / 10)))
+    for name, sw, want in (("the C2-C4 fill, full", "24=2,26=2", 5), ("the break blended", "24=2,27=1", 3)):
+        d = g(W.key_path(MODEL, 38, sw, fp)) - g(p0); check("%s lifts D2's fundamental through the board at the player" % name, d > want, "%+.1f dB (over %d)" % (d, want))
+    d = g(W.key_path(MODEL, 38, "24=2,26=0", fp)) - g(p0); check("fill check's null: rung nought lifts nothing", abs(d) < 0.01, "%+.3f dB" % d)
+    r0, r3 = S31.release(MODEL, 88, "24=2"), S31.release(MODEL, 88, "24=2,28=3")
+    check("the dampers' taper keeps E6 ringing after its release", r0["release_drop"] - r3["release_drop"] > 5 or r3["release"] > 1.5 * r0["release"], "fallen %.1f dB 150 ms after as is, %.1f tapered; to -20 dB in %.2f s and %.2f s" % (r0["release_drop"], r3["release_drop"], r0["release"], r3["release"]))
+    f0, f3 = S31.release(MODEL, 89, "24=2"), S31.release(MODEL, 89, "24=2,28=3")
+    check("taper check's null: F6, undamped, is as it was", abs(f0["release_drop"] - f3["release_drop"]) < 0.1, "fallen %.2f and %.2f dB" % (f0["release_drop"], f3["release_drop"]))
+    L = lambda sw: {k: W.key_full(MODEL, k, sw, 70)["loud"] for k in (89, 90, 91)}
+    a, b = L("24=2"), L("24=2,29=1")
+    check("F#6 trimmed: within 1 dB of F6's and G6's mean", abs(b[90] - 0.5 * (b[89] + b[91])) < 1, "%+.2f dB" % (b[90] - 0.5 * (b[89] + b[91])))
+    check("trim check's null: as is, F#6 lies over 3 dB under", a[90] - 0.5 * (a[89] + a[91]) < -3, "%+.2f dB" % (a[90] - 0.5 * (a[89] + a[91])))
+
 def cost(url):
     heavy = [[0, 1], [3, 1], [11, 0.501]]
     runs = [{"voices": 0, "seconds": 30, "label": "idle"}] + [{"voices": v, "seconds": 30, "label": "base"} for v in (8, 16, 32)] + [
@@ -236,7 +262,7 @@ def cost(url):
 
 def main():
     url = serve()
-    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); round30(); parity(url); RESULTS["_cost"] = cost(url)
+    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); round30(); round31(); parity(url); RESULTS["_cost"] = cost(url)
     json.dump(RESULTS, open(os.path.join(HERE, "test26.json"), "w"), indent=1, default=float)
     print("%d checks, %d failed" % (len([k for k in RESULTS if not k.startswith("_")]), len(FAILS)))
     sys.exit(1 if FAILS else 0)

@@ -47,6 +47,11 @@ struct Sw {
   double c5Db = 0, cs5Db = 0;   // round 28: a plain gain on C5's and C#5's voice (dB), at the next note-on - rung 1's level
   double fillDb = 0, fillHz = 540, fillQ = 4;   // round 28: the dip fill, a gentle peaking EQ on the board's sound at the listening point (rung 2), at once
   bool impulse = false;
+  int bassFill = 0;         // round 31: the board's dips at the fundamentals C2 to C4 filled (piano31/fill31.json, each point its own): 1 half (at most 6 dB), 2 all (at most 12); at once
+  int breakBlend = 0;       // round 31: C#2 to E2 drive the board partly from across the bass bridge's break (D2's and D#2's places); at once
+  int damper31 = 0;         // round 31: the dampers of the top damped octave (F5 to E6) less effective, T60 rising from 0.12 s to 1 0.6 s, 2 1.5 s, 3 4 s at E6 (nominal: the felt's FIR takes more); at the next note-on
+  int treble31 = 0;         // round 31: 1 F#6 to its neighbours' loudness; 2 that and the fall over C6 eased by 1 dB an octave; 3 by 2; at the next note-on
+  int roomMove = 0;         // round 31: the room's tail heard from a listener moving a little - two draws of the tail crossfaded at 0.4 Hz, power kept; at once
   double roomSeed = 0;      // round 30: the room's tail drawn from this seed (0 the shipped one, which differs by point); at once, the room's sound so far let go
   double boardLoss = 1;     // round 29: the board's modes near 500-600 Hz given this many times their loss (a raised-cosine window, 380-760 Hz), each mode's power kept; at once
   int hammer29 = 0;         // round 29: the hammer's felt from C6 up - 1 carried on from B5's (the research hammer's slope from C5 to B5), 2 that crossfaded into round 15's refit by G6; at the next note-on     // round 28: a diagnosis - each voice a unit impulse into the board at its key's place, so the render is the board-to-ear path
@@ -61,6 +66,7 @@ struct Peak26 {
   }
   double step(double x) { const double y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; }
 };
+@@FILL31@@
 struct Ctl {
   std::string model; double fs = 44100;
   std::vector<Note> notes; std::vector<Pedal> pedals; Sw sw;
@@ -151,6 +157,9 @@ rep('      live.push_back(std::move(l)); next++; changed = true;',
     '''      if (SW.hammer29 && n.key >= 84 && n.key <= 108) {   // Round 29: the trims re-levelled for the changed hammer (piano29/relevel29.json, at mf), so each key keeps its loudness
         static const double rl1[25] = { ''' + ", ".join("%g" % v for v in RL["1"]) + ''' }, rl2[25] = { ''' + ", ".join("%g" % v for v in RL["2"]) + ''' };
         l.g *= std::pow(10.0, -(SW.hammer29 == 1 ? rl1 : rl2)[n.key - 84] / 20); }
+      if (SW.treble31) {   // Round 31: F#6 to its neighbours (piano31/treble31.json), and the fall over C6 eased
+        double db = n.key == 90 ? 4.15 : 0.0; if (SW.treble31 >= 2 && n.key > 84) db += (SW.treble31 == 2 ? 1.0 : 2.0) * (n.key - 84) / 12.0;
+        const double g = std::pow(10.0, db / 20); l.g *= g; l.gs *= g; }
       if (n.key == 72 && SW.c5Db != 0) l.g *= std::pow(10.0, SW.c5Db / 20);   // Round 28: rung 1's plain level for C5 and C#5
       if (n.key == 73 && SW.cs5Db != 0) l.g *= std::pow(10.0, SW.cs5Db / 20);
       if ((SW.fix27 & 8) && (n.key == 72 || n.key == 73) && !l.fundOn) {   // Round 27: the voice at the trim on B4's and D5's line, the rest of its own a peak at f0
@@ -179,10 +188,29 @@ rep('  if (bBass) for (auto* bd : { &board, &knockBoard })',
 rep('  const bool rm15 = rm14 && has("rmdec="); piano15::Room15 room15;',
     '  const bool rm15 = rm14 && has("rmdec="); piano15::Room15 room15; int ls30 = 0; double seed30 = 0;   // Round 30: the room again, from another seed')
 rep('    room.make(fs, ls_, atPlayer ? 0x51ED270Bu : 0x2545F491u);', '    room.make(fs, ls_, atPlayer ? 0x51ED270Bu : 0x2545F491u); ls30 = ls_;')
+# Round 31 (switch 28): the top damped octave's dampers less effective, F5 to E6, T60 from the base's 0.12 s rising to E6's (0.6 or 1.5 s)
+# geometrically - the small treble dampers on light felt (see piano31/README.md); E6 still damped, F6 still not.
+rep("      if (fir17 && piano::damped(n.key)) piano17::firDamper(*l.v);   // round 17's 1: the damper's FIR (piano17.h)",
+    """      if (SW.damper31 && piano::damped(n.key) && n.key >= 77) {   // Round 31: the taper, before the damper's FIR is fitted to its low pass:
+        // the loop's loss in T and the felt's low pass eased towards the undamped string's by the same share (0.12 s over T)
+        const double T = 0.12 * std::pow((SW.damper31 == 1 ? 0.6 : SW.damper31 == 2 || SW.damper31 == 4 ? 1.5 : 4.0) / 0.12, (n.key - 76) / 12.0), sh = 0.12 / T;
+        for (auto& st : l.v->u) { st.gD = st.g0 * std::exp(-6.91 / T / l.v->fitF0); st.lpD = st.lp0 + (st.lpD - st.lp0) * sh; } }
+      if (fir17 && piano::damped(n.key) && !(SW.damper31 >= 4 && n.key >= 77)) piano17::firDamper(*l.v);   // round 17's 1: the damper's FIR (piano17.h) (round 31's 4 and 5, a diagnosis: the taper without it)""")
+# Round 30's room again (switch 30): a second draw of the tail, crossfaded with the first - a listener moving a little.
+rep('  const bool rm15 = rm14 && has("rmdec="); piano15::Room15 room15; int ls30 = 0; double seed30 = 0;   // Round 30: the room again, from another seed',
+    '  const bool rm15 = rm14 && has("rmdec="); piano15::Room15 room15; int ls30 = 0; double seed30 = 0;   // Round 30: the room again, from another seed\n  piano15::Room15 room15b; bool made31 = false; double mv31 = 0;   // Round 31: the second draw, for the moving listener')
+rep('  auto roomStep = [&](double x, double& L, double& R) { if (rm15) room15.step(x, L, R);',
+    """  auto roomStep = [&](double x, double& L, double& R) {
+    if (rm15 && SW.roomMove && made31) {   // Round 31: two draws, power-complementary weights swung at 0.4 Hz, so a held tone in one's notch is not in it for long
+      double aL = 0, aR = 0, bL = 0, bR = 0; room15.step(x, aL, aR); room15b.step(x, bL, bR);
+      mv31 += 2 * 3.14159265358979323846 * 0.4 / fs; if (mv31 > 2 * 3.14159265358979323846) mv31 -= 2 * 3.14159265358979323846;
+      const double w = 0.5 - 0.5 * std::cos(mv31), ca = std::cos(w * 1.5707963267948966), cb = std::sin(w * 1.5707963267948966);
+      L += ca * aL + cb * bL; R += ca * aR + cb * bR; return; }
+    if (rm15) room15.step(x, L, R);""")
 # Round 27's addendum (switch 16, bit 16): C5 and C#5 drive the board from B4's and D5's places on the bridge (the plate table's rows), at
 # once - the board's low modes are what make the string solo's thud (the voice's own part under 0.7 f0 is 50 dB under its body).
 rep('          sd.add(l.v->key, 0.7071 * l.g * rest); sd.addLow(0.7071 * l.gs * lowPart);',
-    '          sd.add((SW.fix27 & 16) && (l.v->key == 72 || l.v->key == 73) ? (l.v->key == 72 ? 71 : 74) : l.v->key, 0.7071 * l.g * rest); sd.addLow(0.7071 * l.gs * lowPart);   // Round 27')
+    '          add31((SW.fix27 & 16) && (l.v->key == 72 || l.v->key == 73) ? (l.v->key == 72 ? 71 : 74) : l.v->key, 0.7071 * l.g * rest); sd.addLow(0.7071 * l.gs * lowPart);   // Round 27')
 # the knock's timing (at the next note-on)
 rep('      if (keyKnock && kkT24) l.kk.t0', '      if (keyKnock && (kkT24 || SW.knockPublished)) l.kk.t0')
 # every onset (at once)
@@ -196,7 +224,7 @@ rep('''      const double yv = l.g * rest + l.gs * lowPart; mono''', '''      re
       if (SW.impulse) { rest = t - n.on < 0.5 / fs ? 1.0 / l.g : 0.0; lowPart = 0; }   // Round 28: the diagnosis - a unit impulse at the key's place
       const double yv = l.g * rest + l.gs * lowPart; mono''')
 # round 28: the board's sound at the point, the dip filled (rung 2)
-rep('          bl = xlL.step(a) + hl; br = xlR.step(b) + hr;', '          bl = xlL.step(a) + hl; br = xlR.step(b) + hr;\n          if (SW.fillDb != 0) { bl = fill26L.step(bl); br = fill26R.step(br); }   // Round 28: the dip fill')
+rep('          bl = xlL.step(a) + hl; br = xlR.step(b) + hr;', '          bl = xlL.step(a) + hl; br = xlR.step(b) + hr;\n          if (SW.fillDb != 0) { bl = fill26L.step(bl); br = fill26R.step(br); }   // Round 28: the dip fill\n          for (int j = 0; j < n31; j++) { bl = f31L[j].step(bl); br = f31R[j].step(br); }   // Round 31: the bass fill')
 rep('      if (thump25) blow25 += l.v->hammerF;', '      blow25 += l.v->hammerF;   // Round 26: always gathered, so the new thump can be switched in while notes sound')
 rep('      if (thump25) { double y = 0; for (auto& b : th25) y += b.step(blow25); M += thump25G * y; }',
     '      if (thump25 || SW.thump == 1) { double y = 0; for (auto& b : th25) y += b.step(blow25); M += (thump25 ? thump25G : SW.thumpNewG) * gNew26 * y; }   // Round 26')
@@ -218,7 +246,18 @@ rep('  std::vector<float> out(static_cast<std::size_t>(total) * 2);\n', '''  (vo
   // Round 26: the solos' gains, set as each block begins (below), from the switches.
   double gStr26 = 1, gOld26 = 1, gNew26 = 1, gKn26 = 1; bool ringIn26 = true, roomIn26 = true;
   Peak26 fill26L, fill26R; double fillWas[3] = { 0, 0, 0 };
+  Peak26 f31L[8], f31R[8]; int n31 = 0, fill31Was = 0;   // Round 31: the bass fill
+  auto add31 = [&](int key, double x) {   // Round 31: across the bass bridge's break (A0-D2 on it, D#2 up on the long bridge), C#2 to E2 partly from the other side
+    if (SW.breakBlend && key >= 37 && key <= 40) {
+      static const int other[4] = { 39, 39, 38, 38 }; static const double w[4] = { 0.2, 0.4, 0.4, 0.2 };
+      const int i = key - 37; sd.add(key, (1 - w[i]) * x); sd.add(other[i], w[i] * x); }
+    else sd.add(key, x); };
   auto apply26 = [&]() {
+    if (SW.bassFill != fill31Was) {   // Round 31: the bass fill, redesigned only when moved, its state kept
+      const bool pl = atPlayer; const double (*b)[3] = SW.bassFill == 1 ? (pl ? f31Pl1 : f31Au1) : (pl ? f31Pl2 : f31Au2);
+      n31 = SW.bassFill == 0 ? 0 : SW.bassFill == 1 ? (pl ? n31Pl1 : n31Au1) : (pl ? n31Pl2 : n31Au2);
+      for (int j = 0; j < n31; j++) { f31L[j].make(fs, b[j][0], b[j][1], b[j][2]); f31R[j].make(fs, b[j][0], b[j][1], b[j][2]); }
+      fill31Was = SW.bassFill; }
     if (SW.fillDb != fillWas[0] || SW.fillHz != fillWas[1] || SW.fillQ != fillWas[2]) {   // Round 28: redesigned only when moved, its state kept
       fill26L.make(fs, SW.fillHz, SW.fillQ, SW.fillDb); fill26R.make(fs, SW.fillHz, SW.fillQ, SW.fillDb); fillWas[0] = SW.fillDb; fillWas[1] = SW.fillHz; fillWas[2] = SW.fillQ; }
     const int so = SW.solo;
@@ -236,7 +275,7 @@ rep('  std::vector<float> out(static_cast<std::size_t>(total) * 2);\n', '''  (vo
   for (int k = 21; k <= 108; k++) { piano2::Voice v; setup(v, k, 64); v.start(k, 0.5, fs, piano2::Hammer::Fit, noise); }
 ''')
 rep('  for (long i = 0; i < total; i++) {\n    const double t = i / fs;', '''  for (long i = 0; ; i++) {
-    if (i == ctl->until) { co_yield 0; apply26(); if (SW.boardLoss != loss29) applyLoss29(SW.boardLoss); if (SW.roomSeed != seed30 && rm15) { seed30 = SW.roomSeed; room15.make(fs, ls30, seed30 > 0 ? static_cast<uint32_t>(seed30) : (atPlayer ? 0x51ED270Bu : 0x2545F491u)); } }   // Round 26: the block is made; the next resumes here, with the switches as they now are (round 29: and the board's loss, when moved)
+    if (i == ctl->until) { co_yield 0; apply26(); if (SW.boardLoss != loss29) applyLoss29(SW.boardLoss); if (SW.roomMove && !made31 && rm15) { room15b = room15; room15b.make(fs, ls30, 3u); made31 = true; } if (SW.roomSeed != seed30 && rm15) { seed30 = SW.roomSeed; room15.make(fs, ls30, seed30 > 0 ? static_cast<uint32_t>(seed30) : (atPlayer ? 0x51ED270Bu : 0x2545F491u)); } }   // Round 26: the block is made; the next resumes here, with the switches as they now are (round 29: and the board's loss, when moved)
     const double t = i / fs;''')
 rep('    out[static_cast<std::size_t>(i) * 2] = static_cast<float>((M + S) * 0.004);\n    out[static_cast<std::size_t>(i) * 2 + 1] = static_cast<float>((M - S) * 0.004);',
     '    ctl->out[static_cast<std::size_t>(i - ctl->from) * 2] = static_cast<float>((M + S) * 0.004);\n    ctl->out[static_cast<std::size_t>(i - ctl->from) * 2 + 1] = static_cast<float>((M - S) * 0.004);')
@@ -244,6 +283,12 @@ rep('    out[static_cast<std::size_t>(i) * 2] = static_cast<float>((M + S) * 0.0
 i = s.index("  const double work = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();")
 s = s[:i] + "}\n"
 s = "// GENERATED by make_engine.py from piano25/piano25_render.cpp - do not edit; edit the generator.\n" + s
+# Round 31: the bass fill's filters, by point and rung, from piano31/fill31.json (read as the engine is made, so a redesign needs only a build)
+F31 = json.load(open(os.path.join(LOB, "piano31", "fill31.json"))); code31 = ["// Round 31: the bass fill's filters, by point and rung (piano31/fill31.json): Hz, Q, dB."]
+for mic, nmx in (("playerR", "Pl"), ("audR", "Au")):
+    for r in ("1", "2"):
+        L = F31[mic]["rungs"][r]; code31.append("static const double f31%s%s[][3] = { %s }; static const int n31%s%s = %d;" % (nmx, r, ", ".join("{ %.4f, %.2f, %.3f }" % tuple(x) for x in L), nmx, r, len(L)))
+assert s.count("@@FILL31@@") == 1; s = s.replace("@@FILL31@@", "\n".join(code31))
 open(os.path.join(HERE, "engine.cpp"), "w").write(s)
 inc = []
 for t in TABLES:

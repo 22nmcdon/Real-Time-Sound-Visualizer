@@ -1,0 +1,206 @@
+{
+ "groups": [
+  {
+   "title": "Blind, the low voicings, at the player",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind31-lo-pl-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind31-lo-pl-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind31-lo-pl-c.mp3"
+    },
+    {
+     "letter": "D",
+     "audio": "audio/blind31-lo-pl-d.mp3"
+    },
+    {
+     "letter": "E",
+     "audio": "audio/blind31-lo-pl-e.mp3"
+    }
+   ]
+  },
+  {
+   "title": "Blind, the edge, short notes, at the player",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind31-ed-pl-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind31-ed-pl-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind31-ed-pl-c.mp3"
+    },
+    {
+     "letter": "D",
+     "audio": "audio/blind31-ed-pl-d.mp3"
+    }
+   ]
+  },
+  {
+   "title": "Blind, the treble tune, at the player",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind31-tu-pl-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind31-tu-pl-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind31-tu-pl-c.mp3"
+    },
+    {
+     "letter": "D",
+     "audio": "audio/blind31-tu-pl-d.mp3"
+    }
+   ]
+  },
+  {
+   "title": "Blind, the held B6, at the player",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind31-b6-pl-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind31-b6-pl-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind31-b6-pl-c.mp3"
+    }
+   ]
+  },
+  {
+   "title": "Blind, the low voicings, at the audience",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind31-lo-au-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind31-lo-au-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind31-lo-au-c.mp3"
+    },
+    {
+     "letter": "D",
+     "audio": "audio/blind31-lo-au-d.mp3"
+    },
+    {
+     "letter": "E",
+     "audio": "audio/blind31-lo-au-e.mp3"
+    }
+   ]
+  },
+  {
+   "title": "Blind, the edge, short notes, at the audience",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind31-ed-au-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind31-ed-au-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind31-ed-au-c.mp3"
+    },
+    {
+     "letter": "D",
+     "audio": "audio/blind31-ed-au-d.mp3"
+    }
+   ]
+  },
+  {
+   "title": "Blind, the treble tune, at the audience",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind31-tu-au-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind31-tu-au-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind31-tu-au-c.mp3"
+    },
+    {
+     "letter": "D",
+     "audio": "audio/blind31-tu-au-d.mp3"
+    }
+   ]
+  },
+  {
+   "title": "Blind, the held B6, at the audience",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind31-b6-au-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind31-b6-au-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind31-b6-au-c.mp3"
+    }
+   ]
+  }
+ ],
+ "key": [
+  "The low voicings, at the player, A: the break blended",
+  "The low voicings, at the player, B: the base",
+  "The low voicings, at the player, C: the C2-C4 fill, half",
+  "The low voicings, at the player, D: the C2-C4 fill, full",
+  "The low voicings, at the player, E: the base",
+  "The edge, short notes, at the player, A: the base",
+  "The edge, short notes, at the player, B: the dampers tapered, 4 s",
+  "The edge, short notes, at the player, C: the dampers tapered, 1.5 s",
+  "The edge, short notes, at the player, D: the base",
+  "The treble tune, at the player, A: the base",
+  "The treble tune, at the player, B: F#6 trimmed, the fall eased 1 dB/oct",
+  "The treble tune, at the player, C: F#6 trimmed, the fall eased 1 dB/oct",
+  "The treble tune, at the player, D: F#6 trimmed",
+  "The held b6, at the player, A: the room, a listener moving",
+  "The held b6, at the player, B: the base",
+  "The held b6, at the player, C: the room, a listener moving",
+  "The low voicings, at the audience, A: the C2-C4 fill, full",
+  "The low voicings, at the audience, B: the break blended",
+  "The low voicings, at the audience, C: the break blended",
+  "The low voicings, at the audience, D: the base",
+  "The low voicings, at the audience, E: the C2-C4 fill, half",
+  "The edge, short notes, at the audience, A: the dampers tapered, 4 s",
+  "The edge, short notes, at the audience, B: the dampers tapered, 4 s",
+  "The edge, short notes, at the audience, C: the base",
+  "The edge, short notes, at the audience, D: the dampers tapered, 1.5 s",
+  "The treble tune, at the audience, A: F#6 trimmed",
+  "The treble tune, at the audience, B: F#6 trimmed, the fall eased 1 dB/oct",
+  "The treble tune, at the audience, C: the base",
+  "The treble tune, at the audience, D: F#6 trimmed",
+  "The held b6, at the audience, A: the room, a listener moving",
+  "The held b6, at the audience, B: the room, a listener moving",
+  "The held b6, at the audience, C: the base"
+ ]
+}

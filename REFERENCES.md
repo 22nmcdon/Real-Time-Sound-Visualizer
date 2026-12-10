@@ -571,6 +571,21 @@ Round 30 (10 Dec; `web/docs/listening/lead-over-bed/piano30/`):
 - **Frank R. Hampel**, "The influence curve and its role in robust estimation", *JASA* 69 (1974): the median absolute deviation, scaled
   by 1.4826, as a spread that a few outliers do not inflate - the unit of `sweep30.py`'s flags, each measure's own.
 
+Round 31 (11 Dec; `web/docs/listening/lead-over-bed/piano31/`):
+
+- **Harold A. Conklin Jr.**, "Design and tone in the mechanoacoustic piano. Part II. Piano structure", *JASA* 100 (1996): the bass
+  bridge as a separate, cantilevered structure from the long bridge - the reading of D2's standout as the model's own break (A0 to D2
+  on the bass bridge, D#2 up on the long one), and the reason the blend across it is offered rather than a key's own fix.
+- **Anders Askenfelt**, "Measuring the piano" (KTH, Music Acoustics lectures,
+  https://www.speech.kth.se/music/5_lectures/askenflt/measure.html): the damper reaching the string some 80 ms after the key is let
+  go - what our damper's landing about 100 ms after key-up at E6 matches.
+- **Neville H. Fletcher and Thomas D. Rossing**, *The Physics of Musical Instruments* (Springer, 2nd ed. 1998), the piano chapter: the
+  top strings left without dampers, ringing until their own losses end them. Piano technicians' damper felts, lighter and smaller up
+  the treble (their makers' density ranges, softer felt in the treble than the bass), are the reason for round 31's taper: our dampers
+  stopped every string from C4 to E6 in the same 0.12 s. The taper's shape is ours, not measured.
+- **D. H. Martin**, "Decay rates of piano tones", *JASA* 19 (1947): the strings' own decay faster up the keyboard - the check on our
+  undamped strings, which held, fall in two stages much as E6's below them do.
+
 
 ## The screen as memory; scanned synthesis; wave terrain
 
