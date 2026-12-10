@@ -29,6 +29,11 @@ measurement, it says so ("reading"). Numbers come from the scripts named beside 
 - **The browser's cost checks** at 8 and 16 voices fail here on a quiet machine too (load average under 1). It is not only a slowed
   machine (corrected).
 
+- **Future ideas** (not for now; each is one control acting on the whole design, never per note):
+  - **A "condition" or "tuning" choice:** a well-kept against a lived-in piano's tuning (the stretch, the unisons' spread, the beating).
+    The owner, round 33: the low notes sound "perfect", "hardly any piano has low notes that sound that perfectly in tune".
+    `piano33/README.md`, section 10, has what the model does there now.
+
 ## 1. The base, exactly as it is now
 
 The instrument is **round 25's piano** (`piano25/piano25_render.cpp`, the model string `common25.full("r25")`, at the player:

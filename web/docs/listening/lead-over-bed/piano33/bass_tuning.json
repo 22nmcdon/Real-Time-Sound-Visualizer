@@ -1,0 +1,198 @@
+{
+ "A0": {
+  "f1 cents vs ET": -1.9981634424543322,
+  "B": 4.8e-05,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.0020391799595884663,
+  "unison swing p1 dB": 0.9359017104206453,
+  "unison swing p4 dB": 0.6339865545807113
+ },
+ "A#0": {
+  "f1 cents vs ET": -2.2290896048817426,
+  "B": 5.7499999999999995e-05,
+  "octave beat Hz (2nd partial vs octave's 1st)": -0.00016494446961701215,
+  "unison swing p1 dB": 1.284334734439905,
+  "unison swing p4 dB": 0.5160293335157092
+ },
+ "B0": {
+  "f1 cents vs ET": -2.3039884325487625,
+  "B": 6.8e-05,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.001588762648978559,
+  "unison swing p1 dB": 1.5324881813446627,
+  "unison swing p4 dB": 0.12863672103061297
+ },
+ "C1": {
+  "f1 cents vs ET": -0.9860912408054259,
+  "B": 7.999999999999999e-05,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.0056983953486451355,
+  "unison swing p1 dB": 1.7559083484048932,
+  "unison swing p4 dB": 0.4286657139166702
+ },
+ "C#1": {
+  "f1 cents vs ET": -1.1223612837349901,
+  "B": 9.499999999999999e-05,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.004193107664775653,
+  "unison swing p1 dB": 1.8797330171215128,
+  "unison swing p4 dB": 0.49596890695667184
+ },
+ "D1": {
+  "f1 cents vs ET": -1.2010307182378928,
+  "B": 0.0001125,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.006489718173554593,
+  "unison swing p1 dB": 1.8815323913659867,
+  "unison swing p4 dB": 0.20713229142487846
+ },
+ "D#1": {
+  "f1 cents vs ET": -1.3070649033864306,
+  "B": 0.0001325,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.008532872650917511,
+  "unison swing p1 dB": 1.7525892090576969,
+  "unison swing p4 dB": 0.2993911402227388
+ },
+ "E1": {
+  "f1 cents vs ET": -1.3949025954630494,
+  "B": 0.00015649999999999998,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.012465954405769253,
+  "unison swing p1 dB": 1.5022949735119122,
+  "unison swing p4 dB": 0.4220959404054832
+ },
+ "F1": {
+  "f1 cents vs ET": -1.4753831168736196,
+  "B": 0.00018449999999999999,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.0177888482251376,
+  "unison swing p1 dB": 1.1515873270303327,
+  "unison swing p4 dB": 0.09936351931279888
+ },
+ "F#1": {
+  "f1 cents vs ET": -1.5557235046609104,
+  "B": 0.000125,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.008939986583484938,
+  "unison swing p1 dB": 0.6899723480480465,
+  "unison swing p4 dB": 0.37869631465594034
+ },
+ "G1": {
+  "f1 cents vs ET": -1.7347903602107366,
+  "B": 0.00013749999999999998,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.00836682958872359,
+  "unison swing p1 dB": 0.21008517010137115,
+  "unison swing p4 dB": 1.3584748218638523
+ },
+ "G#1": {
+  "f1 cents vs ET": -1.8386336011325353,
+  "B": 0.000174,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.01377763198503601,
+  "unison swing p1 dB": 0.36047290915197844,
+  "unison swing p4 dB": 0.6952038625643508
+ },
+ "A1": {
+  "f1 cents vs ET": -1.9276714152317709,
+  "B": 0.00011999999999999999,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.006053347754559013,
+  "unison swing p1 dB": 0.7291263591145596,
+  "unison swing p4 dB": 1.292459676113537
+ },
+ "A#1": {
+  "f1 cents vs ET": -2.0591281847302154,
+  "B": 0.000135,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.00967749702070364,
+  "unison swing p1 dB": 1.0131892279100034,
+  "unison swing p4 dB": 1.8571907899605125
+ },
+ "B1": {
+  "f1 cents vs ET": -2.1882761164375086,
+  "B": 0.000158,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.014715085118155002,
+  "unison swing p1 dB": 1.1060583614304007,
+  "unison swing p4 dB": 3.4985478344362715
+ },
+ "C2": {
+  "f1 cents vs ET": -0.9628145238242245,
+  "B": 0.0001185,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.0055725547765632655,
+  "unison swing p1 dB": 0.979585976924459,
+  "unison swing p4 dB": 2.8674076890404026
+ },
+ "C#2": {
+  "f1 cents vs ET": -1.0207555341894459,
+  "B": 0.00014749999999999998,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.007296858186748523,
+  "unison swing p1 dB": 0.665874394225164,
+  "unison swing p4 dB": 5.375862908399129
+ },
+ "D2": {
+  "f1 cents vs ET": -1.084722455825446,
+  "B": 0.0001825,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.017133829332010464,
+  "unison swing p1 dB": 0.2747704577916836,
+  "unison swing p4 dB": 15.299115505397374
+ },
+ "D#2": {
+  "f1 cents vs ET": -1.150356604801785,
+  "B": 0.0001435,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.003223173402687962,
+  "unison swing p1 dB": 0.3530002914302314,
+  "unison swing p4 dB": 13.19340790356377
+ },
+ "E2": {
+  "f1 cents vs ET": -1.2255281938408111,
+  "B": 0.000183,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.018672928951872336,
+  "unison swing p1 dB": 0.7466314817801157,
+  "unison swing p4 dB": 22.431011630230223
+ },
+ "F2": {
+  "f1 cents vs ET": -1.3056298571086409,
+  "B": 0.00020099999999999998,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.09814939319480231,
+  "unison swing p1 dB": 0.7898707662392586,
+  "unison swing p4 dB": 3.840924231959856
+ },
+ "F#2": {
+  "f1 cents vs ET": -1.3932199538469727,
+  "B": 0.000245,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.19867822379188738,
+  "unison swing p1 dB": 0.6106780920993513,
+  "unison swing p4 dB": 12.419497319002305
+ },
+ "G2": {
+  "f1 cents vs ET": -1.4783299486910582,
+  "B": 0.00020649999999999998,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.20755120423737594,
+  "unison swing p1 dB": 0.23378729588587793,
+  "unison swing p4 dB": 13.088888357042457
+ },
+ "G#2": {
+  "f1 cents vs ET": -1.5753764232017986,
+  "B": 0.0002615,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.24010463990694575,
+  "unison swing p1 dB": 0.39185671739680417,
+  "unison swing p4 dB": 24.075065968285028
+ },
+ "A2": {
+  "f1 cents vs ET": -1.6763868331674838,
+  "B": 0.00029099999999999997,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.22372380670861958,
+  "unison swing p1 dB": 0.6030452776655462,
+  "unison swing p4 dB": 12.601347684214888
+ },
+ "A#2": {
+  "f1 cents vs ET": -1.7799996734625623,
+  "B": 0.00025949999999999997,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.23208465577874904,
+  "unison swing p1 dB": 0.8504917118064318,
+  "unison swing p4 dB": 23.67722997804664
+ },
+ "B2": {
+  "f1 cents vs ET": -1.893014736383605,
+  "B": 0.00031299999999999996,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.24968014728850108,
+  "unison swing p1 dB": 0.4585286247158368,
+  "unison swing p4 dB": 23.15764959023826
+ },
+ "C3": {
+  "f1 cents vs ET": -0.6514258835420881,
+  "B": 0.0003635,
+  "octave beat Hz (2nd partial vs octave's 1st)": 0.24789874824773506,
+  "unison swing p1 dB": 0.669364645317813,
+  "unison swing p4 dB": 24.019816981293225
+ }
+}

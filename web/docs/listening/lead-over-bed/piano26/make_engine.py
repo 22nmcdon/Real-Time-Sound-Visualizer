@@ -59,6 +59,7 @@ struct Sw {
   double roomSeed = 0;      // round 30: the room's tail drawn from this seed (0 the shipped one, which differs by point); at once, the room's sound so far let go
   double boardLoss = 1;     // round 29: the board's modes near 500-600 Hz given this many times their loss (a raised-cosine window, 380-760 Hz), each mode's power kept; at once
   int boardLow33 = 0;       // round 33: the board's modes under 350 Hz (fading out by 500) given 2, 3 or 5 times their loss (rungs 1-3), their drive and radiation as they were; at once
+  int trimCurve33 = 0;      // round 33, a diagnosis: every key's trim (its thump's too) from one cubic fitted through the whole keyboard's trims at the note's touch, in place of its own - round 35's refit in a first form, to hear whether what is heard on C5 is its trim; from the next note
   int bridge33 = 0;         // round 33: the bridge (piano2.h's bridgeAlt) - its conductance falling with frequency, the same law at every key in place of round 10's bass share, each string's horizontal polarisation on its other direction; 1, 2, 3 the prompt stage at that many times the usual coupling; the coupling at once on sounding voices, the polarisations from the next note
   int ear = 0;              // round 33: which listening point is heard - 0 the one the engine was made at, 1 the other (player and audience swapped), crossfaded over 0.3 s; at once, notes sounding
   int hammer29 = 0;         // round 29: the hammer's felt from C6 up - 1 carried on from B5's (the research hammer's slope from C5 to B5), 2 that crossfaded into round 15's refit by G6; at the next note-on     // round 28: a diagnosis - each voice a unit impulse into the board at its key's place, so the render is the board-to-ear path
@@ -428,6 +429,20 @@ rep("      const double sc = 1 + (X - 1) * w, r = std::pow(r29[i], sc), c = std:
 rep("      if (i < mLr.size()) { mLr[i] = mLr29[i] * c; mLi[i] = mLi29[i] * c; mRr[i] = mRr29[i] * c; mRi[i] = mRi29[i] * c; }\n    }\n    loss29 = X; };",
     "      if (i < mLr.size()) { mLr[i] = mLr29[i] * c; mLi[i] = mLi29[i] * c; mRr[i] = mRr29[i] * c; mRi[i] = mRi29[i] * c; }\n      if (i < mLr_b.size()) { mLr_b[i] = mLr29_b[i] * c; mLi_b[i] = mLi29_b[i] * c; mRr_b[i] = mRr29_b[i] * c; mRi_b[i] = mRi29_b[i] * c; }   // Round 33\n    }\n    loss29 = X; low33at = SW.boardLow33; };")
 rep("if (SW.boardLoss != loss29) applyLoss29(SW.boardLoss);", "if (SW.boardLoss != loss29 || SW.boardLow33 != low33at) applyLoss29(SW.boardLoss);")
+
+# Round 33's diagnosis (switch 42): the trims from one smooth curve - round 22's cubic through every key's trim at this touch, for the voice
+# and its thump alike.
+rep("      if ((trimNb16 || SW.trims == 1) && keyOK(n.key)) l.g = l.gs;   // Round 26: \"flat\", each key at its neighbours'\n",
+    """      if (SW.trimCurve33 && !vt.empty()) {   // Round 33: the trims from one cubic through the keyboard's (a diagnosis)
+        double S[4][5] = {};
+        for (int k = 21; k <= 108; k++) { const double x = (k - 64.5) / 43.5, y = piano4::trimDb(k) + trimAt(k, n.vel); double p[4] = { 1, x, x * x, x * x * x };
+          for (int i = 0; i < 4; i++) { for (int j = 0; j < 4; j++) S[i][j] += p[i] * p[j]; S[i][4] += p[i] * y; } }
+        for (int i = 0; i < 4; i++) { int b = i; for (int r = i + 1; r < 4; r++) if (std::fabs(S[r][i]) > std::fabs(S[b][i])) b = r; for (int c = 0; c < 5; c++) std::swap(S[i][c], S[b][c]);
+          for (int r = 0; r < 4; r++) if (r != i) { const double f = S[r][i] / S[i][i]; for (int c = 0; c < 5; c++) S[r][c] -= f * S[i][c]; } }
+        const double x = (n.key - 64.5) / 43.5; double y = 0, xp = 1; for (int i = 0; i < 4; i++) { y += S[i][4] / S[i][i] * xp; xp *= x; }
+        l.g = l.gs = std::pow(10.0, y / 20);
+      }
+      if ((trimNb16 || SW.trims == 1) && keyOK(n.key)) l.g = l.gs;   // Round 26: \"flat\", each key at its neighbours'\n""")
 
 # after the loop: nothing is reached; the file's end is the coroutine's
 i = s.index("  const double work = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();")

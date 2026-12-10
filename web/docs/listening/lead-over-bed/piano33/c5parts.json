@@ -1,0 +1,308 @@
+{
+ "the whole sound": {
+  "loudness": {
+   "B4": 40.7111233348207,
+   "C5": 41.67685733678862,
+   "D5": 36.96276971377805
+  },
+  "C5 over neighbours (sone scale)": 2.8399108124892436,
+  "C5's largest excess, third octaves (Hz: dB)": {
+   "1000.0": 22.6,
+   "500.0": 22.5,
+   "2000.0": 16.5
+  },
+  "C5 over neighbours by time (dB)": {
+   "0-40 ms": 0.6,
+   "40-300 ms": 1.1,
+   "300-800 ms": 1.7
+  }
+ },
+ "the string through the board and the listener (string only)": {
+  "loudness": {
+   "B4": 27.340503305483473,
+   "C5": 28.88768924092909,
+   "D5": 25.952732150898914
+  },
+  "C5 over neighbours (sone scale)": 2.2410715127378964,
+  "C5's largest excess, third octaves (Hz: dB)": {
+   "500.0": 26.6,
+   "1000.0": 26.4,
+   "2000.0": 24.1
+  },
+  "C5 over neighbours by time (dB)": {
+   "0-40 ms": 3.0,
+   "40-300 ms": -1.2,
+   "300-800 ms": 0.3
+  }
+ },
+ "the string alone, before trim, board and listener (its raw bridge force)": {
+  "loudness": {
+   "B4": 24.67459924167807,
+   "C5": 24.22129998497782,
+   "D5": 23.10774878132722
+  },
+  "C5 over neighbours (sone scale)": 0.33012597347517314,
+  "C5's largest excess, third octaves (Hz: dB)": {
+   "1000.0": 40.2,
+   "500.0": 32.6,
+   "2000.0": 17.9
+  },
+  "C5 over neighbours by time (dB)": {
+   "0-40 ms": 0.3,
+   "40-300 ms": 0.4,
+   "300-800 ms": 0.8
+  }
+ },
+ "the thump alone": {
+  "loudness": {
+   "B4": 18.526113369408534,
+   "C5": 16.66570309443167,
+   "D5": 12.137663020711782
+  },
+  "C5 over neighbours (sone scale)": 1.3338148993715109,
+  "C5's largest excess, third octaves (Hz: dB)": {
+   "1000.0": 19.8,
+   "500.0": 15.6,
+   "10000.0": 2.1
+  },
+  "C5 over neighbours by time (dB)": {
+   "0-40 ms": 0.4,
+   "40-300 ms": 2.2,
+   "300-800 ms": 2.9
+  }
+ },
+ "the keybed knock alone": {
+  "loudness": {
+   "B4": -11.098322341710558,
+   "C5": -11.216129339793977,
+   "D5": -11.352400003203345
+  },
+  "C5 over neighbours (sone scale)": 0.009231832662974782,
+  "C5's largest excess, third octaves (Hz: dB)": {
+   "20.0": 2.3,
+   "25.0": 2.1,
+   "31.5": 1.4
+  },
+  "C5 over neighbours by time (dB)": {
+   "0-40 ms": 0.1,
+   "40-300 ms": 0.1,
+   "300-800 ms": 0.1
+  }
+ },
+ "the ring alone": {
+  "loudness": {
+   "B4": 35.32302145396705,
+   "C5": 34.89163951590471,
+   "D5": 30.943871828802898
+  },
+  "C5 over neighbours (sone scale)": 1.7581928745197288,
+  "C5's largest excess, third octaves (Hz: dB)": {
+   "500.0": 29.4,
+   "1000.0": 26.2,
+   "2000.0": 16.0
+  },
+  "C5 over neighbours by time (dB)": {
+   "0-40 ms": 1.6,
+   "40-300 ms": 0.0,
+   "300-800 ms": 1.7
+  }
+ },
+ "the room alone": {
+  "loudness": {
+   "B4": 35.38085331973721,
+   "C5": 34.989469741244065,
+   "D5": 26.34624704361082
+  },
+  "C5 over neighbours (sone scale)": 4.12591955957005,
+  "C5's largest excess, third octaves (Hz: dB)": {
+   "1000.0": 27.5,
+   "2000.0": 22.2,
+   "800.0": 10.5
+  },
+  "C5 over neighbours by time (dB)": {
+   "0-40 ms": 6.7,
+   "40-300 ms": 6.5,
+   "300-800 ms": 3.9
+  }
+ },
+ "without the thump": {
+  "loudness": {
+   "B4": 39.323313800530116,
+   "C5": 40.17653986640421,
+   "D5": 35.62956020463125
+  },
+  "C5 over neighbours (sone scale)": 2.700102863823531,
+  "C5's largest excess, third octaves (Hz: dB)": {
+   "1000.0": 22.7,
+   "500.0": 21.5,
+   "2000.0": 16.5
+  },
+  "C5 over neighbours by time (dB)": {
+   "0-40 ms": 2.7,
+   "40-300 ms": 0.4,
+   "300-800 ms": 0.2
+  }
+ },
+ "without the knock": {
+  "loudness": {
+   "B4": 40.63518900173964,
+   "C5": 41.711411086171154,
+   "D5": 36.998622655675035
+  },
+  "C5 over neighbours (sone scale)": 2.8945052574638197,
+  "C5's largest excess, third octaves (Hz: dB)": {
+   "1000.0": 22.6,
+   "500.0": 22.3,
+   "2000.0": 16.5
+  },
+  "C5 over neighbours by time (dB)": {
+   "0-40 ms": 1.0,
+   "40-300 ms": 1.2,
+   "300-800 ms": 1.7
+  }
+ },
+ "without the ring": {
+  "loudness": {
+   "B4": 36.01745287985092,
+   "C5": 38.11722785971512,
+   "D5": 33.44855649703509
+  },
+  "C5 over neighbours (sone scale)": 3.3842231712721187,
+  "C5's largest excess, third octaves (Hz: dB)": {
+   "1000.0": 25.7,
+   "500.0": 18.1,
+   "2000.0": 17.8
+  },
+  "C5 over neighbours by time (dB)": {
+   "0-40 ms": 1.1,
+   "40-300 ms": 2.4,
+   "300-800 ms": 0.9
+  }
+ },
+ "without the room": {
+  "loudness": {
+   "B4": 38.89873814582452,
+   "C5": 39.319280176594475,
+   "D5": 35.854270834644325
+  },
+  "C5 over neighbours (sone scale)": 1.9427756863600507,
+  "C5's largest excess, third octaves (Hz: dB)": {
+   "500.0": 29.2,
+   "1000.0": 26.3,
+   "2000.0": 15.6
+  },
+  "C5 over neighbours by time (dB)": {
+   "0-40 ms": 1.6,
+   "40-300 ms": 0.2,
+   "300-800 ms": 2.4
+  }
+ },
+ "without the duplex": {
+  "loudness": {
+   "B4": 40.74159591410358,
+   "C5": 41.66716578115947,
+   "D5": 36.99502793555306
+  },
+  "C5 over neighbours (sone scale)": 2.7988538563311494,
+  "C5's largest excess, third octaves (Hz: dB)": {
+   "1000.0": 22.5,
+   "500.0": 22.4,
+   "2000.0": 16.5
+  },
+  "C5 over neighbours by time (dB)": {
+   "0-40 ms": 0.6,
+   "40-300 ms": 1.1,
+   "300-800 ms": 1.7
+  }
+ },
+ "the trims from one smooth curve": {
+  "loudness": {
+   "B4": 46.767087443501424,
+   "C5": 30.54943109911385,
+   "D5": 38.44526091502387
+  },
+  "C5 over neighbours (sone scale)": -12.056743080148802,
+  "C5's largest excess, third octaves (Hz: dB)": {
+   "500.0": 9.4,
+   "1000.0": 4.5,
+   "25.0": 0.5
+  },
+  "C5 over neighbours by time (dB)": {
+   "0-40 ms": -10.2,
+   "40-300 ms": -12.7,
+   "300-800 ms": -11.4
+  }
+ },
+ "string only, trims from one smooth curve": {
+  "loudness": {
+   "B4": 34.78932925830613,
+   "C5": 14.533565912307465,
+   "D5": 27.805860060345506
+  },
+  "C5 over neighbours (sone scale)": -16.76402874701835,
+  "C5's largest excess, third octaves (Hz: dB)": {
+   "500.0": 8.5,
+   "1000.0": 8.3,
+   "2000.0": 6.0
+  },
+  "C5 over neighbours by time (dB)": {
+   "0-40 ms": -15.1,
+   "40-300 ms": -19.3,
+   "300-800 ms": -17.8
+  }
+ },
+ "at the audience": {
+  "loudness": {
+   "B4": 47.65565956015628,
+   "C5": 41.27431000114776,
+   "D5": 37.750242386488786
+  },
+  "C5 over neighbours (sone scale)": -1.4286409721747688,
+  "C5's largest excess, third octaves (Hz: dB)": {
+   "1000.0": 16.0,
+   "500.0": 12.9,
+   "2000.0": 11.9
+  },
+  "C5 over neighbours by time (dB)": {
+   "0-40 ms": 3.2,
+   "40-300 ms": -1.4,
+   "300-800 ms": -3.1
+  }
+ },
+ "the board's low modes x3": {
+  "loudness": {
+   "B4": 39.33402584762224,
+   "C5": 40.64576809284857,
+   "D5": 35.657465605054504
+  },
+  "C5 over neighbours (sone scale)": 3.1500223665102,
+  "C5's largest excess, third octaves (Hz: dB)": {
+   "1000.0": 22.5,
+   "500.0": 22.4,
+   "2000.0": 16.5
+  },
+  "C5 over neighbours by time (dB)": {
+   "0-40 ms": 0.7,
+   "40-300 ms": 1.2,
+   "300-800 ms": 1.8
+  }
+ },
+ "string only, board x3": {
+  "loudness": {
+   "B4": 27.066245593257754,
+   "C5": 28.08529291737782,
+   "D5": 25.961573023852118
+  },
+  "C5 over neighbours (sone scale)": 1.5713836088228845,
+  "C5's largest excess, third octaves (Hz: dB)": {
+   "500.0": 28.2,
+   "1000.0": 26.4,
+   "2000.0": 24.1
+  },
+  "C5 over neighbours by time (dB)": {
+   "0-40 ms": 2.8,
+   "40-300 ms": -1.4,
+   "300-800 ms": 0.2
+  }
+ }
+}

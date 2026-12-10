@@ -200,7 +200,7 @@ def round30():
     # its null: the same check of a page with an old switch, or an old pair, put back must fail.
     import re
     # (Round 33's lists since round 33: the bridge and the board, and the keys whose figures they are for - C5's, A2's, A3's and C4's.)
-    ROUND = {"bridge", "board", "solo", "point"}; KEYS32 = {71, 72, 73, 74, 44, 45, 46, 56, 57, 59, 60}
+    ROUND = {"bridge", "board", "tables", "solo", "point"}; KEYS32 = {71, 72, 73, 74, 44, 45, 46, 56, 57, 59, 60}
     def offered(pg): return set(re.findall(r'\{k:"(\w+)"', pg[pg.index("const SW = ["):pg.index("];", pg.index("const SW = ["))]))
     def pairs(pg): return {int(k) for v in re.findall(r'<option value="(\d+,\d+)"', pg[pg.index('id="trpair"'):pg.index("</select>", pg.index('id="trpair"'))]) for k in v.split(",")}
     check("the page sends the accepted base (hammer crossfaded, dampers tapered 1.5 s)", "const BASE_SW = [[24, 2], [28, 2]];" in page, "found" if "const BASE_SW = [[24, 2], [28, 2]];" in page else "missing")

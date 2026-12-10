@@ -225,3 +225,110 @@ In the live page, holding notes and flipping the switches:
 - **A loud chord** (the figure, or your own): no crackle.
 
 The blind has both changes against the base, at both points.
+
+## 9. After the owner's answers: C5, part by part
+
+The owner, with the board at x3 in the string solo: "the C5 boom is not gone, still there". In the blind: "the C5 is still very prominent
+in all of them". measure33's boom (under 0.7 f0, 40-300 ms) fell 26 dB, so what the owner hears is not what it reads.
+
+`c5parts.py` plays B4, C5 and D5 at mf at the player in seventeen configurations: each part alone, each part taken out, the trims from
+one smooth curve, the audience. It reads C5's loudness over its neighbours' mean, by measure33's ISO 226 sones, where +10 is twice as
+loud.
+
+| | C5 over B4/D5 |
+|---|---|
+| the whole sound | +2.8 |
+| the string alone, before its trim, the board and the listener (solo 6) | +0.3 |
+| string only (through the board, to the player) | +2.2 |
+| without the thump, the knock, the ring, the room or the duplex | +1.9 to +3.4 |
+| the board's low modes x3 | +3.2 |
+| at the audience | -1.4 |
+| the trims from one smooth curve (switch 42) | -12.1 |
+| the trims from one smooth curve and the voicing smoothed (42 and 10=2) | -2.6 |
+
+**The parts are not it.** Taking out the thump, the knock, the ring, the room or the duplex leaves C5 where it stands, and so does the
+board. The string alone is level with its neighbours: in the raw bridge force, B4, C5, C#5 and D5 have the same balance of partials to
+a dB.
+
+**The path is not it either.** From C5's place the path to the player is no weaker at C5's partials than from B4's or D5's (f0 -8.3 dB,
+against -11.1 and -7.6), and the same across 300-500 Hz.
+
+**What C5 has that its neighbours do not are its per-key tables:**
+- its loudness trim, +13.9 dB at v80, where B4's is -7.5;
+- its treble voicing at the table's limit, -15 dB, two shelves over 1.2 kHz.
+
+So C5's low end (the hammer's blow at 300-500 Hz and its 523 Hz fundamental) stands about 14 dB up, while its upper partials sit near
+level. In the string solo's first 40 ms, C5's strongest content under its fundamental is 4 to 6 dB under the fundamental itself, against
+17 under for B4 and 30 for D5. The board's change sits under 500 Hz and after 40 ms, so it cannot reach this.
+
+That is also why round 27 found that flattening the trims, or the voicing, alone moved nothing: the measure then was thud over body,
+both under 1.2 kHz, which neither table changes the ratio of.
+
+**With both tables from smooth curves,** A4 to E5 come into line: loudness 39.8, 39.6, 36.8, 39.9, 39.2, 35.7. C5's early low content
+is no longer the odd one (-8.4 dB of its total, against B4's -7.2 and A4's -11.4). The trims alone from the curve leave C5 12 under
+its neighbours: they need the voicing with them.
+
+**My reading:** what the owner hears on C5 is the two per-key tables together, so round 35's refit should come forward, of the trims and
+the voicing together.
+
+**On the page:**
+- **"C5: the per-key tables",** a diagnosis, not a fix: as is, the trims from one smooth curve, and the trims and the voicing both smooth.
+  It acts from the next note.
+- **"C5, part by part",** a labelled listening ladder of fifteen clips (`c5ladder.py`): B4-C5-D5 phrases, each matched to -23 LUFS so
+  C5 stands within each as that version has it.
+
+## 10. After the owner's answers: the "perfect" low notes
+
+The owner: the lowest octave "sounds pretty good", but the low notes sound too "perfect", "hardly any piano has low notes that sound that
+perfectly in tune". `bass_tuning.py` reads the strings themselves (solo 6), A0 to C3, at v80, held 5 s:
+
+- **The stretch is nearly none:** f1 is -1 to -2.3 cents against equal temperament from A0 to C3. The model tunes each octave so the
+  lower note's second partial meets the upper note's fundamental, 2:1 with its own small B (`piano6::stretchCents`).
+  - A grand tuned by ear is usually far flatter in the bass, tens of cents at A0 (the Railsback curve; general knowledge, my reading).
+    Tuners match the octaves on higher partials (4:2, 6:3), which the bass's audible partials make the ones heard.
+- **The octaves are pure:**
+  - up to E2, an octave's second partial meets the fundamental above to 0.00-0.02 Hz, so a bass octave does not beat at all;
+  - from F2 to C3, 0.1 to 0.25 Hz.
+- **The unisons barely beat below D2:**
+  - the fundamental's envelope swings 2 dB at most from A0 to C#2, and its fourth partial's barely at all (0.1 to 1.9 dB to A#1);
+  - from D2 up the fourth partial swings 12 to 24 dB;
+  - the lone strings (A0 to F#1) have a second polarisation only 0.35-0.5 cents off.
+- **The lowest octave is less inharmonic than intended:**
+  - fitted to its first sixteen partials (each within 0.3 to 1.4 cents of the fit), B is about 4e-5 at A0, 7e-5 at C1 and 1e-4 at A1;
+  - the code's target, from Galembo and Askenfelt via the research, is 1.6e-4 at A0, falling to 1e-4 near C3;
+  - so A0's partials sit about a quarter as far sharp as intended;
+  - medium confidence: a fit over 24 partials failed (my peak-picking, not the model), so the top of the octave's spectrum is unread.
+
+**My reading:** the "perfect" sound is the model missing physics, not a piano's character:
+- too little stretch, and octaves tuned to 2:1;
+- too little inharmonicity at the very bottom;
+- unisons that barely beat below D2.
+
+These are round 34 items: the stretch from the partials tuners match; the dispersion reaching its B in the lowest octave; the unisons'
+detuning and the lone strings' second polarisation, sized from the research.
+
+A "condition" or "tuning" choice (a lived-in piano against a well-kept one) is a future idea, one control on the whole design; it is in
+`../HANDOVER.md`'s list.
+
+## 11. After the owner's answers: the knock against the tone, by velocity
+
+The owner: with the velocity up, "the lower notes' knocks get much louder, more noticeable than the actual sound". `knock_velocity.py`
+reads, A0 to C3 at the player, at v40, v80, v110 and v127, each part alone: the keybed knock, the thump, the string's attack and its
+tone.
+
+- **The knock grows with the tone, not faster.** From v40 to v127:
+  - the keybed knock grows 22.4 to 23.0 dB at every key;
+  - the tone grows 23.4 dB at A0, 23.1 at C1, 20.2 at C2 and 19.9 at C3.
+  - So the knock over the tone moves by under 3 dB: -10.2 to -11.1 at A0, -18.3 to -15.6 at C2.
+- **The attack's top doesn't grow with velocity.** The 2-8 kHz in the first 40 ms against the tone's stays at or under the tone's from
+  v80 up.
+  - At v40, from A0 to A1, the attack is brighter than at v80 (+15 to +19 dB against -0.5 to -5). I can't yet explain it.
+- **The knock is about the same at every key; the lowest octave's tone is weaker.** In loudness the keybed knock is 1.6 to 8 steps under
+  the tone from A0 to C1 at every velocity, against 10 to 11 under from E1 up. Measured as level: at v127, A0's tone is -22.4 dB, against
+  -17 to -19 from E1 to E2.
+
+**My reading:** by these measures the model doesn't show the knock outgrowing the tone. What the owner hears may be the lowest octave's
+knock standing near its weak tone, made easier to hear by playing louder. It goes to round 34's hammer law with the rest:
+- one smooth law;
+- the felt's hysteresis (alpha is 0 today);
+- the knock's level by key and velocity, against the tone it sits under.

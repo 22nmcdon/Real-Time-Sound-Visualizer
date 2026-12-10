@@ -106,6 +106,14 @@ h2{font-size:18px;margin:0 0 10px}
 
 
 
+<!-- c5parts -->
+<div class="band" style="padding-top:0">
+  <h2>C5, part by part</h2>
+  <p class="note">Your "the C5 boom is not gone": B4, C5, D5, C5, B4, C5, D5 at mf at the player, each clip matched to -23 LUFS, so within it C5 stands against B4 and D5 as that version has it. Not blind: a diagnosis. Measured, the string alone and the path to you are ordinary at C5; what is not is its loudness trim (+14 dB) and its treble voicing (-15 dB, the table's limit), which leave its low end - the hammer's blow and its fundamental - about 14 dB up. With the trims and the voicing both from smooth curves, A4 to E5 come into line (C5 -2.6 against B4 and D5, from +2.8). If the last three sound right to you, C5 is the tables, and round 35's refit comes forward.</p>
+  <div class="grid"><div class="sw"><div class="blind"><div><b>The whole sound</b><audio controls preload="none" src="audio/c5-whole.mp3"></audio></div><div><b>String only (through the board, to you)</b><audio controls preload="none" src="audio/c5-string.mp3"></audio></div><div><b>The string alone, before its trim, the board and the listener</b><audio controls preload="none" src="audio/c5-raw.mp3"></audio></div><div><b>The thump alone</b><audio controls preload="none" src="audio/c5-thump.mp3"></audio></div><div><b>The keybed knock alone</b><audio controls preload="none" src="audio/c5-knock.mp3"></audio></div><div><b>The ring alone</b><audio controls preload="none" src="audio/c5-ring.mp3"></audio></div><div><b>The room alone</b><audio controls preload="none" src="audio/c5-room.mp3"></audio></div><div><b>Without the thump</b><audio controls preload="none" src="audio/c5-nothump.mp3"></audio></div><div><b>Without the knock</b><audio controls preload="none" src="audio/c5-noknock.mp3"></audio></div><div><b>Without the ring</b><audio controls preload="none" src="audio/c5-noring.mp3"></audio></div><div><b>Without the room</b><audio controls preload="none" src="audio/c5-noroom.mp3"></audio></div><div><b>The board&#x27;s low modes x3</b><audio controls preload="none" src="audio/c5-board3.mp3"></audio></div><div><b>Trims from one smooth curve</b><audio controls preload="none" src="audio/c5-trims.mp3"></audio></div><div><b>Trims and voicing smooth</b><audio controls preload="none" src="audio/c5-tables.mp3"></audio></div><div><b>String only, trims and voicing smooth</b><audio controls preload="none" src="audio/c5-tablesstr.mp3"></audio></div></div></div></div>
+</div>
+<!-- /c5parts -->
+
 <!-- blind33 -->
 <div class="band" style="padding-top:0">
   <h2>Blind: what would change the base</h2>
@@ -127,6 +135,7 @@ const COMPOSITE = {};   // round 32's per-point composites went with its fixes
 const SW = [
   {k:"bridge", g:"round", id:39, t:"The bass's bridge", p:"The bass decays in two stages again: a fast first fall, then a slow tail. The bridge loses more on a string's low partials than its high ones, at one law for every key (where the base cut the bass's coupling to a twentieth), and each string has its horizontal motion, which the bridge barely damps and which carries the tail. The rungs are how strong the first stage is. Hold C2, C3 and G3, or a voicing over C3 to A3 (the figures above). The coupling acts at once on held notes; the tail's motions come with the next note.", o:[["As is",0,"bridge as is"],["x1",1,"bridge x1"],["x2",2,"bridge x2"],["x3",3,"bridge x3"]]},
   {k:"board", g:"round", id:40, t:"The board's low modes", p:"The board's modes under 350 Hz given more loss, so they ring less after the blow: the boom in C5's knock, and the hum after a short low note. x2 is inside what has been measured on assembled pianos, x3 is the review's figure, x5 goes past it. Listen to C5 in the string solo, and staccato C1 and C2. A2, A3 and C4 come out quieter: their levels were set to make up for these modes, and round 35 refits them. Acts at once.", o:[["As is",0,"board as is"],["x2",1,"board x2"],["x3",2,"board x3"],["x5",3,"board x5"]]},
+  {k:"tables", g:"round", multi:[[[42, 0], [10, 0]], [[42, 1], [10, 0]], [[42, 1], [10, 2]]], t:"C5: the per-key tables (a diagnosis)", p:"Not a fix: a question. C5 measures with an ordinary string and an ordinary path to you, but its loudness trim is +14 dB and its treble voicing -15 dB (the table's limit), so its low end - the hammer's blow and its fundamental - stands about 14 dB up. Here every key's trim comes from one smooth curve through the keyboard, then its voicing too. If C5 stops standing out, the per-key tables are what you hear, and their refit (round 35) comes forward. Expect other keys to move: every key's tables change. From the next note.", o:[["As is",0,"tables as is"],["Trims smooth",1,"trims from one smooth curve"],["Trims and voicing smooth",2,"trims and voicing smooth"]]},
   {k:"solo", g:"view", id:15, t:"Hear", p:"The whole sound, or the string alone (where C5's knock is plainest).", o:[["Whole",0,"whole"],["String only",1,"string only"]]},
   {k:"point", g:"view", t:"Listening point", p:"At the keys, or ten metres out. Changing it crossfades over 0.3 s; notes and the pedal's ring keep sounding.", o:[["Player","playerR","player"],["Audience","audR","audience"]]},
 ];
@@ -158,9 +167,10 @@ function compositeSwitches() {
 function send(s) {
   if (!node) return;
   if (COMPOSITE[s.k]) { for (const [k, by] of Object.entries(COMPOSITE)) for (const id of new Set(Object.values(by).flat().map(x => x[0]))) if (!by[state.point].some(x => x[0] === id)) node.port.postMessage({type:"switch", id, value: id === 34 ? 220 : id === 35 ? 8 : id === 20 ? 540 : id === 21 ? 4 : 0}); compositeSwitches().forEach(([id, value]) => node.port.postMessage({type:"switch", id, value})); }
+  else if (s.multi) s.multi[state[s.k]].forEach(([id, value]) => node.port.postMessage({type:"switch", id, value}));   // round 33: one card, several engine switches
   else if (s.id !== undefined) node.port.postMessage({type:"switch", id:s.id, value:state[s.k]});
 }
-function allSwitches() { return BASE_SW.concat(SW.filter(s => s.id !== undefined).map(s => [s.id, state[s.k]]), compositeSwitches(), [earSwitch()]); }
+function allSwitches() { return BASE_SW.concat(SW.filter(s => s.id !== undefined).map(s => [s.id, state[s.k]]), compositeSwitches(), SW.filter(s => s.multi).flatMap(s => s.multi[state[s.k]]), [earSwitch()]); }
 // Round 33: the engine is always made at the player and hears the audience through its second ear (switch 38), so changing the point
 // crossfades over 0.3 s while notes sound instead of starting a new engine.
 function model() { return MODEL; }
