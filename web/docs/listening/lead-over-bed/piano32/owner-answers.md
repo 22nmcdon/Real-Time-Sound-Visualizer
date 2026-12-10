@@ -33,8 +33,31 @@ Relayed by the orchestrating session. In the owner's own words:
     - The sweep's thresholds were lowered until four keys flagged, B6 among them, so they were partly fitted to it.
     - B5, which the handover calls the sweep's one known false alarm, is the real one, if mild.
   - **The moving room** is not accepted: on the key it was for, the owner heard nothing.
-- **Unanswered:** the blind (the damper taper and the C5 fix against the base). The answer above came from the switches, not the
-  lettered clips.
+## The blind
+
+Relayed separately, in the owner's own words:
+
+> "For the first blind test, they all sound identical, I can hear the edge in all of them very easily. For the second blind test, I
+> notice the knock in all three for C5, and it makes it very telling which note is C5, but it is the worst in A. In the 3rd one, I still
+> hear the edge, but I also notice that the 1st and third note have more of a knock than the second note, so the second note stands out
+> there, don't know what the notes are though. This also shows in the player one I just wasn't listening for that so I didn't notice it
+> as much."
+
+**Decoded** with `blind32.json`'s key, and the notes from `piano31/blind31.py`'s `edge()`, whose phrase begins 84, 86, 87. The
+orchestrator's decode was checked against both and agrees.
+
+- **The edge at the player** (A and C the old base, B the 1.5 s taper): all three sound identical, and the edge is easy to hear in each.
+  - On short notes the taper does nothing audible, and the edge is not fixed.
+  - The owner had chosen 1.5 s on the playable page, holding notes. The taper stays in the base. Nothing in this answer asks for it out,
+    and it is the owner's choice.
+- **Around C5 at the player** (A the base; B and C the C5 fix): the knock is in all three and gives C5 away, worst in A, the base.
+  - The fix helps but does not remove it.
+  - This agrees with the switch answer above: lower, still there.
+- **The edge at the audience** (A and C the taper, B the old base): the edge is still heard, but the answer is about the notes.
+  - The phrase begins C6, D6, D#6. The owner hears more knock on C6 and D#6 than on D6, so D6 stands out.
+  - The same shows at the player, once listened for.
+  - This is new. It is a knock among the keys switch 24 (round 29's hammer from C6) touches, so that switch is the first place to look.
+- **Around C5 at the audience:** not mentioned. Treated as no difference heard, unless the owner says otherwise.
 
 ## Carried into round 33
 
