@@ -1,0 +1,13 @@
+{
+ "bass_factor_db": -7.4024016986159396,
+ "a": {
+  "row_change_db_median": -43.049147724031954,
+  "row_change_db_C5": -44.88573579038579,
+  "row_change_db_C#5": -47.32208700562181
+ },
+ "b": {
+  "row_change_db_median": -29.857525454702873,
+  "row_change_db_C5": -27.61772494730017,
+  "row_change_db_C#5": -28.38792877159954
+ }
+}

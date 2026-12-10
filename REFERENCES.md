@@ -586,6 +586,13 @@ Round 31 (11 Dec; `web/docs/listening/lead-over-bed/piano31/`):
 - **D. H. Martin**, "Decay rates of piano tones", *JASA* 19 (1947): the strings' own decay faster up the keyboard - the check on our
   undamped strings, which held, fall in two stages much as E6's below them do.
 
+Round 32 (11 Dec; `web/docs/listening/lead-over-bed/piano32/`):
+
+- **Harold A. Conklin Jr.** (above), the bridge cap's width (about 2 cm in a grand's treble) and the unison's three strings at three
+  places along it: the size of `unison32.py`'s spread drive, which at C5's fundamental changes nothing (a unison is a point to a wave
+  41 cm long).
+- **Robert Bristow-Johnson** (above), the peaking filter again, negative: A2's fix, the board's peak at 219.9 Hz cut at the point.
+
 
 ## The screen as memory; scanned synthesis; wave terrain
 

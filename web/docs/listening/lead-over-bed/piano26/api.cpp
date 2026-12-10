@@ -69,6 +69,9 @@ EXPORT(setSwitch) void setSwitch(int id, double v) {
     case 25: s.roomSeed = v; break;
     case 26: s.bassFill = i; break;       case 27: s.breakBlend = i; break;    case 28: s.damper31 = i; break;
     case 29: s.treble31 = i; break;       case 30: s.roomMove = i; break;
+    case 31: s.unison32 = i; break;       case 32: s.trimSplit = i; break;
+    case 33: s.cutDb = v; break;          case 34: s.cutHz = v; break;         case 35: s.cutQ = v; break;
+    case 36: s.a2Db = v; break;           case 37: s.a3Db = v; break;
     default: break;
   }
 }

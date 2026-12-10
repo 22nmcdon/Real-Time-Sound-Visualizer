@@ -2137,3 +2137,37 @@ onset as a flag on its own, and now flags all five confirmed keys and not F7.
 - **The room moving** (two draws of the tail crossfaded at 0.4 Hz) clears five treble loudness flags and eases B6 a little.
 
 All of it is on the page as switches, the sweep with each switch, a release player and a blind of each change.
+
+## Round 32 of the piano
+
+11 Dec. Nothing under `core/` or `web/scope.html` moved. The write-up is `web/docs/listening/lead-over-bed/piano32/README.md`.
+
+**The base** is now everything accepted: the hammer crossfaded from C6, and the top dampers tapered to 1.5 s.
+
+**The page** now shows only this round:
+- **The base** in one line at the top.
+- **Four switches:** C5 fix, A2 fix, treble levels, and the room moving for B6.
+- **Two ways of listening:** the string solo and the listening point.
+- **This round's trill pairs,** the release player, and a blind of what would change the base.
+
+Every earlier switch is still in the engine and the tests.
+
+**C5's knock is its trim lifting the blow.** In the string solo C5's thud is 16 dB over B4's and 20 over D5's, while its body is
+ordinary. The board answers C5's place as it answers its neighbours'. But C5's loudness trim is +7.3 dB against B4's -13.5: it makes up
+the board's dip at C5's fundamental, and lifts the hammer's broadband blow with it.
+
+A drive spread over the unison's three strings and the bridge's width, from our own plate model, changes nothing. At 523 Hz a unison is
+a point to the board.
+
+**The C5 fix** does three things:
+- every key trimmed over the smooth trim line plays its first 15 ms at that line;
+- at the player, round 28's fill;
+- C5's and C#5's levels are re-solved.
+
+C5's thud over its body goes from 31 to 19, and C#5's from 30 to 16, with no EP colour, the same loudness and trill steps of 1.5 dB at
+most.
+
+**A2 is C5's opposite.** At the player the board peaks 17.7 dB at A2's second partial, 219.9 Hz, which is also A3's fundamental. A2 and
+A3 were trimmed down for it and lost their attacks: A2's onset is -8.8 dB against about -1. The fix cuts the peak and brings A2 and A3
+back to their neighbours' loudness, which restores their attacks. The costs: trill steps of about 4 dB at A2, and 1.2 dB off the
+neighbours.

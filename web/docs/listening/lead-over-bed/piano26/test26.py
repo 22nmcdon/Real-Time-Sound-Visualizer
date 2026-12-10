@@ -195,10 +195,20 @@ def round30():
     u, b = under(AUD, 5, 0), under(AUD, 1, 0)
     check("B6 room notch null: the audience, where there is none, does not read as one", not (u > 8 and u - b > 5), "room %.1f, board %.1f dB (must not read as a notch)" % (u, b))
     page = open(os.path.join(HERE, "index.html")).read()
-    for what, text in (("the crossfaded hammer is the page's base", 'by G6. From the next note.", d:2,'), ("the averaged points are on the page", '"playerA10"'),
-                       ("the trill A#6-B6 is on the page", 'value="94,95"'), ("the trill B6-C7 is on the page", 'value="95,96"'), ("the room's seed is on the page", 'id:25,')):
-        check(what, text in page, "found" if text in page else "missing")
-    check("page check's null: an option the page lacks reads as missing", 'value="95,97"' not in page, "a B6-C#7 trill is not there")
+    # Round 32 stripped the page to the round's candidates (the owner's ask): the base it sends is the accepted one (the crossfaded hammer,
+    # the dampers tapered at 1.5 s), it offers no switch outside this round's list, and its trill pairs are this round's keys. Each with
+    # its null: the same check of a page with an old switch, or an old pair, put back must fail.
+    import re
+    ROUND = {"c5", "a2", "treble", "move", "solo", "point"}; KEYS32 = {71, 72, 73, 74, 44, 45, 46, 56, 57, 88, 89, 90, 91, 94, 95, 96}
+    def offered(pg): return set(re.findall(r'\{k:"(\w+)"', pg[pg.index("const SW = ["):pg.index("];", pg.index("const SW = ["))]))
+    def pairs(pg): return {int(k) for v in re.findall(r'<option value="(\d+,\d+)"', pg[pg.index('id="trpair"'):pg.index("</select>", pg.index('id="trpair"'))]) for k in v.split(",")}
+    check("the page sends the accepted base (hammer crossfaded, dampers tapered 1.5 s)", "const BASE_SW = [[24, 2], [28, 2]];" in page, "found" if "const BASE_SW = [[24, 2], [28, 2]];" in page else "missing")
+    check("the page offers no switch outside this round's list", offered(page) <= ROUND, "offered %s" % sorted(offered(page)))
+    old = page.replace("const SW = [", 'const SW = [\n  {k:"ham29", g:"round", id:24, t:"Hammer", p:"", o:[["As is",0,""]]},', 1)
+    check("switch-list check's null: a page with an old switch put back fails it", not offered(old) <= ROUND, "offered %s" % sorted(offered(old)))
+    check("the trill pairs are this round's keys", pairs(page) <= KEYS32, "keys %s" % sorted(pairs(page)))
+    oldp = page.replace('<select id="trpair" aria-label="Trill pair">', '<select id="trpair" aria-label="Trill pair"><option value="37,38">C#2 D2</option>', 1)
+    check("trill check's null: a page with an old pair put back fails it", not pairs(oldp) <= KEYS32, "keys %s" % sorted(pairs(oldp)))
     for mic in ("playerA5", "playerA10", "audA5", "audA10"):
         a = np.loadtxt(os.path.join(LOB, "piano30", "tables", "mic_%s.txt" % mic)); b = np.loadtxt(os.path.join(LOB, "piano25", "tables", "mic_%sR.txt" % mic[:-2 if mic.endswith("10") else -1].rstrip("A")))
         check("averaged table %s is not its point's own" % mic, np.abs(a - b).max() > 0, "largest difference %.3g" % np.abs(a - b).max())
@@ -214,7 +224,6 @@ def round30():
     for k in ("D2", "C5", "E6", "F#6", "B6"): check("round 31's sweep flags %s at the player (the ear confirmed it)" % k, k in G, json.dumps(G.get(k)))
     check("round 31's sweep no longer flags F7 (the ear cleared it)", "F7" not in G, json.dumps(G.get("F7")))
     check("F7 check's null: round 30's rule flagged it", "F7" in F["points"]["player"]["flagged"], json.dumps(F["points"]["player"]["flagged"].get("F7")))
-    check("the flagged keys are in the trill player", page.count("(flagged)</option>") == len(G), "%d options for %d keys" % (page.count("(flagged)</option>"), len(G)))
     # the page's script parses (round 30 found a comment that had swallowed the end of a function); its null, the script cut short
     import re
     js = re.findall(r"<script[^>]*>(.*?)</script>", page, flags=re.S)[-1]
@@ -250,6 +259,32 @@ def round31():
     check("F#6 trimmed: within 1 dB of F6's and G6's mean", abs(b[90] - 0.5 * (b[89] + b[91])) < 1, "%+.2f dB" % (b[90] - 0.5 * (b[89] + b[91])))
     check("trim check's null: as is, F#6 lies over 3 dB under", a[90] - 0.5 * (a[89] + a[91]) < -3, "%+.2f dB" % (a[90] - 0.5 * (a[89] + a[91])))
 
+def round32():
+    """Round 32: the C5 fix and the A2 fix as the page sends them at the player (piano32/c5fix32.json, a2fix32.json), against the new base
+    (24=2, 28=2). C5's string-solo thud over its body under 22 dB with the fix, where the base is over 28 (its null); C5's EP test within
+    the range of A4 to E5's others, and the trill's steps at C5 under 2 dB. A2's onset within 3 dB of G#2's and A#2's mean with its fix,
+    where the base is over 5 dB under (its null). The new switches (31 to 37) each move the sound."""
+    sys.path.insert(0, os.path.join(LOB, "piano28")); sys.path.insert(0, os.path.join(LOB, "piano27")); sys.path.insert(0, os.path.join(LOB, "piano30"))
+    import study28 as S, measure27 as M27, sweep30 as W
+    C5 = json.load(open(os.path.join(LOB, "piano32", "c5fix32.json")))["player"]["switches"]; A2 = json.load(open(os.path.join(LOB, "piano32", "a2fix32.json")))["player"]["switches"]
+    base = "24=2,28=2"
+    def tob(sw, k): x = W.render(MODEL, k, "15=1," + sw, 70, 1.0).mean(1); return M27.lowband(x, k) - M27.read(x)["body"]
+    b, f = tob(base, 72), tob(C5, 72)
+    check("the C5 fix brings C5's thud over its body under 22 dB", f < 22, "%.1f dB" % f)
+    check("C5 fix check's null: the base's is over 28", b > 28, "%.1f dB" % b)
+    ep = S.ep(MODEL, C5); others = [v for k, v in ep.items() if k not in ("C5", "C#5")]
+    check("the C5 fix gives C5 no EP colour (within A4 to E5's others)", min(others) <= ep["C5"] <= max(others), "C5 %.1f, the others %.1f to %.1f" % (ep["C5"], min(others), max(others)))
+    st = max(S.trill(MODEL, C5, x, y)["mean |step|"] for x, y in ((71, 72), (72, 74)))
+    check("the C5 fix keeps the trill's steps at C5 under 2 dB", st < 2, "largest %.1f dB" % st)
+    on = lambda sw, k: W.key_full(MODEL, k, sw, 70)["onset"]
+    d0 = on(base, 45) - 0.5 * (on(base, 44) + on(base, 46)); d1 = on(A2, 45) - 0.5 * (on(A2, 44) + on(A2, 46))
+    check("the A2 fix brings A2's onset within 3 dB of its neighbours'", abs(d1) < 3, "%+.1f dB" % d1)
+    check("A2 fix check's null: the base's is over 5 dB under", d0 < -5, "%+.1f dB" % d0)
+    n = [(0.1, 0.6, 45, 70), (0.4, 0.5, 72, 70), (0.7, 0.5, 57, 70)]; x0 = api(MODEL, n, [], 2.0, base)
+    for name, sw in (("unison along the bridge", "31=1"), ("unison and across", "31=2"), ("trim above the split", "32=1"), ("attack at the smooth trim", "32=3"),
+                     ("every attack at the smooth trim", "32=4"), ("the cut", "33=-12,34=219.9,35=25"), ("A2's level", "36=3"), ("A3's level", "37=3")):
+        x = api(MODEL, n, [], 2.0, base + "," + sw); check("switch moves the sound: %s" % name, db(x - x0, x0) > -100, "difference %.1f dB" % db(x - x0, x0))
+
 def cost(url):
     heavy = [[0, 1], [3, 1], [11, 0.501]]
     runs = [{"voices": 0, "seconds": 30, "label": "idle"}] + [{"voices": v, "seconds": 30, "label": "base"} for v in (8, 16, 32)] + [
@@ -268,7 +303,7 @@ def cost(url):
 
 def main():
     url = serve()
-    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); round30(); round31(); parity(url); RESULTS["_cost"] = cost(url)
+    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); round30(); round31(); round32(); parity(url); RESULTS["_cost"] = cost(url)
     json.dump(RESULTS, open(os.path.join(HERE, "test26.json"), "w"), indent=1, default=float)
     print("%d checks, %d failed" % (len([k for k in RESULTS if not k.startswith("_")]), len(FAILS)))
     sys.exit(1 if FAILS else 0)

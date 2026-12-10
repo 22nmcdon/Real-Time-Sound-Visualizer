@@ -1,0 +1,86 @@
+{
+ "groups": [
+  {
+   "title": "Blind, the edge, short notes, at the player",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind32-ed-pl-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind32-ed-pl-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind32-ed-pl-c.mp3"
+    }
+   ]
+  },
+  {
+   "title": "Blind, around C5, at the player",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind32-c5-pl-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind32-c5-pl-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind32-c5-pl-c.mp3"
+    }
+   ]
+  },
+  {
+   "title": "Blind, the edge, short notes, at the audience",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind32-ed-au-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind32-ed-au-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind32-ed-au-c.mp3"
+    }
+   ]
+  },
+  {
+   "title": "Blind, around C5, at the audience",
+   "cards": [
+    {
+     "letter": "A",
+     "audio": "audio/blind32-c5-au-a.mp3"
+    },
+    {
+     "letter": "B",
+     "audio": "audio/blind32-c5-au-b.mp3"
+    },
+    {
+     "letter": "C",
+     "audio": "audio/blind32-c5-au-c.mp3"
+    }
+   ]
+  }
+ ],
+ "key": [
+  "The edge, short notes, at the player, A: the old base (dampers as they were)",
+  "The edge, short notes, at the player, B: the new base (dampers tapered, 1.5 s)",
+  "The edge, short notes, at the player, C: the old base (dampers as they were)",
+  "Around c5, at the player, A: the base",
+  "Around c5, at the player, B: the C5 fix",
+  "Around c5, at the player, C: the C5 fix",
+  "The edge, short notes, at the audience, A: the new base (dampers tapered, 1.5 s)",
+  "The edge, short notes, at the audience, B: the old base (dampers as they were)",
+  "The edge, short notes, at the audience, C: the new base (dampers tapered, 1.5 s)",
+  "Around c5, at the audience, A: the C5 fix",
+  "Around c5, at the audience, B: the base",
+  "Around c5, at the audience, C: the C5 fix"
+ ]
+}
