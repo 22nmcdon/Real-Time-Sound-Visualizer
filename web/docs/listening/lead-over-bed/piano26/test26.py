@@ -200,10 +200,11 @@ def round30():
     # its null: the same check of a page with an old switch, or an old pair, put back must fail.
     import re
     # (Round 33's lists since round 33: the bridge and the board, and the keys whose figures they are for - C5's, A2's, A3's and C4's.)
-    ROUND = {"bridge", "board", "tables", "solo", "point"}; KEYS32 = {71, 72, 73, 74, 44, 45, 46, 56, 57, 59, 60}
+    ROUND = {"ladder34", "solo", "point"}; KEYS32 = {71, 72, 73, 74, 44, 45, 46, 56, 57, 59, 60}   # round 34's ladder; the trill pairs as round 33's KEYS32 = {71, 72, 73, 74, 44, 45, 46, 56, 57, 59, 60}
     def offered(pg): return set(re.findall(r'\{k:"(\w+)"', pg[pg.index("const SW = ["):pg.index("];", pg.index("const SW = ["))]))
     def pairs(pg): return {int(k) for v in re.findall(r'<option value="(\d+,\d+)"', pg[pg.index('id="trpair"'):pg.index("</select>", pg.index('id="trpair"'))]) for k in v.split(",")}
-    check("the page sends the accepted base (hammer crossfaded, dampers tapered 1.5 s)", "const BASE_SW = [[24, 2], [28, 2]];" in page, "found" if "const BASE_SW = [[24, 2], [28, 2]];" in page else "missing")
+    BASE_LINE = "const BASE_SW = [[24, 2], [28, 2], [39, 2], [40, 2]];"   # round 34: the owner took round 33's bridge and board into the base
+    check("the page sends the accepted base (hammer crossfaded, dampers tapered 1.5 s, bridge x2, board x3)", BASE_LINE in page, "found" if BASE_LINE in page else "missing")
     check("the page offers no switch outside this round's list", offered(page) <= ROUND, "offered %s" % sorted(offered(page)))
     old = page.replace("const SW = [", 'const SW = [\n  {k:"ham29", g:"round", id:24, t:"Hammer", p:"", o:[["As is",0,""]]},', 1)
     check("switch-list check's null: a page with an old switch put back fails it", not offered(old) <= ROUND, "offered %s" % sorted(offered(old)))
@@ -373,9 +374,10 @@ def point(url):
                 check("page: A0 plays from the computer's keys and the screen's", low, "keys %s, screen %s" % (ons(r["lowKey"]), ons(r["screen21"])))
                 check("page: C8 plays from the computer's keys and the screen's", high, "keys %s, screen %s" % (ons(r["highKey"]), ons(r["screen108"])))
                 check("page: changing the listening point with a key held changes the ear, starts no engine, lets go of nothing", live, json.dumps(pc))
-                ls = r.get("liveSwitches", []); want = [(39, 2), (40, 2)]
-                okl = len(ls) == 2 and all(any(x["type"] == "switch" and (x["id"], x["value"]) == w for x in m) and not any(x["type"] in ("engine", "off") for x in m) for m, w in zip(ls, want))
-                check("page: the bridge and the board change with a key held, no engine started, nothing let go", okl, json.dumps(ls))
+                # (Round 33 pressed its bridge and board cards here; since round 34 they are the base, and the page's switch is round 34's ladder.)
+                ls = r.get("liveSwitches", []); want = {(44, 0.7), (45, 1.84), (46, 1), (47, 2), (49, 1), (50, 3), (51, 1)}
+                okl = len(ls) == 1 and want <= {(x["id"], x["value"]) for x in ls[0] if x["type"] == "switch"} and not any(x["type"] in ("engine", "off") for x in ls[0])
+                check("page: round 34's ladder, pressed with a key held, sends its switches, no engine started, nothing let go", okl, json.dumps(ls)[:300])
             else:
                 check("page null: round 32's page reaches neither end", not low and not high, "low %s, high %s" % (low, high))
                 check("page null: round 32's page starts a new engine at a point change", not live and any(x["type"] == "engine" for x in pc), json.dumps(pc)[:200])

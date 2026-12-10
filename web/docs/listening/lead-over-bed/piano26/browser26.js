@@ -28,7 +28,7 @@ const fs = require("fs");
     await page.click('label:has(#point-1)');   // the audience, by the real control
     await page.waitForTimeout(600); out.pointChange = await sent();
     out.liveSwitches = [];   // round 33: this round's switches, pressed with the key still held
-    for (const id of ["bridge-2", "board-2"]) { if (await page.$("#" + id)) { await page.click(`label:has(#${id})`); await page.waitForTimeout(300); out.liveSwitches.push(await sent()); } }
+    for (const id of ["ladder34-6"]) { /* round 34's ladder, its last rung (round 33's bridge and board cards are in the base now) */ if (await page.$("#" + id)) { await page.click(`label:has(#${id})`); await page.waitForTimeout(300); out.liveSwitches.push(await sent()); } }
     await page.keyboard.up("z"); out.after = await sent();
     console.log(JSON.stringify(out));
   } else if (mode === "parity") {

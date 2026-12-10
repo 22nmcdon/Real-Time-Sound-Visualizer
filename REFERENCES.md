@@ -611,6 +611,16 @@ Round 33 (11 Dec; `web/docs/listening/lead-over-bed/piano33/`, after an independ
   to, against the resistive bridge, which falls 2.5 times faster.
 
 
+Round 34 (11 Dec; `web/docs/listening/lead-over-bed/piano34/`):
+
+- **Chris Haigh, John Dunkerley and Mark Rogers** (above, round 4): G#6 to C8 undamped on a Steinway D, the halo's range, which puts the
+  last damped key at G6. Switch 46 moves `damped()` there from E6.
+- **Anatoli Stulov**, the hysteretic felt (above, via round 10's research): a hereditary time of microseconds with eps near 0.9, which
+  bounds the smooth hammer law's alpha (5 us, every key).
+- **The piano tuner's practice of matching octaves on higher coincident partials** (4:2, 6:3) in the bass, and the Railsback curve it
+  makes (general knowledge, not looked up in this session): the rule switch 50's stretch follows, on the model's own B.
+- **Ivan Galembo and Anders Askenfelt** (above, via round 7's research): the bass's B the dispersion now reaches, 1.6e-4 at A0.
+
 ## The screen as memory; scanned synthesis; wave terrain
 
 - **Bill Verplank, Max Mathews and Robert Shaw**, "Scanned Synthesis", ICMC 2000, and **Verplank and

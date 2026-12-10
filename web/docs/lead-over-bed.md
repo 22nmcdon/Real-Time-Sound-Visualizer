@@ -2208,3 +2208,22 @@ at v127 under the pedal had peaked at +18 dBFS at the audience.
 - The knock split into thud, boom and bright attack.
 - The native cost: idle 26-28 per cent of a core here, 45-49 at 16 voices, about three times that on a Raspberry Pi 5 (assumed): too
   much for one core either way.
+
+## Round 34 of the piano
+
+11 Dec. Nothing under `core/` or `web/scope.html` moved. The write-up is `web/docs/listening/lead-over-bed/piano34/README.md`.
+
+**The base** now has round 33's bridge (x2) and board (x3), the owner's word.
+
+**Round 34** takes the per-key patches out and makes the instrument's structure one design, as a ladder of six steps on the page:
+1. **The ring, the halo and the duplex** driven by the board, so the ring no longer changes with the listening point: 1.96 -> 0.51 dB on
+   a pedalled low chord. The room is fed the whole mix.
+2. **The dampers to G6,** where the halo's own source puts the edge.
+3. **One listener to 2 kHz,** instead of two models stitched through D6, and **a cheaper board:** a third less compute idle.
+4. **One smooth hammer law,** with the felt's hysteresis. The largest step between neighbouring keys in contact falls from 76 per cent
+   to 7.
+5. **The bass tuned as its strings and its tuners have it:** B at A0 4.1e-5 -> 1.8e-4, A0 13 cents flat, octaves that beat.
+6. **The trims and the voicing from smooth curves:** the loudness spread across the keyboard halves. About 35 keys stay 3 to 12 dB off
+   even, from two design causes found and not trimmed away: the path to one listening point, and the treble's strings themselves.
+
+The low notes' knock was measured, not tuned, as the owner asked.

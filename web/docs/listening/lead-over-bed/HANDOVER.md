@@ -4,6 +4,28 @@ This is for a session that has seen none of the earlier conversations. Each roun
 summary is a section of `web/docs/lead-over-bed.md`. This file says where things stand. Where a line is my reading rather than a
 measurement, it says so ("reading"). Numbers come from the scripts named beside them, and each script writes a JSON file you can check.
 
+## 0a. Since round 34 (read this first)
+
+- **The base** is 24=2, 28=2, 39=2, 40=2: round 33's bridge and board are in it (the owner's word).
+- **Round 34** (`piano34/README.md`) is a ladder of switches over the base, each off by default; parity with the offline renderer holds
+  for the base, to the bit:
+  - **44:** the ring, halo and duplex from the board's motion; the value is its gain, 0.70.
+  - **45:** the room fed the whole mix; gain 1.84.
+  - **46:** the dampers to G6.
+  - **47:** 1, one listener to 2 kHz; 2, that and the cheaper board.
+  - **48:** a diagnosis, rung 2's drive gain.
+  - **49:** the smooth hammer law (table `piano34/tables/hr_s34.txt`).
+  - **50:** the bass's tuning: 1 the dispersion stages, 2 and the tuners' stretch, 3 and the unisons from the research.
+  - **51:** the smooth trims and voicing (`vt_s34`, `tone_s34`), piano4's per-key trim off.
+  - **Solo 7:** a diagnosis, the hammers' force.
+- **Round 34 whole** is `24=2,28=2,39=2,40=2,44=0.70,45=1.84,46=1,47=2,49=1,50=3,51=1`. Whether it becomes the base waits on the owner.
+- **The model string is read by whole token** now, in the engine; the offline renderer still reads by substring. Parity holds.
+- **Open, and measured:** about 35 keys stay 3 to 12 dB off even loudness under the smooth tables, from two design causes:
+  - the path to one listening point;
+  - the treble's strings themselves (the raw bridge force swings ±9 dB from C6 up; cause not found).
+- **The tables** a round derives are embedded by `make_engine.py` from `piano34/tables` (`hr_s34`, `vt_s34`, `tone_s34`): rebuild after
+  rewriting one.
+
 ## 0. Since round 33 (read this first; sections 1 to 6 are as round 32 left them, corrected where marked)
 
 - **The review.** An independent review of the model is in `review33/REVIEW.md`, with its scripts. Its plan for rounds 33 to 35 is the
