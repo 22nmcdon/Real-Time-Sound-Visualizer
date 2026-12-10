@@ -135,7 +135,7 @@ struct Line {
 // that tunes it all sit where Bf meets the bridge, as in round 1.
 struct Unit {
   Line A, Bf, Bb; int nA = 1, nBf = 1, nBb = 1;
-  piano::Allpass1 frac, disp[piano::kDisp]; double lpA = 0, lpY = 0, g = 1;
+  piano::Allpass1 frac, disp[piano::kDispMax]; int nDisp = piano::kDisp; double lpA = 0, lpY = 0, g = 1;   // round 34: as many stages as the string uses
   double w = 1;          // how much of its motion the bridge feels (1 vertical, less horizontal)
   double share = 1;      // how much of the hammer it takes (the horizontal polarisation very little)
   double offset = 0;     // where its top sits against the felt, metres
@@ -153,7 +153,7 @@ struct Unit {
   double bridgeIn() {
     double x = Bf.read(nBf);
     x = frac.step(x);
-    for (auto& d : disp) x = d.step(x);
+    for (int j = 0; j < nDisp; j++) x = disp[j].step(x);
     lpY = (1 - lpA) * x + lpA * lpY;
     if (fq < 0) { vin = g * lpY; return vin; }
     fx[4] = fx[3]; fx[3] = fx[2]; fx[2] = fx[1]; fx[1] = fx[0]; fx[0] = lpY;
@@ -209,6 +209,7 @@ struct Voice {
   double hP = 0;            // > 0: the felt's exponent, in place of feltP's
   double hEps = -1, hTau = -1;   // >= 0 / > 0: Stulov's eps and tau0, in place of kStulovEps and kStulovTau
   double coupleScale = 1;   // the bridge's prompt stage, as a factor on its usual coupling (round 10's fitted bass share)
+  int disp34 = piano::kDisp;   // round 34: the dispersion's allpass stages (6, as ever, unless given: the bass needs more to reach its B)
   // Round 33's bridge (inert unless bridgeAlt is set, so every earlier round renders to the bit): the bridge's conductance falling with
   // frequency - a one-pole low pass on the force the bridge moves by, its corner bridgeN33 times the string's fundamental - at the usual
   // coupling (coupleScale 1) at every key. A resistive bridge takes the same loss a second from every partial, so round 10 could keep the
@@ -248,7 +249,7 @@ struct Voice {
   double tStrike = 0, tKnock = 0;   // when the hammer meets the string and the key the keybed, from the voice's start
   double fitB = 0, fitLa = 0, fitA = 0, fitErr = 0, fitF0 = 0; int fitTo_ = 0;   // round 27: what start() fitted, for the per-key dump (nothing reads them)
   static inline bool fitCache = false;   // round 26: keep the dispersion fit's answers (start(), below)
-  static std::map<std::array<double, 5>, double>& fitMemo() { static std::map<std::array<double, 5>, double> m; return m; }
+  static std::map<std::array<double, 6>, double>& fitMemo() { static std::map<std::array<double, 6>, double> m; return m; }
   void start(int k, double vel, double rate, Hammer h, bool withRest, Probe* pr = nullptr) {
     key = k; v = vel; fs = rate; law = h; full = withRest; probe = pr;
     // Round 3's stretch option: Rigaud, David and Daudet's treble law, B = exp(0.0926 m - 13.64), from
@@ -316,17 +317,18 @@ struct Voice {
     // Round 26 (the playable study piano): the dispersion fit below is a pure function of these five numbers, and the costliest part of
     // a voice's start (about 2 ms natively), so a real-time engine keeps its answers, per key, made once as it starts ("fitCache", off by
     // default: every earlier round runs the search as it did). A kept answer is the search's own, so a voice is the same to the bit.
-    const std::array<double, 5> fitKey{ f0, fs, la, B, static_cast<double>(fitTo) };
+    const int nd = std::clamp(disp34, 1, piano::kDispMax);
+    const std::array<double, 6> fitKey{ f0, fs, la, B, static_cast<double>(fitTo), static_cast<double>(nd) };
     const auto cached = fitCache ? fitMemo().find(fitKey) : fitMemo().end();
     if (cached != fitMemo().end()) { bestA = cached->second; bestE = -1; }
     if (bestE > 0) for (double da = 0; da >= -0.92; da -= 0.02) {
-      int n; double fa; piano::GuideVoice::tune(f0, fs, da, la, n, fa);
+      int n; double fa; piano::GuideVoice::tune(f0, fs, da, la, n, fa, nd);
       if (n < 4) break;
       double e = 0;
       for (int m = 2; m <= fitTo; m++) {
         const double target = m * f0 * std::sqrt(1 + B * m * m) / std::sqrt(1 + B);
         if (target > fs * 0.45) break;
-        const double got = piano::GuideVoice::resonance(n, fa, da, la, m, 2 * kPi * target / fs) * fs / (2 * kPi);
+        const double got = piano::GuideVoice::resonance(n, fa, da, la, m, 2 * kPi * target / fs, nd) * fs / (2 * kPi);
         const double c = 1200 * std::log2(got / target); e += c * c;
       }
       if (e < bestE) { bestE = e; bestA = da; }
@@ -359,12 +361,12 @@ struct Voice {
     for (std::size_t i = 0; i < specs.size(); i++) {
       auto& st = u[i]; const auto& sp = specs[i];
       const double fi = f0 * std::pow(2.0, sp.cents / 1200.0);
-      int n; double fa; piano::GuideVoice::tune(fi, fs, bestA, la, n, fa);
+      int n; double fa; piano::GuideVoice::tune(fi, fs, bestA, la, n, fa, nd);
       n = std::max(n, 3);
       if (nAcommon < 0) nAcommon = std::clamp(static_cast<int>(std::lround((strikeOverride > 0 ? strikeOverride : piano::strikeAt(k)) * n)), 1, n - 2);
       st.nA = nAcommon; st.nBf = std::max(1, (n - st.nA) / 2); st.nBb = std::max(1, n - st.nA - st.nBf);
       st.A.make(st.nA); st.Bf.make(st.nBf); st.Bb.make(st.nBb);
-      st.frac.a = fa; for (auto& d : st.disp) d.a = bestA; st.lpA = la;
+      st.frac.a = fa; for (auto& d : st.disp) d.a = bestA; st.nDisp = nd; st.lpA = la;
       // The loss filter passes more below the fundamental than at it, so the gain that sets the
       // fundamental's decay would grow a wave at DC: held under one, which costs the lowest keys'
       // fundamentals a hair of their tail.

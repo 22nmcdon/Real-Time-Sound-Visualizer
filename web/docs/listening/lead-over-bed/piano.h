@@ -42,6 +42,7 @@ namespace piano {
 constexpr double kPi = 3.14159265358979323846;
 using Cplx = std::complex<double>;
 constexpr int kDisp = 6;   // first-order allpasses in a waveguide's dispersion filter
+constexpr int kDispMax = 24;   // round 34: as many as a bass string may use (its count a parameter, kDisp unless given)
 
 inline double hzOf(int key) { return 440.0 * std::pow(2.0, (key - 69) / 12.0); }
 
@@ -214,20 +215,20 @@ struct GuideVoice {
   std::vector<double> pulse; std::size_t pAt = 0; std::vector<double> past; int pastAt = 0;
 
   // The loop's total phase delay in samples at w, for a dispersion coefficient and a fractional allpass.
-  static double loopDelay(int n, double fa, double da, double la, double w) {
-    return n + apDelay(fa, w) + kDisp * apDelay(da, w) + lpDelay(la, w);
+  static double loopDelay(int n, double fa, double da, double la, double w, int nd = kDisp) {
+    return n + apDelay(fa, w) + nd * apDelay(da, w) + lpDelay(la, w);
   }
   // The loop's m-th resonance, rad/sample: where its phase delay times w is 2 pi m.
-  static double resonance(int n, double fa, double da, double la, int m, double guess) {
+  static double resonance(int n, double fa, double da, double la, int m, double guess, int nd = kDisp) {
     double lo = guess * 0.8, hi = guess * 1.25;
-    auto F = [&](double w) { return w * loopDelay(n, fa, da, la, w) - 2 * kPi * m; };
+    auto F = [&](double w) { return w * loopDelay(n, fa, da, la, w, nd) - 2 * kPi * m; };
     for (int i = 0; i < 60; i++) { const double mid = 0.5 * (lo + hi); (F(mid) > 0 ? hi : lo) = mid; }
     return 0.5 * (lo + hi);
   }
   // Tune a string to f (Hz): integer length and the fractional allpass for a dispersion and loss filter.
-  static void tune(double f, double fs, double da, double la, int& n, double& fa) {
+  static void tune(double f, double fs, double da, double la, int& n, double& fa, int nd = kDisp) {
     const double w = 2 * kPi * f / fs, want = fs / f;
-    const double rest = kDisp * apDelay(da, w) + lpDelay(la, w);
+    const double rest = nd * apDelay(da, w) + lpDelay(la, w);
     double d = want - rest; n = static_cast<int>(std::floor(d - 0.5)); double fr = d - n;   // fr in [0.5, 1.5)
     fa = (1 - fr) / (1 + fr);
     for (int i = 0; i < 4; i++) {          // the allpass's delay is fr only at dc: correct at f

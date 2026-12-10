@@ -66,6 +66,7 @@ struct Sw {
   int listener34 = 0;       // round 34: 1 one listener through D6 - the handover from the modal listener to the board's own high band moved from 1.2 kHz to 2 kHz; 2 that and the cheaper board, its modes over 2 kHz not run and the high band from the strings' drive; at once
   double bite34 = 0;        // round 34, for calibration: rung 2's high band gain from the drive (0: the calibrated default)
   int hammer34 = 0;         // round 34: one smooth hammer law (piano34/hammer34.py, tables hr_s34): contact time, exponent, mass and the felt's hysteresis smooth across the keyboard, the table what plays (no topHard, topLight, round 29's splice or relevel); from the next note
+  int tuning34 = 0;         // round 34, the bass's tuning: 1 the dispersion reaching its B (more allpass stages in the bass, 6 at C3 to 24 at A0); 2 that and the stretch tuners use (octaves matched 6:3 below C3, 4:2 from C3 to C4, on the strings' own B); 3 that and the unisons' detuning from the research (0.3 to 2 cents a key); from the next note
   int bridge33 = 0;         // round 33: the bridge (piano2.h's bridgeAlt) - its conductance falling with frequency, the same law at every key in place of round 10's bass share, each string's horizontal polarisation on its other direction; 1, 2, 3 the prompt stage at that many times the usual coupling; the coupling at once on sounding voices, the polarisations from the next note
   int ear = 0;              // round 33: which listening point is heard - 0 the one the engine was made at, 1 the other (player and audience swapped), crossfaded over 0.3 s; at once, notes sounding
   int hammer29 = 0;         // round 29: the hammer's felt from C6 up - 1 carried on from B5's (the research hammer's slope from C5 to B5), 2 that crossfaded into round 15's refit by G6; at the next note-on     // round 28: a diagnosis - each voice a unit impulse into the board at its key's place, so the render is the board-to-ear path
@@ -519,6 +520,23 @@ rep("""  const auto vt = table("vt_", named("vt=")), hm = table("hm_", named("hm
     """  const auto vt = table("vt_", named("vt=")), hm = table("hm_", named("hm=")), cs = table("cs_", named("cs=")), hr = table("hr_", named("hr="));
   const auto hs34 = table("hr_", "s34");   // Round 34: the smooth hammer law's table""")
 rep("if (SW.hammer29 && n.key >= 84 && n.key <= 108)", "if (SW.hammer29 && !SW.hammer34 && n.key >= 84 && n.key <= 108)")
+
+# --- Round 34: the bass's tuning (switch 50): the dispersion's stages, the tuners' stretch, the unisons' detuning.
+rep("    if (stretch) v.tuneCents = piano6::stretchCents(key);\n", """    if (stretch) v.tuneCents = piano6::stretchCents(key);
+    if (SW.tuning34 >= 1) v.disp34 = 6 + static_cast<int>(std::lround(18 * std::clamp((48.0 - key) / 27.0, 0.0, 1.0)));   // Round 34: the bass's stages
+    if (SW.tuning34 >= 2 && key < 60) v.tuneCents = st34[key];   // Round 34: the stretch tuners use
+    if (SW.tuning34 >= 3) v.unisonWide = true;   // Round 34: the unisons as the research has them
+""")
+rep("  auto setup = [&](piano2::Voice& v, int key, int vel) {\n", """  // Round 34: the stretch tuners use, below middle C: each octave matched on the partials they listen to there - the lower note's 6th
+  // on the upper's 3rd below C3, its 4th on the upper's 2nd from C3 to C4 - with the strings' own B (piano2.h's, as the voice uses it).
+  // (The base matches 2:1, the lower's 2nd on the upper's 1st, so the bass is barely stretched: -2 cents at A0, measured.)
+  double st34[128] = {};
+  { auto B = [&](int k) { const double Bb = 1.6e-4 * std::pow(1.0e-4 / 1.6e-4, std::clamp((k - 21) / 27.0, 0.0, 1.0));
+      return k >= 60 ? std::exp(0.0926 * k - 13.64) : (iBass && k < 48) ? std::max(Bb, piano::inharmonicity(k)) : piano::inharmonicity(k); };
+    for (int k = 59; k >= 21; k--) { const double m = k < 48 ? 3.0 : 2.0;
+      st34[k] = st34[k + 12] + 1200 * std::log2(std::sqrt(1 + m * m * B(k + 12)) / std::sqrt(1 + 4 * m * m * B(k))); } }
+  auto setup = [&](piano2::Voice& v, int key, int vel) {
+""")
 
 # after the loop: nothing is reached; the file's end is the coroutine's
 i = s.index("  const double work = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();")
