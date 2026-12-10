@@ -554,6 +554,11 @@ rep("{ const auto& TD = SW.tone == 2 ? toneSm : toneDb;", "{ const auto& TD = SW
 i34 = s.index("  auto trimDb34 = [&](int k)"); j34 = s.index("\n", i34)
 s = s[:j34] + s[j34:].replace("piano4::trimDb(", "trimDb34(")
 
+# Round 34's diagnosis (solo 7): the hammers' force on the strings, summed, as the output - so the hammer law can be read through the engine.
+rep("      double yv0 = l.v->step(); voice33 += yv0;", "      double yv0 = l.v->step(); voice33 += yv0; hammer34 += l.v->hammerF;")
+rep("    double voice33 = 0;   // Round 33: solo 6\n", "    double voice33 = 0, hammer34 = 0;   // Round 33: solo 6; round 34: solo 7\n")
+rep("    if (SW.solo == 6) { M = voice33; S = 0; }   // Round 33: the voices' raw bridge force\n", "    if (SW.solo == 6) { M = voice33; S = 0; }   // Round 33: the voices' raw bridge force\n    if (SW.solo == 7) { M = hammer34; S = 0; }   // Round 34: the hammers' force\n")
+
 # after the loop: nothing is reached; the file's end is the coroutine's
 i = s.index("  const double work = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();")
 s = s[:i] + "}\n"

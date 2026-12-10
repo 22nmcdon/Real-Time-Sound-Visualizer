@@ -907,7 +907,7 @@ Gen engineRun(Ctl* ctl) {
         const double db = 20 * std::log10(l.g / gl); l.g = gl; l.fund.make(fs, piano::hzOf(n.key), db, 4.0); l.fundOn = true; }
       live.push_back(std::move(l)); next++; changed = true;
     }
-    double voice33 = 0;   // Round 33: solo 6
+    double voice33 = 0, hammer34 = 0;   // Round 33: solo 6; round 34: solo 7
     double mono = 0, kn = 0, knR = 0, fin = 0, xr[piano7::Regions::kPoints] = {}, regDrive[3] = {}, blow25 = 0;
     double kbInL[piano12::KeybedBank::kModes] = {}, kbInR[piano12::KeybedBank::kModes] = {}, kkEL = 0, kkER = 0, bfL[4] = {}, bfR[4] = {};
     for (auto& l : live) {
@@ -926,7 +926,7 @@ Gen engineRun(Ctl* ctl) {
                                   if (st.fq >= 0) st.fq = qRub; else if (!lpFix17) st.lpA = st.lp0 + (st.lpD - st.lp0) * qRub; }
         kn += kLand * l.g * l.dmp.landing(fs);
       } else if (t >= n.on + n.len && !pedal) l.v->release();
-      double yv0 = l.v->step(); voice33 += yv0;
+      double yv0 = l.v->step(); voice33 += yv0; hammer34 += l.v->hammerF;
       if (ped15 && qRub > 0) yv0 += kBuzz * 2 * l.v->R * fs * l.dmp.buzz(*l.v, qRub, gapMm);
       if (brightDb != 0) yv0 = l.bright.step(yv0);
       if (warmDb != 0) yv0 = l.warm.step(yv0);
@@ -1103,6 +1103,7 @@ Gen engineRun(Ctl* ctl) {
       if (earW == earGoal) earSilence(earGoal ? 0 : 1);   // the ear let go, silent for when it is next heard
     }
     if (SW.solo == 6) { M = voice33; S = 0; }   // Round 33: the voices' raw bridge force
+    if (SW.solo == 7) { M = hammer34; S = 0; }   // Round 34: the hammers' force
     ctl->out[static_cast<std::size_t>(i - ctl->from) * 2] = static_cast<float>((M + S) * 0.004);
     ctl->out[static_cast<std::size_t>(i - ctl->from) * 2 + 1] = static_cast<float>((M - S) * 0.004);
   }

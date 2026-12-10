@@ -433,6 +433,49 @@ def round33():
     RESULTS["_round33_native_cost"] = {"base idle": M.cost(M.BASE, 0), "base 16": M.cost(M.BASE, 16), "candidate idle": M.cost(M.BASE + ",39=2,40=2", 0), "candidate 16": M.cost(M.BASE + ",39=2,40=2", 16)}
     print("     native cost, per cent of a core (reported, not held):", {k: round(v, 1) for k, v in RESULTS["_round33_native_cost"].items()}, flush=True)
 
+def round34():
+    """Round 34's structure (switches 44 to 51, on the new base 24=2, 28=2, 39=2, 40=2), each with its null:
+      - the ring from the board (44): a pedalled D2-D3-D4's ring alone differs by under 1 dB between the two listening points; null, the
+        ring from the listener's signal (44 off) differs by over 1.5;
+      - the dampers to G6 (46): G6's string falls 3 dB more in the 150 ms after a 0.3 s note; null, G#6 (undamped either way) within 0.5;
+      - the cheaper board (47=2): native idle cost under 0.8 of the new base's; null, rung 1 (no modes cut) is not;
+      - the hammer law (49): the hammers' effective contact (impulse over peak force, first 10 ms; solo 7) steps by at most 15 per cent
+        between neighbours at v80; null, the base's hammer steps by over 50;
+      - the bass's tuning (50): rung 1's B at A0 (16 partials of the raw string, solo 6) over 1.4e-4, rung 2's stretch at A0 under -8
+        cents; nulls, the base's under 6e-5 and over -3;
+      - the smooth tables (51): the loudness spread over the keyboard at v80 (ISO 226 sones) under 0.7 of the base's, on round 34's
+        structure; null, the same structure with the base's tables (51 off) is not."""
+    sys.path.insert(0, os.path.join(LOB, "piano33")); import measure33 as M, bass_tuning as BT
+    B34 = "24=2,28=2,39=2,40=2"; R34 = B34 + ",44=0.70,45=1.84,46=1,47=2,49=1,50=3,51=1"
+    chord = ["pedal 0.05 1\n"] + ["0.1 3.0 %d 80\n" % k for k in (38, 50, 62)]
+    dbr = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)))
+    for sw, must in ((B34 + ",44=0.70", True), (B34, False)):
+        d = abs(dbr(M.run(M.AUD, chord, 3.5, sw + ",15=4")) - dbr(M.run(M.MODEL, chord, 3.5, sw + ",15=4")))
+        check("round 34: the ring from the board barely changes with the listening point" if must else "round 34 null: the ring from the listener's signal does", d < 1 if must else d > 1.5, "%.2f dB" % d)
+    def fall(k, sw):
+        x = M.run(M.MODEL, ["0.1 0.3 %d 70\n" % k], 1.2, sw + ",15=6")[:, 0]; e = lambda a, b: 10 * np.log10(np.mean(x[int(a * M.FS):int(b * M.FS)] ** 2) + 1e-30)
+        return e(0.38, 0.4) - e(0.53, 0.55)
+    d91 = fall(91, B34 + ",46=1") - fall(91, B34); d92 = fall(92, B34 + ",46=1") - fall(92, B34)
+    check("round 34: with the dampers to G6, G6 falls 3 dB more after release", d91 > 3, "%+.1f dB" % d91)
+    check("round 34 null: G#6, undamped either way, does not change", abs(d92) < 0.5, "%+.1f dB" % d92)
+    c0, c1, c2 = M.cost(B34, 0), M.cost(B34 + ",47=1", 0), M.cost(B34 + ",47=2", 0)
+    check("round 34: the cheaper board idles under 0.8 of the base's native cost", c2 < 0.8 * c0, "%.1f%% against %.1f%%" % (c2, c0))
+    check("round 34 null: one listener without the modes cut does not", not c1 < 0.8 * c0, "%.1f%% against %.1f%%" % (c1, c0))
+    def contact(k, sw):
+        F = M.run(M.MODEL, ["0.1 0.5 %d 80\n" % k], 0.4, sw + ",15=7")[:, 0]; on = np.nonzero(F > 0)[0]; seg = F[on[0]:on[0] + 480]; return seg.sum() / seg.max()
+    steps = lambda sw: max(abs(np.log(a / b)) for a, b in zip(*(lambda c: (c[1:], c[:-1]))([contact(k, sw) for k in range(21, 109)])))
+    s1, s0 = steps(B34 + ",49=1"), steps(B34)
+    check("round 34: the hammer law steps by at most 15 per cent between neighbours", np.exp(s1) - 1 <= 0.15, "%.0f%%" % (100 * (np.exp(s1) - 1)))
+    check("round 34 null: the base's hammer steps by over 50 per cent", np.exp(s0) - 1 > 0.5, "%.0f%%" % (100 * (np.exp(s0) - 1)))
+    def B_A0(sw): y = M.voice(21, sw); fr = BT.peaks(y, 21, 16); return BT.fitB(fr)[0], 1200 * np.log2(fr[0] / M.hz(21))
+    b1, _ = B_A0(B34 + ",50=1"); _, c2s = B_A0(B34 + ",50=2"); b0, c0s = B_A0(B34)
+    check("round 34: the dispersion reaches A0's B", b1 > 1.4e-4, "%.2e" % b1); check("round 34 null: the base's falls short", b0 < 6e-5, "%.2e" % b0)
+    check("round 34: the tuners' stretch takes A0 under -8 cents", c2s < -8, "%+.1f cents" % c2s); check("round 34 null: the base's is barely stretched", c0s > -3, "%+.1f cents" % c0s)
+    L = lambda sw: np.array([M.sone_db(M.loudness(M.run(M.MODEL, ["0.1 1.0 %d 80\n" % k], 1.2, sw))) for k in range(21, 109)])
+    sb, sn, so = np.std(L(B34)), np.std(L(R34)), np.std(L(R34.replace(",51=1", "")))
+    check("round 34: the smooth tables even the keyboard's loudness (spread under 0.7 of the base's)", sn < 0.7 * sb, "%.1f against %.1f" % (sn, sb))
+    check("round 34 null: the same structure with the base's tables does not", not so < 0.7 * sb, "%.1f against %.1f" % (so, sb))
+
 def cost(url):
     heavy = [[0, 1], [3, 1], [11, 0.501]]
     runs = [{"voices": 0, "seconds": 30, "label": "idle"}] + [{"voices": v, "seconds": 30, "label": "base"} for v in (8, 16, 32)] + [
@@ -451,7 +494,7 @@ def cost(url):
 
 def main():
     url = serve()
-    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); round30(); round31(); round32(); parity(url); headroom(url); point(url); round33(); RESULTS["_cost"] = cost(url)
+    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); round30(); round31(); round32(); parity(url); headroom(url); point(url); round33(); round34(); RESULTS["_cost"] = cost(url)
     json.dump(RESULTS, open(os.path.join(HERE, "test26.json"), "w"), indent=1, default=float)
     print("%d checks, %d failed" % (len([k for k in RESULTS if not k.startswith("_")]), len(FAILS)))
     sys.exit(1 if FAILS else 0)
