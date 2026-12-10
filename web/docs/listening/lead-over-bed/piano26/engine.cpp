@@ -98,6 +98,9 @@ struct Sw {
   double boardLoss = 1;     // round 29: the board's modes near 500-600 Hz given this many times their loss (a raised-cosine window, 380-760 Hz), each mode's power kept; at once
   int boardLow33 = 0;       // round 33: the board's modes under 350 Hz (fading out by 500) given 2, 3 or 5 times their loss (rungs 1-3), their drive and radiation as they were; at once
   int trimCurve33 = 0;      // round 33, a diagnosis: every key's trim (its thump's too) from one cubic fitted through the whole keyboard's trims at the note's touch, in place of its own - round 35's refit in a first form, to hear whether what is heard on C5 is its trim; from the next note
+  double ring34 = 0;        // round 34: the ring banks (halo, pedal bank, sympathetic strings) and the duplex driven by the board's own motion, the same at every listening point, in place of what the listener hears; the value is that drive's gain (0 off), calibrated so the ring keeps its level at the player; at once
+  double room34 = 0;        // round 34: the room fed the whole mix the listener hears (strings, knock, ring, duplex, direct sound), in place of the board's own output alone; the value is its gain (0 off), calibrated as above; at once
+  int dampers34 = 0;        // round 34: the dampers to G6, as the halo's source (Haigh, Dunkerley and Rogers) has them, where the base stops at E6; round 31's taper moved up with them; from the next note
   int bridge33 = 0;         // round 33: the bridge (piano2.h's bridgeAlt) - its conductance falling with frequency, the same law at every key in place of round 10's bass share, each string's horizontal polarisation on its other direction; 1, 2, 3 the prompt stage at that many times the usual coupling; the coupling at once on sounding voices, the polarisations from the next note
   int ear = 0;              // round 33: which listening point is heard - 0 the one the engine was made at, 1 the other (player and audience swapped), crossfaded over 0.3 s; at once, notes sounding
   int hammer29 = 0;         // round 29: the hammer's felt from C6 up - 1 carried on from B5's (the research hammer's slope from C5 to B5), 2 that crossfaded into round 15's refit by G6; at the next note-on     // round 28: a diagnosis - each voice a unit impulse into the board at its key's place, so the render is the board-to-ear path
@@ -760,7 +763,8 @@ Gen engineRun(Ctl* ctl) {
   std::size_t next = 0; std::vector<int> sounding;
   const auto t0 = std::chrono::steady_clock::now();
   for (long i = 0; ; i++) {
-    if (i == ctl->until) { co_yield 0; apply26(); for (auto& l : live) { l.v->bridgeAlt = SW.bridge33 != 0; l.v->bridgeK = SW.bridge33 > 0 ? SW.bridge33 : 1; }   // Round 33: the bridge, sounding voices too (its polarisations from the next note)
+    if (i == ctl->until) { co_yield 0; apply26(); piano::dampedTop = SW.dampers34 ? 92 : 89;   // Round 34: the dampers' edge
+ for (auto& l : live) { l.v->bridgeAlt = SW.bridge33 != 0; l.v->bridgeK = SW.bridge33 > 0 ? SW.bridge33 : 1; }   // Round 33: the bridge, sounding voices too (its polarisations from the next note)
 
       if (ear33 && (SW.ear ? 1 : 0) != earGoal) {   // Round 33: the ear asked for; before any sample at once, else the incoming one put back to silence unless still heard
         const int g = SW.ear ? 1 : 0;
@@ -808,11 +812,12 @@ Gen engineRun(Ctl* ctl) {
         int struck = 0; for (auto& st : l.v->u) if (st.share >= 0.5) struck++;
         if (struck >= 2 && last >= 0) l.v->u[static_cast<std::size_t>(last)].share = 0.1;
       }
-      if (SW.damper31 && piano::damped(n.key) && n.key >= 77) {   // Round 31: the taper, before the damper's FIR is fitted to its low pass:
+      const int top31 = SW.dampers34 ? 79 : 76;   // Round 34: the taper's octave below the last damped key
+      if (SW.damper31 && piano::damped(n.key) && n.key >= top31 + 1) {   // Round 31: the taper, before the damper's FIR is fitted to its low pass:
         // the loop's loss in T and the felt's low pass eased towards the undamped string's by the same share (0.12 s over T)
-        const double T = 0.12 * std::pow((SW.damper31 == 1 ? 0.6 : SW.damper31 == 2 || SW.damper31 == 4 ? 1.5 : 4.0) / 0.12, (n.key - 76) / 12.0), sh = 0.12 / T;
+        const double T = 0.12 * std::pow((SW.damper31 == 1 ? 0.6 : SW.damper31 == 2 || SW.damper31 == 4 ? 1.5 : 4.0) / 0.12, (n.key - top31) / 12.0), sh = 0.12 / T;
         for (auto& st : l.v->u) { st.gD = st.g0 * std::exp(-6.91 / T / l.v->fitF0); st.lpD = st.lp0 + (st.lpD - st.lp0) * sh; } }
-      if (fir17 && piano::damped(n.key) && !(SW.damper31 >= 4 && n.key >= 77)) piano17::firDamper(*l.v);   // round 17's 1: the damper's FIR (piano17.h) (round 31's 4 and 5, a diagnosis: the taper without it)
+      if (fir17 && piano::damped(n.key) && !(SW.damper31 >= 4 && n.key >= top31 + 1)) piano17::firDamper(*l.v);   // round 17's 1: the damper's FIR (piano17.h) (round 31's 4 and 5, a diagnosis: the taper without it)
       if (noOff) for (auto& st : l.v->u) st.offset = 0; else if (offScale != 1) for (auto& st : l.v->u) st.offset *= offScale;
       if (keyKnock) l.kk.start(kkFlat22 ? 72 : setK(n.key), speedOf(n.vel), fs);   // round 22's null: every key's knock C5's own ("kkflat22")
       // Round 24's (3b) "kkt24": the key reaches the keybed when Askenfelt and Jansson found it does, against the hammer reaching the string -
@@ -1029,14 +1034,15 @@ Gen engineRun(Ctl* ctl) {
     // Round 33: the ear's signal as the ring banks and the duplex hear it - this ear's, or both crossfaded (earG the other's share)
     const double earG = earFade ? 0.5 - 0.5 * std::cos(piano::kPi * earW) : 0.0;
     const double earIn = earFade ? (1 - earG) * (0.5 * (bl + br)) + earG * (0.5 * (blB + brB)) : 0.5 * (bl + br);
-    const double bankPart = bankOn ? bank15.step(earIn + knockM) : 0.0;
-    const double haloIn = bankPart + (noHalo || SW.ringOff ? 0.0 : (t2 ? hk.step(earIn) : hl.step(earIn)) + (sym ? bank.step(earIn + knockM) : 0.0));
+    const double ringIn34 = SW.ring34 > 0 ? SW.ring34 * ownMono : earIn;   // Round 34: the board's own motion (the same at every point), or what the listener hears
+    const double bankPart = bankOn ? bank15.step(ringIn34 + knockM) : 0.0;
+    const double haloIn = bankPart + (noHalo || SW.ringOff ? 0.0 : (t2 ? hk.step(ringIn34) : hl.step(ringIn34)) + (sym ? bank.step(ringIn34 + knockM) : 0.0));
     const double haloPart = (earHeard == 1 ? tiltH_b : tiltH).step(haloIn), haloPartB = earFade ? tiltH_b.step(haloIn) : 0.0;
     double MB = 0, SB = 0;   // Round 33: the other ear's mid and side, while crossfading: this ear's with its board sound swapped for the other's
     if (earFade) { MB = M + 0.5 * ((blB + brB) - (bl + br)); SB = S + 0.5 * ((blB - brB) - (bl - br)); }
     const double boardM = M;
     const double halo26 = ringIn26 ? haloPart : 0.0;   // Round 26: the solos that leave the ring out
-    const double dxPart = duplex && !SW.duplexOff ? dx.step(earIn) : 0.0, halo26B = ringIn26 ? haloPartB : 0.0;   // Round 33: stepped once
+    const double dxPart = duplex && !SW.duplexOff ? dx.step(ringIn34) : 0.0, halo26B = ringIn26 ? haloPartB : 0.0;   // Round 33: stepped once
     if (dryStudy) { M = gDry * dryPart + gBoard * (M + framePart + halo26 + dxPart); if (earFade) MB = gDry * dryPart + gBoard * (MB + framePart + halo26B + dxPart); }
     else { M += dryPart + framePart + halo26 + dxPart; if (earFade) MB += dryPart + framePart + halo26B + dxPart; }
     if (SW.solo == 4) { M = (dryStudy ? gBoard : 1.0) * haloPart; S = 0; MB = (dryStudy ? gBoard : 1.0) * haloPartB; SB = 0; }   // Round 26: the ring alone
@@ -1052,11 +1058,11 @@ Gen engineRun(Ctl* ctl) {
     else if (lid12On) { const double L = l12L.step(M + S), R = l12R.step(M - S); M = 0.5 * (L + R); S = 0.5 * (L - R); }
     else if (lidOn) { const double L = lidL.step(M + S), R = lidR.step(M - S); M = 0.5 * (L + R); S = 0.5 * (L - R); }
     else if (refl) rf.step(M, S);
-    if (roomOn && roomIn26) { double L = SW.solo == 5 ? 0.0 : M + S, R = SW.solo == 5 ? 0.0 : M - S; if (earHeard == 1) roomStep_b(ownMono, L, R); else roomStep(ownMono, L, R); M = 0.5 * (L + R); S = 0.5 * (L - R); }   // Round 26
+    if (roomOn && roomIn26) { double L = SW.solo == 5 ? 0.0 : M + S, R = SW.solo == 5 ? 0.0 : M - S; const double roomIn34 = SW.room34 > 0 ? SW.room34 * M : ownMono; if (earHeard == 1) roomStep_b(roomIn34, L, R); else roomStep(roomIn34, L, R); /* Round 34: the room fed the whole mix */ M = 0.5 * (L + R); S = 0.5 * (L - R); }   // Round 26
     else if (SW.solo == 5) { M = 0; S = 0; }
     if (earFade) {   // Round 33: the other ear's lid and room, and the two crossfaded (a raised cosine, the banks' too)
       if (lid12On) { const double L = l12L_b.step(MB + SB), R = l12R_b.step(MB - SB); MB = 0.5 * (L + R); SB = 0.5 * (L - R); }
-      if (roomOn && roomIn26) { double L = SW.solo == 5 ? 0.0 : MB + SB, R = SW.solo == 5 ? 0.0 : MB - SB; roomStep_b(ownMono, L, R); MB = 0.5 * (L + R); SB = 0.5 * (L - R); }
+      if (roomOn && roomIn26) { double L = SW.solo == 5 ? 0.0 : MB + SB, R = SW.solo == 5 ? 0.0 : MB - SB; roomStep_b(SW.room34 > 0 ? SW.room34 * MB : ownMono, L, R); MB = 0.5 * (L + R); SB = 0.5 * (L - R); }
       else if (SW.solo == 5) { MB = 0; SB = 0; }
       M = (1 - earG) * M + earG * MB; S = (1 - earG) * S + earG * SB;
       if (earW == earGoal) earSilence(earGoal ? 0 : 1);   // the ear let go, silent for when it is next heard

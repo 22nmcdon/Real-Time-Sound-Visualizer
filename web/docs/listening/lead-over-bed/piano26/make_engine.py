@@ -60,6 +60,9 @@ struct Sw {
   double boardLoss = 1;     // round 29: the board's modes near 500-600 Hz given this many times their loss (a raised-cosine window, 380-760 Hz), each mode's power kept; at once
   int boardLow33 = 0;       // round 33: the board's modes under 350 Hz (fading out by 500) given 2, 3 or 5 times their loss (rungs 1-3), their drive and radiation as they were; at once
   int trimCurve33 = 0;      // round 33, a diagnosis: every key's trim (its thump's too) from one cubic fitted through the whole keyboard's trims at the note's touch, in place of its own - round 35's refit in a first form, to hear whether what is heard on C5 is its trim; from the next note
+  double ring34 = 0;        // round 34: the ring banks (halo, pedal bank, sympathetic strings) and the duplex driven by the board's own motion, the same at every listening point, in place of what the listener hears; the value is that drive's gain (0 off), calibrated so the ring keeps its level at the player; at once
+  double room34 = 0;        // round 34: the room fed the whole mix the listener hears (strings, knock, ring, duplex, direct sound), in place of the board's own output alone; the value is its gain (0 off), calibrated as above; at once
+  int dampers34 = 0;        // round 34: the dampers to G6, as the halo's source (Haigh, Dunkerley and Rogers) has them, where the base stops at E6; round 31's taper moved up with them; from the next note
   int bridge33 = 0;         // round 33: the bridge (piano2.h's bridgeAlt) - its conductance falling with frequency, the same law at every key in place of round 10's bass share, each string's horizontal polarisation on its other direction; 1, 2, 3 the prompt stage at that many times the usual coupling; the coupling at once on sounding voices, the polarisations from the next note
   int ear = 0;              // round 33: which listening point is heard - 0 the one the engine was made at, 1 the other (player and audience swapped), crossfaded over 0.3 s; at once, notes sounding
   int hammer29 = 0;         // round 29: the hammer's felt from C6 up - 1 carried on from B5's (the research hammer's slope from C5 to B5), 2 that crossfaded into round 15's refit by G6; at the next note-on     // round 28: a diagnosis - each voice a unit impulse into the board at its key's place, so the render is the board-to-ear path
@@ -459,6 +462,20 @@ rep("""  auto named = [&](const char* tag) { const auto p = model.find(tag); if 
     """  auto named = [&](const char* tag) { std::string x = tag; if (!x.empty() && x[0] == '+') x.erase(0, 1);   // Round 34: whole tokens
     for (const auto& k : tokens34) if (k.rfind(x, 0) == 0) return k.substr(x.size()); return std::string(); };""")
 rep('has("tilt=")', '(has("ptilt=") || has("atilt="))', count=2)
+
+# --- Round 34: the ring and the duplex from the board, the room from the whole mix, the dampers to G6 (switches 44, 45, 46).
+rep("    const double bankPart = bankOn ? bank15.step(earIn + knockM) : 0.0;\n    const double haloIn = bankPart + (noHalo || SW.ringOff ? 0.0 : (t2 ? hk.step(earIn) : hl.step(earIn)) + (sym ? bank.step(earIn + knockM) : 0.0));\n",
+    """    const double ringIn34 = SW.ring34 > 0 ? SW.ring34 * ownMono : earIn;   // Round 34: the board's own motion (the same at every point), or what the listener hears
+    const double bankPart = bankOn ? bank15.step(ringIn34 + knockM) : 0.0;
+    const double haloIn = bankPart + (noHalo || SW.ringOff ? 0.0 : (t2 ? hk.step(ringIn34) : hl.step(ringIn34)) + (sym ? bank.step(ringIn34 + knockM) : 0.0));
+""")
+rep("    const double dxPart = duplex && !SW.duplexOff ? dx.step(earIn) : 0.0,", "    const double dxPart = duplex && !SW.duplexOff ? dx.step(ringIn34) : 0.0,")
+rep("if (earHeard == 1) roomStep_b(ownMono, L, R); else roomStep(ownMono, L, R);", "const double roomIn34 = SW.room34 > 0 ? SW.room34 * M : ownMono; if (earHeard == 1) roomStep_b(roomIn34, L, R); else roomStep(roomIn34, L, R); /* Round 34: the room fed the whole mix */")
+rep("roomStep_b(ownMono, L, R); MB = 0.5 * (L + R); SB = 0.5 * (L - R); }", "roomStep_b(SW.room34 > 0 ? SW.room34 * MB : ownMono, L, R); MB = 0.5 * (L + R); SB = 0.5 * (L - R); }")
+rep("    if (i == ctl->until) { co_yield 0; apply26();", "    if (i == ctl->until) { co_yield 0; apply26(); piano::dampedTop = SW.dampers34 ? 92 : 89;   // Round 34: the dampers' edge\n")
+rep("      if (SW.damper31 && piano::damped(n.key) && n.key >= 77) {", "      const int top31 = SW.dampers34 ? 79 : 76;   // Round 34: the taper's octave below the last damped key\n      if (SW.damper31 && piano::damped(n.key) && n.key >= top31 + 1) {")
+rep("(n.key - 76) / 12.0), sh = 0.12 / T;", "(n.key - top31) / 12.0), sh = 0.12 / T;")
+rep("      if (fir17 && piano::damped(n.key) && !(SW.damper31 >= 4 && n.key >= 77)) piano17::firDamper(*l.v);", "      if (fir17 && piano::damped(n.key) && !(SW.damper31 >= 4 && n.key >= top31 + 1)) piano17::firDamper(*l.v);")
 
 # after the loop: nothing is reached; the file's end is the coroutine's
 i = s.index("  const double work = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();")

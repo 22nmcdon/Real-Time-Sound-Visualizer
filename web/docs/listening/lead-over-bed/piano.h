@@ -64,8 +64,10 @@ inline double hammerAt(double f, double tau) {
 }
 // How loud a velocity strikes: about 34 dB from 0.1 to 1.
 inline double strikeGain(double v) { return std::pow(std::max(v, 0.02), 1.7); }
-// The dampers stop above F6, as a real action's do.
-inline bool damped(int key) { return key < 89; }
+// The dampers stop above F6, as a real action's do. (Round 34: the last damped key is settable; its default, E6, is as it was. Haigh,
+// Dunkerley and Rogers, the halo's own source in piano4.h, leave G#6 to C8 undamped, so their last damped key is G6: dampedTop 92.)
+inline int dampedTop = 89;
+inline bool damped(int key) { return key < dampedTop; }
 inline double damperT60(int key) { return 0.12 + 0.25 * std::max(0, 60 - key) / 39.0; }
 
 // A partial's decay rate (amplitude, 1/s) at w (rad/s) on a key whose fundamental decays at s1.
