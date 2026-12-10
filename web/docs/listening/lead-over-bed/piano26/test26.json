@@ -621,89 +621,89 @@
   "detail": "largest difference 0.0874 (must exceed 2.7e-08)"
  },
  "no underrun while playing: 0 voices, idle": {
-  "ok": true,
-  "detail": "load 51%, 0 underruns in 30.0 s"
+  "ok": false,
+  "detail": "load 39%, 5 underruns in 30.1 s"
  },
  "no underrun while playing: 8 voices, base": {
   "ok": false,
-  "detail": "load 68%, 8 underruns in 30.1 s"
+  "detail": "load 55%, 4 underruns in 30.0 s"
  },
  "no underrun while playing: 16 voices, base": {
   "ok": false,
-  "detail": "load 89%, 785 underruns in 37.8 s"
+  "detail": "load 68%, 86 underruns in 30.8 s"
  },
  "over the default (reported, not held): 32 voices, base": {
   "ok": true,
-  "detail": "load 98%, 2908 underruns in 58.8 s"
+  "detail": "load 84%, 860 underruns in 38.5 s"
  },
  "no underrun while playing: 16 voices, heaviest (new thump, knock at the published time, every onset -6)": {
   "ok": false,
-  "detail": "load 75%, 158 underruns in 31.6 s"
+  "detail": "load 65%, 188 underruns in 31.9 s"
  },
  "over the default (reported, not held): 32 voices, heaviest (new thump, knock at the published time, every onset -6)": {
   "ok": true,
-  "detail": "load 99%, 2835 underruns in 57.7 s"
+  "detail": "load 89%, 1398 underruns in 43.1 s"
  },
  "cost null: a stalled thread is counted": {
   "ok": true,
-  "detail": "69 underruns (must be some)"
+  "detail": "108 underruns (must be some)"
  },
  "_cost": [
   {
    "voices": 0,
    "label": "idle",
-   "load_percent": 51.391439573459714,
-   "underruns": 0,
-   "underrun_s": 0.0,
-   "seconds": 30.035800000000002
+   "load_percent": 38.9478813559322,
+   "underruns": 5,
+   "underrun_s": 0.050000000000000044,
+   "seconds": 30.0625
   },
   {
    "voices": 8,
    "label": "base",
-   "load_percent": 67.85394113667118,
-   "underruns": 8,
-   "underrun_s": 0.08000000000000007,
-   "seconds": 30.124399999999998
+   "load_percent": 54.90966796875,
+   "underruns": 4,
+   "underrun_s": 0.040000000000000036,
+   "seconds": 30.0147
   },
   {
    "voices": 16,
    "label": "base",
-   "load_percent": 89.32945983697756,
-   "underruns": 785,
-   "underrun_s": 7.8500000000000005,
-   "seconds": 37.848099999999995
+   "load_percent": 67.93065724398758,
+   "underruns": 86,
+   "underrun_s": 0.8600000000000001,
+   "seconds": 30.771
   },
   {
    "voices": 32,
    "label": "base",
-   "load_percent": 98.19917356890807,
-   "underruns": 2908,
-   "underrun_s": 29.08,
-   "seconds": 58.764500000000005
+   "load_percent": 83.82423580786026,
+   "underruns": 860,
+   "underrun_s": 8.600000000000001,
+   "seconds": 38.5342
   },
   {
    "voices": 16,
    "label": "heaviest (new thump, knock at the published time, every onset -6)",
-   "load_percent": 75.31984708409772,
-   "underruns": 158,
-   "underrun_s": 1.5799999999999998,
-   "seconds": 31.6128
+   "load_percent": 64.91168478260869,
+   "underruns": 188,
+   "underrun_s": 1.88,
+   "seconds": 31.904100000000003
   },
   {
    "voices": 32,
    "label": "heaviest (new thump, knock at the published time, every onset -6)",
-   "load_percent": 99.24577300674336,
-   "underruns": 2835,
-   "underrun_s": 28.349999999999998,
-   "seconds": 57.70960000000001
+   "load_percent": 89.26863313711911,
+   "underruns": 1398,
+   "underrun_s": 13.98,
+   "seconds": 43.1306
   },
   {
    "voices": 8,
    "label": "null: five blocks made 60 ms late",
-   "load_percent": 66.15884223189734,
-   "underruns": 69,
-   "underrun_s": 0.69,
-   "seconds": 10.696099999999998
+   "load_percent": 58.90779962618248,
+   "underruns": 108,
+   "underrun_s": 1.0799999999999998,
+   "seconds": 11.1151
   }
  ]
 }
