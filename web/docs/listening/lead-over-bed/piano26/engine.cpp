@@ -101,6 +101,8 @@ struct Sw {
   double ring34 = 0;        // round 34: the ring banks (halo, pedal bank, sympathetic strings) and the duplex driven by the board's own motion, the same at every listening point, in place of what the listener hears; the value is that drive's gain (0 off), calibrated so the ring keeps its level at the player; at once
   double room34 = 0;        // round 34: the room fed the whole mix the listener hears (strings, knock, ring, duplex, direct sound), in place of the board's own output alone; the value is its gain (0 off), calibrated as above; at once
   int dampers34 = 0;        // round 34: the dampers to G6, as the halo's source (Haigh, Dunkerley and Rogers) has them, where the base stops at E6; round 31's taper moved up with them; from the next note
+  int listener34 = 0;       // round 34: 1 one listener through D6 - the handover from the modal listener to the board's own high band moved from 1.2 kHz to 2 kHz; 2 that and the cheaper board, its modes over 2 kHz not run and the high band from the strings' drive; at once
+  double bite34 = 0;        // round 34, for calibration: rung 2's high band gain from the drive (0: the calibrated default)
   int bridge33 = 0;         // round 33: the bridge (piano2.h's bridgeAlt) - its conductance falling with frequency, the same law at every key in place of round 10's bass share, each string's horizontal polarisation on its other direction; 1, 2, 3 the prompt stage at that many times the usual coupling; the coupling at once on sounding voices, the polarisations from the next note
   int ear = 0;              // round 33: which listening point is heard - 0 the one the engine was made at, 1 the other (player and audience swapped), crossfaded over 0.3 s; at once, notes sounding
   int hammer29 = 0;         // round 29: the hammer's felt from C6 up - 1 carried on from B5's (the research hammer's slope from C5 to B5), 2 that crossfaded into round 15's refit by G6; at the next note-on     // round 28: a diagnosis - each voice a unit impulse into the board at its key's place, so the render is the board-to-ear path
@@ -482,6 +484,17 @@ Gen engineRun(Ctl* ctl) {
   // The ear now, its goal (switch 38), and the crossfade's weight on ear 1, stepped by earStep a sample (0.3 s end to end).
   const bool ear33 = !mLr.empty() && mLr_b.size() == mLr.size() && !lidOn && (lid12On || !refl) && lid12On == lid12On_b && roomOn == roomOn_b;
   int earGoal = 0; double earW = 0; const double earStep = 1.0 / (0.3 * fs);
+  // Round 34: the board's modes under 2 kHz (they are sorted; if not, the cheaper board is off), and the stitch's filters at 2 kHz
+  std::size_t n2k34 = 0; bool sorted34 = true; for (std::size_t i = 0; i < board.m.size(); i++) { if (board.m.f[i] < 2000) n2k34 = i + 1; if (i && board.m.f[i] < board.m.f[i - 1]) sorted34 = false; }
+  int listenerAt34 = 0; double bite34G = 7.99;   // the drive's gain for rung 2's high band: +18 dB keeps rung 1's 2-8 kHz level at the player (the mean of a bass, a middle and a treble figure, which needed 16.7, 17.6 and 19.8); switch 48 overrides it
+  auto listener34 = [&](int r) {
+    const double hz = r ? 2000.0 : hbHz;
+    if (highBand) { xlL.make(fs, hz, false); xlR.make(fs, hz, false); xhL.make(fs, hz, true); xhR.make(fs, hz, true); }
+    if (highBand_b) { xlL_b.make(fs, hz, false); xlR_b.make(fs, hz, false); xhL_b.make(fs, hz, true); xhR_b.make(fs, hz, true); }
+    const std::size_t was = std::min(board.m.size(), piano15::SmoothDrive15::use34);
+    piano15::SmoothDrive15::use34 = r == 2 && sorted34 ? n2k34 : static_cast<std::size_t>(-1);
+    for (std::size_t i = std::min(board.m.size(), piano15::SmoothDrive15::use34); i < board.m.size(); i++) if (i >= was || true) { if (r == 2) { board.m.zr[i] = 0; board.m.zi[i] = 0; } }
+    listenerAt34 = r; };
   if (verb == "roomir") {
     // The listening point's response, lid and room, to an impulse in the board's sound (its direct and its own output alike), 0.6 s.
     std::vector<float> ir; const int nn = static_cast<int>(0.6 * fs);
@@ -763,7 +776,8 @@ Gen engineRun(Ctl* ctl) {
   std::size_t next = 0; std::vector<int> sounding;
   const auto t0 = std::chrono::steady_clock::now();
   for (long i = 0; ; i++) {
-    if (i == ctl->until) { co_yield 0; apply26(); piano::dampedTop = SW.dampers34 ? 92 : 89;   // Round 34: the dampers' edge
+    if (i == ctl->until) { co_yield 0; apply26(); if (SW.listener34 != listenerAt34) listener34(SW.listener34); if (SW.bite34 > 0) bite34G = SW.bite34;   // Round 34: the listener and the board
+ piano::dampedTop = SW.dampers34 ? 92 : 89;   // Round 34: the dampers' edge
  for (auto& l : live) { l.v->bridgeAlt = SW.bridge33 != 0; l.v->bridgeK = SW.bridge33 > 0 ? SW.bridge33 : 1; }   // Round 33: the bridge, sounding voices too (its polarisations from the next note)
 
       if (ear33 && (SW.ear ? 1 : 0) != earGoal) {   // Round 33: the ear asked for; before any sample at once, else the incoming one put back to silence unless still heard
@@ -976,10 +990,10 @@ Gen engineRun(Ctl* ctl) {
             // Two virtual microphones: each mode heard at each by its own complex weight (plate11.py's Rayleigh integral over
             // the plate's mode shapes), the quadrature part read from the resonator's other component.
             double a = 0, b = 0; const auto& m = board.m;
-            for (std::size_t i = 0; i < m.size(); i++) { a += mLr[i] * m.zi[i] + mLi[i] * m.zr[i]; b += mRr[i] * m.zi[i] + mRi[i] * m.zr[i]; }
+            for (std::size_t i = 0, nU = std::min(m.size(), piano15::SmoothDrive15::use34); i < nU; i++) { a += mLr[i] * m.zi[i] + mLi[i] * m.zr[i]; b += mRr[i] * m.zi[i] + mRi[i] * m.zr[i]; }
             bl = a; br = b;
             if (highBand) {
-              double hl = hbG * xhL.step(bite25 ? bite25G * 0.7071 * mono : ownL), hr = hbG * xhR.step(bite25 ? bite25G * 0.7071 * mono : ownR);
+              double hl = hbG * xhL.step(listenerAt34 == 2 ? bite34G * 0.7071 * mono : bite25 ? bite25G * 0.7071 * mono : ownL), hr = hbG * xhR.step(listenerAt34 == 2 ? bite34G * 0.7071 * mono : bite25 ? bite25G * 0.7071 * mono : ownR);
               hl = tiltL.step(hl); hr = tiltR.step(hr);
               if (hbW != 1) { const double mid = 0.5 * (hl + hr), side = 0.5 * (hl - hr); hl = mid + hbW * side; hr = mid - hbW * side; }   // round 13's 4
               if (occOn) occ.shelf(hl, hr, occ.gain(regDrive));
@@ -994,10 +1008,10 @@ Gen engineRun(Ctl* ctl) {
             // Two virtual microphones: each mode heard at each by its own complex weight (plate11.py's Rayleigh integral over
             // the plate's mode shapes), the quadrature part read from the resonator's other component.
             double a = 0, b = 0; const auto& m = board.m;
-            for (std::size_t i = 0; i < m.size(); i++) { a += mLr_b[i] * m.zi[i] + mLi_b[i] * m.zr[i]; b += mRr_b[i] * m.zi[i] + mRi_b[i] * m.zr[i]; }
+            for (std::size_t i = 0, nU = std::min(m.size(), piano15::SmoothDrive15::use34); i < nU; i++) { a += mLr_b[i] * m.zi[i] + mLi_b[i] * m.zr[i]; b += mRr_b[i] * m.zi[i] + mRi_b[i] * m.zr[i]; }
             bl = a; br = b;
             if (highBand_b) {
-              double hl = hbG_b * xhL_b.step(bite25 ? bite25G * 0.7071 * mono : ownL), hr = hbG_b * xhR_b.step(bite25 ? bite25G * 0.7071 * mono : ownR);
+              double hl = hbG_b * xhL_b.step(listenerAt34 == 2 ? bite34G * 0.7071 * mono : bite25 ? bite25G * 0.7071 * mono : ownL), hr = hbG_b * xhR_b.step(listenerAt34 == 2 ? bite34G * 0.7071 * mono : bite25 ? bite25G * 0.7071 * mono : ownR);
               hl = tiltL_b.step(hl); hr = tiltR_b.step(hr);
               if (hbW_b != 1) { const double mid = 0.5 * (hl + hr), side = 0.5 * (hl - hr); hl = mid + hbW_b * side; hr = mid - hbW_b * side; }   // round 13's 4
               if (occOn_b) occ_b.shelf(hl, hr, occ_b.gain(regDrive));

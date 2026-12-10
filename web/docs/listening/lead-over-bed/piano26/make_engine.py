@@ -63,6 +63,8 @@ struct Sw {
   double ring34 = 0;        // round 34: the ring banks (halo, pedal bank, sympathetic strings) and the duplex driven by the board's own motion, the same at every listening point, in place of what the listener hears; the value is that drive's gain (0 off), calibrated so the ring keeps its level at the player; at once
   double room34 = 0;        // round 34: the room fed the whole mix the listener hears (strings, knock, ring, duplex, direct sound), in place of the board's own output alone; the value is its gain (0 off), calibrated as above; at once
   int dampers34 = 0;        // round 34: the dampers to G6, as the halo's source (Haigh, Dunkerley and Rogers) has them, where the base stops at E6; round 31's taper moved up with them; from the next note
+  int listener34 = 0;       // round 34: 1 one listener through D6 - the handover from the modal listener to the board's own high band moved from 1.2 kHz to 2 kHz; 2 that and the cheaper board, its modes over 2 kHz not run and the high band from the strings' drive; at once
+  double bite34 = 0;        // round 34, for calibration: rung 2's high band gain from the drive (0: the calibrated default)
   int bridge33 = 0;         // round 33: the bridge (piano2.h's bridgeAlt) - its conductance falling with frequency, the same law at every key in place of round 10's bass share, each string's horizontal polarisation on its other direction; 1, 2, 3 the prompt stage at that many times the usual coupling; the coupling at once on sounding voices, the polarisations from the next note
   int ear = 0;              // round 33: which listening point is heard - 0 the one the engine was made at, 1 the other (player and audience swapped), crossfaded over 0.3 s; at once, notes sounding
   int hammer29 = 0;         // round 29: the hammer's felt from C6 up - 1 carried on from B5's (the research hammer's slope from C5 to B5), 2 that crossfaded into round 15's refit by G6; at the next note-on     // round 28: a diagnosis - each voice a unit impulse into the board at its key's place, so the render is the board-to-ear path
@@ -476,6 +478,35 @@ rep("    if (i == ctl->until) { co_yield 0; apply26();", "    if (i == ctl->unti
 rep("      if (SW.damper31 && piano::damped(n.key) && n.key >= 77) {", "      const int top31 = SW.dampers34 ? 79 : 76;   // Round 34: the taper's octave below the last damped key\n      if (SW.damper31 && piano::damped(n.key) && n.key >= top31 + 1) {")
 rep("(n.key - 76) / 12.0), sh = 0.12 / T;", "(n.key - top31) / 12.0), sh = 0.12 / T;")
 rep("      if (fir17 && piano::damped(n.key) && !(SW.damper31 >= 4 && n.key >= 77)) piano17::firDamper(*l.v);", "      if (fir17 && piano::damped(n.key) && !(SW.damper31 >= 4 && n.key >= top31 + 1)) piano17::firDamper(*l.v);")
+
+# --- Round 34: one listener through D6, and the cheaper board (switch 47). The listener was two models stitched at 1.2 kHz (the review's
+# finding 6), through D6's fundamental. Rung 1 moves the stitch to 2 kHz, so every fundamental to B6 is heard through the one modal
+# listener. Rung 2 also stops running the board's modes over 2 kHz (they are sorted by frequency, so it is a bound on the loop, and saves
+# their cost), and the listener's high band comes from the strings' drive (round 25's "bite" path), at a gain that keeps rung 1's
+# 2-8 kHz level at the player.
+rep("  if (verb == \"roomir\") {", """  // Round 34: the board's modes under 2 kHz (they are sorted; if not, the cheaper board is off), and the stitch's filters at 2 kHz
+  std::size_t n2k34 = 0; bool sorted34 = true; for (std::size_t i = 0; i < board.m.size(); i++) { if (board.m.f[i] < 2000) n2k34 = i + 1; if (i && board.m.f[i] < board.m.f[i - 1]) sorted34 = false; }
+  int listenerAt34 = 0; constexpr double kBite34 = 0.0;   // the drive's gain for rung 2's high band, calibrated below
+  auto listener34 = [&](int r) {
+    const double hz = r ? 2000.0 : hbHz;
+    if (highBand) { xlL.make(fs, hz, false); xlR.make(fs, hz, false); xhL.make(fs, hz, true); xhR.make(fs, hz, true); }
+    if (highBand_b) { xlL_b.make(fs, hz, false); xlR_b.make(fs, hz, false); xhL_b.make(fs, hz, true); xhR_b.make(fs, hz, true); }
+    const std::size_t was = std::min(board.m.size(), piano15::SmoothDrive15::use34);
+    piano15::SmoothDrive15::use34 = r == 2 && sorted34 ? n2k34 : static_cast<std::size_t>(-1);
+    for (std::size_t i = std::min(board.m.size(), piano15::SmoothDrive15::use34); i < board.m.size(); i++) if (i >= was || true) { if (r == 2) { board.m.zr[i] = 0; board.m.zi[i] = 0; } }
+    listenerAt34 = r; };
+  if (verb == \"roomir\") {""")
+rep("    if (i == ctl->until) { co_yield 0; apply26();", "    if (i == ctl->until) { co_yield 0; apply26(); if (SW.listener34 != listenerAt34) listener34(SW.listener34);   // Round 34: the listener and the board\n")
+
+# Round 34 (switch 47, continued): the microphones read only the modes run, and rung 2's high band is the drive's.
+for e in ("", "_b"):
+    rep("for (std::size_t i = 0; i < m.size(); i++) { a += mLr%s[i] * m.zi[i] + mLi%s[i] * m.zr[i]; b += mRr%s[i] * m.zi[i] + mRi%s[i] * m.zr[i]; }" % (e, e, e, e),
+        "for (std::size_t i = 0, nU = std::min(m.size(), piano15::SmoothDrive15::use34); i < nU; i++) { a += mLr%s[i] * m.zi[i] + mLi%s[i] * m.zr[i]; b += mRr%s[i] * m.zi[i] + mRi%s[i] * m.zr[i]; }" % (e, e, e, e))
+    rep("double hl = hbG%s * xhL%s.step(bite25 ? bite25G * 0.7071 * mono : ownL), hr = hbG%s * xhR%s.step(bite25 ? bite25G * 0.7071 * mono : ownR);" % (e, e, e, e),
+        "double hl = hbG%s * xhL%s.step(listenerAt34 == 2 ? bite34G * 0.7071 * mono : bite25 ? bite25G * 0.7071 * mono : ownL), hr = hbG%s * xhR%s.step(listenerAt34 == 2 ? bite34G * 0.7071 * mono : bite25 ? bite25G * 0.7071 * mono : ownR);" % (e, e, e, e))
+rep("  int listenerAt34 = 0; constexpr double kBite34 = 0.0;   // the drive's gain for rung 2's high band, calibrated below\n",
+    "  int listenerAt34 = 0; double bite34G = 7.99;   // the drive's gain for rung 2's high band: +18 dB keeps rung 1's 2-8 kHz level at the player (the mean of a bass, a middle and a treble figure, which needed 16.7, 17.6 and 19.8); switch 48 overrides it\n")
+rep("if (SW.listener34 != listenerAt34) listener34(SW.listener34);", "if (SW.listener34 != listenerAt34) listener34(SW.listener34); if (SW.bite34 > 0) bite34G = SW.bite34;")
 
 # after the loop: nothing is reached; the file's end is the coroutine's
 i = s.index("  const double work = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();")

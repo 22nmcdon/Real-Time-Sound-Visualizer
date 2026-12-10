@@ -16,6 +16,7 @@ using piano::kPi;
 //    its neighbours did, which the owner heard as its knock; through the mean weights no key's low thump stands out.
 struct SmoothDrive15 {
   piano9::PlateDrive* plate = nullptr; std::vector<double> a, m; double sumX = 0, sumLow = 0;
+  static inline std::size_t use34 = static_cast<std::size_t>(-1);   // round 34: the board's modes run, the lowest first (all unless set; the cheaper board)
   void make(piano9::PlateDrive& p, const piano4::Board4& bd, double lo = 1100, double hi = 3000, bool band = false) {
     piano13::SmoothDrive s; s.make(p, bd, lo, hi, band); plate = &p; a = s.a; m = s.m;
   }
@@ -23,7 +24,8 @@ struct SmoothDrive15 {
   void addLow(double x) { sumLow += x; }
   void step(piano4::Board4& bd, double& L, double& R) {
     auto& md = bd.m; auto& pl = *plate; double A = 0, B = 0;
-    for (std::size_t i = 0; i < md.size(); i++) {
+    const std::size_t nUse = std::min(md.size(), use34);
+    for (std::size_t i = 0; i < nUse; i++) {
       const double* r = pl.B + i * static_cast<std::size_t>(pl.K);
       double in = 0; for (int k = 0; k < pl.K; k++) in += r[k] * pl.bus[static_cast<std::size_t>(k)];
       in = 1e-18 + std::sqrt(1 - a[i]) * in + std::sqrt(a[i]) * m[i] * sumX + m[i] * sumLow;
