@@ -9801,3 +9801,26 @@ pieces) is the check. What it found:
 - **A loudest moment can be a channel's, and Poly turns a lone note the other way.** The top note's onset
   reads 0.0105 on Dyad's right and 0.0103 on Poly's right (0.0054 on its left), so the rule is Poly's by a
   quarter, as clicks.py's low band holds the bank, not Poly's to the bit.
+
+## Keys held under a fast overlapping arpeggio, in Dyad (10 Dec)
+
+The owner, on Harmonic tone as loaded, after 9 Dec's fix: G3 and D3 held, then D4, F#4, B4 and A4 played
+round very fast, clicked. `heldunder.py` (the core's pieces) is the check. What it found:
+
+- **Dyad's pair is the two most recent keys, so held keys are not the bass.** Over held keys, a top key struck
+  before the last is let go makes the pair the last key and the new one; letting the last go makes it the held
+  key and the new one again. The lower note leaps about an octave twice a note, and the old upper note
+  becomes the new lower note. Played detached or exactly legato the pair is always the held key and the top.
+  Fixtures for Dyad need overlap, not only speed.
+- **A ratio of 1 was asked to mean "it was the lower note".** Whether the right's leaving note was an upper
+  note, heard in the heard dyad's upper slots, was read off its ratio to the new lower note
+  (`oldUpper_ = oldRatio_ != 1`). When the old upper note is the new lower note that ratio is 1, and the upper
+  slots dropped the note at full level in one sample: 48 clicks heard on four seconds of the owner's
+  passage, and 16 on the voice even at Picture nought, so the fold only made it louder. It is asked of the
+  old dyad now (`was != 1`).
+- **Exactly 1 depends on the rounding, so the click came and went by key.** Of the owner's four keys only
+  F#4 over D4 (D4 an octave over D3) hit it; a chromatic line over D3 hit it once in 24 keys, and over D2
+  never. A sweep over keys, not one passage, is what showed it was rounding rather than an interval. Any test
+  of a float for equality with 1 as a stand-in for "which case is this" is worth looking at twice.
+- Mono and Poly never take this path and are the same to the bit with the fix; so are Dyad's detached and
+  legato passages, where the old upper note never becomes the lower one.

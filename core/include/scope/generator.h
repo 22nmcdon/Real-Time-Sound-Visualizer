@@ -1116,8 +1116,15 @@ class Generator {
             } else {
               oldScale_ = 1;
             }
-            // The old right at its own pitch against the new, as it was before the change.
-            oldRatio_ = was * prevHz / hz; oldPhase_ = phaseR_; dyadX_ = 0; oldUpper_ = oldRatio_ != 1;
+            /* The old right at its own pitch against the new, as it was before the change. It
+               was an upper note, heard in the upper slots, if the old dyad had one (was != 1),
+               not if its pitch differs from the new lower note's (10 Dec, the owner's: two keys
+               held under a fast overlapping arpeggio clicked on Harmonic tone in Dyad). Over
+               two held keys, a key struck before the last is let go makes the pair the last
+               key and the new one, so the old upper note becomes the new lower note: its ratio
+               to it is 1, and asked that way the heard upper slots dropped it in one sample,
+               a step at full level wherever the rounding of the two pitches made it exactly 1. */
+            oldRatio_ = was * prevHz / hz; oldPhase_ = phaseR_; dyadX_ = 0; oldUpper_ = was != 1;
             /* A lone note's leap (8 Dec): the right is the same note as the left on both sides of
                it, so it is crossfaded on the handover's line, in step with the left and with the
                heard right, which is the lower note turned - and its old note is no upper note.
