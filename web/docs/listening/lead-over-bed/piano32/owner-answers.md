@@ -59,6 +59,42 @@ orchestrator's decode was checked against both and agrees.
   - This is new. It is a knock among the keys switch 24 (round 29's hammer from C6) touches, so that switch is the first place to look.
 - **Around C5 at the audience:** not mentioned. Treated as no difference heard, unless the owner says otherwise.
 
+## The reviewer's "listen for" list
+
+The owner's answers to the independent review's list of things to listen for. The review itself is still to come to this session.
+
+1. **The bass hardly decays, with no two-stage drop** (C2, C3 and G3, held four seconds each).
+   - The owner: "yeah I definitely hear that now, I didnt really notice that before."
+   - **Confirmed by ear.**
+2. **A low hum after short low notes.**
+   - The owner: "I don't have the ability to play a C1, or anything below a C2 as far as I can tell so I can't test that low, but I also
+     can't hear it on C2, maybe its too quiet and low to be heard through the headphones I am using?"
+   - **Not heard on C2.** Below it, untested.
+3. **The lowest octave's hammer, A0 to B1.**
+   - The owner: "I can't play that low."
+   - **Untested.**
+4. **The pedal's ring changing with the listening point.**
+   - The owner: "it doesn't let the sound continue if I switch from player to audience, it cuts off so I cant test that."
+   - **Untested.**
+
+### Two fixes to the page for round 33 (the interface, not the sound)
+
+- **The whole keyboard, A0 to C8, must be playable.**
+  - **Why it can't be now:** the on-screen keys run G3 to C7 (`piano26/index.html`, `LO = 55`, `HI = 96`). The computer keys' octave
+    stops at C2 (`base` held to 36 to 84), so nothing under C2 can be reached.
+  - MIDI is blocked inside the artifact viewer, so the on-screen and computer keys have to reach every key.
+- **Changing the listening point, or any switch, must not cut the sound,** so the owner can compare live.
+  - **Why it does now:** the microphone is part of the model string (`mic=playerR` or `audR`). A new point therefore posts a new engine
+    (`type:"engine"`), which drops every sounding note and blocks the audio thread while it is set up (`worklet.js`). The voice count
+    does the same.
+  - **The other switches** are set on the running engine (`setSwitch`), from the next block or the next note-on, and do not cut it. The
+    page's line for the point says so ("sounding notes stop").
+  - **Ways round it, to be weighed in round 33:**
+    - both listeners inside one engine, swapped or crossfaded;
+    - two engines crossfaded, which doubles the cost on the same thread, and the cost checks already fail at 8 and 16 voices here and
+      the piano is meant for a Pi 5;
+    - for a switch that acts from the next note, saying so where it is offered.
+
 ## Carried into round 33
 
 The orchestrator adds that the cost checks fail on a quiet machine (`../HANDOVER.md` called the machine slowed), and that the piano is
