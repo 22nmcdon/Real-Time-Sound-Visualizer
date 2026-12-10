@@ -39,6 +39,14 @@ native runs, pass `24=2,28=2`.
 - **The page holds only the current round's switches** (round 32). Earlier switches stay in the engine and the tests.
 - **No test bound or check is loosened** without the owner's word in the session. A check this round wrote may be corrected before it
   has run, with the reason.
+- **No per-key patching** (the owner's, 10 Dec, round 33): "We should definitly be getting rid of per note patching, that is a bad
+  idea. If we have an issue that arises on a single note, its most likely an issue from the full design since everything is dervied
+  together (not always, somtimes it could be a single note issue if we messed up somewhere), so it will most likely be a full build
+  issue."
+  - No new per-key gains, EQ peaks, fills, levels or splices.
+  - A problem heard on one key is first investigated as a fault in the shared design: the board, the bridge, the hammer law, the
+    listener, the tables' smoothness.
+  - A genuinely single-key fault, such as a data error in one table entry, is fixed at its source, and the write-up says so.
 - **Credit research in `REFERENCES.md`,** under the round, one line on what it gave.
 - **Nothing under `core/` or `web/scope.html` moves** in this study.
 - **Pages:** no scripts or URLs from outside, and every audio reference present on disk.
