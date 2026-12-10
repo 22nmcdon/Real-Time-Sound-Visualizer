@@ -312,6 +312,72 @@ def headroom(url):
         if must: check("headroom: where nothing is limited the page plays the engine times a half, 63 samples late", d <= tol, "largest difference %.3g, within %.2g" % (d, tol))
         else: check("headroom null: the raw path is not the half", d > tol, "largest difference %.3g (must exceed %.2g)" % (d, tol))
 
+def timed(model, lines, secs, switches="24=2,28=2"):
+    """The native engine with timed switches (api.cpp's "switch TIME ID VALUE" lines)."""
+    n = os.path.join(TMP, "timed.txt"); open(n, "w").write("".join(lines)); out = os.path.join(TMP, "timed-%d.f32" % os.getpid())
+    subprocess.run([API, model, str(FS), str(secs), n, out, "128", switches], check=True)
+    return np.fromfile(out, np.float32).reshape(-1, 2).astype(np.float64)
+def env10(x):
+    n = int(0.01 * FS); m = (x ** 2).mean(1); k = len(m) // n; return 10 * np.log10(m[:k * n].reshape(k, n).mean(1) + 1e-30)
+def lev(x, a, b): i, j = int(a * FS), int(b * FS); return 20 * np.log10(np.sqrt(np.mean(x[i:j] ** 2)) + 1e-30)
+def point(url):
+    """Round 33: both listening points in one engine (switch 38, make_engine.py's ear), so the point changes while notes sound.
+      - Either ear, steady, is that point's own engine to the bit, on the three parity sequences with the base: the engine made at one
+        point and switched before any sample, against the engine made at the other. Null: not switched, it differs.
+      - A chord held under the pedal across two changes (to the audience at 1.5 s, back at 3.0 s) sounds as each point's own engine does
+        once each crossfade is over: within 1 dB of the audience's 0.5-1.1 s after the first, of the player's 0.5-1.1 s after the second.
+        Null: the old way, a new engine at the change, its notes gone - more than 20 dB under.
+      - No gap in either crossfade: its quietest 10 ms is within 3 dB of the quieter of the two points' own engines over the same span.
+        Null: the same render with 20 ms silenced in the first crossfade.
+      - The worklet with the change scripted matches the native engine to a float32 step at the peak (the raw path); null: not switched.
+      - The page: A0 and C8 reach the engine from the computer's keys (the octave at C0, N; at C7, Q) and from the screen's; and changing the
+        listening point with a key held sends switch 38, starts no new engine and lets go of no note. Null: round 32's page, which can
+        reach neither key and posts a new engine."""
+    for name, (n, p, secs) in SEQ.items():
+        for pt, model, other in (("player", MODEL, AUD), ("audience", AUD, MODEL)):
+            own = api(model, n, p, secs, "24=2,28=2"); d = np.abs(api(other, n, p, secs, "24=2,28=2,38=1") - own).max()
+            check("ear: the other point's ear, steady, is the engine made there, %s %s" % (name, pt), d == 0, "largest difference %.3g" % d)
+            if name == "mid": d0 = np.abs(api(other, n, p, secs, "24=2,28=2") - own).max(); check("ear null: not switched, it differs, %s" % pt, d0 > 0, "largest difference %.3g" % d0)
+    notes = ["pedal 0.05 1\n"] + ["0.1 4.9 %d 80\n" % k for k in (48, 52, 55)]
+    sw = timed(MODEL, notes + ["switch 1.5 38 1\n", "switch 3.0 38 0\n"], 5.0); pl = timed(MODEL, notes, 5.0); au = timed(AUD, notes, 5.0)
+    cut = timed(MODEL, ["pedal 0.05 1\n", "pedal 1.5 0\n"] + ["0.1 1.4 %d 80\n" % k for k in (48, 52, 55)], 5.0)
+    a1, a2 = lev(sw, 2.0, 2.6) - lev(au, 2.0, 2.6), lev(sw, 3.5, 4.1) - lev(pl, 3.5, 4.1)
+    check("ear: a held chord sounds as the audience's own after the change there", abs(a1) < 1, "%+.2f dB" % a1)
+    check("ear: ... and as the player's own after the change back", abs(a2) < 1, "%+.2f dB" % a2)
+    c = lev(cut, 2.0, 2.6) - lev(au, 2.0, 2.6); check("ear null: a new engine at the change (the old way) is far under", c < -20, "%+.1f dB" % c)
+    e, ep, ea = env10(sw), env10(pl), env10(au)
+    gap = sw.copy(); gap[int(1.6 * FS):int(1.62 * FS)] = 0; eg = env10(gap)
+    for a, b in ((1.45, 1.9), (2.95, 3.4)):
+        i, j = int(a / 0.01), int(b / 0.01); d = e[i:j].min() - min(ep[i:j].min(), ea[i:j].min())
+        check("ear: no gap in the crossfade at %.2f s" % a, d > -3, "quietest 10 ms %+.1f dB against the quieter point's own" % d)
+    i, j = int(1.45 / 0.01), int(1.9 / 0.01); d = eg[i:j].min() - min(ep[i:j].min(), ea[i:j].min())
+    check("ear null: 20 ms of silence in the crossfade is found", d < -3, "%+.1f dB" % d)
+    seq = [["pedal", 0, 0.05, 1.0]] + [["note", 0.1, 2.4, k, 80] for k in (48, 52, 55)]
+    jobs = [{"name": "ear-switched", "model": MODEL, "seconds": 2.5, "raw": True, "switches": BASE33, "sequence": seq + [["switch", 1.0, 38, 1]]},
+            {"name": "ear-plain", "model": MODEL, "seconds": 2.5, "raw": True, "switches": BASE33, "sequence": seq}]
+    browser(url, "parity", {"model": MODEL, "jobs": jobs}, TMP)
+    ref = timed(MODEL, ["pedal 0.05 1\n"] + ["0.1 2.4 %d 80\n" % k for k in (48, 52, 55)] + ["switch 1.0 38 1\n"], 2.5); tol = np.abs(ref).max() * 2.0 ** -23
+    rd = lambda nm: np.fromfile(os.path.join(TMP, nm + ".f32"), np.float32).reshape(-1, 2).astype(np.float64)
+    d = np.abs(rd("ear-switched") - ref).max(); check("ear: the worklet with the change scripted matches the native engine", d <= tol, "largest difference %.3g, within %.2g" % (d, tol))
+    d = np.abs(rd("ear-plain") - ref).max(); check("ear null: the worklet not switched does not", d > tol, "largest difference %.3g" % d)
+    old = os.path.join(HERE, "_page32.html")
+    open(old, "w").write(subprocess.run(["git", "show", "d59647a:./index.html"], cwd=HERE, capture_output=True, text=True, check=True).stdout)
+    try:
+        for which, u in (("this", url), ("null", url.replace("index.html", "_page32.html"))):
+            r = json.loads([l for l in browser(u, "page", {}) if l.startswith("{")][-1])
+            ons = lambda m: [x["key"] for x in m if x["type"] == "on"]
+            low = 21 in ons(r["lowKey"]) and 21 in ons(r["screen21"]); high = 108 in ons(r["highKey"]) and 108 in ons(r["screen108"])
+            pc = r["pointChange"]; live = any(x["type"] == "switch" and x["id"] == 38 and x["value"] == 1 for x in pc) and not any(x["type"] in ("engine", "off") for x in pc)
+            if which == "this":
+                check("page: A0 plays from the computer's keys and the screen's", low, "keys %s, screen %s" % (ons(r["lowKey"]), ons(r["screen21"])))
+                check("page: C8 plays from the computer's keys and the screen's", high, "keys %s, screen %s" % (ons(r["highKey"]), ons(r["screen108"])))
+                check("page: changing the listening point with a key held changes the ear, starts no engine, lets go of nothing", live, json.dumps(pc))
+            else:
+                check("page null: round 32's page reaches neither end", not low and not high, "low %s, high %s" % (low, high))
+                check("page null: round 32's page starts a new engine at a point change", not live and any(x["type"] == "engine" for x in pc), json.dumps(pc)[:200])
+    finally:
+        os.remove(old)
+
 def cost(url):
     heavy = [[0, 1], [3, 1], [11, 0.501]]
     runs = [{"voices": 0, "seconds": 30, "label": "idle"}] + [{"voices": v, "seconds": 30, "label": "base"} for v in (8, 16, 32)] + [
@@ -330,7 +396,7 @@ def cost(url):
 
 def main():
     url = serve()
-    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); round30(); round31(); round32(); parity(url); headroom(url); RESULTS["_cost"] = cost(url)
+    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); round30(); round31(); round32(); parity(url); headroom(url); point(url); RESULTS["_cost"] = cost(url)
     json.dump(RESULTS, open(os.path.join(HERE, "test26.json"), "w"), indent=1, default=float)
     print("%d checks, %d failed" % (len([k for k in RESULTS if not k.startswith("_")]), len(FAILS)))
     sys.exit(1 if FAILS else 0)

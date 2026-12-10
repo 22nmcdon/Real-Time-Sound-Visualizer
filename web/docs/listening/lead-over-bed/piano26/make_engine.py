@@ -58,6 +58,7 @@ struct Sw {
   double a2Db = 0, a3Db = 0;                 // round 32: A2's and A3's plain levels (dB), from the next note
   double roomSeed = 0;      // round 30: the room's tail drawn from this seed (0 the shipped one, which differs by point); at once, the room's sound so far let go
   double boardLoss = 1;     // round 29: the board's modes near 500-600 Hz given this many times their loss (a raised-cosine window, 380-760 Hz), each mode's power kept; at once
+  int ear = 0;              // round 33: which listening point is heard - 0 the one the engine was made at, 1 the other (player and audience swapped), crossfaded over 0.3 s; at once, notes sounding
   int hammer29 = 0;         // round 29: the hammer's felt from C6 up - 1 carried on from B5's (the research hammer's slope from C5 to B5), 2 that crossfaded into round 15's refit by G6; at the next note-on     // round 28: a diagnosis - each voice a unit impulse into the board at its key's place, so the render is the board-to-ear path
   int fix27 = 0;            // round 27: C5 and C#5 given their neighbours' (B4's and D5's, by a straight line): 1 the loudness trims, 2 the treble voicing, 4 the hammer; 8 their trim moved onto the fundamental (the proposed fix), 16 the board driven from B4's and D5's places (at once); the rest at the next note-on
 };
@@ -297,6 +298,107 @@ rep('  for (long i = 0; i < total; i++) {\n    const double t = i / fs;', '''  f
     const double t = i / fs;''')
 rep('    out[static_cast<std::size_t>(i) * 2] = static_cast<float>((M + S) * 0.004);\n    out[static_cast<std::size_t>(i) * 2 + 1] = static_cast<float>((M - S) * 0.004);',
     '    ctl->out[static_cast<std::size_t>(i - ctl->from) * 2] = static_cast<float>((M + S) * 0.004);\n    ctl->out[static_cast<std::size_t>(i - ctl->from) * 2 + 1] = static_cast<float>((M - S) * 0.004);')
+# --- Round 33: both listening points in one engine, so the point can change while notes sound.
+# The point was part of the model (mic=), so changing it meant a new engine and every note cut. Now the engine also builds the other
+# point's ear from the renderer's own setup text, its identifiers renamed with "_b" (outside string literals), and the loop computes the
+# ear chosen by switch 38 with the renderer's own arithmetic - steady on either ear it is that point's engine to the bit (test26.py holds
+# it). A change crossfades the two over 0.3 s, both ears running only then; the incoming ear's filters, lid and room are first put back to
+# silence, so no stale tail of its own comes back. Shared, and fed what the listener hears crossfaded: the ring banks (halo, pedal bank,
+# sympathetic bank) and the duplex, which the renderer drives from the listener's signal (the review's finding 7, round 34's work), so
+# their ring carries on through a change. Not carried to the other ear (each follows the point the engine was made at, and none is in
+# the base or on round 33's page): round 28's, 31's and 32's listener EQs (the dip fill, the bass fill, the cut), round 30's room seed
+# and round 31's moving room, round 29's board loss and "nolow" on the ear's weights, and the knock placed by key ("kp", whose board
+# carries nothing while "kk=" puts the knock on the keybed, as the base does). Without both points' tables, or with the old lid or
+# reflections in place of lid12, switch 38 does nothing.
+import re
+def rename_b(text, names):
+    parts = re.split(r'("(?:[^"\\]|\\.)*")', text)   # string literals kept as they are ("+occ", "room=")
+    rx = re.compile(r"\b(" + "|".join(sorted(names, key=len, reverse=True)) + r")\b")
+    return "".join(q if q.startswith('"') else rx.sub(lambda m: m.group(1) + "_b", q) for q in parts)
+EAR_NAMES = ["micName", "mLr", "mLi", "mRr", "mRi", "lidL", "lidR", "lidOn", "atAud", "atClose", "highBand", "hbHz", "atPlayer", "hbG", "occOn",
+             "hbW", "xlL", "xlR", "xhL", "xhR", "occ", "tiltL", "tiltR", "tiltH", "lid12Name", "lid12On", "l12L", "l12R", "roomName", "roomOn",
+             "room", "rm14", "room14", "rm15", "room15", "ls30", "seed30", "room15b", "made31", "mv31", "roomStep"]
+def seg(a, b):   # the text from a to b, b included; a must be found once
+    assert s.count(a) == 1, a[:60]; i = s.index(a); j = s.index(b, i); return s[i:j + len(b)]
+def indent(t, by="  "): return "".join(by + l + "\n" for l in t.rstrip("\n").split("\n"))
+seg1 = seg("  std::vector<double> mLr, mLi, mRr, mRi;\n", "  occ.make(fs);\n")
+seg2 = seg("  const std::string lid12Name = named(\"lid12=\");", "      l->make(fs);\n    }\n  }\n")
+seg3 = seg("  const std::string roomName = named(\"room=\");", "                            room15.make(fs, ls_, atPlayer ? 0x51ED270Bu : 0x2545F491u); } }\n  }\n")
+EAR_OTHER = """  // Round 33: the other listening point's ear, built from the same text as this one's (above), every name "_b".
+  const std::string micName_b = micName.rfind("player", 0) == 0 ? "aud" + micName.substr(6) : micName.rfind("aud", 0) == 0 ? "player" + micName.substr(3) : std::string();
+"""
+EAR_STATE = """  // Round 33: the ears' stateful parts as made (silent), to put an ear back to before it is heard again.
+  const auto xlL0 = xlL, xlR0 = xlR, xhL0 = xhL, xhR0 = xhR, xlL0_b = xlL_b, xlR0_b = xlR_b, xhL0_b = xhL_b, xhR0_b = xhR_b;
+  const auto tiltL0 = tiltL, tiltR0 = tiltR, tiltH0 = tiltH, tiltL0_b = tiltL_b, tiltR0_b = tiltR_b, tiltH0_b = tiltH_b;
+  const auto occ0 = occ, occ0_b = occ_b; const auto l12L0 = l12L, l12R0 = l12R, l12L0_b = l12L_b, l12R0_b = l12R_b;
+  const auto room0 = room, room0_b = room_b; const auto room140 = room14, room140_b = room14_b; const auto room150 = room15, room150_b = room15_b;
+  auto earSilence = [&](int e) {
+    if (e == 0) { xlL = xlL0; xlR = xlR0; xhL = xhL0; xhR = xhR0; tiltL = tiltL0; tiltR = tiltR0; tiltH = tiltH0; occ = occ0; l12L = l12L0; l12R = l12R0; room = room0; room14 = room140; room15 = room150; }
+    else { xlL_b = xlL0_b; xlR_b = xlR0_b; xhL_b = xhL0_b; xhR_b = xhR0_b; tiltL_b = tiltL0_b; tiltR_b = tiltR0_b; tiltH_b = tiltH0_b; occ_b = occ0_b; l12L_b = l12L0_b; l12R_b = l12R0_b; room_b = room0_b; room14_b = room140_b; room15_b = room150_b; } };
+  // The ear now, its goal (switch 38), and the crossfade's weight on ear 1, stepped by earStep a sample (0.3 s end to end).
+  const bool ear33 = !mLr.empty() && mLr_b.size() == mLr.size() && !lidOn && (lid12On || !refl) && lid12On == lid12On_b && roomOn == roomOn_b;
+  int earGoal = 0; double earW = 0; const double earStep = 1.0 / (0.3 * fs);
+"""
+earB = EAR_OTHER + rename_b(seg1 + seg2 + seg3, EAR_NAMES)
+rep('  if (verb == "roomir") {', earB + EAR_STATE + '  if (verb == "roomir") {')
+rep("    if (i == ctl->until) { co_yield 0; apply26();", """    if (i == ctl->until) { co_yield 0; apply26();
+      if (ear33 && (SW.ear ? 1 : 0) != earGoal) {   // Round 33: the ear asked for; before any sample at once, else the incoming one put back to silence unless still heard
+        const int g = SW.ear ? 1 : 0;
+        if (i == 0) earW = g; else if (earW == (g ? 0.0 : 1.0)) earSilence(g);
+        earGoal = g; }""")
+mic = seg("      if (!mLr.empty()) {\n        // Two virtual microphones", "          if (SW.cutDb != 0) { bl = cut32L.step(bl); br = cut32R.step(br); }   // Round 32: the cut\n        }\n      }\n")
+micB = rename_b(mic, EAR_NAMES)
+for drop in ("          if (SW.fillDb != 0) { bl = fill26L.step(bl); br = fill26R.step(br); }   // Round 28: the dip fill\n",
+             "          for (int j = 0; j < n31; j++) { bl = f31L[j].step(bl); br = f31R[j].step(br); }   // Round 31: the bass fill\n",
+             "          if (SW.cutDb != 0) { bl = cut32L.step(bl); br = cut32R.step(br); }   // Round 32: the cut\n"):
+    assert micB.count(drop) == 1; micB = micB.replace(drop, "")
+rep(mic, """      // Round 33: the ear (switch 38). Steady, the ear heard is computed alone, by its own text; crossfading, both, the other's into blB, brB.
+      auto earMic = [&](int e, double& bl, double& br) {
+        if (e == 0) {
+""" + indent(mic, "    ") + """        } else {
+""" + indent(micB, "    ") + """        } };
+      earFade = ear33 && earW != earGoal;
+      if (earFade) { earW += earGoal ? earStep : -earStep; if (earW > 1) earW = 1; if (earW < 0) earW = 0; }
+      earHeard = earFade ? 0 : (earW >= 1 ? 1 : 0);
+      if (earFade) { blB = bl; brB = br; earMic(1, blB, brB); }
+      earMic(earHeard, bl, br);
+""")
+rep("    double bl, br, M, S, knockM = 0, ownMono = 0;\n", "    double bl, br, M, S, knockM = 0, ownMono = 0;\n    double blB = 0, brB = 0; bool earFade = false; int earHeard = 0;   // Round 33\n")
+rep("    const double bankPart = bankOn ? bank15.step(0.5 * (bl + br) + knockM) : 0.0;\n    const double haloPart = tiltH.step(bankPart + (noHalo || SW.ringOff ? 0.0 : (t2 ? hk.step(0.5 * (bl + br)) : hl.step(0.5 * (bl + br))) + (sym ? bank.step(0.5 * (bl + br) + knockM) : 0.0)));\n",
+    """    // Round 33: the ear's signal as the ring banks and the duplex hear it - this ear's, or both crossfaded (earG the other's share)
+    const double earG = earFade ? 0.5 - 0.5 * std::cos(piano::kPi * earW) : 0.0;
+    const double earIn = earFade ? (1 - earG) * (0.5 * (bl + br)) + earG * (0.5 * (blB + brB)) : 0.5 * (bl + br);
+    const double bankPart = bankOn ? bank15.step(earIn + knockM) : 0.0;
+    const double haloIn = bankPart + (noHalo || SW.ringOff ? 0.0 : (t2 ? hk.step(earIn) : hl.step(earIn)) + (sym ? bank.step(earIn + knockM) : 0.0));
+    const double haloPart = (earHeard == 1 ? tiltH_b : tiltH).step(haloIn), haloPartB = earFade ? tiltH_b.step(haloIn) : 0.0;
+    double MB = 0, SB = 0;   // Round 33: the other ear's mid and side, while crossfading: this ear's with its board sound swapped for the other's
+    if (earFade) { MB = M + 0.5 * ((blB + brB) - (bl + br)); SB = S + 0.5 * ((blB - brB) - (bl - br)); }
+""")
+rep("    if (dryStudy) { M = gDry * dryPart + gBoard * (M + framePart + halo26 + (duplex && !SW.duplexOff ? dx.step(0.5 * (bl + br)) : 0.0)); }\n    else M += dryPart + framePart + halo26 + (duplex && !SW.duplexOff ? dx.step(0.5 * (bl + br)) : 0.0);\n    if (SW.solo == 4) { M = (dryStudy ? gBoard : 1.0) * haloPart; S = 0; }   // Round 26: the ring alone\n",
+    """    const double dxPart = duplex && !SW.duplexOff ? dx.step(earIn) : 0.0, halo26B = ringIn26 ? haloPartB : 0.0;   // Round 33: stepped once
+    if (dryStudy) { M = gDry * dryPart + gBoard * (M + framePart + halo26 + dxPart); if (earFade) MB = gDry * dryPart + gBoard * (MB + framePart + halo26B + dxPart); }
+    else { M += dryPart + framePart + halo26 + dxPart; if (earFade) MB += dryPart + framePart + halo26B + dxPart; }
+    if (SW.solo == 4) { M = (dryStudy ? gBoard : 1.0) * haloPart; S = 0; MB = (dryStudy ? gBoard : 1.0) * haloPartB; SB = 0; }   // Round 26: the ring alone
+""")
+rep("    if (dryStudy) S *= gBoard;   // the side is the board's, recomputed by the bound, so scaled after it\n",
+    "    if (dryStudy) { S *= gBoard; SB *= gBoard; }   // the side is the board's, recomputed by the bound, so scaled after it\n")
+rep("    if (lid12On) { const double L = l12L.step(M + S), R = l12R.step(M - S); M = 0.5 * (L + R); S = 0.5 * (L - R); }\n    else if (lidOn)",
+    """    if (lid12On && earHeard == 1) { const double L = l12L_b.step(M + S), R = l12R_b.step(M - S); M = 0.5 * (L + R); S = 0.5 * (L - R); }   // Round 33: the other ear's lid
+    else if (lid12On) { const double L = l12L.step(M + S), R = l12R.step(M - S); M = 0.5 * (L + R); S = 0.5 * (L - R); }
+    else if (lidOn)""")
+rep("""    if (roomOn && roomIn26) { double L = SW.solo == 5 ? 0.0 : M + S, R = SW.solo == 5 ? 0.0 : M - S; roomStep(ownMono, L, R); M = 0.5 * (L + R); S = 0.5 * (L - R); }   // Round 26
+    else if (SW.solo == 5) { M = 0; S = 0; }
+""", """    if (roomOn && roomIn26) { double L = SW.solo == 5 ? 0.0 : M + S, R = SW.solo == 5 ? 0.0 : M - S; if (earHeard == 1) roomStep_b(ownMono, L, R); else roomStep(ownMono, L, R); M = 0.5 * (L + R); S = 0.5 * (L - R); }   // Round 26
+    else if (SW.solo == 5) { M = 0; S = 0; }
+    if (earFade) {   // Round 33: the other ear's lid and room, and the two crossfaded (a raised cosine, the banks' too)
+      if (lid12On) { const double L = l12L_b.step(MB + SB), R = l12R_b.step(MB - SB); MB = 0.5 * (L + R); SB = 0.5 * (L - R); }
+      if (roomOn && roomIn26) { double L = SW.solo == 5 ? 0.0 : MB + SB, R = SW.solo == 5 ? 0.0 : MB - SB; roomStep_b(ownMono, L, R); MB = 0.5 * (L + R); SB = 0.5 * (L - R); }
+      else if (SW.solo == 5) { MB = 0; SB = 0; }
+      M = (1 - earG) * M + earG * MB; S = (1 - earG) * S + earG * SB;
+      if (earW == earGoal) earSilence(earGoal ? 0 : 1);   // the ear let go, silent for when it is next heard
+    }
+""")
+
 # after the loop: nothing is reached; the file's end is the coroutine's
 i = s.index("  const double work = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();")
 s = s[:i] + "}\n"

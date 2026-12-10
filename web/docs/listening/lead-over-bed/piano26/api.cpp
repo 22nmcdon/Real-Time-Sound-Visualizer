@@ -72,6 +72,7 @@ EXPORT(setSwitch) void setSwitch(int id, double v) {
     case 31: s.unison32 = i; break;       case 32: s.trimSplit = i; break;
     case 33: s.cutDb = v; break;          case 34: s.cutHz = v; break;         case 35: s.cutQ = v; break;
     case 36: s.a2Db = v; break;           case 37: s.a3Db = v; break;
+    case 38: s.ear = i; break;
     default: break;
   }
 }
@@ -92,13 +93,16 @@ int main(int argc, char** argv) {
   if (!init(fs, 0)) { std::fprintf(stderr, "init failed\n"); return 2; }
   if (argc > 7) { std::stringstream ss(argv[7]); std::string t; while (std::getline(ss, t, ',')) { const auto e = t.find('='); if (e != std::string::npos) setSwitch(std::atoi(t.substr(0, e).c_str()), std::atof(t.substr(e + 1).c_str())); } }
   std::ifstream in(argv[4]); std::string line;
+  std::vector<std::pair<double, std::pair<int, double>>> sw;   // round 33: "switch TIME ID VALUE", applied at the first block starting at or after TIME
   while (std::getline(in, line)) {
     std::istringstream ls(line); std::string first; if (!(ls >> first)) continue;
-    if (first == "pedal" || first == "soft" || first == "sost" || first == "damp") { double t, d; ls >> t >> d; addPedal(first == "soft" ? 1 : first == "sost" ? 2 : first == "damp" ? 3 : 0, t, d); }
+    if (first == "switch") { double t, v; int id; ls >> t >> id >> v; sw.push_back({t, {id, v}}); }
+    else if (first == "pedal" || first == "soft" || first == "sost" || first == "damp") { double t, d; ls >> t >> d; addPedal(first == "soft" ? 1 : first == "sost" ? 2 : first == "damp" ? 3 : 0, t, d); }
     else { double len; int key, vel; ls >> len >> key >> vel; addNote(std::atof(first.c_str()), len, key, vel); }
   }
   const long total = static_cast<long>(secs * fs); std::vector<float> all; all.reserve(static_cast<std::size_t>(total) * 2);
-  for (long done = 0; done < total;) { const int n = static_cast<int>(std::min<long>(block, total - done)); const float* o = process(n); all.insert(all.end(), o, o + 2 * n); done += n; }
+  for (long done = 0; done < total;) { for (const auto& e : sw) if (e.first <= static_cast<double>(done) / fs && e.first > static_cast<double>(done - block) / fs) setSwitch(e.second.first, e.second.second);
+    const int n = static_cast<int>(std::min<long>(block, total - done)); const float* o = process(n); all.insert(all.end(), o, o + 2 * n); done += n; }
   std::FILE* f = std::fopen(argv[5], "wb"); std::fwrite(all.data(), sizeof(float), all.size(), f); std::fclose(f);
   return 0;
 }

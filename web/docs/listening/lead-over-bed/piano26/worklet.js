@@ -89,8 +89,9 @@ if (typeof registerProcessor === "function") {
       this.engine = new StudyEngine(o.wasm, o.model, sampleRate, o.voices);
       this.headroom = o.raw ? null : new Headroom(sampleRate);
       for (const [id, v] of o.switches || []) this.engine.ex.setSwitch(id, v);
+      this.timed = []; this.frame = 0;   // round 33: scripted switches ("switch", time, id, value), each applied at the first block starting at or after its time
       for (const e of o.sequence || []) {   // a scripted sequence, in seconds, as the offline renderer reads one (the parity test)
-        if (e[0] === "note") this.engine.ex.addNote(e[1], e[2], e[3], e[4]); else this.engine.ex.addPedal(e[1], e[2], e[3]);
+        if (e[0] === "note") this.engine.ex.addNote(e[1], e[2], e[3], e[4]); else if (e[0] === "switch") this.timed.push(e); else this.engine.ex.addPedal(e[1], e[2], e[3]);
       }
       this.port.onmessage = (m) => this.queue.push(m.data);
       this.port.postMessage({ type: "ready", ok: this.engine.ok, log: this.engine.log });
@@ -116,6 +117,8 @@ if (typeof registerProcessor === "function") {
       let starts = 0;
       while (this.queue.length) { const m = this.queue[0]; if (m.type === "on" && starts >= 4) break; if (m.type === "on") starts++; this.apply(this.queue.shift()); }
       const out = outputs[0], n = out[0].length, t0 = this.clock();
+      for (const e of this.timed) if (e[1] <= this.frame / sampleRate && e[1] > (this.frame - n) / sampleRate) this.engine.ex.setSwitch(e[2], e[3]);
+      this.frame += n;
       const y = this.engine.process(n);
       if (y) { const L = out[0], R = out[1] || out[0]; if (this.headroom) this.headroom.run(y, n, L, R); else for (let i = 0; i < n; i++) { L[i] = y[2 * i]; R[i] = y[2 * i + 1]; } }
       const dt = this.clock() - t0; this.work += dt; this.blocks++; if (dt > 1000 * n / sampleRate) this.over++; if (dt > this.worst) this.worst = dt;

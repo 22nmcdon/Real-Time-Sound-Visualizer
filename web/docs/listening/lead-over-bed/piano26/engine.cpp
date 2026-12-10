@@ -96,6 +96,7 @@ struct Sw {
   double a2Db = 0, a3Db = 0;                 // round 32: A2's and A3's plain levels (dB), from the next note
   double roomSeed = 0;      // round 30: the room's tail drawn from this seed (0 the shipped one, which differs by point); at once, the room's sound so far let go
   double boardLoss = 1;     // round 29: the board's modes near 500-600 Hz given this many times their loss (a raised-cosine window, 380-760 Hz), each mode's power kept; at once
+  int ear = 0;              // round 33: which listening point is heard - 0 the one the engine was made at, 1 the other (player and audience swapped), crossfaded over 0.3 s; at once, notes sounding
   int hammer29 = 0;         // round 29: the hammer's felt from C6 up - 1 carried on from B5's (the research hammer's slope from C5 to B5), 2 that crossfaded into round 15's refit by G6; at the next note-on     // round 28: a diagnosis - each voice a unit impulse into the board at its key's place, so the render is the board-to-ear path
   int fix27 = 0;            // round 27: C5 and C#5 given their neighbours' (B4's and D5's, by a straight line): 1 the loudness trims, 2 the treble voicing, 4 the hammer; 8 their trim moved onto the fundamental (the proposed fix), 16 the board driven from B4's and D5's places (at once); the rest at the next note-on
 };
@@ -370,6 +371,108 @@ Gen engineRun(Ctl* ctl) {
                             room15.lpHz = room15.dec == 1 ? 20000.0 : room15.dec == 2 ? 9500.0 : 5500.0;   // (round 18: the tail at the full rate, rmdec=1, needs no guard) if (has("ceil=")) room15.ceilDb = std::atof(named("ceil=").c_str());
                             room15.make(fs, ls_, atPlayer ? 0x51ED270Bu : 0x2545F491u); } }
   }
+  // Round 33: the other listening point's ear, built from the same text as this one's (above), every name "_b".
+  const std::string micName_b = micName.rfind("player", 0) == 0 ? "aud" + micName.substr(6) : micName.rfind("aud", 0) == 0 ? "player" + micName.substr(3) : std::string();
+  std::vector<double> mLr_b, mLi_b, mRr_b, mRi_b;
+  if (!micName_b.empty()) { const auto t = table("mic_", micName_b); for (const auto& kv : t) { mLr_b.push_back(kv.second[0]); mLi_b.push_back(kv.second[1]); mRr_b.push_back(kv.second[2]); mRi_b.push_back(kv.second[3]); } }
+  // Where each listening point hears the lid and the underside (the research's geometry), and how far apart it hears the
+  // knock by key: the player most (a few dB, up to 0.4 ms), a close pair less, the audience barely.
+  piano11::Lid lidL_b, lidR_b; const bool lidOn_b = !lidName.empty();
+  if (lidOn_b) {
+    for (auto* l : { &lidL_b, &lidR_b }) {
+      l->state = lidName == "closed" ? piano11::Lid::Closed : lidName == "half" ? piano11::Lid::Half : piano11::Lid::Open;
+      // tables/lid_params.txt: a line a listening point (1 close or none, 2 player, 3 audience): lid delay (s), lid level (dB),
+      // spread (s), underside delay (s), underside level (dB), closed cavity (dB), rim shadow (dB), lid high pass (Hz),
+      // its stages, closed high shelf (dB, Hz).
+      const auto lp = table("lid_", "params"); const int row = micName_b.rfind("player", 0) == 0 ? 2 : micName_b.rfind("aud", 0) == 0 ? 3 : 1;
+      const auto it = lp.find(row);
+      if (it != lp.end()) { const auto& q = it->second; l->lidDelay = q[0]; l->lidLevel = q[1]; l->spread = q[2]; l->underDelay = q[3]; l->underLevel = q[4];
+        l->cavityDb = q[5]; l->shadowDb = q[6]; l->lidHpHz = q[7]; l->lidHpOrder = static_cast<int>(q[8]); l->hfClosedDb = q[9]; l->hfClosedHz = q[10]; }
+      // "bare": the lid's path with no lid and no underside (the rim's shadow kept), against which the lid's own comb is measured.
+      if (lidName == "bare") { l->lidLevel = -300; l->underLevel = -300; }
+      l->make(fs);
+    } }
+  const bool atAud_b = micName_b.rfind("aud", 0) == 0, atClose_b = micName_b.rfind("close", 0) == 0;
+  // Round 12's 1: the board's high band over "hb=" Hz at the listening points (piano12.h), each point's broad directivity gain
+  // ("hbd=" dB, the player -4 by default, the others 0) and, with "occ", the player's occlusion by register.
+  const bool highBand_b = has("hb=") && !mLr_b.empty(); const double hbHz_b = highBand_b ? std::atof(named("hb=").c_str()) : 0;
+  const bool atPlayer_b = micName_b.rfind("player", 0) == 0;
+  // Round 13's 3a ("aud6"): the audience's high band 6 dB under, as the player's.
+  // Round 15's 2 ("audg=dB"): the audience's high band at its own level, in place of round 13's 6 dB under.
+  const double hbG_b = std::pow(10.0, (has("hbd=") ? std::atof(named("hbd=").c_str()) : atPlayer_b ? -6.0 : (atAud_b && has("audg=")) ? std::atof(named("audg=").c_str()) : (atAud_b && has("+aud6")) ? -6.0 : 0.0) / 20);   // the player 6 dB under: the top of the research's 2 to 6, for its 4 kHz window
+  const bool occOn_b = has("+occ") && atPlayer_b;
+  // Round 13's 4 ("hbw="): the high band's side scaled, narrower than the board's random-sign side, for the mono fold.
+  const double hbW_b = has("hbw=") ? std::atof(named("hbw=").c_str()) : 1.0;
+  piano12::LR4 xlL_b, xlR_b, xhL_b, xhR_b; piano12::Occlusion occ_b;
+  // Round 15's 2 ("tilt=dB"): the point's high band tilted over 3 kHz (a shelf, both ears): the audience's up and the player's down,
+  // so that the player hears the treble under the audience at 4 kHz, as the research has it (5 to 12 dB) and round 14 did not.
+  piano14::Room14::Shelf tiltL_b, tiltR_b, tiltH_b; if (has("tilt=")) { const double td = std::atof(named(atAud_b ? "atilt=" : "ptilt=").c_str()); tiltL_b.make(fs, 3000, td, true); tiltR_b.make(fs, 3000, td, true); tiltH_b.make(fs, 3000, td, true); }
+  // ... and the undamped strings' ring with it: they radiate through the board, so the point hears their treble as it hears the board's
+  // (round 13's phrase took 65 of its 66 dB over 2 kHz at the player from them; unshaded, the player could not hear less of it).
+  if (highBand_b) { xlL_b.make(fs, hbHz_b, false); xlR_b.make(fs, hbHz_b, false); xhL_b.make(fs, hbHz_b, true); xhR_b.make(fs, hbHz_b, true); }
+  occ_b.make(fs);
+  const std::string lid12Name_b = named("lid12="); const bool lid12On_b = !lid12Name_b.empty();
+  piano12::Lid12 l12L_b, l12R_b;
+  if (lid12On_b) {
+    const auto lp = table("lid12_", "params"); const auto rg = table("lid12_", "res");
+    const int row = atPlayer_b ? 2 : atAud_b ? 3 : 1;
+    for (auto* l : { &l12L_b, &l12R_b }) {
+      l->state = lid12Name_b == "closed" ? piano12::Lid12::Closed : lid12Name_b == "half" ? piano12::Lid12::Half : lid12Name_b == "removed" ? piano12::Lid12::Removed : piano12::Lid12::Open;
+      const auto it = lp.find(row);
+      if (it != lp.end()) { const auto& q = it->second; l->imgLevel = q[0]; l->imgDelay = q[1]; l->spread = q[2]; l->shadowDb = q[3]; l->edgeHz = q[4]; l->edgeDb = q[5];
+        l->leakLoDb = q[6]; l->leakHiDb = q[7]; l->remK = q[8]; l->remHz = q[9]; l->underDelay = q[10]; l->underLevel = q[11]; }
+      const auto ig = rg.find(1); if (ig != rg.end()) for (int i = 0; i < piano12::Lid12::kRes && i < static_cast<int>(ig->second.size()); i++) l->resG[i] = ig->second[static_cast<std::size_t>(i)];
+      // Round 13's 3b: at the audience the image spread over 8 taps across 1 to 3.5 ms, so its ~240 Hz cancellation smears ("img8").
+      if (has("+img8") && atAud_b) { l->taps = 8; l->imgDelay = 0.00225; l->spread = 0.00125; }
+      l->make(fs);
+    }
+  }
+  const std::string roomName_b = named("room="); const bool roomOn_b = !roomName_b.empty() && (atPlayer_b || atAud_b);
+  piano13::Room13 room_b;
+  // Round 14's 3 ("rm14"): the same room_b through piano14.h's Room14 - cheaper, the floor in phase over 250 Hz, the ceiling's send moved.
+  const bool rm14_b = has("+rm14"); piano14::Room14 room14_b;
+  // Round 15's 4 ("rmdec=2"): the same studio through Room15, its tail at half the rate and low-passed at 9.5 kHz (piano15.h).
+  const bool rm15_b = rm14_b && has("rmdec="); piano15::Room15 room15_b; int ls30_b = 0; double seed30_b = 0;   // Round 30: the room_b again, from another seed
+  piano15::Room15 room15b_b; bool made31_b = false; double mv31_b = 0;   // Round 31: the second draw, for the moving listener
+  auto roomStep_b = [&](double x, double& L, double& R) {
+    if (rm15_b && !SW.roomMove) { room15_b.step(x, L, R); return; }   // the base's path first, as it was
+    if (rm15_b && made31_b) {   // Round 31: two draws, power-complementary weights swung at 0.4 Hz, so a held tone in one's notch is not in it for long
+      double aL = 0, aR = 0, bL = 0, bR = 0; room15_b.step(x, aL, aR); room15b_b.step(x, bL, bR);
+      mv31_b += 2 * 3.14159265358979323846 * 0.4 / fs; if (mv31_b > 2 * 3.14159265358979323846) mv31_b -= 2 * 3.14159265358979323846;
+      const double w = 0.5 - 0.5 * std::cos(mv31_b), ca = std::cos(w * 1.5707963267948966), cb = std::sin(w * 1.5707963267948966);
+      L += ca * aL + cb * bL; R += ca * aR + cb * bR; return; }
+    if (rm15_b) room15_b.step(x, L, R); else if (rm14_b) room14_b.step(x, L, R); else room_b.step(x, L, R); };
+  if (roomOn_b) {
+    const char* dir = std::getenv("PIANO10_TABLES");
+    TableIn rin(std::string(dir ? dir : "tables") + "/room_" + roomName_b + ".txt");
+    if (!rin) { std::fprintf(stderr, "no room %s\n", roomName_b.c_str()); co_return; }
+    const int pt = atPlayer_b ? 2 : 3; std::string line;
+    while (std::getline(rin, line)) {
+      std::istringstream ls(line); std::string kind; ls >> kind;
+      if (kind == "T") { int z; ls >> z >> room_b.T; }
+      else if (kind == "tail") { int q; double g; ls >> q >> g; if (q == pt) room_b.tailDb = g; }
+      else if (kind == "tap") { int q; piano13::Room13::Tap t; double gdb; ls >> q >> t.cls >> t.d >> gdb >> t.lpHz >> t.ild >> t.itd >> t.spread; t.g = std::pow(10.0, gdb / 20); if (q == pt) room_b.taps.push_back(t); }
+    }
+    const int ls_ = lid12Name_b == "half" ? 1 : lid12Name_b == "closed" ? 2 : lid12Name_b == "removed" ? 3 : 0;
+    room_b.make(fs, ls_, atPlayer_b ? 0x51ED270Bu : 0x2545F491u); ls30_b = ls_;
+    if (rm14_b) { room14_b.taps = room_b.taps; room14_b.T = room_b.T; room14_b.tailDb = room_b.tailDb; if (has("ceil=")) room14_b.ceilDb = std::atof(named("ceil=").c_str());
+                if (has("rmcls=")) room14_b.onlyCls = std::atoi(named("rmcls=").c_str()); room14_b.noTail = has("+rmnotail"); room14_b.noTaps = has("+rmnotaps"); if (has("tailx=")) room14_b.tailX = std::atof(named("tailx=").c_str()); if (has("tlp=")) room14_b.lpHz = std::atof(named("tlp=").c_str()); if (has("flx=")) room14_b.floorX = std::atof(named("flx=").c_str()); if (has("itds=")) room14_b.itdScale = std::atof(named("itds=").c_str());
+                room14_b.make(fs, ls_, atPlayer_b ? 0x51ED270Bu : 0x2545F491u);
+                if (rm15_b) { room15_b.taps = room_b.taps; room15_b.T = room_b.T; room15_b.tailDb = room_b.tailDb; room15_b.dec = std::atoi(named("rmdec=").c_str());
+                            room15_b.lpHz = room15_b.dec == 1 ? 20000.0 : room15_b.dec == 2 ? 9500.0 : 5500.0;   // (round 18: the tail at the full rate, rmdec=1, needs no guard) if (has("ceil=")) room15_b.ceilDb = std::atof(named("ceil=").c_str());
+                            room15_b.make(fs, ls_, atPlayer_b ? 0x51ED270Bu : 0x2545F491u); } }
+  }
+  // Round 33: the ears' stateful parts as made (silent), to put an ear back to before it is heard again.
+  const auto xlL0 = xlL, xlR0 = xlR, xhL0 = xhL, xhR0 = xhR, xlL0_b = xlL_b, xlR0_b = xlR_b, xhL0_b = xhL_b, xhR0_b = xhR_b;
+  const auto tiltL0 = tiltL, tiltR0 = tiltR, tiltH0 = tiltH, tiltL0_b = tiltL_b, tiltR0_b = tiltR_b, tiltH0_b = tiltH_b;
+  const auto occ0 = occ, occ0_b = occ_b; const auto l12L0 = l12L, l12R0 = l12R, l12L0_b = l12L_b, l12R0_b = l12R_b;
+  const auto room0 = room, room0_b = room_b; const auto room140 = room14, room140_b = room14_b; const auto room150 = room15, room150_b = room15_b;
+  auto earSilence = [&](int e) {
+    if (e == 0) { xlL = xlL0; xlR = xlR0; xhL = xhL0; xhR = xhR0; tiltL = tiltL0; tiltR = tiltR0; tiltH = tiltH0; occ = occ0; l12L = l12L0; l12R = l12R0; room = room0; room14 = room140; room15 = room150; }
+    else { xlL_b = xlL0_b; xlR_b = xlR0_b; xhL_b = xhL0_b; xhR_b = xhR0_b; tiltL_b = tiltL0_b; tiltR_b = tiltR0_b; tiltH_b = tiltH0_b; occ_b = occ0_b; l12L_b = l12L0_b; l12R_b = l12R0_b; room_b = room0_b; room14_b = room140_b; room15_b = room150_b; } };
+  // The ear now, its goal (switch 38), and the crossfade's weight on ear 1, stepped by earStep a sample (0.3 s end to end).
+  const bool ear33 = !mLr.empty() && mLr_b.size() == mLr.size() && !lidOn && (lid12On || !refl) && lid12On == lid12On_b && roomOn == roomOn_b;
+  int earGoal = 0; double earW = 0; const double earStep = 1.0 / (0.3 * fs);
   if (verb == "roomir") {
     // The listening point's response, lid and room, to an impulse in the board's sound (its direct and its own output alike), 0.6 s.
     std::vector<float> ir; const int nn = static_cast<int>(0.6 * fs);
@@ -645,7 +748,11 @@ Gen engineRun(Ctl* ctl) {
   std::size_t next = 0; std::vector<int> sounding;
   const auto t0 = std::chrono::steady_clock::now();
   for (long i = 0; ; i++) {
-    if (i == ctl->until) { co_yield 0; apply26(); if (SW.boardLoss != loss29) applyLoss29(SW.boardLoss); if (SW.roomMove && !made31 && rm15) { room15b = room15; room15b.make(fs, ls30, 3u); made31 = true; } if (SW.roomSeed != seed30 && rm15) { seed30 = SW.roomSeed; room15.make(fs, ls30, seed30 > 0 ? static_cast<uint32_t>(seed30) : (atPlayer ? 0x51ED270Bu : 0x2545F491u)); } }   // Round 26: the block is made; the next resumes here, with the switches as they now are (round 29: and the board's loss, when moved)
+    if (i == ctl->until) { co_yield 0; apply26();
+      if (ear33 && (SW.ear ? 1 : 0) != earGoal) {   // Round 33: the ear asked for; before any sample at once, else the incoming one put back to silence unless still heard
+        const int g = SW.ear ? 1 : 0;
+        if (i == 0) earW = g; else if (earW == (g ? 0.0 : 1.0)) earSilence(g);
+        earGoal = g; } if (SW.boardLoss != loss29) applyLoss29(SW.boardLoss); if (SW.roomMove && !made31 && rm15) { room15b = room15; room15b.make(fs, ls30, 3u); made31 = true; } if (SW.roomSeed != seed30 && rm15) { seed30 = SW.roomSeed; room15.make(fs, ls30, seed30 > 0 ? static_cast<uint32_t>(seed30) : (atPlayer ? 0x51ED270Bu : 0x2545F491u)); } }   // Round 26: the block is made; the next resumes here, with the switches as they now are (round 29: and the board's loss, when moved)
     const double t = i / fs;
     bool changed = false;
     while (nextPedal < pedals.size() && pedals[nextPedal].t <= t) {
@@ -822,6 +929,7 @@ Gen engineRun(Ctl* ctl) {
     }
     const double dry = hpDry.step(mono);
     double bl, br, M, S, knockM = 0, ownMono = 0;
+    double blB = 0, brB = 0; bool earFade = false; int earHeard = 0;   // Round 33
     if (e3) {
       double kl, kr;
       if (regions) { if (!rg) {
@@ -833,23 +941,47 @@ Gen engineRun(Ctl* ctl) {
       else board.step(0.7071 * mono, bl, br);
       const double ownL = bl, ownR = br;   // the board's own output, its radiated power law (round 12's high band)
       ownMono = 0.5 * (ownL + ownR);
-      if (!mLr.empty()) {
-        // Two virtual microphones: each mode heard at each by its own complex weight (plate11.py's Rayleigh integral over
-        // the plate's mode shapes), the quadrature part read from the resonator's other component.
-        double a = 0, b = 0; const auto& m = board.m;
-        for (std::size_t i = 0; i < m.size(); i++) { a += mLr[i] * m.zi[i] + mLi[i] * m.zr[i]; b += mRr[i] * m.zi[i] + mRi[i] * m.zr[i]; }
-        bl = a; br = b;
-        if (highBand) {
-          double hl = hbG * xhL.step(bite25 ? bite25G * 0.7071 * mono : ownL), hr = hbG * xhR.step(bite25 ? bite25G * 0.7071 * mono : ownR);
-          hl = tiltL.step(hl); hr = tiltR.step(hr);
-          if (hbW != 1) { const double mid = 0.5 * (hl + hr), side = 0.5 * (hl - hr); hl = mid + hbW * side; hr = mid - hbW * side; }   // round 13's 4
-          if (occOn) occ.shelf(hl, hr, occ.gain(regDrive));
-          bl = xlL.step(a) + hl; br = xlR.step(b) + hr;
-          if (SW.fillDb != 0) { bl = fill26L.step(bl); br = fill26R.step(br); }   // Round 28: the dip fill
-          for (int j = 0; j < n31; j++) { bl = f31L[j].step(bl); br = f31R[j].step(br); }   // Round 31: the bass fill
-          if (SW.cutDb != 0) { bl = cut32L.step(bl); br = cut32R.step(br); }   // Round 32: the cut
-        }
-      }
+      // Round 33: the ear (switch 38). Steady, the ear heard is computed alone, by its own text; crossfading, both, the other's into blB, brB.
+      auto earMic = [&](int e, double& bl, double& br) {
+        if (e == 0) {
+          if (!mLr.empty()) {
+            // Two virtual microphones: each mode heard at each by its own complex weight (plate11.py's Rayleigh integral over
+            // the plate's mode shapes), the quadrature part read from the resonator's other component.
+            double a = 0, b = 0; const auto& m = board.m;
+            for (std::size_t i = 0; i < m.size(); i++) { a += mLr[i] * m.zi[i] + mLi[i] * m.zr[i]; b += mRr[i] * m.zi[i] + mRi[i] * m.zr[i]; }
+            bl = a; br = b;
+            if (highBand) {
+              double hl = hbG * xhL.step(bite25 ? bite25G * 0.7071 * mono : ownL), hr = hbG * xhR.step(bite25 ? bite25G * 0.7071 * mono : ownR);
+              hl = tiltL.step(hl); hr = tiltR.step(hr);
+              if (hbW != 1) { const double mid = 0.5 * (hl + hr), side = 0.5 * (hl - hr); hl = mid + hbW * side; hr = mid - hbW * side; }   // round 13's 4
+              if (occOn) occ.shelf(hl, hr, occ.gain(regDrive));
+              bl = xlL.step(a) + hl; br = xlR.step(b) + hr;
+              if (SW.fillDb != 0) { bl = fill26L.step(bl); br = fill26R.step(br); }   // Round 28: the dip fill
+              for (int j = 0; j < n31; j++) { bl = f31L[j].step(bl); br = f31R[j].step(br); }   // Round 31: the bass fill
+              if (SW.cutDb != 0) { bl = cut32L.step(bl); br = cut32R.step(br); }   // Round 32: the cut
+            }
+          }
+        } else {
+          if (!mLr_b.empty()) {
+            // Two virtual microphones: each mode heard at each by its own complex weight (plate11.py's Rayleigh integral over
+            // the plate's mode shapes), the quadrature part read from the resonator's other component.
+            double a = 0, b = 0; const auto& m = board.m;
+            for (std::size_t i = 0; i < m.size(); i++) { a += mLr_b[i] * m.zi[i] + mLi_b[i] * m.zr[i]; b += mRr_b[i] * m.zi[i] + mRi_b[i] * m.zr[i]; }
+            bl = a; br = b;
+            if (highBand_b) {
+              double hl = hbG_b * xhL_b.step(bite25 ? bite25G * 0.7071 * mono : ownL), hr = hbG_b * xhR_b.step(bite25 ? bite25G * 0.7071 * mono : ownR);
+              hl = tiltL_b.step(hl); hr = tiltR_b.step(hr);
+              if (hbW_b != 1) { const double mid = 0.5 * (hl + hr), side = 0.5 * (hl - hr); hl = mid + hbW_b * side; hr = mid - hbW_b * side; }   // round 13's 4
+              if (occOn_b) occ_b.shelf(hl, hr, occ_b.gain(regDrive));
+              bl = xlL_b.step(a) + hl; br = xlR_b.step(b) + hr;
+            }
+          }
+        } };
+      earFade = ear33 && earW != earGoal;
+      if (earFade) { earW += earGoal ? earStep : -earStep; if (earW > 1) earW = 1; if (earW < 0) earW = 0; }
+      earHeard = earFade ? 0 : (earW >= 1 ? 1 : 0);
+      if (earFade) { blB = bl; brB = br; earMic(1, blB, brB); }
+      earMic(earHeard, bl, br);
       knockBoard.step(kn, kl, kr);
       double KS = 0;
       if (knockPan) { double kl2, kr2; knockBoardR.step(knR, kl2, kr2); const double KL = 0.5 * (kl + kr), KR = 0.5 * (kl2 + kr2); knockM = 0.5 * (KL + KR); KS = 0.5 * (KL - KR); }
@@ -871,26 +1003,41 @@ Gen engineRun(Ctl* ctl) {
       for (int k = 21; k <= 108; k++) liftByKey[static_cast<std::size_t>(k)] = std::max(pedalVal, sostKey[static_cast<std::size_t>(k)] ? 1.0 : 0.0);
       bank15.set(liftByKey, sounding);
     }
-    const double bankPart = bankOn ? bank15.step(0.5 * (bl + br) + knockM) : 0.0;
-    const double haloPart = tiltH.step(bankPart + (noHalo || SW.ringOff ? 0.0 : (t2 ? hk.step(0.5 * (bl + br)) : hl.step(0.5 * (bl + br))) + (sym ? bank.step(0.5 * (bl + br) + knockM) : 0.0)));
+    // Round 33: the ear's signal as the ring banks and the duplex hear it - this ear's, or both crossfaded (earG the other's share)
+    const double earG = earFade ? 0.5 - 0.5 * std::cos(piano::kPi * earW) : 0.0;
+    const double earIn = earFade ? (1 - earG) * (0.5 * (bl + br)) + earG * (0.5 * (blB + brB)) : 0.5 * (bl + br);
+    const double bankPart = bankOn ? bank15.step(earIn + knockM) : 0.0;
+    const double haloIn = bankPart + (noHalo || SW.ringOff ? 0.0 : (t2 ? hk.step(earIn) : hl.step(earIn)) + (sym ? bank.step(earIn + knockM) : 0.0));
+    const double haloPart = (earHeard == 1 ? tiltH_b : tiltH).step(haloIn), haloPartB = earFade ? tiltH_b.step(haloIn) : 0.0;
+    double MB = 0, SB = 0;   // Round 33: the other ear's mid and side, while crossfading: this ear's with its board sound swapped for the other's
+    if (earFade) { MB = M + 0.5 * ((blB + brB) - (bl + br)); SB = S + 0.5 * ((blB - brB) - (bl - br)); }
     const double boardM = M;
     const double halo26 = ringIn26 ? haloPart : 0.0;   // Round 26: the solos that leave the ring out
-    if (dryStudy) { M = gDry * dryPart + gBoard * (M + framePart + halo26 + (duplex && !SW.duplexOff ? dx.step(0.5 * (bl + br)) : 0.0)); }
-    else M += dryPart + framePart + halo26 + (duplex && !SW.duplexOff ? dx.step(0.5 * (bl + br)) : 0.0);
-    if (SW.solo == 4) { M = (dryStudy ? gBoard : 1.0) * haloPart; S = 0; }   // Round 26: the ring alone
+    const double dxPart = duplex && !SW.duplexOff ? dx.step(earIn) : 0.0, halo26B = ringIn26 ? haloPartB : 0.0;   // Round 33: stepped once
+    if (dryStudy) { M = gDry * dryPart + gBoard * (M + framePart + halo26 + dxPart); if (earFade) MB = gDry * dryPart + gBoard * (MB + framePart + halo26B + dxPart); }
+    else { M += dryPart + framePart + halo26 + dxPart; if (earFade) MB += dryPart + framePart + halo26B + dxPart; }
+    if (SW.solo == 4) { M = (dryStudy ? gBoard : 1.0) * haloPart; S = 0; MB = (dryStudy ? gBoard : 1.0) * haloPartB; SB = 0; }   // Round 26: the ring alone
     if (bound && mLr.empty() && !knockPan) { bound->read(M, S); S = bound->side(board); }   // with e3 the knock's board has no S to bound
     else if (bound && mLr.empty()) { const double ks = S - 0.5 * (bl - br); bound->read(M, S); S = bound->side(board) + ks; }
-    if (dryStudy) S *= gBoard;   // the side is the board's, recomputed by the bound, so scaled after it
+    if (dryStudy) { S *= gBoard; SB *= gBoard; }   // the side is the board's, recomputed by the bound, so scaled after it
     // The diagnostic solos: one part, everything else silent (the bound still reads the whole).
     if (soloDry) { M = dryPart; S = 0; }
     else if (soloBoard) { M = boardM + framePart; }
     else if (soloHalo) { M = haloPart; S = 0; }
     else if (soloKnock) { M = knockM + framePart; S = 0; }
-    if (lid12On) { const double L = l12L.step(M + S), R = l12R.step(M - S); M = 0.5 * (L + R); S = 0.5 * (L - R); }
+    if (lid12On && earHeard == 1) { const double L = l12L_b.step(M + S), R = l12R_b.step(M - S); M = 0.5 * (L + R); S = 0.5 * (L - R); }   // Round 33: the other ear's lid
+    else if (lid12On) { const double L = l12L.step(M + S), R = l12R.step(M - S); M = 0.5 * (L + R); S = 0.5 * (L - R); }
     else if (lidOn) { const double L = lidL.step(M + S), R = lidR.step(M - S); M = 0.5 * (L + R); S = 0.5 * (L - R); }
     else if (refl) rf.step(M, S);
-    if (roomOn && roomIn26) { double L = SW.solo == 5 ? 0.0 : M + S, R = SW.solo == 5 ? 0.0 : M - S; roomStep(ownMono, L, R); M = 0.5 * (L + R); S = 0.5 * (L - R); }   // Round 26
+    if (roomOn && roomIn26) { double L = SW.solo == 5 ? 0.0 : M + S, R = SW.solo == 5 ? 0.0 : M - S; if (earHeard == 1) roomStep_b(ownMono, L, R); else roomStep(ownMono, L, R); M = 0.5 * (L + R); S = 0.5 * (L - R); }   // Round 26
     else if (SW.solo == 5) { M = 0; S = 0; }
+    if (earFade) {   // Round 33: the other ear's lid and room, and the two crossfaded (a raised cosine, the banks' too)
+      if (lid12On) { const double L = l12L_b.step(MB + SB), R = l12R_b.step(MB - SB); MB = 0.5 * (L + R); SB = 0.5 * (L - R); }
+      if (roomOn && roomIn26) { double L = SW.solo == 5 ? 0.0 : MB + SB, R = SW.solo == 5 ? 0.0 : MB - SB; roomStep_b(ownMono, L, R); MB = 0.5 * (L + R); SB = 0.5 * (L - R); }
+      else if (SW.solo == 5) { MB = 0; SB = 0; }
+      M = (1 - earG) * M + earG * MB; S = (1 - earG) * S + earG * SB;
+      if (earW == earGoal) earSilence(earGoal ? 0 : 1);   // the ear let go, silent for when it is next heard
+    }
     ctl->out[static_cast<std::size_t>(i - ctl->from) * 2] = static_cast<float>((M + S) * 0.004);
     ctl->out[static_cast<std::size_t>(i - ctl->from) * 2 + 1] = static_cast<float>((M - S) * 0.004);
   }

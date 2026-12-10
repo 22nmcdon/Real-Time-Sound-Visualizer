@@ -24,7 +24,8 @@ h1{font-size:clamp(26px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:
 button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:8px 14px;min-height:40px;cursor:pointer}
 button:hover{border-color:var(--soft)}
 button.go{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600}
-.keys{position:relative;height:clamp(150px,22vw,230px);user-select:none;touch-action:none;margin-top:14px}
+.keyscroll{overflow-x:auto;margin-top:14px;padding-bottom:6px}
+.keys{position:relative;height:clamp(150px,18vw,210px);min-width:1040px;user-select:none;touch-action:none}
 .key{position:absolute;top:0;border:1px solid var(--rule);border-radius:0 0 5px 5px}
 .key.w{height:100%;background:var(--white);z-index:1}
 .key.b{height:62%;background:var(--black);z-index:2;border-color:var(--black)}
@@ -65,7 +66,7 @@ h2{font-size:18px;margin:0 0 10px}
     </div>
     <div class="status" id="status"><button class="go" id="start">Start the piano</button></div>
   </div>
-  <div class="keys" id="keys" aria-label="Piano keys, G3 to C7"></div>
+  <div class="keyscroll" id="keyscroll"><div class="keys" id="keys" aria-label="Piano keys, A0 to C8"></div></div>
   <div class="play">
     <label>Velocity <input type="range" id="vel" min="10" max="127" value="80"> <b id="velv">80</b></label>
     <span>Octave <b id="oct">C4</b> <button id="octdn" aria-label="Octave down">&minus;</button> <button id="octup" aria-label="Octave up">+</button></span>
@@ -132,7 +133,7 @@ const SW = [
   {k:"treble", g:"round", id:29, t:"Treble levels", p:"Still to hear from round 31. F#6 is 4 dB under its neighbours; this brings it up, and the second also eases the fall above C6 by 1 dB an octave. From the next note.", o:[["As is",0,"treble as is"],["F#6 up",1,"F#6 up"],["F#6 up, fall eased",2,"F#6 up, fall eased"]]},
   {k:"move", g:"round", id:30, t:"Room moving (for B6)", p:"Still to hear from round 31. Two versions of the room's reverb crossfaded slowly, as if you leaned a little, so a held note (B6) does not sit in one dip of it. Acts at once.", o:[["Still",0,"room still"],["Moving",1,"room moving"]]},
   {k:"solo", g:"view", id:15, t:"Hear", p:"The whole sound, or the string alone (where C5's knock is plainest).", o:[["Whole",0,"whole"],["String only",1,"string only"]]},
-  {k:"point", g:"view", t:"Listening point", p:"At the keys, or ten metres out. Changing it starts a new instrument (sounding notes stop).", o:[["Player","playerR","player"],["Audience","audR","audience"]]},
+  {k:"point", g:"view", t:"Listening point", p:"At the keys, or ten metres out. Changing it crossfades over 0.3 s; notes and the pedal's ring keep sounding.", o:[["Player","playerR","player"],["Audience","audR","audience"]]},
 ];
 const state = {}; SW.forEach(s => state[s.k] = s.o ? s.o[s.d || 0][1] : s.r[2]);
 const BASE = {...state};
@@ -164,28 +165,32 @@ function send(s) {
   if (COMPOSITE[s.k]) { for (const [k, by] of Object.entries(COMPOSITE)) for (const id of new Set(Object.values(by).flat().map(x => x[0]))) if (!by[state.point].some(x => x[0] === id)) node.port.postMessage({type:"switch", id, value: id === 34 ? 220 : id === 35 ? 8 : id === 20 ? 540 : id === 21 ? 4 : 0}); compositeSwitches().forEach(([id, value]) => node.port.postMessage({type:"switch", id, value})); }
   else if (s.id !== undefined) node.port.postMessage({type:"switch", id:s.id, value:state[s.k]});
 }
-function allSwitches() { return BASE_SW.concat(SW.filter(s => s.id !== undefined).map(s => [s.id, state[s.k]]), compositeSwitches()); }
-function model() { return MODEL.replace("mic=playerR", "mic=" + state.point); }
+function allSwitches() { return BASE_SW.concat(SW.filter(s => s.id !== undefined).map(s => [s.id, state[s.k]]), compositeSwitches(), [earSwitch()]); }
+// Round 33: the engine is always made at the player and hears the audience through its second ear (switch 38), so changing the point
+// crossfades over 0.3 s while notes sound instead of starting a new engine.
+function model() { return MODEL; }
+const earSwitch = () => [38, state.point === "audR" ? 1 : 0];
 const onInput = e => {
   const s = SW.find(x => x.k === e.target.name || x.k === e.target.id); if (!s) return;
   state[s.k] = s.o ? s.o[+e.target.value][1] : +e.target.value;
-  if (s.k === "point") { if (node) node.port.postMessage({type:"engine", model:model(), switches:allSwitches()}); }
+  if (s.k === "point") { if (node) { const [id, value] = earSwitch(); node.port.postMessage({type:"switch", id, value}); } }
   else send(s);
   show();
 };
 grid.addEventListener("input", onInput); grid2.addEventListener("input", onInput);
-$("reset").onclick = () => { const was = state.point; Object.assign(state, BASE); SW.forEach(send); if (node && was !== state.point) node.port.postMessage({type:"engine", model:model(), switches:allSwitches()}); show(); };
+$("reset").onclick = () => { Object.assign(state, BASE); SW.forEach(send); if (node) { const [id, value] = earSwitch(); node.port.postMessage({type:"switch", id, value}); } show(); };
 $("copy").onclick = async () => { try { await navigator.clipboard.writeText($("line").textContent); $("copy").textContent = "Copied"; } catch (e) { $("copy").textContent = "Select and copy"; } setTimeout(() => $("copy").textContent = "Copy", 1500); };
 show();
 
-// the keys, G3 to C7
-const LO = 55, HI = 96, NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"], isB = k => [1,3,6,8,10].includes(k % 12);
+// the keys, A0 to C8 (round 33: every key; the strip scrolls in its own box where the window is narrow, opened at C4)
+const LO = 21, HI = 108, NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"], isB = k => [1,3,6,8,10].includes(k % 12);
 const whites = []; for (let k = LO; k <= HI; k++) if (!isB(k)) whites.push(k);
 const kb = $("keys"), W = 100 / whites.length;
 kb.innerHTML = Array.from({length: HI - LO + 1}, (_, i) => LO + i).map(k => {
   if (!isB(k)) { const x = whites.indexOf(k) * W; return `<div class="key w" data-k="${k}" style="left:${x}%;width:${W}%">${k % 12 === 0 ? `<span>C${k / 12 - 1}</span>` : ""}</div>`; }
   const x = (whites.indexOf(k - 1) + 1) * W - W * 0.3; return `<div class="key b" data-k="${k}" style="left:${x}%;width:${W * 0.6}%"></div>`;
 }).join("");
+{ const sc = $("keyscroll"); sc.scrollLeft = (whites.indexOf(60) * W / 100) * kb.scrollWidth - sc.clientWidth / 2; }
 const down = new Map();   // key -> what holds it (pointer, letter, midi)
 function lit(k, on) { const el = kb.querySelector(`[data-k="${k}"]`); if (el) el.classList.toggle("on", on); }
 function noteOn(k, v, who) { if (!node || down.has(k)) return; down.set(k, who); lit(k, true); node.port.postMessage({type:"on", key:k, vel:v}); }
@@ -202,8 +207,9 @@ const LOWER = "zsxdcvgbhnjm,l.;/", UPPER = "q2w3er5t6y7ui9o0p[=]";
 let base = 60, sustain = false, soft = false;
 $("vel").oninput = () => $("velv").textContent = $("vel").value;
 const octShow = () => $("oct").textContent = "C" + (base / 12 - 1);
-$("octdn").onclick = () => { base = Math.max(36, base - 12); octShow(); };
-$("octup").onclick = () => { base = Math.min(84, base + 12); octShow(); };
+// Round 33: C0 to C7, so the lower row reaches A0 (its N) and the upper row C8 (its Q); keys outside A0 to C8 play nothing
+$("octdn").onclick = () => { base = Math.max(12, base - 12); octShow(); };
+$("octup").onclick = () => { base = Math.min(96, base + 12); octShow(); };
 function keyOf(c) { let i = LOWER.indexOf(c); if (i >= 0) return base + i; i = UPPER.indexOf(c); if (i >= 0 && c !== "=") return base + 12 + i; return -1; }
 function setSustain(v) { sustain = v > 0.5; $("ped").classList.toggle("on", sustain); if (node) node.port.postMessage({type:"pedal", value:v}); }
 function setSoft(on) { soft = on; $("soft").classList.toggle("on", on); if (node) node.port.postMessage({type:"soft", on}); }

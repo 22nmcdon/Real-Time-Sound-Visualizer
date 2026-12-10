@@ -10,7 +10,25 @@ const fs = require("fs");
   const page = await browser.newPage();
   const errors = []; page.on("pageerror", e => errors.push(String(e))); page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
   await page.goto(url);
-  if (mode === "parity") {
+  if (mode === "page") {
+    // Round 33: the page as the owner plays it - every message it posts to the engine recorded, the real keys and controls used.
+    await page.evaluate(() => { window.__sent = []; const post = MessagePort.prototype.postMessage;
+      MessagePort.prototype.postMessage = function (m, ...r) { try { if (m && m.type) window.__sent.push(JSON.parse(JSON.stringify(m))); } catch (e) {} return post.call(this, m, ...r); }; });
+    await page.click("#start"); await page.waitForFunction(() => /Hz/.test(document.getElementById("status").textContent), null, { timeout: 60000 });
+    const sent = async () => { const m = await page.evaluate(() => window.__sent.splice(0)); return m.filter(x => x.type !== "stats"); };
+    const out = {}; await sent();
+    for (let i = 0; i < 9; i++) await page.click("#octdn");
+    await page.keyboard.down("n"); await page.waitForTimeout(150); await page.keyboard.up("n"); out.lowKey = await sent();
+    for (let i = 0; i < 9; i++) await page.click("#octup");
+    await page.keyboard.down("q"); await page.waitForTimeout(150); await page.keyboard.up("q"); out.highKey = await sent();
+    for (const k of [21, 108]) { const el = await page.$(`[data-k="${k}"]`); if (!el) { out["screen" + k] = []; continue; } await el.scrollIntoViewIfNeeded(); const b = await el.boundingBox();
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height * 0.8); await page.mouse.down(); await page.waitForTimeout(150); await page.mouse.up(); out["screen" + k] = await sent(); }
+    for (let i = 0; i < 9; i++) await page.click("#octdn"); for (let i = 0; i < 4; i++) await page.click("#octup");   // C4 again
+    await page.keyboard.down("z"); await page.waitForTimeout(300); await sent();
+    await page.click('label:has(#point-1)');   // the audience, by the real control
+    await page.waitForTimeout(600); out.pointChange = await sent(); await page.keyboard.up("z"); out.after = await sent();
+    console.log(JSON.stringify(out));
+  } else if (mode === "parity") {
     for (const job of spec.jobs) {
       const data = await page.evaluate(async ({ job, model }) => {
         const bytes = await (await fetch("piano.wasm")).arrayBuffer();
