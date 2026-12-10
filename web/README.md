@@ -9824,3 +9824,34 @@ round very fast, clicked. `heldunder.py` (the core's pieces) is the check. What 
   of a float for equality with 1 as a stand-in for "which case is this" is worth looking at twice.
 - Mono and Poly never take this path and are the same to the bit with the fix; so are Dyad's detached and
   legato passages, where the old upper note never becomes the lower one.
+
+## The clicks left from 7 to 9 Dec, measured (10 Dec)
+
+The two items 7 Dec's session left: the bass FM band, and clicks in the old library (`library-p8f.json`)
+in Mono and Dyad. Every one of the library's 267 sounds and the base was played in Mono, Dyad and Poly on
+`strikeover.py`'s five passages and read three ways (both-ways, above 15 kHz, 4 to 15 kHz): 4,020 runs, about
+15 minutes on four cores. What it found:
+
+- **One fault, in the handover up** (`ratiohandover.py`): a key struck under a lone note in Dyad crossfaded
+  the lone note out of the left from the right's phase, which is the left's to the bit until a route moves
+  the ratio. Four runs of 4,020 (Pendulums bent by the light 0.97, Tumbling 0.41, Jitter 0.37, The fifth
+  detunes itself 0.15, against Poly's 0.0023 to 0.0075); fixed, they read 0.0005 to 0.0007 at the keys
+  struck, and the other 4,016 runs are the same to the bit. **Two values that are equal "by construction"
+  stop being equal the moment anything is routed onto one of them;** grep for the substitution before
+  trusting it.
+- **The bass FM band was already rounded on 8 Dec.** Bass under the felt piano reads 0.0004 on the both-ways
+  measure in Mono and Dyad (0.0057 on the straight walk), under Poly's 0.0016. Left: one millisecond of
+  0.0033 in 4 to 15 kHz, over that band's bound of 0.003, on one legato note whose velocity falls from 96 to
+  50 - the Key route moving the FM index over one block while the level the velocity also moves glides over
+  10 ms. A walk of four blocks takes it away, but slows every held route on every sound, the bark's own
+  Envelope route included, so it waits for the owner.
+- **Leaps and lines with an interval in Mono, through the Picture's fold.** Sounds with a fixed interval
+  (Ringing, the harmonograph family, Ping-pong) read two or three times Poly's figure (0.005 to 0.013) on
+  Mono lines, 1.5 to 3 ms into each 2 ms slide of the pitch; at Picture nought they read nothing (0.0006),
+  and the timebase and just intonation change nothing. It is the slide through a fold that 8 Dec crossfaded
+  for leaps past an octave only. An equal-power crossfade eased at its ends was tried for the leaps and is
+  no better (worse on Dyad's overlapping lines, being steeper in its middle).
+- **What the library reads that is the sound:** Sample and hold, Random sparkle and Jitter step by design;
+  Eight-bit, Crushed saw, Pixels and Square lattice are crushed; Wavefolder, Velocity folds and the other
+  fold-routed sounds' leaps are two notes crossfading inside one fold (`clicks.py`'s docstring); the split
+  sounds forced into Mono are a state the face cannot make (Two hands is Poly's).
