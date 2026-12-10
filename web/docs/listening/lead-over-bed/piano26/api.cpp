@@ -75,6 +75,7 @@ EXPORT(setSwitch) void setSwitch(int id, double v) {
     case 38: s.ear = i; break;
     case 39: s.bridge33 = i; break;
     case 40: s.boardLow33 = i; break;
+    case 41: piano2::Voice::bridgeN33 = v > 0 ? v : 3.0; break;   // round 33, a diagnosis: the new bridge's corner, times the fundamental (3 unless given), from the next note
     default: break;
   }
 }

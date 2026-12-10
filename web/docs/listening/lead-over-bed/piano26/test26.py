@@ -378,6 +378,56 @@ def point(url):
     finally:
         os.remove(old)
 
+def round33():
+    """Round 33's sound (piano33/measure33.py's measures; the switches 39, the bridge, and 40, the board's low modes):
+      - Two stages: with the bridge at rung 2 (the candidate) every key from A0 to C4 decays faster early (0.05-0.5 s) than late (2-4 s), by
+        half again at least, read from the voices' raw bridge force (solo 6). Null: the base, whose bass has one slope, fails at most of them.
+      - No step across C#3-G3: the held decay (0.3-1.5 s, the review's window) changes by at most a quarter between neighbours from C3 to A3.
+        Null: the base, whose rate quadruples there, steps by more.
+      - The upper partials keep their fall: partials 8 to 12 against Bensa's (round 10's measure) at A0-C3, the candidate's within 0.67 to
+        1.5 of the base's (the median). Null: the same bridge without its fall in frequency (switch 41's corner at 1000 times the
+        fundamental, the resistive bridge round 10 rejected) is over 1.5.
+      - The board (rung 2): C5's boom in the string solo falls by 15 dB or more while its bright attack moves under 1 dB; staccato C1, D#1, C2
+        and D#2's hum falls by 8 dB or more. Nulls: the boom measure sees 40 ms to 300 ms of 250 Hz laid on the base (it rises), and the hum
+        measure reads a note held through its window as loud (over -10 dB).
+      - The 220/245/258 Hz cluster at the player is reported, before and after, not held: the review's 6-8 dB is not reached (measure33.json).
+      - measure33's own nulls (ISO 226's anchors, the loudness of 100 Hz against 1 kHz, the decay measure on synthetic one- and two-stage
+        envelopes)."""
+    sys.path.insert(0, os.path.join(LOB, "piano33")); import measure33 as M
+    try: M.nulls(); check("round 33: measure33's nulls", True, "ISO 226, loudness, decay")
+    except AssertionError as e: check("round 33: measure33's nulls", False, str(e)[:200])
+    keys = list(range(21, 61)); cand = M.BASE + ",39=2"
+    d1 = {k: M.decay(k, cand) for k in keys}; d0 = {k: M.decay(k) for k in keys}
+    bad1 = [M.nm(k) for k in keys if not d1[k]["early"] < 1.5 * d1[k]["late"]]; bad0 = [M.nm(k) for k in keys if not d0[k]["early"] < 1.5 * d0[k]["late"]]
+    check("round 33: two stages at every key A0-C4 with the bridge at rung 2", not bad1, "failing: %s" % bad1)
+    check("round 33 null: the base fails at most of them", len(bad0) > len(keys) // 2, "%d of %d fail" % (len(bad0), len(keys)))
+    step = lambda d: max(max(abs(d[k]["held"]), abs(d[k + 1]["held"])) / min(abs(d[k]["held"]), abs(d[k + 1]["held"])) for k in range(48, 57))
+    check("round 33: no step in the held decay C3-A3 (neighbours within a quarter)", step(d1) <= 1.25, "largest neighbour ratio %.2f" % step(d1))
+    check("round 33 null: the base steps by more", step(d0) > 1.25, "largest neighbour ratio %.2f" % step(d0))
+    up = [(M.upper(k, cand), M.upper(k), M.upper(k, cand + ",41=1000")) for k in (21, 24, 28, 31, 33, 36, 40, 43, 45, 48)]
+    up = [u for u in up if all(x and x > 0 for x in u)]; r1 = float(np.median([a / b for a, b, _ in up])); rn = float(np.median([c / b for _, b, c in up]))
+    check("round 33: the upper partials keep their fall (the candidate over the base, median)", 0.67 <= r1 <= 1.5, "%.2f over %d keys" % (r1, len(up)))
+    check("round 33 null: the resistive bridge (no fall in frequency) is over 1.5", rn > 1.5, "%.2f" % rn)
+    b0, b2 = M.knock(M.MODEL, 72), M.knock(M.MODEL, 72, M.BASE + ",40=2")
+    check("round 33: the board takes C5's boom down 15 dB or more", b0["boom"] - b2["boom"] >= 15, "%.1f to %.1f dB" % (b0["boom"], b2["boom"]))
+    check("round 33: ... and leaves its bright attack within 1 dB", abs(b2["bright"] - b0["bright"]) < 1, "%.1f to %.1f dB" % (b0["bright"], b2["bright"]))
+    x = M.run(M.MODEL, ["0.1 1.0 72 80\n"], 1.3, M.BASE + ",15=1").mean(1); t = np.arange(len(x)) / M.FS; w = (t > 0.14) & (t < 0.4)
+    x[w] += 0.02 * np.sin(2 * np.pi * 250 * t[w]); i0 = int(0.1 * M.FS)
+    def boom_of(x):
+        P = lambda seg, lo, hi: 10 * np.log10((np.abs(np.fft.rfft(seg * np.hanning(len(seg)), 1 << 16)) ** 2 / len(seg))[(np.fft.rfftfreq(1 << 16, 1 / M.FS) >= lo) & (np.fft.rfftfreq(1 << 16, 1 / M.FS) < hi)].sum() + 1e-30)
+        return P(x[i0 + int(0.04 * M.FS):i0 + int(0.3 * M.FS)], 20, 0.7 * M.hz(72)) - P(x[i0 + int(0.2 * M.FS):i0 + int(0.4 * M.FS)], 0.9 * M.hz(72), 20000)
+    check("round 33 null: the boom measure sees 250 Hz laid on the base", boom_of(x) > b0["boom"] + 10, "%.1f against %.1f dB" % (boom_of(x), b0["boom"]))
+    for k in (24, 27, 36, 39):
+        h0, h2 = M.hum(M.MODEL, k), M.hum(M.MODEL, k, M.BASE + ",40=2")
+        check("round 33: the board takes the hum after a staccato %s down 8 dB or more" % M.nm(k), h0 - h2 >= 8, "%.1f to %.1f dB" % (h0, h2))
+    xh = M.run(M.MODEL, ["0.1 1.9 24 80\n"], 2.0).mean(1); i0, r = int(0.1 * M.FS), int(0.22 * M.FS)
+    held = 10 * np.log10(np.mean(xh[r + int(0.3 * M.FS):r + int(1.3 * M.FS)] ** 2)) - 10 * np.log10(np.mean(xh[i0:i0 + int(0.1 * M.FS)] ** 2))
+    check("round 33 null: the hum measure reads a held C1 as loud", held > -10, "%.1f dB" % held)
+    RESULTS["_round33_cluster"] = {"base": M.cluster(M.MODEL), "board 2": M.cluster(M.MODEL, M.BASE + ",40=2")}
+    print("     the cluster at the player (reported, not held):", RESULTS["_round33_cluster"], flush=True)
+    RESULTS["_round33_native_cost"] = {"base idle": M.cost(M.BASE, 0), "base 16": M.cost(M.BASE, 16), "candidate idle": M.cost(M.BASE + ",39=2,40=2", 0), "candidate 16": M.cost(M.BASE + ",39=2,40=2", 16)}
+    print("     native cost, per cent of a core (reported, not held):", {k: round(v, 1) for k, v in RESULTS["_round33_native_cost"].items()}, flush=True)
+
 def cost(url):
     heavy = [[0, 1], [3, 1], [11, 0.501]]
     runs = [{"voices": 0, "seconds": 30, "label": "idle"}] + [{"voices": v, "seconds": 30, "label": "base"} for v in (8, 16, 32)] + [
@@ -396,7 +446,7 @@ def cost(url):
 
 def main():
     url = serve()
-    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); round30(); round31(); round32(); parity(url); headroom(url); point(url); RESULTS["_cost"] = cost(url)
+    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); round30(); round31(); round32(); parity(url); headroom(url); point(url); round33(); RESULTS["_cost"] = cost(url)
     json.dump(RESULTS, open(os.path.join(HERE, "test26.json"), "w"), indent=1, default=float)
     print("%d checks, %d failed" % (len([k for k in RESULTS if not k.startswith("_")]), len(FAILS)))
     sys.exit(1 if FAILS else 0)
