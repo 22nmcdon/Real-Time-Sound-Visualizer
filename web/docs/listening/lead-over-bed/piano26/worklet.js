@@ -44,6 +44,41 @@ class StudyEngine {
   }
 }
 
+// Round 33: headroom. The engine has no output stage of its own, and a forte chord peaks over full scale (ten notes at v127 with the
+// pedal, +10 dBFS at the player and up to +18 at the audience, natively), so the page clipped hard. Everything the page plays passes a
+// fixed gain of a half (-6 dB, a power of two so it is exact and parity can still be to the bit) and then a peak limiter whose ceiling
+// is -1 dBFS. The limiter looks 64 samples ahead: the gain each sample needs (the ceiling over the louder channel's level, or one) goes
+// through a running minimum over 64 samples, is let back up over about 150 ms, and is smoothed by a 64-sample mean; the sound is delayed
+// 63 samples to meet it. Every sample inside a peak's window gets at most the gain that peak needs, so the mean does too and the
+// ceiling holds at every peak, with no step in the gain. Where nothing needs it the gain is one exactly (a mean of ones), so the page
+// plays the engine's output times a half to the bit, 63 samples (1.4 ms at 44.1 kHz) late. It acts only on loud chords: a four-note
+// chord at v100 at the player peaks near -6 dBFS after the half. A limiter was chosen over a larger fixed cut, which would have left a
+// single mf note near -35 dBFS.
+class Headroom {
+  constructor(sampleRate, gain = 0.5, ceiling = 0.8913, look = 64, release = 0.15) {
+    this.gain = gain; this.ceil = ceiling; this.W = look; this.up = 1 - Math.exp(-1 / (release * sampleRate));
+    this.dL = new Float64Array(look); this.dR = new Float64Array(look); this.req = new Float64Array(look); this.r = new Float64Array(look);
+    this.i = 0; this.held = 1; this.sum = look; this.r.fill(1); this.req.fill(1); this.least = 1;
+  }
+  // y: interleaved stereo, n frames; L and R the outputs
+  run(y, n, L, R) {
+    const W = this.W, g = this.gain, c = this.ceil;
+    let s = 0; for (let j = 0; j < W; j++) s += this.r[j]; this.sum = s;   // summed afresh each block, so no drift keeps the gain off one
+    for (let k = 0; k < n; k++) {
+      const l = y[2 * k] * g, r = y[2 * k + 1] * g, a = Math.max(Math.abs(l), Math.abs(r)), need = a > c ? c / a : 1;
+      const i = this.i;
+      this.dL[i] = l; this.dR[i] = r; this.req[i] = need;
+      let m = 1; for (let j = 0; j < W; j++) if (this.req[j] < m) m = this.req[j];   // the least gain over the window
+      const h = m < this.held ? m : this.held + (m - this.held) * this.up; this.held = h > 1 - 1e-9 ? 1 : h;
+      this.sum += this.held - this.r[i]; this.r[i] = this.held;
+      const gain = this.sum === W ? 1 : this.sum / W; if (gain < this.least) this.least = gain;
+      this.i = (i + 1) % W;
+      // the oldest sample in the delay line is the one W - 1 samples before the newest (i + 1 is overwritten next)
+      const o = this.i; L[k] = this.dL[o] * gain; R[k] = this.dR[o] * gain;
+    }
+  }
+}
+
 if (typeof registerProcessor === "function") {
   class StudyPiano extends AudioWorkletProcessor {
     constructor(options) {
@@ -52,6 +87,7 @@ if (typeof registerProcessor === "function") {
       this.voices = o.voices; this.model = o.model; this.queue = []; this.work = 0; this.blocks = 0; this.over = 0; this.worst = 0;
       this.clock = typeof performance !== "undefined" && performance.now ? () => performance.now() : () => Date.now();
       this.engine = new StudyEngine(o.wasm, o.model, sampleRate, o.voices);
+      this.headroom = o.raw ? null : new Headroom(sampleRate);
       for (const [id, v] of o.switches || []) this.engine.ex.setSwitch(id, v);
       for (const e of o.sequence || []) {   // a scripted sequence, in seconds, as the offline renderer reads one (the parity test)
         if (e[0] === "note") this.engine.ex.addNote(e[1], e[2], e[3], e[4]); else this.engine.ex.addPedal(e[1], e[2], e[3]);
@@ -81,11 +117,11 @@ if (typeof registerProcessor === "function") {
       while (this.queue.length) { const m = this.queue[0]; if (m.type === "on" && starts >= 4) break; if (m.type === "on") starts++; this.apply(this.queue.shift()); }
       const out = outputs[0], n = out[0].length, t0 = this.clock();
       const y = this.engine.process(n);
-      if (y) { const L = out[0], R = out[1] || out[0]; for (let i = 0; i < n; i++) { L[i] = y[2 * i]; R[i] = y[2 * i + 1]; } }
+      if (y) { const L = out[0], R = out[1] || out[0]; if (this.headroom) this.headroom.run(y, n, L, R); else for (let i = 0; i < n; i++) { L[i] = y[2 * i]; R[i] = y[2 * i + 1]; } }
       const dt = this.clock() - t0; this.work += dt; this.blocks++; if (dt > 1000 * n / sampleRate) this.over++; if (dt > this.worst) this.worst = dt;
       return true;
     }
   }
   registerProcessor("study-piano", StudyPiano);
 }
-if (typeof module !== "undefined") module.exports = { StudyEngine };
+if (typeof module !== "undefined") module.exports = { StudyEngine, Headroom };

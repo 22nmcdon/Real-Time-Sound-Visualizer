@@ -17,7 +17,7 @@ const fs = require("fs");
         const frames = Math.round(job.seconds * 44100), ctx = new OfflineAudioContext(2, frames, 44100);
         await ctx.audioWorklet.addModule("worklet.js");
         const node = new AudioWorkletNode(ctx, "study-piano", { numberOfInputs: 0, outputChannelCount: [2],
-          processorOptions: { wasm: bytes, model: job.model || model, voices: 0, switches: job.switches || [], sequence: job.sequence } });
+          processorOptions: { wasm: bytes, model: job.model || model, voices: 0, switches: job.switches || [], sequence: job.sequence, raw: !!job.raw } });
         let err = null; node.onprocessorerror = e => { err = String(e.message || e); };
         node.connect(ctx.destination);
         const buf = await ctx.startRendering(), L = buf.getChannelData(0), R = buf.getChannelData(1), out = new Float32Array(2 * frames);

@@ -81,8 +81,8 @@ def parity(url):
     jobs = []
     for pt, model in (("player", MODEL), ("audience", AUD)):
         for name, (n, p, secs) in SEQ.items():
-            jobs.append({"name": "%s-%s" % (name, pt), "model": model, "seconds": secs, "sequence": [["note", *x] for x in n] + [["pedal", 0, t, v] for _, t, v in p]})
-    n, p, secs = SEQ["mid"]; jobs.append({"name": "null-player", "model": MODEL, "seconds": secs, "switches": [[4, 1]], "sequence": [["note", *x] for x in n]})
+            jobs.append({"name": "%s-%s" % (name, pt), "model": model, "seconds": secs, "raw": True, "sequence": [["note", *x] for x in n] + [["pedal", 0, t, v] for _, t, v in p]})
+    n, p, secs = SEQ["mid"]; jobs.append({"name": "null-player", "model": MODEL, "seconds": secs, "raw": True, "switches": [[4, 1]], "sequence": [["note", *x] for x in n]})
     browser(url, "parity", {"model": MODEL, "jobs": jobs}, TMP)
     for j in jobs:
         w = np.fromfile(os.path.join(TMP, j["name"] + ".f32"), np.float32).reshape(-1, 2).astype(np.float64)
@@ -285,6 +285,33 @@ def round32():
                      ("every attack at the smooth trim", "32=4"), ("the cut", "33=-12,34=219.9,35=25"), ("A2's level", "36=3"), ("A3's level", "37=3")):
         x = api(MODEL, n, [], 2.0, base + "," + sw); check("switch moves the sound: %s" % name, db(x - x0, x0) > -100, "difference %.1f dB" % db(x - x0, x0))
 
+BASE33 = [[24, 2], [28, 2]]
+LOUD = [60, 64, 67, 72, 76, 79, 84, 88, 91, 96]   # ten notes over C4-C7: natively at v127 under the pedal +10.8 dBFS at the player, +17.8 at the audience
+def headroom(url):
+    """Round 33's headroom (worklet.js's Headroom), on the page's own path (the worklet as the page makes it, the base's switches sent):
+    a fortissimo pedalled chord of ten notes must peak under 0 dBFS at both points, and where nothing needs limiting the page must play
+    the engine times a half, 63 samples late, to a float32 step at the peak. Nulls: the same chord on the raw path (the engine as it was
+    played until round 33) must go over 0 dBFS; and the raw path must not read as the half."""
+    jobs = []
+    for pt, model in (("player", MODEL), ("audience", AUD)):
+        seq = [["pedal", 0, 0.05, 1.0]] + [["note", 0.1, 2.5, k, 127] for k in LOUD]
+        jobs.append({"name": "loud-%s" % pt, "model": model, "seconds": 3.0, "switches": BASE33, "sequence": seq})
+        jobs.append({"name": "loudraw-%s" % pt, "model": model, "seconds": 3.0, "switches": BASE33, "raw": True, "sequence": seq})
+    n, p, secs = SEQ["mid"]; seq = [["note", *x] for x in n]
+    jobs.append({"name": "quiet-player", "model": MODEL, "seconds": secs, "switches": BASE33, "sequence": seq})
+    jobs.append({"name": "quietraw-player", "model": MODEL, "seconds": secs, "switches": BASE33, "raw": True, "sequence": seq})
+    browser(url, "parity", {"model": MODEL, "jobs": jobs}, TMP)
+    rd = lambda nm: np.fromfile(os.path.join(TMP, nm + ".f32"), np.float32).reshape(-1, 2).astype(np.float64)
+    for pt in ("player", "audience"):
+        pk = 20 * np.log10(np.abs(rd("loud-" + pt)).max()); raw = 20 * np.log10(np.abs(rd("loudraw-" + pt)).max())
+        check("headroom: ten notes ff under the pedal peak under 0 dBFS on the page's path, %s" % pt, pk < 0, "%.2f dBFS" % pk)
+        check("headroom null: the same chord on the raw path goes over 0 dBFS, %s" % pt, raw > 0, "%+.1f dBFS" % raw)
+    ref = api(MODEL, n, [], secs, "24=2,28=2") * 0.5; tol = np.abs(ref).max() * 2.0 ** -23
+    for nm, must in (("quiet-player", True), ("quietraw-player", False)):
+        w = rd(nm); d = np.abs(w[63:] - ref[:len(w) - 63]).max()
+        if must: check("headroom: where nothing is limited the page plays the engine times a half, 63 samples late", d <= tol, "largest difference %.3g, within %.2g" % (d, tol))
+        else: check("headroom null: the raw path is not the half", d > tol, "largest difference %.3g (must exceed %.2g)" % (d, tol))
+
 def cost(url):
     heavy = [[0, 1], [3, 1], [11, 0.501]]
     runs = [{"voices": 0, "seconds": 30, "label": "idle"}] + [{"voices": v, "seconds": 30, "label": "base"} for v in (8, 16, 32)] + [
@@ -303,7 +330,7 @@ def cost(url):
 
 def main():
     url = serve()
-    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); round30(); round31(); round32(); parity(url); RESULTS["_cost"] = cost(url)
+    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); round30(); round31(); round32(); parity(url); headroom(url); RESULTS["_cost"] = cost(url)
     json.dump(RESULTS, open(os.path.join(HERE, "test26.json"), "w"), indent=1, default=float)
     print("%d checks, %d failed" % (len([k for k in RESULTS if not k.startswith("_")]), len(FAILS)))
     sys.exit(1 if FAILS else 0)
