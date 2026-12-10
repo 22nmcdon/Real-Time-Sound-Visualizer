@@ -26,7 +26,10 @@ const fs = require("fs");
     for (let i = 0; i < 9; i++) await page.click("#octdn"); for (let i = 0; i < 4; i++) await page.click("#octup");   // C4 again
     await page.keyboard.down("z"); await page.waitForTimeout(300); await sent();
     await page.click('label:has(#point-1)');   // the audience, by the real control
-    await page.waitForTimeout(600); out.pointChange = await sent(); await page.keyboard.up("z"); out.after = await sent();
+    await page.waitForTimeout(600); out.pointChange = await sent();
+    out.liveSwitches = [];   // round 33: this round's switches, pressed with the key still held
+    for (const id of ["bridge-2", "board-2"]) { if (await page.$("#" + id)) { await page.click(`label:has(#${id})`); await page.waitForTimeout(300); out.liveSwitches.push(await sent()); } }
+    await page.keyboard.up("z"); out.after = await sent();
     console.log(JSON.stringify(out));
   } else if (mode === "parity") {
     for (const job of spec.jobs) {

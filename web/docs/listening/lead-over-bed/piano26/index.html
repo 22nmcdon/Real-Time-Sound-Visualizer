@@ -4,7 +4,7 @@
 <style>
 /* VOICE work: a technician's bench, plain and exact
    IDEA a precision instrument: the keyboard as its scale, the switches as its labelled controls
-   PICTURE the keyboard itself, G3 to C7, full width, keys lighting as they sound
+   PICTURE the keyboard itself, A0 to C8, full width (scrolling in its own strip when narrow), keys lighting as they sound
    COLOUR aluminium ground, black ink, one orange pointer for what is pressed or changed
    TYPE system sans, tabular figures for readouts
    LAYOUT title and status across the top, the keys full width, the switches in a grid under them; a phone stacks the same */
@@ -62,7 +62,7 @@ h2{font-size:18px;margin:0 0 10px}
   <div class="top">
     <div>
       <h1>Study piano</h1>
-      <p class="sub"><b>The base:</b> round 25's piano with everything you have accepted - the hammer from C6 crossfaded (round 29) and the top dampers tapered to 1.5 s (round 31). This round's candidates are the switches under the keys; copy the line under the keys into chat to say what you heard.</p>
+      <p class="sub"><b>The base:</b> round 25's piano with everything you have accepted - the hammer from C6 crossfaded (round 29) and the top dampers tapered to 1.5 s (round 31). <b>Round 33</b>, from the independent review: the bass's bridge, and the board's low modes. Every key from A0 to C8 plays, the listening point changes while notes sound, and loud chords no longer clip.</p>
     </div>
     <div class="status" id="status"><button class="go" id="start">Start the piano</button></div>
   </div>
@@ -77,9 +77,14 @@ h2{font-size:18px;margin:0 0 10px}
   </div>
   <div class="play">
     <span><b>Trill</b></span>
-    <label>Pair <select id="trpair" aria-label="Trill pair"><option value="71,72">B4 C5 (C5)</option><option value="72,74">C5 D5 (C5)</option><option value="73,74">C#5 D5 (C#5)</option><option value="44,45">G#2 A2 (A2)</option><option value="45,46">A2 A#2 (A2)</option><option value="56,57">G#3 A3 (A3, the same 220 Hz)</option><option value="89,90">F6 F#6 (F#6)</option><option value="90,91">F#6 G6 (F#6)</option><option value="94,95">A#6 B6 (B6)</option><option value="95,96">B6 C7 (B6)</option><option value="88,89">E6 F6 (the dampers' edge, now tapered)</option></select></label>
+    <label>Pair <select id="trpair" aria-label="Trill pair"><option value="71,72">B4 C5 (C5)</option><option value="72,74">C5 D5 (C5)</option><option value="73,74">C#5 D5 (C#5)</option><option value="44,45">G#2 A2 (A2)</option><option value="45,46">A2 A#2 (A2)</option><option value="56,57">G#3 A3 (A3)</option><option value="59,60">B3 C4 (C4)</option></select></label>
     <label>Speed <input type="range" id="trspeed" min="2" max="14" step="1" value="6"> <b id="trspeedv">6</b> notes/s</label>
     <button id="trill">Play the trill</button>
+  </div>
+  <div class="play">
+    <span><b>Figures</b></span>
+    <label>Play <select id="fig" aria-label="Figure"><option value="held">Held C2, C3, G3 (4 s each)</option><option value="voicing">A voicing over C3 to A3 (held 5 s)</option><option value="stacc">Staccato C1, D#1, C2 (listen after each)</option><option value="c5">C5 among B4 and D5</option><option value="loud">A loud chord, pedalled (headroom)</option></select></label>
+    <button id="figplay">Play</button><button id="figstop">Stop</button>
   </div>
   <div class="play">
     <span><b>Release</b></span>
@@ -92,31 +97,17 @@ h2{font-size:18px;margin:0 0 10px}
 </div>
 
 <div class="band" style="padding-top:0">
-  <h2>This round (32): try these</h2>
+  <h2>This round (33): try these</h2>
   <div class="grid" id="grid"></div>
   <p class="note" id="foot"></p>
   <h2>How you listen</h2>
   <div class="grid" id="grid2"></div>
 </div>
 
-<!-- sweep30 -->
-<div class="band" style="padding-top:0">
-  <h2>Every key, swept (round 32)</h2>
-  <p class="note">Round 31's sweep on the new base (the dampers tapered at 1.5 s), at mf: a key is flagged for its path at the fundamental off its neighbours' line with its thud or onset moved to match, for a heard measure far off the line alone, or for a step in its hammer's contact or its release. <code>piano32/sweep32.py</code>.</p>
-  <h3>This round's fixes against the sweep</h3>
-  <div style="overflow-x:auto"><table class="note"><tr><th>Fix on</th><th>At the player</th><th>At the audience</th></tr><tr><td>C5 fix</td><td>28 keys (base 34); clears F#4, C5, C#5, D5, F5, F#5, G5, C6, A6, B6, A#7, B7; adds B3, B4, G5, A#5, G6</td><td>28 keys (base 27); clears B1, A6; adds G#4, G5, B6</td></tr><tr><td>A2 fix</td><td>33 keys (base 34); clears A3, F#5, C6, E6, A6, F#7, A#7, B7; adds D#1, C2, D#2, A2, A#2, B2</td><td>29 keys (base 27); clears none; adds F3, G#7</td></tr></table></div>
-  <details class="note"><summary>Flagged on the base at the player: 34 keys</summary><div style="overflow-x:auto"><table class="note"><tr><th>Key</th><th>Flagged by</th><th>Likely cause</th></tr><tr><td><b>C1</b></td><td>heard alone: decay +6.8; heard alone: release +4.8</td><td>the string&#x27;s own loss (its decay alone); how its damper stops it</td></tr><tr><td><b>F1</b></td><td>heard alone: release -3.2</td><td>how its damper stops it</td></tr><tr><td><b>A1</b></td><td>the hammer: contact a step of +63%</td><td>the hammer: a step in its table&#x27;s contact time</td></tr><tr><td><b>C2</b></td><td>cause and effect: board1 +2.2 -&gt; thud_solo -0.8, thud_full -2.4; cause and effect: room1 +3.3 -&gt; thud_solo -0.8, thud_full -2.4; heard alone: decay +5.3</td><td>a peak in the board&#x27;s path from its drive place; a peak in the room at its fundamental; the string&#x27;s own loss (its decay alone)</td></tr><tr><td><b>C#2</b></td><td>cause and effect: room1 a step of -14.6 dB -&gt; onset +1.1; heard alone: decay +4.7</td><td>a notch in the room at its fundamental (B6&#x27;s kind); the string&#x27;s own loss (its decay alone)</td></tr><tr><td><b>D2</b></td><td>cause and effect: board1 -2.2 -&gt; onset +1.4</td><td>a cancellation in the board&#x27;s path from its drive place (C5&#x27;s kind)</td></tr><tr><td><b>D#2</b></td><td>cause and effect: board1 +4.9 -&gt; thud_full -1.7, onset -2.8; cause and effect: room1 +2.2 -&gt; thud_full -1.7, onset -2.8; heard alone: bright -3.2; the damper: release a step of +0.47 (log10 T60)</td><td>a peak in the board&#x27;s path from its drive place; a peak in the room at its fundamental; the voicing or the trims (its level or brightness); how its damper stops it</td></tr><tr><td><b>E2</b></td><td>cause and effect: board1 +3.3 -&gt; onset -1.5</td><td>a peak in the board&#x27;s path from its drive place</td></tr><tr><td><b>F#2</b></td><td>the hammer: contact a step of +14%</td><td>the hammer: a step in its table&#x27;s contact time</td></tr><tr><td><b>C#3</b></td><td>the hammer: contact a step of -17%</td><td>the hammer: a step in its table&#x27;s contact time</td></tr><tr><td><b>D3</b></td><td>cause and effect: board1 -2.3 -&gt; thud_solo +1.2, thud_full +0.6, onset +2.5</td><td>a cancellation in the board&#x27;s path from its drive place (C5&#x27;s kind)</td></tr><tr><td><b>G#3</b></td><td>cause and effect: room1 -3.7 -&gt; thud_full +0.6</td><td>a notch in the room at its fundamental (B6&#x27;s kind)</td></tr><tr><td><b>A3</b></td><td>cause and effect: board1 +3.3 -&gt; thud_solo -2.9, thud_full -0.5, onset -3.0; cause and effect: room1 +2.3 -&gt; thud_solo -2.9, thud_full -0.5, onset -3.0</td><td>a peak in the board&#x27;s path from its drive place; a peak in the room at its fundamental</td></tr><tr><td><b>F#4</b></td><td>cause and effect: board1 +2.2 -&gt; thud_solo -1.5, thud_full -0.7, onset -1.2; cause and effect: room1 +2.2 -&gt; thud_solo -1.5, thud_full -0.7, onset -1.2</td><td>a peak in the board&#x27;s path from its drive place; a peak in the room at its fundamental</td></tr><tr><td><b>G4</b></td><td>cause and effect: board1 +2.9 -&gt; thud_solo -1.8, thud_full -1.0, onset -0.9</td><td>a peak in the board&#x27;s path from its drive place</td></tr><tr><td><b>A4</b></td><td>cause and effect: room1 -2.3 -&gt; thud_full +0.7</td><td>a notch in the room at its fundamental (B6&#x27;s kind)</td></tr><tr><td><b>C5</b></td><td>cause and effect: board1 -3.3 -&gt; thud_solo +2.3, thud_full +1.0, onset +0.6</td><td>a cancellation in the board&#x27;s path from its drive place (C5&#x27;s kind)</td></tr><tr><td><b>C#5</b></td><td>cause and effect: board1 -2.5 -&gt; thud_solo +2.0, onset +1.3</td><td>a cancellation in the board&#x27;s path from its drive place (C5&#x27;s kind)</td></tr><tr><td><b>D5</b></td><td>cause and effect: board1 a step of +13.8 dB -&gt; thud_solo -1.9, thud_full -1.1</td><td>a peak in the board&#x27;s path from its drive place</td></tr><tr><td><b>F5</b></td><td>cause and effect: board1 +2.1 -&gt; thud_solo -1.2, thud_full -1.5, onset -1.8</td><td>a peak in the board&#x27;s path from its drive place</td></tr><tr><td><b>F#5</b></td><td>cause and effect: board1 +2.2 -&gt; thud_solo -2.4, thud_full -1.5, onset -1.0; cause and effect: room1 +2.5 -&gt; thud_solo -2.4, thud_full -1.5, onset -1.0; heard alone: loud +3.3</td><td>a peak in the board&#x27;s path from its drive place; a peak in the room at its fundamental; the voicing or the trims (its level or brightness)</td></tr><tr><td><b>G5</b></td><td>cause and effect: board1 a step of -11.5 dB -&gt; onset +1.0</td><td>a cancellation in the board&#x27;s path from its drive place (C5&#x27;s kind)</td></tr><tr><td><b>A#5</b></td><td>the hammer: contact a step of -12%</td><td>the hammer: a step in its table&#x27;s contact time</td></tr><tr><td><b>B5</b></td><td>cause and effect: board1 -2.3 -&gt; thud_solo +1.9, thud_full +2.2, onset +1.6; cause and effect: room1 -3.1 -&gt; thud_solo +1.9, thud_full +2.2, onset +1.6</td><td>a cancellation in the board&#x27;s path from its drive place (C5&#x27;s kind); a notch in the room at its fundamental (B6&#x27;s kind)</td></tr><tr><td><b>C6</b></td><td>heard alone: loud -3.1</td><td>near a boundary in a table: round 15&#x27;s hammer splice at C6; the voicing or the trims (its level or brightness)</td></tr><tr><td><b>D#6</b></td><td>cause and effect: room1 +2.2 -&gt; thud_full -1.6, onset -1.4</td><td>a peak in the room at its fundamental</td></tr><tr><td><b>E6</b></td><td>heard alone: loud +5.0; heard alone: release -4.1; the damper: release a step of -0.39 (log10 T60)</td><td>the voicing or the trims (its level or brightness); the dampers&#x27; edge: E6 the last damped string, F6 the first left to ring</td></tr><tr><td><b>F6</b></td><td>the damper: release a step of +0.73 (log10 T60)</td><td>the dampers&#x27; edge: E6 the last damped string, F6 the first left to ring</td></tr><tr><td><b>F#6</b></td><td>heard alone: loud -10.7</td><td>near a boundary in a table: the dampers&#x27; end (F6 the last damped); the voicing or the trims (its level or brightness)</td></tr><tr><td><b>A6</b></td><td>heard alone: loud +4.4</td><td>the voicing or the trims (its level or brightness)</td></tr><tr><td><b>B6</b></td><td>cause and effect: room1 -2.0 -&gt; onset +1.0</td><td>a notch in the room at its fundamental (B6&#x27;s kind)</td></tr><tr><td><b>F#7</b></td><td>heard alone: loud -3.9</td><td>the voicing or the trims (its level or brightness)</td></tr><tr><td><b>A#7</b></td><td>heard alone: loud +3.0</td><td>the voicing or the trims (its level or brightness)</td></tr><tr><td><b>B7</b></td><td>heard alone: loud -4.4</td><td>the voicing or the trims (its level or brightness)</td></tr></table></div></details>
-</div>
-<!-- /sweep30 -->
 
-<!-- blind32 -->
-<div class="band" style="padding-top:0">
-  <h2>Blind: what would change the base</h2>
-  <p class="note">The dampers tapered at 1.5 s (which you chose; now the base) against the old base, on short notes through D#6 to G6; and the C5 fix against the new base, on a phrase around C5 and C#5 with a short trill (at the audience the fix is only its first part). One version twice in each, all matched to -23 LUFS, in orders that differ.</p>
-  <div class="grid"><div class="sw"><h3>Blind, the edge, short notes, at the player</h3><div class="blind"><div><b>A</b><audio controls preload="none" src="audio/blind32-ed-pl-a.mp3"></audio></div><div><b>B</b><audio controls preload="none" src="audio/blind32-ed-pl-b.mp3"></audio></div><div><b>C</b><audio controls preload="none" src="audio/blind32-ed-pl-c.mp3"></audio></div></div></div><div class="sw"><h3>Blind, around C5, at the player</h3><div class="blind"><div><b>A</b><audio controls preload="none" src="audio/blind32-c5-pl-a.mp3"></audio></div><div><b>B</b><audio controls preload="none" src="audio/blind32-c5-pl-b.mp3"></audio></div><div><b>C</b><audio controls preload="none" src="audio/blind32-c5-pl-c.mp3"></audio></div></div></div><div class="sw"><h3>Blind, the edge, short notes, at the audience</h3><div class="blind"><div><b>A</b><audio controls preload="none" src="audio/blind32-ed-au-a.mp3"></audio></div><div><b>B</b><audio controls preload="none" src="audio/blind32-ed-au-b.mp3"></audio></div><div><b>C</b><audio controls preload="none" src="audio/blind32-ed-au-c.mp3"></audio></div></div></div><div class="sw"><h3>Blind, around C5, at the audience</h3><div class="blind"><div><b>A</b><audio controls preload="none" src="audio/blind32-c5-au-a.mp3"></audio></div><div><b>B</b><audio controls preload="none" src="audio/blind32-c5-au-b.mp3"></audio></div><div><b>C</b><audio controls preload="none" src="audio/blind32-c5-au-c.mp3"></audio></div></div></div></div>
-  <details class="note"><summary>The key (open after listening)</summary><ul><li>The edge, short notes, at the player, A: the old base (dampers as they were)</li><li>The edge, short notes, at the player, B: the new base (dampers tapered, 1.5 s)</li><li>The edge, short notes, at the player, C: the old base (dampers as they were)</li><li>Around c5, at the player, A: the base</li><li>Around c5, at the player, B: the C5 fix</li><li>Around c5, at the player, C: the C5 fix</li><li>The edge, short notes, at the audience, A: the new base (dampers tapered, 1.5 s)</li><li>The edge, short notes, at the audience, B: the old base (dampers as they were)</li><li>The edge, short notes, at the audience, C: the new base (dampers tapered, 1.5 s)</li><li>Around c5, at the audience, A: the C5 fix</li><li>Around c5, at the audience, B: the base</li><li>Around c5, at the audience, C: the C5 fix</li></ul></details>
-</div>
-<!-- /blind32 -->
+
+<!-- blind33 -->
+<!-- /blind33 -->
 
 <script>
 {
@@ -126,12 +117,10 @@ let VOICES = 16;   // the most that played 30 s without an underrun in every run
 // Round 32: only this round's candidates, and the two ways of listening. Every earlier switch is still in the engine (api.cpp) and the
 // tests; the page sends the base's own (BASE_SW) with every engine. A composite switch sends its engine values by listening point.
 const BASE_SW = [[24, 2], [28, 2]];
-const COMPOSITE = {c5: {"playerR": [[32, 3.0], [19, 8.174], [20, 515.09], [21, 9.798], [17, -4.685], [18, 2.653]], "audR": [[32, 3]]}, a2: {"playerR": [[33, -12.0], [34, 219.9], [35, 25.0], [36, 11.703], [37, 7.143]], "audR": [[33, -5.0], [34, 219.9], [35, 25.0], [36, 11.071], [37, 3.97]]}};
+const COMPOSITE = {};   // round 32's per-point composites went with its fixes
 const SW = [
-  {k:"c5", g:"round", t:"C5 fix", p:"For C5's knock in the string solo. C5's and C#5's loudness trims make up a dip in the board at their fundamentals, and lift the hammer's blow with it. On: every key trimmed over the smooth trim line starts its first 15 ms at that line, its own trim by 30 ms, and at the player round 28's fill and C5's and C#5's levels re-solved to their neighbours. At the player C5's thud over its body falls from 31 to 19, C#5's from 30 to 16; no EP colour, the same loudness. At the audience, where C5 is not out, only the first part.", o:[["Off",0,"C5 fix off"],["On",1,"C5 fix on"]]},
-  {k:"a2", g:"round", t:"A2 fix", p:"For A2. At the player the board rings hard at 220 Hz (A2's second partial and A3's fundamental), so their trims were set low and took their attacks down with them: A2 has almost no attack. On: that peak cut at the point (a narrow filter), A2 and A3 brought back to their neighbours' loudness, so their attacks come back. From the next note.", o:[["Off",0,"A2 fix off"],["On",1,"A2 fix on"]]},
-  {k:"treble", g:"round", id:29, t:"Treble levels", p:"Still to hear from round 31. F#6 is 4 dB under its neighbours; this brings it up, and the second also eases the fall above C6 by 1 dB an octave. From the next note.", o:[["As is",0,"treble as is"],["F#6 up",1,"F#6 up"],["F#6 up, fall eased",2,"F#6 up, fall eased"]]},
-  {k:"move", g:"round", id:30, t:"Room moving (for B6)", p:"Still to hear from round 31. Two versions of the room's reverb crossfaded slowly, as if you leaned a little, so a held note (B6) does not sit in one dip of it. Acts at once.", o:[["Still",0,"room still"],["Moving",1,"room moving"]]},
+  {k:"bridge", g:"round", id:39, t:"The bass's bridge", p:"The bass decays in two stages again: a fast first fall, then a slow tail. The bridge loses more on a string's low partials than its high ones, at one law for every key (where the base cut the bass's coupling to a twentieth), and each string has its horizontal motion, which the bridge barely damps and which carries the tail. The rungs are how strong the first stage is. Hold C2, C3 and G3, or a voicing over C3 to A3 (the figures above). The coupling acts at once on held notes; the tail's motions come with the next note.", o:[["As is",0,"bridge as is"],["x1",1,"bridge x1"],["x2",2,"bridge x2"],["x3",3,"bridge x3"]]},
+  {k:"board", g:"round", id:40, t:"The board's low modes", p:"The board's modes under 350 Hz given more loss, so they ring less after the blow: the boom in C5's knock, and the hum after a short low note. x2 is inside what has been measured on assembled pianos, x3 is the review's figure, x5 goes past it. Listen to C5 in the string solo, and staccato C1 and C2. A2, A3 and C4 come out quieter: their levels were set to make up for these modes, and round 35 refits them. Acts at once.", o:[["As is",0,"board as is"],["x2",1,"board x2"],["x3",2,"board x3"],["x5",3,"board x5"]]},
   {k:"solo", g:"view", id:15, t:"Hear", p:"The whole sound, or the string alone (where C5's knock is plainest).", o:[["Whole",0,"whole"],["String only",1,"string only"]]},
   {k:"point", g:"view", t:"Listening point", p:"At the keys, or ten metres out. Changing it crossfades over 0.3 s; notes and the pedal's ring keep sounding.", o:[["Player","playerR","player"],["Audience","audR","audience"]]},
 ];
@@ -281,6 +270,18 @@ function playRelease() {
 $("relhold").oninput = () => $("relholdv").textContent = $("relhold").value;
 $("release").onclick = playRelease;
 $("relnext").onclick = () => { const m = $("relkeys"); m.selectedIndex = (m.selectedIndex + 1) % m.options.length; playRelease(); };
+// Round 33's figures: the review's listening list, each note held and let go as written, at the velocity slider's (the loud chord at 120).
+const FIGS = {held: [[36, 0, 4], [48, 4.6, 4], [55, 9.2, 4]], voicing: [[48, 0, 5], [52, 0, 5], [55, 0, 5], [57, 0, 5]],
+  stacc: [[24, 0, 0.12], [27, 1.6, 0.12], [36, 3.2, 0.12]], c5: [[71, 0, 0.7], [72, 0.9, 0.7], [74, 1.8, 0.7], [72, 2.7, 0.7], [73, 3.6, 0.7], [74, 4.5, 0.7]],
+  loud: [[36, 0, 3], [43, 0, 3], [48, 0, 3], [52, 0, 3], [55, 0, 3], [60, 0, 3], [64, 0, 3], [67, 0, 3], [72, 0, 3], [76, 0, 3]]};
+let figTimers = [];
+function stopFig() { figTimers.forEach(clearTimeout); figTimers = []; Object.values(FIGS).flat().forEach(([k]) => noteOff(k, "fig")); if ($("fig").value === "loud") setSustain(0); }
+$("figplay").onclick = () => {
+  if (!node) return; stopFig(); const f = $("fig").value, v = f === "loud" ? 120 : +$("vel").value;
+  if (f === "loud") { setSustain(1); figTimers.push(setTimeout(() => setSustain(0), 3300)); }
+  FIGS[f].forEach(([k, at, len]) => { figTimers.push(setTimeout(() => noteOn(k, v, "fig"), 1000 * at), setTimeout(() => noteOff(k, "fig"), 1000 * (at + len))); });
+};
+$("figstop").onclick = stopFig;
 $("trpair").onchange = () => { if (trTimer) { stopTrill(); startTrill(); } };
 $("voices").onchange = () => { VOICES = +$("voices").value; if (node) node.port.postMessage({type:"engine", model:model(), voices:VOICES, switches:allSwitches()}); };
 }

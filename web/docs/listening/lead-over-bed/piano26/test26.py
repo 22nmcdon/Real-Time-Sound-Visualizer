@@ -199,7 +199,8 @@ def round30():
     # the dampers tapered at 1.5 s), it offers no switch outside this round's list, and its trill pairs are this round's keys. Each with
     # its null: the same check of a page with an old switch, or an old pair, put back must fail.
     import re
-    ROUND = {"c5", "a2", "treble", "move", "solo", "point"}; KEYS32 = {71, 72, 73, 74, 44, 45, 46, 56, 57, 88, 89, 90, 91, 94, 95, 96}
+    # (Round 33's lists since round 33: the bridge and the board, and the keys whose figures they are for - C5's, A2's, A3's and C4's.)
+    ROUND = {"bridge", "board", "solo", "point"}; KEYS32 = {71, 72, 73, 74, 44, 45, 46, 56, 57, 59, 60}
     def offered(pg): return set(re.findall(r'\{k:"(\w+)"', pg[pg.index("const SW = ["):pg.index("];", pg.index("const SW = ["))]))
     def pairs(pg): return {int(k) for v in re.findall(r'<option value="(\d+,\d+)"', pg[pg.index('id="trpair"'):pg.index("</select>", pg.index('id="trpair"'))]) for k in v.split(",")}
     check("the page sends the accepted base (hammer crossfaded, dampers tapered 1.5 s)", "const BASE_SW = [[24, 2], [28, 2]];" in page, "found" if "const BASE_SW = [[24, 2], [28, 2]];" in page else "missing")
@@ -372,9 +373,13 @@ def point(url):
                 check("page: A0 plays from the computer's keys and the screen's", low, "keys %s, screen %s" % (ons(r["lowKey"]), ons(r["screen21"])))
                 check("page: C8 plays from the computer's keys and the screen's", high, "keys %s, screen %s" % (ons(r["highKey"]), ons(r["screen108"])))
                 check("page: changing the listening point with a key held changes the ear, starts no engine, lets go of nothing", live, json.dumps(pc))
+                ls = r.get("liveSwitches", []); want = [(39, 2), (40, 2)]
+                okl = len(ls) == 2 and all(any(x["type"] == "switch" and (x["id"], x["value"]) == w for x in m) and not any(x["type"] in ("engine", "off") for x in m) for m, w in zip(ls, want))
+                check("page: the bridge and the board change with a key held, no engine started, nothing let go", okl, json.dumps(ls))
             else:
                 check("page null: round 32's page reaches neither end", not low and not high, "low %s, high %s" % (low, high))
                 check("page null: round 32's page starts a new engine at a point change", not live and any(x["type"] == "engine" for x in pc), json.dumps(pc)[:200])
+                check("page null: round 32's page has neither switch", not r.get("liveSwitches"), json.dumps(r.get("liveSwitches")))
     finally:
         os.remove(old)
 
