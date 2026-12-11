@@ -454,8 +454,7 @@ class Generator {
      No decode pass: the old start depended on how long ago the last note
      was, which no setup could rely on. */
   void gate(bool open, double velocity) {
-    if (open && hushing()) hushed();
-    if (open && env_.stage() == Mseg::Stage::Idle) reswing();
+    if (open && (hushedFirst() || env_.stage() == Mseg::Stage::Idle)) reswing();
     const bool sounding = env_.stage() != Mseg::Stage::Idle;
     const unsigned was = env_.starts(), fwas = fenv_.starts();
     env_.gate(open, velocity); fenv_.gate(open, velocity); menvGate(open);
@@ -2518,6 +2517,14 @@ class Generator {
   int hushLen_ = 1, hushLeft_ = 0;
   double hushNow_ = 1;
   bool hushing() const { return hushLeft_ > 0 || hushNow_ != 1; }
+  /* A note come while All Sound Off fades: the cut finished first, so the
+     note starts from silence, and true. Asked on gate's first line, beside
+     the reset it implies (lonenote.py's null takes that line out whole). */
+  bool hushedFirst() {
+    if (!hushing()) return false;
+    hushed();
+    return true;
+  }
   // The fade done, or a note come first: everything soundOff names emptied, and the gain back to one.
   void hushed() {
     for (auto* pool : { &voices_, &voicesB_ }) {
