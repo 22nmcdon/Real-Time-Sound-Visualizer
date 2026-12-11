@@ -9882,3 +9882,44 @@ in Mono and Dyad. Every one of the library's 267 sounds and the base was played 
   Eight-bit, Crushed saw, Pixels and Square lattice are crushed; Wavefolder, Velocity folds and the other
   fold-routed sounds' leaps are two notes crossfading inside one fold (`clicks.py`'s docstring); the split
   sounds forced into Mono are a state the face cannot make (Two hands is Poly's).
+
+## The core's review, batch A1: what changes mid-run, and what a first use costs (10 Dec)
+
+The independent review of 10 Dec found ten faults in the core; this batch fixed them, each with a check
+in `core/tests/pieces/` seen red on a copy of the core from before (`PIECES_INCLUDE`). What is worth
+knowing beyond the fixes:
+
+- **A count from the start assumes nothing it divides by ever changes.** The arpeggio's steps were
+  `floor((now - first key) / step)`, which "cannot drift" only while the step is constant: a tempo
+  halved after ten seconds put the next step 8.4 s away, a tempo raised played a step at once, a step
+  lengthened played nothing for ten seconds, and under a MIDI clock with 1.5 ms of jitter, whose tempo
+  is a running mean that moves a little every tick, steps landed 117 to 336 ms apart at a steady 120.
+  It is rebased where it stands when either changes (`arpPos`), as the clock rebases its bar; with
+  neither changed it counts to the bit as before. `arptempo.py`.
+- **A port held to the original holds its quirks too.** The heard limiter opens as Chromium's node
+  does - detector at nought, meter at one read as decibels - so it reads -14.3 dB at the first block
+  and a note in its first 50 ms is up to 2.5 dB quiet. The fix fails core_tests.py's check that holds
+  the port to the node sample for sample, which is the owner's call; the picture's own meter limiter,
+  never heard, is settled (`Limiter::settle`). The review's fear that it held the picture's push was
+  not so: the verdict waits 4 s and takes a median, and 0.3 s below -6 dB never turned it.
+- **Flushing a chain's answer does not flush its states.** The Hilbert pair flushed its last
+  outputs; 32 of its 48 states sat subnormal after a silence, and ten seconds of silence after Spin
+  cost 1.6 to 1.8 times the silence before (no flush-to-zero, as in the site's wasm). Each section
+  is flushed now. `subnormal.py`.
+- **A steady block twenty seconds in cannot see a first use.** `block_alloc_cpp` was right that a
+  steady block allocates nothing; the arpeggio's lists and the MIDI out's grew on the first steps,
+  12 to 15 allocations on the audio thread. `arpalloc.py` warms everything else with the arpeggio
+  off and counts from its first step.
+- **A store that stops at "have enough" is wrong with two owners.** The rack's banks were one store
+  per process; two plugin instances each warming two Delays shared two, and the second's played
+  nothing. Each instrument has its own now (`Instrument::warmRack`). `rackstore.py`.
+- **An acquire on the second look of a seqlock orders nothing before it.** The grid, paint map and
+  fade copies needed an acquire fence before the reader's second load and a release fence after the
+  writer's first increment, which ARM64 (the owner's M4) needs and x86 hides. ThreadSanitizer cannot
+  see fences but does see plain values: it found the picture ring's floats on the old build
+  (`served.py`).
+- **A window over "the newest eight" re-admits what fell out.** Poly's oldest of nine came back,
+  in attack, when a newer key was let go; a stolen note is marked now (`Held::stolen`, `steal.py`).
+- **A null that cuts "the first line" is a promise about that line.** `lonenote.py` takes out the
+  first line of `Generator::gate` as its reset; All Sound Off's line put there first made the null
+  read nothing. The two share the line.
