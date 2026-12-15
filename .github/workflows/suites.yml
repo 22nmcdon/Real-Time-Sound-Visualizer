@@ -16,13 +16,14 @@
 #   runner lacks; run.py is given --allow-skip for it, and pages.yml's
 #   `build.py --sources` already checks the same thing from the build's hash.
 #
-# Cost, measured on the first run (10 Dec): the parallel group 22.5 minutes on
-# GitHub's four-core runner after a minute of installing; the pieces about 18
-# minutes (they compile each tool on a fresh runner - on a warm build
-# directory they take about a minute). The two jobs run side by side, so a
-# push is answered in about 25 minutes and costs about 42 runner-minutes. The
-# repository is public, so standard runners cost no minutes; were it private,
-# those 42 minutes a push would come out of the plan's.
+# Cost, measured (10 and 15 Dec): the parallel group 22.5 minutes on GitHub's
+# four-core runner after a minute of installing; the pieces about 20 minutes
+# on the container whether their build directory is fresh or warm (19 and 22
+# minutes), not the minute they were once said to take - they render. The two
+# jobs run side by side, so a push is answered in about 25 minutes and costs
+# about 45 runner-minutes. The repository is public, so standard runners cost
+# no minutes; were it private, those 45 minutes a push would come out of the
+# plan's.
 name: Suites
 
 on:
@@ -47,10 +48,15 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
+      # numpy, and a Chromium: eq.py reads the page's curve in one.
       - name: The tools the pieces need
-        run: pip install numpy
+        run: |
+          pip install playwright==1.64.1 numpy
+          python3 -m playwright install --with-deps chromium
       - name: The engine's pieces by their own numbers
-        run: python3 core/tests/pieces/run.py
+        run: |
+          export CHROME="$(python3 -c 'from playwright.sync_api import sync_playwright as s; p = s().start(); print(p.chromium.executable_path); p.stop()')"
+          python3 core/tests/pieces/run.py
 
   web:
     runs-on: ubuntu-24.04
