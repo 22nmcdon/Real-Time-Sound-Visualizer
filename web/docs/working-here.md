@@ -50,7 +50,7 @@ python3 web/tests/run.py                                    # everything, about 
 python3 web/tests/run.py lane patch                         # just those
 python3 web/tests/run.py -j1                                # one at a time, longer
 python3 core/tests/core_tests.py                            # the core: against its recordings, the face, and its own numbers, about two hours (time it with `time`)
-python3 core/tests/pieces/run.py [name]                     # the engine's pieces by their own numbers, about twenty minutes, CHROME set for eq.py (core_tests.py runs them too)
+python3 core/tests/pieces/run.py [name]                     # the engine's pieces by their own numbers, about an hour and a half here (89 min on 15 Dec), CHROME set for eq.py (core_tests.py runs them too)
 python3 core/tests/core_tests.py --write-golden --because "why"   # after a change that means the sound to change: rewrite the recordings from the core, the reason logged; core/tests/golden/README.md
 python3 core/wasm/build.py                                  # after any change to core/: the page carries it compiled
 python3 core/tests/tools/write_schema.py                    # after any change to SETUP_FIELDS: the core reads setups by it

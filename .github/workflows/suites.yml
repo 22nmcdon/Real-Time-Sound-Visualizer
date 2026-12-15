@@ -19,10 +19,10 @@
 # Cost, measured (10 and 15 Dec): the parallel group 22 to 27 minutes on
 # GitHub's four-core runner after a minute of installing. The pieces are far
 # dearer than the minute they were once said to take - they render: on
-# GitHub's runner 39 of them took 40 minutes, so the whole set is more than an
-# hour, and the job is given two. The jobs run side by side, so the web
-# suites answer in under half an hour and the pieces in over an hour, about
-# an hour and three quarters of runner time a push. The repository is public,
+# GitHub's runner the whole set took 61 minutes (15 Dec), and 89 on this
+# container, so the job is given two hours. The jobs run side by side, so the
+# web suites answer in under half an hour and the pieces in about an hour,
+# about an hour and a half of runner time a push. The repository is public,
 # so standard runners cost no minutes; were it private, that would come out
 # of the plan's, and the pieces would be the first thing to run less often.
 name: Suites

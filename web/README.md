@@ -9884,3 +9884,7 @@ agreed. Batch B0 is the net under them, laid before any refactor.
   Settled preset with the chorus at full Mix and Depth through the same measure and the bound fails it.
 - **CI.** `.github/workflows/suites.yml` runs the core's pieces and `run.py --parallel` on pushes to `testing`
   and `claude/**`, reporting only: it is a separate workflow, so `pages.yml` publishes whatever it says.
+  The pieces take about an hour there (61 min) and 89 min on a cloud container, not the twenty minutes
+  once written down: the shorter runs had stopped at `eq.py` for want of `CHROME`. On GitHub's shared
+  runner budget.py's governor check stepped down one note late (measure 6, governor 7) on 15 Dec; it is a
+  timing check against a machine whose speed moves (above), and it passes here. It is reported, not loosened.

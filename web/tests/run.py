@@ -189,14 +189,17 @@ DEFAULT_JOBS = max(1, min(3, (os.cpu_count() or 2) - 1))
 # suite in the pool runs about 1.8 times slower beside two others (README) and
 # the container slows after sustained load; a suite that has grown past its
 # figure for good gets a new one here, not a longer multiple.
+# eqeditor and inkfig crashed early in that run (this batch's own
+# conversions), so theirs were timed afterwards: eqeditor alone, 151 s;
+# inkfig alone 156 s, times the pool's 1.8.
 USUAL = {
     "ac": 6, "alias": 8, "arp": 17, "beam": 0, "bench": 34, "bend": 49, "brain": 107, "budget": 7,
     "cap": 7, "clock": 19, "comb": 13, "compare": 0, "comparelint": 1, "contract": 8, "cycle": 9,
     "dead": 112, "delay": 22, "delaymodes": 30, "design": 0, "device": 3, "diag": 13, "drawbar": 8,
-    "drawgone": 16, "drive": 21, "enlarge": 54, "env": 6, "eq": 68, "eqeditor": 13, "face": 17,
+    "drawgone": 16, "drive": 21, "enlarge": 54, "env": 6, "eq": 68, "eqeditor": 151, "face": 17,
     "fade": 21, "filter": 10, "fit": 221, "focus": 68, "follow": 10, "grab": 10, "hand": 69,
     "hands": 10, "harmony": 32, "header": 148, "hearing": 37, "honesty": 344, "host": 46, "ink": 43,
-    "inkfig": 6, "input": 9, "into": 34, "key": 13, "keys": 123, "knob": 24, "lag": 16, "lane": 16,
+    "inkfig": 280, "input": 9, "into": 34, "key": 13, "keys": 123, "knob": 24, "lag": 16, "lane": 16,
     "latch": 9, "layer": 92, "layerpicture": 18, "layerplane": 19, "layout": 9, "lfo": 101,
     "live": 41, "livefx": 10, "loop": 8, "menv": 27, "midi": 25, "mod": 80, "modrow": 73,
     "morph": 8, "mseg": 78, "mute": 23, "noise": 161, "note": 10, "onset": 4, "output": 26,
