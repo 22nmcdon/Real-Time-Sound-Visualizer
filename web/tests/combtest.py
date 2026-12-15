@@ -36,6 +36,7 @@ sweeping through the hole - and that the room's null is never reached.
 """
 import math, os, sys
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.dirname(HERE)
@@ -117,7 +118,7 @@ SIGNAL = """(spec, frames, rate) => {
 
 def steady_peak(values, frames, tail=0.4):
     start = int(frames * (1 - tail))
-    return max(abs(v) for v in values[start:])
+    return compare.peak(values[start:])
 
 
 with sync_playwright() as pw:
@@ -185,7 +186,7 @@ with sync_playwright() as pw:
     worst = 0.0
     if at >= 0:
         for i in range(agree["length"]):
-            worst = max(worst, abs(agree["delayed"][i] - heard["right"][at + i]))
+            worst = compare.worse(worst, compare.apart(agree["delayed"][i], heard["right"][at + i]))
     print("    tau %.3f ms (%.2f samples), window of %d found at sample %d"
           % (TAU, TAU * 44.1, agree["length"], at))
     print("    worst disagreement between the picture and the DelayNode: %.2e"
@@ -278,8 +279,8 @@ with sync_playwright() as pw:
                               "tauMs": TAU, "mix": limits["def"]}])
     def worst_vs_input(run):
         n = run["frames"]
-        return max(max(abs(run["left"][i] - run["x"][i]),
-                       abs(run["right"][i] - run["x"][i])) for i in range(n // 2, n))
+        return compare.most(compare.worse(compare.apart(run["left"][i], run["x"][i]),
+                                          compare.apart(run["right"][i], run["x"][i])) for i in range(n // 2, n))
     print("    speakers on the input: %.2e; lag off: %.2e; lag on and shaped: %.3f"
           % (worst_vs_input(dry), worst_vs_input(off), worst_vs_input(on)))
     check("with the speakers on the input, the lag is not heard at all",
@@ -291,8 +292,8 @@ with sync_playwright() as pw:
     # The left channel is the signal, and is heard as it was - the same as lane
     # one is drawn as it was.
     check("only the right channel is touched",
-          max(abs(on["left"][i] - on["x"][i]) for i in range(on["frames"] // 2,
-                                                             on["frames"])) == 0)
+          compare.most(compare.apart(on["left"][i], on["x"][i]) for i in range(on["frames"] // 2,
+                                                                               on["frames"])) == 0)
 
     check("no page errors", not bad, "; ".join(bad[:3]))
     b.close()

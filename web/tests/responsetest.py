@@ -88,6 +88,7 @@ owner's 47; the redesign as first built gave -0.1 at 47 and -1.5 at 75.
 Parallel: offline renders, no real time.
 """
 import json, os, re, subprocess, sys
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -158,14 +159,14 @@ def render(events, seconds, patch):
         elif w[0] == "band": band.append((float(w[1]), float(w[2]), float(w[3])))
         elif w[0] == "stage":
             v = [float(x) for x in w[1:]]
-            stage.append({"t": v[0], "live": v[1], "A": dict(zip(("glow", "level", "change", "motion", "hold"), v[2:7])),
-                          "B": dict(zip(("glow", "level", "change", "motion", "hold"), v[7:12]))})
+            stage.append({"t": v[0], "live": v[1], "A": dict(zip(("glow", "level", "change", "motion", "hold"), v[2:7])),  # compare: names over a line the renderer wrote whole; a short line is a KeyError
+                          "B": dict(zip(("glow", "level", "change", "motion", "hold"), v[7:12]))})  # compare: names over a line the renderer wrote whole; a short line is a KeyError
     return {"level": level, "band": band, "stage": stage}
 
 def mean(xs): return sum(xs) / len(xs) if xs else float("nan")
 def swell(a, z, t0, t1):
     """The mean of the level against Picture nought's over [t0, t1)."""
-    return mean([x[1] - y[1] for x, y in zip(a["level"], z["level"]) if t0 <= x[0] < t1])
+    return mean([x[1] - y[1] for x, y in compare.pairs(a["level"], z["level"]) if t0 <= x[0] < t1])
 def harsh(a, t0, t1):
     rows = [r for r in a["band"] if t0 <= r[0] and r[0] + 4096 / 48000 <= t1]
     return sum(r[2] for r in rows) / sum(r[1] for r in rows)
@@ -174,19 +175,19 @@ def rise(a, z, t0=6.0, t1=19.25):
     when the chord's own strike has flared, as the study measured it (a strike's flare building in its first
     seconds is a rise from two), to the quarter second before the keys come up."""
     least, most = float("inf"), 0.0
-    for x, y in zip(a["level"], z["level"]):
+    for x, y in compare.pairs(a["level"], z["level"]):
         if x[0] < t0 or x[0] >= t1: continue
         d = x[1] - y[1]
-        least = min(least, d); most = max(most, d - least)
+        least = compare.least((least, d)); most = compare.most((most, d - least))
     return most
 def reads(a, hand, key, t0, t1): return [s[hand][key] for s in a["stage"] if t0 <= s["t"] < t1]
 def peaks(xs, ts):
     """The times of the local maxima of a read, each the top of a rise of at least a twentieth."""
     out, low, cand = [], xs[0], None
-    for x, t in zip(xs, ts):
+    for x, t in compare.pairs(xs, ts):
         if cand is None:
             if x - low > 0.05: cand = (x, t)
-            low = min(low, x)
+            low = compare.least((low, x))
         elif x > cand[0]: cand = (x, t)
         elif cand[0] - x > 0.05: out.append(cand[1]); cand, low = None, x
     return out

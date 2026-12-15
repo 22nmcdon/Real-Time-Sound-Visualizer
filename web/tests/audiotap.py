@@ -24,7 +24,8 @@ connect() sees the page's first connection to the speakers), then
 Every node the page connects to a context's destination is also connected to
 one bus per context, and the bus to the recorder: what is recorded is the sum
 the speakers are given, as the speakers sum it. TAP_NODE taps one node of the
-page's chain instead (widthtest's clamp), with the same start and stop.
+page's chain instead (widthtest's clamp), with the same start and stop; with
+NODE_INIT in place of INIT, only such nodes are recorded.
 
 The limitations, said where a reader will hit them: the recorder lives in the
 context the page made, so a page that closes and makes a new context is
@@ -58,9 +59,9 @@ class TestTap extends AudioWorkletProcessor {
 registerProcessor('test-tap', TestTap);
 """
 
-INIT = r"""
+_INIT = r"""
 (() => {
-  const SRC = %s;
+  const SRC = %s, HOOK = %s;
   // A data URL, not a Blob: opened from file:// the page's origin is opaque
   // and addModule refuses blob:null/... (scope.html's loadGeneratorModule).
   const url = 'data:application/javascript,' + encodeURIComponent(SRC);
@@ -84,7 +85,7 @@ INIT = r"""
     return t;
   }
   AudioNode.prototype.connect = function (dest, ...rest) {
-    if (dest && dest.context && dest === dest.context.destination && !this.__testTapped) {
+    if (HOOK && dest && dest.context && dest === dest.context.destination && !this.__testTapped) {
       this.__testTapped = true;
       real.call(this, tapOf(dest.context).bus);
     }
@@ -120,4 +121,8 @@ INIT = r"""
     },
   };
 })();
-""" % json.dumps(PROCESSOR)
+"""
+INIT = _INIT % (json.dumps(PROCESSOR), "true")
+# No hook on the speakers: only the nodes given to __tap.node() are recorded,
+# so a node that also reaches the speakers is not counted twice (widthtest).
+NODE_INIT = _INIT % (json.dumps(PROCESSOR), "false")

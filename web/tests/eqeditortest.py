@@ -61,6 +61,7 @@ What would go wrong, and what is checked for it, each check with its null:
 """
 import os, subprocess, sys, tempfile
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -165,7 +166,7 @@ with sync_playwright() as pw:
             p.evaluate(SET, [g, pos, wd, cut[0] if cut else None]); p.wait_for_timeout(30)
             for which in ["plot", "thumb"]:
                 for r in p.evaluate(MEASURE, which):
-                    worst = max(worst, r["miss"])
+                    worst = compare.worse(worst, r["miss"])
                     if which == "plot": n_plot += 1; sums.append(r["nullMiss"])
                     elif r["band"] in (0, 2) and r["gain"] != 0: shelves.append((r["nullMiss"], "%dx%d %s band %d" % (w, h, name, r["band"])))
                     if r["miss"] > 0.5: check("%dx%d %s %s band %d on its curve" % (w, h, name, which, r["band"]), False, "%.3f px" % r["miss"])
@@ -200,12 +201,12 @@ with sync_playwright() as pw:
             lines.append(f"{rate} {g[0]} {hz[0]!r} {g[1]} {hz[1]!r} {wd} {g[2]} {hz[2]!r} {hz[3]!r} {cut[1]!r} {hz[4]!r} {cut[3]!r}")
     out = subprocess.run([exe], input="\n".join(lines) + "\n", capture_output=True, text=True, check=True).stdout.split("\n")
     worst, nulls = 0.0, []
-    for (e, rate), line in zip(settings, out):
+    for (e, rate), line in compare.pairs(settings, out):
         core = [float(v) for v in line.split()]
         page_db = p.evaluate("([e, f, r]) => eqResponseDb(e, f, r)", [e, freqs, rate])
         other = p.evaluate("([e, f, r]) => eqResponseDb(e, f, r)", [e, freqs, 44100 if rate == 48000 else 48000])
-        worst = max(worst, max(abs(a - c) for a, c in zip(page_db, core)))
-        nulls.append(max(abs(a - c) for a, c in zip(other, core)))
+        worst = compare.worse(worst, compare.worst(page_db, core))
+        nulls.append(compare.worst(other, core))
     check("the page's curve is the core's to 0.01 dB, %d settings (three with the cuts), 241 frequencies, 48 and 44.1 kHz" % len(CASES),
           worst < 0.01, "worst %.2e dB" % worst)
     null("the page's curve at the other rate misses the core's where a shelf is high", max(nulls) > 0.01, "largest miss %.3f dB" % max(nulls))
@@ -378,7 +379,7 @@ with sync_playwright() as pw:
         a = ring(1)
         # Far past the foot and the right-hand edge, held there, and let go out there.
         q.mouse.move(a["x"], a["y"]); q.mouse.down()
-        q.mouse.move(min(w - 2, plot["right"] + 200), min(h - 2, plot["bottom"] + 250), steps=14); q.mouse.up(); q.wait_for_timeout(200)
+        q.mouse.move(min(w - 2, plot["right"] + 200), min(h - 2, plot["bottom"] + 250), steps=14); q.mouse.up(); q.wait_for_timeout(200)  # compare: a place to move the mouse to, not a judgement
         gone = q.evaluate("() => [el[fxControl('eq', 'mid')].value, el[fxControl('eq', 'midFreq')].value]")
         reach = q.evaluate(REACH, [[0, -160, 0], [301, 1000, 767], 10, [1], False])[0]
         if SHOTS: q.screenshot(path=os.path.join(SHOTS, "eq-%dx%d-foot-right.png" % (w, h)))
@@ -394,7 +395,7 @@ with sync_playwright() as pw:
         # The high shelf, the owner's "lowpass", taken all the way to the right, and the low shelf all the way to the left.
         q.evaluate("() => { restore({}); setEqOn(true); setControl(fxControl('eq', 'high'), -90); setControl(fxControl('eq', 'low'), 60); paintEq(); }"); q.wait_for_timeout(100)
         hi, lo = ring(2), ring(0)
-        q.mouse.move(hi["x"], hi["y"]); q.mouse.down(); q.mouse.move(min(w - 2, plot["right"] + 300), hi["y"], steps=12); q.mouse.up()
+        q.mouse.move(hi["x"], hi["y"]); q.mouse.down(); q.mouse.move(min(w - 2, plot["right"] + 300), hi["y"], steps=12); q.mouse.up()  # compare: a place to move the mouse to, not a judgement
         q.mouse.move(lo["x"], lo["y"]); q.mouse.down(); q.mouse.move(max(2, plot["left"] - 300), lo["y"], steps=12); q.mouse.up()
         q.wait_for_timeout(200)
         ends = q.evaluate("() => ({ high: el[fxControl('eq', 'highFreq')].value, low: el[fxControl('eq', 'lowFreq')].value, hz: [genSettings(0).eqHighHz, genSettings(0).eqLowHz] })")
@@ -440,9 +441,9 @@ with sync_playwright() as pw:
                     q.mouse.move(mx, my)
                     now = q.evaluate(GEO, k)
                     want = (min(g["x1"], max(g["x0"], mx)), min(g["y1"], max(g["y0"], my)))
-                    worst = max(worst, math.hypot(now["pt"][0] - want[0], now["pt"][1] - want[1]))
-                    worst_start = max(worst_start, math.hypot(now["pt"][0] - sx, now["pt"][1] - sy))
-                    if k == 4 and edge == "right": worst_sum = max(worst_sum, abs(now["sumY"] - now["pt"][1]))
+                    worst = compare.worse(worst, math.hypot(now["pt"][0] - want[0], now["pt"][1] - want[1]))
+                    worst_start = compare.worse(worst_start, math.hypot(now["pt"][0] - sx, now["pt"][1] - sy))
+                    if k == 4 and edge == "right": worst_sum = compare.worse(worst_sum, compare.apart(now["sumY"], now["pt"][1]))
                 q.mouse.up(); drags += 1
                 end = q.evaluate(GEO, k)["pt"]
                 grabs += q.evaluate("""([x, y, k]) => { const e = document.elementFromPoint(x, y); const pt = e && e.closest && e.closest('.eq-pt');

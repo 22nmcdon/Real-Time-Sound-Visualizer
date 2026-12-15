@@ -9851,3 +9851,36 @@ only a live press was lost. `layerplanetest.py` holds it, with the shipped page 
   for), and `linkGenWave`, the Generator's second pill, kept out of sight. A first read flagged `drawPaint`
   too, which the instrument does take; the sweep had read it 250 ms after the press, before the worklet
   posted it.
+
+## The suites' safety net: a NaN, a short answer, a hang, a skip and a dropped block (B0, 10 to 15 Dec)
+
+The review of 10 Dec found the web suites' weaknesses to be systemic rather than careless, and the owner
+agreed. Batch B0 is the net under them, laid before any refactor.
+
+- **A NaN passed about a third of the suites.** Python's `max()` keeps what it has when the next value is
+  NaN (every comparison with NaN is false), so `worst = max(worst, abs(a - b))` over an all-NaN answer left
+  `worst` at nought and `worst == 0` passed. `zip()` judged the shorter of two answers. JavaScript's
+  `Math.max` and numpy's `max` are not affected; Python's builtins and the JavaScript idiom
+  `if (d > worst) worst = d` are. `tests/compare.py` is the one comparison now (NaN against a number
+  infinite, two lengths infinitely apart, a peak with a NaN in it NaN), and `tests/comparelint.py` finds
+  every such site by the suites' syntax and fails the run on a new one. It found 123 sites in 45 files where
+  the review, reading, had found 34; 21 are right as they stand and say why on their line (`# compare:`).
+  mutetest had a second form of the same thing: an empty recording became `np.zeros(1)`, silence, and
+  passed "the muted hand is silent".
+- **A suite that could not run passed.** wasmtest printed SKIP without clang's wasm32 target and run.py
+  counted only FAIL. A printed SKIP now fails the run unless `--allow-skip` is given (CI is, and says why).
+- **A promise that never settled hung the whole run with nothing printed**, since a pooled suite's output is
+  printed when it ends. Each suite is now stopped at three times its usual time (`USUAL` in run.py), its
+  whole process group killed - a Chromium left behind holds the pipe open and the run hangs on reading it -
+  and failed with what it had printed. `run.py --check-runner` is its null.
+- **The ScriptProcessor tap invents clicks, loaded or not.** Its blocks are handed to the main thread and
+  dropped when the thread is late. On a steady sine whose largest step is 0.016 it recorded a step of 0.14
+  under load and 0.28 to 0.39 with nothing in its way. `tests/audiotap.py` records in an AudioWorklet, each
+  quantum with its frame number, so a gap is counted, not mistaken for a click; `taploadtest.py` holds it to
+  a sine under four spinning cores. mutetest and widthtest moved to it, and each checks its gaps are nought.
+  widthtest now places the release by the context's clock instead of by how many blocks the main thread had
+  been given when it let go.
+- **honestytest's null touched no render.** `not within(0.4)` was a predicate on a literal. It now renders a
+  Settled preset with the chorus at full Mix and Depth through the same measure and the bound fails it.
+- **CI.** `.github/workflows/suites.yml` runs the core's pieces and `run.py --parallel` on pushes to `testing`
+  and `claude/**`, reporting only: it is a separate workflow, so `pages.yml` publishes whatever it says.

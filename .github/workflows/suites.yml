@@ -16,10 +16,13 @@
 #   runner lacks; run.py is given --allow-skip for it, and pages.yml's
 #   `build.py --sources` already checks the same thing from the build's hash.
 #
-# Cost: the pieces about a minute and the parallel group about 25 minutes on
-# GitHub's four-core runner, plus two or three minutes of installing - about
-# half an hour a push. The repository is public, so standard runners cost no
-# minutes; were it private, that is half an hour of the plan's minutes a push.
+# Cost, measured on the first run (10 Dec): the parallel group 22.5 minutes on
+# GitHub's four-core runner after a minute of installing; the pieces about 18
+# minutes (they compile each tool on a fresh runner - on a warm build
+# directory they take about a minute). The two jobs run side by side, so a
+# push is answered in about 25 minutes and costs about 42 runner-minutes. The
+# repository is public, so standard runners cost no minutes; were it private,
+# those 42 minutes a push would come out of the plan's.
 name: Suites
 
 on:
@@ -38,7 +41,7 @@ concurrency:
 jobs:
   pieces:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -59,9 +62,9 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
-      - name: Playwright, numpy, and WebKitGTK for webkittest
+      - name: Playwright, numpy, Pillow (focustest reads pixels), and WebKitGTK for webkittest
         run: |
-          pip install playwright==1.64.1 numpy
+          pip install playwright==1.64.1 numpy pillow
           python3 -m playwright install --with-deps chromium
           sudo apt-get install -y xvfb python3-gi gir1.2-webkit2-4.1
       - name: The web suites that judge values (run.py --parallel)

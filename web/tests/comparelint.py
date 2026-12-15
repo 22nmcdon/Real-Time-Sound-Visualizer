@@ -18,7 +18,8 @@ A clamp - max(0.0, x), min(1.0, x) - is not counted, though it drops a NaN
 the same way: it bounds a value rather than judging it, and finding the clamps
 that bound a page's answer is a later batch's.
 
-A site that is right as it stands says why on its line, after `# compare:`.
+A site that is right as it stands says why on its line, after `# compare:`
+(`// compare:` in the JavaScript).
 Run with --list to print every site, marked or not.
 """
 import ast, os, re, sys, warnings
@@ -77,7 +78,7 @@ def sites(path):
         if (ln, what) in seen: continue
         seen.add((ln, what))
         text = lines[ln - 1] if ln <= len(lines) else ""
-        res.append((ln, what, "# compare:" in text, text.strip()))
+        res.append((ln, what, "# compare:" in text or "// compare:" in text, text.strip()))
     return res
 
 

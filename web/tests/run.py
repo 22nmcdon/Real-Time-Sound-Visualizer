@@ -6,6 +6,7 @@
     python3 web/tests/run.py -j1        one at a time, streamed, as it used to be
     python3 web/tests/run.py -j3 ...    at most three suites at once
     python3 web/tests/run.py --parallel the parallel group alone (what CI runs)
+    python3 web/tests/run.py --allow-skip  a suite that prints SKIP is not failed (CI, for clang)
     python3 web/tests/run.py --check-runner   the runner's own nulls, seconds
 
 Needs Playwright and a Chromium. Point CHROME at one if the default is wrong.
@@ -33,6 +34,7 @@ SUITES = [
     ("beam", ["node", "beam.test.mjs"], "parallel", "the beam-intensity mapping, no browser"),
     ("runner", [sys.executable, "run.py", "--check-runner"], "parallel", "this runner's own nulls: a suite that hangs stopped at its limit and failed, held or streamed, its browsers with it; a suite that passes passing"),
     ("compare", [sys.executable, "compare.py"], "parallel", "the NaN-honest comparisons the suites share: NaN against a number, and two lengths, infinitely apart; the old idiom shown passing both"),
+    ("comparelint", [sys.executable, "comparelint.py"], "parallel", "every comparison in the suites that a NaN or a short answer could pass - a builtin max() or min() over differences, a zip() of two answers without strict, JavaScript's `if (d > worst) worst = d` - converted to compare.py or saying on its line why it is right; no browser"),
     ("tapload", [sys.executable, "taploadtest.py"], "serial - it loads the machine to measure the speakers' tap under load", "the speakers' tap on the audio thread: a steady sine recorded whole under load, no step past its own and no gap; the old ScriptProcessor tap beside it inventing a click (the null)"),
     ("design", [sys.executable, "designtest.py"], "parallel", "DESIGN.md's colours against the page: every token sorted into brand or product, at its value; every var() defined, no loose rgba(), the house's radii; no browser"),
     ("lag", [sys.executable, "lagtest.py"], "parallel", "lag X-Y: geometry, the lock, exclusivity"),
@@ -154,9 +156,9 @@ SUITES = [
     ("loop", [sys.executable, "looptest.py"], "serial - the speakers' limiter read over real milliseconds", "the speakers' chain on the site: its limiter read and its clamp holding (the loop's bounds and stability runs are core/tests/pieces/loop.py's)"),
     ("response", [sys.executable, "responsetest.py"], "parallel", "how the picture responds (11 Nov): the owner's sequence through the compiled core offline - Change's fast run swelling as the study's option 3, its soft notes no more than from a fresh start; a held chord not swelling by itself with Swell off, split and unsplit, and breathing at the Persistence's period with it on; Level holding a run up, Both a base and a flare, Motion on a fixed scale; each with its null"),
     ("stage", [sys.executable, "stagetest.py"], "serial - the first minute, timed from opening", "the picture stage: a chord held on the site as it opens, moved by its picture within ten seconds"),
-    ("preset", [sys.executable, "presettest.py"], "parallel", "the preset library and its browser: every preset what it says, the bank's four headings, menus, search, keys, saved, where it lands"),
-    ("latch", [sys.executable, "latchtest.py"], "serial - what is heard after the keys come up, over real seconds", "the latch, gone (P8h): its switch, an old code losing it through both codecs, and the pedal holding a chord instead"),
-    ("honesty", [sys.executable, "honestytest.py"], "parallel", "every preset does what its heading says, measured on the sound: Settled comes to rest, Breathing moves while held and stops when let go; none is still; and none strains the limiter; the reverb switched on keeps every heading, and at its fullest a Settled note moves no more than 0.10 late; the Plane's switch, its start, keeps every heading it is pressed on"),
+    ("preset", [sys.executable, "presettest.py"], "parallel", "the preset library and its browser: every preset what it says, the bank's two headings, menus, search, keys, saved, where it lands"),
+    ("latch", [sys.executable, "latchtest.py"], "serial - what is heard after the keys come up, over real seconds", "the latch, gone (P8h): its switch, an old code losing it through the compiled codec, and the pedal holding a chord instead"),
+    ("honesty", [sys.executable, "honestytest.py"], "parallel", "every preset does what its heading says, measured on the sound: Settled comes to rest, Breathing moves while held and stops when let go; none is still, and none does another heading's; at the reverb's fullest a Settled note moves no more than 0.10 late, and a chorus at full fails that bound (its null, rendered); none strains the limiter; a figure that only turns reads as still"),
     ("perform", [sys.executable, "performtest.py"], "parallel", "the presets for playing: what the sections are (played, both layers sounding, and the microphone through the effects are core/tests/pieces/perform.py's)"),
     ("uireview", [sys.executable, "uireviewtest.py"], "parallel", "the UI review's three builds (20 Nov): Scope & measure by subject - every id kept, its fourteen ranges knobs, one box that moves nothing across subtabs and values, above the strip at six windows, short labels, showControl's subtab, the drawings reading the values; the Picture strip the window's width, its reads as rows, nothing moving; Perform named, the arpeggiator's order drawn, the clock a sentence whose button stays put; each with its null"),
     ("regress", [sys.executable, "regress.py"], "parallel", "presets, displays, source switching"),
@@ -205,11 +207,23 @@ def timed_out_line(name, limit):
     return "  FAIL  %s did not finish in %.0f s (three times its usual; run.py's USUAL) and was stopped\n" % (name, limit)
 
 
+# A check that cannot run is not a pass (webkittest's rule, and the review's of
+# 10 Dec): a printed SKIP fails the suite unless the run is given
+# --allow-skip, which CI is, for wasmtest's clang (suites.yml says why). Until
+# then wasmtest said SKIP where clang's wasm32 target was missing and the run
+# said "everything passes" over a check that never ran.
+ALLOW_SKIP = False
+
+
+def skipped_in(line):
+    return not ALLOW_SKIP and line.lstrip().startswith("SKIP ")
+
+
 def failed_in(text):
     # A printed FAIL is a failure whatever the exit code. Two suites printed
     # theirs and exited 0, and this said "everything passes" over them for the
     # whole of 5m to 5v (README).
-    return any(line.lstrip().startswith("FAIL ") for line in text.splitlines())
+    return any(line.lstrip().startswith("FAIL ") or skipped_in(line) for line in text.splitlines())
 
 
 def header(name, blurb):
@@ -231,7 +245,7 @@ def run_streamed(name, cmd, blurb, limit=None):
     for line in proc.stdout:
         sys.stdout.write(line)
         sys.stdout.flush()
-        if line.lstrip().startswith("FAIL "): printed_fail = True
+        if line.lstrip().startswith("FAIL ") or skipped_in(line): printed_fail = True
     code = proc.wait()
     timer.cancel()
     if late.is_set():
@@ -256,8 +270,10 @@ def run_held_one(cmd, limit):
 
 def parse(argv):
     jobs, want, args = DEFAULT_JOBS, [], list(argv[1:])
-    allow_skip = "--allow-skip" in args
-    if allow_skip: args.remove("--allow-skip")
+    global ALLOW_SKIP
+    if "--allow-skip" in args:
+        ALLOW_SKIP = True
+        args.remove("--allow-skip")
     if "--parallel" in args:
         # The group that judges values, not time: what a shared CI runner can
         # judge fairly (.github/workflows/suites.yml).
@@ -307,6 +323,19 @@ def check_runner():
          r and "did not finish in 2 s" in said and time.monotonic() - t < 10)
     code, out, late = run_held_one(fine, 30)
     want("a held suite that passes passes", code == 0 and not late and not failed_in(out))
+    global ALLOW_SKIP
+    skip = [py, "-c", "print('  PASS  ran'); print('  SKIP  could not run: no tool here')"]
+    was = ALLOW_SKIP
+    try:
+        ALLOW_SKIP = False
+        code, out, late = run_held_one(skip, 30)
+        held = failed_in(out)
+        streamed = quiet("skip", skip, "the null", limit=30)[0]
+        want("a suite that prints SKIP and exits 0 fails, held and streamed", held and streamed)
+        ALLOW_SKIP = True
+        want("and passes with --allow-skip", not failed_in(out) and not quiet("skip", skip, "the null", limit=30)[0])
+    finally:
+        ALLOW_SKIP = was
     want("a streamed suite that passes passes", not quiet("fine", fine, "the null", limit=30)[0])
     return 1 if bad else 0
 

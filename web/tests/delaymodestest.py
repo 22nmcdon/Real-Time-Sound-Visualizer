@@ -105,7 +105,7 @@ with sync_playwright() as pw:
     check("Drift shows its Width where Depth was, and Copies and Wander, and not the Chorus's two",
           shown_drift == [False, True, False, True, True], str(shown_drift))
     check("nothing on the Chorus's line moved when Drift was chosen, to half a pixel", boxes0 == boxes1,
-          str([(x, y) for x, y in zip(boxes0, boxes1) if x != y][:3]))
+          str([(x, y) for x, y in zip(boxes0, boxes1) if x != y][:3]))  # compare: the message only; the check is boxes0 == boxes1
     p.locator('[data-fx-open="phaser"]').click(); p.wait_for_timeout(400)
     null("the Phaser opened above it moves the line's boxes, so the measure can see a move", p.evaluate(BOXES) != boxes1)
     p.locator('[data-fx-open="phaser"]').click(); p.wait_for_timeout(300)

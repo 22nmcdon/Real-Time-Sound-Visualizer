@@ -18,6 +18,7 @@ What would go wrong, and what is checked for it:
 """
 import os, sys, re
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # The compiled core's generator, rendered in the page (stage 5, step 6): compiled_core.js.
@@ -93,7 +94,7 @@ with sync_playwright() as pw:
         for f in (30, 100, 440, 1000, 4000):
             n = max(int(rate * 3 / f), 4096)
             rangebar[(rate, f)] = read({"shape": "sine", "freq": f}, n, rate)["hz"]
-    worst = max(abs(v - f) / f for (r, f), v in rangebar.items())
+    worst = compare.most(compare.apart(v, f) / f for (r, f), v in rangebar.items())
     print("    worst error, 30 Hz to 4 kHz at 44.1 and 96 kHz: %.5f%%" % (worst * 100))
     check("30 Hz to 4 kHz, at 44.1 and 96 kHz, to a hundredth of a per cent - 4 kHz read 0.4 high from one dip",
           worst < 1e-4, "%.5f%% at worst" % (worst * 100))

@@ -25,6 +25,7 @@ a sum of notes crosses zero at the rate of none of them.
 """
 import os, sys
 from playwright.sync_api import sync_playwright
+import compare
 import corpus
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -323,7 +324,7 @@ with sync_playwright() as pw:
           tuned["alone"] == HZ(72) and tuned["underA"] == HZ(72) and tuned["underEb"] == HZ(72),
           "%.3f, %.3f, %.3f" % (tuned["alone"], tuned["underA"], tuned["underEb"]))
     check("by default each key is as it is",
-          all(abs(f - HZ(n)) < 1e-9 for f, n in zip(tuned["equal"], (48, 52, 55))),
+          all(abs(f - HZ(n)) < 1e-9 for f, n in compare.pairs(tuned["equal"], (48, 52, 55))),
           str(tuned["equal"]))
     c0 = tuned["just"][0]
     check("tuned to its lowest note, a triad is 4:5:6 exactly",
@@ -456,7 +457,7 @@ with sync_playwright() as pw:
           heard["drawnL"][1] > top * 0.5 and heard["drawnR"][1] > top * 0.5,
           "X %s, Y %s" % (rounded(heard["drawnL"]), rounded(heard["drawnR"])))
     def shares(h, dl, dr):
-        both = [a + b for a, b in zip(dl, dr)]
+        both = [a + b for a, b in compare.pairs(dl, dr)]
         return all(abs(h[k] / h[0] - both[k] / both[0]) < 0.12 * both[k] / both[0] for k in (1, 2))
     check("and the speakers have the notes in the picture's proportions",
           shares(heard["heard"], heard["drawnL"], heard["drawnR"]),

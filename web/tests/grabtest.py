@@ -40,6 +40,7 @@ Against the way it would fail:
 import json, math, os
 import numpy as np
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.dirname(HERE)
@@ -138,7 +139,10 @@ def turned(got, fn):
     best = (9.0, 0.0)
     for shift in np.arange(-10, 10, 1 / 40):
         e = np.interp((k + shift) % 256, np.arange(257), np.append(e0, e0[0]))
-        best = min(best, (float(np.sqrt(np.mean((g - e) ** 2))), float(shift)))
+        err = float(np.sqrt(np.mean((g - e) ** 2)))
+        # A NaN in the grab is the answer, not a turn to pass over (compare.py).
+        if err != err: return (err, float(shift))
+        best = min(best, (err, float(shift)))  # compare: a NaN err has returned above
     return best
 
 FILE_CYCLE = expected(cycle)
@@ -186,8 +190,8 @@ with sync_playwright() as pw:
     pts = held["points"]
     check("starting at an upward crossing of nought, its middle taken out and its peak at 0.95",
           abs(pts[0]) < 0.005 and pts[1] > pts[0] + 0.01 and abs(sum(pts) / 256) < 1e-9
-          and abs(max(abs(v) for v in pts) - 0.95) < 1e-9,
-          "starts %.4f then %.4f, mean %.1e, peak %.6f" % (pts[0], pts[1], sum(pts) / 256, max(abs(v) for v in pts)))
+          and abs(compare.peak(pts) - 0.95) < 1e-9,
+          "starts %.4f then %.4f, mean %.1e, peak %.6f" % (pts[0], pts[1], sum(pts) / 256, compare.peak(pts)))
     check("and the generator is sent that cycle's tables", held["sent"])
     check("and the reading says the key was held, and its tooltip names the lane",
           held["short"] == "220.0 Hz, key held" and held["note"].startswith("Grabbed from tone at 220.0 Hz")

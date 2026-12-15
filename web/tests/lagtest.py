@@ -65,7 +65,7 @@ with sync_playwright() as pw:
       const src = state.source;
       const real = src.getLatestWindow.bind(src);
       let worst = 0;
-      src.getLatestWindow = (n) => { if (n > worst) worst = n; return real(n); };
+      src.getLatestWindow = (n) => { if (n > worst || n !== n) worst = n; return real(n); };  // compare: a NaN is kept, not skipped
       const rows = [];
       const wasT = state.timebase, wasOn = state.lagOn, wasAuto = state.lagAuto;
       state.lagOn = true; state.lagAuto = false; state.lagMs = 40;

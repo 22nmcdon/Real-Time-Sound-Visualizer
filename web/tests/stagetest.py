@@ -31,6 +31,7 @@ is what a visitor gets out of it.
 """
 import os, sys
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.dirname(HERE)
@@ -143,7 +144,7 @@ with sync_playwright() as pw:
     # first, and the second fails if the reads did not move either. Faded at
     # nought, so a stage switched off does not look like a stage reading
     # nothing.
-    def bar_gap(run): return max(abs(s["bars"][k] - s[key]) for s in run for k, key in enumerate(("glow", "motion", "memory")))
+    def bar_gap(run): return compare.most(compare.apart(s["bars"][k], s[key]) for s in run for k, key in enumerate(("glow", "motion", "memory")))
     def bar_span(run): return max(spread([s["bars"][k] for s in run]) for k in range(3))
     check("the three bars beside the slider show the three reads, and move with them",
           bar_gap(on) < 0.1 and bar_span(on) > 0.33, "%.3f apart at worst, spanning %.2f" % (bar_gap(on), bar_span(on)))

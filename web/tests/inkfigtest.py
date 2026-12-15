@@ -55,6 +55,7 @@ seen to fail, as CLAUDE.md asks of every new assertion.
 """
 import json, math, os, subprocess, sys, tempfile
 from playwright.sync_api import sync_playwright
+import compare
 import webfonts
 from playfigs import SIZES
 
@@ -112,7 +113,7 @@ def compare(core, draw, edges):
     for i in range(len(core)):
         if edges and any(abs(core[j] - core[j - 1]) > 0.05 for j in range(max(1, i - 2), min(len(core), i + 3))):
             continue
-        worst = max(worst, abs(core[i] - draw[i]))
+        worst = compare.worse(worst, compare.apart(core[i], draw[i]))
     return worst
 
 # The fit, for the view shown: as playfigs.MEASURE, for Ink.
@@ -147,7 +148,7 @@ BOXES = """() => {
 
 def same(a, b, keys=None):
     ks = [k for k in a if k in b and (keys is None or keys(k))]
-    moved = [(k, [round(x, 1) for x in a[k]], [round(x, 1) for x in b[k]]) for k in ks if any(abs(x - y) > 0.5 for x, y in zip(a[k], b[k]))]
+    moved = [(k, [round(x, 1) for x in a[k]], [round(x, 1) for x in b[k]]) for k in ks if len(a[k]) != len(b[k]) or any(not (abs(x - y) <= 0.5) for x, y in zip(a[k], b[k]))]  # compare: a length or a NaN is a move
     missing = [k for k in a if k not in b and (keys is None or keys(k))]
     return (not moved and not missing), moved[:2] + [("missing", k) for k in missing[:2]]
 
@@ -222,10 +223,10 @@ with sync_playwright() as pw:
         core, draw = core_shaper(d, f, bits), p.evaluate(SH, [d, f, bits, False])
         # In ulps of the value: the fold's sine is the C library's in the core and V8's here, which differ by
         # one in the last place now and then (1.1e-16 at fold 0.2). Everything else is to the bit.
-        ulps = max((abs(a - b2) / math.ulp(max(abs(a), abs(b2)))) if a != b2 else 0 for a, b2 in zip(core, draw))
+        ulps = compare.most((compare.apart(a, b2) / math.ulp(max(abs(a), abs(b2)))) if a != b2 else 0 for a, b2 in compare.pairs(core, draw)) if len(core) == len(draw) else float("inf")  # compare: the inner max() only scales the ulp; a NaN either side is NaN or infinite after apart()
         check(f"the curve at drive {d}, fold {f}, {bits or 'no'} bits is shapeSample's " + ("to the bit" if f == 0 else "to one ulp (the libraries' sine)"),
               ulps == 0 if f == 0 else ulps <= 1, f"worst {ulps:.2f} ulp")
-    w = max(abs(a - b2) for a, b2 in zip(core_shaper(0.45, 0, 0), p.evaluate(SH, [0.45, 0, 0, True])))
+    w = compare.worst(core_shaper(0.45, 0, 0), p.evaluate(SH, [0.45, 0, 0, True]))
     null("drive's curve with a linear law is not the core's", w > 0.1, f"{w:.2f} off")
 
     # ---- the drawing is that arithmetic over the hand's tone, a knob turned by the real mouse ----
@@ -240,7 +241,7 @@ with sync_playwright() as pw:
     after = p.evaluate(DRAWN)
     check("FM turned by the mouse redraws the wave as the channel at the new value", after["fm"] > before["fm"] and after["worst"] < 1e-12,
           f"FM {before['fm']} to {after['fm']}, worst {after['worst']:.3g}")
-    moved = max(abs(a - b2) for a, b2 in zip(after["L"], p.evaluate("() => { const I = window.__ink, T = I.tone({ fmI: 0 }); return I.channel(T, 0, el.oscWave._data.L.length, 0).v; }")))
+    moved = compare.worst(after["L"], p.evaluate("() => { const I = window.__ink, T = I.tone({ fmI: 0 }); return I.channel(T, 0, el.oscWave._data.L.length, 0).v; }"))
     null("the wave drawn after the turn is not the channel at the old value", moved > 0.05, f"{moved:.2f} apart")
     p.click("#inkTab-shp"); p.wait_for_timeout(150)
     sub = p.evaluate("() => [window.__ink.figs.sub, el.shpGroup.hidden, el.oscGroup.hidden, el.shpCurve.querySelectorAll('[data-curve]').length]")

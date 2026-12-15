@@ -43,6 +43,7 @@ Parallel: it measures boxes, not time.
 """
 import os, sys
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.dirname(HERE)
@@ -297,7 +298,7 @@ with sync_playwright() as pw:
     def pct(x): return float(x[1].rstrip("%px")) if x[1].endswith("%") else None
     want = [[0.62, 0.18, 0.41], [1, 0, 0.05]]
     check("each read is a row: its name, a bar filled as far as the read and its reading in per cent",
-          all([r[0] for r in reads[k]] == ["glow", "motion", "memory"] and all(r[2] == "%d%%" % round(v * 100) for r, v in zip(reads[k], want[k])) for k in (0, 1)), reads)
+          all([r[0] for r in reads[k]] == ["glow", "motion", "memory"] and all(r[2] == "%d%%" % round(v * 100) for r, v in compare.pairs(reads[k], want[k])) for k in (0, 1)), reads)
     null("the first frame's readings are not the second's", [r[2] for r in reads[0]] != [r[2] for r in reads[1]], reads)
     still = p.evaluate("""() => { const r = (n) => { const b = n.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map((x) => Math.round(x * 2) / 2).join(','); };
       const boxes = () => [...el.pictureBar.querySelectorAll('.knob-face, .menu-label, #infoMore, #infoName, .read-name, .read-bar, .read-value, .check-switch, #pictureMore, .level-meter')].filter((n) => n.getClientRects().length).map(r);

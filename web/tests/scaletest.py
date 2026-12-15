@@ -27,6 +27,7 @@ comparison a comparison with a moving target.
 # read a held note, with a check that there is one.
 import math, os, sys
 from playwright.sync_api import sync_playwright
+import compare
 import corpus
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -72,7 +73,7 @@ with sync_playwright() as pw:
     worst = 0.0
     for row in exact["out"]:
         want = math.pow(10, -row["db"] / 20)
-        worst = max(worst, abs(row["gain"] - want))
+        worst = compare.worse(worst, compare.apart(row["gain"], want))
     for row in exact["out"][:3] + exact["out"][-1:]:
         print("    %4d dBFS is a gain of %.6f, on detent %d"
               % (row["db"], row["gain"], row["detent"]))

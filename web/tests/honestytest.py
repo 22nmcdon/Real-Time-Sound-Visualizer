@@ -143,7 +143,8 @@ LOAD = r"""async ([value, wet]) => {
   }
   await wait(300);
   return { code: encodeSetup(snapshot()), latch: midi.latch, amount: Number(el.pictureAmount.value), pressed,
-           reverb: { mix: genSettings().reverbMix, spread: genSettings().reverbSpread, size: genSettings().reverbSize } };
+           reverb: { mix: genSettings().reverbMix, spread: genSettings().reverbSpread, size: genSettings().reverbSize },
+           chorus: { on: fxOn('chorus'), mix: snapshot()['ch1.mix'], depth: snapshot()['ch1.depth'] } };
 }"""
 
 HERE_ = os.path.dirname(os.path.abspath(__file__))
@@ -344,7 +345,21 @@ with sync_playwright() as pw:
     check("at full Mix, Spread and Size a held Settled note may go on moving, but no more than %.2f late" % LATE_BOUND,
           full and all(within(max(m["late"] for m in r[3])) for r in full),
           ", ".join("%s %.3f" % (r[1][2:], max(m["late"] for m in r[3])) for r in full))
-    null("the bound fails what a chorus at full does to the same notes (0.4 to 0.6 late)", not within(0.4))
+    # The null, rendered (15 Dec, the review's B0): until then it was
+    # not within(0.4), a predicate on a literal that no render touched, and
+    # would have passed with the measure broken. Now the first Settled preset
+    # with the chorus switched on at full Mix and Depth goes through the same
+    # LOAD, the same renders and the same `late`, and the bound has to fail it.
+    if full:
+        name = full[0][1]
+        crun = page.evaluate(LOAD, [name, responding({"switch": "chorus", "ch1-mix": 100, "ch1-depth": 100})])
+        cms, _ = judged(crun["code"], full[0][2])
+        clate = max(m["late"] for m in cms)
+        null("the bound fails a chorus at full Mix and Depth on the same Settled preset, rendered and measured the same way",
+             crun["chorus"]["on"] and crun["chorus"]["mix"] == 100 and crun["chorus"]["depth"] == 100 and not within(clate),
+             "%s with the chorus at %s: %.3f late against %.2f" % (name[2:], crun["chorus"], clate, LATE_BOUND))
+    else:
+        null("the bound fails a chorus at full on a Settled preset", False, "no Settled preset was measured at full reverb")
     check("and each of those runs really had it at full", full and all(r[5] == {"mix": 1, "spread": 1, "size": 1} for r in full),
           str([r[5] for r in full][:2]))
     strained = [(r[1], round(r[5], 1)) for r in results if r[5] < -6]

@@ -22,6 +22,7 @@ Against the way it would fail:
 import math, os
 import numpy as np
 from playwright.sync_api import sync_playwright
+import compare
 import corpus
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -61,7 +62,7 @@ with sync_playwright() as pw:
     levels = [np.asarray(l) for l in t["square"]]
     limits = [t["most"] >> k for k in range(len(levels))]
     spectra = [np.abs(np.fft.rfft(l)) / (len(l) / 2) for l in levels]
-    above = max(20 * math.log10(max(s[lim + 1:].max(), 1e-15) / s[1]) for s, lim in zip(spectra, limits))
+    above = compare.most(20 * math.log10(max(s[lim + 1:].max(), 1e-15) / s[1]) for s, lim in compare.pairs(spectra, limits))
     print("    %d tables of %d points, holding %s harmonics; the most above any table's share: %.1f dB"
           % (len(levels), t["size"], limits, above))
     check("each table holds nothing above its share of the harmonics - all, half, a quarter, down to the fundamental",
@@ -73,8 +74,8 @@ with sync_playwright() as pw:
           "3rd %.4f, 2nd %.1e, 5th %.4f" % (s0[3] / s0[1], s0[2] / s0[1], s0[5] / s0[1]))
     funds = [s[1] for s in spectra]
     check("every table is scaled alike, so the fundamental is the same in each and the richest peaks at one",
-          max(funds) - min(funds) < 1e-9 and abs(max(abs(levels[0])) - 1) < 1e-12,
-          "fundamentals %.6f to %.6f, peak %.6f" % (min(funds), max(funds), max(abs(levels[0]))))
+          compare.most(funds) - compare.least(funds) < 1e-9 and abs(compare.peak(levels[0]) - 1) < 1e-12,
+          "fundamentals %.6f to %.6f, peak %.6f" % (compare.least(funds), compare.most(funds), compare.peak(levels[0])))
 
     hand = p.evaluate("""() => {
       const tables = cycleTables(Array.from({ length: CYCLE_POINTS }, (_, i) => i < CYCLE_POINTS / 2 ? 0.9 : -0.9));

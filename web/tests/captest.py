@@ -61,7 +61,7 @@ with sync_playwright() as pw:
     # of eight exact zeros, the flatline check's own length; the longest run left is printed.
     filled = p.evaluate("""async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      const longest = (w) => { let best = 0, run = 0; for (const v of w) { run = v === 0 ? run + 1 : 0; if (run > best) best = run; } return best; };
+      const longest = (w) => { let best = 0, run = 0; for (const v of w) { run = v === 0 ? run + 1 : 0; if (run > best) best = run; } return best; };  // compare: a count, never NaN
       let first = null;
       for (let k = 0; k < 120; k++) {
         const w = state.source.getLatestWindow(state.source.capacity)[0];
@@ -90,7 +90,7 @@ with sync_playwright() as pw:
       const src = state.source;
       const real = src.getLatestWindow.bind(src);
       let worst = 0;
-      src.getLatestWindow = (n) => { if (n > worst) worst = n; return real(n); };
+      src.getLatestWindow = (n) => { if (n > worst || n !== n) worst = n; return real(n); };  // compare: a NaN is kept, not skipped
       const out = [];
       for (const lagOn of [false, true]) {
         state.lagOn = lagOn; state.lagAuto = false; state.lagMs = 40;
@@ -146,7 +146,7 @@ with sync_playwright() as pw:
       Object.defineProperty(src, 'capacity', { configurable: true, get: () => fake });
       const real = src.getLatestWindow.bind(src);
       let worst = 0;
-      src.getLatestWindow = (n) => { if (n > worst) worst = n; return real(n); };
+      src.getLatestWindow = (n) => { if (n > worst || n !== n) worst = n; return real(n); };  // compare: a NaN is kept, not skipped
 
       state.lagOn = true; state.lagAuto = false; state.lagMs = 40;
       state.timebase = 8; state.position = 0.5;          // 50 ms/div = 500 ms

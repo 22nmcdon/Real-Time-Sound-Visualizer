@@ -21,6 +21,7 @@ and the two can be separated.
 """
 import math, os, sys
 from playwright.sync_api import sync_playwright
+import compare
 import corpus
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -68,7 +69,7 @@ with sync_playwright() as pw:
     wanted = [0.5 * math.pow(10, row["db"] / 20) for row in heights]
     got = [row["levelAt"] for row in heights]
     check("the amplitude follows full scale exactly",
-          all(abs(a - b) < 1e-9 for a, b in zip(got, wanted)),
+          all(abs(a - b) < 1e-9 for a, b in compare.pairs(got, wanted)),
           "%s against %s" % ([round(v, 4) for v in got],
                              [round(v, 4) for v in wanted]))
     check("and it is a different amplitude each time, which is the point",
@@ -184,7 +185,7 @@ with sync_playwright() as pw:
             if (Math.abs(data[i] - tr) < 12 && Math.abs(data[i + 1] - tg) < 12
                 && Math.abs(data[i + 2] - tb) < 12) n++;
           }
-          if (n > bestCount) { bestCount = n; best = y; }
+          if (n > bestCount) { bestCount = n; best = y; }  // compare: a count, never NaN
         }
         found.push({ scale, row: best, count: bestCount });
       }
