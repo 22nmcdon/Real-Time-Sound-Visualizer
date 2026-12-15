@@ -18,6 +18,16 @@ page's own sources, and their chains, went in stage 5's step 6; or
 null, sets the limiter's release. Scope & measure's "heard" is left where the
 page opens it, before the shaped side, so the chain before the clamp is the
 identity, and the limiter's chain was that identity and these two nodes.
+
+In `limited` mode the nodes are fed ten seconds of silence first (a whole
+number of reads, so the reads still fall where the core's do) and the
+output and reads are taken from after it (15 Dec, the owner's): a
+DynamicsCompressorNode opens with its detector at nought, pulling its gain
+down at its first sample and reading -14.3 dB for two seconds after, and
+the core's limiter opens settled since then (Limiter::settle), as the node
+stands after a silence. Held to the node from its first sample, the core
+would have had to keep that opening, which made a first note up to 2.5 dB
+quiet.
 """
 import base64, json, os, sys
 from playwright.sync_api import sync_playwright
@@ -30,10 +40,12 @@ RUN = """async ([b64, rate, every, mode, release]) => {
   const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
   const pairs = new Float32Array(bytes.buffer);
   const n = pairs.length / 2;
-  const ctx = new OfflineAudioContext(2, n, rate);
-  const buf = ctx.createBuffer(2, n, rate);
-  const l = new Float32Array(n), r = new Float32Array(n);
-  for (let k = 0; k < n; k++) { l[k] = pairs[2 * k]; r[k] = pairs[2 * k + 1]; }
+  // The limiter settled first (see the docstring): silence ahead of the pair, a whole number of reads long.
+  const pad = mode === "limited" ? Math.ceil(10 * rate / every) * every : 0;
+  const ctx = new OfflineAudioContext(2, pad + n, rate);
+  const buf = ctx.createBuffer(2, pad + n, rate);
+  const l = new Float32Array(pad + n), r = new Float32Array(pad + n);
+  for (let k = 0; k < n; k++) { l[pad + k] = pairs[2 * k]; r[pad + k] = pairs[2 * k + 1]; }
   buf.copyToChannel(l, 0); buf.copyToChannel(r, 1);
   const src = ctx.createBufferSource();
   src.buffer = buf;
@@ -55,14 +67,14 @@ RUN = """async ([b64, rate, every, mode, release]) => {
   }
   src.connect(chain.input);
   const reds = [];
-  for (let f = every; f < n; f += every) {
+  for (let f = pad + every; f < pad + n; f += every) {
     ctx.suspend(f / rate).then(() => { reds.push(chain.limiter ? chain.limiter.reduction : 0); ctx.resume(); });
   }
   src.start(0);
   const out = await ctx.startRendering();
   const a = out.getChannelData(0), b = out.getChannelData(1);
   const o = new Float32Array(2 * n);
-  for (let k = 0; k < n; k++) { o[2 * k] = a[k]; o[2 * k + 1] = b[k]; }
+  for (let k = 0; k < n; k++) { o[2 * k] = a[pad + k]; o[2 * k + 1] = b[pad + k]; }
   const u = new Uint8Array(o.buffer);
   let s = "";
   for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192));

@@ -286,16 +286,19 @@ class Instrument {
     meterL_.assign(size, 0.0f); meterR_.assign(size, 0.0f);
     meterLimiter_.prepare(sampleRate);
     meterLimiter_.settle();  // not at the node's -14 dB, which read as "running away" for the first frames (Limiter::settle)
-    // The limiter starts as the page's node does when its chain is made: open, and its lookahead empty.
+    /* The limiter starts settled, as the page's node stands after a silence, its lookahead empty
+       (15 Dec, the owner's): the node's own opening pulled the first 50 ms of a note down by up
+       to 2.5 dB and read -14.3 dB for two seconds (Limiter::settle says why). */
     limiter_.prepare(sampleRate);
+    limiter_.settle();
   }
 
   /* How late the instrument puts its sound, in frames: the limiter's
      lookahead (5a), which a host is told so it can line the track up. */
   int latency() const { return limiter_.latency(); }
   /* How hard the limiter works, in dB, as the page's `monitorLimiting` reads
-     its chains: nought or below, the node's reduction, which opens above
-     nought and is read as nought until it has come down. */
+     its chains: nought or below, the node's reduction (nought from the
+     start since 15 Dec, the limiter opening settled). */
   float limiterReduction() const { return limiter_.reduction(); }
   /* What the picture's meter is handed (16 Nov): the reduction the drawn
      pair would have needed, as it was heard before every note was heard in
