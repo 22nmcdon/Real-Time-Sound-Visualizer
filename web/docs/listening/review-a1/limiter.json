@@ -1,0 +1,1390 @@
+{
+ "cases": 286,
+ "moved": {
+  "bank:Bass under the felt piano": {
+   "apart": 6.198883056640625e-05,
+   "first50ms_db": 0.00019452710939548814,
+   "last": 0.22460416666666666
+  },
+  "bank:Bass under the pad": {
+   "apart": 5.838833749294281e-05,
+   "first50ms_db": 8.15096621026163e-05,
+   "last": 0.11991666666666667
+  },
+  "bank:Crossed hands": {
+   "apart": 0.0017126798629760742,
+   "first50ms_db": 0.0028584447021879015,
+   "last": 0.22164583333333332
+  },
+  "bank:Drawbar organ": {
+   "apart": 0.0029098987579345703,
+   "first50ms_db": 0.004796460850588262,
+   "last": 0.12022916666666666
+  },
+  "bank:Felt piano": {
+   "apart": 0.0002523064613342285,
+   "first50ms_db": -0.0008795937201623025,
+   "last": 0.25908333333333333
+  },
+  "bank:Felt piano over the bed": {
+   "apart": 0.0018961131572723389,
+   "first50ms_db": 0.005938236970210564,
+   "last": 0.12025
+  },
+  "bank:Harmonic tone": {
+   "apart": 0.000814974308013916,
+   "first50ms_db": 0.0006749518126424893,
+   "last": 0.2054375
+  },
+  "bank:Plucked wire": {
+   "apart": 0.00035566091537475586,
+   "first50ms_db": 0.0011190021406625537,
+   "last": 0.23820833333333333
+  },
+  "bank:Round bass": {
+   "apart": 0.0008599162101745605,
+   "first50ms_db": 0.002422984711808453,
+   "last": 0.12025
+  },
+  "bank:Slow pad": {
+   "apart": 4.3801963329315186e-05,
+   "first50ms_db": 7.525075440853728e-05,
+   "last": 0.12025
+  },
+  "bank:Tidal glass": {
+   "apart": 9.246403351426125e-06,
+   "first50ms_db": 6.22928818315232e-05,
+   "last": 0.11845833333333333
+  },
+  "bank:Turning fifths": {
+   "apart": 0.00039118528366088867,
+   "first50ms_db": 0.0002803956275725333,
+   "last": 0.13741666666666666
+  },
+  "bank:Velocity brass": {
+   "apart": 0.000276908278465271,
+   "first50ms_db": 0.00019775328169722824,
+   "last": 0.13866666666666666
+  },
+  "base": {
+   "apart": 0.0015617012977600098,
+   "first50ms_db": 0.0025873962579499965,
+   "last": 0.25533333333333336
+  },
+  "corpus:A chord in tune with itself": {
+   "apart": 0.0014185607433319092,
+   "first50ms_db": 0.0022390606420889625,
+   "last": 0.19260416666666666
+  },
+  "corpus:A drawn cycle": {
+   "apart": 0.0005818009376525879,
+   "first50ms_db": 0.0011748018468638083,
+   "last": 0.17985416666666668
+  },
+  "corpus:A fifth above your note": {
+   "apart": 0.0029801130294799805,
+   "first50ms_db": 0.0026415139774377005,
+   "last": 0.2089375
+  },
+  "corpus:A note, imported": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:A sine, sung": {
+   "apart": 0.0007043778896331787,
+   "first50ms_db": 0.0010986263797322345,
+   "last": 0.13997916666666665
+  },
+  "corpus:Acid": {
+   "apart": 0.0008153319358825684,
+   "first50ms_db": -0.0024257796346005543,
+   "last": 0.19808333333333333
+  },
+  "corpus:Acid under strings": {
+   "apart": 0.00011645816266536713,
+   "first50ms_db": 6.97178268537328e-05,
+   "last": 0.12004166666666667
+  },
+  "corpus:Ballad": {
+   "apart": 0.0005393326282501221,
+   "first50ms_db": 0.0006065171726891938,
+   "last": 0.12027083333333333
+  },
+  "corpus:Bands, low against high": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Bands, stacked": {
+   "apart": 0.0007922202348709106,
+   "first50ms_db": 0.001044887258891353,
+   "last": 0.1806875
+  },
+  "corpus:Bass against melody": {
+   "apart": 0.0014180541038513184,
+   "first50ms_db": 0.002011752845921419,
+   "last": 0.24014583333333334
+  },
+  "corpus:Bass and keys": {
+   "apart": 0.00033205747604370117,
+   "first50ms_db": 0.00029121840064540296,
+   "last": 0.15227083333333333
+  },
+  "corpus:Bass zooms in": {
+   "apart": 0.0007922202348709106,
+   "first50ms_db": 0.001044887258891353,
+   "last": 0.1806875
+  },
+  "corpus:Bell": {
+   "apart": 0.0006796717643737793,
+   "first50ms_db": -0.0009029355858031289,
+   "last": 0.21702083333333333
+  },
+  "corpus:Bells over a pad": {
+   "apart": 0.004242658615112305,
+   "first50ms_db": 0.00419968968631138,
+   "last": 0.16195833333333334
+  },
+  "corpus:Blooming folds": {
+   "apart": 0.005499362945556641,
+   "first50ms_db": 0.006439653216595363,
+   "last": 0.17795833333333333
+  },
+  "corpus:Brass section": {
+   "apart": 0.00023980438709259033,
+   "first50ms_db": 0.00017498656514469894,
+   "last": 0.12022916666666666
+  },
+  "corpus:Breathing FM": {
+   "apart": 0.0023743659257888794,
+   "first50ms_db": 0.0022830798831058995,
+   "last": 0.2283125
+  },
+  "corpus:Breathing drawbars": {
+   "apart": 0.0004967153072357178,
+   "first50ms_db": 0.0009269194926037313,
+   "last": 0.1201875
+  },
+  "corpus:Brightness opens the ellipse": {
+   "apart": 0.000680282711982727,
+   "first50ms_db": 0.0010857211616827577,
+   "last": 0.18135416666666668
+  },
+  "corpus:Brightness swirls it": {
+   "apart": 0.0006426423788070679,
+   "first50ms_db": 0.0008782790137292559,
+   "last": 0.12025
+  },
+  "corpus:Butterfly": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Choir": {
+   "apart": 1.2435251846909523e-05,
+   "first50ms_db": 6.711260121607695e-05,
+   "last": 0.11785416666666666
+  },
+  "corpus:Chord-count echo": {
+   "apart": 8.202344179153442e-05,
+   "first50ms_db": -0.00015381724055755304,
+   "last": 0.15716666666666668
+  },
+  "corpus:Chords darken": {
+   "apart": 0.0018473267555236816,
+   "first50ms_db": 0.0029855942204172303,
+   "last": 0.17575
+  },
+  "corpus:Chorus": {
+   "apart": 0.0008023679256439209,
+   "first50ms_db": 0.0012863040362973443,
+   "last": 0.12027083333333333
+  },
+  "corpus:Circle": {
+   "apart": 0.000680282711982727,
+   "first50ms_db": 0.0010858082006191872,
+   "last": 0.17264583333333333
+  },
+  "corpus:Clang": {
+   "apart": 0.0006954818964004517,
+   "first50ms_db": 0.0015359829710801798,
+   "last": 0.12022916666666666
+  },
+  "corpus:Clav": {
+   "apart": 0.0020371675491333008,
+   "first50ms_db": 0.006705347906247795,
+   "last": 0.11966666666666667
+  },
+  "corpus:Coverage folds the sound": {
+   "apart": 0.00096912682056427,
+   "first50ms_db": 0.002163588853913803,
+   "last": 0.12120833333333333
+  },
+  "corpus:Crossed hands": {
+   "apart": 0.0017126798629760742,
+   "first50ms_db": 0.002856490581566486,
+   "last": 0.35275
+  },
+  "corpus:Crushed input": {
+   "apart": 0.000714719295501709,
+   "first50ms_db": 0.000849085576966784,
+   "last": 0.13727083333333334
+  },
+  "corpus:Crushed saw": {
+   "apart": 0.0007005929946899414,
+   "first50ms_db": 0.0009170142318539842,
+   "last": 0.17354166666666668
+  },
+  "corpus:Dark pad": {
+   "apart": 5.607772618532181e-05,
+   "first50ms_db": 7.827965311795177e-05,
+   "last": 0.1185
+  },
+  "corpus:Deep perspective": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Dodecahedron": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Draw your own": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Drawbars on drawbars": {
+   "apart": 0.0002588629722595215,
+   "first50ms_db": 0.0007970170289219587,
+   "last": 0.14683333333333334
+  },
+  "corpus:Drawn by hand": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Driven organ": {
+   "apart": 0.0007543563842773438,
+   "first50ms_db": 0.0012082539493180875,
+   "last": 0.19172916666666667
+  },
+  "corpus:Driven square": {
+   "apart": 0.0007771849632263184,
+   "first50ms_db": 0.0020741796731192754,
+   "last": 0.12027083333333333
+  },
+  "corpus:Drone and melody": {
+   "apart": 0.005208373069763184,
+   "first50ms_db": 0.003185762760951138,
+   "last": 0.19339583333333332
+  },
+  "corpus:Dub echo": {
+   "apart": 0.000794336199760437,
+   "first50ms_db": 0.0010636540863362153,
+   "last": 0.19295833333333334
+  },
+  "corpus:Echoes that come and go": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Edge, magnified": {
+   "apart": 0.0007845461368560791,
+   "first50ms_db": 0.00093220890438353,
+   "last": 0.21608333333333332
+  },
+  "corpus:Eight things your hands do": {
+   "apart": 0.000565260648727417,
+   "first50ms_db": 0.0005645546141376275,
+   "last": 0.17091666666666666
+  },
+  "corpus:Eight-bit": {
+   "apart": 0.0008938312530517578,
+   "first50ms_db": 0.0015913019031141608,
+   "last": 0.19875
+  },
+  "corpus:Ensemble": {
+   "apart": 0.0005611628293991089,
+   "first50ms_db": 0.0010423558713298056,
+   "last": 0.12027083333333333
+  },
+  "corpus:Envelope sync sweep": {
+   "apart": 0.0007057785987854004,
+   "first50ms_db": 0.0007628103930498741,
+   "last": 0.23660416666666667
+  },
+  "corpus:Every note in the outline": {
+   "apart": 0.0014180541038513184,
+   "first50ms_db": 0.0020133688312615598,
+   "last": 0.237875
+  },
+  "corpus:Everything the hands do": {
+   "apart": 0.00046972930431365967,
+   "first50ms_db": 0.0006623331137544237,
+   "last": 0.25614583333333335
+  },
+  "corpus:FM bass": {
+   "apart": 0.0006871968507766724,
+   "first50ms_db": 0.001952087733856085,
+   "last": 0.12027083333333333
+  },
+  "corpus:FM brass": {
+   "apart": 0.0004741251468658447,
+   "first50ms_db": 0.0004139871596852752,
+   "last": 0.13541666666666666
+  },
+  "corpus:FM electric piano": {
+   "apart": 0.0009039044380187988,
+   "first50ms_db": 0.0011517730823035668,
+   "last": 0.18758333333333332
+  },
+  "corpus:FM figure": {
+   "apart": 0.0021090060472488403,
+   "first50ms_db": 0.0027423995183472505,
+   "last": 0.20329166666666668
+  },
+  "corpus:Fast tetrahedron": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Figure eight": {
+   "apart": 0.0019681453704833984,
+   "first50ms_db": 0.0018894218161417105,
+   "last": 0.2220625
+  },
+  "corpus:Filter sweep": {
+   "apart": 0.0023052990436553955,
+   "first50ms_db": 0.004728263503239852,
+   "last": 0.24595833333333333
+  },
+  "corpus:Five-saw lead": {
+   "apart": 0.0007174909114837646,
+   "first50ms_db": 0.002045863374608488,
+   "last": 0.12022916666666666
+  },
+  "corpus:Flanger": {
+   "apart": 0.0004566684365272522,
+   "first50ms_db": 0.0003852524442451357,
+   "last": 0.12025
+  },
+  "corpus:Flute": {
+   "apart": 0.0007300376892089844,
+   "first50ms_db": 0.0010638644333239432,
+   "last": 0.185625
+  },
+  "corpus:Flute and piccolo": {
+   "apart": 0.0006988346576690674,
+   "first50ms_db": 0.0011181315962033105,
+   "last": 0.1328125
+  },
+  "corpus:Flux swirls it": {
+   "apart": 0.0006428509950637817,
+   "first50ms_db": 0.0010048524992404457,
+   "last": 0.19185416666666666
+  },
+  "corpus:Folded bass, clean keys": {
+   "apart": 0.000571906566619873,
+   "first50ms_db": 0.0012689081593064162,
+   "last": 0.17360416666666667
+  },
+  "corpus:Folded petals": {
+   "apart": 0.0018066763877868652,
+   "first50ms_db": 0.0060803151059022065,
+   "last": 0.2454375
+  },
+  "corpus:Folding at the edge": {
+   "apart": 0.0006425827741622925,
+   "first50ms_db": 0.005354412754664591,
+   "last": 0.12027083333333333
+  },
+  "corpus:Frequency sweep": {
+   "apart": 0.0006845742464065552,
+   "first50ms_db": 0.0012618635437461367,
+   "last": 0.13539583333333333
+  },
+  "corpus:Full organ": {
+   "apart": 0.000416778028011322,
+   "first50ms_db": 0.0008320641493036699,
+   "last": 0.12027083333333333
+  },
+  "corpus:Fuzz": {
+   "apart": 0.0005637109279632568,
+   "first50ms_db": 0.00165498450261111,
+   "last": 0.12022916666666666
+  },
+  "corpus:Generator into generator": {
+   "apart": 0.000680282711982727,
+   "first50ms_db": 0.0010859639499883281,
+   "last": 0.16929166666666667
+  },
+  "corpus:Ghost echoes": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Ghost figure": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Glass": {
+   "apart": 0.0019837617874145508,
+   "first50ms_db": -0.0017698355717917877,
+   "last": 0.2443125
+  },
+  "corpus:Glass pad": {
+   "apart": 0.00045746564865112305,
+   "first50ms_db": 0.004875903143469472,
+   "last": 0.21760416666666665
+  },
+  "corpus:Glide lead": {
+   "apart": 0.0025446414947509766,
+   "first50ms_db": 0.0048762106890475445,
+   "last": 0.21020833333333333
+  },
+  "corpus:Glockenspiel": {
+   "apart": 0.0004208683967590332,
+   "first50ms_db": -0.0023153379632250945,
+   "last": 0.2905
+  },
+  "corpus:Gong": {
+   "apart": 0.0014048218727111816,
+   "first50ms_db": 8.670866593740491e-05,
+   "last": 0.21675
+  },
+  "corpus:Gospel": {
+   "apart": 0.0003537610173225403,
+   "first50ms_db": 0.0008299245802492184,
+   "last": 0.12014583333333333
+  },
+  "corpus:Harmonic ladder": {
+   "apart": 0.0008348971605300903,
+   "first50ms_db": 0.0013986955951057435,
+   "last": 0.12027083333333333
+  },
+  "corpus:Harmonic tone": {
+   "apart": 0.0007922202348709106,
+   "first50ms_db": 0.0010430863106595132,
+   "last": 0.13695833333333332
+  },
+  "corpus:Harmonics and THD": {
+   "apart": 0.0007845461368560791,
+   "first50ms_db": 0.00093220890438353,
+   "last": 0.21608333333333332
+  },
+  "corpus:Harmonograph": {
+   "apart": 0.0012244582176208496,
+   "first50ms_db": 0.0011921475510568275,
+   "last": 0.2435
+  },
+  "corpus:Heart": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Hexagon": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Hidden voices": {
+   "apart": 0.0006837248802185059,
+   "first50ms_db": 0.001883849317067684,
+   "last": 0.1571875
+  },
+  "corpus:Hits throw echoes": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Hollow reed": {
+   "apart": 0.0013130009174346924,
+   "first50ms_db": 0.0016912258783557683,
+   "last": 0.16902083333333334
+  },
+  "corpus:Icosahedron": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Infinity": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Inner voices drive": {
+   "apart": 0.0005785822868347168,
+   "first50ms_db": 0.0014009165897454132,
+   "last": 0.29485416666666664
+  },
+  "corpus:Interference": {
+   "apart": 0.0007149875164031982,
+   "first50ms_db": 0.001095286976146083,
+   "last": 0.13575
+  },
+  "corpus:Jazz organ": {
+   "apart": 0.000568978488445282,
+   "first50ms_db": 0.0006902833288831671,
+   "last": 0.12020833333333333
+  },
+  "corpus:Jitter": {
+   "apart": 0.000680282711982727,
+   "first50ms_db": 0.001085790243954478,
+   "last": 0.17264583333333333
+  },
+  "corpus:Kaleidoscope": {
+   "apart": 0.0013243257999420166,
+   "first50ms_db": 0.001609962658672379,
+   "last": 0.23454166666666668
+  },
+  "corpus:Kaleidoscope chorus": {
+   "apart": 0.0005985796451568604,
+   "first50ms_db": 0.0010107499248536143,
+   "last": 0.12025
+  },
+  "corpus:Kalimba": {
+   "apart": 0.0021178126335144043,
+   "first50ms_db": 0.006298935391546627,
+   "last": 0.27397916666666666
+  },
+  "corpus:Layer, three hands": {
+   "apart": 0.0008930563926696777,
+   "first50ms_db": 0.0086273487349908,
+   "last": 0.22775
+  },
+  "corpus:Left hand against right": {
+   "apart": 0.0013743042945861816,
+   "first50ms_db": 0.002857634988498142,
+   "last": 0.223125
+  },
+  "corpus:Light feeds the pendulums": {
+   "apart": 0.0020857304334640503,
+   "first50ms_db": 0.0013159347604104906,
+   "last": 0.2026875
+  },
+  "corpus:Lissajous knot": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Lo-fi keys": {
+   "apart": 0.0006641745567321777,
+   "first50ms_db": 0.001227889726072475,
+   "last": 0.1825
+  },
+  "corpus:Low mids fold it": {
+   "apart": 0.000642627477645874,
+   "first50ms_db": 0.00108290485119882,
+   "last": 0.12027083333333333
+  },
+  "corpus:Low split, piano above": {
+   "apart": 0.0001882016658782959,
+   "first50ms_db": 0.0003032981795858153,
+   "last": 0.1533125
+  },
+  "corpus:Major sixth": {
+   "apart": 0.0015545785427093506,
+   "first50ms_db": 0.0016086212813951355,
+   "last": 0.17589583333333333
+  },
+  "corpus:Major third": {
+   "apart": 0.0013243257999420166,
+   "first50ms_db": 0.001609962658672379,
+   "last": 0.23454166666666668
+  },
+  "corpus:Measuring with cursors": {
+   "apart": 0.0008061528205871582,
+   "first50ms_db": 0.001320184323474001,
+   "last": 0.1895
+  },
+  "corpus:Melody-lit strings": {
+   "apart": 8.313916623592377e-05,
+   "first50ms_db": 6.941205956070606e-05,
+   "last": 0.12025
+  },
+  "corpus:Minor glide": {
+   "apart": 0.0007070302963256836,
+   "first50ms_db": 0.0012778203384999688,
+   "last": 0.12025
+  },
+  "corpus:Minor third": {
+   "apart": 0.0013292133808135986,
+   "first50ms_db": 0.0027392647533162717,
+   "last": 0.19858333333333333
+  },
+  "corpus:Mirror and echo": {
+   "apart": 0.000642627477645874,
+   "first50ms_db": 0.0008564616361867774,
+   "last": 0.12014583333333333
+  },
+  "corpus:Mirrored fifth": {
+   "apart": 0.00201338529586792,
+   "first50ms_db": 0.0010556123792666474,
+   "last": 0.21054166666666665
+  },
+  "corpus:Morphing rose": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Morphing shape": {
+   "apart": 0.0005681067705154419,
+   "first50ms_db": 0.0013398703666888062,
+   "last": 0.12027083333333333
+  },
+  "corpus:Never still for long": {
+   "apart": 0.0006426423788070679,
+   "first50ms_db": 0.0008582113522717777,
+   "last": 0.120125
+  },
+  "corpus:Noise": {
+   "apart": 0.0009317249059677124,
+   "first50ms_db": 0.0021716274270136933,
+   "last": 0.12027083333333333
+  },
+  "corpus:Noise through a filter": {
+   "apart": 8.840486407279968e-05,
+   "first50ms_db": 0.002127825182829885,
+   "last": 0.12008333333333333
+  },
+  "corpus:Novelty swirls it": {
+   "apart": 0.0035718977451324463,
+   "first50ms_db": 0.003316697382648731,
+   "last": 0.18002083333333332
+  },
+  "corpus:Octahedron": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Octave up, on your input": {
+   "apart": 0.0006803423166275024,
+   "first50ms_db": 0.0008282181174598916,
+   "last": 0.13408333333333333
+  },
+  "corpus:Organ and bell": {
+   "apart": 0.0026209354400634766,
+   "first50ms_db": -0.012176707028231062,
+   "last": 0.24122916666666666
+  },
+  "corpus:Organ bass, lead above": {
+   "apart": 0.00040584802627563477,
+   "first50ms_db": 7.450359891775828e-05,
+   "last": 0.16385416666666666
+  },
+  "corpus:Organ in the light": {
+   "apart": 0.0019470751285552979,
+   "first50ms_db": 0.0005549561994081975,
+   "last": 0.18964583333333335
+  },
+  "corpus:Organ over strings": {
+   "apart": 0.0013667941093444824,
+   "first50ms_db": 0.0018365526973279504,
+   "last": 0.12022916666666666
+  },
+  "corpus:Organ with chorus": {
+   "apart": 0.00044096261262893677,
+   "first50ms_db": 0.0007368196814279736,
+   "last": 0.12027083333333333
+  },
+  "corpus:Organist's organ": {
+   "apart": 0.0012721121311187744,
+   "first50ms_db": 0.001748708100220067,
+   "last": 0.12027083333333333
+  },
+  "corpus:Overdrive": {
+   "apart": 0.001063525676727295,
+   "first50ms_db": -0.00390890288630766,
+   "last": 0.23610416666666667
+  },
+  "corpus:Pad under a bell": {
+   "apart": 0.00033652782440185547,
+   "first50ms_db": 7.805312298173308e-05,
+   "last": 0.15645833333333334
+  },
+  "corpus:Pedal echoes": {
+   "apart": 0.0016049444675445557,
+   "first50ms_db": 0.003374045170207311,
+   "last": 0.175375
+  },
+  "corpus:Pedal into drive": {
+   "apart": 5.507469177246094e-05,
+   "first50ms_db": 0.00011347053597603236,
+   "last": 0.17464583333333333
+  },
+  "corpus:Pedal pulse width": {
+   "apart": 0.00026303529739379883,
+   "first50ms_db": 0.0003963246565488614,
+   "last": 0.30575
+  },
+  "corpus:Pendulums bent by the light": {
+   "apart": 0.0020857304334640503,
+   "first50ms_db": 0.0013205401365181792,
+   "last": 0.20129166666666667
+  },
+  "corpus:Pentagram": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Pentatonic wander": {
+   "apart": 0.0007300376892089844,
+   "first50ms_db": 0.0010638644333239432,
+   "last": 0.185625
+  },
+  "corpus:Perfect fifth, equal": {
+   "apart": 0.00212705135345459,
+   "first50ms_db": 0.0008204369711181659,
+   "last": 0.20639583333333333
+  },
+  "corpus:Perfect fifth, just": {
+   "apart": 0.0022066235542297363,
+   "first50ms_db": 0.0011760691066713374,
+   "last": 0.21545833333333334
+  },
+  "corpus:Pianist's piano": {
+   "apart": 9.506940841674805e-05,
+   "first50ms_db": -0.00011945895192165396,
+   "last": 0.13489583333333333
+  },
+  "corpus:Piano and strings": {
+   "apart": 0.0007295012474060059,
+   "first50ms_db": 0.0014708925150232375,
+   "last": 0.22214583333333332
+  },
+  "corpus:Ping-pong": {
+   "apart": 0.0022066235542297363,
+   "first50ms_db": 0.001176029244406962,
+   "last": 0.21545833333333334
+  },
+  "corpus:Pink noise": {
+   "apart": 0.000576317310333252,
+   "first50ms_db": 0.0025744038734349345,
+   "last": 0.12008333333333333
+  },
+  "corpus:Pitch turns the figure": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010654005588655396,
+   "last": 0.12025
+  },
+  "corpus:Pixels": {
+   "apart": 0.0006421506404876709,
+   "first50ms_db": 0.0008908707213928187,
+   "last": 0.13835416666666667
+  },
+  "corpus:Play the solid": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Play the star": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Playing, envelope": {
+   "apart": 0.0007922202348709106,
+   "first50ms_db": 0.001044887258891353,
+   "last": 0.1806875
+  },
+  "corpus:Playing, lag X\u2013Y": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010654078498606068,
+   "last": 0.12025
+  },
+  "corpus:Playing, long tail": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010654090828450364,
+   "last": 0.12025
+  },
+  "corpus:Playing, spectrogram": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010655298531190979,
+   "last": 0.12025
+  },
+  "corpus:Playing, waveform": {
+   "apart": 0.0007922202348709106,
+   "first50ms_db": 0.0010442244861470493,
+   "last": 0.13745833333333332
+  },
+  "corpus:Pluck": {
+   "apart": 0.0004973411560058594,
+   "first50ms_db": 0.002103684575976155,
+   "last": 0.2632083333333333
+  },
+  "corpus:Plucked harmonograph": {
+   "apart": 0.0020857304334640503,
+   "first50ms_db": 0.0013159347604104906,
+   "last": 0.20552083333333335
+  },
+  "corpus:Plucked third": {
+   "apart": 0.0012244582176208496,
+   "first50ms_db": 0.0011921475510568275,
+   "last": 0.2434375
+  },
+  "corpus:Pulled by a second figure": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Pulse bass": {
+   "apart": 0.0010989904403686523,
+   "first50ms_db": 0.0019125730110533554,
+   "last": 0.12027083333333333
+  },
+  "corpus:Pulse-width sweep": {
+   "apart": 0.0006244629621505737,
+   "first50ms_db": 0.001009440580600619,
+   "last": 0.1348125
+  },
+  "corpus:Pulsing kaleidoscope": {
+   "apart": 0.0011954903602600098,
+   "first50ms_db": 0.0023480407357914304,
+   "last": 0.2624375
+  },
+  "corpus:Pure sine": {
+   "apart": 0.0007300376892089844,
+   "first50ms_db": 0.0010638644333239432,
+   "last": 0.185625
+  },
+  "corpus:Radial fold": {
+   "apart": 0.0011776089668273926,
+   "first50ms_db": 0.004500464895812236,
+   "last": 0.12025
+  },
+  "corpus:Reedy": {
+   "apart": 0.0004912912845611572,
+   "first50ms_db": 0.0009580140831435559,
+   "last": 0.12027083333333333
+  },
+  "corpus:Reese": {
+   "apart": 0.000985175371170044,
+   "first50ms_db": 0.0024281877659397505,
+   "last": 0.12027083333333333
+  },
+  "corpus:Ring modulator": {
+   "apart": 0.0007333159446716309,
+   "first50ms_db": 0.001947651265225182,
+   "last": 0.1201875
+  },
+  "corpus:Ringing": {
+   "apart": 0.0020857304334640503,
+   "first50ms_db": 0.0013159347604104906,
+   "last": 0.20552083333333335
+  },
+  "corpus:Rose": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Sample and hold": {
+   "apart": 0.0007998645305633545,
+   "first50ms_db": 0.0017554320331464692,
+   "last": 0.12020833333333333
+  },
+  "corpus:Saw wave": {
+   "apart": 0.0005846768617630005,
+   "first50ms_db": 0.0008939182652749906,
+   "last": 0.14039583333333333
+  },
+  "corpus:Saw with a sub": {
+   "apart": 8.702278137207031e-06,
+   "first50ms_db": 1.1733209720529223e-06,
+   "last": 0.13422916666666668
+  },
+  "corpus:Scale climb": {
+   "apart": 0.0007602125406265259,
+   "first50ms_db": 0.0013332313663271846,
+   "last": 0.12027083333333333
+  },
+  "corpus:Scan breathes": {
+   "apart": 0.002127021551132202,
+   "first50ms_db": 0.0008188210787581629,
+   "last": 0.20672916666666666
+  },
+  "corpus:Scan remembers": {
+   "apart": 0.002126932144165039,
+   "first50ms_db": 0.0008170366107788364,
+   "last": 0.21564583333333334
+  },
+  "corpus:Scanned fifth": {
+   "apart": 0.00212705135345459,
+   "first50ms_db": 0.0008210384707114675,
+   "last": 0.2148125
+  },
+  "corpus:Scanned interference": {
+   "apart": 0.0007149875164031982,
+   "first50ms_db": 0.0010951291642088126,
+   "last": 0.13633333333333333
+  },
+  "corpus:Self-portrait": {
+   "apart": 0.0020133554935455322,
+   "first50ms_db": 0.0010391863183803931,
+   "last": 0.21283333333333335
+  },
+  "corpus:Slow beam": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653923304450778,
+   "last": 0.12025
+  },
+  "corpus:Slow shimmer": {
+   "apart": 0.0009742230176925659,
+   "first50ms_db": 0.0016348653767787103,
+   "last": 0.20010416666666667
+  },
+  "corpus:Slow turn": {
+   "apart": 0.0022066235542297363,
+   "first50ms_db": 0.0011760315360986068,
+   "last": 0.21545833333333334
+  },
+  "corpus:Soft inside, loud outside": {
+   "apart": 0.0012506842613220215,
+   "first50ms_db": 0.002427976831294161,
+   "last": 0.23347916666666665
+  },
+  "corpus:Soft-clipped": {
+   "apart": 0.00104483962059021,
+   "first50ms_db": 0.0035650932051240944,
+   "last": 0.12027083333333333
+  },
+  "corpus:Something new each time": {
+   "apart": 0.0018649697303771973,
+   "first50ms_db": 0.0018556729858638247,
+   "last": 0.21047916666666666
+  },
+  "corpus:Spiral": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Spirograph": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Split, both hands working": {
+   "apart": 0.003072485327720642,
+   "first50ms_db": 0.0014467652667914121,
+   "last": 0.174625
+  },
+  "corpus:Split, six hands": {
+   "apart": 0.003072485327720642,
+   "first50ms_db": 0.0014467652667914121,
+   "last": 0.174625
+  },
+  "corpus:Spread swirl": {
+   "apart": 0.0005211085081100464,
+   "first50ms_db": 0.0006424827969166462,
+   "last": 0.21616666666666667
+  },
+  "corpus:Square lattice": {
+   "apart": 0.0027123093605041504,
+   "first50ms_db": 0.0031136083497036613,
+   "last": 0.19460416666666666
+  },
+  "corpus:Square lead": {
+   "apart": 0.001565694808959961,
+   "first50ms_db": -0.002620792028326952,
+   "last": 0.25604166666666667
+  },
+  "corpus:Square wave": {
+   "apart": 0.0007845461368560791,
+   "first50ms_db": 0.00093220890438353,
+   "last": 0.21608333333333332
+  },
+  "corpus:Stretched echoes": {
+   "apart": 0.0007144808769226074,
+   "first50ms_db": 0.001980068915178286,
+   "last": 0.12027083333333333
+  },
+  "corpus:Strings": {
+   "apart": 6.209500133991241e-05,
+   "first50ms_db": 6.78445787270079e-05,
+   "last": 0.12002083333333333
+  },
+  "corpus:Struck FM piano": {
+   "apart": 0.00019353628158569336,
+   "first50ms_db": 0.00023623533142070948,
+   "last": 0.13664583333333333
+  },
+  "corpus:Struck and bowed": {
+   "apart": 0.000882565975189209,
+   "first50ms_db": 0.007550343059660674,
+   "last": 0.25354166666666667
+  },
+  "corpus:Struck echo lead": {
+   "apart": 0.0016405433416366577,
+   "first50ms_db": -0.002492149380197584,
+   "last": 0.263
+  },
+  "corpus:Struck kaleidoscope": {
+   "apart": 0.005309402942657471,
+   "first50ms_db": 0.005039390807835402,
+   "last": 0.17377083333333335
+  },
+  "corpus:Struck, held, bent": {
+   "apart": 0.0004107952117919922,
+   "first50ms_db": -0.0011771992255396615,
+   "last": 0.30020833333333335
+  },
+  "corpus:Sub and supersaw": {
+   "apart": 0.0008180737495422363,
+   "first50ms_db": 0.00118411610767306,
+   "last": 0.12027083333333333
+  },
+  "corpus:Sub bass": {
+   "apart": 0.000558212399482727,
+   "first50ms_db": 0.0017965406102069107,
+   "last": 0.12025
+  },
+  "corpus:Sub fuzz": {
+   "apart": 0.0035097599029541016,
+   "first50ms_db": 0.002377836938438142,
+   "last": 0.22883333333333333
+  },
+  "corpus:Sub under a sync lead": {
+   "apart": 0.0003804713487625122,
+   "first50ms_db": -0.00023972150268891342,
+   "last": 0.21358333333333332
+  },
+  "corpus:Supersaw": {
+   "apart": 0.0010345876216888428,
+   "first50ms_db": 0.0023553548205025266,
+   "last": 0.1866875
+  },
+  "corpus:Swirl": {
+   "apart": 0.0029951930046081543,
+   "first50ms_db": 0.002577663470631158,
+   "last": 0.230875
+  },
+  "corpus:Sync bass": {
+   "apart": 0.000576317310333252,
+   "first50ms_db": 0.0020266663011420513,
+   "last": 0.12014583333333333
+  },
+  "corpus:Sync lead": {
+   "apart": 0.0007080286741256714,
+   "first50ms_db": 0.0018990793387408098,
+   "last": 0.12025
+  },
+  "corpus:Tape wobble": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Telephone": {
+   "apart": 0.00024574995040893555,
+   "first50ms_db": 0.0006536028894571387,
+   "last": 0.1199375
+  },
+  "corpus:The chord shapes the figure": {
+   "apart": 0.0014180541038513184,
+   "first50ms_db": 0.002488711542693113,
+   "last": 0.15802083333333333
+  },
+  "corpus:The chord's rose": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:The fifth detunes itself": {
+   "apart": 0.0022066235542297363,
+   "first50ms_db": 0.0011773040521341166,
+   "last": 0.20177083333333334
+  },
+  "corpus:The figure sets its own FM": {
+   "apart": 0.0022066235542297363,
+   "first50ms_db": 0.0011821980790957638,
+   "last": 0.21302083333333333
+  },
+  "corpus:The knot leans into the light": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:The last two struck": {
+   "apart": 0.00067901611328125,
+   "first50ms_db": 0.002021113649838809,
+   "last": 0.1945
+  },
+  "corpus:The light and both hands": {
+   "apart": 0.0021451860666275024,
+   "first50ms_db": 0.0014899796076863674,
+   "last": 0.22897916666666668
+  },
+  "corpus:The lowest three": {
+   "apart": 0.001469045877456665,
+   "first50ms_db": 0.002947216489418338,
+   "last": 0.18275
+  },
+  "corpus:The melody leads": {
+   "apart": 0.001219630241394043,
+   "first50ms_db": 0.0019797655354146324,
+   "last": 0.23583333333333334
+  },
+  "corpus:The organ registers itself": {
+   "apart": 0.0010804235935211182,
+   "first50ms_db": 0.0007647654880045844,
+   "last": 0.1989375
+  },
+  "corpus:The pendulums' score": {
+   "apart": 0.0012244582176208496,
+   "first50ms_db": 0.0011921475510568275,
+   "last": 0.2435
+  },
+  "corpus:The rose counts itself": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:The rose writes its own tune": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:The rose you play": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:The solid turns from the light": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:The sound rides the circle": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:The star plays itself": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:The top two": {
+   "apart": 0.0014180541038513184,
+   "first50ms_db": 0.002012211588015443,
+   "last": 0.237875
+  },
+  "corpus:The tune you play into": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:The whole picture, listening to itself": {
+   "apart": 0.0031555593013763428,
+   "first50ms_db": 0.002731565265963233,
+   "last": 0.24514583333333334
+  },
+  "corpus:Thickened circle": {
+   "apart": 0.0006802380084991455,
+   "first50ms_db": 0.0010933916208385771,
+   "last": 0.167875
+  },
+  "corpus:Torus": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Treble turns it": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010654054019398143,
+   "last": 0.12025
+  },
+  "corpus:Triangle": {
+   "apart": 0.000661998987197876,
+   "first50ms_db": 0.0009894080223787631,
+   "last": 0.1796875
+  },
+  "corpus:Tritone": {
+   "apart": 0.0011920630931854248,
+   "first50ms_db": 0.0022150696665395016,
+   "last": 0.12025
+  },
+  "corpus:Tubular bell": {
+   "apart": 0.000579535961151123,
+   "first50ms_db": -0.002440153777072932,
+   "last": 0.20441666666666666
+  },
+  "corpus:Tumbling": {
+   "apart": 0.0018718838691711426,
+   "first50ms_db": 0.002190713910337051,
+   "last": 0.22072916666666667
+  },
+  "corpus:Tumbling cube": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Tuning": {
+   "apart": 0.0007300376892089844,
+   "first50ms_db": 0.0010638644333239432,
+   "last": 0.185625
+  },
+  "corpus:Twist on the wheel": {
+   "apart": 0.0022066235542297363,
+   "first50ms_db": 0.001176029244406962,
+   "last": 0.21545833333333334
+  },
+  "corpus:Twisted input": {
+   "apart": 0.0007248520851135254,
+   "first50ms_db": 0.0010863777892070527,
+   "last": 0.134
+  },
+  "corpus:Two figures on every key": {
+   "apart": 0.000603020191192627,
+   "first50ms_db": 0.0010385150313155713,
+   "last": 0.13814583333333333
+  },
+  "corpus:Two hands, two figures": {
+   "apart": 0.0007079243659973145,
+   "first50ms_db": 0.0009536993624705898,
+   "last": 0.2363125
+  },
+  "corpus:Unstable orbit": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Velocity folds": {
+   "apart": 0.0014418363571166992,
+   "first50ms_db": -0.003649560054108081,
+   "last": 0.18947916666666667
+  },
+  "corpus:Wah": {
+   "apart": 0.00013407506048679352,
+   "first50ms_db": 0.0011028458234103838,
+   "last": 0.11960416666666666
+  },
+  "corpus:Warm pad": {
+   "apart": 6.440840661525726e-05,
+   "first50ms_db": 7.687284244995769e-05,
+   "last": 0.1201875
+  },
+  "corpus:Wavefolder": {
+   "apart": 0.0013341307640075684,
+   "first50ms_db": -0.00824665227006309,
+   "last": 0.24539583333333334
+  },
+  "corpus:Wavetable lead": {
+   "apart": 0.0005608499050140381,
+   "first50ms_db": 0.0020722934020343023,
+   "last": 0.12025
+  },
+  "corpus:Wavetable pad": {
+   "apart": 4.942063242197037e-05,
+   "first50ms_db": 8.088423152495115e-05,
+   "last": 0.12008333333333333
+  },
+  "corpus:Wavetable scan": {
+   "apart": 0.0005307197570800781,
+   "first50ms_db": 0.0012104091160784428,
+   "last": 0.12027083333333333
+  },
+  "corpus:Wheel and pedal, two jobs each": {
+   "apart": 0.00016635656356811523,
+   "first50ms_db": 8.66342214561517e-05,
+   "last": 0.1401875
+  },
+  "corpus:Wheel into the fold": {
+   "apart": 0.0016049444675445557,
+   "first50ms_db": 0.003374045170207311,
+   "last": 0.175375
+  },
+  "corpus:Wheel morph": {
+   "apart": 0.0006837248802185059,
+   "first50ms_db": 0.001876315471489463,
+   "last": 0.17379166666666668
+  },
+  "corpus:Wheel through the table": {
+   "apart": 0.0006837844848632812,
+   "first50ms_db": 0.00187652270239418,
+   "last": 0.17520833333333333
+  },
+  "corpus:Wheel wah": {
+   "apart": 0.0005244910717010498,
+   "first50ms_db": 0.003040083257971188,
+   "last": 0.12010416666666666
+  },
+  "corpus:Wide and leaning": {
+   "apart": 0.0066261887550354,
+   "first50ms_db": 0.005761133611078882,
+   "last": 0.20641666666666666
+  },
+  "corpus:Wider, brighter": {
+   "apart": 0.0006524026393890381,
+   "first50ms_db": 0.0007306018155690754,
+   "last": 0.24479166666666666
+  },
+  "corpus:Width opens the fold": {
+   "apart": 0.000642627477645874,
+   "first50ms_db": 0.0008712979074981174,
+   "last": 0.12027083333333333
+  },
+  "corpus:Wobble": {
+   "apart": 0.0026008188724517822,
+   "first50ms_db": 0.005729457747212078,
+   "last": 0.24922916666666667
+  },
+  "corpus:Wobbling": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Written on the screen": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Your hands and the light": {
+   "apart": 0.0006592124700546265,
+   "first50ms_db": 0.0011186384525145923,
+   "last": 0.22060416666666666
+  },
+  "corpus:Your input, kaleidoscope": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Your level, swirling": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Your note holds the star": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "corpus:Your playing bends the trace": {
+   "apart": 0.0007482469081878662,
+   "first50ms_db": 0.0010653469451973807,
+   "last": 0.12025
+  },
+  "owner": {
+   "apart": 0.0008905529975891113,
+   "first50ms_db": 0.0014089863984864,
+   "last": 0.17929166666666665
+  },
+  "snap:snap 5": {
+   "apart": 0.000714719295501709,
+   "first50ms_db": 0.000847767503370328,
+   "last": 0.1340625
+  },
+  "snap:snap 5 each": {
+   "apart": 0.0003954172134399414,
+   "first50ms_db": -0.0010297672282679998,
+   "last": 0.191625
+  },
+  "snap:snap 6 soft": {
+   "apart": 0.0006938427686691284,
+   "first50ms_db": 0.0008368039214062357,
+   "last": 0.186625
+  }
+ }
+}
