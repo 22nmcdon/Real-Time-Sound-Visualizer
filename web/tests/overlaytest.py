@@ -41,6 +41,7 @@ Serial: the frame cost is a cost in milliseconds.
 """
 import math, os, sys
 from playwright.sync_api import sync_playwright
+import compare
 import corpus
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -107,7 +108,7 @@ def spread(hs):
     if not hs: return None
     best = 1
     for ref in hs:
-        best = min(best, max(min(abs(h - ref), 1 - abs(h - ref)) for h in hs))
+        best = compare.least((best, compare.most(min(abs(h - ref), 1 - abs(h - ref)) for h in hs)))  # compare: the inner min() is NaN when abs() is, both its terms
     return best
 
 with sync_playwright() as pw:
@@ -202,9 +203,9 @@ with sync_playwright() as pw:
           return out;
         }""")
         same = t["drawn"] is not None and t["now"] is not None and len(t["drawn"]) == 128 and \
-            max(abs(a - b2) for a, b2 in zip(t["drawn"], t["now"])) == 0
+            compare.worst(t["drawn"], t["now"]) == 0
         check("the thumbnail is the newest table, point for point", same)
-        diff = max(abs(a - b2) for a, b2 in zip(t["drawn"], t["prev"])) if t["drawn"] and t["prev"] else 0
+        diff = compare.worst(t["drawn"], t["prev"]) if t["drawn"] and t["prev"] else 0
         null("the table before it is not what is drawn", diff > 1e-4, "differs by %.4f" % diff)
 
         print("\n--- the badge ---")

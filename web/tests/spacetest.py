@@ -113,7 +113,7 @@ with sync_playwright() as pw:
     check("Swing in and the whole rotation are sent to the instrument as controls", ["sp1-sync", "4"] in sent and ["sp1-full", True] in sent,
           str(sent))
     check("and nothing on Space's line moved when they were chosen, to half a pixel", boxes0 == boxes1,
-          str([(x, y) for x, y in zip(boxes0, boxes1) if x != y][:3]))
+          str([(x, y) for x, y in zip(boxes0, boxes1) if x != y][:3]))  # compare: the message only; the check is boxes0 == boxes1
     # The null: the Plane opened above it pushes Space's line down, which the measure must see.
     p.locator('[data-fx-open="plane"]').click(); p.wait_for_timeout(400)
     null("the Plane opened above it moves the line's boxes, so the measure can see a move", p.evaluate(BOXES) != boxes1)

@@ -28,6 +28,7 @@ is the shell test's (plugin/tests/ShellTest.cpp).
 """
 import os, sys
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.dirname(HERE)
@@ -60,7 +61,7 @@ BOXES = """() => {
 }"""
 
 def same(a, b):
-    return len(a) == len(b) and all(abs(x - y) <= 0.5 for p, q in zip(a, b) for x, y in zip(p, q))
+    return len(a) == len(b) and all(abs(x - y) <= 0.5 for p, q in zip(a, b) for x, y in compare.pairs(p, q))  # compare: the outer lengths are checked first
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=CHROME, args=["--autoplay-policy=no-user-gesture-required"])

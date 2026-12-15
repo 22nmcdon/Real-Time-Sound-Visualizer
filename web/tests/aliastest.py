@@ -24,6 +24,7 @@ instrument plays.
 import math, os, sys
 import numpy as np
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.dirname(HERE)
@@ -116,7 +117,7 @@ with sync_playwright() as pw:
     # two passed with the pane reading nothing until stage 5 (13 Nov), when
     # the note-off null showed it. Each needs its partials now.
     check("the odd harmonics are the textbook 1/k, to a decibel",
-          len(odd) == 3 and all(abs(a - b) < 1.0 for a, b in zip(odd, want_odd)),
+          len(odd) == 3 and all(abs(a - b) < 1.0 for a, b in compare.pairs(odd, want_odd)),
           "%s against %s" % (odd, [round(v, 1) for v in want_odd]))
     check("and the even ones are not there",
           len(even) == 4 and all(v < -40 for v in even), str(even))

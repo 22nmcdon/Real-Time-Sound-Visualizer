@@ -30,6 +30,7 @@ What would go wrong, and what is checked for it:
 import math, os, sys
 import numpy as np
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # The compiled core's generator, rendered in the page (stage 5, step 6): compiled_core.js.
@@ -127,8 +128,8 @@ with sync_playwright() as pw:
     worst, levels = 0, []
     for k in (1, 2, 3):
         want = 0.7 * 0.5 ** (k - 1)
-        worst = max(worst, np.abs(out["L"][k * D:k * D + B] - want * burstL).max(),
-                    np.abs(out["R"][k * D:k * D + B] - want * burstR).max())
+        worst = compare.most((worst, np.abs(out["L"][k * D:k * D + B] - want * burstL).max(),
+                              np.abs(out["R"][k * D:k * D + B] - want * burstR).max()))
         levels.append(np.abs(out["L"][k * D:k * D + B]).max() / np.abs(burstL).max())
     gaps = max(np.abs(out["L"][k * D + B:(k + 1) * D]).max() for k in (0, 1, 2))
     print("    repeat levels against the burst: %s; worst error %.2e; between them %.2e"
@@ -157,8 +158,8 @@ with sync_playwright() as pw:
     cross = []
     for k in (1, 2, 3):
         want = 0.7 * 0.5 ** (k - 1)
-        straight = max(np.abs(pp["L"][k * D:k * D + B] - want * burstL).max(), np.abs(pp["R"][k * D:k * D + B] - want * burstR).max())
-        crossed = max(np.abs(pp["L"][k * D:k * D + B] - want * burstR).max(), np.abs(pp["R"][k * D:k * D + B] - want * burstL).max())
+        straight = compare.most((np.abs(pp["L"][k * D:k * D + B] - want * burstL).max(), np.abs(pp["R"][k * D:k * D + B] - want * burstR).max()))
+        crossed = compare.most((np.abs(pp["L"][k * D:k * D + B] - want * burstR).max(), np.abs(pp["R"][k * D:k * D + B] - want * burstL).max()))
         cross.append((straight < 1e-6, crossed < 1e-6))
     print("    (straight, crossed) for repeats 1, 2, 3: %s" % cross)
     check("the first repeat comes back where it went, the second crossed, the third back again",

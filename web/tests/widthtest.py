@@ -38,6 +38,7 @@ this holds, each against the way it would fail, after the Output's own test:
 """
 import math, os, sys
 from playwright.sync_api import sync_playwright
+import audiotap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # The compiled core's generator, rendered in the page (stage 5, step 6): compiled_core.js.
@@ -188,20 +189,22 @@ KEY_HEARD = """async ([routed]) => {
   await applyGeneratorSound();
   const chain = Array.from(monitorChains)[0];
   const ctx = chain.input.context;
-  const sp = ctx.createScriptProcessor(1024, 2, 2);
-  const L = [], R = [];
-  sp.onaudioprocess = (e) => { L.push(...e.inputBuffer.getChannelData(0)); R.push(...e.inputBuffer.getChannelData(1)); };
-  chain.clamp.connect(sp); sp.connect(ctx.destination);
+  // Recorded on the audio thread (audiotap.py; a ScriptProcessor until 15
+  // Dec), and the release placed by the context's own clock rather than by
+  // how many blocks the main thread had been handed when it let go.
+  await window.__tap.node(chain.clamp);
+  await window.__tap.start();
   await wait(1000);
-  const mark = L.length;
+  const off = ctx.currentTime;
   midiNoteOff(57);
   await wait(400);
-  sp.disconnect();
+  const rec = await window.__tap.stop();
+  const L = rec.L, R = rec.R, mark = Math.round(off * ctx.sampleRate) - rec.first;
   const w = Math.round(ctx.sampleRate / 10);
   const ratio = (from) => { let m = 0, s = 0;
     for (let i = from; i < from + w; i++) { m += ((L[i] + R[i]) / 2) ** 2; s += ((L[i] - R[i]) / 2) ** 2; }
     return 10 * Math.log10(s / m); };
-  return { held: ratio(mark - w), released: ratio(mark + Math.round(w / 2)), audio: L.length > mark + 2 * w };
+  return { held: ratio(mark - w), released: ratio(mark + Math.round(w / 2)), audio: mark > w && L.length > mark + 2 * w, gaps: rec.gaps };
 }"""
 
 with sync_playwright() as pw:
@@ -341,10 +344,10 @@ with sync_playwright() as pw:
     check("null: the gate it is read from is nought by then", key["ringing"][1] == 0, str(key))
     check("and nought once the note has died away", key["after"] == [0, 0], str(key))
     p.close()
-    p, errors = opened(b)
+    p, errors = opened(b, init=audiotap.NODE_INIT)
     heard = p.evaluate(KEY_HEARD, [True])
     p.close()
-    p, errors2 = opened(b)
+    p, errors2 = opened(b, init=audiotap.NODE_INIT)
     plain = p.evaluate(KEY_HEARD, [False])
     errors += errors2
     print("    side over middle, held and just released: Key on FM %s, no routing %s" % (heard, plain))
@@ -352,6 +355,8 @@ with sync_playwright() as pw:
           heard["audio"] and heard["held"] > 3 and abs(heard["held"] - heard["released"]) < 2, str(heard))
     check("null: without the routing the held sound was never that wide (so the check can see the bark)",
           abs(plain["held"]) < 3, str(plain))
+    check("and the tap heard every block of both, from before the release to after it",
+          heard["gaps"] == 0 and plain["gaps"] == 0 and heard["audio"] and plain["audio"], "%s, %s" % (heard, plain))
     check("no page errors", not errors, "; ".join(errors[:3]))
     p.close()
 

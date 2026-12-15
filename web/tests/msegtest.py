@@ -69,6 +69,7 @@ drawn shape reaching the instrument. Each check has its null beside it.
 """
 import json, os, subprocess, sys
 from playwright.sync_api import sync_playwright
+import compare
 import webfonts, playfigs as PF
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -144,12 +145,12 @@ with sync_playwright() as pw:
       const P = msegPoints(sh, { delay: 10, attack: 10, hold: 10, decay: 10, release: 10, sus: 0.5 });
       return { ok: sh.ok, count: P.last, sus: P.susPt, loop: P.loopPt, text: msegText(sh) }; })""", TEXTS)
     core = [core_parse(t) for t in TEXTS]
-    same = [i for i, (a, c) in enumerate(zip(page, core)) if a["ok"] != c["ok"] or a["count"] != c["count"] or a["sus"] != c["sus"] or a["loop"] != c["loop"]]
+    same = [i for i, (a, c) in enumerate(compare.pairs(page, core)) if a["ok"] != c["ok"] or a["count"] != c["count"] or a["sus"] != c["sus"] or a["loop"] != c["loop"]]
     check("every shape's text reads the same on the page as in the core: whether it reads, its points, its sustain and its loop (%d texts)"
           % len(TEXTS), not same, "; ".join("%r page %s core %s" % (TEXTS[i], page[i], core[i]) for i in same[:3]))
     null("a text the core refuses is not the old envelope's in disguise: the junk reads as not read, both sides",
          not page[6]["ok"] and not core[6]["ok"] and page[1]["ok"])
-    trips = [t for t, pg in zip(TEXTS, page) if pg["ok"] and p.evaluate("(t) => msegText(msegParse(t))", pg["text"]) != pg["text"]]
+    trips = [t for t, pg in compare.pairs(TEXTS, page) if pg["ok"] and p.evaluate("(t) => msegText(msegParse(t))", pg["text"]) != pg["text"]]
     check("and the page writes back what it read, unchanged (its text a fixed point)", not trips, str(trips))
     check("the old envelope's shape is written as the decode pass writes it", page[0]["text"] == "1;A>p.2;D>p.2;R>a.2", page[0]["text"])
 
@@ -163,7 +164,7 @@ with sync_playwright() as pw:
         return s; };
       const at = (ms) => { if (ms < 600) return held(ms); const q = P.pts[P.last]; return msegTravel(s, 0, q.bend, Math.min(1, (ms - 600) / r), held(600)); };
       const out = []; for (let ms = 0; ms < 1000; ms += 1) out.push(at(ms)); return out; }""", [shape, A, D, S, R])
-    worst = max(abs(drawn[ms] - trace[ms * 48]) for ms in range(1000))
+    worst = compare.most(compare.apart(drawn[ms], trace[ms * 48]) for ms in range(1000))
     check("the curve drawn is the curve the core plays, within a sample's worth, through the attack, a drawn point, the decay and the release",
           worst < 0.01, "worst %.4f" % worst)
     off = p.evaluate("""([t, a, d, s, r]) => { const P = msegPoints(msegParse(t.replace('m.35', 'm.65')), { delay: 0, attack: a, hold: 0, decay: d, release: r, sus: s });
@@ -395,7 +396,7 @@ with sync_playwright() as pw:
     s1 = p.evaluate(POINTS, "amp")
     l1 = p.evaluate(LEVELS)
     n = min(len(l0), len(l1))
-    diff = max(abs(a - b) for a, b in zip(l0[:n], l1[:n]))
+    diff = compare.worst(l0[:n], l1[:n])
     check("two presses on the decay's line add a point there", s1["last"] == 6 and "D" in s1["text"] and "," in s1["text"], s1["text"])
     # To the text's own precision: a point's level is kept to five places and a bend's aim to four.
     check("and nothing drawn - so nothing heard - changes: the halves aim where the whole did, to the text's precision", diff < 2e-5, "worst %.2g" % diff)
@@ -532,7 +533,7 @@ with sync_playwright() as pw:
     page = p.evaluate("(pairs) => pairs.map(([a, b, t]) => msegBlend(a, b, t))", [list(x) for x in PAIRS])
     core = [core_blend(a, b2, t) for a, b2, t in PAIRS]
     check("the morph's blend of two shapes is the core's, character for character (%d pairs)" % len(PAIRS), page == core,
-          "; ".join("%s | %s" % (x, y) for x, y in zip(page, core) if x != y))
+          "; ".join("%s | %s" % (x, y) for x, y in zip(page, core) if x != y))  # compare: the message only; the check is page == core
     check("as many points: each point walks - a third of the way, its share, its level and its drawn bend",
           # .62 + .18 x .37, .4 + .2 x .37, .18 + .32 x .37, .72 - .32 x .37, .3 + .3 x .37; the release's a.2 against m.7 and the loop A's, short of half-way.
           page[0] == "1;A>m.687;D.474,.2984,m.602>m.411;R>a.2", page[0])

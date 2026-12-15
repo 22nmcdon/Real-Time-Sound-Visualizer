@@ -64,6 +64,7 @@ core_tests.py's.
 # two namings are one is core_tests.py's and schematest.py's.
 import os, sys
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COMPILED_CORE = os.path.join(HERE, "compiled_core.js")
@@ -184,7 +185,7 @@ with sync_playwright() as pw:
     law = lambda p: 20 * 1000 ** (p / 1000)
     want = [("20 Hz", 3, 20), ("160 Hz", 3, law(301)), ("20.0 kHz", 3, 20000), ("1.0 kHz", 4, law(567)), ("20 Hz", 4, 20),
             ("4.0 kHz", 5, law(767)), ("20.0 kHz", 5, 20000), ("0.2 oct", 6, 0.2), ("4.0 oct", 6, 4)]
-    misses = [(r, w) for r, w in zip(rd, want) if r[2] != w[0] or abs(r[w[1]] - w[2]) > 1e-9 * w[2]]
+    misses = [(r, w) for r, w in compare.pairs(rd, want) if r[2] != w[0] or abs(r[w[1]] - w[2]) > 1e-9 * w[2]]
     check("each band runs 20 Hz to 20 kHz and starts at 160 Hz, 1 kHz and 4 kHz, read and sent as the law says; the width 0.2 to 4 octaves",
           not misses and len(rd) == 9, str(misses[:2]))
     check("and each start within eight cents of 160 Hz, 1 kHz and 4 kHz, reading as them", all(abs(1200 * __import__("math").log2(rd[i][k] / hz)) < 8.1
@@ -212,12 +213,12 @@ with sync_playwright() as pw:
     }""")
     OLD = [(40, 4), (125, 6), (1000, 4)]
     old_hz = lambda k, pl: OLD[k][0] * 2 ** (OLD[k][1] * max(0, min(100, pl)) / 100)
-    worst = max(max(abs(r["migrated"][0] / old_hz(r["k"], r["place"]) - 1), abs(r["migrated"][1] / old_hz(r["k"], 100 - r["place"]) - 1)) for r in mg["out"])
+    worst = compare.most(compare.worse(abs(r["migrated"][0] / old_hz(r["k"], r["place"]) - 1), abs(r["migrated"][1] / old_hz(r["k"], 100 - r["place"]) - 1)) for r in mg["out"])
     check("every old place of each band, the lower hand's and the upper's, between places and past the ends, is sent as the hertz "
           "the old law gave it (%d codes)" % len(mg["out"]), worst < 1e-10 and len(mg["out"]) == 30, "worst %.2e" % worst)
     check("an old code with the EQ in it and its bands left out plays them at their old middles, 160 Hz, 1 kHz and 4 kHz",
-          all(abs(a - b) < 1e-9 * b for a, b in zip(mg["middles"], (160, 1000, 4000))), str(mg["middles"]))
-    unm = min(abs(r["unmigrated"][0] / old_hz(r["k"], r["place"]) - 1) for r in mg["out"] if 0 < r["place"] < 100)
+          all(abs(a - b) < 1e-9 * b for a, b in compare.pairs(mg["middles"], (160, 1000, 4000))), str(mg["middles"]))
+    unm = compare.least(abs(r["unmigrated"][0] / old_hz(r["k"], r["place"]) - 1) for r in mg["out"] if 0 < r["place"] < 100)
     null("the same places restored as today's, with no pass, play elsewhere: every one inside the old range misses by at least %.0f%%" % (100 * unm),
          unm > 0.05, "%.3f" % unm)
 
@@ -381,7 +382,7 @@ with sync_playwright() as pw:
     check("a default EQ writes no field into a code", rt["plainFields"] == [], str(rt["plainFields"]))
     check("every field set away from its default comes back, in the knobs and in the engine",
           rt["back"]["knobs"] == rt["set"] and rt["back"]["engine"] == rt["before"] and all(rt["coded"][k] == v for k, v in
-          zip(["eqLow", "eqLowFreq", "eqMid", "eqMidFreq", "eqMidWidth", "eqHigh", "eqHighFreq", "eqCutLowFreq", "eqCutLowQ",
+          compare.pairs(["eqLow", "eqLowFreq", "eqMid", "eqMidFreq", "eqMidWidth", "eqHigh", "eqHighFreq", "eqCutLowFreq", "eqCutLowQ",
                "eqCutHighFreq", "eqCutHighQ"], rt["set"]))
           and rt["coded"].get("eqOn") is True and rt["back"]["engine"][7] is True, str(rt["back"]))
     check("and each band's switch comes back (both cuts on, the mid off), the mid told nought while it keeps its gain",

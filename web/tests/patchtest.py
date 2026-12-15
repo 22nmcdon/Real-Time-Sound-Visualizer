@@ -324,7 +324,7 @@ with sync_playwright() as pw:
         for (const [tab] of BENCH_TABS) {
           setBenchTab(tab);
           const over = body.scrollHeight - body.clientHeight;
-          if (over > worst) { worst = over; at = tab; }
+          if (over > worst || over !== over) { worst = over; at = tab; }  // compare: a NaN is kept, not skipped
           sideWorst = Math.max(sideWorst, side.scrollHeight - side.clientHeight);
         }
         setBenchTab(was);

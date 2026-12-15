@@ -20,6 +20,7 @@ What would go wrong, and what is checked for it:
 import math, os, sys
 import numpy as np
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # The compiled core's generator, rendered in the page (stage 5, step 6): compiled_core.js.
@@ -108,7 +109,7 @@ with sync_playwright() as pw:
             fc = 1000 * (f0 / 261.63) ** track
             filt = run({"freq": f0, "vcfType": 1, "vcfCutoff": 1000, "vcfTrack": track}, n=88200)["L"]
             dry = run({"freq": f0}, n=88200)["L"]
-            err = max(abs(20 * math.log10(line(filt, k * f0) / line(dry, k * f0) / cookbook_lp(k * f0, fc, math.sqrt(0.5))))
+            err = compare.peak(20 * math.log10(line(filt, k * f0) / line(dry, k * f0) / cookbook_lp(k * f0, fc, math.sqrt(0.5)))
                       for k in (1, 2, 3, 5, 8))
             rows.append((f0, track, round(fc), err))
     print("    note, track, cutoff it should be at, worst harmonic off the cookbook: %s"
@@ -350,7 +351,7 @@ with sync_playwright() as pw:
     cores = [core_half(300), core_half(1200)]
     print("    half the sweep gone, the drawing %s ms, the core %s ms" % (halves, [round(c, 2) for c in cores]))
     check("the drawing marks where half the sweep is gone where the core's envelope gets there, to a millisecond, at two decays",
-          None not in halves and all(abs(a - b) < 1 for a, b in zip(halves, cores)), "%s against %s" % (halves, cores))
+          None not in halves and all(abs(a - b) < 1 for a, b in compare.pairs(halves, cores)), "%s against %s" % (halves, cores))
     null("and the short decay's mark is not the long one's: the comparison sees the decay", abs(halves[0] - cores[1]) > 50)
 
     # The Amount's range (29 Nov, the owner's): four octaves could not open a low cutoff

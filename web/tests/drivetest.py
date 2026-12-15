@@ -20,6 +20,7 @@ What would go wrong, and what is checked for it:
 import math, os, sys
 import numpy as np
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # The compiled core's generator, rendered in the page (stage 5, step 6): compiled_core.js.
@@ -133,7 +134,7 @@ with sync_playwright() as pw:
     drv = run({"freq": 110, "drive": d}, n=92610)["L"]
     want = curve_harmonics(lambda x: np.tanh(g * x) / np.tanh(g), (1, 3, 5, 7, 9))
     got = [line(drv, 110 * k) / 0.5 for k in (1, 3, 5, 7, 9)]
-    worst = max(abs(a - w) / w for a, w in zip(got, want))
+    worst = compare.worst(got, want, rel=True)
     even = max(line(drv, 110 * k) for k in (2, 4, 6)) / 0.5
     print("    drive 0.5 (g 7.5): harmonics 1-9 %s against the curve's %s; evens %.1e"
           % ([round(v, 4) for v in got], [round(v, 4) for v in want], even))
@@ -145,7 +146,7 @@ with sync_playwright() as pw:
         fd = run({"freq": 110, "fold": f}, n=92610)["L"]
         got = [line(fd, 110 * k) / 0.5 for k in (1, 3, 5, 7, 9, 11)]
         want = [abs(2 * bessel_j(k, gf)) * norm for k in (1, 3, 5, 7, 9, 11)]
-        worst = max(abs(a - w) for a, w in zip(got, want))
+        worst = compare.worst(got, want)
         print("    fold %.2f (g %.2f): harmonics %s, Bessel's %s" % (f, gf, [round(v, 4) for v in got], [round(v, 4) for v in want]))
         check("a %s sine has the fold's Bessel harmonics, 2 J(2k+1)(g), to 0.002 of full scale" % name,
               worst < 2e-3, "worst %.4f" % worst)
@@ -154,12 +155,12 @@ with sync_playwright() as pw:
     v = [{"note": 69, "freq": 440, "velocity": 1, "role": "x"}, {"note": 73, "freq": 554.37, "velocity": 1, "role": "y"}]
     chord = run({"voices": v, "drive": 0.7, "attackMs": 1, "sustain": 1}, n=92610)["HL"]
     top = line(chord, 440)
-    im = max(line(chord, f) for f in (554.37 - 440, 2 * 440 - 554.37, 2 * 554.37 - 440)) / top
+    im = compare.most(line(chord, f) for f in (554.37 - 440, 2 * 440 - 554.37, 2 * 554.37 - 440)) / top
     # The null: the same two notes driven as one sum, worked out here.
     t = np.arange(92610) / RATE
     g = 30 * 0.7 ** 2
     summed = np.tanh(g * 0.5 * (np.sin(2 * np.pi * 440 * t) + np.sin(2 * np.pi * 554.37 * t))) / np.tanh(g)
-    im_sum = max(line(summed, f) for f in (554.37 - 440, 2 * 440 - 554.37, 2 * 554.37 - 440)) / line(summed, 440)
+    im_sum = compare.most(line(summed, f) for f in (554.37 - 440, 2 * 440 - 554.37, 2 * 554.37 - 440)) / line(summed, 440)
     print("    difference tones against the note: %.1f dB in each voice, %.1f dB were the chord driven as a sum"
           % (20 * math.log10(max(im, 1e-15)), 20 * math.log10(im_sum)))
     check("two driven notes make no difference tones: each voice is driven on its own",

@@ -31,6 +31,7 @@ What would go wrong, and what is checked for it:
 """
 import json, os, sys
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.dirname(HERE)
@@ -81,7 +82,7 @@ def moved(a, b):
     for k in keys:
         if k not in a or k not in b: out.append(k); continue
         if a[k][4] != b[k][4]: continue
-        if any(abs(x - y) > 0.5 for x, y in zip(a[k][:4], b[k][:4])): out.append(k)
+        if compare.worst(a[k][:4], b[k][:4]) > 0.5: out.append(k)
     return sorted(out)
 
 with sync_playwright() as pw:

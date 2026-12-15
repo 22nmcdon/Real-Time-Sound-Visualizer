@@ -310,7 +310,7 @@ with sync_playwright() as pw:
         const data = buffer.getChannelData(0);
         let peak = 0;
         for (let i = Math.floor(rate * 0.2); i < data.length; i++) {
-          const a = Math.abs(data[i]); if (a > peak) peak = a;
+          const a = Math.abs(data[i]); if (a > peak || a !== a) peak = a;  // compare: a NaN is kept, not skipped
         }
         return peak;
       };

@@ -32,6 +32,7 @@ core/tests/pieces/lookahead.py; here, that the page's chain adds nothing.
 """
 import math, os, sys
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.dirname(HERE)
@@ -368,7 +369,7 @@ with sync_playwright() as pw:
       let best = 0, peak = 0;
       for (let i = 0; i < frames; i++) {
         const v = Math.abs(d[i]);
-        if (v > peak) { peak = v; best = i; }
+        if (v > peak || v !== v) { peak = v; best = i; }  // compare: a NaN is kept, not skipped
       }
       return { rate, samples: best - at, ms: (best - at) / rate * 1000,
                quoted: MONITOR_LOOKAHEAD_MS };
@@ -400,7 +401,7 @@ with sync_playwright() as pw:
               % (c["rate"], c["atCorner"], c["wayUp"]))
     check("the AC corner is at the corner at every rate",
           all(abs(c["atCorner"] + 3.0) < 0.06 for c in corners),
-          "worst %.3f dB" % max(abs(c["atCorner"] + 3.0) for c in corners))
+          "worst %.3f dB" % compare.peak(c["atCorner"] + 3.0 for c in corners))
     # Flat above the corner, but not equally flat: a ten hertz corner is a
     # larger fraction of 22 kHz than of 96, so the slowest converter has the
     # most of the blocker still showing at a kilohertz. A fiftieth of a
@@ -410,7 +411,7 @@ with sync_playwright() as pw:
           all(c["atDc"] < 1e-12 for c in corners)
           and all(abs(c["wayUp"]) < 0.02 for c in corners),
           "worst %.4f dB at 1 kHz, on the slowest converter"
-          % max(abs(c["wayUp"]) for c in corners))
+          % compare.peak(c["wayUp"] for c in corners))
 
     print("\n--- and the spectrum, which changes resolution with the rate ---")
     # FFT_SIZE is a count of samples, so the bin width is the rate over it:

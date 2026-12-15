@@ -98,7 +98,7 @@ PLAY = """({ code, note, ramp }) => {
     let m = 0, at = 0;
     for (let i = Math.max(2, from); i < to; i++) {
       const v = Math.max(Math.abs(d(outL, i)), Math.abs(d(outR, i)));
-      if (v > m) { m = v; at = i; }
+      if (v > m || v !== v) { m = v; at = i; }  // compare: a NaN is kept, not skipped
     }
     return [m, at];
   };

@@ -135,7 +135,7 @@ def judge(m):
 def same(a, b, keys=None):
     """Whether every box in both is where it was, to half a pixel: (ok, the first few moved, how many compared)."""
     ks = [k for k in a if k in b and (keys is None or keys(k))]
-    moved = [(k, [round(x, 1) for x in a[k]], [round(x, 1) for x in b[k]]) for k in ks if any(abs(x - y) > 0.5 for x, y in zip(a[k], b[k]))]
+    moved = [(k, [round(x, 1) for x in a[k]], [round(x, 1) for x in b[k]]) for k in ks if len(a[k]) != len(b[k]) or any(not (abs(x - y) <= 0.5) for x, y in zip(a[k], b[k]))]  # compare: a length or a NaN is a move
     missing = [k for k in a if k not in b and (keys is None or keys(k))]
     return (not moved and not missing), moved[:2] + [("missing", k) for k in missing[:2]], len(ks)
 

@@ -39,6 +39,7 @@ force reproduces the drawn pair.
 """
 import math, os, sys
 from playwright.sync_api import sync_playwright
+import compare
 import corpus
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -805,8 +806,8 @@ with sync_playwright() as pw:
         for i in range(n // 2, n - shift - 1):
             want_l = (run["inL"][i] * cos - run["inR"][i] * sin) * gain
             want_r = (run["inL"][i] * sin + run["inR"][i] * cos) * gain
-            worst = max(worst, abs(run["outL"][i + shift] - want_l),
-                               abs(run["outR"][i + shift] - want_r))
+            worst = compare.worse(worst, compare.worse(compare.apart(run["outL"][i + shift], want_l),
+                                                       compare.apart(run["outR"][i + shift], want_r)))
         return worst
 
     at_rest = p.evaluate(RENDER, [0, "post", "merger", False])

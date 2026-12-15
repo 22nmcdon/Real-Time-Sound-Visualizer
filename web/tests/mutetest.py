@@ -24,6 +24,7 @@ What would go wrong, and what is checked for it:
 import os, sys
 import numpy as np
 from playwright.sync_api import sync_playwright
+import audiotap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.dirname(HERE)
@@ -35,19 +36,11 @@ def check(name, ok, detail=""):
     if not ok: fails.append(name)
 def null(name, ok, detail=""): check("null: " + name, ok, detail)
 
-# What reaches the speakers, tapped where the page connects to them, and every call the face makes of the instrument.
-INIT = """
-window.__rec = []; window.__recOn = false; window.__calls = [];
-const real = AudioNode.prototype.connect;
-AudioNode.prototype.connect = function (dest, ...rest) {
-  if (dest && dest.context && dest === dest.context.destination && !this.__tapped) {
-    this.__tapped = true;
-    const sp = dest.context.createScriptProcessor(4096, 2, 2);
-    sp.onaudioprocess = (e) => { if (window.__recOn) window.__rec.push(Array.from(e.inputBuffer.getChannelData(0))); };
-    real.call(this, sp); real.call(sp, dest.context.destination);
-  }
-  return real.call(this, dest, ...rest);
-};
+# What reaches the speakers, recorded on the audio thread (audiotap.py: until
+# 15 Dec a ScriptProcessor, which drops blocks when the main thread is late),
+# and every call the face makes of the instrument.
+INIT = audiotap.INIT + """
+window.__calls = [];
 """
 
 with sync_playwright() as pw:
@@ -86,18 +79,24 @@ with sync_playwright() as pw:
           after[4] and after[5] == "true" and after[6] > 10 and after[7], "%s %s %d %s" % tuple(after[4:8]))
 
     print("\n--- heard: the muted hand is silent at the speakers ---")
+    taps = []
     def heard(note):
-        p.evaluate("() => { window.__rec = []; window.__recOn = true; }"); p.wait_for_timeout(250)
+        p.evaluate("() => window.__tap.start()"); p.wait_for_timeout(250)
         p.evaluate("(n) => scopeHost.midi([0x90, n, 100])", note); p.wait_for_timeout(700)
         p.evaluate("(n) => scopeHost.midi([0x80, n, 0])", note); p.wait_for_timeout(400)
-        p.evaluate("() => { window.__recOn = false; }")
-        x = np.concatenate([np.array(q) for q in p.evaluate("() => window.__rec")] or [np.zeros(1)])
+        rec = p.evaluate("() => window.__tap.stop()")
+        taps.append((note, rec["gaps"], len(rec["L"])))
+        # Both channels now; the ScriptProcessor read the left alone.
+        x = np.concatenate([np.array(rec["L"]), np.array(rec["R"])]) if rec["L"] else np.array([np.nan])
         return float(np.abs(x).max())
     up_muted, low = heard(72), heard(48)
     check("with the upper hand muted a note above the split is silent and one below sounds",
           up_muted < 1e-4 and low > 0.05, "peaks %.6f above, %.4f below" % (up_muted, low))
     p.locator("#muteHandB").click(); p.wait_for_timeout(400)
     up = heard(72)
+    # 1.35 s are asked for each time; the tap counts the blocks it missed.
+    check("the tap heard every block of each of those, the whole of each",
+          all(g == 0 and n >= 1.2 * 44100 for _, g, n in taps), str(taps))
     null("unmuted, the note above sounds, so the silence was the mute's", up > 0.05, "peak %.4f" % up)
 
     print("\n--- Alt-click: a hand alone ---")

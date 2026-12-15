@@ -61,7 +61,7 @@ INIT = """
 
 # The four lanes the instrument posted back, their peak and RMS over the last 8192 samples.
 LEVELS = """() => state.source.getLatestWindow(8192).map((c) => { let pk = 0, sum = 0;
-  for (const v of c) { const a = Math.abs(v); if (a > pk) pk = a; sum += v * v; }
+  for (const v of c) { const a = Math.abs(v); if (a > pk || a !== a) pk = a; sum += v * v; }  // compare: a NaN is kept, not skipped
   return { pk, rms: Math.sqrt(sum / c.length) }; })"""
 
 with sync_playwright() as pw:
@@ -272,7 +272,7 @@ with sync_playwright() as pw:
     stats = burst(20)
     names = ["Low", "Low mid", "High mid", "High"]
     if stats:
-        for n, g in zip(names, stats):
+        for n, g in zip(names, stats):  # compare: a printout; the checks read stats themselves
             print("    %-9s rms %.4f   peak %.3f" % (n, g["rms"], g["pk"]))
     rms = [g["rms"] for g in stats] if stats else []
     check("audio arrives at every band", len(rms) == 4 and all(v > 1e-4 for v in rms), str(rms))

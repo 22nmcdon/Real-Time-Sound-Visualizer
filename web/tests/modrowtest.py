@@ -70,7 +70,7 @@ INK = """window.__inkAt = (canvas, xCss) => {
   for (let y = 0; y < canvas.height; y++) {
     const a = d[y * 4 + 3] / 255, lum = (d[y * 4] + d[y * 4 + 1] + d[y * 4 + 2]) / 3;
     const v = a * (255 - lum);
-    if (v > dark) { dark = v; best = y; }
+    if (v > dark || v !== v) { dark = v; best = y; }  // compare: a NaN is kept, not skipped
   }
   return { y: best / dpr, dark };
 };

@@ -35,6 +35,7 @@ What is checked, each with its null beside it:
 """
 import json, os, subprocess, sys
 from playwright.sync_api import sync_playwright
+import compare
 import webfonts, playfigs as PF
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -148,11 +149,11 @@ with sync_playwright() as pw:
     # The core's phase is summed a sample at a time and the page's u is (i + 1) / 9600: a few ulps apart, and at a point's own
     # sample a step, so the samples within one of a point are left out of the comparison.
     near = {2400, 2401, 4800, 4801, 7200, 7201, 0}
-    worst = max(abs(a - c) for i, (a, c) in enumerate(zip(drawn, played)) if i not in near and i + 1 not in near)
+    worst = compare.most(compare.apart(a, c) for i, (a, c) in enumerate(compare.pairs(drawn, played)) if i not in near and i + 1 not in near)
     check("the level the drawing draws at each instant is the level the core plays, every law, within 1e-6", worst < 1e-6, "%.3g" % worst)
     straight = p.evaluate("""([t, n]) => { const pts = lfoParse(t).map((q) => Object.assign({}, q, { law: q.law === 's' ? 'l' : q.law })), lv = pts.map((q) => q.y);
       return Array.from({ length: n }, (_, i) => lfoLevelAt(pts, lv, ((i + 1) * 5 / 48000) % 1)); }""", [shape, 9600])
-    null("the S drawn straight is not what the core plays", max(abs(a - c) for a, c in zip(straight, played)) > 0.05)
+    null("the S drawn straight is not what the core plays", compare.worst(straight, played) > 0.05)
 
     print("\n--- the gestures, by a hand ---")
     p.evaluate("() => { state.modRoutings = []; touchRoutings(); }")
@@ -260,8 +261,8 @@ with sync_playwright() as pw:
     mid, amp = h / 2, h / 2 - 3
     want = [mid - (1 - 2 * u) * amp for u in (0.1, 0.3, 0.6, 0.9)]
     up = [mid - (2 * u - 1) * amp for u in (0.1, 0.3, 0.6, 0.9)]
-    check("the card draws Saw down falling across each cycle", all(abs(a - w) < 0.5 for a, w in zip(card[:4], want)), str((card[:4], want)))
-    null("Saw up's levels are not what it draws", any(abs(a - w) > 4 for a, w in zip(card[:4], up)))
+    check("the card draws Saw down falling across each cycle", all(abs(a - w) < 0.5 for a, w in compare.pairs(card[:4], want)), str((card[:4], want)))
+    null("Saw up's levels are not what it draws", any(abs(a - w) > 4 for a, w in compare.pairs(card[:4], up)))
     dot = p.evaluate("""() => { drawLfoEditor(false); const s = document.getElementById('lfoPlot'), g = s._g, d = s._drawn, u = lfoReadU(lfos[0]);
       const pts = lfoParse(lfos[0].drawn), on = g.y(lfoLevelAt(pts, pts.map((q) => q.y), u)), off = g.y(lfoLevelAt(pts, pts.map((q) => q.y), (u + 0.5) % 1));
       return { dot: d.dot, x: g.x(u), on, off }; }""")

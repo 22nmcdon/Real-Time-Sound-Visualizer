@@ -61,6 +61,7 @@ a value.
 """
 import math, os, sys
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.dirname(HERE)
@@ -226,12 +227,12 @@ def along(run, until=None):
     gap = longest = cov = 0
     for v in most:
         if v > 0.2 * med: cov += 1; gap = 0
-        else: gap += 1; longest = max(longest, gap)
+        else: gap += 1; longest = max(longest, gap)  # compare: a count of samples, never NaN
     return cov / len(most), longest, srt[len(srt) // 10] / med
 
 def corr(a, b):
     n = len(a); ma = sum(a) / n; mb = sum(b) / n
-    sab = sum((x - ma) * (y - mb) for x, y in zip(a, b))
+    sab = sum((x - ma) * (y - mb) for x, y in compare.pairs(a, b))
     sa = math.sqrt(sum((x - ma) ** 2 for x in a)); sb = math.sqrt(sum((y - mb) ** 2 for y in b))
     return sab / (sa * sb) if sa > 0 and sb > 0 else 0.0
 
