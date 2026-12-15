@@ -108,7 +108,7 @@ CASES = [
     ("Warp +0.54 on the triangle (the blocker)", dict(shape="triangle", warp=0.54, warpAt=0.25, cycles=1), 0.002, False),
 ]
 
-def compare(core, draw, edges):
+def curve_gap(core, draw, edges):
     worst = 0
     for i in range(len(core)):
         if edges and any(abs(core[j] - core[j - 1]) > 0.05 for j in range(max(1, i - 2), min(len(core), i + 3))):
@@ -194,16 +194,16 @@ with sync_playwright() as pw:
     # ---- the drawings are the core's sound ----
     for name, c, tol, edges in CASES:
         pts = 512
-        w = compare(core_osc(dict(c, points=pts)), p.evaluate(CHANNEL, [c, pts]), edges)
+        w = curve_gap(core_osc(dict(c, points=pts)), p.evaluate(CHANNEL, [c, pts]), edges)
         check(f"{name}: Ink's arithmetic is oscStep's within {tol:g}" + (" away from edges" if edges else ""), w <= tol, f"worst {w:.3g}")
     still = p.evaluate("() => window.__ink.STILL_CYCLES") / 220
     at = round(still * 220 * 4096) / (220 * 4096)   # the core runs whole samples: both read at the sample nearest the still
     for n_, cents in ((3, 12), (5, 20), (7, 50)):
         c = dict(shape="sine", unison=n_, cents=cents, cycles=1, t=at, settle=at)
-        w = compare(core_osc(dict(c, points=512)), p.evaluate(CHANNEL, [c, 512]), False)
+        w = curve_gap(core_osc(dict(c, points=512)), p.evaluate(CHANNEL, [c, 512]), False)
         check(f"Unison {n_} at {cents} cents, the still ({still * 1000:.2f} ms in): the bold line is oscStep's within 1e-9", w <= 1e-9, f"worst {w:.3g}")
     c = dict(shape="sine", unison=5, cents=20, cycles=1, t=0, settle=at)
-    w = compare(core_osc(dict(c, points=512)), p.evaluate(CHANNEL, [c, 512]), False)
+    w = curve_gap(core_osc(dict(c, points=512)), p.evaluate(CHANNEL, [c, 512]), False)
     null(f"the still drawn at nought seconds is not oscStep at the still's moment", w > 0.1, f"{w:.2f} off")
     page_still = p.evaluate("() => { const T = window.__ink.tone({ n: 5, hz: 220 }); return window.__ink.stillT(T); }")
     check("the drawing's still is 4.33 of the note's cycles in", abs(page_still * 220 - 4.33) < 0.01, f"{page_still * 220:.3f} cycles")
@@ -211,10 +211,10 @@ with sync_playwright() as pw:
       const t = I.stillT(T), lo = I.channel(T, 0, 400, t, 1, 0).v, hi = I.channel(T, 0, 400, t, 1, 4).v; out.push(Math.max(...lo.map((x, i) => Math.abs(x - hi[i])))); } return out; }""")
     check("the still's fan grows with Spread", fan[0] < fan[1] < fan[2] and fan[0] > 0.05, "outer copies apart by %.2f, %.2f, %.2f at 5, 20, 50 cents" % tuple(fan))
     c = CASES[0][1]
-    w = compare(core_osc(dict(c, fm=0, points=512)), p.evaluate(CHANNEL, [c, 512]), False)
+    w = curve_gap(core_osc(dict(c, fm=0, points=512)), p.evaluate(CHANNEL, [c, 512]), False)
     null("the FM drawing is not the core with FM off", w > 0.5, f"{w:.2f} off")
     c = CASES[8][1]
-    w = compare(core_osc(dict(c, subOct=2, cycles=2, points=512)), p.evaluate(CHANNEL, [c, 512]), True)
+    w = curve_gap(core_osc(dict(c, subOct=2, cycles=2, points=512)), p.evaluate(CHANNEL, [c, 512]), True)
     null("the sub drawing is not the core's sub two octaves down", w > 0.1, f"{w:.2f} off")
     SH = """([d, f, bits, linear]) => { const sh = window.__ink.shaper({ drive: d, fold: f, bits }), out = [];
       for (let i = 0; i <= 2000; i++) { const x = -1 + 2 * i / 2000; let v;

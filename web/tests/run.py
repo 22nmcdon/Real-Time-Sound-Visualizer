@@ -178,21 +178,46 @@ for _name, _cmd, _kind, _blurb in SUITES:
 DEFAULT_JOBS = max(1, min(3, (os.cpu_count() or 2) - 1))
 
 
-# Each suite's usual seconds alone on the four-core container, from the full
-# run of 10 Dec (B0). A suite is stopped and failed at three times its usual
-# time, and at TIMEOUT_DEFAULT if it has none here: before this a promise in
+# Each suite's usual seconds on the four-core container, from the full run of
+# 15 Dec (B0): a serial suite's alone, a parallel suite's in the pool beside
+# two others, which is how each is run. A suite is stopped and failed at three
+# times its usual time but never under TIMEOUT_FLOOR (a suite of a second
+# would otherwise be stopped by a slow start of Python), and at
+# TIMEOUT_DEFAULT if it has none here: before this a promise in
 # the page that never settled hung the whole run with nothing printed, since a
 # held suite's output is printed only when it ends. Three times, because a
 # suite in the pool runs about 1.8 times slower beside two others (README) and
 # the container slows after sustained load; a suite that has grown past its
 # figure for good gets a new one here, not a longer multiple.
-USUAL = {}
+USUAL = {
+    "ac": 6, "alias": 8, "arp": 17, "beam": 0, "bench": 34, "bend": 49, "brain": 107, "budget": 7,
+    "cap": 7, "clock": 19, "comb": 13, "compare": 0, "comparelint": 1, "contract": 8, "cycle": 9,
+    "dead": 112, "delay": 22, "delaymodes": 30, "design": 0, "device": 3, "diag": 13, "drawbar": 8,
+    "drawgone": 16, "drive": 21, "enlarge": 54, "env": 6, "eq": 68, "eqeditor": 13, "face": 17,
+    "fade": 21, "filter": 10, "fit": 221, "focus": 68, "follow": 10, "grab": 10, "hand": 69,
+    "hands": 10, "harmony": 32, "header": 148, "hearing": 37, "honesty": 344, "host": 46, "ink": 43,
+    "inkfig": 6, "input": 9, "into": 34, "key": 13, "keys": 123, "knob": 24, "lag": 16, "lane": 16,
+    "latch": 9, "layer": 92, "layerpicture": 18, "layerplane": 19, "layout": 9, "lfo": 101,
+    "live": 41, "livefx": 10, "loop": 8, "menv": 27, "midi": 25, "mod": 80, "modrow": 73,
+    "morph": 8, "mseg": 78, "mute": 23, "noise": 161, "note": 10, "onset": 4, "output": 26,
+    "overlay": 42, "paint": 267, "paintcost": 15, "paste": 13, "patch": 254, "pedal": 21,
+    "perform": 3, "phaser": 37, "photo": 19, "picturepresets": 4, "pitch": 9, "plane": 5,
+    "planemode": 26, "poly": 13, "preset": 28, "pulse": 9, "rack": 157, "rackmade": 6, "rate": 5,
+    "reach": 0, "readout": 91, "regress": 84, "release": 33, "response": 177, "reverb": 23,
+    "ring": 37, "rotate": 82, "runner": 4, "scale": 6, "scan": 79, "scanstring": 12, "schema": 9,
+    "score": 25, "setupmorph": 28, "shape": 12, "shortcut": 20, "soundstart": 32, "sources": 8,
+    "space": 19, "speakers": 11, "stage": 71, "strike": 33, "strip": 88, "tap": 9, "tapload": 16,
+    "time": 26, "trig": 6, "uireview": 21, "unisoncut": 29, "vcf": 44, "voicefx": 38, "wash": 77,
+    "wasm": 40, "wavetable": 16, "webkit": 76, "wheel": 8, "width": 51, "window": 132, "words": 39,
+    "workletcost": 10, "zoom": 38,
+}
 TIMEOUT_DEFAULT = 20 * 60
 TIMEOUT_TIMES = 3
+TIMEOUT_FLOOR = 120
 
 
 def timeout_of(name):
-    return TIMEOUT_TIMES * USUAL[name] if name in USUAL else TIMEOUT_DEFAULT
+    return max(TIMEOUT_FLOOR, TIMEOUT_TIMES * USUAL[name]) if name in USUAL else TIMEOUT_DEFAULT
 
 
 def _stop(proc):

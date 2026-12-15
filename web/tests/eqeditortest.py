@@ -199,7 +199,7 @@ with sync_playwright() as pw:
         for rate in (48000, 44100):
             settings.append((e, rate))
             lines.append(f"{rate} {g[0]} {hz[0]!r} {g[1]} {hz[1]!r} {wd} {g[2]} {hz[2]!r} {hz[3]!r} {cut[1]!r} {hz[4]!r} {cut[3]!r}")
-    out = subprocess.run([exe], input="\n".join(lines) + "\n", capture_output=True, text=True, check=True).stdout.split("\n")
+    out = subprocess.run([exe], input="\n".join(lines) + "\n", capture_output=True, text=True, check=True).stdout.splitlines()
     worst, nulls = 0.0, []
     for (e, rate), line in compare.pairs(settings, out):
         core = [float(v) for v in line.split()]

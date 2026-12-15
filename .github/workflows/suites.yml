@@ -16,14 +16,15 @@
 #   runner lacks; run.py is given --allow-skip for it, and pages.yml's
 #   `build.py --sources` already checks the same thing from the build's hash.
 #
-# Cost, measured (10 and 15 Dec): the parallel group 22.5 minutes on GitHub's
-# four-core runner after a minute of installing; the pieces about 20 minutes
-# on the container whether their build directory is fresh or warm (19 and 22
-# minutes), not the minute they were once said to take - they render. The two
-# jobs run side by side, so a push is answered in about 25 minutes and costs
-# about 45 runner-minutes. The repository is public, so standard runners cost
-# no minutes; were it private, those 45 minutes a push would come out of the
-# plan's.
+# Cost, measured (10 and 15 Dec): the parallel group 22 to 27 minutes on
+# GitHub's four-core runner after a minute of installing. The pieces are far
+# dearer than the minute they were once said to take - they render: on
+# GitHub's runner 39 of them took 40 minutes, so the whole set is more than an
+# hour, and the job is given two. The jobs run side by side, so the web
+# suites answer in under half an hour and the pieces in over an hour, about
+# an hour and three quarters of runner time a push. The repository is public,
+# so standard runners cost no minutes; were it private, that would come out
+# of the plan's, and the pieces would be the first thing to run less often.
 name: Suites
 
 on:
@@ -42,7 +43,7 @@ concurrency:
 jobs:
   pieces:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
