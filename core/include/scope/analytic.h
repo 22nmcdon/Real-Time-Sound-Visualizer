@@ -61,13 +61,20 @@ struct Hilbert {
     for (int k = 0; k < kSections; k++) {
       const auto i = static_cast<std::size_t>(k);
       const double cp = kHilbertSix[2 * i], cl = kHilbertSix[2 * i + 1];
-      const double y = cp * (a + py2[i]) - px2[i];
+      /* Each section's answer held off the subnormals a long silence leaves
+         (10 Dec): until then only the chains' last answers were, and a
+         silence after any sound left most of the sections' states ringing
+         down into subnormals and staying there - 10 s of it cost twenty
+         times what it costs zeroed, without flush-to-zero, which the
+         site's WebAssembly has not got. Flushed here, every state is a
+         section's answer or the one before's, so all of them reach nought. */
+      double y = cp * (a + py2[i]) - px2[i];
+      if (std::fabs(y) < 1e-30) y = 0;
       px2[i] = px1[i]; px1[i] = a; py2[i] = py1[i]; py1[i] = y; a = y;
-      const double z = cl * (b + ly2[i]) - lx2[i];
+      double z = cl * (b + ly2[i]) - lx2[i];
+      if (std::fabs(z) < 1e-30) z = 0;
       lx2[i] = lx1[i]; lx1[i] = b; ly2[i] = ly1[i]; ly1[i] = z; b = z;
     }
-    // Held off the subnormals a long silence would leave in the chains.
-    if (std::fabs(a) < 1e-30 && std::fabs(b) < 1e-30) { a = 0; b = 0; }
     const Cplx out(a, late);
     late = b;
     return out;

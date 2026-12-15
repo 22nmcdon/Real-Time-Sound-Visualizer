@@ -44,7 +44,13 @@ constexpr std::size_t kMidiOutRate = 40;  // MIDI_OUT_RATE: note-ons a second, a
 class MidiOut : public NoteOut {
  public:
   using Sink = std::function<void(const std::uint8_t* bytes, int length)>;
-  explicit MidiOut(Sink sink = {}) : sink_(std::move(sink)) {}
+  /* Its lists reserved for the most they hold (10 Dec): forty note-ons a
+     second and every note there is. They grew on the first notes the
+     arpeggio or the score sent, which is on the audio thread. */
+  explicit MidiOut(Sink sink = {}) : sink_(std::move(sink)) {
+    times_.reserve(kMidiOutRate + 1);
+    sounding_.reserve(128);
+  }
 
   // midiOutChoose: all notes off on the old port and channel, then the new.
   void choose(bool port, int channel) {

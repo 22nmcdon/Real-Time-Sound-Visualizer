@@ -248,6 +248,32 @@ class Limiter {
     clamp_ = clampCurve();
   }
 
+  /* Settled, as after a long silence (10 Dec): the detector at one, no
+     attenuation, and the meter at nought dB. The node opens as `prepare`
+     leaves it, its detector at nought and its meter at one (a gain, which
+     this reads as decibels), so at its first sample it pulls its gain down as
+     if limiting hard, reports -14.3 dB and takes two seconds to come back,
+     and a first note within 50 ms of it is up to 2.5 dB quiet. The heard
+     limiter keeps the node's opening, which core_tests.py holds it to sample
+     for sample; the picture's meter, never heard, is settled
+     (Instrument::prepare), since its reading under -6 dB is the verdict's
+     "running away", and the face showed limiting nobody heard. */
+  /* Settled by playing it ten seconds of silence, rather than by setting
+     the states to where they would go: in floats they never get there. The
+     detector stops a step or so under one, where its next rise rounds away,
+     which leaves the gain it asks for about 0.9998, not one, and the node's
+     output after a silence is that, to the bit. Ten seconds is past where
+     every state stops moving (the meter's release is 0.325 s), so this is the
+     state the node stands in after any long silence: about 15 ms of work, at
+     prepare, never on the audio thread. */
+  void settle() {
+    std::array<float, 256> l {}, r {};
+    for (long left = static_cast<long>(10 * rate_); left > 0; left -= 256) {
+      l.fill(0.0f); r.fill(0.0f);
+      process(l.data(), r.data(), static_cast<int>(std::min<long>(256, left)));
+    }
+  }
+
   // How late it puts the sound: the lookahead, in frames.
   int latency() const { return delay_; }
   /* How hard it works, in dB: the node's `reduction`, nought or below once

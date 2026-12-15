@@ -91,6 +91,8 @@ class NoteTarget {
      strikes the amplifier's and the filter's envelopes again at its own
      velocity, where the legato rule would leave them alone. */
   virtual void retrigger(double velocity) { (void)velocity; }
+  // All Sound Off (CC 120): what is still sounding of the notes, tails and all, cut at once.
+  virtual void soundOff() {}
   virtual void setGated(bool on) = 0;
   virtual bool gated() const = 0;
   // Where the note envelope has got to, `env.note`'s reading while gated: the Key's release reads it (heard).
@@ -113,6 +115,7 @@ class GeneratorNotes : public NoteTarget {
   void noteDown() override { g_.noteDown(); }
   void lfoStrike(bool fresh) override { g_.lfoStrike(fresh); }
   void retrigger(double velocity) override { g_.retrigger(velocity); }
+  void soundOff() override { g_.soundOff(); }
   void setGated(bool on) override { g_.setGated(on); }
   bool gated() const override { return g_.gated(); }
   double envelope() const override { return g_.envelope(); }
@@ -209,6 +212,15 @@ class Keyboard {
     pitches_.reserve(256);
     for (auto& list : chord_) list.reserve(kPolyVoices);
     inner_.reserve(kPolyVoices);
+    /* The arpeggio's working (10 Dec): until then each list grew on its first
+       step, on the audio thread. Every key held, at the most octaves a setup
+       takes (three) with one to spare, and up-and-back nearly doubling it;
+       the step is a note and the lowest, and one note goes out at a time. */
+    arpSaved_.reserve(128);
+    arpBase_.reserve(128);
+    arpSeq_.reserve(2 * 128 * 4);
+    arp_.current.reserve(2);
+    arp_.sent.reserve(4);
   }
 
   // --- the stack ------------------------------------------------------------
@@ -266,10 +278,15 @@ class Keyboard {
     applyNotes();
   }
 
-  // midiControl: 120 and 123 are panics, 64 is the pedal, 11 the Picture
-  // amount and 1 the wheel; nothing is learned since F4b (the page's says why).
+  /* midiControl: 123 (All Notes Off) is a panic, the notes let go into their
+     releases; 120 (All Sound Off) the same and their sound cut at once, tails
+     and all; 121 resets the controllers; 64 is the pedal, 11 the Picture
+     amount and 1 the wheel; nothing is learned since F4b (the page's says
+     why). Until 10 Dec 120 was 123 and 121 was ignored. */
   void control(int number, int raw) {
-    if (number == 120 || number == 123) { panic(); return; }
+    if (number == 123) { panic(); return; }
+    if (number == 120) { panic(); t_.soundOff(); return; }
+    if (number == 121) { resetControllers(); return; }
     if (number == 64) { setPedal(raw / 127.0); return; }
     // 11, the expression pedal, is also the Picture amount (the page's
     // midiControl says why); whoever keeps the panel is told.
@@ -294,6 +311,19 @@ class Keyboard {
     t_.set("pitchBend", bend_ * bendRange_);
   }
   void pressure(int raw) { pressure_ = raw / 127.0; express(pressureTo_, pressure_); }
+  /* Reset All Controllers (CC 121), as MIDI's RP-015 has it for what this
+     keyboard hears: the bend to its centre, the pedal up, and the wheel and
+     pressure to nought - each only if it has moved from there, so a wheel
+     never moved (below nought, wheel()) does not write its menu's control,
+     which may be the Picture amount. The expression pedal (11) is left where
+     it is, against RP-015's full: here it is the Picture amount, a setting,
+     and full would be a sound of its own rather than a controller at rest. */
+  void resetControllers() {
+    if (bend_ != 0) pitchBend(0, 64);
+    if (sustain_ || pedalTarget_ != 0) setPedal(0);
+    if (wheel_ > 0) { wheel_ = 0; express(wheelTo_, 0); }
+    if (pressure_ != 0) pressure(0);
+  }
   /* midiExpress: vibrato is the generator's, set here as the page's genSet
      sets it; the Picture amount and Scan's depth are the panel's sliders,
      which whoever keeps the panel is told, as the expression pedal's is. */
