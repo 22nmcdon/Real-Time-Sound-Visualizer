@@ -301,6 +301,28 @@ names what to see; write down what was seen wherever it differs, with the
 version the Plug-in Manager shows. Step 6 above is the first look; this is
 the list to pass.
 
+**A past result: static through the Mac's built-in output (mid-November,
+0.3.0).** The owner ran the plugin in Logic about a month before A3 and heard
+static on a sine wave, and on most presets. It was not there on Windows, nor
+on the same Mac playing through an audio interface: it came with the Mac's
+built-in sound output. What is known stops there. The sample rate and I/O
+buffer size Logic was set to, the Mac's model, and whether the static was in
+the plugin's output (a bounce would show it) or only on its way to the
+speakers were not written down. No earlier note on it exists in `plugin/` or
+`web/docs/` (searched for A3), and **its cause was never found**: nothing
+here should be read as a diagnosis. So every check below is run through
+both outputs, and step 9 looks for the static itself.
+
+**Two outputs, every check.** Run each step twice: once through the Mac's
+built-in output (Logic → Settings → Audio → Output Device: the Mac's own
+speakers or headphone socket), at the sample rate and I/O buffer size that
+output comes up at on its own - read them from that same settings pane
+before changing anything, and leave them - and once through an audio
+interface at the same rate and buffer. Write down for each result which
+output was used, with the rate and buffer, so a difference between the two
+can be told from a difference between builds. Step 6 changes rate and
+buffer on purpose; run it on both outputs too.
+
 1. **The version and auval.** The Plug-in Manager shows Scope at the version
    in `plugin/CMakeLists.txt`, *successfully validated*. Then
    `auval -strict -v aumu Scop Rtsv`, which ends "AU VALIDATION SUCCEEDED".
@@ -358,9 +380,21 @@ the list to pass.
    buffer. And a Paint project with Scan up bounced offline sounds as it
    played.
 8. **Undo, focus and the standalone**: items 5 and 14 of step 6 above, once.
+9. **The static of November** (above). Through the built-in output at its
+   own rate and buffer: Scope's opening sound, then a plain sine - Play's
+   shape at its sine, the picture amount at nought - held at A3, then four
+   or five bank sounds. Listen on headphones in the socket and on the
+   speakers. Then the same through the interface. Write down for each:
+   static or not, which output, the rate and buffer, and Logic's CPU meter.
+   If it is there, bounce four bars offline and listen to the bounce through
+   the interface: static in the bounce is in the plugin's output; static
+   only live, on the built-in output, is somewhere between the plugin and
+   the speakers. Bring back which it was; that is the first thing known
+   about its cause.
 
-What to bring back: each step, passed or what was seen, and for a failure
-the whole of what *If something fails* asks for.
+What to bring back: each step, passed or what was seen, with the output,
+rate and buffer it was run at, and for a failure the whole of what *If
+something fails* asks for.
 
 ## Signing and notarising
 
