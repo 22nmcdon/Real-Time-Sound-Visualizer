@@ -12,8 +12,8 @@ Played on the instrument whole through instrument_cpp's `host`, a stand-in
 playhead carried on block by block, each note-on the arpeggio sends read at
 its sample and turned into the host's position:
 
-- at 120 and then at 90, every step after the first on a quaver line, to a
-  microsecond, and a quaver of the tempo in force apart;
+- at 120 and then at 90, every step after the first on a quaver line, to the
+  sample (never before it), and a quaver of the tempo in force apart;
 - the song position jumped to an off-grid place: the next step on the new
   position's next line, nothing played at the jump; jumped onto a line (a
   loop back to the bar), a step there at once;
@@ -63,17 +63,20 @@ def run(kit):
                         ons.append((k, int(s), p0 + int(s) / RATE * bp / 60 if on else None))
         return ons
 
-    on_line = lambda p, step=0.5: abs(p / step - round(p / step)) < 1e-6
+    # On a quaver line to the sample: the first sample on or after it, never early (a line between samples
+    # plays at the next, up to a sample late in the host's beats at 120, the faster of the two tempos here).
+    sample = 120 / 60 / RATE
+    on_line = lambda p, step=0.5: -1e-9 <= p - step * round(p / step) <= sample + 1e-12 or abs(p / step - round(p / step)) < 1e-9
 
     # --- two tempos ---
     ons = play({40: [("keys",)], 300: [("tempo", 90)]})
     first, rest = ons[0], ons[1:]
     check("the chord's first step at its gathering, 25 ms after the keys, wherever that falls",
           abs((first[0] * B + first[1]) / RATE - (40 * B / RATE + 0.025)) < 1 / RATE, "%.4f s" % ((first[0] * B + first[1]) / RATE))
-    check("on a host at 120 and then 90, every later step on a quaver line of the host's bar, to a microsecond",
+    check("on a host at 120 and then 90, every later step on a quaver line of the host's bar, to the sample",
           len(rest) >= 8 and all(on_line(p) for _, _, p in rest), str([round(p, 6) for _, _, p in rest]))
     gaps = [b[2] - a[2] for a, b in zip(rest, rest[1:])]
-    check("and a quaver apart in the host's beats at either tempo, so 250 ms at 120 and 333 at 90", all(abs(g - 0.5) < 1e-6 for g in gaps),
+    check("and a quaver apart in the host's beats at either tempo, so 250 ms at 120 and 333 at 90", all(abs(g - 0.5) <= sample + 1e-12 for g in gaps),
           str([round(g, 4) for g in gaps]))
     check("the line just after the first step, closer than half a step, is skipped rather than flammed",
           rest[0][2] - first[2] >= 0.25, "%.4f then %.4f" % (first[2], rest[0][2]))
@@ -82,11 +85,11 @@ def run(kit):
     off = play({40: [("keys",)], 200: [("jump", 64.25)]})
     after = [p for k, _, p in off if k >= 200]
     check("the song position jumped to beat 64.25: nothing played at the jump, the next step on the new position's next line",
-          after and abs(after[0] - 64.5) < 1e-6 and all(on_line(p) for p in after), str([round(p, 4) for p in after[:4]]))
+          after and -1e-9 <= after[0] - 64.5 <= sample + 1e-12 and all(on_line(p) for p in after), str([round(p, 4) for p in after[:4]]))
     loop = play({40: [("keys",)], 200: [("jump", 64.0)]})
     after = [p for k, _, p in loop if k >= 200]
     check("jumped onto a line, as a loop back to its bar does: a step there at once",
-          after and abs(after[0] - 64.0) < 1e-6 and all(on_line(p) for p in after), str([round(p, 4) for p in after[:4]]))
+          after and -1e-9 <= after[0] - 64.0 <= sample + 1e-12 and all(on_line(p) for p in after), str([round(p, 4) for p in after[:4]]))
 
     # --- stopped ---
     stop = play({40: [("keys",)], 200: [("stop",)]})

@@ -748,22 +748,35 @@ int main() {
       }
       return out;
     };
-    const auto onLine = [](double ppq) { return std::fabs(ppq * 2 - std::round(ppq * 2)) < 1e-6; };
+    /* On a quaver line to the sample: at the first sample on or after it, so up to one sample's worth of
+       beats late at the tempo in force (a line falls between samples once the tempo has changed) and
+       never early. */
+    const auto onLine = [&](double ppq, double bpm = 120) {
+      const double late = ppq * 2 - std::floor(ppq * 2 + 1e-9);
+      return late < 1e-9 || late * 0.5 < bpm / 60 / rate + 1e-12;
+    };
     const auto hosted = arpOnBeat(true), alone = arpOnBeat(false);
     bool lines = hosted.size() > 20, apart = true, twoTempos = false;
+    std::string odd;  // the first step off a line or off a quaver from the last, for the detail
     for (std::size_t k = 1; k < hosted.size(); ++k) {
-      lines = lines && onLine(hosted[k].ppq);
-      if (k > 1 && hosted[k].block < 650) apart = apart && std::fabs(hosted[k].ppq - hosted[k - 1].ppq - 0.5) < 1e-6;
+      const double bpm = hosted[k].block >= 400 ? 90 : 120, sample = bpm / 60 / rate;
+      const bool on = onLine(hosted[k].ppq, bpm);
+      const bool quaver = !(k > 1 && hosted[k].block < 650) || std::fabs(hosted[k].ppq - hosted[k - 1].ppq - 0.5) <= sample + 1e-12;
+      if (odd.empty() && !(on && quaver))
+        odd = "; step " + std::to_string(k) + " at block " + std::to_string(hosted[k].block) + " sample "
+              + std::to_string(hosted[k].sample) + ", beat " + num(hosted[k].ppq) + " after " + num(hosted[k - 1].ppq);
+      lines = lines && on;
+      apart = apart && quaver;
       twoTempos = twoTempos || hosted[k].block > 400;
     }
     const auto jumped = std::find_if(hosted.begin(), hosted.end(), [](const Step& s) { return s.block >= 650; });
-    const bool jump = jumped != hosted.end() && std::fabs(jumped->ppq - 32.5) < 1e-6;
+    const bool jump = jumped != hosted.end() && jumped->ppq >= 32.5 - 1e-9 && jumped->ppq - 32.5 < 90.0 / 60 / rate + 1e-12;
     const double firstAt = hosted.empty() ? -1 : (hosted[0].block * block + hosted[0].sample) / rate;
     check("on a host's transport the arpeggio steps on its beat: after the chord's own first step, every step on a quaver "
-          "line of the host's bar to a microsecond, a quaver apart at 120 and at 90, and after a jump to beat 32.25 the next on 32.5",
+          "line of the host's bar to the sample, a quaver apart at 120 and at 90, and after a jump to beat 32.25 the next on 32.5",
           lines && apart && twoTempos && jump && std::fabs(firstAt - (10 * block / rate + 0.025)) < 2 / rate,
           std::to_string(hosted.size()) + " steps, first at " + num(firstAt) + " s, after the jump "
-          + (jumped != hosted.end() ? num(jumped->ppq) : std::string("none")));
+          + (jumped != hosted.end() ? num(jumped->ppq) : std::string("none")) + odd);
     int alongLines = 0;
     for (std::size_t k = 1; k < alone.size(); ++k) alongLines += onLine((alone[k].block * block + alone[k].sample) / rate * 2) ? 1 : 0;
     check("null: with no host the same steps are a quaver from the chord, off the grid a host would give",
