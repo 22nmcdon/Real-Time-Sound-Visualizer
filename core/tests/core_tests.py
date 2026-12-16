@@ -4818,21 +4818,21 @@ golden.section("a steady block, on the audio thread")
 # which can wait on the allocator's lock. Each path is played twenty seconds
 # and then counted for four hundred blocks, and says with a number of its own
 # that it was doing what it is named for, so a path that did nothing, and so
-# could not allocate, fails. The nulls: what the making allocates, and a host
-# parameter moved every block, whose hand and the state's bookkeeping still
-# allocate by design - both through the same counter, both non-zero.
+# could not allocate, fails. The null is what the making allocates, through
+# the same counter. Until A3 a host parameter moved every block was a second
+# null, its hand and the state's bookkeeping allocating by design: that was
+# the check asserting the fault. A3 took those allocations out, and with the
+# owner's word (16 Dec) the host's path is one of the steady ones, seen doing
+# what it is named for by the fader's cutoff it walks.
 bexe = build("block_alloc_cpp")
 def balloc(*args):
     out = subprocess.run([bexe, *map(str, args)], check=True, capture_output=True, text=True).stdout.split()
     return out[0], int(out[1]), int(out[2]), float(out[3])
 _bpaths = ["plain", "held", "input", "bands", "rack", "morph", "photo", "yt", "spect", "lag", "turn", "notes", "arp", "score",
-           "wheel", "picture", "planemode", "space", "delaymodes", "planetype", "orbit"]
+           "wheel", "picture", "planemode", "space", "delaymodes", "planetype", "orbit", "host"]
 _brows = [balloc(p) for p in _bpaths]
 _bmade = balloc("made", "plain")
-_bhost = balloc("host")
-check("the making allocates, and a host parameter moved every block does: the counter counts, in the making and in a block",
-      _bmade[1] > 0 and _bhost[1] > 0 and _bhost[3] > 0,
-      "%d made, %d in the host's blocks, the fader's cutoff walked %g" % (_bmade[1], _bhost[1], _bhost[3]))
+check("the making allocates: the counter counts", _bmade[1] > 0, "%d made" % _bmade[1])
 _bspent = ["%s %d (%d bytes)" % (r[0], r[1], r[2]) for r in _brows if r[1] != 0]
 _bidle = [r[0] for r in _brows if not (r[3] > 0)]
 check("a steady block allocates nothing on any of %d paths, each seen doing what it is named for" % len(_bpaths),

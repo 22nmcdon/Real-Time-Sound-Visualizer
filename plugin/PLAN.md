@@ -2721,6 +2721,11 @@ test counts every route on the processor's whole block: each of the eighteen
 parameters automated alone and together, the page's slider, menu and
 switch, no allocation and no free; the null is a preset loaded from the
 page, and the counter's own null sees each route the plain count missed.
+Two older checks had a host moving a parameter every block as their null -
+the shell test's steady blocks and the core's `block_alloc_cpp` - and so were
+asserting the fault; with the owner's word (16 Dec) the automated run is one
+of the steady ones in both, seen red against the core of before A3 (1600
+allocations in the host's 400 blocks), and the making is the core's null.
 
 What still allocates on the audio thread, by design: a load (a preset, a
 code, a state, a program), and an edit to the routings, the rack's modules
@@ -2731,7 +2736,9 @@ is the size of a stage. And the site's worklet still encodes the whole state
 inside `process()` on every block that changed anything (`brain_state`):
 answering the page's poll on request instead was built, and turned
 layerplanetest's "had not before the press" red, which relies on the state
-lagging a block behind what was sent. Reverted, and left for the owner.
+lagging a block behind what was sent. Reverted; the owner agreed (16 Dec)
+that the lag is incidental, not behaviour anyone wants, and that the change
+is its own small piece after A3 lands, the check's premise changed with it.
 
 **Newer setups.** `setupIsNewer` (setup.h) is the page's rule: a version past
 this one's. The plugin keeps such a state's bytes and saves them back

@@ -3067,7 +3067,7 @@ int main() {
     juce::MemoryBlock earlySaved;
     early.getStateInformation(earlySaved);
     const std::string earlyCode(static_cast<const char*>(earlySaved.getData()), earlySaved.getSize());
-    // Less the face's window, the master Output (G7) and Width (12 Nov) and the program's number (G8), which a saved state carries beside the setup.
+    // Less the face's window, the master Output (G7) and Width (12 Nov), the program's number (G8) and the version that wrote it (A3), which a saved state carries beside the setup.
     const auto unwindowed = [&](const std::string& code) {
       auto d = scope::decodeSetup(code);
       if (d.kind != scope::DecodedSetup::Kind::Read) return std::string("unread");
@@ -3075,11 +3075,24 @@ int main() {
       d.setup.erase(u"pluginOutput");
       d.setup.erase(u"pluginWidth");
       d.setup.erase(u"pluginProgram");
+      d.setup.erase(u"pluginVersion");
       return scope::utf16To8(scope::jsonStringify(d.setup));
+    };
+    /* The version is left out of the comparison above, so it is checked on
+       its own: the state saved early says this plugin wrote it, not the
+       version of the state it was handed nor nothing (the owner's word,
+       16 Dec, given with leaving it out). */
+    const auto versionIn = [&](const std::string& code) {
+      const auto d = scope::decodeSetup(code);
+      if (d.kind != scope::DecodedSetup::Kind::Read) return std::string("unread");
+      const scope::Json* v = d.setup.get("pluginVersion");
+      return v && v->type == scope::Json::Type::String ? scope::utf16To8(v->s) : std::string("none");
     };
     check("saved before it has played a block, it saves the state it was handed",
           ownCode && !earlyCode.empty() && unwindowed(earlyCode) == unwindowed(*ownCode),
           earlyCode.empty() ? "saved nothing" : unwindowed(earlyCode).substr(0, 120));
+    check("and it says this plugin saved it: the version it carries is this one's", versionIn(earlyCode) == SCOPE_PLUGIN_VERSION,
+          versionIn(earlyCode) + " against " + SCOPE_PLUGIN_VERSION);
     check("null: that state is not what the opening saves", ownCode && setupOf(*ownCode) != setupOf(bare.pageState().code));
 
     /* Saved while it plays, as hosts do for autosave and undo, from another
@@ -4188,13 +4201,19 @@ int main() {
     }, false);
     const Steady arp = steady(false, [](ScopeProcessor& p) { p.pageControl("arpMode", scope::Json::string(std::u16string(u"up"))); }, false);
     const Steady moved = steady(false, [](ScopeProcessor&) {}, true);
-    check("four hundred steady blocks of the processor allocate nothing: both hands held, an input heard in bands, and the arpeggio sent out",
-          held.allocations == 0 && bands.allocations == 0 && arp.allocations == 0 && held.hands && held.heard > 0 && bands.bands && bands.heard > 0
-          && arp.sent > 0,
-          std::to_string(held.allocations) + ", " + std::to_string(bands.allocations) + " and " + std::to_string(arp.allocations)
-          + " allocations; " + std::to_string(arp.sent) + " notes sent; heard " + num(held.heard) + ", " + num(bands.heard));
-    check("null: with the host moving a parameter every block the counter sees its bookkeeping", moved.allocations > 400,
-          std::to_string(moved.allocations) + " allocations");
+    /* Until A3 the host moving a parameter every block was this check's
+       null, its hand and the state's bookkeeping allocating by design: the
+       check was asserting the fault. A3 took the allocations out, and with
+       the owner's word (16 Dec) the automated run joins the steady ones;
+       the counter's null is now the next section's, a preset loaded from the
+       page, counted by the strict counter, which also counts the frees. */
+    check("four hundred steady blocks of the processor allocate nothing: both hands held, an input heard in bands, the arpeggio sent out, "
+          "and the host moving a parameter every block",
+          held.allocations == 0 && bands.allocations == 0 && arp.allocations == 0 && moved.allocations == 0 && held.hands && held.heard > 0
+          && bands.bands && bands.heard > 0 && arp.sent > 0 && moved.heard > 0,
+          std::to_string(held.allocations) + ", " + std::to_string(bands.allocations) + ", " + std::to_string(arp.allocations) + " and "
+          + std::to_string(moved.allocations) + " allocations; " + std::to_string(arp.sent) + " notes sent; heard " + num(held.heard) + ", "
+          + num(bands.heard));
   }
 
   std::printf("\n--- automation and the page's edits allocate nothing, counted every way (A3) ---\n");
