@@ -19,3 +19,4 @@ section lives, read the matching file.
 - [The hands](hands.md) - The links between the two hands, and what is each hand's own.
 - [Scope & measure, the Picture strip and Perform](measure.md) - As the UI review of 20 Nov built them.
 - [Every section has one home](homes.md) - `data-home`, and how to reach a control from code.
+- [The loop rule](loop-rule.md) - What the loop must be (graded, automatable, repeatable, off at 0) and what a voice must be (good without the loop). Read before adding a feature or a voice. In force since 16 Dec.

@@ -1,8 +1,9 @@
 # The loop rule, rewritten
 
-**Proposed, 15 Dec, for the owner to approve or change. Nothing here is in force yet.**
-Until it is approved, `making-it-one-instrument.md` still states the old rule, and sessions
-still apply it.
+**In force since 16 Dec.** Proposed on 15 Dec; the owner approved it on 16 Dec: "it is solid
+and I agree with it". It replaces the first rule of `making-it-one-instrument.md`, which now
+points here. The base-and-first-preset proposal (*The first minute*) and the answer to
+question 2 (Picture 0 exactly off) were approved with it; questions 1 and 3 stay open.
 
 ## The rule it replaces
 
@@ -100,7 +101,7 @@ stays off the waveshaper, which the study found adds DC and aliasing to it.
 
 The plan's first test (open it, hold a chord, and within ten seconds hear the picture
 change the sound) was given up when the base became a still sine. With the loop optional
-there is a real risk that someone plays for an hour and never meets it. Proposed: the base
+there is a real risk that someone plays for an hour and never meets it. Approved with the rule: the base
 stays still, and the first preset the arrows step to from the base is a Breathing one
 chosen to show the loop at its best. `presettest.py` could hold that.
 
@@ -110,15 +111,17 @@ chosen to show the loop at its best. `presettest.py` could hold that.
    into the sound and stops it moving? Mid-song that may be what a musician wants more than
    off. It would be a feature, so it waits for the freeze to lift either way.
 2. **Picture 0 exactly off.** Should Picture 0 be the same, to the bit, as a build with no
-   read-back at all? Proposed yes, and measured, not assumed.
+   read-back at all? Yes, approved with the rule, and measured, not assumed.
 3. **Drawing a figure of its own.** Is that too strong for voices like the piano, whose
    figure on a scope will look much like any rich tone? The weaker form is *draws honestly
    and does not hide the others*.
 4. **The arpeggiator and the host's beat.** Repeatability in a DAW suggests the
    arpeggiator should follow the host's beat while the transport runs. That is the open A1
-   question, and it belongs to this rule as much as to A1.
+   question, and it belongs to this rule as much as to A1. **Answered, 16 Dec: yes.** While
+   the host's transport runs the arpeggiator follows its beat; stopped, it runs free on the
+   audio clock.
 
-## What changes if this is approved
+## What changed when it was approved (16 Dec)
 
 - `making-it-one-instrument.md`:
   - line 13: the November words stay, as history, with a dated note pointing here;
@@ -131,4 +134,5 @@ chosen to show the loop at its best. `presettest.py` could hold that.
 - `CLAUDE.md` line 21 changes from "its first rule is that a feature has to act on the loop
   it describes" to a pointer to this note, and the decisions index gains a line.
 - The Picture push study stops being optional. Grading the amount becomes a release
-  blocker beside A3, because automation is the reason to make the loop optional at all.
+  blocker beside A3, because automation is the reason to make the loop optional at all;
+  `CLAUDE.md`'s freeze line names it.

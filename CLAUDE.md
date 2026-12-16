@@ -18,7 +18,8 @@ their reasons and history, are `web/docs/working-here.md`.
 - `plugin/` - the JUCE plugin. Read `plugin/PLAN.md` before touching it or the core.
 - `web/tests/` - the web suites, run by `web/tests/run.py`.
 - `web/docs/making-it-one-instrument.md` - where it is going. Read it before
-  adding anything: its first rule is that a feature has to act on the loop it describes.
+  adding anything, and what a feature must do to stay is the loop rule:
+  [`web/docs/decisions/loop-rule.md`](web/docs/decisions/loop-rule.md).
 - `web/docs/` - the design notes for each stage; `web/docs/decisions/` the layout
   decisions already made; `web/docs/testing-rules.md` the test rules' stories.
 - `DESIGN.md` - how it looks: the brand shared with the jazz and guitar apps (not
@@ -103,7 +104,9 @@ The stories behind each rule: `web/docs/testing-rules.md`.
   branches, and the coordinating session lands on `testing`.
 - New features are frozen until the plugin's release blockers are fixed (10 Dec):
   allocation on the audio thread, newer setups loading silently, the plugin's saved
-  state as a replay log, notarisation and versioning, and the Logic checklist.
+  state as a replay log, notarisation and versioning, and the Logic checklist; and
+  since 16 Dec the Picture amount graded through its whole travel, which the loop
+  rule ([loop-rule](web/docs/decisions/loop-rule.md)) makes a blocker.
 
 ## House style
 
@@ -151,6 +154,7 @@ Scope & measure, or where a section lives, read the matching file in
 - The hands - [hands](web/docs/decisions/hands.md)
 - Scope & measure, the Picture strip and Perform as the UI review built them - [measure](web/docs/decisions/measure.md)
 - Every section has one home - [homes](web/docs/decisions/homes.md)
+- The loop is graded, automatable and can be off; a voice must stand without it - [loop-rule](web/docs/decisions/loop-rule.md)
 
 ## Before saying you are done
 
