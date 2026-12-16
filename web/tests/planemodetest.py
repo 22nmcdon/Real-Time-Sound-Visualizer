@@ -81,7 +81,7 @@ with sync_playwright() as pw:
           after == ["each", "each", ["false", "true"], ["each"]], str(after))
     null("before the press it was Chord, and nothing was sent", before[:3] == ["chord", "chord", ["true", "false"]], str(before))
     check("nothing on the Plane's line moved when it was chosen, to half a pixel", boxes0 == boxes1,
-          str([(x, y) for x, y in zip(boxes0, boxes1) if x != y][:4]))
+          str([(x, y) for x, y in zip(boxes0, boxes1) if x != y][:4]))  # compare: the message only; the check is boxes0 == boxes1
     # Waited for by the step itself, not a fixed time. Until 1 Dec this read
     # the history 500 ms after the press, against a change that is a step once
     # it has held still for 400 ms (UNDO_SETTLE) - but watchUndo looks only

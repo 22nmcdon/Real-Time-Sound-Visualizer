@@ -9883,43 +9883,81 @@ in Mono and Dyad. Every one of the library's 267 sounds and the base was played 
   fold-routed sounds' leaps are two notes crossfading inside one fold (`clicks.py`'s docstring); the split
   sounds forced into Mono are a state the face cannot make (Two hands is Poly's).
 
-## The core's review, batch A1: what changes mid-run, and what a first use costs (10 Dec)
+## The core's review, batch A1, the silent half: what a first use costs, and what two threads share (10 Dec)
 
-The independent review of 10 Dec found ten faults in the core; this batch fixed them, each with a check
-in `core/tests/pieces/` seen red on a copy of the core from before (`PIECES_INCLUDE`). What is worth
-knowing beyond the fixes:
+The independent review of 10 Dec found ten faults in the core. This branch holds the seven whose fixes
+change no stored recording (items 4 to 10); the three that change what is played - the arpeggio's steps
+when the tempo changes, Mono's and Dyad's pitch past the Frequency knob's range, and Poly's stolen note -
+wait for the owner's ear on `claude/review-a1-core`. Each fix has a check in `core/tests/pieces/` seen red
+on a copy of the core from before (`PIECES_INCLUDE`). What is worth knowing beyond the fixes:
 
-- **A count from the start assumes nothing it divides by ever changes.** The arpeggio's steps were
-  `floor((now - first key) / step)`, which "cannot drift" only while the step is constant: a tempo
-  halved after ten seconds put the next step 8.4 s away, a tempo raised played a step at once, a step
-  lengthened played nothing for ten seconds, and under a MIDI clock with 1.5 ms of jitter, whose tempo
-  is a running mean that moves a little every tick, steps landed 117 to 336 ms apart at a steady 120.
-  It is rebased where it stands when either changes (`arpPos`), as the clock rebases its bar; with
-  neither changed it counts to the bit as before. `arptempo.py`.
-- **A port held to the original holds its quirks too.** The heard limiter opens as Chromium's node
-  does - detector at nought, meter at one read as decibels - so it reads -14.3 dB at the first block
-  and a note in its first 50 ms is up to 2.5 dB quiet. The fix fails core_tests.py's check that holds
-  the port to the node sample for sample, which is the owner's call; the picture's own meter limiter,
-  never heard, is settled (`Limiter::settle`). The review's fear that it held the picture's push was
-  not so: the verdict waits 4 s and takes a median, and 0.3 s below -6 dB never turned it.
+- **A port held to the original holds its quirks too.** The limiter opens as Chromium's node does -
+  detector at nought, meter at one read as decibels - so it reads -14.3 dB at the first block. The
+  picture's own copy of it, never heard, is settled (`Limiter::settle`), so the face no longer shows
+  limiting nobody heard for two seconds. The review's fear that it held the picture's push was not so: the
+  verdict waits 4 s and takes a median, and 0.3 s below -6 dB never turned it. Settling by setting the
+  states does not reach where the node goes in floats (its detector sticks a step under one), so `settle`
+  plays the limiter ten seconds of silence. `metering.py`.
 - **Flushing a chain's answer does not flush its states.** The Hilbert pair flushed its last
   outputs; 32 of its 48 states sat subnormal after a silence, and ten seconds of silence after Spin
   cost 1.6 to 1.8 times the silence before (no flush-to-zero, as in the site's wasm). Each section
-  is flushed now. `subnormal.py`.
+  is flushed now, and the Delay's one-poles. `subnormal.py`.
+- **A mode skipped is a mode frozen.** Orbit's modes put past 0.49 of the rate kept their ring and
+  rang it back, stale, when the note came down; they are emptied. `orbitskip.py`.
+- **A store that stops at "have enough" is wrong with two owners.** The rack's banks were one store
+  per process; two plugin instances each warming two Delays shared two, and the second's played
+  nothing. Each instrument has its own now (`Instrument::warmRack`). A module left without a bank
+  waits until its order is next set, not "a block later" as the comment had it. `rackstore.py`.
+- **An acquire on the second look of a seqlock orders nothing before it.** The grid, paint map and
+  fade copies needed an acquire fence before the reader's second load and a release fence after the
+  writer's first increment, which ARM64 (the owner's M4) needs and x86 hides; the paint ring now claims
+  its slots before it overwrites them. ThreadSanitizer cannot see fences but does see plain values: it
+  found the picture ring's floats on the old build (`served.py`).
+- **All Sound Off is not All Notes Off.** CC 120 now cuts the notes' releases and tails over 3 ms;
+  CC 121 puts the bend, pedal, wheel and pressure back at rest, leaving CC 11, which here is the
+  Picture amount. Open, for the owner: whether 120 should also empty the delay's and the reverb's
+  tails, which ring on. `soundoff.py`.
 - **A steady block twenty seconds in cannot see a first use.** `block_alloc_cpp` was right that a
   steady block allocates nothing; the arpeggio's lists and the MIDI out's grew on the first steps,
   12 to 15 allocations on the audio thread. `arpalloc.py` warms everything else with the arpeggio
   off and counts from its first step.
-- **A store that stops at "have enough" is wrong with two owners.** The rack's banks were one store
-  per process; two plugin instances each warming two Delays shared two, and the second's played
-  nothing. Each instrument has its own now (`Instrument::warmRack`). `rackstore.py`.
-- **An acquire on the second look of a seqlock orders nothing before it.** The grid, paint map and
-  fade copies needed an acquire fence before the reader's second load and a release fence after the
-  writer's first increment, which ARM64 (the owner's M4) needs and x86 hides. ThreadSanitizer cannot
-  see fences but does see plain values: it found the picture ring's floats on the old build
-  (`served.py`).
-- **A window over "the newest eight" re-admits what fell out.** Poly's oldest of nine came back,
-  in attack, when a newer key was let go; a stolen note is marked now (`Held::stolen`, `steal.py`).
 - **A null that cuts "the first line" is a promise about that line.** `lonenote.py` takes out the
   first line of `Generator::gate` as its reset; All Sound Off's line put there first made the null
   read nothing. The two share the line.
+
+## The suites' safety net: a NaN, a short answer, a hang, a skip and a dropped block (B0, 10 to 15 Dec)
+
+The review of 10 Dec found the web suites' weaknesses to be systemic rather than careless, and the owner
+agreed. Batch B0 is the net under them, laid before any refactor.
+
+- **A NaN passed about a third of the suites.** Python's `max()` keeps what it has when the next value is
+  NaN (every comparison with NaN is false), so `worst = max(worst, abs(a - b))` over an all-NaN answer left
+  `worst` at nought and `worst == 0` passed. `zip()` judged the shorter of two answers. JavaScript's
+  `Math.max` and numpy's `max` are not affected; Python's builtins and the JavaScript idiom
+  `if (d > worst) worst = d` are. `tests/compare.py` is the one comparison now (NaN against a number
+  infinite, two lengths infinitely apart, a peak with a NaN in it NaN), and `tests/comparelint.py` finds
+  every such site by the suites' syntax and fails the run on a new one. It found 123 sites in 45 files where
+  the review, reading, had found 34; 21 are right as they stand and say why on their line (`# compare:`).
+  mutetest had a second form of the same thing: an empty recording became `np.zeros(1)`, silence, and
+  passed "the muted hand is silent".
+- **A suite that could not run passed.** wasmtest printed SKIP without clang's wasm32 target and run.py
+  counted only FAIL. A printed SKIP now fails the run unless `--allow-skip` is given (CI is, and says why).
+- **A promise that never settled hung the whole run with nothing printed**, since a pooled suite's output is
+  printed when it ends. Each suite is now stopped at three times its usual time (`USUAL` in run.py), its
+  whole process group killed - a Chromium left behind holds the pipe open and the run hangs on reading it -
+  and failed with what it had printed. `run.py --check-runner` is its null.
+- **The ScriptProcessor tap invents clicks, loaded or not.** Its blocks are handed to the main thread and
+  dropped when the thread is late. On a steady sine whose largest step is 0.016 it recorded a step of 0.14
+  under load and 0.28 to 0.39 with nothing in its way. `tests/audiotap.py` records in an AudioWorklet, each
+  quantum with its frame number, so a gap is counted, not mistaken for a click; `taploadtest.py` holds it to
+  a sine under four spinning cores. mutetest and widthtest moved to it, and each checks its gaps are nought.
+  widthtest now places the release by the context's clock instead of by how many blocks the main thread had
+  been given when it let go.
+- **honestytest's null touched no render.** `not within(0.4)` was a predicate on a literal. It now renders a
+  Settled preset with the chorus at full Mix and Depth through the same measure and the bound fails it.
+- **CI.** `.github/workflows/suites.yml` runs the core's pieces and `run.py --parallel` on pushes to `testing`
+  and `claude/**`, reporting only: it is a separate workflow, so `pages.yml` publishes whatever it says.
+  The pieces take about an hour there (61 min) and 89 min on a cloud container, not the twenty minutes
+  once written down: the shorter runs had stopped at `eq.py` for want of `CHROME`. On GitHub's shared
+  runner budget.py's governor check stepped down one note late (measure 6, governor 7) on 15 Dec; it is a
+  timing check against a machine whose speed moves (above), and it passes here. It is reported, not loosened.

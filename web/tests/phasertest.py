@@ -43,6 +43,7 @@ What would go wrong, and what is checked for it:
 import math, os, sys
 import numpy as np
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # The compiled core's generator, rendered in the page (stage 5, step 6): compiled_core.js.
@@ -129,9 +130,9 @@ with sync_playwright() as pw:
         got = wrap(phase_at(w, f) - phase_at(dry["L"][10000:], f))
         gain = float(np.sqrt(np.mean(w ** 2)) / np.sqrt(np.mean(dry["L"][10000:] ** 2)))
         want = wrap(allpass_phase(f, 700, 4))
-        worst = max(worst, abs(wrap(got - want)))
-        worst2 = max(worst2, abs(wrap(got - wrap(allpass_phase(f, 700, 2)))))
-        worst6 = max(worst6, abs(wrap(got - wrap(allpass_phase(f, 700, 6)))))
+        worst = compare.worse(worst, abs(wrap(got - want)))
+        worst2 = compare.worse(worst2, abs(wrap(got - wrap(allpass_phase(f, 700, 2)))))
+        worst6 = compare.worse(worst6, abs(wrap(got - wrap(allpass_phase(f, 700, 6)))))
         rows.append((f, round(math.degrees(got), 2), round(math.degrees(want), 2), round(gain, 5)))
     print("    (Hz, measured, formula, wet gain): %s" % rows)
     check("four all-passes at 700 Hz turn 150, 700 and 3000 Hz by the formula's phase, at unity gain",

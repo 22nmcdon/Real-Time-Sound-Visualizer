@@ -31,6 +31,7 @@ deleted those steps, the counters and the harness's flag together.
 """
 import os, sys
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.dirname(HERE)
@@ -160,7 +161,7 @@ with sync_playwright() as pw:
       return { pairs, off, alone };
     }""")
     print("    %s" % turn)
-    moved = max(abs(a) for a, _ in turn["pairs"])
+    moved = compare.peak(a for a, _ in turn["pairs"])
     check("LFO 1 on the turn turns the face's screen by the instrument's offset, frame by frame",
           all(a == b_ for a, b_ in turn["pairs"]) and moved > 0.01, "largest %.3f" % moved)
     null("a routing told to the page alone turns nothing: the instrument has none",
@@ -254,7 +255,7 @@ with sync_playwright() as pw:
     # core/tests/pieces/lanescale.py holds what it does to the picture and
     # to Scan.
     ln = rest["lanes"]
-    lane_moves = lambda rows: all(x[0] == x[1] for x in rows) and max(abs(x[1] or 0) for x in rows) > 0.05
+    lane_moves = lambda rows: all(x[0] == x[1] for x in rows) and compare.peak((x[1] or 0) for x in rows) > 0.05
     check("lane three's full scale is the instrument's offset, frame by frame, and a routing on it moves it",
           lane_moves(ln), str(ln))
     null("the reading until 15 Nov, nought every frame, is not that", not lane_moves([[0, 0, 0, x[3]] for x in ln]))

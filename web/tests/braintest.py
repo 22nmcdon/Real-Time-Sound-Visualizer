@@ -33,6 +33,7 @@ native one sample for sample; this holds what the page does with it:
 """
 import math, os, sys
 from playwright.sync_api import sync_playwright
+import compare
 import corpus
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -65,7 +66,7 @@ SKEW = """(n) => {
   for (let k = 0; k < Math.round(period); k++) {
     let sum = 0;
     for (let t = 0; t + k < n; t++) sum += l[t] * r[t + k];
-    if (sum > best) { best = sum; at = k; }
+    if (sum > best || sum !== sum) { best = sum; at = k; }  // compare: a NaN is kept, not skipped
   }
   return at / period;
 }"""
@@ -186,7 +187,7 @@ with sync_playwright() as pw:
     phase = p.evaluate("() => genSettings().phase")
     want_skew = (1 - phase / (2 * math.pi)) % 1
     check("and the picture's left is left and right is right: the right a quarter-cycle on, as the setup's phase puts it",
-          abs(skew - want_skew) < 0.03 and min(abs(skew - 0.25), abs(skew - 0.75)) < 0.03,
+          abs(skew - want_skew) < 0.03 and min(abs(skew - 0.25), abs(skew - 0.75)) < 0.03,  # compare: the first term already fails a NaN skew
           "%.3f against the phase's %.3f" % (skew, want_skew))
     check("and the comparison fails against the lanes the wrong way round", not abs((1 - skew) % 1 - want_skew) < 0.03,
           "%.3f" % ((1 - skew) % 1))
@@ -640,7 +641,7 @@ with sync_playwright() as pw:
           seen["titleB"] == "Upper\u2019s own" and seen["bars"][1] == "800000000" and seen["bars"][0] != "800000000",
           "%s, %s" % (seen["titleB"], seen["bars"]))
     def layered(hz, a, b):
-        return all(h is not None and abs(h - want) < 1 for h, want in zip(hz, (a, a, b, b)))
+        return all(h is not None and abs(h - want) < 1 for h, want in compare.pairs(hz, (a, a, b, b)))
     check("and the instrument draws a figure each, A's at C3 and B's at C5 on its 16' bar, named so",
           seen["figures"] == [[0, 1], [2, 3]] and layered(seen["hz"], 130.81, 261.63)
           and seen["names"] == ["A \u00b7 X", "A \u00b7 Y", "B \u00b7 X", "B \u00b7 Y"], "%s %s" % (seen["hz"], seen["names"]))

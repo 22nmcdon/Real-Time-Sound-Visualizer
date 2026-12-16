@@ -25,6 +25,7 @@ What would go wrong, and what is checked for it:
 import math, os, sys
 import numpy as np
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # The compiled core's generator, rendered in the page (stage 5, step 6): compiled_core.js.
@@ -148,7 +149,7 @@ with sync_playwright() as pw:
     fm = run({"shape": "sine", "freq": 440, "fmIndex": I, "modRatio": 1.5}, n=92610)
     spec, hz = spectrum(fm["L"])
     lines = {220: 1, 1100: 1, 880: 2, 1760: 2, 440: 0, 1540: 3, 2420: 3}
-    worst = max(abs(level_at(spec, hz, f) / 0.5 - abs(bessel_j(k, I))) / abs(bessel_j(k, I)) for f, k in lines.items())
+    worst = compare.most(compare.apart(level_at(spec, hz, f) / 0.5, abs(bessel_j(k, I))) / abs(bessel_j(k, I)) for f, k in lines.items())
     print("    index 1.5 at 3:2: J1 %.5f read %.5f at 1100; worst line %.3f%% off Bessel's"
           % (bessel_j(1, I), level_at(spec, hz, 1100) / 0.5, 100 * worst))
     check("a sine carrier's sidebands are Bessel's J_k(1.5), each within 0.1 per cent",
@@ -238,7 +239,7 @@ with sync_playwright() as pw:
     flat = run({"shape": "ramp", "freq": 220, "interval": 7, "phase": math.pi / 2, "unison": 3, "unisonCents": 0},
                n=8820, skip=0)
     ref = run({"shape": "ramp", "freq": 220, "interval": 7, "phase": math.pi / 2}, n=8820, skip=0)
-    err = max(np.abs(flat["L"] - ref["L"]).max(), np.abs(flat["R"] - ref["R"]).max())
+    err = compare.most((np.abs(flat["L"] - ref["L"]).max(), np.abs(flat["R"] - ref["R"]).max()))
     check("three copies with no spread are the plain wave, the right channel's phase and all",
           err < 1e-5 and np.abs(ref["R"] - run({"shape": "ramp", "freq": 220, "interval": 7}, n=8820, skip=0)["R"]).max() > 0.3,
           "%.2e" % err)

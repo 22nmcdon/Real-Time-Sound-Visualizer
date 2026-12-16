@@ -12,6 +12,11 @@ looks good, and isn't impossible to use, so I can use it properly."*
 And, earlier: *a sound visualizer that alters and plays its sound based on the picture,
 with the picture affecting the sound always, not as a setting that is allowed.*
 
+*(16 Dec: the owner revised this. The picture still always draws, and nothing is heard that is
+not drawn; but the loop's hold on the sound is now something a musician can turn down to off
+and automate, and a voice must sound good without it. The rule is
+[`decisions/loop-rule.md`](decisions/loop-rule.md). The words above stay as history.)*
+
 So the measure of success is not a feature list. It is whether it gets reached for. Three
 tests, each one checkable:
 
@@ -32,7 +37,7 @@ tests, each one checkable:
 | Where the sound comes from: its oscillator, the track it sits on, or both | **Taken:** both, as **two plugins from one codebase**: an effect whose ink is the track, and a synth whose ink is its own oscillator (see *Two plugins, one instrument*). **The synth ships first**; the effect follows |
 | What makes the synth worth having | **Proposed:** only what needs an ink the loop can reach; the synth is the effect plus those (see *What only the synth can do*) |
 | What the plugin's host parameters become | **Rule:** none is removed until its replacement exists, and saved automation maps across (see *Removing things properly*) |
-| What "the picture always affects the sound" means | **Proposed:** the picture *steers* the sound, by reading back the phosphor; the picture-is-the-sound rule is kept, as coherence rather than identity (see Question 2) |
+| What "the picture always affects the sound" means | **Taken** (16 Dec): the picture always draws and nothing is heard that is not drawn (coherence); the read-back that steers the sound is graded, automatable and can be off, and a voice must stand without it. See [`decisions/loop-rule.md`](decisions/loop-rule.md) |
 | Whether a voice gets its own editor (the piano, then the organ) | **Proposed** (7 Dec, the owner's question): one editor for whatever voice the Generator plays, opened from its line; see *Voices worth editing* |
 | A rotary speaker | **Proposed** (7 Dec): a rack module for any sound, the organ's first step; see *Voices worth editing*. Designed and prototyped (8 Dec): `web/docs/rotary-speaker.md`, heard in `web/docs/listening/rotary/` |
 
@@ -138,8 +143,10 @@ plugin sits on. Ink is played; the phosphor remembers; the readings make the sou
 > **The loop sentence:** you play → the beam draws → the phosphor remembers → it is read
 > back → you hear it → the beam draws.
 
-A feature stays if it acts on one of those arrows, and moves to a drawer or goes if it
-does not.
+What a feature must do to stay is the loop rule, [`decisions/loop-rule.md`](decisions/loop-rule.md)
+(16 Dec). It replaced the first rule written here, "a feature stays if it acts on one of those
+arrows", which coherence made every control pass and which left no sound standing without
+the loop.
 
 ### Two plugins, one instrument
 
@@ -293,9 +300,11 @@ because it is the synth's own oscillator, the synth knows exactly what it is doi
 sample and the phase. Anything that needs either of those can exist only in the synth.
 
 The test for a proposed synth feature: **does it need to change the ink, or to know
-exactly what the ink is doing?** If so, it belongs in the synth. If it is another way to
-make a sound (more waveforms, more voice tricks, more unison), it is the old synth panel,
-and it fails. The current Shape and Effects tabs mostly fail it.
+exactly what the ink is doing?** If so, it belongs in the synth; if not, it belongs to both
+plugins or to neither. Whether a new voice earns its place is not this test's question but
+the loop rule's voice test ([`decisions/loop-rule.md`](decisions/loop-rule.md), 16 Dec),
+which replaced this test's second half, "another way to make a sound is the old synth panel,
+and it fails".
 
 Seven features pass, ranked by what to build first:
 

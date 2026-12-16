@@ -39,6 +39,7 @@ Serial: it waits on real seconds of fading.
 """
 import os, sys
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.dirname(HERE)
@@ -100,7 +101,7 @@ WORST = """([at, a, b]) => {
   for (const [x, y] of at) {
     const i = (y * W + x) * 4;
     const off = Math.max(Math.abs(A.data[i] - B.data[i]), Math.abs(A.data[i + 1] - B.data[i + 1]), Math.abs(A.data[i + 2] - B.data[i + 2]));
-    if (off > worst) { worst = off; where = [x, y, A.data[i], A.data[i + 1], A.data[i + 2], 'cleared', B.data[i], B.data[i + 1], B.data[i + 2]]; }
+    if (off > worst) { worst = off; where = [x, y, A.data[i], A.data[i + 1], A.data[i + 2], 'cleared', B.data[i], B.data[i + 1], B.data[i + 2]]; }  // compare: canvas bytes, never NaN
   }
   return { worst, where, n: at.length };
 }"""
@@ -194,7 +195,7 @@ def plot_colour(page):
     return page.evaluate(DECODE, base64.b64encode(shot).decode())
 
 def differ(a, b):
-    return max(abs(x - y) for x, y in zip(a, b)) if a and b and len(a) == len(b) else 999
+    return compare.worst(a, b) if a and b and len(a) == len(b) else 999
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=CHROME, args=["--autoplay-policy=no-user-gesture-required"])
@@ -293,7 +294,7 @@ with sync_playwright() as pw:
     stays = plot_colour(q)
     print("    %d frames at %s: the screen's middle colour %s, the paper %s" % (now["frames"], now["persistence"], stays, list(PAPER)))
     check("loaded and left alone, the screen stays the paper: every channel within two levels",
-          max(abs(a - b) for a, b in zip(stays, PAPER)) <= 2 and now["persistence"] == 0.0255 and now["frames"] >= 90,
+          compare.worst(stays, PAPER) <= 2 and now["persistence"] == 0.0255 and now["frames"] >= 90,
           "%s against %s" % (stays, list(PAPER)))
     # The null: the fade as it was until 11 Nov, the paper laid over at the fade's alpha.
     q.evaluate(OLD_FADE)

@@ -58,6 +58,7 @@ What would go wrong, and what is checked for it:
 # two namings are one is core_tests.py's and schematest.py's.
 import os, re, sys
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # The compiled core's generator, rendered in the page (stage 5, step 6): compiled_core.js.
@@ -827,7 +828,7 @@ with sync_playwright() as pw:
     }""")
     for k in ("off", "on", "none"): print("    %s: %s" % (k, tags[k]["tags"]))
     bars = tags["off"]["bars"]
-    worst = max((abs(b["drawn"] - b["served"]) for b in bars if b["drawn"] is not None and b["served"] is not None), default=None)
+    worst = compare.most((compare.apart(b["drawn"], b["served"]) for b in bars if b["drawn"] is not None and b["served"] is not None), default=None)
     most = max((b["drawn"] or 0) for b in bars)
     print("    meters at 100: most %.3f, furthest from the core's served read at that depth %s" % (most, worst))
     lit = {"plane": "Picture ·", "eq": "Picture ·", "phaser": "Picture · Memory (lit)", "chorus": "Picture ·",

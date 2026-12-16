@@ -5,6 +5,9 @@
     python3 web/tests/run.py lag cap    just those
     python3 web/tests/run.py -j1        one at a time, streamed, as it used to be
     python3 web/tests/run.py -j3 ...    at most three suites at once
+    python3 web/tests/run.py --parallel the parallel group alone (what CI runs)
+    python3 web/tests/run.py --allow-skip  a suite that prints SKIP is not failed (CI, for clang)
+    python3 web/tests/run.py --check-runner   the runner's own nulls, seconds
 
 Needs Playwright and a Chromium. Point CHROME at one if the default is wrong.
 
@@ -23,12 +26,16 @@ finishes, so two suites never interleave. A new suite has to say which it is; wh
 in doubt it is serial, since a suite wrongly serial costs a minute and one
 wrongly parallel costs a false red that someone then learns to ignore.
 """
-import os, subprocess, sys, threading, time
+import os, signal, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SUITES = [
     ("beam", ["node", "beam.test.mjs"], "parallel", "the beam-intensity mapping, no browser"),
+    ("runner", [sys.executable, "run.py", "--check-runner"], "parallel", "this runner's own nulls: a suite that hangs stopped at its limit and failed, held or streamed, its browsers with it; a suite that passes passing"),
+    ("compare", [sys.executable, "compare.py"], "parallel", "the NaN-honest comparisons the suites share: NaN against a number, and two lengths, infinitely apart; the old idiom shown passing both"),
+    ("comparelint", [sys.executable, "comparelint.py"], "parallel", "every comparison in the suites that a NaN or a short answer could pass - a builtin max() or min() over differences, a zip() of two answers without strict, JavaScript's `if (d > worst) worst = d` - converted to compare.py or saying on its line why it is right; no browser"),
+    ("tapload", [sys.executable, "taploadtest.py"], "serial - it loads the machine to measure the speakers' tap under load", "the speakers' tap on the audio thread: a steady sine recorded whole under load, no step past its own and no gap; the old ScriptProcessor tap beside it inventing a click (the null)"),
     ("design", [sys.executable, "designtest.py"], "parallel", "DESIGN.md's colours against the page: every token sorted into brand or product, at its value; every var() defined, no loose rgba(), the house's radii; no browser"),
     ("lag", [sys.executable, "lagtest.py"], "parallel", "lag X-Y: geometry, the lock, exclusivity"),
     ("cap", [sys.executable, "captest.py"], "parallel", "what capture asks a source for"),
@@ -149,9 +156,9 @@ SUITES = [
     ("loop", [sys.executable, "looptest.py"], "serial - the speakers' limiter read over real milliseconds", "the speakers' chain on the site: its limiter read and its clamp holding (the loop's bounds and stability runs are core/tests/pieces/loop.py's)"),
     ("response", [sys.executable, "responsetest.py"], "parallel", "how the picture responds (11 Nov): the owner's sequence through the compiled core offline - Change's fast run swelling as the study's option 3, its soft notes no more than from a fresh start; a held chord not swelling by itself with Swell off, split and unsplit, and breathing at the Persistence's period with it on; Level holding a run up, Both a base and a flare, Motion on a fixed scale; each with its null"),
     ("stage", [sys.executable, "stagetest.py"], "serial - the first minute, timed from opening", "the picture stage: a chord held on the site as it opens, moved by its picture within ten seconds"),
-    ("preset", [sys.executable, "presettest.py"], "parallel", "the preset library and its browser: every preset what it says, the bank's four headings, menus, search, keys, saved, where it lands"),
-    ("latch", [sys.executable, "latchtest.py"], "serial - what is heard after the keys come up, over real seconds", "the latch, gone (P8h): its switch, an old code losing it through both codecs, and the pedal holding a chord instead"),
-    ("honesty", [sys.executable, "honestytest.py"], "parallel", "every preset does what its heading says, measured on the sound: Settled comes to rest, Breathing moves while held and stops when let go; none is still; and none strains the limiter; the reverb switched on keeps every heading, and at its fullest a Settled note moves no more than 0.10 late; the Plane's switch, its start, keeps every heading it is pressed on"),
+    ("preset", [sys.executable, "presettest.py"], "parallel", "the preset library and its browser: every preset what it says, the bank's two headings, menus, search, keys, saved, where it lands"),
+    ("latch", [sys.executable, "latchtest.py"], "serial - what is heard after the keys come up, over real seconds", "the latch, gone (P8h): its switch, an old code losing it through the compiled codec, and the pedal holding a chord instead"),
+    ("honesty", [sys.executable, "honestytest.py"], "parallel", "every preset does what its heading says, measured on the sound: Settled comes to rest, Breathing moves while held and stops when let go; none is still, and none does another heading's; at the reverb's fullest a Settled note moves no more than 0.10 late, and a chorus at full fails that bound (its null, rendered); none strains the limiter; a figure that only turns reads as still"),
     ("perform", [sys.executable, "performtest.py"], "parallel", "the presets for playing: what the sections are (played, both layers sounding, and the microphone through the effects are core/tests/pieces/perform.py's)"),
     ("uireview", [sys.executable, "uireviewtest.py"], "parallel", "the UI review's three builds (20 Nov): Scope & measure by subject - every id kept, its fourteen ranges knobs, one box that moves nothing across subtabs and values, above the strip at six windows, short labels, showControl's subtab, the drawings reading the values; the Picture strip the window's width, its reads as rows, nothing moving; Perform named, the arpeggiator's order drawn, the clock a sentence whose button stays put; each with its null"),
     ("regress", [sys.executable, "regress.py"], "parallel", "presets, displays, source switching"),
@@ -171,35 +178,135 @@ for _name, _cmd, _kind, _blurb in SUITES:
 DEFAULT_JOBS = max(1, min(3, (os.cpu_count() or 2) - 1))
 
 
+# Each suite's usual seconds on the four-core container, from the full run of
+# 15 Dec (B0): a serial suite's alone, a parallel suite's in the pool beside
+# two others, which is how each is run. A suite is stopped and failed at three
+# times its usual time but never under TIMEOUT_FLOOR (a suite of a second
+# would otherwise be stopped by a slow start of Python), and at
+# TIMEOUT_DEFAULT if it has none here: before this a promise in
+# the page that never settled hung the whole run with nothing printed, since a
+# held suite's output is printed only when it ends. Three times, because a
+# suite in the pool runs about 1.8 times slower beside two others (README) and
+# the container slows after sustained load; a suite that has grown past its
+# figure for good gets a new one here, not a longer multiple.
+# eqeditor and inkfig crashed early in that run (this batch's own
+# conversions), so theirs were timed afterwards: eqeditor alone, 151 s;
+# inkfig alone 156 s, times the pool's 1.8.
+USUAL = {
+    "ac": 6, "alias": 8, "arp": 17, "beam": 0, "bench": 34, "bend": 49, "brain": 107, "budget": 7,
+    "cap": 7, "clock": 19, "comb": 13, "compare": 0, "comparelint": 1, "contract": 8, "cycle": 9,
+    "dead": 112, "delay": 22, "delaymodes": 30, "design": 0, "device": 3, "diag": 13, "drawbar": 8,
+    "drawgone": 16, "drive": 21, "enlarge": 54, "env": 6, "eq": 68, "eqeditor": 151, "face": 17,
+    "fade": 21, "filter": 10, "fit": 221, "focus": 68, "follow": 10, "grab": 10, "hand": 69,
+    "hands": 10, "harmony": 32, "header": 148, "hearing": 37, "honesty": 344, "host": 46, "ink": 43,
+    "inkfig": 280, "input": 9, "into": 34, "key": 13, "keys": 123, "knob": 24, "lag": 16, "lane": 16,
+    "latch": 9, "layer": 92, "layerpicture": 18, "layerplane": 19, "layout": 9, "lfo": 101,
+    "live": 41, "livefx": 10, "loop": 8, "menv": 27, "midi": 25, "mod": 80, "modrow": 73,
+    "morph": 8, "mseg": 78, "mute": 23, "noise": 161, "note": 10, "onset": 4, "output": 26,
+    "overlay": 42, "paint": 267, "paintcost": 15, "paste": 13, "patch": 254, "pedal": 21,
+    "perform": 3, "phaser": 37, "photo": 19, "picturepresets": 4, "pitch": 9, "plane": 5,
+    "planemode": 26, "poly": 13, "preset": 28, "pulse": 9, "rack": 157, "rackmade": 6, "rate": 5,
+    "reach": 0, "readout": 91, "regress": 84, "release": 33, "response": 177, "reverb": 23,
+    "ring": 37, "rotate": 82, "runner": 4, "scale": 6, "scan": 79, "scanstring": 12, "schema": 9,
+    "score": 25, "setupmorph": 28, "shape": 12, "shortcut": 20, "soundstart": 32, "sources": 8,
+    "space": 19, "speakers": 11, "stage": 71, "strike": 33, "strip": 88, "tap": 9, "tapload": 16,
+    "time": 26, "trig": 6, "uireview": 21, "unisoncut": 29, "vcf": 44, "voicefx": 38, "wash": 77,
+    "wasm": 40, "wavetable": 16, "webkit": 76, "wheel": 8, "width": 51, "window": 132, "words": 39,
+    "workletcost": 10, "zoom": 38,
+}
+TIMEOUT_DEFAULT = 20 * 60
+TIMEOUT_TIMES = 3
+TIMEOUT_FLOOR = 120
+
+
+def timeout_of(name):
+    return max(TIMEOUT_FLOOR, TIMEOUT_TIMES * USUAL[name]) if name in USUAL else TIMEOUT_DEFAULT
+
+
+def _stop(proc):
+    # The suite and every browser it started: they share its process group,
+    # and a Chromium left behind holds the pipe open, so the output is never
+    # read to its end and the run hangs here instead.
+    try: os.killpg(proc.pid, signal.SIGKILL)
+    except ProcessLookupError: pass
+
+
+def timed_out_line(name, limit):
+    return "  FAIL  %s did not finish in %.0f s (three times its usual; run.py's USUAL) and was stopped\n" % (name, limit)
+
+
+# A check that cannot run is not a pass (webkittest's rule, and the review's of
+# 10 Dec): a printed SKIP fails the suite unless the run is given
+# --allow-skip, which CI is, for wasmtest's clang (suites.yml says why). Until
+# then wasmtest said SKIP where clang's wasm32 target was missing and the run
+# said "everything passes" over a check that never ran.
+ALLOW_SKIP = False
+
+
+def skipped_in(line):
+    return not ALLOW_SKIP and line.lstrip().startswith("SKIP ")
+
+
 def failed_in(text):
     # A printed FAIL is a failure whatever the exit code. Two suites printed
     # theirs and exited 0, and this said "everything passes" over them for the
     # whole of 5m to 5v (README).
-    return any(line.lstrip().startswith("FAIL ") for line in text.splitlines())
+    return any(line.lstrip().startswith("FAIL ") or skipped_in(line) for line in text.splitlines())
 
 
 def header(name, blurb):
     return "\n=== %s — %s ===" % (name, blurb)
 
 
-def run_streamed(name, cmd, blurb):
+def run_streamed(name, cmd, blurb, limit=None):
     print(header(name, blurb), flush=True)
     start = time.monotonic()
+    limit = timeout_of(name) if limit is None else limit
     # Read as it streams, so a long suite still shows its progress.
     proc = subprocess.Popen(cmd, cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            text=True, bufsize=1)
+                            text=True, bufsize=1, start_new_session=True)
+    late = threading.Event()
+    timer = threading.Timer(limit, lambda: (late.set(), _stop(proc)))
+    timer.daemon = True
+    timer.start()
     printed_fail = False
     for line in proc.stdout:
         sys.stdout.write(line)
         sys.stdout.flush()
-        if line.lstrip().startswith("FAIL "): printed_fail = True
-    bad = proc.wait() != 0 or printed_fail
+        if line.lstrip().startswith("FAIL ") or skipped_in(line): printed_fail = True
+    code = proc.wait()
+    timer.cancel()
+    if late.is_set():
+        sys.stdout.write(timed_out_line(name, limit))
+    bad = code != 0 or printed_fail or late.is_set()
     print("--- %s: %.0f s" % (name, time.monotonic() - start), flush=True)
     return bad
 
 
+def run_held_one(cmd, limit):
+    """Run a suite with its output held; (code, output, timed_out)."""
+    proc = subprocess.Popen(cmd, cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, start_new_session=True)
+    try:
+        out, _ = proc.communicate(timeout=limit)
+        return proc.returncode, out, False
+    except subprocess.TimeoutExpired:
+        _stop(proc)
+        out, _ = proc.communicate()
+        return proc.returncode, out or "", True
+
+
 def parse(argv):
     jobs, want, args = DEFAULT_JOBS, [], list(argv[1:])
+    global ALLOW_SKIP
+    if "--allow-skip" in args:
+        ALLOW_SKIP = True
+        args.remove("--allow-skip")
+    if "--parallel" in args:
+        # The group that judges values, not time: what a shared CI runner can
+        # judge fairly (.github/workflows/suites.yml).
+        args.remove("--parallel")
+        want = [name for name, _, kind, _ in SUITES if kind == "parallel"]
     while args:
         a = args.pop(0)
         if a.startswith("-j"):
@@ -215,7 +322,54 @@ def parse(argv):
     return jobs, set(want)
 
 
+def check_runner():
+    """The runner's own nulls: a suite that hangs is stopped and failed, in
+    both ways of running, with a grandchild holding its pipe as Chromium does;
+    and a suite that passes still passes. Seconds, no browser."""
+    py = sys.executable
+    hang = [py, "-c", "import subprocess, time; print('started', flush=True); "
+                      "subprocess.Popen(['sleep', '1000']); time.sleep(10 ** 6)"]
+    fine = [py, "-c", "print('  PASS  fine')"]
+    bad = []
+    def want(what, ok):
+        print(("  PASS  " if ok else "  FAIL  ") + what, flush=True)
+        if not ok: bad.append(what)
+    t = time.monotonic()
+    code, out, late = run_held_one(hang, 2)
+    want("a held suite that hangs is stopped at its limit and failed, its output kept",
+         late and "started" in out and time.monotonic() - t < 10)
+    # The streamed nulls' own lines are quoted, not printed: their FAIL is the
+    # point, and printed bare it would fail the run that ran this.
+    import contextlib, io
+    def quiet(*a, **k):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf): r = run_streamed(*a, **k)
+        return r, buf.getvalue()
+    t = time.monotonic()
+    r, said = quiet("hang", hang, "the null", limit=2)
+    want("a streamed suite that hangs is stopped at its limit and failed, and says so",
+         r and "did not finish in 2 s" in said and time.monotonic() - t < 10)
+    code, out, late = run_held_one(fine, 30)
+    want("a held suite that passes passes", code == 0 and not late and not failed_in(out))
+    global ALLOW_SKIP
+    skip = [py, "-c", "print('  PASS  ran'); print('  SKIP  could not run: no tool here')"]
+    was = ALLOW_SKIP
+    try:
+        ALLOW_SKIP = False
+        code, out, late = run_held_one(skip, 30)
+        held = failed_in(out)
+        streamed = quiet("skip", skip, "the null", limit=30)[0]
+        want("a suite that prints SKIP and exits 0 fails, held and streamed", held and streamed)
+        ALLOW_SKIP = True
+        want("and passes with --allow-skip", not failed_in(out) and not quiet("skip", skip, "the null", limit=30)[0])
+    finally:
+        ALLOW_SKIP = was
+    want("a streamed suite that passes passes", not quiet("fine", fine, "the null", limit=30)[0])
+    return 1 if bad else 0
+
+
 def main(argv):
+    if "--check-runner" in argv: return check_runner()
     jobs, want = parse(argv)
     # beam.test.mjs reads the shipped script, so it has to be extracted first.
     subprocess.run([sys.executable, "extract.py"], cwd=os.path.dirname(HERE), check=True)
@@ -236,12 +390,15 @@ def main(argv):
         def run_held(suite):
             name, cmd, kind, blurb = suite
             start = time.monotonic()
-            proc = subprocess.run(cmd, cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-            bad = proc.returncode != 0 or failed_in(proc.stdout)
-            # Whole, under a lock, so a suite's lines are never split by another's.
+            limit = timeout_of(name)
+            code, out, late = run_held_one(cmd, limit)
+            bad = code != 0 or failed_in(out) or late
+            # Whole, under a lock, so a suite's lines are never split by another's;
+            # a suite stopped late prints what it held, which says where it hung.
             with lock:
-                sys.stdout.write(header(name, blurb) + "\n" + proc.stdout)
-                if not proc.stdout.endswith("\n"): sys.stdout.write("\n")
+                sys.stdout.write(header(name, blurb) + "\n" + out)
+                if not out.endswith("\n"): sys.stdout.write("\n")
+                if late: sys.stdout.write(timed_out_line(name, limit))
                 sys.stdout.write("--- %s: %.0f s, beside up to %d others\n" % (name, time.monotonic() - start, jobs - 1))
                 sys.stdout.flush()
                 if bad: failed.append(name)

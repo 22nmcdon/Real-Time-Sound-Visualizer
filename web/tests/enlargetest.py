@@ -59,6 +59,7 @@ Serial: the Trail and the light kept are read over real frames of fading.
 """
 import os, sys
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.dirname(HERE)
@@ -388,7 +389,7 @@ with sync_playwright() as pw:
     }"""
     kept = p.evaluate(KEEP)
     print("    %s" % kept)
-    for (name, r) in zip(("opening", "closing"), kept[1:3]):
+    for (name, r) in compare.pairs(("opening", "closing"), kept[1:3]):
         # Not to the frame: the instrument fades on its own frames, read here
         # as its readings arrive, so a third of a second is a few frames more
         # or less of its fading; what matters is that the light is not wiped.

@@ -18,6 +18,7 @@ it is, measured rather than taken from the algebra.
 """
 import math, os, sys
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.dirname(HERE)
@@ -58,7 +59,7 @@ with sync_playwright() as pw:
       }
       return out;
     }""", [44100])
-    worst = max(abs(row["found"] - row["want"]) / row["want"] for row in corners)
+    worst = compare.most(compare.apart(row["found"], row["want"]) / row["want"] for row in corners)
     for row in corners:
         print("    asked for %5.1f Hz, the -3 dB point is at %5.2f Hz"
               % (row["want"], row["found"]))
@@ -110,7 +111,7 @@ with sync_playwright() as pw:
       let worst = 0, at = -1;
       for (let i = 0; i < frames; i++) {
         const d = Math.abs(got[i] - mine[i]);
-        if (d > worst) { worst = d; at = i; }
+        if (d > worst || d !== d) { worst = d; at = i; }  // compare: a NaN is kept, not skipped
       }
       return { worst, at, frames };
     }""", [10])

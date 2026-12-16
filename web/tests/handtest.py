@@ -67,6 +67,7 @@ Against the way it would fail:
 import math, os, sys
 import numpy as np
 from playwright.sync_api import sync_playwright
+import compare
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.dirname(HERE)
@@ -138,7 +139,7 @@ def pull_hold(p, x0, y0, dx, dy, steps=12):
     return hold
 
 def nearest(pts, x, y):
-    return min(math.hypot(a[0] - x, a[1] - y) for a in pts)
+    return compare.least(math.hypot(a[0] - x, a[1] - y) for a in pts)
 
 def diagonal(fig, sx, sy):
     """The figure's sample furthest along (sx, sy) from the middle, screen y down."""
@@ -149,7 +150,7 @@ def moment_of(q):
 
 def cyc(a, b):
     d = abs(a - b) % 1
-    return min(d, 1 - d)
+    return min(d, 1 - d)  # compare: d is NaN or both are; min keeps a NaN d, as it comes first
 
 def reset(p, bend=0, at=25):
     p.evaluate("""([b, a]) => { handSlider('oscBend', b); handSlider('oscBendAt', a); }""", [bend, at])
@@ -209,7 +210,7 @@ with sync_playwright() as pw:
             return sxy / Math.sqrt(sxx * syy); };
           // The shift from the phase found to the phase that fits best, within a twentieth of a cycle.
           const best = (lane, from) => { let bs = 0, bc = -2;
-            for (let k = -300; k <= 300; k++) { const d = from + k * 0.001, c = corr(lane, d); if (c > bc) { bc = c; bs = d; } }
+            for (let k = -300; k <= 300; k++) { const d = from + k * 0.001, c = corr(lane, d); if (c > bc || c !== c) { bc = c; bs = d; } }  // compare: a NaN is kept, not skipped
             return [bs, bc]; };
           return { fit: m.lanes.map((lane) => best(lane, 0)),
                    half: m.lanes.map((lane) => corr(lane, Math.PI)) };
@@ -291,7 +292,7 @@ with sync_playwright() as pw:
     p.wait_for_timeout(450)
     fig = p.evaluate(FIGURE, 0)
     q = diagonal(fig, 1, -1)
-    spread = max(abs((k[0] - fig["cx"]) + (k[1] - fig["cy"])) for k in fig["pts"])
+    spread = compare.peak((k[0] - fig["cx"]) + (k[1] - fig["cy"]) for k in fig["pts"])
     pull(p, q[0], q[1], -25, -25)
     v = p.evaluate(VALUES)
     check("the fixture: one signal on both lanes draws a diagonal line", spread < 2, "%.2f px off it" % spread)
