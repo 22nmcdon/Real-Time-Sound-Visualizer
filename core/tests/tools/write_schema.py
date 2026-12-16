@@ -18,11 +18,23 @@ than a drift.
 
     python3 core/tests/tools/write_schema.py           write it
     python3 core/tests/tools/write_schema.py --check   say whether it is current
+
+It also writes core/include/scope/defaults_frozen.h (A3, 16 Dec): each setup
+version's defaults - every field's and every rack type's parameters' - from
+17 on, added once for a version and never changed after. A code stores only
+what differs from the defaults, so a default changed under a version already
+out would change every saved sound that relied on it; migrateSetup gives a
+code from an older version its own version's defaults first. A default
+changed here without stepping kSetupVersion stops this script, and the core's
+tests fail until the version is stepped: the version is the promise.
 """
 import collections, json, os, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HEADER = os.path.join(HERE, "..", "..", "include", "scope", "schema.h")
+FROZEN = os.path.join(HERE, "..", "..", "include", "scope", "defaults_frozen.h")
+SETUP_H = os.path.join(HERE, "..", "..", "include", "scope", "setup.h")
+FIRST_FROZEN = 17
 PIECE = 6000
 
 TOP = """// The setup's fields: SETUP_FIELDS in web/scope.html as the page evaluates
@@ -101,15 +113,96 @@ def header_for(lines):
     return TOP + piece(table, "fields") + MIDDLE + piece(types, "rack") + BOTTOM
 
 
+FROZEN_TOP = """// Each setup version's defaults, from 17 on: every field's default the table
+// gives (layer B's, which have none, left out) and every rack type's
+// parameters' defaults, by the type's code. A version's are added once, when
+// it is the setup's version, and never changed: a code stores only what
+// differs from the defaults, so a default changed under a version already
+// out would silently change every saved sound that relied on it.
+// migrateSetup (setup.h) gives a code from an older version its own
+// version's defaults before it is read by today's.
+//
+// Written out by core/tests/tools/write_schema.py, never by hand. It refuses
+// to change a version already here; core_tests.py fails when today's
+// defaults are not kSetupVersion's here, and when a version is missing.
+
+#pragma once
+
+namespace scope {
+
+inline const char* const kFrozenDefaultsPieces[] = {
+"""
+FROZEN_BOTTOM = """};
+
+}  // namespace scope
+"""
+
+
+def setup_version(path=SETUP_H):
+    import re
+    m = re.search(r"constexpr int kSetupVersion = (\d+);", open(path, encoding="utf-8").read())
+    return int(m.group(1))
+
+
+def defaults_of(table_text, types_text):
+    """A version's defaults from the core's table and RACK_TYPES, as text."""
+    table = json.loads(table_text, object_pairs_hook=collections.OrderedDict)
+    types = json.loads(types_text, object_pairs_hook=collections.OrderedDict)
+    fields = collections.OrderedDict((k, row[0]) for k, row in table.items() if row[0] is not None)
+    rack = collections.OrderedDict((t["code"], collections.OrderedDict((p, row[0]) for p, row in t["params"].items()))
+                                   for t in types.values())
+    return collections.OrderedDict([("fields", fields), ("rack", rack)])
+
+
+def read_frozen(path=FROZEN):
+    """The versions already frozen, by version (a string), in order."""
+    import re
+    if not os.path.exists(path): return collections.OrderedDict()
+    text = "".join(re.findall(r'R"frozen\((.*?)\)frozen"', open(path, encoding="utf-8").read(), re.S))
+    return json.loads(text, object_pairs_hook=collections.OrderedDict) if text else collections.OrderedDict()
+
+
+def frozen_header(frozen):
+    text = json.dumps(frozen, separators=(",", ":"), ensure_ascii=False)
+    return FROZEN_TOP + "".join('  R"frozen(%s)frozen",\n' % text[i:i + PIECE] for i in range(0, len(text), PIECE)) + FROZEN_BOTTOM
+
+
+def frozen_with_today(lines, version, frozen):
+    """The frozen table with today's defaults as `version`'s - or an exit
+    saying why not: a version already frozen whose defaults differ, or a
+    version skipped."""
+    today = defaults_of(*core_tables(lines))
+    have = frozen.get(str(version))
+    if have is not None and have != today:
+        changed = [k for k in today["fields"] if have["fields"].get(k) != today["fields"][k]]
+        changed += [k for k in have["fields"] if k not in today["fields"]]
+        changed += ["%s.%s" % (c, p) for c in today["rack"] for p in today["rack"][c]
+                    if have["rack"].get(c, {}).get(p) != today["rack"][c][p]]
+        sys.exit("a default changed under setup version %d, whose defaults are frozen (%s): step kSetupVersion and "
+                 "SETUP_VERSION, so codes saved at %d keep theirs" % (version, ", ".join(changed[:6]) or "a field gone", version))
+    missing = [v for v in range(FIRST_FROZEN, version) if str(v) not in frozen]
+    if missing:
+        sys.exit("setup versions %s have no frozen defaults: each version is frozen while it is the setup's" % missing)
+    out = collections.OrderedDict(frozen)
+    out[str(version)] = today
+    return out
+
+
 def main():
-    want = header_for(page_fields())
+    lines = page_fields()
+    want = header_for(lines)
+    want_frozen = frozen_header(frozen_with_today(lines, setup_version(), read_frozen()))
     if "--check" in sys.argv:
         have = open(HEADER, encoding="utf-8").read() if os.path.exists(HEADER) else ""
-        print("current" if have == want else "stale")
-        sys.exit(0 if have == want else 1)
+        have_frozen = open(FROZEN, encoding="utf-8").read() if os.path.exists(FROZEN) else ""
+        ok = have == want and have_frozen == want_frozen
+        print("current" if ok else "stale")
+        sys.exit(0 if ok else 1)
     with open(HEADER, "w", encoding="utf-8", newline="\n") as f:
         f.write(want)
-    print("wrote %s" % os.path.normpath(HEADER))
+    with open(FROZEN, "w", encoding="utf-8", newline="\n") as f:
+        f.write(want_frozen)
+    print("wrote %s and %s" % (os.path.normpath(HEADER), os.path.normpath(FROZEN)))
 
 
 if __name__ == "__main__":

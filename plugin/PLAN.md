@@ -2809,19 +2809,38 @@ at the end of a batch, would be the one piece of A3 that cannot be taken
 back. Until it is built the plugin saves the old format, which the decision
 above keeps readable forever anyway.
 
-**Defaults are not frozen per version (planned, not built).** A code stores
-what differs from the defaults (encodeSetup), so a default changed in a
-later version silently changes every saved sound that relied on the old
-one. The plan: `core/include/scope/defaults_frozen.h`, written by
-`write_schema.py`, holds every setup field's default and every rack type's
-parameter defaults for each version from 17 on; migrateSetup, stepping a
-code from version v to v + 1, first writes into it the version-v default of
-every field whose default changed at v + 1 and that the code does not name;
-and core_tests fails when today's defaults differ from the table for
-`kSetupVersion` - a default edited without a version step - with a null that
-edits one. Versions before 17 are read as they always were: their defaults
-are history the repository has, but nothing has been lost by them yet. It is
-about a day with its tests, and waits for the owner's word.
+**Defaults frozen per version (built 16 Dec, with the owner's word).** A
+code stores what differs from the defaults (encodeSetup), so a default
+changed in a later version would silently change every saved sound that
+relied on the old one. `core/include/scope/defaults_frozen.h`, written by
+`write_schema.py`, holds each version's defaults from 17 on - every setup
+field's and every rack type's parameters' - one row a version, added while
+it is the setup's version and never changed after: the script refuses to
+write a frozen row over, naming the fields, and says to step the version.
+`migrateSetup`, once a code is in its version's names (17's for anything
+older), writes in the default it was saved under of every field it does not
+name whose default differs today (`fillFrozenDefaults`), `rack` first and
+then each of its modules' parameters; the passes from 18 on go below that
+line, each reading a complete code. Versions before 17 are read by 17's, as
+they always were: their defaults are history the repository has, and nothing
+has been lost by them yet. Today it does nothing, there being one version.
+
+Taken the other way and rejected: writing every default into every code at
+encode, which needs nothing frozen but makes every code carry three hundred
+fields, every preset and test fixture change, and leaves the codes already
+saved unprotected; and freezing the rules (menus, ranges) as well, which
+would let a value a later version refuses still play - a rule narrows only
+with a pass that moves the values, as R2's did. A known limit: a field a
+code names with a value its rule refuses falls back to today's default, not
+its version's; only a hand-edited code does that.
+
+The core's tests hold it: this version's row is today's defaults, field for
+field, and no version is missing (null: a core with Level's default moved
+names `amp`; and the script refuses to write over a frozen row); and a core
+with the version stepped and three defaults changed - Level, the delay's
+mix, and the rack without its Reverb - reads a code from the version before
+with the defaults it was saved under, keeps what it named, and touches
+nothing else, where the same core without the fill reads it by the new ones.
 
 **Notarisation and the checklist** are `MAC.md`'s "Signing and notarising"
 (the workflow, skipped until the owner's six secrets exist, and exactly what
