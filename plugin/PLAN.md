@@ -2768,6 +2768,20 @@ restore parity harness over the bank, random setups and the parity hands -
 on the reader's thread, from the published parts loaded into a scratch
 instrument, so the audio thread does nothing new.
 
+**The fold must be lossless, and the page's snapshot is not.** Found while
+reading it for the port: `snapshot()` writes routing depths to three places
+(`encodeRoutings`, `toFixed(3)`) and most module and plane fields to whole
+percents (`Math.round(x * 100)`), where the plugin's hands keep every digit
+of a depth (`r` hands, by design since 3b) and a host's Plane amount moves in
+halves of a percent. A fold in the page's grammar would round those and
+change the sound of the projects it saved. So the core's writer is the page's
+fields at full precision - which `restore` reads as it reads any number -
+and its proof is the round trip, not agreement with the page's own text:
+every fixture and every random sequence of hands, folded, saved and
+reopened, plays the same samples as the hands replayed. Agreement with the
+page holds only where the page is exact (menus, switches, whole-number
+sliders), and a parity check that compared the two would have to know that.
+
 Rejected: the hands versioned and migrated by each pass, which leaves every
 future pass to remember them (R2 shows they get forgotten); the hands folded
 as JSON without the instrument, which cannot be done, as a press's effect -
