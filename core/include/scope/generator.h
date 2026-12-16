@@ -481,12 +481,13 @@ class Generator {
   /* All Sound Off (CC 120, 10 Dec): what is still sounding of the notes cut
      at once, after the keyboard has let them all go - each voice's release,
      the rings and Orbit tails let-go voices left, the dyad's ghosts, the
-     amp envelope, and the score's voices. Faded over kHushMs rather than
-     dropped in a sample, which would click, and emptied at the end of the
-     block it reaches nought in; a note arriving first empties it at once and
-     plays from silence. The rack's tails - the delay's repeats, the reverb,
-     a Plane's ring on the pair in Mono and Dyad - are the rack's and ring
-     on: emptying every module's lines is a change of its own. */
+     amp envelope, and the score's voices - and since 16 Dec (the owner's: a
+     panic means silence) the rack's tails too, the delay's repeats, the
+     reverb and a Plane's ring on the pair (Rack::silence). Faded over
+     kHushMs, after the rack, rather than dropped in a sample, which would
+     click, and emptied at the end of the block it reaches nought in; a note
+     arriving first empties it at once and plays from silence. All Notes Off
+     (123) lets the notes go into their releases and leaves the tails. */
   void soundOff() {
     hushLen_ = std::max(1, static_cast<int>(std::lround(kHushMs * rate_ / 1000)));
     hushLeft_ = hushLen_;
@@ -1369,9 +1370,8 @@ class Generator {
         l *= g; r *= g; hl *= g; hr *= g;
       }
 
-      // All Sound Off's fade (soundOff), on both hands' sound and the score's before the plane.
+      // All Sound Off's fade (soundOff): its gain this sample, on what the rack puts out, below.
       if (hushLeft_ > 0) { hushNow_ = --hushLeft_ / static_cast<double>(hushLen_); if (hushLeft_ == 0) hushNow_ = 0; }
-      if (hushNow_ != 1) { l *= hushNow_; r *= hushNow_; hl *= hushNow_; hr *= hushNow_; }
       // A hand muted (23 Nov): the lower hand's sound out before the plane, so neither heard nor drawn.
       if (layered && muteNow_[0] != 1) { const double g = muteNow_[0]; l *= g; r *= g; hl *= g; hr *= g; }
 
@@ -1394,6 +1394,8 @@ class Generator {
         plane_.step(Rack::A, l, r); l = plane_.x; r = plane_.y;
         if (twoPlanes) { planeH_.step(Rack::A, hl, hr); hl = planeH_.x; hr = planeH_.y; }
       }
+      // All Sound Off's fade on the notes and the rack's tails alike, after the rack (16 Dec).
+      if (hushNow_ != 1) { l *= hushNow_; r *= hushNow_; hl *= hushNow_; hr *= hushNow_; }
       // Nothing clamped: the page's block says why.
       outL[i] = static_cast<float>(l);
       outR[i] = static_cast<float>(r);
@@ -1418,12 +1420,12 @@ class Generator {
         if (ctx_.each) eachMatch(1, hbx, hby);
         if (ctx_.moreCount > 0) moreMatch(1, hbx, hby);
         if (muteNow_[1] != 1) { const double g = muteNow_[1]; bx *= g; by *= g; hbx *= g; hby *= g; }
-        if (hushNow_ != 1) { bx *= hushNow_; by *= hushNow_; hbx *= hushNow_; hby *= hushNow_; }
         if (drawB) { bx = hbx; by = hby; }
         if (planeOn) {
           plane_.step(Rack::B, bx, by, true); bx = plane_.x; by = plane_.y;
           if (twoPlanes) { planeH_.step(Rack::B, hbx, hby, true); hbx = planeH_.x; hby = planeH_.y; }
         }
+        if (hushNow_ != 1) { bx *= hushNow_; by *= hushNow_; hbx *= hushNow_; hby *= hushNow_; }
       }
       if (outBL) { outBL[i] = static_cast<float>(bx); outBR[i] = static_cast<float>(by); }
 
@@ -2540,6 +2542,7 @@ class Generator {
     for (auto& unit : more_) for (auto& h : unit) h.tails.clear();
     for (auto& g : ghosts_) { g.x = 1; g.now = 0; }
     env_.reset(0); fenv_.reset(0);
+    plane_.silence(); planeH_.silence();
     for (auto& v : score_) { v.env = 0; v.attacking = false; }
     scoreStruck_ = 0;
     hushLeft_ = 0;

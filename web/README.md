@@ -9961,3 +9961,35 @@ agreed. Batch B0 is the net under them, laid before any refactor.
   once written down: the shorter runs had stopped at `eq.py` for want of `CHROME`. On GitHub's shared
   runner budget.py's governor check stepped down one note late (measure 6, governor 7) on 15 Dec; it is a
   timing check against a machine whose speed moves (above), and it passes here. It is reported, not loosened.
+
+## The core's review, batch A1, the half that changes the sound, and the owner's two answers (10 to 16 Dec)
+
+The other half of A1 (the silent half is above): what changes what is played, each checked against the core
+from before (`PIECES_INCLUDE`), and nothing of it landed until the owner has heard
+`web/docs/listening/review-a1/`.
+
+- **A count from the start assumes nothing it divides by ever changes.** The arpeggio's steps were
+  `floor((now - first key) / step)`, which "cannot drift" only while the step is constant: a tempo halved
+  after ten seconds put the next step 8.4 s away, a tempo raised played a step at once, a step lengthened
+  played nothing for ten seconds, and under a MIDI clock with 1.5 ms of jitter, whose tempo is a running
+  mean, steps landed 117 to 336 ms apart at a steady 120. Free, it is rebased where it stands when either
+  changes (`arpPos`); with neither changed it counts to the bit as before. `arptempo.py`.
+- **On a host's transport, the host's grid** (16 Dec, the owner's, for the loop rule's repeatable
+  bounces): steps land on its note values at the sample each line falls on (`setBeat`, `arpPlan`); the
+  chord's first step is still its gathering, and the next the first line at least half a step after, so a
+  key struck just before a line does not flam. A jump in the song position plays at once only if it lands
+  on a line, as a loop back to its bar does. Stopped, with no host, or under a MIDI clock, it runs free.
+  `arphost.py` and the plugin's shell test.
+- **A clamp for the knob is not a clamp for the note.** Mono and Dyad played a note clamped to the
+  Frequency knob's 30 to 4000 Hz (A0 151 cents sharp); Poly never did. `notepitch.py`.
+- **A window over "the newest eight" re-admits what fell out.** Poly's oldest of nine came back, in
+  attack, when a newer key was let go; a stolen note is marked now (`Held::stolen`, `steal.py`).
+- **The heard limiter opens settled** (15 Dec, the owner's), as Chromium's node stands after ten seconds
+  of silence, which in floats is not where its states are heading: its detector sticks a step under one.
+  `limiter_page.py` feeds the node that silence before comparing, so the port is still held to it sample
+  for sample. A note at the first sample was 5.2 dB quiet for its first 45 ms; the stored renders, whose
+  notes start at 0.1 s, moved by at most 0.012 dB.
+- **A panic means silence** (16 Dec, the owner's). All Sound Off fades the rack's output with the notes'
+  over its 3 ms and marks every module's lines to be emptied as they next run (`Rack::silence`), the
+  Planes' rings with them; All Notes Off still lets the tails ring. What is heard is the limiter's 6 ms
+  lookahead late, so "silent" is 12 ms after the controller, not a block. `soundoff.py`.

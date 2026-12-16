@@ -16,7 +16,13 @@ What is checked:
   own steepest at full level;
 - a note straight after 120 still sounds, at the level it would have alone;
 - 121 after a bend, a pedal and the wheel: each told back to rest, where on
-  the old build nothing is told.
+  the old build nothing is told;
+- since 16 Dec (the owner's: a panic means silence) 120 empties the rack's
+  tails too: a delay at high feedback and a large reverb, the note gone,
+  silent 12 ms after 120 (the limiter's 6 ms lookahead, the 3 ms fade and a
+  block) and faded rather than cut, where 123 leaves
+  them ringing (the null, and the core before, where 120 left them); and a
+  note after it echoes as from a rack never played.
 """
 import os
 
@@ -58,6 +64,49 @@ def run(kit):
         jump = float(np.abs(np.diff(off[int(0.999 * RATE):int(1.02 * RATE)], axis=0)).max())
         check("%s: and the cut is a fade: no sample moves further than the chord's steepest while held" % mode,
               jump <= steep * 1.0001, "largest move %.4f, the chord's own %.4f" % (jump, steep))
+
+    # --- the rack's tails (16 Dec, the owner's: a panic means silence) ---
+    def tails(mode, cc):
+        """A note through a long delay at high feedback and a large reverb, let go at 0.4 s, so at 1.0 s
+        only the tails ring; then the controller."""
+        code = setup_code({"midiMode": mode, "shape": "ramp", "pictureAmount": 0, "atk": 2, "sus": 100, "rel": 20,
+                           "dl1.mix": 60, "dl1.ms": 330, "dl1.feedback": 85, "rv1.mix": 50, "rv1.size": 90})
+        lines = [["make", RATE, code], ["record", "heard", where], ["midi", 0x90, 57, 110], ["to", 0.4],
+                 ["midi", 0x80, 57, 0], ["to", 1.0]]
+        if cc is not None: lines.append(["midi", 0xB0, cc, 0])
+        lines += [["to", 1.5], ["record", "heard"]]
+        kit.render(lines, raw=True)
+        return np.fromfile(where, dtype=np.float32).reshape(-1, 2).astype(float)
+
+    # What is heard is the limiter's lookahead late (6 ms); then the fade's 3 ms and a block's 2.7 at most.
+    soon = 0.006 + 0.003 + 128 / RATE
+    for mode in ("poly", "mono"):
+        off, notes_off = tails(mode, 120), tails(mode, 123)
+        ringing = rms(off, 0.9, 0.99)
+        after = rms(off, 1.0 + soon, 1.4)
+        kept = rms(notes_off, 1.0 + soon, 1.4)
+        check("%s: All Sound Off with only a delay's repeats and a reverb's tail ringing - silent 12 ms on: the "
+              "limiter's lookahead, the fade and a block"
+              % mode, ringing > 0.02 and after < 1e-6, "ringing %.3f before, %.2g after" % (ringing, after))
+        null("%s: All Notes Off at the same moment leaves the tails ringing" % mode, kept > 0.3 * ringing,
+             "%.3f" % kept)
+        steep = float(np.abs(np.diff(off[int(0.9 * RATE):int(0.999 * RATE)], axis=0)).max())
+        jump = float(np.abs(np.diff(off[int(0.999 * RATE):int(1.02 * RATE)], axis=0)).max())
+        check("%s: and the tails are faded out, not cut: no sample moves further than they did as they rang" % mode,
+              jump <= steep * 1.0001, "largest move %.4f, the tails' own %.4f" % (jump, steep))
+    code = setup_code({"midiMode": "poly", "shape": "ramp", "pictureAmount": 0, "atk": 2, "sus": 100, "rel": 20,
+                       "dl1.mix": 60, "dl1.ms": 330, "dl1.feedback": 85, "rv1.mix": 50, "rv1.size": 90})
+    kit.render([["make", RATE, code], ["record", "heard", where], ["midi", 0x90, 57, 110], ["to", 0.4],
+                ["midi", 0x80, 57, 0], ["to", 1.0], ["midi", 0xB0, 120, 0], ["to", 1.1], ["midi", 0x90, 64, 110],
+                ["to", 1.2], ["midi", 0x80, 64, 0], ["to", 1.5], ["record", "heard"]], raw=True)
+    fresh = np.fromfile(where, dtype=np.float32).reshape(-1, 2).astype(float)
+    kit.render([["make", RATE, code], ["record", "heard", where], ["to", 1.1], ["midi", 0x90, 64, 110],
+                ["to", 1.2], ["midi", 0x80, 64, 0], ["to", 1.5], ["record", "heard"]], raw=True)
+    clean = np.fromfile(where, dtype=np.float32).reshape(-1, 2).astype(float)
+    n = min(len(fresh), len(clean))
+    left = float(np.abs(fresh[int(1.1 * RATE):n] - clean[int(1.1 * RATE):n]).max())
+    check("and a note after it echoes as it would from a rack never played: nothing of the old tails comes back",
+          left < 1e-6 and rms(fresh, 1.1, 1.5) > 0.01, "largest difference %.2g" % left)
 
     alone = play("poly", None)
     after = play("poly", 120, then=69)

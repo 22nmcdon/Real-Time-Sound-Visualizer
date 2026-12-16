@@ -1263,6 +1263,25 @@ class Rack {
   }
   // The stores this rack takes from first (an instrument's own), set before its first order is.
   void useStores(Stores* stores) { stores_ = stores; }
+  /* All Sound Off (16 Dec, the owner's: a panic means silence): every time
+     module's lines and memories marked to be emptied before they next run -
+     the delay's repeats, the reverb's tail, the chorus's and phaser's lines,
+     Space's, the EQ's, the Rotary's - and the Planes' rings on the pair
+     (Orbit's and Spin's, which ring on in Mono and Dyad) emptied now.
+     Marked rather than filled here, which would be the delay's 0.7 MB in
+     one call: a pass that ran in neither this block nor the last is emptied
+     in place as it next runs (`runs`), as a module switched on is. The
+     generator has faded what the rack put out to nought first (soundOff). */
+  void silence() {
+    const auto mark = [](auto& holding) {
+      for (int k = 0; k < holding.n; k++) for (auto& p : *holding.banks[static_cast<std::size_t>(k)]) { p.ran = false; p.was = false; }
+    };
+    mark(space_); mark(eq_); mark(phaser_); mark(chorus_); mark(delay_); mark(reverb_); mark(rotary_);
+    for (auto& u : units_) {
+      for (auto& o : u.orbit) o.clear();
+      for (auto& sp : u.spin) sp.clear();
+    }
+  }
 
  private:
 

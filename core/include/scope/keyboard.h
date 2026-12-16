@@ -504,27 +504,76 @@ class Keyboard {
     if (rate == arp_.rate) return;
     arpRebase();  // a new step length from where the arpeggio stands, as a new tempo is
     arp_.rate = std::move(rate);
+    // On the host's beat, the grid line it stands past counted in the new step, so the change plays nothing at once.
+    if (hostBeat_) lastLine_ = std::floor(beatAt(now_) / arpStepBeats() + 1e-9);
+  }
+
+  /* The host's beat (16 Dec, the owner's): while a host's transport plays,
+     the instrument hands the keyboard where its bar is, in beats, once a step
+     (`beat` at `now_`), and none otherwise - stopped, no host (the site), or a
+     MIDI clock. On it the arpeggio's steps land on the host's grid of note
+     values, at the sample each line falls on (arpPlan), so every playback
+     and bounce of a region plays the same steps (the loop rule,
+     web/docs/decisions/loop-rule.md); a jump in the song position puts the
+     next step on the new position's grid, with nothing owed. The first step
+     still plays when the chord has gathered, since the key is the player's
+     and is played the same on every bounce, and the next is the first line
+     at least half a step after it, so a key struck just before a line does
+     not flam. Off it, the arpeggio runs free on the audio clock (arpPos),
+     picking up from its last step either way. */
+  void setBeat(std::optional<double> beat) {
+    const bool was = hostBeat_.has_value();
+    if (beat) {
+      hostBeat_ = *beat;
+      hostBeatAt_ = now_;
+      if (!was && arp_.start && arp_.steps > 0) {
+        lastLine_ = std::floor(*beat / arpStepBeats() + 1e-9);
+        lastStepBeat_ = *beat - (now_ - lastStepMs_) * bpm_ / 60000;
+      }
+    } else {
+      hostBeat_.reset();
+      if (was && arp_.start && arp_.steps > 0) {
+        // Free again from the last step: the next due a step after it, at the latest at once.
+        arp_.at = now_;
+        arp_.pos = arp_.steps - 1 + std::fmin(1.0, std::fmax(0.0, (now_ - lastStepMs_) / arpStepMs()));
+      }
+    }
+  }
+  bool onHostBeat() const { return hostBeat_.has_value(); }
+  /* On the host's beat, the next grid line's time as a wake, if it falls
+     before `horizonMs` from now: the step plays at its sample, not at the
+     next step's top. Asked once a step, after arpTick. */
+  void arpPlan(double horizonMs) {
+    if (!hostBeat_ || !arpActive() || !arp_.start || arp_.steps == 0 || notes_.empty()) return;
+    const double line = (lastLine_ + 1) * arpStepBeats();
+    const double at = hostBeatAt_ + (line - *hostBeat_) * 60000 / bpm_;
+    if (!(at > now_) || !(at < now_ + horizonMs) || at == planned_) return;
+    planned_ = at;
+    wakes_.push_back(at);
   }
   void setArpOctaves(double octaves) { arp_.octaves = octaves == 0 || std::isnan(octaves) ? 1 : octaves; }
   bool arpActive() const { return arp_.mode != "off"; }
-  // arpStepMs: the step in milliseconds at the tempo in force.
-  double arpStepMs() const {
+  // The step in beats, from the rate menu (a quaver for anything it has not got).
+  double arpStepBeats() const {
     static const std::pair<const char*, double> rates[] = {
       { "1/4", 1 }, { "1/8", 0.5 }, { "1/16", 0.25 }, { "1/8t", 1.0 / 3 }, { "1/16t", 1.0 / 6 },
     };
-    double beats = 0.5;
-    for (const auto& [id, b] : rates) if (arp_.rate == id) { beats = b; break; }
-    return beats * 60000 / bpm_;
+    for (const auto& [id, b] : rates) if (arp_.rate == id) return b;
+    return 0.5;
   }
+  // arpStepMs: the step in milliseconds at the tempo in force.
+  double arpStepMs() const { return arpStepBeats() * 60000 / bpm_; }
+  // The host's bar at `t`, from the beat it last gave and the tempo in force.
+  double beatAt(double t) const { return hostBeat_ ? *hostBeat_ + (t - hostBeatAt_) * bpm_ / 60000 : 0; }
   /* Where the arpeggio is, in steps: `pos` at `at`, moving at the step in
      force from there. With the tempo and the step unchanged since the first
      key, `at` is that key's start and `pos` nought, so the count is the time
      since it over the step, exactly as it was: steps a minute on land where
      the clock says, not a sum of rounded steps. Rebased where it stands
-     when either changes, so neither stalls nor bursts it. It runs on the
-     audio clock rather than the transport's beat (`Clock::beat`), which the
-     score steps on: the arpeggio plays with the transport stopped, where the
-     beat stands still, and must not jump when a host loops its bar. */
+     when either changes, so neither stalls nor bursts it. This is the
+     arpeggio free on the audio clock - with no host, a host stopped, or a
+     MIDI clock; while a host's transport plays it steps on the host's beat
+     instead (setBeat, 16 Dec, the owner's). */
   double arpPos(double now) const { return arp_.pos + (now - arp_.at) / arpStepMs(); }
   void arpRebase() {
     if (!arp_.start || !(now_ > arp_.at)) return;  // inside the gather the first step is still due at its time
@@ -536,9 +585,32 @@ class Keyboard {
     if (!arpActive() || !arp_.start) return;
     if (notes_.empty()) { arpStop(); return; }
     if (now < *arp_.start) return;
+    if (hostBeat_) { arpTickOnBeat(now); return; }
     const double due = std::floor(arpPos(now));
     if (due < arp_.steps) return;
     arp_.steps = due + 1;
+    arpStep(now);
+  }
+  // A step on the host's beat (setBeat says how): the gathered chord's first, then each grid line crossed.
+  void arpTickOnBeat(double now) {
+    const double b = beatAt(now), sb = arpStepBeats(), line = std::floor(b / sb + 1e-9);
+    if (arp_.steps == 0) {
+      arp_.steps = 1;
+      lastLine_ = line;
+      lastStepBeat_ = b;
+      arpStep(now);
+      return;
+    }
+    if (line == lastLine_) return;
+    /* The song position jumped - back, or on past the next line, as a host's
+       loop or a click on its ruler does: a step at once if it landed on a
+       line (a loop back to the bar), else at the next line, nothing owed. */
+    const bool jumped = b < lastStepBeat_ || line > lastLine_ + 1;
+    lastLine_ = line;
+    if (jumped && b / sb - line > 1e-6) return;
+    if (!jumped && b - lastStepBeat_ < 0.5 * sb - 1e-9) return;  // too soon after the last step: the next line
+    arp_.steps++;
+    lastStepBeat_ = b;
     arpStep(now);
   }
   // The page's timer: when the first step is due, if one is waiting.
@@ -1024,6 +1096,7 @@ class Keyboard {
     arpApply();
     offSent();
     if (out_ && out_->noteOut(pick.note, pick.velocity, now)) arp_.sent.push_back(pick.note);
+    lastStepMs_ = now;
   }
   void arpStop() {
     arp_.start.reset();
@@ -1157,6 +1230,9 @@ class Keyboard {
   std::function<void(Express, double)> onExpress_;  // the Picture amount or Scan's depth, from the wheel or pressure
   ArpState arp_;
   double now_ = 0, bpm_ = 120;
+  // The host's beat (setBeat): where its bar was at `hostBeatAt_`; the grid line last passed, and the last step's beat and time.
+  std::optional<double> hostBeat_;
+  double hostBeatAt_ = 0, lastLine_ = 0, lastStepBeat_ = 0, lastStepMs_ = 0, planned_ = -1;
   NoteOut* out_ = nullptr;
   Random random_ { 1 };
   std::vector<double> wakes_;

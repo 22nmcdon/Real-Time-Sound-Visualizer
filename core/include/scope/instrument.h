@@ -524,7 +524,16 @@ class Instrument {
        reads the grid drawn here, as the last picture frame left it. */
     scoreTick(brain_->score, nowMs_, running_, brain_->clock, pictureRun_->phosphor().grid().data(),
               keyMask(brain_->keyRoot, brain_->keyScale), strike_, midiOut_.get());
-    keyboard_->arpTick(nowMs_);  // the step due this frame, if one is
+    /* The arpeggio on the host's beat while a host's transport plays, and
+       free on the audio clock otherwise (Keyboard::setBeat, 16 Dec, the
+       owner's): then the step due this frame, if one is, and the next grid
+       line's wake if it falls inside this step, so it plays at its sample. */
+    {
+      const Clock& c = brain_->clock;
+      keyboard_->setBeat(c.from == Clock::From::Host && c.running ? std::optional<double>(c.beat(nowMs_)) : std::nullopt);
+    }
+    keyboard_->arpTick(nowMs_);
+    keyboard_->arpPlan(1000.0 * kStepFrames / rate_);
     /* The picture's frame, when a sixtieth of a second of audio has gone: the
        capture, and the photocell and the picture's sources stepped from the
        grid the last frame left, before the matrix reads them - with the
