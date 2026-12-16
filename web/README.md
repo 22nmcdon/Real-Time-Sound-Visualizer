@@ -9961,3 +9961,23 @@ agreed. Batch B0 is the net under them, laid before any refactor.
   once written down: the shorter runs had stopped at `eq.py` for want of `CHROME`. On GitHub's shared
   runner budget.py's governor check stepped down one note late (measure 6, governor 7) on 15 Dec; it is a
   timing check against a machine whose speed moves (above), and it passes here. It is reported, not loosened.
+
+## The plugin's release blockers, batch A3: a newer project, and the state the page reads (16 Dec)
+
+- **A project from a newer plugin is refused, and the face says so.** The plugin's state reply
+  (`scopeState`) carries `refused`, the setup version of a project it keeps and does not play; `hostNewer`
+  writes *Not played: a newer Scope's* where the sound's name is, with the version in its title, again on
+  every poll (a preset browsed meanwhile writes its own name there), and once in the presets' note, as a
+  newer code pasted is told (`loadCode`). The name the page had comes back when the plugin says it no
+  longer stands. hosttest holds both, with a null that refuses nothing.
+- **The site's state lags a block, and a check leans on it.** The worklet posts the state after each block
+  that changed anything, and `scopeState` on the site answers with the last one posted. Answering on
+  request instead - the page posting an ask, the worklet answering between blocks - was built for A3, to
+  take the state's encoding out of `process()`, and turned layerplanetest's "had not before the press" red:
+  its first read now saw the hands just pressed, which that check takes as the wait having been met early.
+  Reverted; the encoding inside `process()` is reported, not fixed. Whoever takes it up has that check to
+  talk to the owner about first.
+- **A short string hid an allocation.** The plugin's new allocation checks sent the page's slider texts as
+  whole numbers ("433"), which fit in a string's own room, so a command copied and freed on the audio
+  thread cost nothing the counter saw. Sent as a fractional value can be ("433.0625"), the copy showed:
+  the slider's text was read on the audio thread, and is now read where the command is made.
