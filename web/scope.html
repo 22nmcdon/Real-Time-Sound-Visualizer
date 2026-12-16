@@ -5624,13 +5624,15 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
         section, along the bottom, says what it does; <i>More</i>, or <b>?</b>, opens a card
         with what is moving it and the controls either side. <i>Settings &rarr; This window</i>
         turns the line off.</li>
-      <li class="help-lede">Nothing sounds until you play a note, as in the plugin:
+      <li class="help-lede">Nothing sounds until you play a note. On the site,
         press <b>M</b> for the keys on the screen and press one, or type <b>A</b> to <b>K</b>
-        while they are open, or connect a MIDI keyboard in <i>Settings</i>. Until the first
-        note the empty screen says so.</li>
+        while they are open, or connect a MIDI keyboard in <i>Settings</i>, and until the first
+        note the empty screen says so. In the plugin, play it from your host: its keyboard,
+        a MIDI track or its own musical typing.</li>
       <li class="help-lede">An oscilloscope draws what a signal is doing. Three ways of
         drawing it, and the switch at the left above the screen chooses: <i>Y&ndash;T</i>,
-        <i>X&ndash;Y</i> or <i>Spect</i>.</li>
+        <i>X&ndash;Y</i> or <i>Spect</i><span data-paint-only>; its fourth place, <i>Paint</i>,
+        paints the sound rather than tracing it</span>.</li>
 
       <li><b>Y&ndash;T is the waveform</b>
         <span>Amplitude up, time across. <i>Timebase</i> sets how much time is on screen, in
@@ -5824,7 +5826,7 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
         releases.</span></li>
 
       <li><b>Space: where the sound sits</b>
-        <span>The second module in the rack, after the Plane and before the EQ, on the figure and on what
+        <span>The second module in the rack to begin with, after the Plane and before the EQ, on the figure and on what
         you hear alike, so the picture shows where the sound is and Scan reads it. <i>Width</i> scales the
         side and keeps the middle: nought is mono, 100 as it was, 150 wider, and the mono sum never changes.
         <i>Turn</i> turns the figure and the sound together, up to 45 degrees either way: on a mono sound
@@ -5956,8 +5958,9 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
         doing.</span></li>
 
       <li><b>Phaser, chorus and delay: echoes you can see</b>
-        <span>The rack's next three modules, on the Space &amp; Memory tab, after the plane: the
-        phaser, the chorus, then the delay, on a live input as well as the generator. Each one's
+        <span>Three of the rack's modules, on the Space &amp; Memory tab: to begin with the
+        phaser, the chorus, then the delay, after the Plane, Space and the EQ, and each can be
+        moved anywhere below the Plane; on a live input as well as the generator. Each one's
         <i>Mix</i> is how much of it you hear, and the delay's is
         how loud the repeats are, nought for off; <i>Time</i> is free, or <i>Sync</i> sets it to
         a note value of the tempo and it follows the tempo when that moves. <i>Feedback</i>
@@ -6029,7 +6032,7 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
 
       <li><b>MIDI out</b>
         <span>Under Settings, MIDI, choose a port and a channel, and the score's notes go out to
-        it. With a synth on <i>Local Off</i> the picture plays it, and its
+        it (on the site; in the plugin they go to your host, which routes them). With a synth on <i>Local Off</i> the picture plays it, and its
         line outs coming back in close the loop through a real instrument. At most forty notes
         a second; every note is ended when the scope stops, the page is hidden, or the port
         changes; the readout says <i>sending</i> while they go.</span></li>
@@ -6312,10 +6315,11 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
         &ctdot; on its title. Saving and sharing sounds is the preset browser's, and the
         beam's ink is <i>Picture &rarr; Advanced</i>. Every section lives in one place and
         nowhere else. A control with a small gold dot before its name is one the plugin's
-        host can automate: the Picture section's six (the <i>Output</i> last), <i>Level</i>,
-        the cutoff, the warp, the <i>Plane amount</i> (its type's Mix or grid, or Custom's
-        Twist, which keeps its old knob's law), the delay's, the phaser's and the reverb's mix, and
-        the morph. In a host, turning one of them here - a drag, the arrow keys, <i>Type a
+        host can automate, eighteen in all: the Picture section's seven (<i>Amount</i>, <i>Scan</i>,
+        <i>Strike</i>, <i>Softness</i>, <i>Persistence</i>, the <i>Output</i> and the <i>Width</i>), <i>Level</i>,
+        the <i>Cutoff</i>, the <i>Warp</i>, the <i>Plane amount</i> (its type's Mix, Ring or grid, or Custom's
+        Twist, which keeps its old knob's law), the first delay's, phaser's and reverb's <i>Mix</i>,
+        the <i>Morph</i>, the amp envelope's <i>Attack</i> and <i>Release</i>, and LFO 1's <i>Rate</i>. In a host, turning one of them here - a drag, the arrow keys, <i>Type a
         value</i> or <i>Reset</i> - is recorded as a hand on that knob, so touch and latch
         automation take it.
         <br><br>
@@ -6331,8 +6335,8 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
         begin with the <i>Plane</i>, <i>Space</i>, the <i>EQ</i>, the <i>Phaser</i>, the <i>Chorus</i>, the
         <i>Delay</i> and the <i>Reverb</i>, and every one but the Plane can be moved. <i>+ Add</i> at the rack's head
         puts in another module, of any type and more than one of a kind (two delays, three spaces), or the
-        <i>Rotary</i>, which no sound starts with, up to sixteen and
-        four Planes; it arrives on, where that type starts, and opened. The Planes stand at the top in the order you
+        <i>Rotary</i>, which no sound starts with, up to four Planes and as many
+        further modules as the rack's share of the CPU allows (five of the cheapest, the EQ, at most); it arrives on, where that type starts, and opened. The Planes stand at the top in the order you
         made them and each acts on every note, so a second Plane can, say, Spin each note and a third ring it with
         Orbit. A module's dots duplicate it (its settings and
         routings, straight after it), delete it (its routings with it) or move it; undo takes back each as one step.
@@ -6371,7 +6375,7 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
         and right-click it to type a value. With a point focused the arrows move it (Shift
         finer) and the keys [ and ] the mid&rsquo;s width. Behind the curve, faint, is what is
         sounding, after the EQ. Moving a point or a gain switches its band and the EQ on. The
-        same bands on both channels, so a line stays a line. It sits after the Plane and before the three the handles move. A module switched on starts from silence, not from what it held when it went
+        same bands on both channels, so a line stays a line. It starts after the Plane and Space, and its handle moves it as any module's does. A module switched on starts from silence, not from what it held when it went
         off. The Delay's arrow also holds <i>Tone</i> and
         <i>Low cut</i>, which are in its loop, so each repeat comes back darker and thinner
         than the one before; <i>Width</i>, how far apart its repeats are heard, from the
@@ -7164,10 +7168,10 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
         <span><b>Space</b> run and stop &middot; <b>S</b> single &middot; <b>A</b> autoset
         &middot; <b>1 2 3</b> Y&ndash;T, X&ndash;Y, spectrogram &middot;
         <b>&larr; &rarr;</b> timebase &middot; <b>&uarr; &darr;</b> trigger level &middot;
-        <b>+ &minus;</b> zoom &middot; <b>C</b> cursors &middot; <b>?</b> this sheet &middot;
+        <b>+ &minus;</b> zoom &middot; <b>C</b> cursors &middot; <b>/</b> find a control &middot; <b>?</b> this sheet &middot;
         <b>Esc</b> back from Enlarge &middot;
         <b>Ctrl Z</b> undo and <b>Ctrl Shift Z</b> or <b>Ctrl Y</b> redo (<b>&#8984;</b> on a Mac)
-        &middot; <b>M</b> the keys on the screen, open and shut. With the on-screen keys open, the letter rows play notes instead: <b>A</b> to
+        &middot; <b>M</b> the keys on the screen, open and shut (on the site; the plugin has none). With the on-screen keys open, the letter rows play notes instead: <b>A</b> to
         <b>'</b> and <b>W</b> to <b>P</b>, <b>Z</b> <b>X</b> octave, and <b>Space</b> held is the
         sustain pedal, whatever has the focus but a field you type into; a menu with the focus
         keeps its arrows. With the keys shut, a focused menu keeps its letters too, and a focused
@@ -7765,9 +7769,9 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
       past them and are off at their ends of the range; drawn as the curve they make;
       press the curve to shape it. The same
       filters on both channels, so a line stays a line: an EQ alike on X and Y changes how
-      long the figure is at each frequency, and never opens it. Straight after the Plane,
-      so the phaser, the chorus and the delay work on the equalised pair; its place does
-      not move. Its switch keeps the curve: off, the EQ is not there at all; on, it is
+      long the figure is at each frequency, and never opens it. After the Plane and Space to
+      begin with, so the phaser, the chorus and the delay work on the equalised pair; its
+      handle moves it. Its switch keeps the curve: off, the EQ is not there at all; on, it is
       the curve, flat until you shape it.</p>
   </div>
 </template>
@@ -7820,7 +7824,7 @@ body:not([data-readouts="on"]) .dock .foot { display: none; }
       one channel against the other, so in X&ndash;Y a line opens into a loop and a figure
       twists unevenly. <i>Range</i> is how far it sweeps; under the arrow, <i>Resonance</i>
       sharpens its two notches. The picture's Memory brings it in on a picture that has
-      stopped moving. By default straight after the Plane and the EQ, so the chorus and the delay copy
+      stopped moving. By default straight after Space and the EQ, so the chorus and the delay copy
       the phased pair; its handle moves it.</p>
   </div>
 </template>
@@ -12700,12 +12704,14 @@ function wasmModule() {
   return wasmModuleMade;
 }
 
-/* Which generator the worklets run: the compiled core, or, on the page's own
-   brain with no WebAssembly, the JavaScript one. A worklet that cannot make
-   the compiled one - a module refused, memory not given - makes the
-   JavaScript one instead and says why; the page reads which it got from the
-   worklet, not from this. Reached only from the harness since 5b: the site
-   plays the instrument, which is WebAssembly or nothing. */
+/* Whether this browser has WebAssembly, which the instrument is made of. Not
+   a harness switch: it gates the site's own paths - whether the page makes the
+   instrument in a worklet at all (scopeHost, makeBrainHost), whether it makes
+   the core's setup codec on the main thread (setupCodec), and what the empty
+   screen says while it waits (instrumentWait). Without it the site plays
+   nothing and says why; there is no JavaScript generator to fall back on since
+   stage 5's step 6 deleted it. Until 5b it chose between the compiled core and
+   that JavaScript one in the worklets. */
 const CORE_IN_WASM = typeof WebAssembly === "object";
 
 /* How the site plays (plugin/PLAN.md, stages 5f to 5m): the page as the face
@@ -30649,7 +30655,8 @@ function wireFxHandle(handle, inst) {
    and its link, and a copy of each of its routings (decision 5) - Delete it,
    with its routings, or move it up or down. Each is one step of undo, since
    undo records the setup and the rack and its modules' fields are in it.
-   Up to sixteen modules (the cap), and further modules of a type cost the
+   Up to sixteen modules (the cap, which the ceiling reaches first: five
+   further modules at most, fifteen with all four Planes), and further modules of a type cost the
    voices CPU, so they may cost no more than what one of each leaves the
    voice budget, a plain note a hand kept (the ceiling, the core's rackOver): Add greys a type that would not
    fit and says why. Up to four Planes (R5), each acting on every note, which
@@ -34160,7 +34167,7 @@ const CONTROL_WORDS = {
   "bar8": ["1′", "Three octaves above the note, the eighth harmonic. On the highest notes it is left out rather than folded back."],
   "linkOsc": ["Oscillator’s link", "Whether the oscillator is the same in both hands or this hand’s own. Unlinking starts the other hand as a copy; linking copies this one over it."],
   "freq": ["Frequency", "The pitch: a note in Dyad or Mono sets it, and a turn moves the note held. On Y–T, higher puts more cycles on the screen."],
-  "phase": ["Phase", "Where the second channel starts in its cycle against the first. At a unison, 0° draws a diagonal line and 90° a circle. Not for Poly's chords."],
+  "phase": ["Phase", "Where the second channel starts against the first: at a unison 0° draws a line and 90° a circle. You hear it scaled by the Width, 45° at its default."],
   "oscRatio": ["Ratio", "The voice's second oscillator, as a ratio to the note, heard only through FM and Ring. A 3:2 sounds harmonic for the reason a 3:2 figure closes."],
   "oscFm": ["FM", "How far the second oscillator swings the voice's phase: pure at nought, then brighter, then bells and clangour. The figure gets busier with it."],
   "oscBend": ["Warp", "Bends the wave at one point of its cycle: up pinches it there, down swells it. The figure bulges or sharpens there and the tone brightens, in tune."],

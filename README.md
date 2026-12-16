@@ -1,7 +1,7 @@
 # Real-Time Sound Visualizer
 
-A synthesiser that plays its own picture. It is a JUCE plugin (VST3 and a standalone
-app) whose sound is drawn on an oscilloscope's screen and read back off it, so what you
+A synthesiser that plays its own picture. It is a JUCE plugin (VST3, AU on a Mac, and a
+standalone app) whose sound is drawn on an oscilloscope's screen and read back off it, so what you
 see is part of what you hear:
 
 > **You play → the beam draws → the screen remembers → it is read back → you hear it →

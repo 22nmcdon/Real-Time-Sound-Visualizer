@@ -233,8 +233,15 @@ nothing is lost. Each entry says who found it, when, and what is known so far.
   its own copy for the setup codec the face reads the instrument's state by.
   Until stage 5's step 6 a main thread that refused (`new WebAssembly.Module`
   throwing) fell back to the page's JavaScript codec and the site played on;
-  that codec went with the page's engine, so such a page now waits and says
-  why (wasmtest.py). Every current Chromium, Firefox and Safari makes it, so
+  that codec's decoder and its migrations went with the page's engine, so such a
+  page now waits and says why (wasmtest.py). Not all of the page's own setup code
+  went (16 Dec): an encoder, `encodeSetupHere`, stays for what is not a plain
+  object and for the base a browser without WebAssembly opens on; the version-17
+  pass of an older code's effects order into `rack` (`rackSetupOf`) is still the
+  page's as well as the core's, for a setup the face is handed before 17; and
+  the drawn envelopes' text is parsed and written on the page (`msegParse`,
+  `msegText`) for the editor and the morph. The pass is held to the core's `migrateRack16`
+  by `core_tests.py`, and the envelopes' maths to the core's by `msegtest.py`. Every current Chromium, Firefox and Safari makes it, so
   nobody is known to hit this; a codec that took the module from the worklet,
   or decoded there, would remove the case. Found by step 6 (14 Nov).
 

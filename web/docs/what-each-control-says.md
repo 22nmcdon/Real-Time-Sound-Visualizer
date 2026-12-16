@@ -248,7 +248,7 @@ The band across the top of Play (17 Nov, `play-redesign.md`; with room since 19 
 |---|---|---|---|---|
 | linkOsc | Oscillator’s link | Whether the oscillator is the same in both hands or this hand’s own. Unlinking starts the other hand as a copy; linking copies this one over it. | 144 | - |
 | freq | Frequency | The pitch: a note in Dyad or Mono sets it, and a turn moves the note held. On Y–T, higher puts more cycles on the screen. | 121 | yes: Poly's chords leave it where it is; it is clamped to 30 Hz to 4 kHz, so the top of the keyboard stops at 4 kHz |
-| phase | Phase | Where the second channel starts in its cycle against the first. At a unison, 0° draws a diagonal line and 90° a circle. Not for Poly's chords. | 142 | - |
+| phase | Phase | Where the second channel starts against the first: at a unison 0° draws a line and 90° a circle. You hear it scaled by the Width, 45° at its default. | 149 | yes: what is heard is turned by the Phase times the Width over 100, so the figure's 90° is heard as 45° at the default Width of 50 and as drawn at 100, and at nought every note is the same in both ears; at 360° and a Width of 50 a unison is half a cycle apart and cancels in mono. Not for Poly's chords. |
 | oscRatio | Ratio | The voice's second oscillator, as a ratio to the note, heard only through FM and Ring. A 3:2 sounds harmonic for the reason a 3:2 figure closes. | 144 | - |
 | oscFm | FM | How far the second oscillator swings the voice's phase: pure at nought, then brighter, then bells and clangour. The figure gets busier with it. | 143 | yes: above about ten on a sharp shape the top folds back; Velocity's FM rides on this |
 | oscBend | Warp | Bends the wave at one point of its cycle: up pinches it there, down swells it. The figure bulges or sharpens there and the tone brightens, in tune. | 147 | yes: in X–Y you can take hold of the figure and pull, which sets Warp and Warp at; it is FM at one to one, so it stays in tune |
@@ -285,7 +285,7 @@ The band across the top of Play (17 Nov, `play-redesign.md`; with room since 19 
 | id | name | line | chars | paragraph |
 |---|---|---|---|---|
 | rack | Rack order | The modules from top to bottom, the order the sound goes through them. Drag one by its handle, or the arrow keys; the Plane stays on top. | 137 | yes — what the order changes (phaser before the delay keeps each repeat’s sweep; after, the repeats are swept with what you play now; a module after the reverb shapes its cloud, and its line says so); one order for both hands; the sound changes on letting go |
-| rackAdd | Add | Puts in another module, of any type, more than one of a kind if you like, and up to four Planes; it arrives on and opened. Greyed where the CPU or the four says no. | 142 | yes — up to sixteen; a new one stands where its type starts in the rack; the menu says how many of each still fit; Undo takes it out again |
+| rackAdd | Add | Puts in another module, of any type, more than one of a kind if you like, and up to four Planes; it arrives on and opened. Greyed where the CPU or the four says no. | 142 | yes — up to sixteen in all, though the rack's share of the CPU stops it first: five further modules at most (five EQs), so twelve with one Plane and fifteen with all four; a new one stands where its type starts in the rack; the menu says how many of each still fit; Undo takes it out again |
 
 ### Plane
 

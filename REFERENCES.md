@@ -180,6 +180,25 @@ into the code (JUCE, a library, a table) are a separate, legal matter and live w
   the Leslie", DAFx-02.
 - **Michael Gerzon**, "Unitary (energy-preserving) multichannel networks with feedback",
   *Electronics Letters* 12(11) (1976).
+- **Vesa Välimäki and Antti Huovilainen**, "Antialiasing Oscillators in Subtractive Synthesis",
+  *IEEE Signal Processing Magazine* 24(2) (2007): **polyBLEP**, the two-sample polynomial correction
+  at each step that band-limits the square, saw and pulse (`scope/wave.h`), nought when the step is
+  nought, so an LFO's shapes are untouched.
+- **Fabián Esqueda, Vesa Välimäki and Stefan Bilbao**, "Rounding Corners with BLAMP", DAFx-16:
+  **polyBLAMP**, the same correction one integral up, at the triangle's corners (`scope/wave.h`); its
+  scale of 4 was found by measurement here, not taken from the paper.
+- **Robert Bristow-Johnson**, "Cookbook formulae for audio EQ biquad filter coefficients" (the music-dsp
+  list; now the W3C Audio Working Group's *Audio EQ Cookbook*, the form Web Audio's BiquadFilterNode
+  uses): every biquad in the core - the EQ's shelves, mid and cuts (in `scope/plane.h`), the capture
+  filter - and the response the voice filter and the EQ are held to in `core/tests/pieces/`.
+- **Fredric J. Harris**, "On the Use of Windows for Harmonic Analysis with the Discrete Fourier
+  Transform", *Proc. IEEE* 66(1) (1978): the four-term Blackman-Harris window, the spectrogram's (no
+  leakage banding under a loud partial) and the oversampler's windowed-sinc taps (`scope/voice.h`).
+- **Paul Kellet**, the refined pink-noise filter (posted to music-dsp, kept on musicdsp.org): seven
+  one-poles summed, the generator's pink noise (`scope/noise.h`).
+- **Tommy Ettinger**, mulberry32 (a public-domain 32-bit generator, 2017): the noise's random numbers,
+  written the same in JavaScript and C++ so the core could be held to the page's noise sample for
+  sample while the page had an engine (`scope/noise.h`).
 
 ## Where the sound sits: stereo
 
@@ -232,6 +251,10 @@ the study used their numbers and laws, never a recording or a response of theirs
   to an allpass so the bands come back together whole.
 - **Jont B. Allen and David A. Berkley**, "Image method for efficiently simulating small-room
   acoustics", *JASA* 65(4) (1979): the image sources the three reflections are.
+- **Timo I. Laakso, Vesa Välimäki, Matti Karjalainen and Unto K. Laine**, "Splitting the Unit Delay:
+  Tools for Fractional Delay Filter Design", *IEEE Signal Processing Magazine* 13(1) (1996): the
+  four-point Lagrange read (`scope/rotary.h`) that takes the horn's and the drum's moving read points
+  between samples. The code names Lagrange and no source; this is the standard treatment.
 
 ## Products and artists we compared against
 
