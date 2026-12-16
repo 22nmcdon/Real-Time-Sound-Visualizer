@@ -3788,6 +3788,162 @@ int main() {
     check("null: the same render a sample late is not the same samples", apart(small, late) > 0.01, num(apart(small, late)));
   }
 
+  std::printf("\n--- projects saved before A3 open and sound as they did (A3) ---\n");
+  {
+    /* The irreversible half of A3: once people have projects, their states
+       are a format. plugin/tests/states/ holds states saved by the plugin as
+       it was before A3 - a setup with every hand since it was loaded, in
+       order (`pluginHands`) - each with what it played, written by this
+       section with SCOPE_WRITE_OLD_STATES=1 at c10c897 (the README there
+       says how). Each is opened as a host opens a project and played the
+       same way: the same notes, the same blocks, a hash of every sample.
+       The hashes are this machine's: Linux on x86-64 with this compiler, the
+       recordings' own; elsewhere a library's last bit of a sine may differ,
+       so there only what follows is held. Then each is saved again by this
+       plugin and opened in a fresh one, which must play the same samples:
+       a project's state saved and reopened is the same sound, whatever the
+       format. The null is each state with its hands taken out, which must
+       sound different, so the fixtures can show the hands. */
+    const std::string dir = SCOPE_STATES;
+    // A project opened, prepared, and four notes held for a second and let go, at a block of 512.
+    struct Played { std::uint64_t hash = 1469598103934665603ull; double peak = 0; std::string saved; };
+    const auto play = [&](const std::string& state) {
+      ScopeProcessor p;
+      p.setStateInformation(state.data(), static_cast<int>(state.size()));
+      p.prepareToPlay(rate, block);
+      juce::AudioBuffer<float> buf(2, block);
+      Played r;
+      for (int b = 0; b < 160; ++b) {
+        juce::MidiBuffer midi;
+        if (b == 2) for (const int n : { 48, 55, 64, 72 }) midi.addEvent(juce::MidiMessage::noteOn(1, n, static_cast<juce::uint8>(100)), 17);
+        if (b == 96) for (const int n : { 48, 55, 64, 72 }) midi.addEvent(juce::MidiMessage::noteOff(1, n), 300);
+        buf.clear();
+        p.processBlock(buf, midi);
+        for (int c = 0; c < 2; ++c)
+          for (int i = 0; i < block; ++i) {
+            const float v = buf.getSample(c, i);
+            std::uint32_t bits;
+            std::memcpy(&bits, &v, sizeof bits);
+            for (int k = 0; k < 4; ++k) { r.hash ^= (bits >> (8 * k)) & 0xffu; r.hash *= 1099511628211ull; }
+            r.peak = std::fmax(r.peak, std::fabs(static_cast<double>(v)));
+          }
+      }
+      juce::MemoryBlock m;
+      p.getStateInformation(m);
+      r.saved.assign(static_cast<const char*>(m.getData()), m.getSize());
+      return r;
+    };
+    const auto hex = [](std::uint64_t h) { char b[32]; std::snprintf(b, sizeof b, "%016llx", static_cast<unsigned long long>(h)); return std::string(b); };
+    const auto readFile = [](const std::string& path) {
+      std::ifstream f(path, std::ios::binary);
+      std::stringstream ss;
+      ss << f.rdbuf();
+      return ss.str();
+    };
+    if (std::getenv("SCOPE_WRITE_OLD_STATES")) {
+      /* The projects, made through the plugin as a host and a face make
+         them: a program chosen, then the face's hands and the host's moves
+         between blocks. */
+      const auto made = [&](const std::function<void(ScopeProcessor&, const std::function<void(int)>&)>& hands) {
+        ScopeProcessor p;
+        p.prepareToPlay(rate, block);
+        juce::AudioBuffer<float> buf(2, block);
+        juce::MidiBuffer none;
+        const auto blocks = [&](int n) { for (int b = 0; b < n; ++b) { buf.clear(); p.processBlock(buf, none); } };
+        blocks(2);
+        hands(p, blocks);
+        blocks(4);
+        juce::MemoryBlock m;
+        p.getStateInformation(m);
+        // As a plugin before A3 saved it: with no `pluginVersion`, which it did not write.
+        auto d = scope::decodeSetup(std::string(static_cast<const char*>(m.getData()), m.getSize()));
+        d.setup.erase(u"pluginVersion");
+        return scope::encodeSetup(d.setup).value_or("");
+      };
+      const auto knobTo = [](ScopeProcessor& p, const char* id, float v) { p.knob(id)->setValueNotifyingHost(p.knob(id)->convertTo0to1(v)); };
+      const auto text = [](const char* t) { return scope::Json::string(std::string_view(t)); };
+      std::vector<std::pair<std::string, std::string>> states;
+      // A bank sound edited on the face and by the host: sliders, menus, a switch, an LFO synced and its rate, routings, the fade.
+      states.emplace_back("bank-edited", made([&](ScopeProcessor& p, const std::function<void(int)>& blocks) {
+        p.setCurrentProgram(3); blocks(2);
+        p.pageSlider("vcfCut", u"412"); p.pageSlider("envAttack", u"35"); p.pageSlider("vcfRes", u"40.5");
+        p.pageControl("arpMode", text("up")); p.pageControl("arpRate", text("1/16"));
+        p.pageControl("quantise", scope::Json::boolean(true)); p.pageControl("keyScale", text("dorian"));
+        p.pageControl("lfoSync0", text("1/4")); p.pageSlider("lfoRate0", u"150"); p.pageControl("lfoSync0", text(""));
+        p.pageRoutings("lfo1>gen.freq@0.125;lfo2>gen.level@-0.300");
+        p.pageFade(R"({"mode":"both","envs":[{"delay":0.25,"attack":1.5,"decay":0.4,"sustain":0.6,"release":3,"restart":true,"loop":false},{"attack":0.5}]})");
+        p.pageClick("tuneJust");
+        blocks(2);
+        for (int b = 0; b < 8; ++b) { knobTo(p, "cutoff", 300.0f + 40.0f * b); knobTo(p, "attack", 20.0f + 5.0f * b); blocks(1); }
+        knobTo(p, "lfo1rate", 75); knobTo(p, "echo", 30); knobTo(p, "output", 70); blocks(2);
+        p.pageSlider("vcfCut", u"433");
+      }));
+      // Two hands: split, the upper hand's own filter and plane by presses of Editing and the links, its own sliders, a plane type.
+      states.emplace_back("two-hands", made([&](ScopeProcessor& p, const std::function<void(int)>& blocks) {
+        p.setCurrentProgram(5); blocks(2);
+        p.pageControl("midiLayers", text("split")); blocks(1);
+        p.pageClick("editHandB"); p.pageClick("linkVcf"); p.pageSlider("vcfCut", u"250"); p.pageSlider("amp", u"90");
+        p.pageClick("pl1-link"); p.pageControl("pl1-type", text("custom")); p.pageControl("pl1-mirror", text("1"));
+        p.pageClick("dl1-link"); p.pageSlider("dl1-mix", u"45");
+        p.pageClick("editHandA"); p.pageSlider("vcfCut", u"700");
+        blocks(2);
+        knobTo(p, "level", 80); knobTo(p, "twist", 40); blocks(2);
+        p.pageClick("editHandB"); p.pageSlider("oscBend", u"-35"); p.pageClick("editHandA");
+      }));
+      // Paint, the painting's Persistence from the knob, Crush's grid from the Plane amount, the photocell, a drawn cycle and a morph end.
+      states.emplace_back("paint-and-setup-fields", made([&](ScopeProcessor& p, const std::function<void(int)>& blocks) {
+        p.setCurrentProgram(1); blocks(2);
+        p.pageClick("drawPaint"); blocks(1);
+        knobTo(p, "persistence", 40); blocks(2);
+        p.pageControl("pl1-type", text("crush")); blocks(1);
+        knobTo(p, "twist", 60); blocks(2);
+        p.pageClick("photoButton"); p.pageClick("photoButton"); p.pageClick("photoButton");
+        scope::CyclePoints c(scope::kCyclePoints);
+        for (std::size_t i = 0; i < c.size(); ++i) c[i] = std::pow(std::sin(2 * 3.141592653589793 * static_cast<double>(i) / static_cast<double>(c.size())), 3);
+        p.pageControl("drawn", scope::Json::string(std::string_view("{\"cycle\":\"" + scope::encodeCycle(c) + "\"}")));
+        p.pageSlider("amp", u"100"); p.pageClick("morphStoreB"); p.pageSlider("amp", u"40");
+        blocks(2);
+        knobTo(p, "morph", 50); blocks(2);
+      }));
+      std::ofstream manifest(dir + "/expected.txt");
+      manifest << "# name, the hash of what it played on Linux x86-64, its peak; written by SCOPE_WRITE_OLD_STATES=1\n";
+      for (const auto& [name, state] : states) {
+        std::ofstream(dir + "/" + name + ".state", std::ios::binary) << state;
+        const Played r = play(state);
+        manifest << name << " " << hex(r.hash) << " " << exact(r.peak) << "\n";
+        std::printf("  (wrote %s/%s.state: %zu bytes, played %s, peak %s)\n", dir.c_str(), name.c_str(), state.size(), hex(r.hash).c_str(), num(r.peak).c_str());
+      }
+    }
+    std::ifstream manifest(dir + "/expected.txt");
+    std::string line;
+    int fixtures = 0;
+    while (std::getline(manifest, line)) {
+      if (line.empty() || line[0] == '#') continue;
+      std::stringstream fields(line);
+      std::string name, expected, peakText;
+      fields >> name >> expected >> peakText;
+      const std::string state = readFile(dir + "/" + name + ".state");
+      if (state.empty()) { check("the project " + name + " is there to open", false); continue; }
+      ++fixtures;
+      const Played first = play(state);
+     #if defined(__linux__) && defined(__x86_64__)
+      check("the project " + name + ", saved before A3, plays what it played then", hex(first.hash) == expected,
+            hex(first.hash) + " against " + expected + "; peak " + num(first.peak) + " against " + peakText);
+     #endif
+      const Played again = play(first.saved);
+      check("and saved again by this plugin and reopened, plays the same samples", again.hash == first.hash && first.peak > 0.01,
+            hex(again.hash) + " against " + hex(first.hash));
+      // The null: the hands taken out, which the fixture must be able to show.
+      auto d = scope::decodeSetup(state);
+      d.setup.erase(u"pluginHands");
+      const auto bare = scope::encodeSetup(d.setup);
+      const Played without = play(bare.value_or(""));
+      check("null: the same project without its hands sounds different", without.hash != first.hash,
+            hex(without.hash) + ", peak " + num(without.peak));
+    }
+    check("the projects saved before A3 are there", fixtures >= 3, std::to_string(fixtures) + " in " + dir);
+  }
+
   std::printf("\n--- a project from a newer plugin is refused, kept and said (A3) ---\n");
   {
     /* A state written by a newer plugin (setup version 99), with a field this

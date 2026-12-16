@@ -138,7 +138,8 @@ target_compile_definitions(ScopeShellTest PRIVATE
 # And what a host can see of it, as last written at its version (A3): the
 # shell test fails when that changes and the version does not.
 target_compile_definitions(ScopeShellTest PRIVATE SCOPE_PLUGIN_VERSION="${PROJECT_VERSION}"
-  SCOPE_HOST_FACE="${CMAKE_CURRENT_SOURCE_DIR}/host-face.txt")
+  SCOPE_HOST_FACE="${CMAKE_CURRENT_SOURCE_DIR}/host-face.txt"
+  SCOPE_STATES="${CMAKE_CURRENT_SOURCE_DIR}/tests/states")
 target_link_libraries(ScopeShellTest PRIVATE ScopePage scope_core juce::juce_audio_utils juce::juce_gui_extra
                       juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
 enable_testing()
