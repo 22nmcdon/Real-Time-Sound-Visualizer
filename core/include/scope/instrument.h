@@ -1829,10 +1829,11 @@ class Instrument {
       if (!hands_.empty() && editChoice(hands_.back()) >= 0) dropHand(hands_.size() - 1);
       int before = 0;
       for (std::size_t i = hands_.size(); i-- > 0;) if (const int c = editChoice(hands_[i]); c >= 0) { before = c; break; }
-      if (chosen == before) { retire(std::move(hand.shared)); return; }
+      // A press holds no value (Hand::None), so returning here lets go of nothing.
+      if (chosen == before) return;
     } else if (pressed(hand) == "photoButton" && !hands_.empty() && pressed(hands_.back()) == "photoButton") {
-      dropHand(hands_.size() - 1);
-      retire(std::move(hand.shared));
+      hands_.back().shared.reset();  // a press: nothing held, so nothing freed
+      hands_.pop_back();
       return;
     }
     /* A hand on a control the list already has makes the earlier one
