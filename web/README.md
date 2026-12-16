@@ -9961,3 +9961,27 @@ agreed. Batch B0 is the net under them, laid before any refactor.
   once written down: the shorter runs had stopped at `eq.py` for want of `CHROME`. On GitHub's shared
   runner budget.py's governor check stepped down one note late (measure 6, governor 7) on 15 Dec; it is a
   timing check against a machine whose speed moves (above), and it passes here. It is reported, not loosened.
+
+## Three timing checks that read the machine instead of the instrument (16 Dec)
+
+Three checks failed now and then in full runs and passed alone. The owner agreed (16 Dec) that they should
+measure against the machine's own speed without any bound widened. Each turned out to be reading something
+other than what it was for.
+
+- **modtest's oscillator rate counted wraps against the wall clock.** Fifty polls of 40 ms, the phase wraps
+  counted and judged against the seconds that passed: a wrap just inside or outside the window is a whole
+  cycle, and load stretches the polls, so a perfect 2 Hz read 7 wraps in 2.74 s and failed. It now catches
+  every chunk the instrument posts back as the page absorbs it, counts its frames and unwraps the page's own
+  LFO phase just set from it, and divides the phase turned by the audio rendered. It reads 2.000 and 4.000
+  Hz exactly, loaded or not, and the bound is a tenth of a hertz where it was about half of one.
+- **budget.py's heavy rack read its cost as the median of ratios with a small denominator.** Each round
+  divided a case's time over the Plane's pass, a difference of two short times (about 20 against 16); a slow
+  reading shrinks it and the ratio has no ceiling, so the rounds spread upward and the median with them
+  (221.5, "measure 6, governor 7", on 15 Dec's full run; 225.6 with three processors held busy). It now takes
+  each case at its best over the rounds and the ratio of those (205.7 alone, 207.8 loaded). The margin left
+  is real: the governor asks 204 of that rack, this machine measures about 205 to 211 today and 181 on
+  15 Dec, and the measure moves a note between 213 and 221.
+- **livetest's band split judged the tail of a click.** The capture took any lane over 0.05 as the device's
+  click; just after a click leaves the window, the Low mid's ringing is still over that while the two high
+  bands, which do not ring, read nothing, and "audio arrives at every band" failed with the High at about
+  nought. The capture now waits for the click in every band. Its null keeps the old trigger.
