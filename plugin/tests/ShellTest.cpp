@@ -35,14 +35,102 @@
 namespace {
 std::atomic<long> blockAllocations { 0 };
 thread_local bool countingBlocks = false;
+/* And every allocation by any route (A3), for the checks that say so: the
+   plain operator new above, and the aligned, nothrow and array forms, and
+   malloc, calloc, realloc and the aligned C allocators themselves, which the
+   plain count never saw - a container with an over-aligned type, or a C
+   library underneath, allocated unseen. `blockAllocations` stays as it was,
+   for the checks written against it. The C allocators are counted where the
+   C library lets a program put its own in front (glibc: Linux); on macOS
+   they are not, which the counted checks say in their detail. */
+std::atomic<long> strictAllocations { 0 };
+/* And every release, where the C library lets a program see them (glibc):
+   a tree freed on the audio thread waits on the allocator's lock as one made
+   there does, so the A3 checks count frees too. */
+std::atomic<long> strictFrees { 0 };
+#if defined(__GLIBC__)
+constexpr bool kCountsMalloc = true;
+#else
+constexpr bool kCountsMalloc = false;
+#endif
 }  // namespace
+#if defined(__GLIBC__)
+extern "C" {
+void* __libc_malloc(std::size_t);
+void* __libc_calloc(std::size_t, std::size_t);
+void* __libc_realloc(void*, std::size_t);
+void* __libc_memalign(std::size_t, std::size_t);
+void __libc_free(void*);
+void free(void* p) { if (p && countingBlocks) strictFrees++; __libc_free(p); }
+void* malloc(std::size_t n) { if (countingBlocks) strictAllocations++; return __libc_malloc(n); }
+void* calloc(std::size_t n, std::size_t k) { if (countingBlocks) strictAllocations++; return __libc_calloc(n, k); }
+void* realloc(void* p, std::size_t n) { if (countingBlocks) strictAllocations++; return __libc_realloc(p, n); }
+void* memalign(std::size_t a, std::size_t n) { if (countingBlocks) strictAllocations++; return __libc_memalign(a, n); }
+void* aligned_alloc(std::size_t a, std::size_t n) { if (countingBlocks) strictAllocations++; return __libc_memalign(a, n); }
+int posix_memalign(void** out, std::size_t a, std::size_t n) {
+  if (countingBlocks) strictAllocations++;
+  void* p = __libc_memalign(a, n);
+  if (!p) return 12;  // ENOMEM
+  *out = p;
+  return 0;
+}
+}
+// The plain operator new's malloc, uncounted by the C allocator's count: it counts itself, once, in both.
+static void* rawMalloc(std::size_t n) { return __libc_malloc(n); }
+static void* rawAligned(std::size_t a, std::size_t n) { return __libc_memalign(a, n); }
+#else
+static void* rawMalloc(std::size_t n) { return std::malloc(n); }
+static void* rawAligned(std::size_t a, std::size_t n) {
+  void* p = nullptr;
+  return posix_memalign(&p, a < sizeof(void*) ? sizeof(void*) : a, n) == 0 ? p : nullptr;
+}
+#endif
 void* operator new(std::size_t size) {
-  if (countingBlocks) blockAllocations++;
-  if (void* p = std::malloc(size ? size : 1)) return p;
+  if (countingBlocks) { blockAllocations++; strictAllocations++; }
+  if (void* p = rawMalloc(size ? size : 1)) return p;
   throw std::bad_alloc();
+}
+void* operator new[](std::size_t size) {
+  if (countingBlocks) strictAllocations++;
+  if (void* p = rawMalloc(size ? size : 1)) return p;
+  throw std::bad_alloc();
+}
+void* operator new(std::size_t size, const std::nothrow_t&) noexcept {
+  if (countingBlocks) strictAllocations++;
+  return rawMalloc(size ? size : 1);
+}
+void* operator new[](std::size_t size, const std::nothrow_t&) noexcept {
+  if (countingBlocks) strictAllocations++;
+  return rawMalloc(size ? size : 1);
+}
+void* operator new(std::size_t size, std::align_val_t a) {
+  if (countingBlocks) strictAllocations++;
+  if (void* p = rawAligned(static_cast<std::size_t>(a), size ? size : 1)) return p;
+  throw std::bad_alloc();
+}
+void* operator new[](std::size_t size, std::align_val_t a) {
+  if (countingBlocks) strictAllocations++;
+  if (void* p = rawAligned(static_cast<std::size_t>(a), size ? size : 1)) return p;
+  throw std::bad_alloc();
+}
+void* operator new(std::size_t size, std::align_val_t a, const std::nothrow_t&) noexcept {
+  if (countingBlocks) strictAllocations++;
+  return rawAligned(static_cast<std::size_t>(a), size ? size : 1);
+}
+void* operator new[](std::size_t size, std::align_val_t a, const std::nothrow_t&) noexcept {
+  if (countingBlocks) strictAllocations++;
+  return rawAligned(static_cast<std::size_t>(a), size ? size : 1);
 }
 void operator delete(void* p) noexcept { std::free(p); }
 void operator delete(void* p, std::size_t) noexcept { std::free(p); }
+void operator delete[](void* p) noexcept { std::free(p); }
+void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
+void operator delete(void* p, const std::nothrow_t&) noexcept { std::free(p); }
+void operator delete[](void* p, const std::nothrow_t&) noexcept { std::free(p); }
+void operator delete(void* p, std::align_val_t) noexcept { std::free(p); }
+void operator delete[](void* p, std::align_val_t) noexcept { std::free(p); }
+void operator delete(void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
+void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
 
 namespace {
 int failures = 0;
@@ -3846,6 +3934,106 @@ int main() {
           + " allocations; " + std::to_string(arp.sent) + " notes sent; heard " + num(held.heard) + ", " + num(bands.heard));
     check("null: with the host moving a parameter every block the counter sees its bookkeeping", moved.allocations > 400,
           std::to_string(moved.allocations) + " allocations");
+  }
+
+  std::printf("\n--- automation and the page's edits allocate nothing, counted every way (A3) ---\n");
+  {
+    /* The review of 10 Dec: the check above proves a steady block clean and
+       its null proves the commonest thing a host does - automate - is not,
+       3 to 4 allocations a parameter a block and the state encoded for the
+       page on top, and a hand from the page 3 to 19. These count every
+       allocation by any route (`strictAllocations`), on the processor as a
+       host runs it, warmed as above: each of the eighteen parameters
+       automated alone, then all together, every block; and the page's
+       edits - a slider, a menu, a switch - one a block, each queued before
+       the block that applies it, while the page reads the state four times
+       a second as it does (pageState, on this thread between blocks, as the
+       message thread would). Loads - a preset, a code, a state, a program -
+       and edits to the routings, the rack and a drawing still allocate,
+       and are not here: plugin/PLAN.md, A3, says why. The null is a block
+       with a preset loaded from the page, which must be seen to allocate. */
+    setenv("SCOPE_PRESET", "Bass under the pad", 1);
+    ScopeProcessor p;
+    p.prepareToPlay(rate, block);
+    oldBoot();
+    juce::AudioBuffer<float> buf(2, block);
+    juce::MidiBuffer midi;
+    midi.ensureSize(2048);
+    int b = 0;
+    long freed = 0;
+    const auto run = [&](int blocks, const std::function<void(int)>& before) {
+      long counted = 0;
+      for (int k = 0; k < blocks; ++k, ++b) {
+        buf.clear();
+        midi.clear();
+        if (b == 0) for (const int note : { 40, 64, 76 }) midi.addEvent(juce::MidiMessage::noteOn(1, note, static_cast<juce::uint8>(100)), 0);
+        before(k);
+        // The page's poll, four times a second at 48 kHz in 512s: every 23rd block, before the block, as a reader would.
+        if (b % 23 == 0) (void) p.pageState();
+        const long at = strictAllocations.load(), freedAt = strictFrees.load();
+        countingBlocks = true;
+        p.processBlock(buf, midi);
+        countingBlocks = false;
+        counted += strictAllocations.load() - at;
+        freed += strictFrees.load() - freedAt;
+      }
+      return counted;
+    };
+    run(static_cast<int>(20 * rate / block), [](int) {});
+    freed = 0;
+    std::string automated;
+    long automatedTotal = 0;
+    for (std::size_t i = 0; i < ScopeProcessor::kKnobs.size(); ++i) {
+      const long n = run(60, [&](int k) { p.knob(i)->setValueNotifyingHost(static_cast<float>(0.5 + 0.4 * std::sin(k * 0.11 + i))); });
+      automatedTotal += n;
+      if (n) automated += std::string(automated.empty() ? "" : ", ") + ScopeProcessor::kKnobs[i].id + " " + std::to_string(n);
+    }
+    const long together = run(200, [&](int k) {
+      for (std::size_t i = 0; i < ScopeProcessor::kKnobs.size(); ++i)
+        p.knob(i)->setValueNotifyingHost(static_cast<float>(0.5 + 0.4 * std::sin(k * 0.07 + 2.0 * i)));
+    });
+    check("each of the eighteen parameters automated every block allocates nothing, counted every way",
+          automatedTotal == 0, automated.empty() ? std::string("none") : automated);
+    check("and all eighteen at once", together == 0, std::to_string(together) + " allocations in 200 blocks");
+    const long sliders = run(120, [&](int k) {
+      // Past a short string's own room (seven units), as a fractional value is: a command freed here would be seen.
+      p.pageSlider("vcfCut", scope::utf8To16(std::to_string(400 + (k % 7) * 37) + ".0625"));
+    });
+    const long menus = run(120, [&](int k) {
+      p.pageControl("arpRate", scope::Json::string(std::u16string(k % 2 ? u"1/16" : u"1/8")));
+    });
+    const long switches = run(120, [&](int k) { p.pageControl("quantise", scope::Json::boolean(k % 2 == 0)); });
+    const long freedInEdits = freed;
+    check("and the audio thread frees nothing in all of it: no tree, no command, no hand let go of there",
+          freedInEdits == 0, std::to_string(freedInEdits) + " frees" + (kCountsMalloc ? "" : "; not counted on this system"));
+    check("the page's edits applied on the audio thread allocate nothing: a slider, a menu and a switch, one a block",
+          sliders == 0 && menus == 0 && switches == 0,
+          std::to_string(sliders) + ", " + std::to_string(menus) + " and " + std::to_string(switches) + " allocations"
+          + (kCountsMalloc ? "" : "; malloc not counted on this system"));
+    const long loads = run(4, [&](int k) { if (k == 0) p.pageSetup(scope::encodeSetup(scope::presets()[2].setup).value_or("")); });
+    check("null: a preset loaded from the page is seen to allocate", loads > 0, std::to_string(loads) + " allocations");
+    /* And the counter itself: an aligned new, an array, a nothrow new and a
+       malloc are each seen by it, and by the plain count not at all - the
+       routes the plain count missed. Opaque calls, so nothing folds them
+       away. */
+    {
+      struct alignas(64) Wide { double v[8]; };
+      const long strictBefore = strictAllocations.load(), plainBefore = blockAllocations.load();
+      countingBlocks = true;
+      auto* wide = new Wide();
+      auto* many = new int[3];
+      auto* quiet = new (std::nothrow) double(1);
+      void* raw = std::malloc(24);
+      countingBlocks = false;
+      const volatile auto keep = reinterpret_cast<std::uintptr_t>(wide) ^ reinterpret_cast<std::uintptr_t>(many)
+                                 ^ reinterpret_cast<std::uintptr_t>(quiet) ^ reinterpret_cast<std::uintptr_t>(raw);
+      (void) keep;
+      delete wide; delete[] many; delete quiet; std::free(raw);
+      const long seen = strictAllocations.load() - strictBefore, plain = blockAllocations.load() - plainBefore;
+      check("null: the counter sees an aligned new, an array, a nothrow new and a malloc, which the plain count does not",
+            seen == (kCountsMalloc ? 4 : 3) && plain == 0, std::to_string(seen) + " seen, " + std::to_string(plain) + " by the plain count");
+    }
+    unsetenv("SCOPE_PRESET");
   }
 
   std::printf("\n--- the level and the cutoff glide a sample at a time (second review, 1.3) ---\n");

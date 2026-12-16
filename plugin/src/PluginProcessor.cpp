@@ -58,6 +58,12 @@ ScopeProcessor::ScopeProcessor()
   addParameterGroup(std::move(envelope));
   addParameterGroup(std::move(lfo));
   moved_.reserve(kKnobs.size());
+  // The state's room, for the audio thread's publishing and the reader's taking (A3).
+  published_.moved.reserve(4096);
+  published_.parts.hands.reserve(scope::Instrument::kHandRoom);
+  published_.parts.retired.reserve(4 * scope::Instrument::kHandRoom);
+  reading_.hands.reserve(scope::Instrument::kHandRoom);
+  reading_.retired.reserve(4 * scope::Instrument::kHandRoom);
   for (auto& set : pageSet_) set.store(std::numeric_limits<float>::quiet_NaN());
   // What the out sends goes to the host's MIDI out, at its sample.
   instrument_.hooks.midiOut = [this](const std::uint8_t* bytes, int length, int sample) { outgoing_.addEvent(bytes, length, sample); };
@@ -95,6 +101,7 @@ void ScopeProcessor::readBack(Keep keep) {
 
 bool ScopeProcessor::queue(std::optional<scope::Instrument::Command> command) {
   if (!command) return false;
+  dropSpent();  // the last ones the audio thread applied, let go of here (A3)
   const juce::SpinLock::ScopedLockType lock(queueLock_);
   /* Bounded (the outside review, 17 Nov): a host that stops calling
      processBlock - a track frozen or disabled, a device gone - leaves the
@@ -208,12 +215,20 @@ int ScopeProcessor::programOf(std::string_view chosen) {
    new, under a lock no audio thread takes. */
 ScopeProcessor::PageState ScopeProcessor::pageState() const {
   const std::lock_guard<std::mutex> reading(readerLock_);
-  scope::Json setup;
   bool fresh = false;
   {
+    /* The parts taken by swapping lists: the audio thread's are left the
+       reader's emptied ones, with their room (A3). */
     const juce::SpinLock::ScopedLockType lock(publishLock_);
     if (published_.fresh) {
-      std::swap(setup, published_.setup);
+      auto& from = published_.parts;
+      std::swap(reading_.hands, from.hands);
+      std::swap(reading_.retired, from.retired);
+      reading_.setup = std::move(from.setup);
+      reading_.drawsInput = from.drawsInput;
+      reading_.bands = from.bands;
+      reading_.output = from.output;
+      reading_.width = from.width;
       published_.fresh = false;
       fresh = true;
       read_.version = published_.version;
@@ -222,8 +237,19 @@ ScopeProcessor::PageState ScopeProcessor::pageState() const {
     }
   }
   if (fresh) {
-    const auto code = scope::encodeSetup(setup);
+    const auto code = scope::encodeSetup(scope::Instrument::stateSetupOf(reading_));
     read_.code = code ? *code : std::string();
+    /* Let go of under the lock the audio thread publishes under, so a tree
+       it finds counted more than once is one it is not the last to hold
+       (Instrument::publishParts); then room made again for the next. */
+    {
+      const juce::SpinLock::ScopedLockType lock(publishLock_);
+      reading_.setup.reset();
+      reading_.hands.clear();
+      reading_.retired.clear();
+    }
+    reading_.hands.reserve(scope::Instrument::kHandRoom);
+    reading_.retired.reserve(4 * scope::Instrument::kHandRoom);
   }
   read_.refused = static_cast<int>(newer_.load());
   return read_;
@@ -231,9 +257,16 @@ ScopeProcessor::PageState ScopeProcessor::pageState() const {
 
 void ScopeProcessor::takePage() {
   {
-    // Not waited for: a page mid-push leaves its commands for the next block.
+    /* Not waited for: a page mid-push leaves its commands for the next
+       block. Those applied last time go back as spent first, and while the
+       message thread has not let go of the ones before them, new ones wait
+       (A3): this thread only ever swaps lists, never frees a command. */
     const juce::SpinLock::ScopedTryLockType lock(queueLock_);
     if (!lock.isLocked()) return;
+    if (!taken_.empty()) {
+      if (!spent_.empty()) return;
+      std::swap(taken_, spent_);
+    }
     std::swap(queue_, taken_);
   }
   for (const auto& command : taken_) {
@@ -241,7 +274,20 @@ void ScopeProcessor::takePage() {
     // A setup from the page - a preset, a code, an undo step - is a load: the latency is read again after it.
     if (command.kind == scope::Instrument::Command::Setup) latencyIn_ = kLatencyAfter;
   }
-  taken_.clear();
+  // Handed back now where it can be; otherwise at the top of the next block, above.
+  const juce::SpinLock::ScopedTryLockType lock(queueLock_);
+  if (lock.isLocked() && spent_.empty()) std::swap(taken_, spent_);
+}
+
+/* The commands the audio thread has applied, let go of here: on the message
+   thread, from the queue as a command arrives and from the timer, ten times
+   a second. Swapped out under the lock and freed after it. */
+void ScopeProcessor::dropSpent() {
+  std::vector<scope::Instrument::Command> spent;
+  {
+    const juce::SpinLock::ScopedLockType lock(queueLock_);
+    std::swap(spent, spent_);
+  }
 }
 
 void ScopeProcessor::reportLatency() {
@@ -249,25 +295,29 @@ void ScopeProcessor::reportLatency() {
   if (want >= 0 && want != getLatencySamples()) setLatencySamples(want);
 }
 
+/* The state for the readers - the page and the host's save - published by
+   its parts (A3): records copied into lists with their room made, the setup
+   and any value a command brought by pointer, the moved knobs' names into
+   text kept from block to block. Nothing is made or freed here; the setup
+   is made of the parts and encoded by the reader (pageState). Until A3 this
+   copied the whole setup as a tree, about 316 fields, every block that
+   changed anything, and freed the last one, on the audio thread. */
 void ScopeProcessor::publish(bool wait) {
   if (!instrument_.changed()) return;
-  // Made before the lock, so the lock is held for a swap: the encoding is the reader's (pageState).
-  scope::Json setup = instrument_.stateSetup();
-  std::string moved = instrument_.hostMoved();
   const auto hand = [&] {
-    std::swap(published_.setup, setup);
-    std::swap(published_.moved, moved);
+    if (!instrument_.publishParts(published_.parts)) return false;  // no room until the reader comes
+    instrument_.hostMovedInto(published_.moved);
     published_.version = instrument_.hostVersion();
     published_.loads = instrument_.hostLoads();
     published_.fresh = true;
+    return true;
   };
   if (wait) {
     const juce::SpinLock::ScopedLockType lock(publishLock_);
-    hand();
+    if (!hand()) return;
   } else {
     const juce::SpinLock::ScopedTryLockType lock(publishLock_);
-    if (!lock.isLocked()) return;  // the page is reading it; again next block
-    hand();
+    if (!lock.isLocked() || !hand()) return;  // the page is reading it; again next block
   }
   instrument_.published();
 }
