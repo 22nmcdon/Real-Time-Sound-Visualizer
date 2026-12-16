@@ -172,6 +172,11 @@ bool ScopeProcessor::pageSetup(std::string_view code, std::string_view chosen) {
   const auto decoded = scope::decodeSetup(code);
   if (decoded.kind == scope::DecodedSetup::Kind::Read) { scope::warmCycles(decoded.setup); instrument_.warmRack(rate_.load(), decoded.setup); }
   if (!queue(scope::Instrument::setup(code))) return false;
+  // A sound chosen on the face replaces a refused project (A3).
+  if (newer_.load() != 0) {
+    const juce::SpinLock::ScopedLockType lock(stateLock_);
+    endRefusal();
+  }
   /* A bank sound, or the plain sine, chosen on the page is that program for
      the host too, told at once so its list follows. Set before the host is
      told: a host answering with the same program finds it already chosen,
@@ -220,6 +225,7 @@ ScopeProcessor::PageState ScopeProcessor::pageState() const {
     const auto code = scope::encodeSetup(setup);
     read_.code = code ? *code : std::string();
   }
+  read_.refused = static_cast<int>(newer_.load());
   return read_;
 }
 
@@ -279,6 +285,10 @@ void ScopeProcessor::getStateInformation(juce::MemoryBlock& out) {
   std::optional<scope::Json> waiting;
   {
     const juce::SpinLock::ScopedLockType lock(stateLock_);
+    /* A project from a newer plugin, refused (A3): saved as it came, byte for
+       byte, so the project opened here and saved again still opens in the
+       plugin that wrote it. */
+    if (newer_.load() != 0) { out.append(refusedBytes_.data(), refusedBytes_.size()); return; }
     waiting = pending_;
   }
   std::string code;
@@ -320,7 +330,14 @@ void ScopeProcessor::setCurrentProgram(int index) {
   instrument_.warmRack(rate_.load(), setup);
   const juce::SpinLock::ScopedLockType lock(stateLock_);
   pending_ = setup;
+  endRefusal();
   handOver();
+}
+
+// A sound chosen in place of a refused project (A3): the project's bytes let go, the instrument heard again. Under stateLock_.
+void ScopeProcessor::endRefusal() {
+  newer_.store(0);
+  std::string().swap(refusedBytes_);
 }
 
 // The parameters as a state or program is handed over: what the host sets after this is its later word (readBack).
@@ -336,8 +353,23 @@ const juce::String ScopeProcessor::getProgramName(int index) {
 }
 
 void ScopeProcessor::setStateInformation(const void* data, int size) {
-  const auto decoded = scope::decodeSetup(std::string_view(static_cast<const char*>(data), static_cast<std::size_t>(size)));
+  const std::string_view bytes(static_cast<const char*>(data), static_cast<std::size_t>(size));
+  const auto decoded = scope::decodeSetup(bytes);
   if (decoded.kind != scope::DecodedSetup::Kind::Read) return;
+  /* From a newer plugin (A3): not loaded, since its new fields would be
+     dropped and any whose meaning changed read the old way, which is what
+     the version is there to stop - the page refuses such a code the same
+     way. Nothing of it is read, the plugin's own fields included, as their
+     meaning is the newer plugin's too. The instrument is silent while it
+     stands rather than playing what it had: a project that opens on another
+     sound, bounced unheard into a mix, is the worse failure. */
+  if (scope::setupIsNewer(decoded.setup)) {
+    const juce::SpinLock::ScopedLockType lock(stateLock_);
+    pending_.reset();
+    refusedBytes_.assign(bytes.data(), bytes.size());
+    newer_.store(scope::jsToNumber(decoded.setup.get("v")));
+    return;
+  }
   scope::Json setup = decoded.setup;
   if (setup.type == scope::Json::Type::Object) {
     if (const scope::Json* window = setup.get("pluginWindow"); window && window->type == scope::Json::Type::String) {
@@ -364,6 +396,7 @@ void ScopeProcessor::setStateInformation(const void* data, int size) {
   instrument_.warmRack(rate_.load(), setup);  // and the rack's banks (R4)
   const juce::SpinLock::ScopedLockType lock(stateLock_);
   pending_ = std::move(setup);
+  endRefusal();
   handOver();
 }
 
@@ -392,13 +425,11 @@ void ScopeProcessor::prepareToPlay(double sampleRate, int samplesPerBlock) {
   const char* wanted = std::getenv("SCOPE_PRESET");
   std::optional<scope::Json> written;
   if (wanted && wanted[0] == '{') written = scope::jsonParse(scope::utf8To16(wanted));
-  /* Written in today's names, as the corpus and the page's presets are until
-     the page's batch of the free rack's R1: brought up to version 17 by its
-     pass, unless it says it is already. */
-  if (written && written->type == scope::Json::Type::Object) {
-    const scope::Json* v = written->get("v");
-    if (!(v && v->type == scope::Json::Type::Number && v->n >= scope::kSetupVersion)) scope::migrateRack16(*written);
-  }
+  /* A setup object written in the source, not a code: with no version it is
+     in today's names and takes the 16 -> 17 pass alone, and with one it is
+     read as a code of that version, one from a newer plugin not at all
+     (setupFromSource has the rule, A3). */
+  if (written && !scope::setupFromSource(*written)) written.reset();
   const scope::Preset* preset = wanted && !written ? scope::findPreset(wanted) : nullptr;
   {
     /* A state the host handed over and not yet loaded wins. Then, prepared
@@ -451,6 +482,13 @@ void ScopeProcessor::prepareToPlay(double sampleRate, int samplesPerBlock) {
 
 void ScopeProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) {
   juce::ScopedNoDenormals noDenormals;
+  /* A project from a newer plugin, refused (A3): nothing of it, and nothing
+     else either, until a sound is chosen. The page's commands wait. */
+  if (newer_.load(std::memory_order_relaxed) != 0) {
+    buffer.clear();
+    midi.clear();
+    return;
+  }
   /* A state waiting for this thread is taken here and loaded, which
      allocates, as a preset's load does. The lock guards only the hand-over:
      found held - a state being handed over, or a save copying one - the

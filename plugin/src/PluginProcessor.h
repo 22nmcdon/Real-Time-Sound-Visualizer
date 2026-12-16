@@ -316,7 +316,9 @@ class ScopeProcessor final : public juce::AudioProcessor, private juce::Timer {
   void pageFade(std::string_view json);
   // The state for the page: its host count, how many of those were loads, the
   // sliders the host has moved since the last, and the code (hostPull on the page).
-  struct PageState { int version = 0; int loads = 0; std::string moved; std::string code; };
+  /* And `refused`, the setup version of a project from a newer plugin
+     that is not played (A3), or nought: the face says so. */
+  struct PageState { int version = 0; int loads = 0; std::string moved; std::string code; int refused = 0; };
   PageState pageState() const;
   // The page's commands refused because the queue was full (queue): for the shell test.
   long refusedCommands() const { return refused_.load(std::memory_order_relaxed); }
@@ -364,6 +366,15 @@ class ScopeProcessor final : public juce::AudioProcessor, private juce::Timer {
   std::vector<float> inL_, inR_;                      // the host's input this block, copied out of the buffer
   juce::SpinLock stateLock_;                   // guards the hand-over of pending_ only, never the instrument
   std::optional<scope::Json> pending_;         // waiting for the next block, or for prepareToPlay
+  /* A project from a newer plugin (A3): its bytes as the host handed them
+     over, under stateLock_, saved back unchanged while it stands; and its
+     version, for the audio thread (which is silent while it is not nought)
+     and the face. Ended by a sound chosen - a program, the page's preset or
+     code, another state - and by nothing else, so an accidental knob does
+     not throw away a project the newer plugin could still open. */
+  std::string refusedBytes_;
+  std::atomic<double> newer_ { 0 };
+  void endRefusal();
   juce::SpinLock queueLock_;
   std::vector<scope::Instrument::Command> queue_, taken_;
   /* What the audio thread last published - the state before it is encoded,

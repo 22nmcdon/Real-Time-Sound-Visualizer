@@ -3698,6 +3698,89 @@ int main() {
     check("null: the same render a sample late is not the same samples", apart(small, late) > 0.01, num(apart(small, late)));
   }
 
+  std::printf("\n--- a project from a newer plugin is refused, kept and said (A3) ---\n");
+  {
+    /* A state written by a newer plugin (setup version 99), with a field this
+       one has never heard of and a shape it has not got. Until A3 it loaded:
+       the unknown field kept and written back, the shape read as nothing, and
+       the sound played at about -19 dB with no word to anyone. The page
+       refuses such a code (loadCode); the plugin now does as the page does:
+       it plays nothing of it, keeps the bytes so saving the project again
+       does not destroy them, and tells the face. The null is the same state
+       stamped with today's version, which loads and plays. */
+    juce::AudioBuffer<float> buf(2, block);
+    const auto stateWith = [](double v) {
+      scope::Json setup = scope::Json::object();
+      setup.set("v", scope::Json::number(v));
+      setup.set("shape", scope::Json::string(std::string_view("hyperwave")));
+      setup.set("futureField", scope::Json::number(7));
+      setup.set("pictureAmount", scope::Json::number(0));
+      return *scope::btoa(scope::jsonStringify(setup));
+    };
+    struct Opened { double heard = 0; std::string saved; int refused = 0; };
+    const auto open = [&](const std::string& state, bool chooseAfter) {
+      ScopeProcessor p;
+      p.setStateInformation(state.data(), static_cast<int>(state.size()));
+      p.prepareToPlay(rate, block);
+      Opened r;
+      for (int b = 0; b < 40; ++b) {
+        juce::MidiBuffer midi;
+        // Struck again after the sound is chosen: a note struck while refused is not kept for later.
+        if (b == 0 || b == 21) midi.addEvent(juce::MidiMessage::noteOn(1, 57, static_cast<juce::uint8>(100)), 0);
+        if (chooseAfter && b == 20) p.setCurrentProgram(1);
+        buf.clear();
+        p.processBlock(buf, midi);
+        if (b >= 30) for (int i = 0; i < block; ++i) r.heard += std::fabs(buf.getSample(0, i));
+      }
+      juce::MemoryBlock m;
+      p.getStateInformation(m);
+      r.saved.assign(static_cast<const char*>(m.getData()), m.getSize());
+      r.refused = p.pageState().refused;
+      return r;
+    };
+    const std::string newer = stateWith(99), today = stateWith(scope::kSetupVersion);
+    const Opened refused = open(newer, false), played = open(today, false), replaced = open(newer, true);
+    check("a state from a newer plugin plays nothing", refused.heard == 0, "heard " + num(refused.heard));
+    check("and saved again is the same bytes it was opened with", refused.saved == newer,
+          std::to_string(refused.saved.size()) + " bytes against " + std::to_string(newer.size()));
+    check("and the face is told which version it was", refused.refused == 99, std::to_string(refused.refused));
+    check("null: the same state at today's version loads and plays, and saves as this plugin writes it",
+          played.heard > 1 && played.saved != today && played.refused == 0,
+          "heard " + num(played.heard) + ", refused " + std::to_string(played.refused));
+    check("a sound chosen from the host's list replaces the refused one: it plays, and is what is saved",
+          replaced.heard > 1 && replaced.saved != newer && replaced.refused == 0,
+          "heard " + num(replaced.heard) + ", refused " + std::to_string(replaced.refused));
+
+    /* And the one rule for a missing version (setupFromSource): a setup
+       object written out, as SCOPE_PRESET takes one, with no version is in
+       today's names; one stamped is read as a code of that version, every
+       pass from there; one stamped newer is not read at all. Until A3 a
+       stamped object older than 17 had the 16 -> 17 pass alone, so a
+       version 2 full scale - a place in the table of nine - stayed a place,
+       read as decibels; the null is the same field with no version, kept. */
+    const auto fullScale = [&](const char* written) {
+      setenv("SCOPE_PRESET", written, 1);
+      ScopeProcessor p;
+      p.prepareToPlay(rate, block);
+      unsetenv("SCOPE_PRESET");
+      // The code as saved, read without decodeSetup, whose migration would read the stamp again.
+      struct { scope::Json setup; } d;
+      if (const auto text = scope::atob(scope::jsTrim(scope::utf8To16(p.pageState().code))))
+        if (auto parsed = scope::jsonParse(*text)) d.setup = std::move(*parsed);
+      const scope::Json* c = d.setup.type == scope::Json::Type::Object ? d.setup.get("c0s") : nullptr;
+      const bool future = d.setup.type == scope::Json::Type::Object && d.setup.get("futureField");
+      return std::make_pair(c && c->type == scope::Json::Type::Number ? c->n : -999.0, future);
+    };
+    const auto stamped = fullScale(R"({"v":2,"c0s":3})"), bare = fullScale(R"({"c0s":3})"),
+               ahead = fullScale(R"({"v":99,"futureField":7})"), aheadNull = fullScale(R"({"v":17,"futureField":7})");
+    check("a setup written out with a version is read as a code of that version: version 2's full scale, a place, becomes decibels",
+          stamped.first == scope::kFullScaleDb[3], num(stamped.first) + " dB");
+    check("null: with no version it is today's names, and the same number is kept as decibels", bare.first == 3, num(bare.first));
+    check("and one stamped newer than this plugin is not read: the plugin opens on its own sound, without the newer's field",
+          !ahead.second && aheadNull.second, std::string(ahead.second ? "kept" : "dropped") + "; at today's version "
+          + (aheadNull.second ? "kept" : "dropped"));
+  }
+
   std::printf("\n--- a steady block allocates nothing (G8) ---\n");
   {
     /* The processor as a host runs it, the whole block: the host's MIDI

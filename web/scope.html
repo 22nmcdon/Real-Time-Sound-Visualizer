@@ -10214,7 +10214,7 @@ syncMorphPanel();
    touchRoutings and saveFade ask it and run while the page is still
    starting. */
 // `loads`: how many of the plugin's changes were loads, as of the last state applied (hostPull).
-const hostSync = { on: false, site: false, seen: 0, loads: null, applying: false, routings: "", fade: "", drawn: "" };
+const hostSync = { on: false, site: false, seen: 0, loads: null, applying: false, routings: "", fade: "", drawn: "", newer: 0 };
 
 /* The sources Routings has silenced (G5a), and their routings, held aside:
    out of `state.modRoutings`, so the matrix, the fade, the events and the
@@ -26180,9 +26180,35 @@ async function toHost() {
 
 async function hostPull() {
   const s = await scopeHost.call("scopeState");
+  if (s) hostNewer(s.refused);
   if (!s || typeof s.code !== "string" || !(s.version > hostSync.seen)) return;
   if (typeof s.loads === "number" && s.loads === hostSync.loads && typeof s.moved === "string") hostMoveKnobs(s);
   else hostApply(s);
+}
+
+/* A project from a newer plugin, which the plugin keeps as it was saved and
+   does not play (A3): `refused` is its setup version. Said where the sound's
+   name is, in the header, and again each poll while it stands, since a
+   preset browsed in the meantime writes its own name there; and once in the
+   presets' note, as the page says of a newer code pasted (loadCode). A sound
+   chosen here or in the host ends it, and the name the page has comes back. */
+const NEWER_NAME = "Not played: a newer Scope's";
+function hostNewer(version) {
+  const v = Number(version);
+  if (!(v > 0)) {
+    if (hostSync.newer) { hostSync.newer = 0; setPresetValue(el.preset.value, presetEdited); }
+    return;
+  }
+  const said = "This project's sound is from a newer Scope (setup version " + v + "; this one reads up to "
+    + SETUP_VERSION + "). It is not played, and saving keeps it as it was: open the project with the newer"
+    + " plugin, or choose a sound here to replace it.";
+  if (hostSync.newer !== v) { hostSync.newer = v; sayPreset(said, "warn"); }
+  if (el.presetCurrent.textContent !== NEWER_NAME) {
+    el.presetCurrent.textContent = NEWER_NAME;
+    document.getElementById("presetLabel").textContent = "Project";
+    el.presetEdited.hidden = true;
+  }
+  el.preset.title = said;
 }
 
 // The knobs the host moved, and nothing else: each to its hand's value in the state.
