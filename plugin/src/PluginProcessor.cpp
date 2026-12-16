@@ -366,6 +366,10 @@ void ScopeProcessor::getStateInformation(juce::MemoryBlock& out) {
         decoded.setup.set("pluginWidth", scope::Json::number(static_cast<double>(knob(std::string_view("width"))->get())));
       // And the program's number (G8), which the instrument never sees, always: a project reopens showing it.
       decoded.setup.set("pluginProgram", scope::Json::number(static_cast<double>(program_.load())));
+      /* And which plugin wrote it (A3), always: the setup's own `v` says
+         what its fields mean, this says which build made them, for whoever
+         has to answer for a project later. Read by nothing on loading. */
+      decoded.setup.set("pluginVersion", scope::Json::string(std::string_view(SCOPE_PLUGIN_VERSION)));
       if (const auto encoded = scope::encodeSetup(decoded.setup)) code = *encoded;
     }
   }
@@ -441,6 +445,7 @@ void ScopeProcessor::setStateInformation(const void* data, int size) {
       program = static_cast<int>(saved->n);
     program_.store(program);
     setup.erase("pluginProgram");
+    setup.erase("pluginVersion");  // which plugin wrote it (A3): the project's record, nothing to play
   }
   scope::warmCycles(setup);  // here rather than as the audio thread loads it
   instrument_.warmRack(rate_.load(), setup);  // and the rack's banks (R4)

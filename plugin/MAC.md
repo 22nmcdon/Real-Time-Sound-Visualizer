@@ -119,8 +119,8 @@ xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/Scope.compone
 `Scope.app`, not for a plugin bundle, which is never opened from the Finder.
 If a load was refused, System Settings → Privacy & Security may offer *Open
 Anyway* once.) Signing with a Developer ID and notarising, so nobody has to
-do this, is stage 6's remaining work and needs the owner's Apple developer
-account.
+do this, is prepared since A3 and waits on the owner's Apple developer
+account: *Signing and notarising*, below.
 
 ## 5. auval
 
@@ -148,9 +148,13 @@ rm -f ~/Library/Caches/AudioUnitCache/com.apple.audiounits.cache
 
 and open Logic again. The cure that lasts is the rule in `PLAN.md`
 ("Releasing"): every build handed over raises the version, which is what
-tells Logic to look again. This one is **0.3.0** (22 Nov; 0.2.0 was 19 Nov,
+tells Logic to look again. This one is **0.3.1** (A3, 16 Dec: the release
+blockers' fixes, nothing a host's lists show; 0.3.0 was 22 Nov, 0.2.0 19 Nov,
 before LFO 1 rate joined the host's knobs), which the Plug-in Manager shows
-beside Scope: an older number there is an old build or an old cache.
+beside Scope: an older number there is an old build or an old cache. Since
+A3 the shell test fails if what a host can see changes and the number does
+not (`plugin/host-face.txt`), and every state the plugin saves says which
+version wrote it (`pluginVersion`).
 
 Then, on a new **Software Instrument** track, instrument slot → *AU
 Instruments → Real-Time Sound Visualizer → Scope*. What to try, roughly in
@@ -289,6 +293,120 @@ and no setup's: a preset or the morph never moves them, the project does.
     the microphone permission, with its own words, and the plugin gets
     audio only through its buses.
 
+## 7. Before a release: the Logic checklist
+
+Written for A3 (16 Dec), the last of the review's release blockers: what the
+owner runs by hand in Logic before a build goes to anyone else. Each step
+names what to see; write down what was seen wherever it differs, with the
+version the Plug-in Manager shows. Step 6 above is the first look; this is
+the list to pass.
+
+1. **The version and auval.** The Plug-in Manager shows Scope at the version
+   in `plugin/CMakeLists.txt`, *successfully validated*. Then
+   `auval -strict -v aumu Scop Rtsv`, which ends "AU VALIDATION SUCCEEDED".
+   For a build from *Sign and notarise the plugin for macOS* (below):
+   `xcrun stapler validate` and `codesign --verify --strict -vv` on each
+   installed bundle, and the downloaded bundle loads in Logic with no `xattr`
+   step.
+2. **Load, save and reopen a project.** A new project, Scope on a software
+   instrument track. Choose a bank sound from Logic's settings menu; then on
+   the face turn a knob, change a menu (Play's filter type), press Two hands
+   and one section's link, drag a point on Play's Amp figure, move a
+   modulation depth, and set Output to about half. Play a chord and listen.
+   Save, quit Logic, open the project: the same sound, the face at the same
+   size, the same Output, the program's name where it was, and every one of
+   those edits as it was. **Save As** under a new name and open that: the
+   same again. And a project saved with 0.3.0 or earlier (keep one from
+   before this build) opens here sounding as it did there.
+3. **Automation of each of the eighteen parameters.** For each one in the
+   table in step 6 above, in the track's automation lane: draw a ramp from
+   bottom to top over four bars and play it with a chord held, the face
+   open. At every step of the ramp the sound changes (a control must change
+   the sound at every step of its travel) and the face's knob follows. Close
+   the face and play it again: the same sound. Then write it: Latch, drag the
+   knob on the face, stop; the lane holds the drag. Write down any of the
+   eighteen that steps, clicks, zippers or lags behind the face. Output and
+   Width are heard but are no setup's: a bank sound chosen after them leaves
+   them where they are.
+4. **A project from a newer plugin is refused** (A3). Make the two test
+   presets with `python3 plugin/tools/newer_project_presets.py` (it writes
+   them into Logic's preset folder for Scope), then in the plugin window's
+   settings menu choose **A3 newer project (v99)**. Scope is silent with a
+   chord held, and the face's header reads *Not played: a newer Scope's*;
+   pointing at it names setup version 99 and says saving keeps it. Save the
+   project, quit, open it: still refused and silent (the bytes were kept).
+   Choose **A3 same project at today's version (v17)**: it plays. Choose a
+   bank sound: it plays, and the header shows its name. If the two presets
+   do not appear in the menu, write that down; the shell test holds the same
+   steps on Linux.
+5. **Two instances at once.** Two tracks with Scope, both faces open, one in
+   Paint, different sounds, both playing. Each keeps its own sound, picture
+   and knobs; automation on one moves nothing on the other; write down
+   Logic's CPU meter for each. Save and reopen: both as they were.
+6. **Sample-rate changes.** Logic → Settings → Audio → Sample Rate at 44.1,
+   48 and 96 kHz, each with a chord held and the face open; then a project
+   saved at 48 kHz reopened at 96. A3 reads 220 Hz in the face at every rate,
+   the sound carries on after the change, the knobs stay where they were and
+   the picture draws at the new rate. Then the I/O buffer from 32 to 1024
+   samples: no change in the sound.
+7. **A bounce matches playback.** A four-bar region with Cutoff automated,
+   on a sound that uses the delay and an LFO. Bounce it offline (*File →
+   Bounce → Project or Section*, Offline on), and again in real time (Offline
+   off). Put the two on two audio tracks, one with its phase inverted (the
+   Gain plugin's *Invert phase*), and play them together: silence, or under
+   -90 dB on the meter. The same against a third bounce at a 1024-sample
+   buffer. And a Paint project with Scan up bounced offline sounds as it
+   played.
+8. **Undo, focus and the standalone**: items 5 and 14 of step 6 above, once.
+
+What to bring back: each step, passed or what was seen, and for a failure
+the whole of what *If something fails* asks for.
+
+## Signing and notarising
+
+`.github/workflows/mac-release.yml` signs the AU and the VST3 with a
+Developer ID, has Apple notarise them and staples the ticket to each, so a
+download loads with no `xattr` step. It runs on a tag `plugin-vX.Y.Z`, on a
+push to `main` and by hand, and is **skipped** - a notice, never a failure -
+until the repository has all six secrets below. What the owner makes, once
+(none of it goes in chat or in the repository; the secrets live in GitHub
+only):
+
+1. In the Apple Developer account (developer.apple.com → Certificates, IDs &
+   Profiles → Certificates → +): a **Developer ID Application** certificate,
+   from a signing request made in the Mac's Keychain Access (*Certificate
+   Assistant → Request a Certificate From a Certificate Authority*, saved to
+   disk). Download it and open it, which puts it in the login keychain.
+2. In Keychain Access, *My Certificates*: that certificate with its private
+   key, right-click → *Export* as a `.p12`, with a password.
+3. `base64 -i Certificates.p12 | pbcopy`, which puts it on the clipboard as
+   base64.
+4. At account.apple.com → Sign-In and Security → *App-Specific Passwords*:
+   one, named for this repository.
+5. The team id: developer.apple.com → Account → Membership details, ten
+   characters.
+6. In GitHub, the repository's *Settings → Secrets and variables → Actions →
+   New repository secret*, six:
+
+   | Secret | What goes in it |
+   |---|---|
+   | `MACOS_CERTIFICATE_P12` | the base64 from step 3 |
+   | `MACOS_CERTIFICATE_PASSWORD` | the `.p12`'s password from step 2 |
+   | `MACOS_SIGNING_IDENTITY` | the certificate's name as Keychain Access shows it: `Developer ID Application: Your Name (TEAMID)` |
+   | `APPLE_ID` | the Apple Account's email |
+   | `APPLE_TEAM_ID` | the team id from step 5 |
+   | `APPLE_APP_PASSWORD` | the app-specific password from step 4 |
+
+Then *Actions → Sign and notarise the plugin for macOS → Run workflow*. Run
+by hand or on `main`, it builds a candidate named for the version and the
+commit; a release is a tag, `git tag plugin-v0.3.1 <commit>` pushed. It fails
+before building if the tag and `project(VERSION)` disagree, if
+`plugin/host-face.txt` was written at another version, or, for a candidate,
+if that version was already released from another commit: the stale number
+`PLAN.md`'s "Releasing" forbids. A refusal from Apple prints its log in full.
+Not prepared: an installer package (`.pkg`) that puts the bundles in place,
+which a release to anyone but the owner will want, and Windows signing.
+
 ## What only the Mac can answer
 
 The preparation was written and checked on Linux; these were not, and could
@@ -302,6 +420,9 @@ not be, and each is a question for the day:
   (`core/include/scope/chars.h`). If the compiler still calls it unavailable,
   the target did not reach the compile (check the configure was fresh: the
   architectures and target are cache variables, read once).
+- **The Developer ID signature, notarisation and stapling** (A3): the
+  workflow was written and its version check run on Linux; it has never run,
+  as it needs the owner's secrets.
 - **auval** on the owner's Mac. On the GitHub runner (macOS 15) the first
   build passed everything but "parameters retain value across reset and
   initialization", which was a real bug - prepare threw away the host's

@@ -3,6 +3,8 @@
 // carrying what was played. It prints PASS and FAIL lines in the house
 // format and exits non-zero on a failure, like the web suite.
 #include <chrono>
+#include <sstream>
+#include <fstream>
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -3867,6 +3869,109 @@ int main() {
     check("and one stamped newer than this plugin is not read: the plugin opens on its own sound, without the newer's field",
           !ahead.second && aheadNull.second, std::string(ahead.second ? "kept" : "dropped") + "; at today's version "
           + (aheadNull.second ? "kept" : "dropped"));
+  }
+
+  std::printf("\n--- the version: what a host can see moves with it, and a state says which plugin wrote it (A3) ---\n");
+  {
+    juce::AudioBuffer<float> buf(2, block);
+    juce::MidiBuffer none;
+    ScopeProcessor p;
+    p.prepareToPlay(rate, block);
+    p.processBlock(buf, none);
+    juce::MemoryBlock m;
+    p.getStateInformation(m);
+    const auto raw = [](const std::string& code) {
+      scope::Json setup;
+      if (const auto text = scope::atob(scope::jsTrim(scope::utf8To16(code))))
+        if (auto parsed = scope::jsonParse(*text)) setup = std::move(*parsed);
+      return setup;
+    };
+    const scope::Json saved = raw(std::string(static_cast<const char*>(m.getData()), m.getSize()));
+    const scope::Json* by = saved.type == scope::Json::Type::Object ? saved.get("pluginVersion") : nullptr;
+    const std::string wrote = by && by->type == scope::Json::Type::String ? scope::utf16To8(by->s) : std::string("none");
+    check("a saved state says which plugin wrote it", wrote == SCOPE_PLUGIN_VERSION, wrote + ", this plugin " + SCOPE_PLUGIN_VERSION);
+    ScopeProcessor q;
+    q.setStateInformation(m.getData(), static_cast<int>(m.getSize()));
+    q.prepareToPlay(rate, block);
+    const scope::Json opened = raw(q.pageState().code);
+    check("and the instrument it opens in is not handed it: it is the project's record, not the sound's",
+          opened.type == scope::Json::Type::Object && !opened.get("pluginVersion"));
+
+    /* What a host can see of the plugin - its name, MIDI, buses, the
+       parameters with their groups, names, version hints, ranges and laws,
+       and the programs - as text, held to plugin/host-face.txt as written at
+       this version. Logic caches all of it by the version (PLAN.md,
+       "Releasing"), so a change to any of it under the same number is shown
+       to Logic as the old plugin. Changed with the version raised, the file
+       is written again: SCOPE_WRITE_HOST_FACE=1 when the shell test runs. */
+    const auto face = [](ScopeProcessor& x) {
+      std::string out;
+      const auto line = [&](const std::string& t) { out += t + "\n"; };
+      line("name " + x.getName().toStdString());
+      line(std::string("midi in ") + (x.acceptsMidi() ? "yes" : "no") + ", out " + (x.producesMidi() ? "yes" : "no"));
+      for (const bool in : { true, false })
+        for (int b = 0; b < x.getBusCount(in); ++b) {
+          const auto* bus = x.getBus(in, b);
+          line(std::string(in ? "input " : "output ") + bus->getName().toStdString() + " "
+               + bus->getDefaultLayout().getDescription().toStdString() + (bus->isEnabledByDefault() ? "" : ", off at first"));
+        }
+      for (const auto* g : x.getParameterTree().getSubgroups(false)) {
+        line("group " + g->getID().toStdString() + " " + g->getName().toStdString());
+        for (auto* param : g->getParameters(false)) {
+          const auto* r = dynamic_cast<juce::RangedAudioParameter*>(param);
+          if (!r) { line("  parameter (not ranged) " + param->getName(100).toStdString()); continue; }
+          const auto& nr = r->getNormalisableRange();
+          std::string law;
+          for (const float u : { 0.0f, 0.25f, 0.5f, 0.75f, 1.0f }) law += " " + exact(r->convertFrom0to1(u));
+          line("  parameter " + r->getParameterID().toStdString() + " '" + r->getName(100).toStdString() + "' since "
+               + std::to_string(r->getVersionHint()) + ", " + exact(nr.start) + " to " + exact(nr.end) + " by " + exact(nr.interval)
+               + ", default " + exact(r->convertFrom0to1(r->getDefaultValue())) + ", at its quarters" + law);
+        }
+      }
+      line("programs " + std::to_string(x.getNumPrograms()));
+      for (int i = 0; i < x.getNumPrograms(); ++i) line("  " + x.getProgramName(i).toStdString());
+      return out;
+    };
+    const std::string seen = face(p);
+    std::string kept, keptVersion;
+    {
+      std::ifstream file(SCOPE_HOST_FACE);
+      std::string first;
+      std::getline(file, first);
+      if (first.rfind("version ", 0) == 0) keptVersion = first.substr(8);
+      std::stringstream rest;
+      rest << file.rdbuf();
+      kept = rest.str();
+    }
+    if (std::getenv("SCOPE_WRITE_HOST_FACE")) {
+      std::ofstream file(SCOPE_HOST_FACE);
+      file << "version " << SCOPE_PLUGIN_VERSION << "\n" << seen;
+      kept = seen;
+      keptVersion = SCOPE_PLUGIN_VERSION;
+      std::printf("  (wrote %s at version %s)\n", SCOPE_HOST_FACE, SCOPE_PLUGIN_VERSION);
+    }
+    const auto firstDifference = [](const std::string& a, const std::string& b) {
+      std::stringstream x(a), y(b);
+      std::string l, r;
+      while (true) {
+        const bool more = static_cast<bool>(std::getline(x, l)), moreR = static_cast<bool>(std::getline(y, r));
+        if (!more && !moreR) return std::string("none");
+        if (!more || !moreR || l != r) return "'" + (more ? l : std::string("(end)")) + "' where the file has '" + (moreR ? r : std::string("(end)")) + "'";
+      }
+    };
+    const bool same = seen == kept;
+    check("what a host can see is what plugin/host-face.txt says it was at this version",
+          same && keptVersion == SCOPE_PLUGIN_VERSION,
+          same && keptVersion == SCOPE_PLUGIN_VERSION ? std::string("version ") + SCOPE_PLUGIN_VERSION
+          : !same && keptVersion == SCOPE_PLUGIN_VERSION
+              ? "changed without the version: raise project(VERSION) in plugin/CMakeLists.txt, then run with SCOPE_WRITE_HOST_FACE=1; "
+                + firstDifference(seen, kept)
+              : "the file is version " + keptVersion + " and the plugin " + SCOPE_PLUGIN_VERSION
+                + ": run with SCOPE_WRITE_HOST_FACE=1 to write it at this one");
+    // The null: one parameter renamed is told from the file.
+    std::string renamed = seen;
+    if (const auto at = renamed.find("'Picture'"); at != std::string::npos) renamed.replace(at, 9, "'Pictures'");
+    check("null: a parameter renamed reads as a change", renamed != seen && renamed != kept, firstDifference(renamed, kept));
   }
 
   std::printf("\n--- a steady block allocates nothing (G8) ---\n");
