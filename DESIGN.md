@@ -202,7 +202,7 @@ The header comment of `scope.html` says it: the screen is the sheet, the graticu
 ruling on it, and the traces are what is written. Two consequences follow, both product:
 
 - **The screen fills the window** on a desktop, and nothing scrolls - not the page and not
-  a Bench tab (CLAUDE.md, *Layout decisions already made*). The jazz and guitar apps are
+  a Bench tab (`web/docs/decisions/face.md`). The jazz and guitar apps are
   scrolling documents; an instrument is not.
 - **There is one light.** The jazz app's second light exists because solo practice is a
   different activity from chord practice. Nothing an oscilloscope does is a different
@@ -295,7 +295,10 @@ anywhere on the scale, are product.
 ## 12. Controls
 
 - **Knobs**: every control on the Bench, ported from the owner's Headroom. A cell read
-  down: the setting in 11px tabular charcoal, a 36px face, the name in 10px `--text-soft`.
+  down: the setting in 11px tabular charcoal, the face, the name in `--text-soft`. The face is 36px
+  and the name 10px on the Picture strip; on the Bench the face is 28px and the name 9.5px, 22px and
+  8.5px on a compact face (under 1100 wide or 860 tall), and the Generator's row, the modulation cards' editors
+  and Play's envelope knobs are smaller again (26 to 19px), measured on 16 Dec.
   The face is a 3px ring through 270 degrees from the bottom left - `--line` for the track,
   `--blush-deep` for how far it is turned, charcoal under the pointer as the thumb went -
   started from the top for a control either side of nought; eleven ticks, every fifth
@@ -331,10 +334,13 @@ anywhere on the scale, are product.
 ## 13. Layout
 
 The brand's layout is a page; this is an instrument, so most of it is product. The
-decisions, and the failures each one replaced, are in CLAUDE.md under *Layout decisions
-already made*, and are not repeated here. In outline: a top bar, the screen, and a dock;
-the Bench as four tabs along the loop and a drawer of four, with a 160px rail and a 318px side column built from real
-column elements; a Sources tab showing one family at a time; every section with one home.
+decisions, and the failures each one replaced, are in `web/docs/decisions/` (listed in CLAUDE.md under
+*Layout decisions already made*), and are not repeated here. In outline: a top bar, the screen, and a dock;
+the screen on the left; the Bench in the right column as three tabs along the loop - Play, Ink,
+Space & Memory - each a card across the top with a line of what its stage is doing, and its
+body built from real column elements; the four modulation cards in a row across the window; the
+Picture section along the bottom; every section with one home. There is no drawer and no Sources
+tab: the drawer's Sources went in F4 (`web/docs/decisions/face.md`).
 
 Breakpoints beyond the brand's 760px, each added where something collided:
 
