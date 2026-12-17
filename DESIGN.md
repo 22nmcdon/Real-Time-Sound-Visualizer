@@ -370,7 +370,10 @@ studio that is offline is exactly the webview the font rule is written for.
 
 Writing this document found eleven places where the page or the (since retired) desktop build departed
 from the brand. Eight were fixed. Three stay, as decisions rather than oversights, and
-are written down here and where they are set, so that nobody fixes them back by accident.
+are written down here and where they are set, so that nobody fixes them back by accident. A fourth,
+the ampersands, was found by the review of 10 Dec and kept by the owner on 17 Dec. The 10 Dec
+review also found the face's section titles at 10px against the eyebrow's 11px; the owner chose
+the brand's 11px (17 Dec), a change to the face that batch B1 makes, so it is not recorded here.
 
 ### Staying, on purpose
 
@@ -379,6 +382,7 @@ are written down here and where they are set, so that nobody fixes them back by 
 | `--max` | `1080px` | `1180px`. A preference, not a need: the screen is what is read, and on a wide window it is a tenth bigger. `fittest.py` passes at 1080 too, so this is the only cost-free one to reverse - one line. |
 | `.run-btn` | A filled button is an action, square; a state is an outlined pill | A filled pill while running, outlined in rust when stopped. Running is a state you are in, so it is a pill, and the one pill that is filled, because a running scope is what has to be seen from across the room. |
 | Rust | A problem; outside; armed | Clipping, a level over and an input that would not open are problems. A stopped or muted scope is the brand's armed - a state to be seen from across the room. A tuner's sharp or flat is the jazz app's "outside, never wrong". A drawbar's brown is a drawing of a Hammond's drawbars, as the guitar app's rosewood is of a neck. Free run is none of these, and stays `--unresolved`. |
+| Ampersands | Labels use middots; ampersands do not appear (section 8) | Two section names keep theirs: *Space & Memory* and *Scope & measure* (the owner, 17 Dec, after the 10 Dec review found them). Each names one place that holds two things that belong together - the rack's space and the screen's memory, the scope's view and what it measures - and an ampersand reads as one name where a middot would read as two choices. Nothing new takes one. |
 
 ### Fixed
 
