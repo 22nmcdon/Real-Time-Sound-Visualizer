@@ -22,10 +22,12 @@
 // host's MIDI, handed to the instrument byte for byte at its sample, and its
 // MIDI out, which gets what the page would send to a port - the arpeggio's
 // steps and the score's notes - each at the
-// sample of what sent it; the host's transport; eight parameters, each one
-// of the panel's sliders; the page's commands, queued under a lock for the
-// top of the next block; and the state, saved as a setup code - the setup it
-// was loaded with, the hands on it since, and the controllers it has learned.
+// sample of what sent it; the host's transport; eighteen parameters
+// (kKnobs), each one of the panel's sliders, in four groups; the page's
+// commands, queued under a lock for the top of the next block; and the
+// state, saved as a plain setup code - the setup it was loaded with and the
+// hands on it since folded into one (17 Dec), with the controllers it has
+// learned. A project saved before the fold, setup and hands, still loads.
 class ScopeProcessor final : public juce::AudioProcessor, private juce::Timer {
  public:
   ScopeProcessor();

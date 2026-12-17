@@ -814,8 +814,9 @@ class Instrument {
     return code ? *code : std::string();
   }
   /* The same before it is encoded, which is all of it the audio thread
-     makes: the plugin's publish copies this and its message thread encodes
-     it (the outside review, 17 Nov - encoding on every block that changed
+     makes: the plugin's publish hands over its parts (A3) and whichever
+     reader asks - the page, or the host's save - builds and encodes it (the
+     outside review, 17 Nov - encoding on every block that changed
      anything was 48 us on a bank preset, and milliseconds once the hands had
      grown). */
   Json stateSetup() const {

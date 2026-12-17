@@ -19,8 +19,10 @@ ScopeProcessor::ScopeProcessor()
      that needs them is queued (the free rack's R4, Instrument::warmRack, each instance into its own store): the audio
      thread that applies a setup or a rack edit takes them and makes nothing. */
   instrument_.warmsItself = false;
-  /* Two groups, so a host that shows them - most do, as folders or
-     sections - puts the morph apart from the bank it plays with. */
+  /* Four groups, so a host that shows them - most do, as folders or
+     sections - puts the morph apart from the bank it plays with. The first
+     two came first; the two after, the amp envelope's and LFO 1's, are
+     appended so no index before them moves. */
   auto main = std::make_unique<juce::AudioProcessorParameterGroup>("loop", "Instrument", "|");
   auto setups = std::make_unique<juce::AudioProcessorParameterGroup>("setups", "Setups", "|");
   /* And the amp envelope's two (18 Nov), a group after the Setups: a host
@@ -326,8 +328,11 @@ void ScopeProcessor::publish(bool wait) {
    A state handed over and not yet loaded is the state: saved before the first
    block - a frozen or inactive track, a closed device - this used to write
    nothing, and the project reopened on the opening sound. Otherwise the code
-   the audio thread last published, which is at most a block behind and is
-   what the page reads too. It used to encode the instrument here, holding the
+   the audio thread last published, which is what the page reads too. While
+   blocks run it is at most a block behind; when they stop - a stopped
+   transport some hosts stop processing for, a bypassed or suspended track -
+   it is the last block's, and a command the page sent since waits in the
+   queue for the next block, unsaved. It used to encode the instrument here, holding the
    lock processBlock only tries for, and every block that found it held came
    out silent with its MIDI dropped; hosts save for autosave and undo, and a
    lost note-off stuck the note (6 Nov). */
