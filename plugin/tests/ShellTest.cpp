@@ -3244,10 +3244,18 @@ int main() {
     flicking.prepareToPlay(rate, block);
     flicking.pageSetup(*scope::encodeSetup(scope::findPreset("Bass under the pad")->setup));
     playBlocks(flicking, 4);
+    /* The size to hold to is taken after the first flick (the fold, 17 Dec):
+       the plugin saves a preset with no hands as it came, a code of its own
+       fields only, and the first hand turns the save into the whole setup
+       folded, which is larger once. What 2,000 more presses must not do is
+       grow it. The owner agreed the baseline's move, with the bound kept,
+       in the fold's session (17 Dec). */
+    flicking.pageClick("editHandB");
+    playBlocks(flicking, 1);
     juce::MemoryBlock flickedFrom;
     flicking.getStateInformation(flickedFrom);
     std::vector<double> took;
-    for (int k = 0; k < 2001; ++k) {
+    for (int k = 1; k < 2001; ++k) {
       flicking.pageClick(k % 2 == 0 ? "editHandB" : "editHandA");
       const auto t0 = std::chrono::steady_clock::now();
       playBlocks(flicking, 1);
@@ -4778,9 +4786,12 @@ int main() {
       juce::MemoryBlock saved;
       learner.getStateInformation(saved);
       const auto decoded = scope::decodeSetup(std::string_view(static_cast<const char*>(saved.getData()), saved.getSize()));
-      if (const auto* hands = decoded.setup.get(u"pluginHands"); hands && hands->type == scope::Json::Type::Array)
-        for (const auto& h : hands->a)
-          if (h.type == scope::Json::Type::Array && h.a.size() == 3 && h.a[1].s == u"splitAt" && h.a[2].s == u"55") out.kept = true;
+      /* The point is the project's splitAt field: the plugin saves the setup
+         its hands amount to (the fold, 17 Dec), so the hand that set it is
+         folded in. Until the fold this looked for the splitAt hand; the
+         owner agreed the change in the fold's session (17 Dec). */
+      if (const auto* at = decoded.setup.get(u"splitAt"))
+        out.kept = (at->type == scope::Json::Type::Number && at->n == 55) || (at->type == scope::Json::Type::String && at->s == u"55");
       owned->setVisible(false);
       juce::MessageManager::getInstance()->runDispatchLoopUntil(300);
       owned.reset();

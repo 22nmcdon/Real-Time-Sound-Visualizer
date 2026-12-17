@@ -2835,8 +2835,9 @@ changed: the shell test's saver on another thread went from 45,750 saves to
 Three things more beside the setup than the format named, each found by the
 round trip, each read back before any hand by the core (`Instrument::load`)
 and the face (`hostOwnFrom`), and each additive - a state without it opens as
-the setup alone says. **These wait on the owner's word, since the format was
-approved with two.**
+the setup alone says. The format was approved with two; the owner approved
+`pluginOwn` and `pluginMorphAt` on 17 Dec, in the fold's session, with the
+two shell-test checks below changed to read the folded format.
 - `pluginOwn`, the sections and further modules the upper hand has its own
   of. A setup says so only by carrying B's fields, and restore links every
   section whose two hands are equal (`linksSettle`): a section unlinked and
@@ -2871,6 +2872,18 @@ three places, B through its rounded inverse, and the links, the morph's
 point and the fade not read back - each seen in some of 180 states. The
 shell test checks that what the plugin saves of each old project is folded,
 at today's version, and saved again the same bytes.
+
+Two shell-test checks read the old format and were changed with the owner's
+word (17 Dec). The split point armed on the face is looked for as the saved
+`splitAt` field, where it looked for the hand that set it; its null, the
+fold not writing the field, fails it. And the 2,001 flicks between the hands
+take the state's size to hold to after the first flick, not before: a
+preset with no hands is saved as it came, a short code, and the first hand
+makes the save the whole setup folded (696 bytes, then 1,326). The bound,
+64 bytes over that, is the same; its null, the presses not compacted and
+the save not folded, takes the state from 742 bytes to 48,742 and fails it.
+Folded, the hands cannot grow the save at all, so the check now guards the
+fold as much as the compaction.
 
 Known limits. The lag's switch is written as the view holds it, off while
 Mid/Side is on, so the face shows it off after reopening where the hands
