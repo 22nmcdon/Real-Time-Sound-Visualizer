@@ -2305,7 +2305,9 @@ caught, one - the number left unclamped - only once the agreement check
 was there, since nothing the morph or a refresher hands it is ever out of
 range.
 
-What still allocates on the audio thread: a host parameter's move is kept
+(A3, 16 Dec, took the hands and the state's publishing off the audio
+thread's allocator: "A3: the release blockers", below.) What still allocated
+on the audio thread then: a host parameter's move is kept
 as a hand for the saved state, and a block that changed anything encodes
 the whole state at its end for the page (`publish`) - the state's
 bookkeeping, which needs either the state double-buffered or its encoding
@@ -2673,6 +2675,177 @@ different number and move only when a parameter arrives.
 0.2.0 (19 Nov) went out without LFO 1 rate, which joined the host's knobs
 that evening; 0.3.0 (22 Nov) is the first number with all eighteen, raised for
 the owner's first build on the Mac.
+
+**Held since A3 (16 Dec).** `plugin/host-face.txt` is what a host can see -
+the name, MIDI, the buses, every parameter's group, id, name, version hint,
+range, step, default and law, the programs - as written at a version, and
+the shell test fails when that changes and the version does not ("changed
+without the version: raise project(VERSION)"), or when the version moved and
+the file was not written again (`SCOPE_WRITE_HOST_FACE=1` writes it). A
+release is a tag `plugin-vX.Y.Z`; the signing workflow
+(`.github/workflows/mac-release.yml`, `MAC.md` "Signing and notarising")
+refuses a tag that is not `project(VERSION)`, a `host-face.txt` at another
+version, and a candidate whose version was already released from another
+commit. Every state the plugin saves carries `pluginVersion`, the build that
+wrote it; the setup's `v` says what its fields mean, this says who to ask.
+0.3.1 (16 Dec) is A3's: fixes only, nothing a host's lists show.
+
+## A3: the release blockers (16 Dec)
+
+The independent review of 10 Dec found what stood between the plugin and a
+release, and the owner agreed: allocation on the audio thread, newer setups
+loading silently, the plugin's saved state as a replay log, notarisation and
+versioning, and the Logic checklist. New features were frozen until they
+are fixed. None of A3 changes the sound; the core's recordings did not move.
+
+**Allocation on the audio thread.** A host automating a parameter cost three
+or four allocations a parameter a block, counted the plain way, and 26 to 80
+counted every way (aligned, nothrow and array news, malloc); a page edit
+about 85. Each hand was a JSON tree made on the audio thread, and every
+block that changed anything copied the whole setup for the page and freed
+the last copy there. Now a hand is a fixed record (`Instrument::Hand`): its
+key and id in fixed text, a slider's value as its number (written as the
+browser writes it only when the state is read), a menu's pick as text, and
+a value a command brought - a switch, a text box, the routings, the fade - by
+the command's own pointer, made on the message thread. The setup loaded is
+shared by pointer and made again only when it changes. The audio thread
+publishes the parts into lists whose room the processor made once
+(`publishParts`); the reader - the page's poll, the host's save - makes the
+setup of them and encodes it, and lets go of trees under the lock the audio
+thread only tries for, so the audio thread is never the last owner of a
+tree; one no hand holds any more is handed to the reader to free. Spent
+commands go back to the message thread, and a page slider's text is read to
+its number where its command is made (`sliderTextNumber`, the slider's own
+rule, so `setRange` and `setRangeNumber` agree by construction). The shell
+test counts every route on the processor's whole block: each of the eighteen
+parameters automated alone and together, the page's slider, menu and
+switch, no allocation and no free; the null is a preset loaded from the
+page, and the counter's own null sees each route the plain count missed.
+Two older checks had a host moving a parameter every block as their null -
+the shell test's steady blocks and the core's `block_alloc_cpp` - and so were
+asserting the fault; with the owner's word (16 Dec) the automated run is one
+of the steady ones in both, seen red against the core of before A3 (1600
+allocations in the host's 400 blocks), and the making is the core's null.
+
+What still allocates on the audio thread, by design: a load (a preset, a
+code, a state, a program), and an edit to the routings, the rack's modules
+or a drawing. Each makes or reshapes what plays - the matrix's routes, a
+module, a cycle's tables - and happens by hand, not at a host's block rate;
+moving them off the audio thread needs the instrument double-buffered, which
+is the size of a stage. And the site's worklet still encodes the whole state
+inside `process()` on every block that changed anything (`brain_state`):
+answering the page's poll on request instead was built, and turned
+layerplanetest's "had not before the press" red, which relies on the state
+lagging a block behind what was sent. Reverted; the owner agreed (16 Dec)
+that the lag is incidental, not behaviour anyone wants, and that the change
+is its own small piece after A3 lands, the check's premise changed with it.
+
+**Newer setups.** `setupIsNewer` (setup.h) is the page's rule: a version past
+this one's. The plugin keeps such a state's bytes and saves them back
+unchanged, plays nothing (silent rather than the sound it had: a project
+that opens on another sound, bounced unheard, is the worse failure), and
+tells the face, whose header says *Not played: a newer Scope's* with the
+version. A sound chosen - a program, the page's preset or code, another
+state - ends it; a knob does not. A missing `v` is one rule, decided by what
+the bytes are (`setupFromSource` has it at length): a code with none predates
+the stamp and is version 1; a setup object written in the source - the
+bank, the corpus, a test - is today's names. The other way was rejected: it
+would read a real code from before the stamp in today's units.
+
+**The plugin's state: the format decided, the fold not yet built.** Until
+A3 a saved state is a setup code (the setup loaded, stamped `v`) with
+`pluginHands`, every hand on it since it was loaded, in order, replayed on
+loading - and beside it `pluginWindow`, `pluginOutput`, `pluginWidth`,
+`pluginProgram`, `pluginInput`, `pluginBands` (and, from before 3b,
+`pluginSliders`), and since A3 `pluginVersion`. The hands are in the
+controls' units and are not migrated, so a pass that changes a field's
+meaning would replay old units over the migrated setup: R2's renaming of the
+rack's controls had to be patched into the replay (`rackControlRenamed`)
+after the fact.
+
+The format chosen, which is irreversible once people have projects: **a
+plain setup code at `kSetupVersion`, every hand folded in, no
+`pluginHands`**; the fields beside it as they are; and two more beside it,
+since no setup carries them - `pluginFade`, the fade's envelopes, and
+`pluginEdit`, the hand the face edits. A state with `pluginHands` is the old
+format and is read as it always was, forever: restored and replayed, then
+saved in the new form. The fold is made by the core writing its own setup -
+the page's `snapshot()` ported, as `restore` was, and held to it by the
+restore parity harness over the bank, random setups and the parity hands -
+on the reader's thread, from the published parts loaded into a scratch
+instrument, so the audio thread does nothing new.
+
+**The fold must be lossless, and the page's snapshot is not.** Found while
+reading it for the port: `snapshot()` writes routing depths to three places
+(`encodeRoutings`, `toFixed(3)`) and most module and plane fields to whole
+percents (`Math.round(x * 100)`), where the plugin's hands keep every digit
+of a depth (`r` hands, by design since 3b) and a host's Plane amount moves in
+halves of a percent. A fold in the page's grammar would round those and
+change the sound of the projects it saved. So the core's writer is the page's
+fields at full precision - which `restore` reads as it reads any number -
+and its proof is the round trip, not agreement with the page's own text:
+every fixture and every random sequence of hands, folded, saved and
+reopened, plays the same samples as the hands replayed. Agreement with the
+page holds only where the page is exact (menus, switches, whole-number
+sliders), and a parity check that compared the two would have to know that.
+
+Rejected: the hands versioned and migrated by each pass, which leaves every
+future pass to remember them (R2 shows they get forgotten); the hands folded
+as JSON without the instrument, which cannot be done, as a press's effect -
+a link copying one hand into the other, Editing choosing where later hands
+go - is its handler's and no field's; the face folding them, since a host
+saves most often with the face closed; and folding on the audio thread at a
+save, which would allocate there.
+
+Built in A3: the test that holds the change, written first.
+`plugin/tests/states/` has three states saved by the plugin before A3 with
+hands of every kind in them, and what each played; the shell test opens
+each, plays four notes and holds every sample's hash, then saves it again
+and reopens it in a fresh plugin, which must play the same samples. A
+loader that drops the hands turns it red. Not built: the core's own
+snapshot, which is stage-sized - `restoreSetup` is 712 lines of handlers
+and its inverse some three hundred fields with a parity proof - and, rushed
+at the end of a batch, would be the one piece of A3 that cannot be taken
+back. Until it is built the plugin saves the old format, which the decision
+above keeps readable forever anyway.
+
+**Defaults frozen per version (built 16 Dec, with the owner's word).** A
+code stores what differs from the defaults (encodeSetup), so a default
+changed in a later version would silently change every saved sound that
+relied on the old one. `core/include/scope/defaults_frozen.h`, written by
+`write_schema.py`, holds each version's defaults from 17 on - every setup
+field's and every rack type's parameters' - one row a version, added while
+it is the setup's version and never changed after: the script refuses to
+write a frozen row over, naming the fields, and says to step the version.
+`migrateSetup`, once a code is in its version's names (17's for anything
+older), writes in the default it was saved under of every field it does not
+name whose default differs today (`fillFrozenDefaults`), `rack` first and
+then each of its modules' parameters; the passes from 18 on go below that
+line, each reading a complete code. Versions before 17 are read by 17's, as
+they always were: their defaults are history the repository has, and nothing
+has been lost by them yet. Today it does nothing, there being one version.
+
+Taken the other way and rejected: writing every default into every code at
+encode, which needs nothing frozen but makes every code carry three hundred
+fields, every preset and test fixture change, and leaves the codes already
+saved unprotected; and freezing the rules (menus, ranges) as well, which
+would let a value a later version refuses still play - a rule narrows only
+with a pass that moves the values, as R2's did. A known limit: a field a
+code names with a value its rule refuses falls back to today's default, not
+its version's; only a hand-edited code does that.
+
+The core's tests hold it: this version's row is today's defaults, field for
+field, and no version is missing (null: a core with Level's default moved
+names `amp`; and the script refuses to write over a frozen row); and a core
+with the version stepped and three defaults changed - Level, the delay's
+mix, and the rack without its Reverb - reads a code from the version before
+with the defaults it was saved under, keeps what it named, and touches
+nothing else, where the same core without the fill reads it by the new ones.
+
+**Notarisation and the checklist** are `MAC.md`'s "Signing and notarising"
+(the workflow, skipped until the owner's six secrets exist, and exactly what
+to make) and "Before a release: the Logic checklist".
+
 
 ## Found on the way
 
