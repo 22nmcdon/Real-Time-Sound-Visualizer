@@ -14,6 +14,9 @@ are call logs, not sound, so each kind of move is played here as a sound:
   mono-high     Mono, C7 then C8 then B7: above the old 4000 Hz clamp
   poly-steal    Poly, nine notes held in turn, then the newest let go at 5 s:
                 before, the stolen first note comes back in its attack
+  panic-tails   a note through a long delay at high feedback and a large reverb,
+                let go at 0.4 s, then All Sound Off (CC 120) at 1.5 s: before, the
+                tails ring on; after, they fade out over 3 ms (16 Dec, the owner's)
   first-note    a fifth struck at the first sample after the instrument starts,
                 and again at 1.2 s: before, the heard limiter's opening pulls
                 the first one's first 50 ms down (15 Dec, the owner's)
@@ -91,6 +94,11 @@ SCENES = {
                    ["midi", 0x90, 57, 110], ["midi", 0x90, 64, 110], ["to", 0.6], ["midi", 0x80, 57, 0], ["midi", 0x80, 64, 0],
                    ["to", 1.2], ["midi", 0x90, 57, 110], ["midi", 0x90, 64, 110], ["to", 1.8], ["midi", 0x80, 57, 0],
                    ["midi", 0x80, 64, 0], ["to", 2.4]],
+    "panic-tails": [["make", RATE, code({"midiMode": "poly", "shape": "ramp", "pictureAmount": 0, "atk": 2, "sus": 100,
+                                         "rel": 20, "dl1.mix": 60, "dl1.ms": 330, "dl1.feedback": 85, "rv1.mix": 50,
+                                         "rv1.size": 90})],
+                    ["midi", 0x90, 57, 110], ["to", 0.4], ["midi", 0x80, 57, 0], ["to", 1.5], ["midi", 0xB0, 120, 0],
+                    ["to", 3.5]],
     "poly-steal": [["make", RATE, code({"midiMode": "poly", "shape": "triangle", "pictureAmount": 0, "atk": 400,
                                         "dec": 500, "sus": 60, "rel": 400, "amp": 30})]]
                   + [x for k, n in enumerate([48, 52, 55, 59, 62, 65, 69, 72, 76])
