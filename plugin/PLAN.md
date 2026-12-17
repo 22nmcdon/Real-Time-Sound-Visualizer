@@ -2732,13 +2732,17 @@ code, a state, a program), and an edit to the routings, the rack's modules
 or a drawing. Each makes or reshapes what plays - the matrix's routes, a
 module, a cycle's tables - and happens by hand, not at a host's block rate;
 moving them off the audio thread needs the instrument double-buffered, which
-is the size of a stage. And the site's worklet still encodes the whole state
-inside `process()` on every block that changed anything (`brain_state`):
-answering the page's poll on request instead was built, and turned
-layerplanetest's "had not before the press" red, which relies on the state
-lagging a block behind what was sent. Reverted; the owner agreed (16 Dec)
-that the lag is incidental, not behaviour anyone wants, and that the change
-is its own small piece after A3 lands, the check's premise changed with it.
+is the size of a stage. The site's worklet encoded the whole state inside
+`process()` on every block that changed anything (`brain_state`); since 17
+Dec it encodes it only when the page asks (`askState`), after the next
+block, so what the page reads has played every hand sent before it asked.
+It was built once in A3 and reverted, because layerplanetest's "had not
+before the press" read the state just after the press and passed only by
+the state lagging a block behind; the owner agreed (16 Dec) that the lag was
+incidental and the change its own small piece after A3, the check's premise
+with it. The check reads "before" before the press now. braintest counts
+at the node's port: a knob moved every frame for two seconds, 9 states for
+9 requests, where the page with the push put back sent 121.
 
 **Newer setups.** `setupIsNewer` (setup.h) is the page's rule: a version past
 this one's. The plugin keeps such a state's bytes and saves them back

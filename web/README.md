@@ -10112,3 +10112,26 @@ other than what it was for.
 - **The page's snapshot is not the fold's grammar.** It writes routing depths to three places and module
   fields in whole percents, where the plugin keeps every digit. A test of the fold against the page's own
   code would have to know which fields those are.
+
+## The worklet's state, only when the page asks (17 Dec)
+
+- **The site's instrument encoded its whole state on the audio thread after
+  every block that changed anything**, for a page that reads it four times a
+  second: under a moving or automated knob, every block. The page now asks
+  (`askState`, through the turn's batch, behind the hands sent before it), and
+  the worklet answers after its next block, so the state still means *played*,
+  which layerplanetest's waits rely on. A request made while the context is
+  not running is answered at once, since no block will come, and one that
+  waits past `STATE_WAIT_MS` (a context stopped between asking and a block)
+  has the last state there was, as before. One answer settles every request up
+  to its number.
+- **A check that passed only by a lag.** layerplanetest's "which it had not
+  before the press" read the state just after the press, and passed because
+  the state the page held was a block behind. Answered on request the state is
+  current, and the read said the press was taken before it was pressed. It
+  reads before the press now, which is what it always said.
+- **Counting at the port.** The page's code cannot see whether the worklet
+  pushes states, so braintest wraps `AudioWorkletNode`'s port in an init
+  script and counts the requests and the states. Its null is the page's own
+  source with the push put back, written to a temporary file, so it is the
+  page as it was and not a model of it.

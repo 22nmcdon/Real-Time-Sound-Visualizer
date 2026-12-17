@@ -992,6 +992,92 @@ with sync_playwright() as pw:
 
     b.close()
 
+# The state only when asked (17 Dec). The worklet encoded the whole setup
+# after every block that changed anything, on the audio thread, for a page
+# that reads it four times a second: under a moving knob that was every
+# block. Now the page asks (askState) and the worklet answers after its next
+# block. Counted at the node's port, which the page's own code cannot see
+# past: the requests the page posts, and the states that come back. A knob is
+# moved every frame for two seconds, so the state changes in nearly every
+# block. The null is this page with the worklet's per-block push put back,
+# made from the page's own source, so it is the page as it was before.
+TALLY = """
+(() => {
+  const Real = window.AudioWorkletNode;
+  const tally = window.__stateTally = { asked: 0, states: 0, answers: 0 };
+  const count = (m) => { if (!m) return; if (m.batch) m.batch.forEach(count); else if (m.op === 'state') tally.asked++; };
+  window.AudioWorkletNode = class extends Real {
+    constructor(...args) {
+      super(...args);
+      const post = this.port.postMessage.bind(this.port);
+      this.port.postMessage = (m, t) => { count(m); return t === undefined ? post(m) : post(m, t); };
+      this.port.addEventListener('message', (e) => {
+        const d = e.data;
+        if (d && d.state && !d.ready) tally.states++;
+        if (d && d.answered) tally.answers++;
+      });
+    }
+  };
+})();
+"""
+STIR = """async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  midiNoteOn(57, 100);
+  await wait(300);
+  const t = window.__stateTally, from = { ...t }, t0 = performance.now();
+  // Across the slider's own range, a different step each frame, so each move is a hand of its own.
+  const lo = Number(el.amp.min), hi = Number(el.amp.max), values = [];
+  let k = 0;
+  while (performance.now() - t0 < 2000) {
+    el.amp.value = String(lo + (hi - lo) * (0.2 + 0.6 * ((k++ % 40) / 40))); el.amp.dispatchEvent(new Event('input'));
+    values.push(el.amp.value);
+    await new Promise((r) => requestAnimationFrame(r));
+  }
+  const s = await scopeHost.call('scopeState');
+  midiPanic();
+  const amps = (s && s.code ? decodeSetup(s.code).pluginHands || [] : []).filter((h) => h[0] === 's' && h[1] === 'amp');
+  return { asked: t.asked - from.asked, states: t.states - from.states, answers: t.answers - from.answers,
+           moves: k, version: s ? s.version : -1, amp: amps.length ? amps[amps.length - 1][2] : null,
+           last: values[values.length - 1], before: values[values.length - 2] };
+}"""
+import tempfile
+ANCHOR = "        if (this.asked) this.answer();"
+OLD_PUSH = "        { const state = b.state(); if (state) this.port.postMessage({ state }); }\n" + ANCHOR
+with open(os.path.join(ART, "scope.html"), encoding="utf-8") as f: page_source = f.read()
+with sync_playwright() as pw:
+    b = pw.chromium.launch(executable_path=CHROME, args=["--autoplay-policy=no-user-gesture-required"])
+    def stirred(url):
+        p = b.new_page(viewport={"width": 1400, "height": 900})
+        errors = []
+        p.on("pageerror", lambda e: errors.append(str(e)))
+        p.add_init_script(TALLY)
+        p.goto(url + "?picture=0"); p.wait_for_timeout(2500)
+        if p.locator("#helpClose").is_visible(): p.locator("#helpClose").click()
+        p.wait_for_timeout(500)
+        got = p.evaluate(STIR)
+        got["errors"] = errors
+        p.close()
+        return got
+    print("\n--- the state only when the page asks ---")
+    asked = stirred(PAGE)
+    print("    %s" % asked)
+    check("a knob moved every frame for two seconds: the worklet sends no state it was not asked for, and answers what it was",
+          asked["moves"] > 60 and asked["asked"] > 0 and asked["answers"] > 0 and asked["states"] <= asked["asked"],
+          "%d moves, %d asked, %d answered, %d states" % (asked["moves"], asked["asked"], asked["answers"], asked["states"]))
+    check("and the state asked for straight after the last move has it: the knob where the page left it, not where it was a move before",
+          asked["amp"] is not None and asked["last"] != asked["before"] and float(asked["amp"]) == float(asked["last"]),
+          "%s against %s (the move before %s)" % (asked["amp"], asked["last"], asked["before"]))
+    check("no page errors while the state was asked for", not asked["errors"], "; ".join(asked["errors"][:3]))
+    check("the null's anchor, the worklet's answer after a block, is in the page once", page_source.count(ANCHOR) == 1)
+    with tempfile.TemporaryDirectory() as tmp:
+        old = os.path.join(tmp, "scope.html")
+        with open(old, "w", encoding="utf-8") as f: f.write(page_source.replace(ANCHOR, OLD_PUSH, 1))
+        pushed = stirred("file://" + old)
+    print("    the page with the push put back: %s" % pushed)
+    check("null: with the worklet pushing the state after every block that changed, it sends many more than were asked for",
+          pushed["states"] > 4 * max(1, pushed["asked"]), "%d asked, %d states" % (pushed["asked"], pushed["states"]))
+    b.close()
+
 print()
 if fails:
     print("FAILED: " + ", ".join(fails)); sys.exit(1)

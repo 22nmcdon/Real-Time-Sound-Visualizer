@@ -12769,6 +12769,8 @@ function brainProcessor() {
          made a new lane each, about ninety times a second, for the collector
          to stop this thread over. One message and one list, refilled. */
       this.spare = [];
+      // The newest of the page's requests for the state not yet answered, or 0 (answer).
+      this.asked = 0;
       this.message = { lanes: [], packet: null };
       this.transfer = [];
       /* Each block timed since the worklet was made (24 Nov, for the
@@ -12815,7 +12817,28 @@ function brainProcessor() {
       if (m && m.batch) { for (const one of m.batch) this.hand(one); return; }
       const b = this.brain;
       if (!b || !m) return;
+      /* The page asking for the state (17 Dec): noted, and answered after the
+         next block, so a state the page reads has played every hand sent
+         before it asked - or at once when the page says its context is not
+         running, since then no block will come. */
+      if (m.op === "state") {
+        if (m.ask > this.asked) this.asked = m.ask;
+        if (m.now) this.answer();
+        return;
+      }
       try { b.hand(m); } catch (error) { this.fail(error); }
+    }
+    /* The state, encoded only when the page has asked for it (17 Dec): until
+       then the whole setup was encoded here after every block that changed
+       anything - every block while a knob moved, and every block of an
+       automated one - for a page that reads it four times a second. Unchanged
+       since the last answer, it answers null, and the page keeps the last. */
+    answer() {
+      const b = this.brain;
+      if (!b || !this.asked) return;
+      const asked = this.asked;
+      this.asked = 0;
+      try { this.port.postMessage({ answered: asked, state: b.state() }); } catch (error) { this.fail(error); }
     }
     fail(error) {
       this.brain = null;
@@ -12864,8 +12887,7 @@ function brainProcessor() {
           }
         }
         if (sent) this.port.postMessage({ out: sent });
-        const state = b.state();
-        if (state) this.port.postMessage({ state });
+        if (this.asked) this.answer();
       } catch (error) { this.fail(error); }
       this.timed(this.clock() - t0, n);
       return true;
@@ -13456,9 +13478,17 @@ const scopeHost = (() => {
    can be (P4): the page takes it as its source only once its worklet says it
    is ready (`scopeHost` waits for that), so it is asked for its sound by then
    and opens its way to the speakers at once. */
+// How long the page waits for the worklet to answer a request for the state before it takes the last one (askState).
+const STATE_WAIT_MS = 500;
 function makeBrainHost() {
   let ctx = null, node = null, level = null, unwire = null, starting = null;
   let latest = { version: 0, code: "" };
+  /* The page's requests for the state, each numbered, waiting for the
+     worklet's answer (17 Dec): one answer settles every request up to the
+     number it carries, so two callers in one turn cost one encoding. */
+  let asked = 0;
+  const waiting = [];
+  const answered = (upTo) => { while (waiting.length && waiting[0].id <= upTo) waiting.shift().resolve(latest); };
   let fault = null, audible = false, ready = false;
   const source = makeBrainSource();
   /* A browser holds sound back until the visitor presses something, and a
@@ -13496,6 +13526,25 @@ function makeBrainHost() {
       outbox.push(message);
     }
     if (stand) { try { stand.hand(message); } catch (error) { stand = null; source.standIn(null); } }
+  };
+  /* The state as the worklet has it after the hands sent before this asked
+     (17 Dec). Sent in the turn's batch, behind them, and answered after the
+     block that played them. Before the worklet is ready there is no one to
+     ask, and the state it said when it was made stands. A context stopped
+     between the asking and a block would leave the asker waiting for ever,
+     so after STATE_WAIT_MS it has the last state there is, as it had before
+     the state was asked for. */
+  const askState = () => {
+    if (!node || !ready) return Promise.resolve(latest);
+    const id = ++asked;
+    return new Promise((resolve) => {
+      waiting.push({ id, resolve });
+      send({ op: "state", ask: id, now: !ctx || ctx.state !== "running" });
+      setTimeout(() => {
+        const at = waiting.findIndex((w) => w.id === id);
+        if (at >= 0) waiting.splice(at, 1)[0].resolve(latest);
+      }, STATE_WAIT_MS);
+    });
   };
 
   /* What the worklet compiles its instrument from: the module this page
@@ -13539,6 +13588,7 @@ function makeBrainHost() {
         if (!m) return;
         if (m.error) { fault = m.error; resolve(false); return; }
         if (m.state) latest = m.state;
+        if (m.answered) answered(m.answered);
         if (m.timing) source.workletTiming = m.timing;
         if (m.ready) { ready = true; resolve(true); }
         if (m.lanes) {
@@ -13687,7 +13737,7 @@ function makeBrainHost() {
         if (!starting) starting = start().catch((error) => { fault = String(error && error.message || error); return false; });
         return starting.then((ok) => (ok ? { host: "site", rate: ctx.sampleRate, source } : null));
       }
-      if (name === "scopeState") return Promise.resolve(latest);
+      if (name === "scopeState") return askState();
       if (name === "scopeSlider") send({ op: "slider", id: params[0], value: params[1] });
       else if (name === "scopeSetup") send({ op: "setup", code: params[0] });
       else if (name === "scopeControl") send({ op: "control", id: params[0], value: params[1] });
