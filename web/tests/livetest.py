@@ -86,16 +86,24 @@ with sync_playwright() as pw:
     told = lambda msgs, op, id=None: [m["value"] for m in msgs if m["op"] == op and (id is None or m.get("id") == id)]
     clicked = lambda msgs: [m["id"] for m in msgs if m["op"] == "click"]
 
-    def burst(seconds=3.0):
+    def burst(seconds=3.0, every=True):
         """The four lanes the first time a click of the fake device is in them,
         read every 100 ms for up to `seconds`, or None: the device clicks about
         twice a second and is silent between, so one read proves nothing."""
         # And every lane posted: a lane the worklet's chunks have not yet reached reads exactly silent, and on a
         # loaded run a click in the first two, the other two not there yet, ended the wait (21 Nov: [0.0071, 0.0116,
         # 0.0, 0.0] after the loads). A split that has really stopped still never fills them, and reads None.
+        # And the click in every lane, not its tail in one (16 Dec): a read that lands just after a click has left
+        # the 8192-sample window still holds the low bands' ringing - the Low mid peaking 0.06 to 0.09 - while the
+        # two high bands, which do not ring, read exactly nothing. Taken as the click, that window failed "audio
+        # arrives at every band" with the High at about 0, twice in A3's runs; polled every 20 ms, it is about one
+        # read in seventy. So the capture waits for the click in every band (each peaks 0.57 to 0.71 with it); a
+        # band that never carries it never fills, and the wait reads None, which fails as before. The null below
+        # keeps the old trigger, a click in any lane, which is the stricter test of silence.
         for _ in range(int(seconds * 10)):
             got = p.evaluate(LEVELS)
-            if max(g["pk"] for g in got) > 0.05 and all(g["pk"] > 0 for g in got): return got
+            if (all(g["pk"] > 0.05 for g in got) if every else
+                    max(g["pk"] for g in got) > 0.05 and all(g["pk"] > 0 for g in got)): return got
             p.wait_for_timeout(100)
         return None
     # The instrument plays from its boot: Mic not yet pressed, it draws its generator.
@@ -285,7 +293,7 @@ with sync_playwright() as pw:
     # The track disabled rather than the stream taken from the source, which
     # the page hands back at once (syncGenInput): a disabled track is silence.
     p.evaluate("() => genInput.stream.getAudioTracks().forEach((t) => { t.enabled = false; })"); p.wait_for_timeout(500)
-    cut = burst(2)
+    cut = burst(2, every=False)
     p.evaluate("() => genInput.stream.getAudioTracks().forEach((t) => { t.enabled = true; })")
     null("with the track silenced no click reaches the four lanes", cut is None, str(cut))
 
