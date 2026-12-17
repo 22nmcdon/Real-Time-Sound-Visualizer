@@ -3313,6 +3313,51 @@ check("a code saved under one version, read by the next with three of its defaul
       "%r" % _fz_on)
 check("null: without the table's fill, the stepped core reads that code by its own new defaults",
       _fz_off[0] == {"v": _fz_new, "freq": 330} and _fz_off[2] == _fz_on[2], "%r" % _fz_off[0])
+
+# The fold (A3, fold.h; plugin/PLAN.md, "The plugin's state"): a saved state
+# is the plain setup its hands amount to, at full precision, and the proof is
+# the round trip - folded, encoded, decoded, reopened and played, it makes the
+# samples its hands replayed make, every one to the bit, and saved again it is
+# the same code. Held over the projects saved before A3 and over random states
+# made of a bank sound, fields between a slider's steps and hands of every kind.
+# Its nulls: the hands dropped, which must sound different; and the fold
+# broken each way it could lose something, each of which must be seen.
+_fdexe = build("fold_cpp")
+_fd_states = sorted(glob.glob(os.path.join(CORE, "..", "plugin", "tests", "states", "*.state")))
+def _fd_run(exe, *args):
+    out = subprocess.run([exe] + list(args), capture_output=True, text=True, check=True).stdout.strip().splitlines()
+    last = out[-1].split()  # cases N differ M
+    return int(last[1]), int(last[3]), [l for l in out if l.startswith("differ")]
+_fd = _fd_run(_fdexe, "state", *_fd_states)
+check("each project saved before A3, folded, saved and reopened, plays the samples its hands replayed do, and saved again is the same",
+      _fd[0] == len(_fd_states) >= 3 and _fd[1] == 0, "%d cases, %d differ: %s" % (_fd[0], _fd[1], _fd[2][:2]))
+_fd = _fd_run(_fdexe, "unfolded", *_fd_states)
+check("null: each of them with its hands dropped sounds different", _fd[0] == len(_fd_states) and _fd[1] == _fd[0],
+      "%d of %d differ" % (_fd[1], _fd[0]))
+_fd_cases = _fd_differ = 0
+_fd_seen = []
+for _seed in range(1, 7):
+    _c, _d, _l = _fd_run(_fdexe, "random", str(_seed), "60")
+    _fd_cases += _c; _fd_differ += _d; _fd_seen += _l
+check("360 random states, each folded, saved and reopened, play what their hands replayed play, and saved again are the same",
+      _fd_cases == 360 and _fd_differ == 0, "%d of %d differ: %s" % (_fd_differ, _fd_cases, _fd_seen[:2]))
+# Each way the fold could lose something, as fold.h would be if written another way.
+for _name, _header, _old, _new, _what in [
+    ("foldpercent", "fold.h", "inline double over(double target, double by) { return exactly(target, target * by, [by](double v) { return v / by; }); }",
+     "inline double over(double target, double by) { return std::round(target * by); }", "its module fields in whole percents, as the page's snapshot writes them"),
+    ("folddepth", "fold.h", 'out += r.sourceId + ">" + r.destId + "@" + plainNumber(upper ? *r.amountB : r.amount);',
+     'out += r.sourceId + ">" + r.destId + "@" + jsToFixed(upper ? *r.amountB : r.amount, 3);', "its routing depths to three places"),
+    ("foldbround", "fold.h", "      num(key, want);\n    }\n  }", "      num(key, guess); (void)want;\n    }\n  }",
+     "the upper hand's voice through its rounded inverse"),
+    ("foldown", "instrument.h", '    if (const Json* own = setup_.type == Json::Type::Object ? setup_.get("pluginOwn") : nullptr) ownFrom(*own);\n', "",
+     "the links it names not read back"),
+    ("foldmorph", "instrument.h", "      if (at->type == Json::Type::Number && std::isfinite(at->n)) brain_->morphApplied = at->n;", "      (void)at;",
+     "where the morph was applied not read back"),
+    ("foldfade", "instrument.h", '    if (const Json* fade = setup_.type == Json::Type::Object ? setup_.get("pluginFade") : nullptr) fadeTo(*fade);\n', "",
+     "the fade not read back")]:
+    _exe = mutant("fold_cpp", _header, _old, _new, _name)
+    _d = sum(_fd_run(_exe, "random", str(_seed), "60")[1] for _seed in range(1, 4))
+    check("null: the fold with " + _what + " is seen: some of 180 random states differ", _d > 0, "%d differ" % _d)
 enc = [i for i, c in enumerate(scmds) if c.startswith("encode")]
 dec = [i for i, c in enumerate(scmds) if c.startswith("decode")]
 check("%d snapshots encode to the page's code, character for character" % len(enc),

@@ -2752,7 +2752,7 @@ the stamp and is version 1; a setup object written in the source - the
 bank, the corpus, a test - is today's names. The other way was rejected: it
 would read a real code from before the stamp in today's units.
 
-**The plugin's state: the format decided, the fold not yet built.** Until
+**The plugin's state: the format decided (16 Dec), the fold built (17 Dec).** Until
 A3 a saved state is a setup code (the setup loaded, stamped `v`) with
 `pluginHands`, every hand on it since it was loaded, in order, replayed on
 loading - and beside it `pluginWindow`, `pluginOutput`, `pluginWidth`,
@@ -2779,9 +2779,14 @@ instrument, so the audio thread does nothing new.
 reading it for the port: `snapshot()` writes routing depths to three places
 (`encodeRoutings`, `toFixed(3)`) and most module and plane fields to whole
 percents (`Math.round(x * 100)`), where the plugin's hands keep every digit
-of a depth (`r` hands, by design since 3b) and a host's Plane amount moves in
-halves of a percent. A fold in the page's grammar would round those and
-change the sound of the projects it saved. So the core's writer is the page's
+of a depth (`r` hands, by design since 3b), and a setup can carry a module
+field between a slider's steps, which restore reads as it is. A fold in the
+page's grammar would round those and change the sound of the projects it
+saved. (This paragraph said at first that a host's Plane amount moves in
+halves of a percent. It does not: every slider, a host's included, holds to
+its step (`rangeSanitiseNumber`), so no hand makes a value between steps; the
+depths and the setups are the cases, and the round trip's random states carry
+the second on purpose, or the whole-percent null was not seen.) So the core's writer is the page's
 fields at full precision - which `restore` reads as it reads any number -
 and its proof is the round trip, not agreement with the page's own text:
 every fixture and every random sequence of hands, folded, saved and
@@ -2808,6 +2813,72 @@ and its inverse some three hundred fields with a parity proof - and, rushed
 at the end of a batch, would be the one piece of A3 that cannot be taken
 back. Until it is built the plugin saves the old format, which the decision
 above keeps readable forever anyway.
+
+Built after A3, on its own branch (17 Dec). `core/include/scope/fold.h`
+writes the setup of everything playing, field for field as the page's
+`snapshotFace` and `snapshot` do, each number the one `restoreSetup` turns
+back into exactly the double the state holds (`exactly`: the plain guess,
+checked, else the nearest doubles to it; a layer B voice field by its law's
+exact inverse; a routing's depth as plain digits, since `Matrix::decode`
+drops one written with an exponent). What the core keeps nothing of - the
+screen's panes, its ink, the graticule, which the face never sends the
+plugin - is the loaded setup's, after the rest, so the fields come in one
+order. `Instrument::foldState` opens a state with hands in an instrument of its
+own and reads it back, on the saving thread, so the instrument playing is
+never touched; a state with none is its setup already and is saved as it
+was handed, the fields beside it in one order. A fold costs about 60 ms -
+the whole engine is made for it - where a save was a copy, so the plugin
+keeps the last one and folds again only when the state it was made from has
+changed: the shell test's saver on another thread went from 45,750 saves to
+21 in its 600 blocks, one over its floor, until it did.
+
+Three things more beside the setup than the format named, each found by the
+round trip, each read back before any hand by the core (`Instrument::load`)
+and the face (`hostOwnFrom`), and each additive - a state without it opens as
+the setup alone says. **These wait on the owner's word, since the format was
+approved with two.**
+- `pluginOwn`, the sections and further modules the upper hand has its own
+  of. A setup says so only by carrying B's fields, and restore links every
+  section whose two hands are equal (`linksSettle`): a section unlinked and
+  not yet moved came back linked, and a knob turned after reopening moved
+  both hands where it had moved one. Linking there copies nothing. A rack
+  edit drops it from the live setup, whose fields say the links from then on
+  as before.
+- `pluginMorphAt`, where the morph was last applied. Restore forgets it, so a
+  project whose sliders were moved after an end was stored had them walked
+  back to the end's values on reopening, by the core and by the face's own
+  walk. Storing an end writes it.
+- `pluginFade` and `pluginEdit` are as the format named them, put back as
+  the hands they were.
+
+What the round trip found that is not the fold's: a fade set to In before a
+routings hand fades those routings in each time a project of hands is
+opened, where a sound loaded lands them whole (the owner's rule of 11 Nov,
+`Matrix::land`). The fold lands them; the test lands the replayed side too
+(`landRoutings`) and says why. Old projects open as they did.
+
+The proof, `core_tests.py`'s fold checks (`fold_cpp`): the three projects
+saved before A3 and 360 random states - a bank sound, fields between a
+slider's steps, and up to sixty hands of every kind, sliders at any value,
+menus, switches, presses of Editing and the links, drawn LFOs, routings
+with every digit, the upper hand's own and silent sources, the fade - each
+folded, encoded, decoded, reopened and played four notes for a second and a
+half, every sample of the heard pair and the picture's six lanes equal to
+the bit with its hands replayed, and saved again through the plugin's own
+path the same code. Its nulls: the hands dropped (each differs), and the
+fold written six ways it could lose something - whole percents, depths to
+three places, B through its rounded inverse, and the links, the morph's
+point and the fade not read back - each seen in some of 180 states. The
+shell test checks that what the plugin saves of each old project is folded,
+at today's version, and saved again the same bytes.
+
+Known limits. The lag's switch is written as the view holds it, off while
+Mid/Side is on, so the face shows it off after reopening where the hands
+showed the switch's own state; restore reads it the same either way, so
+the sound and picture are the same. A state saved by this plugin is larger
+than the preset it came from (a bank sound with two hands is about 1.2 KB
+where its preset is 0.6), since an upper hand's own section writes every one
+of its fields, as the page's snapshot does.
 
 **Defaults frozen per version (built 16 Dec, with the owner's word).** A
 code stores what differs from the defaults (encodeSetup), so a default

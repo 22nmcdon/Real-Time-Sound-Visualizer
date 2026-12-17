@@ -9981,3 +9981,20 @@ agreed. Batch B0 is the net under them, laid before any refactor.
   whole numbers ("433"), which fit in a string's own room, so a command copied and freed on the audio
   thread cost nothing the counter saw. Sent as a fractional value can be ("433.0625"), the copy showed:
   the slider's text was read on the audio thread, and is now read where the command is made.
+
+## The plugin's state folded into a plain setup (17 Dec)
+
+- **A project saved by the plugin is a setup, not a setup and its hands.** The core writes the setup of
+  everything playing (`core/include/scope/fold.h`), at full precision, and the plugin saves that; a project
+  saved before keeps its hands, which are replayed on opening, as always. The face reads either: `hostApply`
+  replays whatever hands there are.
+- **Two things a setup cannot say travel beside it, and the face reads them first.** `pluginOwn`, the
+  sections the upper hand has its own of, since restore links every section whose hands are equal
+  (`linksSettle`) and a section unlinked and not yet moved came back linked; and `pluginMorphAt`, where the
+  morph was last applied, since restore forgets it and this face's own walk (`morphStep`) then put every
+  slider an end names back to the end's value, over a slider moved after the end was stored, while the
+  instrument kept it. `hostOwnFrom` reads both after `restore` and before the hands, as
+  `Instrument::load` does, so the face and the sound agree.
+- **The page's snapshot is not the fold's grammar.** It writes routing depths to three places and module
+  fields in whole percents, where the plugin keeps every digit. A test of the fold against the page's own
+  code would have to know which fields those are.

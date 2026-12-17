@@ -40,6 +40,7 @@
 #include "scope/limiter.h"
 #include "scope/matrix.h"
 #include "scope/restore.h"
+#include "scope/fold.h"
 #include "scope/paint.h"
 #include "scope/scan.h"
 #include "scope/screen.h"
@@ -442,9 +443,23 @@ class Instrument {
         }
       }
     }
+    /* A folded state's links and where its morph was applied (A3,
+       foldedState): what the setup restored cannot say, put back before any
+       hand, as they stood when the state was folded or its setup last
+       changed. Kept in the setup, so the state made from it says them too,
+       and the face reads them there (hostApply). */
+    if (const Json* own = setup_.type == Json::Type::Object ? setup_.get("pluginOwn") : nullptr) ownFrom(*own);
+    if (const Json* at = setup_.type == Json::Type::Object ? setup_.get("pluginMorphAt") : nullptr)
+      if (at->type == Json::Type::Number && std::isfinite(at->n)) brain_->morphApplied = at->n;
     if (const Json* hands = setup_.type == Json::Type::Object ? setup_.get("pluginHands") : nullptr) {
       if (hands->type == Json::Type::Array) for (const auto& hand : hands->a) replay(hand);
     }
+    /* A state saved folded (A3) has no hands: the setup is all of it but
+       the two things no setup carries, the fade the face last sent and
+       which hand the face edits, each put back as the hand it was. */
+    if (const Json* fade = setup_.type == Json::Type::Object ? setup_.get("pluginFade") : nullptr) fadeTo(*fade);
+    if (const Json* edit = setup_.type == Json::Type::Object ? setup_.get("pluginEdit") : nullptr)
+      if (edit->type == Json::Type::Number && edit->n == 1 && keyboard_->edit() != 1) press("editHandB");
     // A saved state says which source was drawn; a preset or a code from the page says nothing, and changes nothing.
     if (const Json* drawn = setup_.type == Json::Type::Object ? setup_.get("pluginInput") : nullptr)
       drawFrom(drawn->type == Json::Type::Bool && drawn->b);
@@ -858,6 +873,96 @@ class Instrument {
     if (parts.output != rangeSpec("output")->value) setup.set("pluginOutput", Json::number(parts.output));
     if (parts.width != rangeSpec("stereoWidth")->value) setup.set("pluginWidth", Json::number(parts.width));
     return setup;
+  }
+  /* The state as a project saves it since A3: a plain setup with every hand
+     folded in (fold.h), and beside it what no setup carries - the source
+     drawn, the Output and Width, the fade the face last sent, and which hand
+     the face edits. On the reader's thread, never the audio thread's: it
+     makes a whole setup. */
+  Json foldedState() const {
+    Json out = foldSetup(setup_, *brain_, *core_, *keyboard_, *matrix_, lfos_);
+    if (drawsInput_) out.set("pluginInput", Json::boolean(true));
+    if (bands_) out.set("pluginBands", Json::boolean(true));
+    const double output = brain_->panel.range("output"), width = brain_->panel.range("stereoWidth");
+    if (output != rangeSpec("output")->value) out.set("pluginOutput", Json::number(output));
+    if (width != rangeSpec("stereoWidth")->value) out.set("pluginWidth", Json::number(width));
+    // The fade is the last the face sent, whole (fadeFromPage reads every part of it), so that one is all of it.
+    for (auto h = hands_.rbegin(); h != hands_.rend(); ++h)
+      if (h->kind == 'f') { out.set("pluginFade", h->shared ? *h->shared : Json::null()); break; }
+    if (keyboard_->edit() == 1) out.set("pluginEdit", Json::number(1));
+    /* And which sections and modules the upper hand has its own of. A setup
+       says so only by carrying B's fields, and restore links again every
+       section whose two hands are equal (linksSettle), so a section unlinked
+       and not yet moved - or linked with a routing that keeps its own depth
+       there - came back the other way, and a knob turned after reopening
+       moved one hand where it had moved both, or both where one. */
+    Json own = Json::array();
+    for (int sec = 0; sec < kHandSections; sec++)
+      if (brain_->handOwn[static_cast<std::size_t>(sec)])
+        own.a.push_back(Json::string(std::string_view(handSections()[static_cast<std::size_t>(sec)].name)));
+    for (int k = 0; k < brain_->rackCount; k++) {
+      const int slot = brain_->rackSlot[static_cast<std::size_t>(k)];
+      if (slot >= kRackPlaces && brain_->extras[static_cast<std::size_t>(slot)].own)
+        own.a.push_back(Json::string(std::string_view(rackInstText(brain_->rack[static_cast<std::size_t>(k)]))));
+    }
+    out.set("pluginOwn", own);
+    /* And where the morph was last applied. A setup's fader is walked to on
+       loading (restore forgets where it was applied, morphStep), which puts
+       back every slider the ends name - right for a sound chosen, and wrong
+       for a project whose sliders were moved after an end was stored: they
+       went back to the end's values on reopening. */
+    if (brain_->morphApplied) out.set("pluginMorphAt", Json::number(*brain_->morphApplied));
+    return out;
+  }
+  /* The routings landed whole, as a sound loaded lands (Matrix::land): for
+     the fold's round trip, whose replayed side otherwise fades in routings a
+     fade hand came before, where the folded side, a sound loaded, lands
+     them - the owner's rule (11 Nov) that the replay predates. */
+  void landRoutings() { matrix_->land(); }
+  /* The upper hand's own sections and modules as a folded state names them
+     (foldedState): each exactly as named, the rest linked. Linking here
+     copies nothing: a linked section's two hands are already one in the
+     state it was folded from, and restore read B's as A's where the setup
+     carried none. */
+  void ownFrom(const Json& own) {
+    if (own.type != Json::Type::Array) return;
+    const auto named = [&](std::string_view name) {
+      for (const auto& v : own.a) if (v.type == Json::Type::String && utf16To8(v.s) == name) return true;
+      return false;
+    };
+    for (int sec = 0; sec < kHandSections; sec++)
+      brain_->handOwn[static_cast<std::size_t>(sec)] = named(handSections()[static_cast<std::size_t>(sec)].name);
+    for (int k = 0; k < brain_->rackCount; k++) {
+      const int slot = brain_->rackSlot[static_cast<std::size_t>(k)];
+      if (slot >= kRackPlaces)
+        brain_->extras[static_cast<std::size_t>(slot)].own = named(rackInstText(brain_->rack[static_cast<std::size_t>(k)]));
+    }
+    handsChanged(*brain_, *core_, *keyboard_);
+  }
+  /* A saved state folded (A3): one with hands - or the sliders a state from
+     before the menus listed - opened in an instrument of its own and read
+     back as foldedState. One with none is its setup already, exactly, and is
+     saved as it was handed, with the fields beside the setup moved to the
+     end in foldedState's order: the live state of a project reopened and not
+     touched lists them in another, and saving it as it stood made other
+     bytes of the same sound, which a host comparing a project with what it
+     saved takes for a change. Made on whatever thread asks - the plugin's
+     message thread as it saves - and never touches an instrument that is
+     playing. */
+  static Json foldState(const Json& state, double rate) {
+    if (state.type != Json::Type::Object) return state;
+    if (!state.get("pluginHands") && !state.get("pluginSliders")) {
+      Json out = Json::object();
+      for (const auto& [key, value] : state.o) if (utf16To8(key).rfind("plugin", 0) != 0) out.set(key, value);
+      for (const char* key : { "pluginInput", "pluginBands", "pluginOutput", "pluginWidth", "pluginFade", "pluginEdit", "pluginOwn",
+                               "pluginMorphAt" })
+        if (const Json* v = state.get(key)) out.set(key, *v);
+      for (const auto& [key, value] : state.o) if (!out.get(key)) out.set(key, value);
+      return out;
+    }
+    Instrument scratch;
+    scratch.prepare(rate > 0 ? rate : 48000, 512, state);
+    return scratch.foldedState();
   }
   // How many hands the state keeps, for a harness: what remember compacts.
   std::size_t handCount() const { return hands_.size(); }
@@ -1360,6 +1465,8 @@ class Instrument {
     setup_.set("morphB", Json::string(fields(encodeMorphShapes(encodeMorphEnd(b.morphB, refB), b.morphShapesB,
                                                                b.morphShapesA))));
     setup_.set("morphPos", Json::number(endB ? 100 : 0));
+    // Applied where it now stands: the setup restored and the hands after it replayed must not walk it again.
+    if (brain_->morphApplied) setup_.set("pluginMorphAt", Json::number(*brain_->morphApplied));
     setupShared();
     keepSlider("morphPos", false);
   }
@@ -1523,6 +1630,11 @@ class Instrument {
     if (!rackEdit(*brain_, *core_, *keyboard_, *matrix_, text)) return;
     const std::vector<RackId> after = rackList(*brain_);
     if (setup_.type != Json::Type::Object) setup_ = Json::object();
+    /* The links a folded state named are the rack's as it was: from here the
+       setup's own fields say them, as they did before the fold - a copy's
+       upper hand its own where it carries B's fields - and a link a hand
+       pressed since is that hand's. */
+    setup_.erase("pluginOwn");
     const auto held = [&](const RackId& r) {
       for (const auto& a : after) if (a.place == r.place && a.number == r.number) return true;
       return false;
@@ -2407,7 +2519,8 @@ class Instrument {
   std::shared_ptr<const Json> setupShared_ = std::make_shared<const Json>(Json::object());
   void setupShared() {
     Json setup = setup_.type == Json::Type::Object ? setup_ : Json::object();
-    for (const char* key : { "pluginSliders", "pluginHands", "pluginInput", "pluginBands", "pluginOutput", "pluginWidth" })
+    for (const char* key : { "pluginSliders", "pluginHands", "pluginInput", "pluginBands", "pluginOutput", "pluginWidth",
+                             "pluginFade", "pluginEdit" })
       setup.erase(key);
     setupShared_ = std::make_shared<const Json>(std::move(setup));
   }

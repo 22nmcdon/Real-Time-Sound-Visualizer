@@ -351,6 +351,23 @@ void ScopeProcessor::getStateInformation(juce::MemoryBlock& out) {
   if (!code.empty()) {
     auto decoded = scope::decodeSetup(code);
     if (decoded.kind == scope::DecodedSetup::Kind::Read && decoded.setup.type == scope::Json::Type::Object) {
+      /* Folded (A3): the hands on the setup since it was loaded made into
+         the plain setup they amount to, at full precision, in an instrument
+         of its own on this thread (scope::Instrument::foldState) - never the
+         one playing. A project reopened is then a setup a later version
+         migrates as it migrates any, where hands in the controls' units would
+         be replayed over the migrated setup in their old meaning. A state
+         waiting to load, an old project's with its hands, is folded the same
+         way. Projects saved before A3 still open as they did: their hands are
+         replayed on loading, and the next save folds them. */
+      {
+        const std::lock_guard<std::mutex> folding(foldLock_);
+        if (code != foldedFrom_) {
+          foldedTo_ = scope::Instrument::foldState(decoded.setup, rate_.load());
+          foldedFrom_ = code;
+        }
+        decoded.setup = foldedTo_;
+      }
       const auto [w, h] = windowSize();
       decoded.setup.set("pluginWindow", scope::Json::string(std::string_view(std::to_string(w) + "x" + std::to_string(h))));
       /* And the master Output (G7), always, at unity too: the instrument

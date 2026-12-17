@@ -397,6 +397,14 @@ class ScopeProcessor final : public juce::AudioProcessor, private juce::Timer {
   mutable scope::Instrument::StateParts reading_;  // the parts taken, with room made, the reader's own
   std::atomic<long> refused_ { 0 };
   std::atomic<double> rate_ { 48000.0 };
+  /* The last state folded and what it folded to (A3), so a host saving the
+     same state again and again - autosave, undo - folds it once: a fold opens
+     an instrument of its own, some 60 ms, where a save was a copy. Kept by
+     the threads that save, under a lock of their own, never the audio
+     thread's. */
+  std::mutex foldLock_;
+  std::string foldedFrom_;
+  scope::Json foldedTo_;
   std::atomic<double> tail_ { 0.5 };
   void timerCallback() override { reportLatency(); dropSpent(); }
   // A tenth of a second at 48 kHz, whatever the host's block: the matrix has stepped many times by then.

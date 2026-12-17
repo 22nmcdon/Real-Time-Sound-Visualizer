@@ -3946,6 +3946,19 @@ int main() {
       const Played again = play(first.saved);
       check("and saved again by this plugin and reopened, plays the same samples", again.hash == first.hash && first.peak > 0.01,
             hex(again.hash) + " against " + hex(first.hash));
+      /* And what it saved is the plain setup the hands amount to (the fold,
+         A3): no hands, today's version, and saved again from the reopened
+         project the same bytes - a host that compares a project with what it
+         saved before must not find it changed by being opened. Its null is the
+         state as it came, which has its hands. */
+      {
+        const auto folded = scope::decodeSetup(first.saved), came = scope::decodeSetup(state);
+        const bool plain = folded.kind == scope::DecodedSetup::Kind::Read && !folded.setup.get("pluginHands")
+                        && scope::jsToNumber(folded.setup.get("v")) == scope::kSetupVersion;
+        check("and what it saves is folded: a plain setup at today's version with no hands, saved again the same", plain
+              && again.saved == first.saved && came.kind == scope::DecodedSetup::Kind::Read && came.setup.get("pluginHands"),
+              std::string(plain ? "plain" : "not plain") + (again.saved == first.saved ? ", the same saved again" : ", another state saved again"));
+      }
       // The null: the hands taken out, which the fixture must be able to show.
       auto d = scope::decodeSetup(state);
       d.setup.erase(u"pluginHands");
