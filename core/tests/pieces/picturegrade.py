@@ -32,7 +32,15 @@ finding (the top quarter dead); for the other two, the fold's depth back in
 proportion to the amount, as it was until 18 Dec, which bunched the effect
 into the last fifth of the knob.
 
-And the loop rule's "Safe to automate": a host's automation of the amount -
+And the loop rule's "Safe to automate", smoothed by the push's 20 ms glide
+(generator.h's kLoopGlideMs, which since 18 Dec glides the depth as well as
+the read): a lane stepped every block from 0 to 100 and back, judged by the
+both-ways measure the Dyad and Mono clicks were found with (strikeover.py:
+no moment over FLOOR standing ISOLATED times above the 40 ms around it),
+from half a second before the lane to a tenth after it - which takes in the
+echo's first repeat 375 ms after the push switched it on, a click until a
+restarted delay line faded its input in (plane.h's kDelayInMs). Its nulls:
+the glide taken out, and the fade. And a host's automation of the amount -
 jumps across the travel, both ways across nought, and a sweep from 0 to 100
 in a tenth of a second - on a held chord, with no click within MOVE_NEAR of
 any move (pieces/clicks.py's measure). Its null is the core as it was: the
@@ -45,6 +53,7 @@ import numpy as np
 
 from pieces import clicks as click_measure
 from pieces.kit import BUILD, HERE, INCLUDE
+from pieces.strikeover import FLOOR, both_ways, isolated
 
 RATE = 48000
 CHORD = (48, 55, 60, 64)
@@ -57,6 +66,9 @@ RAMP_OFF = 0.15     # off the straight line, as a share of the distance at 100
 MOVES = [(6.0, 100), (8.0, 0), (10.0, 100), (11.0, 30)] + [(12.0 + k * 0.01, k * 10) for k in range(11)] + [(13.0, 0)]
 MOVE_NEAR = 0.015
 AUTOMATED = ("Harmonic tone", "Turning fifths", "Tidal glass")
+# A host's lane at its finest: a step of one every 128-frame block, 0 to 100 and back, from LANE_AT.
+LANE_AT, BLOCK = 6.0, 128 / RATE
+LANE = [(LANE_AT + k * BLOCK, k) for k in range(101)] + [(LANE_AT + (101 + k) * BLOCK, 100 - k) for k in range(101)]
 
 
 def bands(x):
@@ -93,13 +105,13 @@ def broken(tag, header, old, new):
     return exe
 
 
-def automated(code, tool):
-    """The heard pair under MOVES, from a chord struck at nought."""
+def automated(code, tool, moves=MOVES, end=None):
+    """The heard pair under `moves`, from a chord struck at nought."""
     out = os.path.join(BUILD, "picturegrade-moved.f32")
     script = os.path.join(BUILD, "picturegrade-moved.txt")
     lines = [["make", RATE, code, {"pictureAmount": 0}], ["record", "heard", out]] + [["midi", 0x90, n, 100] for n in CHORD]
-    for t, v in MOVES: lines += [["to", t], ["slider", "pictureAmount", str(v)]]
-    lines += [["to", MOVES[-1][0] + 1], ["record", "heard"]]
+    for t, v in moves: lines += [["to", t], ["slider", "pictureAmount", str(v)]]
+    lines += [["to", end or moves[-1][0] + 1], ["record", "heard"]]
     with open(script, "w") as f: f.write("\n".join(json.dumps(l) for l in lines) + "\n")
     subprocess.run([tool, script], check=True, capture_output=True)
     return np.fromfile(out, dtype="<f4").reshape(-1, 2).astype(float)
@@ -109,6 +121,16 @@ def clicks_at_moves(x):
     """Each click (pieces/clicks.py, every candidate) within MOVE_NEAR after a move."""
     return [(t, e) for _, t, e in click_measure.clicks(x, RATE)
             if any(0 <= t - m < MOVE_NEAR for m, _ in MOVES)]
+
+
+def lane_clicks(x):
+    """Each moment the both-ways measure stands out, as (seconds, size), around the lane."""
+    lo, hi, pad = int((LANE_AT - 0.5) * RATE), int((LANE[-1][0] + 0.1) * RATE), 4800
+    out = []
+    for ch in (0, 1):
+        b = both_ways(x[lo - pad:hi + pad, ch], RATE)[pad:-pad]
+        out += [(lo / RATE + t, a) for t, a in isolated(b, RATE) if a >= FLOOR]
+    return sorted(out)
 
 
 def sweep(kit, code, tool):
@@ -154,6 +176,8 @@ def run(kit):
     dropped = broken("dropped", "generator.h",
                      "if (!loopSeen_[s] && std::fabs(loopNow_[s]) < 1e-6 && std::fabs(loopNowB_[s]) < 1e-6) {",
                      "if (!loopSeen_[s]) {")
+    unglided = broken("unglided", "generator.h", "loopGlide_ = poleFor(kLoopGlideMs, rate_);", "loopGlide_ = 1;")
+    unfaded = broken("unfaded", "plane.h", "p.in = blocks_ > 1 ? 0 : 1;", "p.in = 1;")
     for name in PRESETS:
         j = judge(*sweep(kit, codes[name], tool))
         check("%s: every tenth of the Picture amount moves the held chord further than playing it a block late does" % name,
@@ -173,6 +197,17 @@ def run(kit):
         c = clicks_at_moves(automated(codes[name], tool))
         check("%s: the amount automated across its travel and through nought, a held chord clicks at no move" % name,
               not c, ", ".join("%.3f s (%.4f)" % k for k in c) or "none")
+        lane = lambda tool: lane_clicks(automated(codes[name], tool, LANE, LANE[-1][0] + 1))
+        lc = lane(tool)
+        check("%s: a lane stepping the amount every block, 0 to 100 and back, clicks nowhere (the both-ways measure)" % name,
+              not lc, ", ".join("%.4f s (%.4f)" % k for k in lc) or "none")
+        if name == AUTOMATED[0]:
+            lu = lane(unglided)
+            null("%s with the push unglided, the lane clicks" % name, len(lu) > 0, "%d moments" % len(lu))
+        if name == AUTOMATED[-1]:
+            lf = lane(unfaded)
+            null("%s with a restarted echo taking its input in at once, its first repeat clicks" % name,
+                 any(0.3 < t - LANE_AT < 0.45 for t, _ in lf), ", ".join("%.4f s" % k[0] for k in lf) or "none")
         if name == AUTOMATED[0]:
             cd = clicks_at_moves(automated(codes[name], dropped))
             null("%s with the push dropped as the amount reaches nought, it clicks there" % name,

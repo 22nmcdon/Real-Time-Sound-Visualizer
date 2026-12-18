@@ -10164,6 +10164,16 @@ other than what it was for.
   slot's push glides as a whole, from nought when a route first asks for it and
   back to nought once none does, and a slot still gliding out keeps its module
   and its hand's shaper running until it has gone.
+- **The echo's first repeat clicked after a crossing.** With the push smoothed,
+  a held chord still clicked 375 ms after the amount left nought: the echo's line
+  runs only while something pushes it, a module switched on starts from silence,
+  and the line took the chord in at full in one sample, so its first repeat was a
+  step. A line started after the rack's first block now fades its input in over
+  5 ms (plane.h's `kDelayInMs`); in that first block nothing has played, so a
+  sound that has its delay from the start is as it was. It was found by a lane
+  stepped every block and judged by strikeover.py's both-ways measure, after
+  clicks.py's measure above 15 kHz had passed it: it is a step in the wet half,
+  under a held chord, so most of it sits below 15 kHz.
 - **A floor for "moves the sound".** A loop that reads its own picture is partly
   chaotic, so a step is only a step if it moves the sound further than playing
   the same chord a block late does. On Slow pad, Turning fifths and Tidal glass

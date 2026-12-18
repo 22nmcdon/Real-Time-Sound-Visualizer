@@ -278,7 +278,7 @@ On one note held, each amount from nought to a hundred in tens, the distance fro
 | *Perfect fifth, just* | 0 | 0.004 | 0.009 | 0.017 | 0.023 | 0.031 | 0.040 | 0.042 | 0.046 | 0.046 | 0.046 |
 
 The top quarter of the knob is dead, and on *Slow pad* (which ships at 100) the middle is
-not monotonic: 40 moves it less than 20.
+not monotonic: 40 moves it less than 20. *(18 Dec: true when measured on 11 Nov, with the fold's and the echo's weights of 0.8 clamped by their reaches of 0.5; since 12 Nov the weights are the reaches and the top quarter moves every sound the most. What still failed was the spread: most of the effect in the last fifth, and at the bottom tenths that moved a sound less than its own take-to-take drift. The fold's route now follows the root of the amount; web/README.md, "The Picture amount, graded".)*
 
 ### Which route does the work
 
@@ -671,7 +671,7 @@ order of how much of the inconsistency each explains:
    ms apart differ as much as the stage is large.
 5. **The knob is a switch with a dead top.** Clamped by reach above 62.5 and 75, with the
    fold's threshold between 30 and 60, it does little below 30, almost all between 30 and
-   60, and nothing above 75.
+   60, and nothing above 75. *(18 Dec: true when measured on 11 Nov, with the fold's and the echo's weights of 0.8 clamped by their reaches of 0.5; since 12 Nov the weights are the reaches and the top quarter moves every sound the most. What still failed was the spread: most of the effect in the last fifth, and at the bottom tenths that moved a sound less than its own take-to-take drift. The fold's route now follows the root of the amount; web/README.md, "The Picture amount, graded".)*
 6. **It is the fold.** Glow on the fold carries the timbre and all of the owner's swell; the
    echo carries the flutter; Memory's three routes, which the info line and the cheat sheet
    lead with (*"its memory turns it"*), barely run on a chord and move the level by under a

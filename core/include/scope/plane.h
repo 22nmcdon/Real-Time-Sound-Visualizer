@@ -452,6 +452,7 @@ class Rack {
   // `turnB` its turn in radians.
   bool setup(const PlaneTone& t, const RackRouted& routed, const PlaneLayerTone* b = nullptr, double turnB = 0,
              int own = (1 << kRackSlots) - 1, bool polyA = false, bool polyB = false) {
+    if (blocks_ < 2) blocks_++;  // whether anything can have played before this block (delayStep)
     phaserRouted_ = routed.phaser;
     reverbRouted_ = routed.reverb;
     spaceRouted_ = routed.space;
@@ -1091,6 +1092,7 @@ class Rack {
     double tl = 0, tr = 0, hl = 0, hr = 0, wph = 0;  // F5c: the tone's and cut's memories, the wow's phase
     RepeatShift rs;  // the shift and Phosphor fade (1 Dec, drift.h)
     PhosphorFade pf;
+    double in = 1;  // how far what the line writes has faded in since it started (delayStep says why)
   };
   struct ReverbPass : Fresh { ReverbChannel rvx, rvy; };
   struct RotaryPass : Fresh { RotaryCabinets rc; };  // the Rotary's two cabinets (8 Dec)
@@ -1482,12 +1484,22 @@ class Rack {
     x = x * (1 - m / 2) + wl * m / 2; y = y * (1 - m / 2) + wr * m / 2;
   }
 
+  static constexpr double kDelayInMs = 5;  // how long a restarted line's input takes to fade in
   void delayStep(DelayPass& p, const Time& T, double& x, double& y) {
     const PlaneTimeTone& t = *T.t;
     runs(p, [&] {
       std::fill(p.dl.begin(), p.dl.end(), 0.0f); std::fill(p.dr.begin(), p.dr.end(), 0.0f);
       p.dNow = -1; p.tl = 0; p.tr = 0; p.hl = 0; p.hr = 0; p.wph = 0;
       p.rs.clear(); p.pf = PhosphorFade();
+      /* Switched on again under a sound already playing (18 Dec), the line
+         started from silence took the sound in at full in one sample, and its
+         first repeat was that step, heard a delay later: the Picture amount
+         leaving nought switched the echo on, and 375 ms on a held chord
+         clicked (core/tests/pieces/picturegrade.py). So a line started after
+         the rack's first block fades what it writes in over kDelayInMs. Not
+         in that first block, before which nothing played, so a
+         sound that has its delay from the beginning is as it was to the bit. */
+      p.in = blocks_ > 1 ? 0 : 1;
     });
     const double want = std::fmax(1.0, std::fmin(static_cast<double>(delayMax_ - 3), T.echoMs * rate_ / 1000));
     p.dNow = p.dNow < 0 ? want : p.dNow + (want - p.dNow) * delayGlide_;
@@ -1514,8 +1526,10 @@ class Rack {
     if (t.delayPhosphor) fb = p.pf.feedback(fb, echoL, echoR, rate_);
     else p.pf.env = 0;
     const auto w = static_cast<std::size_t>(p.dw);
-    if (t.delayPingPong) { p.dl[w] = static_cast<float>(x + fb * echoR); p.dr[w] = static_cast<float>(y + fb * echoL); }
-    else { p.dl[w] = static_cast<float>(x + fb * echoL); p.dr[w] = static_cast<float>(y + fb * echoR); }
+    double inX = x, inY = y;
+    if (p.in < 1) { p.in = std::fmin(1.0, p.in + 1000 / (kDelayInMs * rate_)); inX *= p.in; inY *= p.in; }
+    if (t.delayPingPong) { p.dl[w] = static_cast<float>(inX + fb * echoR); p.dr[w] = static_cast<float>(inY + fb * echoL); }
+    else { p.dl[w] = static_cast<float>(inX + fb * echoL); p.dr[w] = static_cast<float>(inY + fb * echoR); }
     p.dw = p.dw + 1 == delayMax_ ? 0 : p.dw + 1;
     // Width on what is heard and drawn only; one skipped, as the page's.
     const double wide = std::fmax(0.0, std::fmin(2.0, t.delayWidth));
@@ -1554,6 +1568,7 @@ class Rack {
   int delayMax_, chorusMax_;
   double delayGlide_, phaserTop_;
   bool phaserRouted_ = false;  // a routing on the phaser's amount runs it at nought, as the echo's does
+  int blocks_ = 0;  // the blocks set up, counted to two: one is the first, before which nothing played
   bool spaceRouted_ = false;   // and one on Space's Turn runs Space at rest
   std::vector<double> taps2_, taps4_;
   // The order, by place, and which places are in it.
