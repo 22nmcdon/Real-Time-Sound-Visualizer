@@ -52,7 +52,10 @@ Swell). It passes when it is:
   sizes are even enough that an automation lane drawn from 0 to 100 sounds like a ramp,
   not a switch. This is the standing rule that a control must change the sound at every
   step of its travel, applied where it matters most. Today it fails: the review found the
-  push dead above 75, with the Glow into the fold carrying the whole effect.
+  push dead above 75, with the Glow into the fold carrying the whole effect. *18 Dec:* measured
+  again, the top was not dead (the 11 Nov clamp had gone on 12 Nov) but the effect was bunched
+  into the last fifth; the fold's route now follows the root of the amount, and the amount
+  can cross nought without a click (`core/tests/pieces/picturegrade.py`, web/README.md).
 - **Safe to automate.** Any automation rate a host can send, from a step to a fast ramp,
   gives no click and no zipper. The amount is smoothed in the core, not in the face.
 - **Repeatable.** The same notes and the same automation give the same sound, to the bit,

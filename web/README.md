@@ -10138,3 +10138,34 @@ other than what it was for.
   script and counts the requests and the states. Its null is the page's own
   source with the push put back, written to a temporary file, so it is the
   page as it was and not a model of it.
+
+## The Picture amount, graded, and safe to automate (18 Dec)
+
+- **The review's "dead above 75" was the 11 Nov study's**, measured while the
+  fold's and the echo's weights (0.8) were clamped by their reaches (0.5). Since
+  12 Nov the weights are the reaches, and the top quarter moves every sound the
+  most. What still failed the loop rule was the other half: the fold is a gentle
+  saturation below a twelfth of its travel and a fold above it, so a push in
+  proportion to the amount bunched the effect into the last fifth of the knob
+  (Harmonic tone's last tenth moved a held chord nine times as far as its
+  first). The fold's route now takes the square root of the amount (matrix.h's
+  `stageDepth`, the page's alike); the other routes were left in proportion,
+  since rooting them bent Slow pad, which Memory moves, the other way.
+  `core/tests/pieces/picturegrade.py` holds it.
+- **A square root, not a power.** `std::sqrt` and `Math.sqrt` are both exactly
+  rounded and `pow` is not promised to be, so the page's copy of the routes
+  stays the core's to the bit, as the wheel's parity runs require.
+- **The glide smoothed the read, not the push.** The 20 ms glide was on the
+  picture's read; the depth multiplied it as a step at each block's top, and at
+  nought the stage's routes were made or dropped whole. Worse, the echo and the
+  phaser the push ran at a Mix of nought stopped in the sample the routes went,
+  their wet half cut off: a click at every crossing of nought on a held chord.
+  The forcing of the shaper was not it (forced on, the clicks stayed). Now each
+  slot's push glides as a whole, from nought when a route first asks for it and
+  back to nought once none does, and a slot still gliding out keeps its module
+  and its hand's shaper running until it has gone.
+- **A floor for "moves the sound".** A loop that reads its own picture is partly
+  chaotic, so a step is only a step if it moves the sound further than playing
+  the same chord a block late does. On Slow pad, Turning fifths and Tidal glass
+  some tenths do not clear that, under any curve: their whole span is about ten
+  of their own floors. That clause waits on the owner.

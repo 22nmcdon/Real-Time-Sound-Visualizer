@@ -195,13 +195,26 @@ inline bool routingAllowed(const ModSource* source, const ModDest* dest) {
 // it pushes, at a weight the one Picture amount scales. They are not the
 // setup's routings - nothing stores them and no fade eases them - but they are
 // heard as routings are, from picture sources, so the loop's bounds hold.
-struct StageBundle { const char* source; const char* dest; double weight; };
+/* `rooted`: the route's depth follows the square root of the amount, not
+   the amount (18 Dec, the loop rule's "Graded"). The fold is a gentle
+   saturation below a twelfth of its travel and folds above it, so a push
+   in proportion to the amount did little for the first half of the knob
+   and most of its work in the last fifth: on Harmonic tone's held chord the
+   last tenth moved the sound nine times as far as the first, and a lane
+   drawn from 0 to 100 was quiet and then sudden. Under the root each tenth
+   moves it about as far as the next (core/tests/pieces/picturegrade.py).
+   The other routes' laws are near straight already, and stay in proportion;
+   rooting them too bent Slow pad, which Memory moves, the other way. Both
+   ends are where they were: nothing at nought, the same top at 100. A square
+   root and not a power, because std::sqrt and the page's Math.sqrt are both
+   exactly rounded, so the page's copy of the routes is the core's to the bit. */
+struct StageBundle { const char* source; const char* dest; double weight; bool rooted; };
 inline constexpr StageBundle kStageBundles[] = {
-  { "stage.glow", "gen.fold", 0.5 },
+  { "stage.glow", "gen.fold", 0.5, true },
   /* A module's push names its type and param, "fx.@<code>.<param>", and
      lands on the first-made instance of the type the rack holds - the lowest
      number (free-rack decision 4) - or, with none, on nothing (Matrix::setRack). */
-  { "stage.motion", "fx.@dl.mix", 0.5 },
+  { "stage.motion", "fx.@dl.mix", 0.5, false },
   /* Memory pushes nothing on the Plane (2 Dec, the owner's). Until then it
      pushed the Plane's old Twist at 0.3, on every sound with a Picture
      amount, so the twist stage - oversampled, and 31 samples (about 0.65 ms
@@ -215,9 +228,11 @@ inline constexpr StageBundle kStageBundles[] = {
      is no longer turned at its rim, only phased (the two pushes below). The
      twist's slot is still every type's, for an older setup's routing on it
      (plane.h's shapeSet). */
-  { "stage.memory", "gen.phase", 0.3 },
-  { "stage.memory", "fx.@ph.mix", 0.3 },
+  { "stage.memory", "gen.phase", 0.3, false },
+  { "stage.memory", "fx.@ph.mix", 0.3, false },
 };
+// stageDepth: a route's depth at a Picture amount (nought to one).
+inline double stageDepth(const StageBundle& b, double amount) { return b.weight * (b.rooted ? std::sqrt(amount) : amount); }
 inline bool isStageKey(const std::string& key) { return key.rfind("stage.", 0) == 0; }
 
 // routingAmount: a picture source's depth, held within its reach.
@@ -626,9 +641,8 @@ class Matrix {
        arrive at nought or leave it. */
     if ((amount > 0 || amountB > 0) && !stage_.empty()) {
       for (std::size_t i = 0; i < stage_.size(); ++i) {
-        const double weight = kStageBundles[i].weight;
-        stage_[i].amount = amount * weight;
-        if (amountB != amount) stage_[i].amountB = amountB * weight; else stage_[i].amountB.reset();
+        stage_[i].amount = stageDepth(kStageBundles[i], amount);
+        if (amountB != amount) stage_[i].amountB = stageDepth(kStageBundles[i], amountB); else stage_[i].amountB.reset();
       }
       if (stageGate_) { dirty_ = true; return; }  // the gate's zeros are made where the routes are compiled
       if (dirty_) return;  // compiled from these at the next block anyway
@@ -651,8 +665,8 @@ class Matrix {
     if (amount > 0 || amountB > 0) {
       long serial = 0;
       for (const auto& b : kStageBundles) {
-        Routing r { b.source, stageDest_[stage_.size()], amount * b.weight, --serial, std::nullopt };
-        if (amountB != amount) r.amountB = amountB * b.weight;
+        Routing r { b.source, stageDest_[stage_.size()], stageDepth(b, amount), --serial, std::nullopt };
+        if (amountB != amount) r.amountB = stageDepth(b, amountB);
         stage_.push_back(std::move(r));
       }
     }
