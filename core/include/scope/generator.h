@@ -590,9 +590,12 @@ class Generator {
      voice shapes or a layered B's does, and the plane's non-linear stage
      after it, 31 more. So nought, 31 or 62. What the stages are asked for,
      not where their crossfades are, and so what a host is told the sound's
-     latency is once a setup has loaded (the plugin's reportLatency). */
+     latency is once a setup has loaded (the plugin's reportLatency). A
+     shaper run on only while a dropped picture push fades out (18 Dec) is
+     a crossfade's, so it is not counted: the host would otherwise be told
+     a latency that stands for a quarter of a second after a load. */
   int stageDelay() const {
-    const bool shaped = vxA_.shaping || (b_.voices.has_value() && vxB_.shaping);
+    const bool shaped = (vxA_.shaping && shapeAskedA_) || (b_.voices.has_value() && vxB_.shaping && shapeAskedB_);
     return (shaped ? (32 * ctx_.shapeFactor - ctx_.shapeFactor) / ctx_.shapeFactor : 0) + plane_.nonlinearDelay();
   }
   double pitch() const { return lastHz_; }
@@ -801,12 +804,15 @@ class Generator {
       }
     }
     // And each hand's while the picture's push on its shaper is still gliding out, as the rack's modules (rackRouted).
+    const bool askedA = shapeRouted || a_.drive > 0 || a_.fold > 0, askedB = shapeRoutedB || b_.drive > 0 || b_.fold > 0;
     for (const int at : loopLive_) {
       const auto s = static_cast<std::size_t>(at);
       if (!loopOn_[s] || (at != slot::Drive && at != slot::Fold)) continue;
       shapeRouted = shapeRouted || loopNow_[s] != 0;
       shapeRoutedB = shapeRoutedB || loopNowB_[s] != 0;
     }
+    shapeAskedA_ = askedA;
+    shapeAskedB_ = askedB;
     // A sample's walk of a stage's crossfade, the page's `switchStep`.
     const double switchStep = 1000 / (a_.switchMs * rate_);
     const int switchPrime = a_.switchMs > 0 ? kSwitchPrime : 0;
@@ -1770,17 +1776,26 @@ class Generator {
   double modOr0(int k) const { const double v = mod(k); return std::isnan(v) ? 0 : v; }
   double modBOr0(int k) const { const double v = modB(k); return std::isnan(v) ? 0 : v; }
 
-  /* loopGlideStart: once a block, the glide's pole for the rate, and a slot
-     no push reaches this block forgets where it had glided to, so a push that
-     comes back starts where it is asked, as the stages it switches in do. */
+  /* loopGlideStart: once a block, the glide's pole for the rate, and which
+     slots are walked. Until 18 Dec a slot no push reached forgot where it had
+     glided to, so a push that came back started where it was asked (11 Nov);
+     the owner chose then that a push from rest fades in instead, since a
+     lane lifting the Picture amount off nought clicked on a held chord. The
+     fade in and out is the stage's switch, and so goes with switchMs: at
+     nought, the parity's handle on the switch as it was, a push starts where
+     it is asked and stops at once, as before. */
   void loopGlideStart() {
     loopGlide_ = poleFor(kLoopGlideMs, rate_);
     std::fill(loopSeen_.begin(), loopSeen_.end(), 0);
     for (const auto& route : routes_)
       if (route.loop && route.slot >= 0 && route.slot < slots_) loopSeen_[static_cast<std::size_t>(route.slot)] = 1;
     // A slot is walked while a route asks for it and, once none does, until its push has gone (sumRoutes).
+    loopFade_ = a_.switchMs > 0;
     loopLive_.clear();
-    for (std::size_t s = 0; s < loopOn_.size(); s++) if (loopSeen_[s] || loopOn_[s]) loopLive_.push_back(static_cast<int>(s));
+    for (std::size_t s = 0; s < loopOn_.size(); s++) {
+      if (!loopSeen_[s] && !loopFade_) { loopOn_[s] = 0; loopNow_[s] = loopNowB_[s] = 0; }
+      if (loopSeen_[s] || loopOn_[s]) loopLive_.push_back(static_cast<int>(s));
+    }
   }
 
   /* HELD_RAMP and the page's heldAim: every held route's sum on a slot,
@@ -1862,7 +1877,8 @@ class Generator {
          held chord (core/tests/pieces/picturegrade.py). Now a slot's push
          starts from nought when a route first asks for it, and once none
          does it glides back to nought before the slot rests, so the voice's
-         shaper is never switched in or out under a push that jumps. Summed
+         shaper is never switched in or out under a push that jumps (with
+         switchMs at nought, the switch as it was, see loopGlideStart). Summed
          over the slot's routes first, so two on one slot glide as one. */
       if (route.loop && !osc) {
         loopTo_[s] += route.unipolar ? route.amount * (1 - value) / 2 : route.amount * value;
@@ -1874,6 +1890,7 @@ class Generator {
     }
     for (const int at : loopLive_) {
       const auto s = static_cast<std::size_t>(at);
+      if (!loopOn_[s] && !loopFade_) { loopNow_[s] = loopTo_[s]; loopNowB_[s] = loopToB_[s]; }
       loopNow_[s] += (loopTo_[s] - loopNow_[s]) * loopGlide_;
       loopNowB_[s] += (loopToB_[s] - loopNowB_[s]) * loopGlide_;
       loopTo_[s] = loopToB_[s] = 0;
@@ -2516,6 +2533,8 @@ class Generator {
   std::vector<char> loopOn_, loopSeen_;
   std::vector<int> loopLive_;
   double loopGlide_ = 1;
+  bool loopFade_ = true;
+  bool shapeAskedA_ = false, shapeAskedB_ = false;  // each hand's shaper asked for by its settings or routes, not by a fade-out  // a push from rest fades in and a dropped one out (switchMs above nought)
   // Where each slot's held routes have walked to, where they are going, where they set out from, and which are moving (the page's heldNow).
   std::vector<double> heldNow_, heldNowB_, heldTo_, heldToB_, heldFrom_, heldFromB_;
   int heldRampN_ = 1;  // how many samples the walk under way takes

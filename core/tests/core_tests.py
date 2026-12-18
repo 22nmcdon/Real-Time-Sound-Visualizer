@@ -1808,9 +1808,16 @@ for kind in ("dyad", "poly"):
 # The glide (11 Nov): the push's step on the fold heard over 20 ms, so the
 # sound steps no further at it than it does a little before, where stepped
 # it jumped; arrived five time constants on (960 samples each at 48 kHz) at
-# what the step gave; and a push dropped and made again starts where it is
-# asked, as stepped, rather than gliding from nought. The page's lines, held
-# to the core's.
+# what the step gave. Until 18 Dec a push dropped and made again started
+# where it was asked, as stepped; the owner chose on 18 Dec that a push
+# fades in from rest and out to it instead, since a lane lifting the Picture
+# amount off nought clicked on a held chord (pieces/picturegrade.py). So the
+# push dropped at 7168 and made again at 7296 now goes on from where its
+# fade-out had got to: the sound steps no further there than it does held
+# steady at 0.4 just before (6600 to 7100; the steeper fold there steps
+# about three times as far as the push of 0.05 at 1900 does, so 1900 is no
+# bound for it), where the stepped run, which drops and makes it at once,
+# jumps. The page's lines, held to the core's.
 def gjump(name, at):
     body = grow(name)[0]
     return max(max(abs(a - b) for a, b in zip(col(body, c)[at + 1:at + 64], col(body, c)[at:at + 63])) for c in (2, 3))
@@ -1818,12 +1825,17 @@ glided, stepped = grow("loop-glide")[0], grow("loop-step")[0]
 gl_before, gl_at, st_at = gjump("loop-glide", 1900), gjump("loop-glide", 2040), gjump("loop-step", 2040)
 check("the picture's push glides into the fold: at its step the sound moves %.4f a sample, as before it (%.4f), where stepped %.4f"
       % (gl_at, gl_before, st_at), gl_at <= 1.5 * gl_before and st_at > 2 * gl_at)
-check("and it has arrived five time constants on, where the step put it, and a push made again starts where it is asked",
+check("and it has arrived five time constants on, where the step put it",
       worst(glided[6 * 6900:6 * 7168], stepped[6 * 6900:6 * 7168]) < 0.03  # e^-5 of the step, through the fold's steep sine
-      and worst(glided[6 * 7296:6 * 7360], stepped[6 * 7296:6 * 7360]) < 2e-3
       and worst(glided[6 * 2048:6 * 2400], stepped[6 * 2048:6 * 2400]) > 0.3,
-      "%.2g arrived, %.2g made again, %.2g while gliding" % (worst(glided[6 * 6900:6 * 7168], stepped[6 * 6900:6 * 7168]),
-      worst(glided[6 * 7296:6 * 7360], stepped[6 * 7296:6 * 7360]), worst(glided[6 * 2048:6 * 2400], stepped[6 * 2048:6 * 2400])))
+      "%.2g arrived, %.2g while gliding" % (worst(glided[6 * 6900:6 * 7168], stepped[6 * 6900:6 * 7168]),
+      worst(glided[6 * 2048:6 * 2400], stepped[6 * 2048:6 * 2400])))
+gl_steady = max(gjump("loop-glide", at) for at in range(6600, 7100, 64))
+gl_drop, gl_again = gjump("loop-glide", 7168), gjump("loop-glide", 7296)
+st_drop, st_again = gjump("loop-step", 7168), gjump("loop-step", 7296)
+check("and a push dropped and made again (18 Dec) fades out and back with the sound stepping no further than held steady before it, where dropped and made at once it jumps",
+      max(gl_drop, gl_again) <= 1.25 * gl_steady and min(st_drop, st_again) > 2 * max(gl_drop, gl_again),
+      "dropped %.4f, made again %.4f, steady %.4f; at once %.4f and %.4f" % (gl_drop, gl_again, gl_steady, st_drop, st_again))
 check("null: a route not marked the loop's is not glided", glided != stepped and gjump("loop-step", 2040) > 2 * gl_before)
 # The held route's walk (12 Nov, notetest.py's): the same push by hand, not
 # the loop's, spread over the block it was put in rather than stepped at its
