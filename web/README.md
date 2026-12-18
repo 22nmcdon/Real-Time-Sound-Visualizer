@@ -10135,3 +10135,48 @@ other than what it was for.
   script and counts the requests and the states. Its null is the page's own
   source with the push put back, written to a temporary file, so it is the
   page as it was and not a model of it.
+
+## The budget check inside a full core run (18 Dec)
+
+`core/tests/pieces/budget.py` failed now and then inside full core runs ("pulse 1.63" and "measure 6,
+governor 7" on 17 Dec) and passed alone, three runs in three. The full run turned out not to be the cause.
+`core/tests/tools/budget_probe.py` logs every raw timing the piece takes, with the machine's steal, load
+and busiest processes each second, under `run.py budget` or a whole `core_tests.py`; and
+`core/tests/tools/budget_standin.py` repeats the piece's two timing measures as many times as asked.
+Neither changes what the check does.
+
+- **A full run and a run alone read the same.** A full run under the probe (3142 checks, all passing)
+  read the heavy rack at 219.7 and pulse at 1.44, with the machine quiet throughout: load about one,
+  under one per cent stolen, no other process busy. Ten runs of the same measures alone that
+  afternoon read 208.6 to 219.0 and 1.33 to 1.52. That evening, alone, the check's own estimator read
+  224.1, which is "measure 6, governor 7", in the first of three runs. The order of the pieces, what
+  `core_tests.py` holds open and the hour and a half before it are not what moves the readings.
+- **The machine's speed is a property of the moment, on every processor.** On the thread's own clock,
+  with nothing else of ours running, the base case reads 14 ms a second or about 26, and stays in one
+  state for a second or for fifteen. Pinned to each of the four processors in turn, every one of them
+  moves between the two. Steal is under one per cent, and the kernel already leaves steal out of the
+  thread's clock (`CONFIG_PARAVIRT_TIME_ACCOUNTING`). So it is another tenant on the core under ours,
+  which no clock inside the machine can see, and the machine offers no hardware counters to count work
+  instead (`perf_event_open` finds no PMU). When the machine slows, every case slows together, about
+  twofold, so two cases timed in the same seconds keep their ratio. Two cases timed a minute apart do not.
+- **The model against the machine was read against the wrong seconds.** Since 1 Dec each case is read
+  against its round's median, on the reasoning that a round shares the machine's state. A round takes a
+  minute and the states last seconds, so it does not. Timed instead in one process, a second of the case
+  and then a second of a reference case (a `--race` mode for `budget_cpp`, proposed with this note), the two live through the same seconds. Pulse
+  then reads 1.38 to 1.43 over six runs, where it read 1.33 to 1.52. Cases taken together in one process
+  read as they do alone, to the least millisecond, so sharing a process does not change what is measured.
+  Turns of a tenth of a second do change it: the heavy rack read about 280 against about 215, every case
+  coming to the processor's caches cold.
+- **The heavy rack's measure moves by more than a note.** The governor asks 204 for the heavy rack, and
+  the note at which the measure says the budget runs out changes at 198.8 (8 to 7) and at 220.4 (7 to 6).
+  On this one machine, with nothing else running, the measure read 208.6 to 219.0 one afternoon, 213.5 to
+  224.1 that evening, and 190.6 an hour later. About half of that spread is sampling: each case's best
+  over eleven rounds comes from a different moment. The rest is the machine. Under a busier neighbour the
+  rack, which reads and writes delay lines and a reverb, slows more than the Plane's pass, which only
+  computes. Pairing the four cases in one process did not narrow it, because the scatter is in a
+  difference of two small times. Resampling the rounds for a band, and holding the governor to the side
+  the band is sure of, did steady the clause. But it let a governor one note late through, when the band
+  read 196.0 to 214.9. And on the run that read 190.6, the check as it stands passed a governor that costs
+  the rack a tenth cheaper and steps down a note late. So on this machine the clause cannot tell the
+  governor to a note in either direction. Its lump null, many notes late, is the only null it reliably
+  turns red. Fixing it is not a matter of how the check measures, and what to do is the owner's question.
