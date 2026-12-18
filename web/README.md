@@ -10129,7 +10129,10 @@ other than what it was for.
   before the press" read the state just after the press, and passed because
   the state the page held was a block behind. Answered on request the state is
   current, and the read said the press was taken before it was pressed. It
-  reads before the press now, which is what it always said.
+  reads before the press now, which is what it always said. The owner
+  approved that change to how the check measures on 18 Dec, in the session
+  that made it, having been told what the check is for, why it passed by the
+  lag, and that it goes red against a worklet that never answers.
 - **Counting at the port.** The page's code cannot see whether the worklet
   pushes states, so braintest wraps `AudioWorkletNode`'s port in an init
   script and counts the requests and the states. Its null is the page's own
