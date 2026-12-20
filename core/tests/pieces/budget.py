@@ -39,15 +39,16 @@ refit, a drawbar chord keeping fewer copies, by a chord.
 The timing checks are the only ones in the pieces that read a clock - the
 thread's own processor time since 20 Nov, not the wall, so another process
 running meanwhile no longer counts as the instrument's cost. Since 1 Dec
-each case is timed in rounds beside every other, and read against its own
-round, since the machine's own speed moves by a third over seconds with
-nothing else running (the model against the machine, below); the bounds are
+each case is timed in rounds, since the machine's own speed moves with
+nothing else running, and since 18 Dec each feature's case in turn with a
+reference case in one process, so the two share the machine's seconds (the
+model against the machine, below); the bounds are
 wide (half of real time for a governed worst case that takes about a sixth);
 on the wall clock a loaded machine moved the ratios by a tenth or two (morph
 x7 1.54 of the median beside six busy loops, 1.34 alone, against 1.6), and on
 the thread's own it reads as it does alone (README).
 """
-import json, math, os, re, subprocess
+import hashlib, json, math, os, re, subprocess
 
 import numpy as np
 
@@ -60,6 +61,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LIBRARY = os.path.join(os.path.dirname(HERE), "scenarios", "library-p8f.json")
 # How many rounds each timing is taken in; the timing checks read the median round.
 ROUNDS = 11
+# The case every feature's case is timed beside, in the same process and the same seconds (18 Dec).
+REFERENCE = "sine"
 
 # Everything on: the case that measured 1.7 seconds a second, on the page, ungoverned.
 ALL = {"shape": "drawbars", "unison": 7, "fmIndex": 2, "syncRatio": 1.5, "subLevel": 0.5, "drive": 0.5,
@@ -148,6 +151,22 @@ def thinned(b, layered=True):
         or b["factor"] < b["askedFactor"] or b["silenced"] > 0
 
 
+def script_file(kit, lines):
+    """A budget_cpp script as a file of its own in the build directory, for --race."""
+    text = "\n".join(lines) + "\n"
+    path = os.path.join(os.path.dirname(kit.build("budget_cpp")), "race-%s.txt" % hashlib.sha1(text.encode()).hexdigest()[:12])
+    with open(path, "w") as f: f.write(text)
+    return path
+
+
+def race(kit, paths, seconds):
+    """Each script's case timed in turn in one process, a second each, for SECONDS
+    each (budget_cpp --race): their processor milliseconds, in the order given."""
+    out = subprocess.run([kit.build("budget_cpp"), "--race", "44100", str(seconds)] + paths,
+                         check=True, capture_output=True, text=True).stdout
+    return [float(x) for x in out.strip().split("\n")[-1].split()[1:]]
+
+
 def run(kit):
     check, null = kit.check, kit.null
     go = lambda lines: Read(kit.run("budget_cpp", "\n".join(lines)))
@@ -192,34 +211,43 @@ def run(kit):
         b = go(scripts[name] + ["budget"]).budgets[0]
         model[name] = {"per": per, "units": b["units"], "whole": not thinned(b), "rounds": []}
     # Timed in rounds, every case once a round in an order turned each round,
-    # and each case read against its own round's median: the ratio is the
-    # median of those. Until 1 Dec each case was timed once, the best of five
-    # seconds in a process of its own, a few seconds after the case before -
-    # and this machine's speed is not one speed over seconds. The same saw
-    # chord, pinned to one processor, read 24 ms in one second and 31 in the
-    # next, in two states that last seconds and change with no other process
-    # running; the best of five inside one process cannot leave a state that
-    # outlasts it. So a case caught in the slow state was read against a
-    # median taken mostly in the fast one, every case's reading moved by 0.13
-    # to 0.41 of the median from run to run, and about half of all runs put
-    # some case - a different one each time - past 1.6. Read inside a round,
-    # a case and the median it is judged by share the machine's state; a
-    # round the state changes in is outvoted by the others.
+    # each case's time over its round's median: the ratio is the median of
+    # those over the rounds. Until 1 Dec each case was timed once, the best of
+    # five seconds in a process of its own, and about half of all runs put some
+    # case past 1.6, a different one each time, because this machine's speed is
+    # not one speed. Rounds outvoted that, but a round takes a minute, and the
+    # speed's states last seconds (18 Dec): a processor runs at its speed or
+    # about half of it, for a second or for fifteen, whatever runs on it, as
+    # another tenant takes the core under it, which no clock inside the machine
+    # can leave out. So a case and the median it was read against were timed in
+    # different states, and the more of a run's seconds were slow, the further
+    # the readings moved: pulse read 1.33 to 1.52 over ten runs alone, and 1.63
+    # once in a full run on 17 Dec. Now each case is timed in turn with
+    # REFERENCE in one process, a second of each and then another
+    # (budget_cpp --race), so the two live through the same seconds and the
+    # case's time over the reference's is the ratio of their work whatever the
+    # state; the rounds' median is then taken of those. Pulse reads 1.38 to
+    # 1.43 over six runs. Taken together in one process the cases read as
+    # alone, to the least millisecond (web/README.md, "The budget check inside
+    # a full core run").
     names = list(CASES)
+    paths = {name: script_file(kit, scripts[name]) for name in names}
     for r in range(ROUNDS):
         turn = names[r % len(names):] + names[:r % len(names)]
-        times = {name: go(scripts[name] + ["time 2"]).times[0] for name in (turn if r % 2 == 0 else turn[::-1])}
-        per_unit = {name: times[name] / model[name]["units"] for name in names}
+        per_unit = {}
+        for name in (turn if r % 2 == 0 else turn[::-1]):
+            mine, ref = race(kit, [paths[name], paths[REFERENCE]], 2)
+            per_unit[name] = mine / ref / model[name]["units"]
+            model[name]["ms"] = min(model[name].get("ms", 1e300), mine / 2)
         mid_r = sorted(per_unit.values())[len(per_unit) // 2]
         for name in names:
             model[name]["rounds"].append(per_unit[name] / mid_r)
-            model[name]["ms"] = min(model[name].get("ms", 1e300), times[name])
     ratios = {k: sorted(v["rounds"])[len(v["rounds"]) // 2] for k, v in model.items()}
     mid = sorted(v["ms"] / v["units"] for v in model.values())[len(model) // 2]
     for k, v in model.items():
         print("    %-16s %d a layer  %7.2f ms  model %6.1f   %.2f of the median (rounds %.2f to %.2f)"
               % (k, v["per"], v["ms"], v["units"], ratios[k], min(v["rounds"]), max(v["rounds"])))
-    print("    a unit is %.3f ms of work a second, natively (the median case at its best)" % mid)
+    print("    a unit is %.3f ms of work a second, natively (the median case, a second's average beside %s)" % (mid, REFERENCE))
     check("every case was measured as asked, the governor leaving it whole", all(v["whole"] for v in model.values()),
           str([k for k, v in model.items() if not v["whole"]]))
     # Its null: a voice more than the probe kept, where it stopped short of

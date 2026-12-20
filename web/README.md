@@ -10162,7 +10162,7 @@ Neither changes what the check does.
 - **The model against the machine was read against the wrong seconds.** Since 1 Dec each case is read
   against its round's median, on the reasoning that a round shares the machine's state. A round takes a
   minute and the states last seconds, so it does not. Timed instead in one process, a second of the case
-  and then a second of a reference case (a `--race` mode for `budget_cpp`, proposed with this note), the two live through the same seconds. Pulse
+  and then a second of a reference case (`budget_cpp --race`, since 20 Dec the check's way of timing them), the two live through the same seconds. Pulse
   then reads 1.38 to 1.43 over six runs, where it read 1.33 to 1.52. Cases taken together in one process
   read as they do alone, to the least millisecond, so sharing a process does not change what is measured.
   Turns of a tenth of a second do change it: the heavy rack read about 280 against about 215, every case
