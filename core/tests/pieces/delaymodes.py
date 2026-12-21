@@ -14,7 +14,9 @@ with its null:
   when a note from silence began starting at nought (lonenote.py), and 197
   rewritten 8 Dec for the strike's change (strikeover.py): 174 in Dyad and
   Mono, and 23 in Poly, split or layered moved by the held routes' walk
-  alone, a smooth step now. Even is the default fade and the Chorus the
+  alone, a smooth step now, and 285 rewritten 21 Dec for the heard limiter
+  opened settled (the owner's, 15 Dec; metering.py), its first notes, struck
+  at 0.1 s, moving at most 0.012 dB. Even is the default fade and the Chorus the
   default mode, so this is "Even and the Chorus are today's sound to the bit".
   The null: the same scripts with Phosphor, Drift and a shift laid over them,
   which must change every one with a Delay or a Chorus in it. A change meant
@@ -133,7 +135,7 @@ def run(kit):
     rec = json.load(open(os.path.join(HERE, "delaymodes.json")))
     now = hashes(kit, exe, work)
     differ = sorted(k for k in rec if now.get(k) != rec[k])
-    check("Even and the Chorus are today's sound to the bit: %d setups, the heard pair and the lanes as testing 816cb57 made them, and the lone note's change, and the strike's change (8 Dec): Dyad and Mono, and held routes' walk in any mode, and the shaper's past from silence (9 Dec): Dyad and Mono"
+    check("Even and the Chorus are today's sound to the bit: %d setups, the heard pair and the lanes as testing 816cb57 made them, and the lone note's change, and the strike's change (8 Dec): Dyad and Mono, and held routes' walk in any mode, and the shaper's past from silence (9 Dec): Dyad and Mono, and the heard limiter opened settled (15 Dec)"
           % len(rec), not differ and len(rec) >= 290, str(differ[:8]))
     laid = hashes(kit, exe, work + "-modes", {"delayFade": "phosphor", "chorusMode": "drift", "delayShift": 70})
     moved = sorted(k for k in rec if laid.get(k) != rec[k])
