@@ -156,6 +156,14 @@ and moving notches, after a smooth decay is taken out; its null, the same sound 
 | and the stretch (50=2) | 0.90 | 0.93 | 2.33 |
 | and the research's unisons (50=3) | **2.25** | 2.16 | 2.03 |
 
+The owner's answers: both trims reduce the boom and neither removes it or the ring; the board drive card made no difference they
+heard; the phasey tail is there "pretty much always", worst with hammer, dispersion, stretch, unisons, round 34's trims, strike exact
+and String only. With String only (`tail35b.py`), the base 0.39 mono and 1.16 side; each card alone: hammer 0.40 / 1.25, dispersion
+0.68 / 1.05, stretch 0.80 / **2.63**, unisons **2.20** / 1.35, round 34's trims 0.37 / **2.50**, strike exact 0.36 / 0.94; the whole set
+2.91 / 1.38. The unisons make the beating (mono); the stretch and round 34's trims make the two ears move apart (side). In the base the
+mono tail is steady and the side moves (1.46; 1.16 of it with String only, so most of it is in the string's path through the board
+and the listener, not the room): the next to find.
+
 With the tuning card at "And unisons" the tail moves nearly five times as much as the base's: the unisons beat (0.3 to 2 cents apart
 by the research, where the base's are tighter). Without it, the base's tail is steady in mono; what moves is the side channel (L - R,
 1.46, and 2.34 at the audience) - the two ears differ, which is heard as width. Which the owner heard waits on which cards were on.
