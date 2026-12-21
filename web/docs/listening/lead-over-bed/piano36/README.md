@@ -88,6 +88,27 @@ level 1 s after the strike (dB): C4 -56 / -48 / -47 (base, x1, x3), C5 -65 / -49
 That is a large change to how every note dies away, and could be heard as better (the owner has said "too dull") or worse. Small values
 are not a gentler version of it: x0.3 makes the tail move more. On the page, x1 and x3; x3 first.
 
+## The reactive bridge cannot keep the prompt drop (asked after the write-up)
+
+`decay36.py`: each note's fundamental (the raw string, v80, held 8 s) fitted by two lines that meet - the prompt rate, the aftersound
+rate, the knee and how far the note has fallen by it (its null: a made two-stage envelope, -20 then -3 dB/s with a knee at 1 s, found
+within 0.5 dB/s and 50 ms). The fits are rough where unisons beat (C4's aftersound swings), but the pattern is plain:
+
+| | base | 56=0.5 | 56=1 | 56=2 | 56=3 |
+|---|---|---|---|---|---|
+| C2: prompt / after (dB/s), fallen by the knee | -7.5 / -2.2, 20.3 dB | -6.8 / -0.8, 0.5 | -7.5 / -0.6, 1.0 | -7.4 / -0.6, 1.7 | -7.2 / -0.7, 2.6 |
+| C3 | -11.0 / -3.1, 20.5 | -12.6 / -2.1, 11.6 | -12.5 / -1.9, 11.9 | -12.4 / -1.9, 11.7 | -12.3 / -2.0, 11.4 |
+| C5 | -23.6 / -4.2, 39.2 | -16.0 / -2.9, 28.1 | -16.0 / -2.8, 30.0 | -11.2 / -5.1, 24.9 | -12.7 / -4.6, 26.2 |
+
+The published figures the study credits: Weinreich's one tone, prompt about 8 dB/s and aftersound under 2 (KTH, 1990); the aftersound
+the model is built to (Fletcher and Rossing, `piano.h`'s afterT60), 1.7 dB/s at C2 and 4.0 at C4. The base meets them (C2 7.5 and 2.2,
+20 dB fallen before the slow stage). With the reactive bridge at any value tried, the prompt stage hardly drops (C2 0.5 to 2.6 dB, C3
+12 instead of 20) and the aftersound is two to three times slower than published (C2 0.6 to 0.8 dB/s). Weinreich's account would have
+the reactance move energy between the in-phase mode (prompt) and the out-of-phase ones (aftersound), not stop the prompt dying; here it
+holds the strings in phase so firmly that too little energy reaches the fast-dying motion's partner and the note rings on as one slow
+mode. So it is a different, more sustaining instrument, not the fix for the tail, and the card now says so first. **The unisons closer
+(55=0.5) are the likely answer**: the tail's movement between the ears a third less, every note's decay as the base's.
+
 ## On the page
 
 - **Three cards**, each alone over the base, combinable: the loss floor (1.5, 2 per cent), the unisons' spread (closer; in tune as a
