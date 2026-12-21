@@ -28,7 +28,7 @@ const fs = require("fs");
     await page.click('label:has(#point-1)');   // the audience, by the real control
     await page.waitForTimeout(600); out.pointChange = await sent();
     out.liveSwitches = [];   // round 33: this round's switches, pressed with the key still held
-    for (const id of ["floor36-2", "unisons36-1", "bridge36-1"]) { /* round 36's cards, each alone */ if (await page.$("#" + id)) { await page.click(`label:has(#${id})`); await page.waitForTimeout(300); out.liveSwitches.push(await sent()); } }
+    for (const id of ["halo37-2", "room37-1", "shift37-2", "unisons37-3"]) { /* round 37's cards, each alone */ if (await page.$("#" + id)) { await page.click(`label:has(#${id})`); await page.waitForTimeout(300); out.liveSwitches.push(await sent()); } }
     await page.keyboard.up("z"); out.after = await sent();
     // Round 36: Hold - a letter latched sounds past its key-up and stops when pressed again; one still latched stops when Hold is let go
     if (await page.$("#hold")) {   /* round 36 (a page before it has neither) */

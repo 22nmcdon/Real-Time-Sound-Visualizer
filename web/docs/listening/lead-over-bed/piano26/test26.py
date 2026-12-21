@@ -200,7 +200,7 @@ def round30():
     # its null: the same check of a page with an old switch, or an old pair, put back must fail.
     import re
     # (Round 33's lists since round 33: the bridge and the board, and the keys whose figures they are for - C5's, A2's, A3's and C4's.)
-    ROUND = {"floor36", "unisons36", "bridge36", "solo", "point"}; KEYS32 = {71, 72, 73, 74, 44, 45, 46, 56, 57, 59, 60}   # round 35: each step a card; the trill pairs as round 33's
+    ROUND = {"halo37", "room37", "shift37", "unisons37", "solo", "point"}; KEYS32 = {71, 72, 73, 74, 44, 45, 46, 56, 57, 59, 60}   # round 35: each step a card; the trill pairs as round 33's
     def offered(pg): return set(re.findall(r'\{k:"(\w+)"', pg[pg.index("const SW = ["):pg.index("];", pg.index("const SW = ["))]))
     def pairs(pg): return {int(k) for v in re.findall(r'<option value="(\d+,\d+)"', pg[pg.index('id="trpair"'):pg.index("</select>", pg.index('id="trpair"'))]) for k in v.split(",")}
     BASE_LINE = "const BASE_SW = [[24, 2], [28, 2], [39, 2], [40, 2]];"   # round 34: the owner took round 33's bridge and board into the base
@@ -376,11 +376,11 @@ def point(url):
                 check("page: changing the listening point with a key held changes the ear, starts no engine, lets go of nothing", live, json.dumps(pc))
                 # (Round 33 pressed its bridge and board cards here; since round 34 they are the base, and the page's switch is round 34's ladder.)
                 # Round 36: each card pressed in turn, the key held; each sends its own switch and only that (so the cards act alone).
-                ls = r.get("liveSwitches", []); want = [{(54, 2)}, {(55, 0.5)}, {(56, 1)}]
+                ls = r.get("liveSwitches", []); want = [{(57, 0)}, {(5, 1)}, {(58, 6)}, {(55, 0.5)}]
                 got = [{(x["id"], x["value"]) for x in m if x["type"] == "switch"} for m in ls]
-                okl = len(ls) == 3 and got == want and not any(x["type"] in ("engine", "off") for m in ls for x in m)
-                check("page: round 36's cards, each pressed with a key held, send their own switches and no other, no engine started, nothing let go", okl, json.dumps(ls)[:300])
-                okn = not (len(ls) == 3 and [g | {(46, 1)} for g in got] == want)
+                okl = len(ls) == 4 and got == want and not any(x["type"] in ("engine", "off") for m in ls for x in m)
+                check("page: round 37's cards, each pressed with a key held, send their own switches and no other, no engine started, nothing let go", okl, json.dumps(ls)[:300])
+                okn = not (len(ls) == 4 and [g | {(46, 1)} for g in got] == want)
                 check("page cards' null: a card that also sent the dampers' switch would fail it", okn, "the same comparison with (46, 1) added to each")
                 # Round 36: Hold and the chord figure, through the real keys and buttons
                 ty = lambda m, t: [x for x in m if x["type"] == t]
@@ -605,6 +605,55 @@ def e2e36(url):
     check("e2e: the loss floor card, pressed on the page, takes C5's 593 Hz ring down 5 dB or more in what the page plays (String only, Whole)", sn < so - 5 and wn < wo - 5, "String only %.1f -> %.1f, Whole %.1f -> %.1f dB" % (so, sn, wo, wn))
     check("e2e null: two takes with the card left off differ by under 3 dB", abs(so - so2) < 3, "%.1f and %.1f dB" % (so, so2))
 
+def e2e37(url):
+    """Round 37: every card, through the page the owner plays (piano36/e2e36.js: the cards and Hear pressed through their own labels, C5
+    played on the page's own keys, the worklet's output recorded where the page connects it to the speakers), each read by what it is
+    meant to change, against the same take with the card at the base; the null for all of them, two takes at the base, which must agree
+    better than any card's change:
+      - the halo off (57=0), Whole: the halo's 1668 Hz line against C5's fundamental (0.15-1.1 s) down 20 dB or more;
+      - the room off (5=1), Whole: the side's level against the mid's, 0.2-1.2 s, down 3 dB or more (the room is most of what makes the
+        two ears differ; what C5 leaves after its key, the first reading tried, moved 1 dB, as it does natively);
+      - the modes beside C5 moved (58=6), String only: C5's 8-25 Hz wobble (piano37/boom37.py's) down 5 dB or more;
+      - the unisons closer (55=0.5), String only: C5's envelope (50 ms, 0.3-1.1 s) further from the base's than a second base take, by
+        three times."""
+    sys.path.insert(0, os.path.join(LOB, "piano37")); import boom37 as BM
+    a_, b_ = BM.nulls(); check("round 37 null: the wobble reader finds a 13 Hz beat put into a decaying tone (10 dB over the pure tone)", b_ > a_ + 10, "%.1f against %.1f dB" % (b_, a_))
+    out = os.path.join(TMP, "e2e37"); os.makedirs(out, exist_ok=True)
+    t = lambda n, c: {"name": n, "clicks": c, "key": "q", "holdMs": 1200, "recordMs": 1500}
+    spec = [t("w0", ["solo-0"]), t("w0b", []), t("halo", ["halo37-2"]), t("room", ["halo37-0", "room37-1"]), t("s0", ["room37-0", "solo-1"]), t("s0b", []),
+            t("shift", ["shift37-2"]), t("uni", ["shift37-0", "unisons37-3"]), t("s0c", ["unisons37-0"])]
+    json.dump(spec, open(os.path.join(out, "spec.json"), "w"))
+    r = subprocess.run(["node", os.path.join(LOB, "piano36", "e2e36.js"), url, os.path.join(out, "spec.json"), out], capture_output=True, text=True, cwd=HERE)
+    if r.returncode: check("e2e: the page could be driven and recorded", False, r.stderr[-300:]); return
+    def take(n):
+        x = np.fromfile(os.path.join(out, n + ".f32"), np.float32).reshape(-1, 2).mean(1).astype(np.float64); sr = float(open(os.path.join(out, n + ".sr")).read())
+        on = int(np.argmax(np.abs(x) > 0.02 * np.abs(x).max())); return x[on:], sr
+    f0 = 523.25
+    def line(n, c):
+        x, sr = take(n); seg = x[int(0.15 * sr):int(1.1 * sr)]; N = 1 << 19; P = np.abs(np.fft.rfft(seg * np.hanning(len(seg)), N)) ** 2; f = np.fft.rfftfreq(N, 1 / sr)
+        return 10 * np.log10(P[np.abs(f - c) < 6].max() / P[np.abs(f - f0) < 0.012 * f0].max())
+    def after(n):
+        x = np.fromfile(os.path.join(out, n + ".f32"), np.float32).reshape(-1, 2).astype(np.float64); sr = float(open(os.path.join(out, n + ".sr")).read())
+        on = int(np.argmax(np.abs(x.mean(1)) > 0.02 * np.abs(x.mean(1)).max())); x = x[on + int(0.2 * sr):on + int(1.2 * sr)]
+        return 10 * np.log10(np.mean((x[:, 0] - x[:, 1]) ** 2) / np.mean((x[:, 0] + x[:, 1]) ** 2))
+    def wob(n):
+        x, sr = take(n); M_FS = BM.M.FS; BM.M.FS = int(sr)
+        try: return BM.wobble(x, f0, 0.0)[0]
+        finally: BM.M.FS = M_FS
+    def env(n):
+        x, sr = take(n); w = int(0.05 * sr); i = range(int(0.3 * sr), int(1.1 * sr) - w, w); return np.array([10 * np.log10(np.mean(x[j:j + w] ** 2)) for j in i])
+    h0, h0b, h1 = line("w0", 1668), line("w0b", 1668), line("halo", 1668)
+    check("e2e: the halo off, on the page, takes C5's 1668 Hz line down 20 dB in Whole", h1 < h0 - 20, "%.1f -> %.1f dB" % (h0, h1))
+    a0, a0b, a1 = after("w0"), after("w0b"), after("room")
+    check("e2e: the room off, on the page, takes C5's side against its mid down 3 dB in Whole", a1 < a0 - 3, "%.1f -> %.1f dB" % (a0, a1))
+    w0, w0b, w1 = wob("s0"), wob("s0b"), wob("shift")
+    check("e2e: the modes beside C5 moved 6 per cent, on the page, take C5's 8-25 Hz wobble down 5 dB in String only", w1 < w0 - 5, "%.1f -> %.1f dB" % (w0, w1))
+    e0, e0b, e0c, e1 = env("s0"), env("s0b"), env("s0c"), env("uni")
+    du, db_ = np.sqrt(np.mean((e1 - e0) ** 2)), np.sqrt(np.mean((e0b - e0) ** 2))
+    check("e2e: the unisons at 0.5, on the page, move C5's envelope three times further than a second base take does", du > 3 * max(db_, 0.05), "%.2f against %.2f dB" % (du, db_))
+    check("e2e null: two base takes agree better than each card's change (halo, room, wobble) and the card put back is the base again", abs(h0 - h0b) < 3 and abs(a0 - a0b) < 1 and abs(w0 - w0b) < 2 and np.sqrt(np.mean((e0c - e0) ** 2)) < 3 * max(db_, 0.05) + 0.2,
+          "halo %.1f/%.1f, after %.1f/%.1f, wobble %.1f/%.1f, unisons back %.2f" % (h0, h0b, a0, a0b, w0, w0b, np.sqrt(np.mean((e0c - e0) ** 2))))
+
 def cost(url):
     heavy = [[0, 1], [3, 1], [11, 0.501]]
     runs = [{"voices": 0, "seconds": 30, "label": "idle"}] + [{"voices": v, "seconds": 30, "label": "base"} for v in (8, 16, 32)] + [
@@ -623,7 +672,7 @@ def cost(url):
 
 def main():
     url = serve()
-    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); round30(); round31(); round32(); parity(url); headroom(url); point(url); round33(); round34(); round35(); round36(); e2e36(url); RESULTS["_cost"] = cost(url)
+    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); round30(); round31(); round32(); parity(url); headroom(url); point(url); round33(); round34(); round35(); round36(); e2e37(url); RESULTS["_cost"] = cost(url)
     json.dump(RESULTS, open(os.path.join(HERE, "test26.json"), "w"), indent=1, default=float)
     print("%d checks, %d failed" % (len([k for k in RESULTS if not k.startswith("_")]), len(FAILS)))
     sys.exit(1 if FAILS else 0)

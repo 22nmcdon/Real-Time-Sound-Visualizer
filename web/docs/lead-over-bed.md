@@ -2256,3 +2256,13 @@ The low notes' knock was measured, not tuned, as the owner asked.
   model's bridge couples the strings but, nearly resistive, cannot hold them together (Weinreich); a bridge given a reactive part (a
   switch) all but stills the tail, at the cost of the prompt drop and a longer sustain. The unisons closer are the plain alternative.
 - **The page** has Hold, a latch for building chords key by key, and chord figures across the registers.
+
+## Round 37 of the piano
+
+21 Dec. Nothing under `core/` or `web/scope.html` moved. The write-up is `web/docs/listening/lead-over-bed/piano37/README.md`.
+
+- **Every card is now checked through the page itself**, end to end, after round 36's floor reached the engine and was not heard.
+- **The sympathetic ring** heard only in Whole: the halo (the undamped top strings) and the room are put up as tests.
+- **C5's boom**: the board mode 42 cents above C5's fundamental makes C5 alone wobble at the beat and lose its first energy faster;
+  moving that mode takes both away, a test for the ear before any design.
+- **The tail**: the unisons closer in three steps, each keeping the decay. **Boxy**: the board's 66 Hz mode under every treble note.

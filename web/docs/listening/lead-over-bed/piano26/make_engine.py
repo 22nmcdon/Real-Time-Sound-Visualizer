@@ -67,6 +67,8 @@ struct Sw {
   double bite34 = 0;        // round 34, for calibration: rung 2's high band gain from the drive (0: the calibrated default)
   int hammer34 = 0;         // round 34: one smooth hammer law (piano34/hammer34.py, tables hr_s34): contact time, exponent, mass and the felt's hysteresis smooth across the keyboard, the table what plays (no topHard, topLight, round 29's splice or relevel); from the next note
   int tuning34 = 0;         // round 34, the bass's tuning: 1 the dispersion reaching its B (more allpass stages in the bass, 6 at C3 to 24 at A0); 2 that and the stretch tuners use (octaves matched 6:3 below C3, 4:2 from C3 to C4, on the strings' own B); 3 that and the unisons' detuning from the research (0.3 to 2 cents a key); from the next note
+  double halo37 = 1;        // round 37, a diagnosis: the halo times this (1 as ever, 0 off); at once
+  double shift37 = 0;       // round 37, a diagnosis: the board's modes at 536.2 and 560.2 Hz moved this many per cent; at once
   double floor36 = 0;       // round 36: a floor on the board's loss factor, per cent (0 off), each mode under it given it with its power kept; at once
   int drive35 = 0;          // round 35: the board's drive evened along the bridge from 350 Hz, not 1.1 kHz (piano15.h's SmoothDrive15); at once
   int strike35 = 0;         // round 35: where the hammer meets the string - 1 its ratio of the whole loop (the dispersion and the loss filter's delay counted), rounded; 2 to a fraction of a sample, the tuning kept (piano2.h); from the next note
@@ -585,6 +587,17 @@ rep("  auto applyLoss29 = [&](double X) {", """  // Round 36: the loss floor's f
 rep("const double sc29 = 1 + (X - 1) * w, sc = sc29 *", "const double sc29 = (1 + (X - 1) * w) * floor36f(i), sc = sc29 *")
 rep("    loss29 = X; low33at = SW.boardLow33; };", "    loss29 = X; low33at = SW.boardLow33; floor36was = SW.floor36; (void)floor36at; };")
 rep("if (SW.boardLoss != loss29 || SW.boardLow33 != low33at) applyLoss29(SW.boardLoss);", "if (SW.boardLoss != loss29 || SW.boardLow33 != low33at || SW.floor36 != floor36was) applyLoss29(SW.boardLoss); /* Round 36: and the loss floor */")
+# --- Round 37, two diagnoses (switches 57, 58). 57: the halo - the undamped strings from F6 up ringing in sympathy with the board -
+# times the value (1 as ever, 0 off); round 36 found its lines at 1668 and 1873 Hz 10 dB stronger on B4 and C5 than on D5 in the
+# Whole sound, the lead for the ring the owner hears only there. At once. 58: the board's modes at 536.2 and 560.2 Hz (beside C5's and
+# C#5's fundamentals) moved by the value per cent, damping, drive and radiation kept - a test of whether C5's boom is that mode's place
+# beside its fundamental (round 36's floor, which changed its damping, was not heard). At once. Neither is a design: 58 names two modes.
+rep("(t2 ? hk.step(ringIn34) : hl.step(ringIn34))", "SW.halo37 * (t2 ? hk.step(ringIn34) : hl.step(ringIn34))")
+rep("      board.m.pr[i] = r * std::cos(w29[i]); board.m.pi[i] = r * std::sin(w29[i]);",
+    "      const double wq = w29[i] * ((SW.shift37 != 0 && (std::fabs(board.m.f[i] - 536.2) < 0.5 || std::fabs(board.m.f[i] - 560.2) < 0.5)) ? 1 + SW.shift37 / 100 : 1.0);   /* Round 37's diagnosis */\n      board.m.pr[i] = r * std::cos(wq); board.m.pi[i] = r * std::sin(wq);")
+rep("|| SW.floor36 != floor36was) applyLoss29(SW.boardLoss);", "|| SW.floor36 != floor36was || SW.shift37 != shift37was) applyLoss29(SW.boardLoss);")
+rep("  int floor36at = 0; double floor36was = 0;", "  int floor36at = 0; double floor36was = 0, shift37was = 0;")
+rep("floor36was = SW.floor36; (void)floor36at; };", "floor36was = SW.floor36; shift37was = SW.shift37; (void)floor36at; };")
 open(os.path.join(HERE, "engine.cpp"), "w").write(s)
 inc = []
 for t in TABLES:

@@ -4,6 +4,18 @@ This is for a session that has seen none of the earlier conversations. Each roun
 summary is a section of `web/docs/lead-over-bed.md`. This file says where things stand. Where a line is my reading rather than a
 measurement, it says so ("reading"). Numbers come from the scripts named beside them, and each script writes a JSON file you can check.
 
+## 0d. Since round 37 (read this first)
+
+- **Every card is checked end to end through the page** (`piano36/e2e36.js`, `test26.py`'s `e2e37`): the card and Hear pressed through
+  their labels, a key played on the page's keys, the worklet's output recorded. Round 36's floor reached the engine and was still not
+  heard: measure what the owner hears, not only what is cleanest to read.
+- **New diagnoses**, off by default: **57** the halo times the value; **58** the board's modes at 536.2 and 560.2 Hz moved by the value
+  per cent (names two modes: a test, not a design).
+- **Found:** C5 alone of its neighbours wobbles at the beat with the 536 Hz mode (8-25 Hz share -7.6 dB) and loses 12 dB in 0.3 s;
+  moving the mode takes both away. The halo's lines and the room are the candidates for the ring heard only in Whole. The board's 66 Hz
+  mode sits 22-24 dB under every treble note's fundamental, from the thump, ring and room (the boxy lead). The unisons at 0.5-0.8 keep
+  the decay.
+
 ## 0c. Since round 36 (read this first)
 
 - **New switches**, off by default, the base to the bit: **54** a floor on the board's loss factor (per cent; power kept; at once);
