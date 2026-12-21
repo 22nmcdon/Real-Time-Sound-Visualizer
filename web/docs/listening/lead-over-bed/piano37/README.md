@@ -6,6 +6,7 @@
     python3 web/docs/listening/lead-over-bed/piano37/low37.py        # the board's 66 and 79 Hz lines beside each key: the boxy lead
     python3 web/docs/listening/lead-over-bed/piano37/contacts37.py   # every hammer contact, every key, three velocities
     python3 web/docs/listening/lead-over-bed/piano37/knock37.py      # the board modes' part of C5's attack, by subtraction
+    python3 web/docs/listening/lead-over-bed/piano37/knockmap37.py   # a first map across C3-C7 (too blunt; see below)
 
 The owner, after round 36: the loss floor changed nothing they could hear; String only never had the sympathetic ring, only Whole did,
 and both have the boom; the unisons closer (0.5) were the best of the tail's cards, still somewhat phasey but still a piano with its
@@ -41,7 +42,15 @@ line 16 dB and was not heard.
   neighbour later on, beyond 30 ms.) Round 36's floor, against the same note, moves it by only -14 to -20 dB at every time - it changes
   how long the mode rings, not how hard the strike drives it. That fits a "wood block" heard just after the strike in C5 and B4 and not
   D5, and it is what switch 58's card moves: its text now says to listen to the attack. Whether it is the boom is the owner's to hear.
-- Next, if it is: map the same across the keyboard, every key against the board's modes beside its fundamental, so the fix is a design.
+- **Through the page** (`test26.py`'s `e2e37`): the page's own takes are the same sample for sample, so one less another is exact; C5
+  with the card less C5 without reads -5.2 dB at 8-16 ms against the note (two untouched takes, -159 dB).
+- **A first map across the keyboard** (`knockmap37.py`, C3 to C7, v80, String only: every board mode within 6 per cent of the key's
+  fundamental moved 6 per cent away, switch 59 giving the centre) is too blunt to settle it: moving every mode that near also moves
+  those on the fundamental itself, so the note's sustained level changes as much as its attack (C5 +4.9 dB early and +3.2 late). It
+  flags 13 keys whose early difference stands 4 to 7 dB over their late one (E3, A#3, E4, F#4, A4, A#4, D#5, F5, G5, C#6, A6, A#6,
+  B6) - candidates, not findings. The clean test is still C5's two named modes, by ear. If the owner hears the boom go with them, the
+  map is redone mode by mode (each mode alone moved, its knock read on the keys beside it) so the design question - how the board's
+  lightly damped modes sit beside the keys' fundamentals - is answered with numbers.
 
 ## The sympathetic ring (Whole only): two tests
 

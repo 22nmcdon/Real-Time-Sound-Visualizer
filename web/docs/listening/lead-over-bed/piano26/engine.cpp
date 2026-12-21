@@ -106,6 +106,7 @@ struct Sw {
   int hammer34 = 0;         // round 34: one smooth hammer law (piano34/hammer34.py, tables hr_s34): contact time, exponent, mass and the felt's hysteresis smooth across the keyboard, the table what plays (no topHard, topLight, round 29's splice or relevel); from the next note
   int tuning34 = 0;         // round 34, the bass's tuning: 1 the dispersion reaching its B (more allpass stages in the bass, 6 at C3 to 24 at A0); 2 that and the stretch tuners use (octaves matched 6:3 below C3, 4:2 from C3 to C4, on the strings' own B); 3 that and the unisons' detuning from the research (0.3 to 2 cents a key); from the next note
   double halo37 = 1;        // round 37, a diagnosis: the halo times this (1 as ever, 0 off); at once
+  double centre37 = 0;      // round 37, a diagnosis for the map: with it, switch 58 moves every board mode within 6 per cent of this frequency away from it; at once
   double shift37 = 0;       // round 37, a diagnosis: the board's modes at 536.2 and 560.2 Hz moved this many per cent; at once
   double floor36 = 0;       // round 36: a floor on the board's loss factor, per cent (0 off), each mode under it given it with its power kept; at once
   int drive35 = 0;          // round 35: the board's drive evened along the bridge from 350 Hz, not 1.1 kHz (piano15.h's SmoothDrive15); at once
@@ -749,20 +750,21 @@ Gen engineRun(Ctl* ctl) {
   auto low33 = [&](double f) { const double X = SW.boardLow33 == 1 ? 2.0 : SW.boardLow33 == 2 ? 3.0 : SW.boardLow33 == 3 ? 5.0 : 1.0;
     const double w = f < 350 ? 1.0 : f < 500 ? 0.5 + 0.5 * std::cos(3.14159265358979323846 * (f - 350) / 150) : 0.0; return 1 + (X - 1) * w; };
   // Round 36: the loss floor's factor on mode i's loss (1 if it is over the floor or the floor is off).
-  int floor36at = 0; double floor36was = 0, shift37was = 0;
+  int floor36at = 0; double floor36was = 0, shift37was = 0, centre37was = 0;
   auto floor36f = [&](std::size_t i) { if (SW.floor36 <= 0) return 1.0; const double eta = -std::log(r29[i]) * fs / (3.14159265358979323846 * board.m.f[i]); return eta > 0 ? std::max(1.0, SW.floor36 / 100 / eta) : 1.0; };
   auto applyLoss29 = [&](double X) {   // Round 29: eta times 1 + (X - 1) w(f), w a raised cosine full from 460 to 640 Hz, nought under 380 and over 760
     for (std::size_t i = 0; i < board.m.size(); i++) {
       const double f = board.m.f[i]; double w = 0;
       if (f > 380 && f < 760) w = f < 460 ? 0.5 - 0.5 * std::cos(3.14159265358979323846 * (f - 380) / 80) : f > 640 ? 0.5 + 0.5 * std::cos(3.14159265358979323846 * (f - 640) / 120) : 1.0;
       const double sc29 = (1 + (X - 1) * w) * floor36f(i), sc = sc29 * (SW.boardLow33 ? low33(f) : 1.0), r = std::pow(r29[i], sc), r9 = std::pow(r29[i], sc29), c = std::sqrt((1 - r9 * r9) / (1 - r29[i] * r29[i]));   // Round 33: and the low modes' (round 29's power kept for its own scale only: a mode's gains are its drive and radiation, which its loss does not change)
-      const double wq = w29[i] * ((SW.shift37 != 0 && (std::fabs(board.m.f[i] - 536.2) < 0.5 || std::fabs(board.m.f[i] - 560.2) < 0.5)) ? 1 + SW.shift37 / 100 : 1.0);   /* Round 37's diagnosis */
+      const double fq37 = board.m.f[i], away37 = SW.centre37 > 0 && std::fabs(fq37 / SW.centre37 - 1) < 0.06 ? (fq37 >= SW.centre37 ? 1 + SW.shift37 / 100 : 1 - SW.shift37 / 100) : 1.0;   /* Round 37's map: with a centre (59), every mode within 6 per cent of it moved away from it */
+      const double wq = w29[i] * (SW.centre37 > 0 ? away37 : (SW.shift37 != 0 && (std::fabs(fq37 - 536.2) < 0.5 || std::fabs(fq37 - 560.2) < 0.5)) ? 1 + SW.shift37 / 100 : 1.0);   /* Round 37's diagnosis */
       board.m.pr[i] = r * std::cos(wq); board.m.pi[i] = r * std::sin(wq);
       board.gm[i] = gm29[i] * c; board.gs[i] = gs29[i] * c; board.gl[i] = gl29[i] * c; board.gr[i] = gr29[i] * c;
       if (i < mLr.size()) { mLr[i] = mLr29[i] * c; mLi[i] = mLi29[i] * c; mRr[i] = mRr29[i] * c; mRi[i] = mRi29[i] * c; }
       if (i < mLr_b.size()) { mLr_b[i] = mLr29_b[i] * c; mLi_b[i] = mLi29_b[i] * c; mRr_b[i] = mRr29_b[i] * c; mRi_b[i] = mRi29_b[i] * c; }   // Round 33
     }
-    loss29 = X; low33at = SW.boardLow33; floor36was = SW.floor36; shift37was = SW.shift37; (void)floor36at; };
+    loss29 = X; low33at = SW.boardLow33; floor36was = SW.floor36; shift37was = SW.shift37; centre37was = SW.centre37; (void)floor36at; };
   if (bBass) for (auto* bd : { &board, &knockBoard }) for (std::size_t i = 0; i < bd->m.size(); i++) if (bd->m.f[i] < 70) bd->gm[i] *= 0.3;
   std::unique_ptr<piano5::SideBound> bound;
   if (e1 || e2) bound = std::make_unique<piano5::SideBound>(fs, e2 ? 10.0 : 6.0);
@@ -815,7 +817,7 @@ Gen engineRun(Ctl* ctl) {
       if (ear33 && (SW.ear ? 1 : 0) != earGoal) {   // Round 33: the ear asked for; before any sample at once, else the incoming one put back to silence unless still heard
         const int g = SW.ear ? 1 : 0;
         if (i == 0) earW = g; else if (earW == (g ? 0.0 : 1.0)) earSilence(g);
-        earGoal = g; } if (SW.boardLoss != loss29 || SW.boardLow33 != low33at || SW.floor36 != floor36was || SW.shift37 != shift37was) applyLoss29(SW.boardLoss); /* Round 36: and the loss floor */ if (SW.roomMove && !made31 && rm15) { room15b = room15; room15b.make(fs, ls30, 3u); made31 = true; } if (SW.roomSeed != seed30 && rm15) { seed30 = SW.roomSeed; room15.make(fs, ls30, seed30 > 0 ? static_cast<uint32_t>(seed30) : (atPlayer ? 0x51ED270Bu : 0x2545F491u)); } }   // Round 26: the block is made; the next resumes here, with the switches as they now are (round 29: and the board's loss, when moved)
+        earGoal = g; } if (SW.boardLoss != loss29 || SW.boardLow33 != low33at || SW.floor36 != floor36was || SW.shift37 != shift37was || SW.centre37 != centre37was) applyLoss29(SW.boardLoss); /* Round 36: and the loss floor */ if (SW.roomMove && !made31 && rm15) { room15b = room15; room15b.make(fs, ls30, 3u); made31 = true; } if (SW.roomSeed != seed30 && rm15) { seed30 = SW.roomSeed; room15.make(fs, ls30, seed30 > 0 ? static_cast<uint32_t>(seed30) : (atPlayer ? 0x51ED270Bu : 0x2545F491u)); } }   // Round 26: the block is made; the next resumes here, with the switches as they now are (round 29: and the board's loss, when moved)
     const double t = i / fs;
     bool changed = false;
     while (nextPedal < pedals.size() && pedals[nextPedal].t <= t) {

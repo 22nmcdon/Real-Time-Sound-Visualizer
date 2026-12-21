@@ -648,6 +648,14 @@ def e2e37(url):
     check("e2e: the room off, on the page, takes C5's side against its mid down 3 dB in Whole", a1 < a0 - 3, "%.1f -> %.1f dB" % (a0, a1))
     w0, w0b, w1 = wob("s0"), wob("s0b"), wob("shift")
     check("e2e: the modes beside C5 moved 6 per cent, on the page, take C5's 8-25 Hz wobble down 5 dB in String only", w1 < w0 - 5, "%.1f -> %.1f dB" % (w0, w1))
+    # Round 37, after the owner placed the boom in the attack: the modes' part of C5's attack, by subtraction of the page's own takes (two
+    # untouched takes are the same sample for sample, so one less the other is exactly what the card took away); 8-16 ms after the onset
+    def burst(n, m):
+        x, sr = take(n); z, _ = take(m); L = min(len(x), len(z)); d = x[:L] - z[:L]; a_, b_ = int(0.008 * sr), int(0.016 * sr)
+        return 10 * np.log10(np.mean(d[a_:b_] ** 2) / np.mean(x[a_:b_] ** 2) + 1e-30)
+    kb, kn = burst("s0", "shift"), burst("s0", "s0b")
+    check("e2e: what the modes beside C5 give its attack, read on the page's own takes, is within 10 dB of the note at 8-16 ms (String only)", kb > -10, "%.1f dB" % kb)
+    check("e2e null: a take less a second untouched take reads nothing at 8-16 ms", kn < -60, "%.1f dB" % kn)
     e0, e0b, e0c, e1 = env("s0"), env("s0b"), env("s0c"), env("uni")
     du, db_ = np.sqrt(np.mean((e1 - e0) ** 2)), np.sqrt(np.mean((e0b - e0) ** 2))
     check("e2e: the unisons at 0.5, on the page, move C5's envelope three times further than a second base take does", du > 3 * max(db_, 0.05), "%.2f against %.2f dB" % (du, db_))

@@ -68,6 +68,7 @@ struct Sw {
   int hammer34 = 0;         // round 34: one smooth hammer law (piano34/hammer34.py, tables hr_s34): contact time, exponent, mass and the felt's hysteresis smooth across the keyboard, the table what plays (no topHard, topLight, round 29's splice or relevel); from the next note
   int tuning34 = 0;         // round 34, the bass's tuning: 1 the dispersion reaching its B (more allpass stages in the bass, 6 at C3 to 24 at A0); 2 that and the stretch tuners use (octaves matched 6:3 below C3, 4:2 from C3 to C4, on the strings' own B); 3 that and the unisons' detuning from the research (0.3 to 2 cents a key); from the next note
   double halo37 = 1;        // round 37, a diagnosis: the halo times this (1 as ever, 0 off); at once
+  double centre37 = 0;      // round 37, a diagnosis for the map: with it, switch 58 moves every board mode within 6 per cent of this frequency away from it; at once
   double shift37 = 0;       // round 37, a diagnosis: the board's modes at 536.2 and 560.2 Hz moved this many per cent; at once
   double floor36 = 0;       // round 36: a floor on the board's loss factor, per cent (0 off), each mode under it given it with its power kept; at once
   int drive35 = 0;          // round 35: the board's drive evened along the bridge from 350 Hz, not 1.1 kHz (piano15.h's SmoothDrive15); at once
@@ -594,10 +595,10 @@ rep("if (SW.boardLoss != loss29 || SW.boardLow33 != low33at) applyLoss29(SW.boar
 # beside its fundamental (round 36's floor, which changed its damping, was not heard). At once. Neither is a design: 58 names two modes.
 rep("(t2 ? hk.step(ringIn34) : hl.step(ringIn34))", "SW.halo37 * (t2 ? hk.step(ringIn34) : hl.step(ringIn34))")
 rep("      board.m.pr[i] = r * std::cos(w29[i]); board.m.pi[i] = r * std::sin(w29[i]);",
-    "      const double wq = w29[i] * ((SW.shift37 != 0 && (std::fabs(board.m.f[i] - 536.2) < 0.5 || std::fabs(board.m.f[i] - 560.2) < 0.5)) ? 1 + SW.shift37 / 100 : 1.0);   /* Round 37's diagnosis */\n      board.m.pr[i] = r * std::cos(wq); board.m.pi[i] = r * std::sin(wq);")
-rep("|| SW.floor36 != floor36was) applyLoss29(SW.boardLoss);", "|| SW.floor36 != floor36was || SW.shift37 != shift37was) applyLoss29(SW.boardLoss);")
-rep("  int floor36at = 0; double floor36was = 0;", "  int floor36at = 0; double floor36was = 0, shift37was = 0;")
-rep("floor36was = SW.floor36; (void)floor36at; };", "floor36was = SW.floor36; shift37was = SW.shift37; (void)floor36at; };")
+    "      const double fq37 = board.m.f[i], away37 = SW.centre37 > 0 && std::fabs(fq37 / SW.centre37 - 1) < 0.06 ? (fq37 >= SW.centre37 ? 1 + SW.shift37 / 100 : 1 - SW.shift37 / 100) : 1.0;   /* Round 37's map: with a centre (59), every mode within 6 per cent of it moved away from it */\n      const double wq = w29[i] * (SW.centre37 > 0 ? away37 : (SW.shift37 != 0 && (std::fabs(fq37 - 536.2) < 0.5 || std::fabs(fq37 - 560.2) < 0.5)) ? 1 + SW.shift37 / 100 : 1.0);   /* Round 37's diagnosis */\n      board.m.pr[i] = r * std::cos(wq); board.m.pi[i] = r * std::sin(wq);")
+rep("|| SW.floor36 != floor36was) applyLoss29(SW.boardLoss);", "|| SW.floor36 != floor36was || SW.shift37 != shift37was || SW.centre37 != centre37was) applyLoss29(SW.boardLoss);")
+rep("  int floor36at = 0; double floor36was = 0;", "  int floor36at = 0; double floor36was = 0, shift37was = 0, centre37was = 0;")
+rep("floor36was = SW.floor36; (void)floor36at; };", "floor36was = SW.floor36; shift37was = SW.shift37; centre37was = SW.centre37; (void)floor36at; };")
 open(os.path.join(HERE, "engine.cpp"), "w").write(s)
 inc = []
 for t in TABLES:
