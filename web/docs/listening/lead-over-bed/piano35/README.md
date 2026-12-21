@@ -163,4 +163,6 @@ and the board's drive from 350 Hz. "Hear" has the string alone, where C5 is plai
   in place. Where the hammer's contact is as long as the string's period (f0 times contact 0.9 to 1.1, F6 to A6), the wave back from
   the bridge meets the hammer still on the string; that is the lead.
 - F#4, F#5 and C#6 at the player: the listening point's per-mode weights.
+- A 66 Hz line every key shares in Whole, loud enough to cover C5's boom (`boom35.py`): a board, lid or room mode excited by
+  every note, and a lead for "boxy". Next: where it comes from, and how loud it is beside each key's fundamental.
 - Round 34's test of its own trims (`test26.py`'s round34) still reads on measure33, since that is what it claimed; it is not loosened.

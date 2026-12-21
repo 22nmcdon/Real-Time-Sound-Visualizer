@@ -20,7 +20,8 @@ measurement, it says so ("reading"). Numbers come from the scripts named beside 
 - **Found:** round 34's thin treble is its step 6 (trims, +8.9 sone dB in the treble) and step 3 (the bare string 6 dB nearer); C5's
   string and hammer are even, and the board's per-key drive below 1.1 kHz makes C5 and C#5 quiet.
 - **Open:** the raw string's treble swing from F6 to G#7 (the lead: contact as long as the period there); F#4, F#5 and C#6 at the
-  player (the lead: the listening point's mode weights); the room's balance by register (`piano35/room35.json`).
+  player (the lead: the listening point's mode weights); the room's balance by register (`piano35/room35.json`); a 66 Hz line every key shares in Whole (`piano35/boom35.py`), a lead for
+  "boxy": find its source and its level beside each key's fundamental.
 - **Tables** from `piano35/tables` are embedded by `make_engine.py` too (`vt_s35`).
 
 ## 0a. Since round 34 (read this first)
