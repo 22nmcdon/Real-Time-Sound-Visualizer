@@ -4,6 +4,8 @@
     python3 web/docs/listening/lead-over-bed/piano37/boom37.py       # the boom (modes moved) and the ring (the halo): boom37.json
     python3 web/docs/listening/lead-over-bed/piano37/unisons37.py    # the unisons at 0.8, 0.65 and 0.5: the tail and the decay
     python3 web/docs/listening/lead-over-bed/piano37/low37.py        # the board's 66 and 79 Hz lines beside each key: the boxy lead
+    python3 web/docs/listening/lead-over-bed/piano37/contacts37.py   # every hammer contact, every key, three velocities
+    python3 web/docs/listening/lead-over-bed/piano37/knock37.py      # the board modes' part of C5's attack, by subtraction
 
 The owner, after round 36: the loss floor changed nothing they could hear; String only never had the sympathetic ring, only Whole did,
 and both have the boom; the unisons closer (0.5) were the best of the tail's cards, still somewhat phasey but still a piano with its
@@ -13,6 +15,33 @@ damping), offer the unisons at three values, measure the 66/79 Hz lead for boxy,
 
 **The base is unchanged**, nothing is proposed into it, so there is no blind. The new switches are off by default and the base renders
 to the bit as before (the parity checks).
+
+## The boom is in the attack (the owner's description, after the write-up)
+
+The owner: "it happens like maybe 1 millisecond after the initial sound ... and it almost sounds like a hollow wood block getting hit".
+An attack event, and every measure until now began at 0.13 s or later, when it is over - which is why round 36's floor cut a sustained
+line 16 dB and was not heard.
+
+- **Not the hammer** (`contacts37.json`): every key from D3 up makes one smooth contact at v40, v80 and v110, C5 included (1.19 ms at
+  v80, between B4's 1.21 and C#5's 1.12); no rebound, no second contact anywhere there.
+- **A spectrum cannot separate it in time**: a 5 ms window cannot tell a 536 Hz burst from C5's own 523 Hz fundamental (the first try,
+  an off-partial band, read a pure tone at +20 dB and failed its null; it was dropped). So the board modes' part is taken by subtraction
+  (`knock37.py`): C5 as it is, less C5 with the modes at 536.2 and 560.2 Hz moved 6 per cent, leaves exactly what those modes give; its
+  power in 2 ms windows against the note's own (dB; the null, a note less itself, reads -300):
+
+| String only, v80 | 0 ms | 1 | 2 | 4 | 8 | 16 | 32 | 64 |
+|---|---|---|---|---|---|---|---|---|
+| C5 | -40 | -30 | -21 | -14 | **-6** | **-4** | -12 | -8 |
+| B4 | -39 | -30 | -22 | -18 | -12 | -16 | -37 | -31 |
+| C#5 | -43 | -34 | -27 | -17 | -15 | -6 | +5 | +3 |
+| D5 | -58 | -51 | -46 | -39 | -47 | -32 | -29 | -29 |
+
+  In C5's attack the mode beside it rises to within 4 to 6 dB of the whole note by 8 to 16 ms after the strike - a pitched burst under
+  the note's onset, the same at v110. B4 has a smaller one (-12 at 8 ms), D5 none. (For C#5 the 560 mode is its fundamental's
+  neighbour later on, beyond 30 ms.) Round 36's floor, against the same note, moves it by only -14 to -20 dB at every time - it changes
+  how long the mode rings, not how hard the strike drives it. That fits a "wood block" heard just after the strike in C5 and B4 and not
+  D5, and it is what switch 58's card moves: its text now says to listen to the attack. Whether it is the boom is the owner's to hear.
+- Next, if it is: map the same across the keyboard, every key against the board's modes beside its fundamental, so the fix is a design.
 
 ## The sympathetic ring (Whole only): two tests
 
