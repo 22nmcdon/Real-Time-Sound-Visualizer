@@ -565,10 +565,17 @@ def run(kit):
          str({n: round(v, 2) for n, v in lump.items()}))
 
     # Where the heavy rack gives way (4 Dec): in two hands, the chord grown a note a hand at a time, the governor's
-    # first step down, against where the measure says the budget runs out - the heavy rack's measured cost over
-    # the same hands bare, plus what the governor itself asks of the voices (the rack off, so that term is the
-    # voices' alone). The governor may step down early by a note or two (its terms are set at the dear end) but
-    # never later than the measure says: later is the dropout the owner heard in Logic.
+    # first step down. Until 20 Dec it was held against where a measure said the budget ran out - the heavy rack's
+    # best time over the rounds, in the Plane's units, added to what the governor asks of the voices. That measure
+    # moved from 176.9 to 224.4 on one cloud machine with nothing else running, and raced against a reference by a
+    # third in four hours, as the rack's memory slows more than the Plane's arithmetic under a busy neighbour
+    # (web/README.md, "The budget check inside a full core run"): across the notes it decides between, so it failed
+    # a governor that was right and passed one a tenth cheap. The owner's call (20 Dec): here the governor is held
+    # to its own costs, exactly - no later than they say the budget runs out, and at most two notes early - which a
+    # governor thinning out of step with its costs fails; its costs are held to the core by the 1.6 rule above;
+    # and whether 350 units is real time is measured where a computer's speed holds, by
+    # core/tests/tools/budget_headroom.py, step 10 of plugin/MAC.md's Logic checklist. What this machine cannot
+    # see: the rack's cost wrong by less than the 1.6 rule allows, and the budget's headroom on any computer.
     def first_given(exe_):
         for n in range(1, 13):
             b = Read(subprocess.run([exe_, kit_script(["code " + json.dumps(heavy)] + hands(n, True) + ["run 128"] * 4 + ["budget"])],
@@ -580,18 +587,16 @@ def run(kit):
         with open(path, "w") as f: f.write("\n".join(lines) + "\n")
         return path
     voices = [go(["code " + json.dumps(bare)] + hands(n, True) + ["run 128"] * 4 + ["budget"]).budgets[0]["units"] for n in range(1, 13)]
-    rack_heavy = rack_med["heavy"]
-    meas = next((n for n in range(1, 13) if voices[n - 1] + rack_heavy > 350), 13)
+    says = next((n for n in range(1, 13) if voices[n - 1] + model["heavy"] > 350), 13)
     gov = first_given(kit.build("budget_cpp"))
-    print("    the heavy rack in two hands: measured %.1f over the bare hands; the budget runs out at %d notes a hand by the measure, "
-          "the governor first steps down at %d" % (rack_heavy, meas, gov))
-    check("the heavy rack in two hands: the governor steps down no later than the measure says it must, and at most two notes a hand early",
-          meas - 2 <= gov <= meas, "measure %d, governor %d" % (meas, gov))
-    # The null is the governor as it was until 4 Dec: the lump for the first-made, R4's table for the further ones.
-    old = mutant(kit, "budget-lump", "generator.h", "rackPairCost())\n                                       + (twoPlanes ? 2 : 1) * rackTickCost())",
-                 "(plane_.timeOn() ? 5.3 : 0) + 14.0 * plane_.extraUnits(kRackSpace) + 12.0 * plane_.extraUnits(kRackEq)"
-                 " + 20.0 * plane_.extraUnits(kRackPhaser) + 13.0 * plane_.extraUnits(kRackChorus) + 14.0 * plane_.extraUnits(kRackDelay)"
-                 " + 21.0 * plane_.extraUnits(kRackReverb) + plane_.extraDrift() * kDriftCost + plane_.extraShift() * kShiftCost"
-                 " + plane_.extraPhosphor() * kPhosphorCost))", "budget_cpp")
-    late = first_given(old)
-    null("the governor as it was, the lump of 5.3, steps down later than the measure says it must (%d)" % late, late > meas, str(late))
+    print("    the heavy rack in two hands: the governor asks %.1f for it, so by its own costs the budget runs out at %d notes a hand; "
+          "it first steps down at %d" % (model["heavy"], says, gov))
+    follows = lambda g: says - 2 <= g <= says
+    check("the heavy rack in two hands: the governor steps down no later than its own costs say the budget runs out, and at most two notes a hand early",
+          follows(gov), "its costs %d, governor %d" % (says, gov))
+    null("a governor one note a hand later is refused by the same clause", not follows(gov + 1), "its costs %d, governor %d" % (says, gov + 1))
+    # And a real one: the same costs, thinned against a budget of 372 rather than 350.
+    loose = mutant(kit, "budget-372", "generator.h", "kVoiceBudget = 350;", "kVoiceBudget = 372;", "budget_cpp")
+    late = first_given(loose)
+    null("a governor that thins against 372 rather than its 350 steps down a note late, which the clause refuses (%d)" % late,
+         late == gov + 1 and not follows(late), str(late))

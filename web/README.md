@@ -10180,3 +10180,20 @@ Neither changes what the check does.
   the rack a tenth cheaper and steps down a note late. So on this machine the clause cannot tell the
   governor to a note in either direction. Its lump null, many notes late, is the only null it reliably
   turns red. Fixing it is not a matter of how the check measures, and what to do is the owner's question.
+- **A narrow band in a race did not hold either (20 Dec).** Raced against the Plane's pass in one process,
+  the heavy rack's cost over what the governor asks read 0.918 to 0.988 at 04:43 and 1.014 to 1.190 at
+  08:53: a third in four hours, where a band that catches the rack costed a tenth cheap or dear needs the
+  readings within a tenth of each other. The rack's delay lines and reverb wait on memory, and the Plane's
+  pass only computes, so a busy neighbour slows the first more. Racing shares the seconds; it cannot share
+  the kind of work.
+- **So the clause was split by what each part needs (the owner's call, 20 Dec).** In the core's tests the
+  governor is held to its own costs, exactly: no later than they say the budget runs out, at most two notes
+  early. A governor thinning against 372 rather than 350 steps down a note late and is refused. Its costs
+  are held to the core by the 1.6 rule, as every other rack case's are. Whether 350 units is real time on a
+  computer is measured where the computer's speed holds, by `core/tests/tools/budget_headroom.py`: one
+  command that prints PASS or FAIL, step 10 of `plugin/MAC.md`'s Logic checklist. Here it passed the
+  governor (this machine read the rack at 182, out at 8 notes, governor 7) and failed one thinning against
+  400 (governor 10). The 372 one passed here, rightly: at 182 this machine's budget runs out at 8, where it
+  steps down. What the cloud no longer checks is the rack's cost to within a tenth. The general lesson:
+  **before choosing a band, measure the quantity's spread over hours, not minutes**. Six runs in ten minutes
+  read within 1.08 of each other, and the day's twelve within 1.30.
