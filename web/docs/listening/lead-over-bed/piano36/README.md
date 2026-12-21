@@ -109,6 +109,23 @@ holds the strings in phase so firmly that too little energy reaches the fast-dyi
 mode. So it is a different, more sustaining instrument, not the fix for the tail, and the card now says so first. **The unisons closer
 (55=0.5) are the likely answer**: the tail's movement between the ears a third less, every note's decay as the base's.
 
+## What the owner heard, and what the page plays (asked after the write-up)
+
+The owner heard no change at all from the 2 per cent floor, in String only or Whole, and corrected the brief: String only never had
+the sympathetic ring, only Whole did; the boom is in both.
+
+**The page path is sound.** `e2e36.js` drives the real page in headless Chromium - String only and the floor card pressed through their
+own labels, C5 played through the page's own keys, the worklet's output recorded where the page connects it to the speakers. The 593 Hz
+line against C5's fundamental: String only -37.3 -> -47.1 dB, Whole -36.4 -> -53.0 (two takes with the card off, -37.3 and -37.3). So the
+card reaches the engine the page runs, and what was measured is not what the owner hears. `test26.py`'s `e2e36` now holds it, with that
+null, and every card from round 37 on gets the same end-to-end check.
+
+**What Whole adds that String only does not** (`C5`, `B4` and `D5` at v80, the strongest lines off the key's partials over 0.15-1.3 s,
+against its fundamental): every key carries the board's 66 and 79 Hz modes from the knock, the thump and the ring (round 35's 66 Hz
+lead); and the ring path (the halo: the undamped strings from F6 up) carries lines at 1668 and 1873 Hz (G#6 and A#6) - in Whole -48 dB
+on B4 and C5 and -58 on D5, in the ring alone -31, -42 and -50. In Whole the room also carries C5's 536 Hz board line (-20 dB in the
+room alone). Those are the leads for the sympathetic ring, to be tested by ear and by measure in round 37.
+
 ## On the page
 
 - **Three cards**, each alone over the base, combinable: the loss floor (1.5, 2 per cent), the unisons' spread (closer; in tune as a

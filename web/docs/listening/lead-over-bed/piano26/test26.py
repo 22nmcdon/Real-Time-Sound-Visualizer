@@ -581,6 +581,30 @@ def round36():
             for a_, b_ in ((0.13, 0.4), (0.4, 1.2)): worst = max(worst, abs(1200 * np.log2(pk(ys[r], M.hz(k), a_, b_) / pk(ys[0], M.hz(k), a_, b_))))
     check("round 36: the reactive bridge keeps A2, A3, E4 and C5 within 3 cents of their pitch, early and late", worst < 3, "largest %.2f cents" % worst)
 
+def e2e36(url):
+    """Round 36, asked after the owner heard no change from the loss floor: does a card reach the engine the page runs? The real page in
+    headless Chromium (piano36/e2e36.js): String only and the floor card pressed through their own labels, C5 played through the page's
+    own keys (Q at the C4 octave, v80), the worklet's output recorded where the page connects it to the speakers, the card off and then
+    on, then again in Whole. The 593 Hz ring against C5's fundamental (0.05-0.35 s after the onset) must fall 5 dB or more with the card,
+    in each; null, two recordings with the card left off differ by under 3 dB (so a change read is the card's, not the take's)."""
+    out = os.path.join(TMP, "e2e36"); os.makedirs(out, exist_ok=True)
+    spec = [{"name": "str_off", "clicks": ["solo-1", "floor36-0"], "key": "q", "holdMs": 1200, "recordMs": 1500},
+            {"name": "str_off2", "clicks": [], "key": "q", "holdMs": 1200, "recordMs": 1500},
+            {"name": "str_on", "clicks": ["floor36-2"], "key": "q", "holdMs": 1200, "recordMs": 1500},
+            {"name": "whole_on", "clicks": ["solo-0"], "key": "q", "holdMs": 1200, "recordMs": 1500},
+            {"name": "whole_off", "clicks": ["floor36-0"], "key": "q", "holdMs": 1200, "recordMs": 1500}]
+    json.dump(spec, open(os.path.join(out, "spec.json"), "w"))
+    r = subprocess.run(["node", os.path.join(LOB, "piano36", "e2e36.js"), url, os.path.join(out, "spec.json"), out], capture_output=True, text=True, cwd=HERE)
+    if r.returncode: check("e2e: the page could be driven and recorded", False, r.stderr[-300:]); return
+    def ring(name):
+        x = np.fromfile(os.path.join(out, name + ".f32"), np.float32).reshape(-1, 2).mean(1).astype(np.float64); sr = float(open(os.path.join(out, name + ".sr")).read())
+        on = int(np.argmax(np.abs(x) > 0.02 * np.abs(x).max())); seg = x[on + int(0.05 * sr):on + int(0.35 * sr)]
+        N = 1 << 18; P = np.abs(np.fft.rfft(seg * np.hanning(len(seg)), N)) ** 2; f = np.fft.rfftfreq(N, 1 / sr); f0 = 523.25
+        return 10 * np.log10(P[np.abs(f - 593.2) < 3].max() / P[np.abs(f - f0) < 0.012 * f0].max())
+    so, so2, sn, wn, wo = (ring(n) for n in ("str_off", "str_off2", "str_on", "whole_on", "whole_off"))
+    check("e2e: the loss floor card, pressed on the page, takes C5's 593 Hz ring down 5 dB or more in what the page plays (String only, Whole)", sn < so - 5 and wn < wo - 5, "String only %.1f -> %.1f, Whole %.1f -> %.1f dB" % (so, sn, wo, wn))
+    check("e2e null: two takes with the card left off differ by under 3 dB", abs(so - so2) < 3, "%.1f and %.1f dB" % (so, so2))
+
 def cost(url):
     heavy = [[0, 1], [3, 1], [11, 0.501]]
     runs = [{"voices": 0, "seconds": 30, "label": "idle"}] + [{"voices": v, "seconds": 30, "label": "base"} for v in (8, 16, 32)] + [
@@ -599,7 +623,7 @@ def cost(url):
 
 def main():
     url = serve()
-    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); round30(); round31(); round32(); parity(url); headroom(url); point(url); round33(); round34(); round35(); round36(); RESULTS["_cost"] = cost(url)
+    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); round30(); round31(); round32(); parity(url); headroom(url); point(url); round33(); round34(); round35(); round36(); e2e36(url); RESULTS["_cost"] = cost(url)
     json.dump(RESULTS, open(os.path.join(HERE, "test26.json"), "w"), indent=1, default=float)
     print("%d checks, %d failed" % (len([k for k in RESULTS if not k.startswith("_")]), len(FAILS)))
     sys.exit(1 if FAILS else 0)
