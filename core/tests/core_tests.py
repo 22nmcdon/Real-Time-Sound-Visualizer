@@ -3231,6 +3231,133 @@ try:
 except SystemExit:
     _snap_stopped = True
 check("null: and that page's own row, disagreeing with RACK_TYPES, stops write_schema's derivation", _snap_stopped)
+
+# The defaults frozen by version (A3, 16 Dec; plugin/PLAN.md). A code stores
+# what differs from the defaults, so a default changed under a version
+# already out would silently change every saved sound that relied on it.
+# defaults_frozen.h holds each version's from 17 on; this version's row has to
+# be today's, field for field and parameter for parameter, and no version may
+# be missing - a default edited without stepping the version fails here.
+fzexe = build("frozen_cpp")
+_fz = subprocess.run([fzexe, "today"], check=True, capture_output=True, text=True).stdout.split("\n")
+_fz_version = int(_fz[0].split()[1])
+check("each setup version's defaults are frozen from 17 on, and this version's are today's, every field and every module's parameter",
+      _fz[0] == "version %d frozen %s" % (_fz_version, ",".join(str(v) for v in range(17, _fz_version + 1))) and _fz[1] == "agree"
+      and _ws.read_frozen() and list(_ws.read_frozen()) == [str(v) for v in range(17, _fz_version + 1)],
+      " / ".join(_fz[:2]))
+# Its nulls: a core whose Level default moved without a step of the version
+# reads as disagreeing, naming the field; and write_schema.py, handed a
+# frozen row that differs from today's, refuses to write over it.
+_fz_amp = mutant("frozen_cpp", "schema.h", '"amp":[55]', '"amp":[56]', "ampmoved")
+_fz_null = subprocess.run([_fz_amp, "today"], check=True, capture_output=True, text=True).stdout.split("\n")
+check("null: a default moved under a frozen version is seen, by name", _fz_null[1] == "differ amp", _fz_null[1])
+_fz_rows = _ws.read_frozen()
+_fz_rows[str(_fz_version)]["fields"]["amp"] = 56
+try:
+    _ws.frozen_with_today(_page4, _fz_version, _fz_rows)
+    _fz_refused = False
+except SystemExit as e:
+    _fz_refused = "amp" in str(e)
+check("null: and write_schema.py will not write a frozen version's defaults over", _fz_refused)
+
+# And what the table is for. A core with the setup's version stepped to one
+# past this and three defaults changed under it - Level, the delay's mix, and
+# the rack itself, without its Reverb - reads a code saved at this version as
+# it was saved: what it did not name is written in at this version's default,
+# what it named is kept, and nothing whose default did not change is touched.
+# A code saved at the new version, and today's names without a version (a
+# version 1 code, read by 17's), are each read by their own. The null is the
+# same stepped core without the fill, which reads the old code by the new
+# defaults - the silent change this exists to stop.
+def _fz_stepped(name, without_fill=False):
+    root = os.path.join(BUILD, "mutant-" + name)
+    if os.path.isdir(root): shutil.rmtree(root)
+    shutil.copytree(os.path.join(CORE, "include"), os.path.join(root, "include"))
+    def edit(header, old, new):
+        path = os.path.join(root, "include", "scope", header)
+        with open(path, encoding="utf-8") as f: text = f.read()
+        assert text.count(old) == 1, (header, old)
+        with open(path, "w", encoding="utf-8") as f: f.write(text.replace(old, new))
+    edit("setup.h", "constexpr int kSetupVersion = %d;" % _fz_version, "constexpr int kSetupVersion = %d;" % (_fz_version + 1))
+    if without_fill: edit("setup.h", "if (then && now && at < kSetupVersion) fillFrozenDefaults(setup, *then, *now);", "(void)then; (void)now;")
+    rows = _ws.read_frozen()
+    import copy
+    nxt = copy.deepcopy(rows[str(_fz_version)])
+    nxt["fields"]["amp"] = 70
+    nxt["fields"]["rack"] = "pl1 sp1 eq1 ph1 ch1 dl1"
+    nxt["rack"]["dl"]["mix"] = 20
+    rows[str(_fz_version + 1)] = nxt
+    with open(os.path.join(root, "include", "scope", "defaults_frozen.h"), "w", encoding="utf-8") as f: f.write(_ws.frozen_header(rows))
+    exe = os.path.join(root, "frozen_" + name)
+    subprocess.run(["g++", "-std=c++17", "-O2", "-Wall", "-Wextra", "-Werror", "-I", os.path.join(root, "include"),
+                    os.path.join(HERE, "tools", "frozen_cpp.cpp"), "-o", exe], check=True)
+    return exe
+def _fz_code(setup):
+    return base64.b64encode(_json.dumps(setup, separators=(",", ":")).encode()).decode().rstrip("=")
+_fz_codes = [{"v": _fz_version, "freq": 330},
+             {"v": _fz_version, "amp": 80, "dl1.mix": 40, "rack": "dl1 rv1"},
+             {"v": _fz_version + 1, "freq": 330},
+             {"freq": 330}]
+def _fz_read(exe):
+    out = subprocess.run([exe, "decode", *map(_fz_code, _fz_codes)], check=True, capture_output=True, text=True).stdout.strip().split("\n")
+    return [_json.loads(l) if l != "unread" else None for l in out]
+_fz_on = _fz_read(_fz_stepped("frozenstep"))
+_fz_off = _fz_read(_fz_stepped("frozenstep-unfilled", without_fill=True))
+_fz_new = _fz_version + 1
+_fz_old_rack = "pl1 sp1 eq1 ph1 ch1 dl1 rv1"
+check("a code saved under one version, read by the next with three of its defaults changed, keeps the defaults it was saved under",
+      _fz_on[0] == {"v": _fz_new, "freq": 330, "amp": 55, "rack": _fz_old_rack, "dl1.mix": 0}
+      and _fz_on[1] == {"v": _fz_new, "amp": 80, "dl1.mix": 40, "rack": "dl1 rv1"}
+      and _fz_on[2] == {"v": _fz_new, "freq": 330}
+      and _fz_on[3] is not None and _fz_on[3].get("amp") == 55 and _fz_on[3].get("dl1.mix") == 0,
+      "%r" % _fz_on)
+check("null: without the table's fill, the stepped core reads that code by its own new defaults",
+      _fz_off[0] == {"v": _fz_new, "freq": 330} and _fz_off[2] == _fz_on[2], "%r" % _fz_off[0])
+
+# The fold (A3, fold.h; plugin/PLAN.md, "The plugin's state"): a saved state
+# is the plain setup its hands amount to, at full precision, and the proof is
+# the round trip - folded, encoded, decoded, reopened and played, it makes the
+# samples its hands replayed make, every one to the bit, and saved again it is
+# the same code. Held over the projects saved before A3 and over random states
+# made of a bank sound, fields between a slider's steps and hands of every kind.
+# Its nulls: the hands dropped, which must sound different; and the fold
+# broken each way it could lose something, each of which must be seen.
+_fdexe = build("fold_cpp")
+_fd_states = sorted(glob.glob(os.path.join(CORE, "..", "plugin", "tests", "states", "*.state")))
+def _fd_run(exe, *args):
+    out = subprocess.run([exe] + list(args), capture_output=True, text=True, check=True).stdout.strip().splitlines()
+    last = out[-1].split()  # cases N differ M
+    return int(last[1]), int(last[3]), [l for l in out if l.startswith("differ")]
+_fd = _fd_run(_fdexe, "state", *_fd_states)
+check("each project saved before A3, folded, saved and reopened, plays the samples its hands replayed do, and saved again is the same",
+      _fd[0] == len(_fd_states) >= 3 and _fd[1] == 0, "%d cases, %d differ: %s" % (_fd[0], _fd[1], _fd[2][:2]))
+_fd = _fd_run(_fdexe, "unfolded", *_fd_states)
+check("null: each of them with its hands dropped sounds different", _fd[0] == len(_fd_states) and _fd[1] == _fd[0],
+      "%d of %d differ" % (_fd[1], _fd[0]))
+_fd_cases = _fd_differ = 0
+_fd_seen = []
+for _seed in range(1, 7):
+    _c, _d, _l = _fd_run(_fdexe, "random", str(_seed), "60")
+    _fd_cases += _c; _fd_differ += _d; _fd_seen += _l
+check("360 random states, each folded, saved and reopened, play what their hands replayed play, and saved again are the same",
+      _fd_cases == 360 and _fd_differ == 0, "%d of %d differ: %s" % (_fd_differ, _fd_cases, _fd_seen[:2]))
+# Each way the fold could lose something, as fold.h would be if written another way.
+for _name, _header, _old, _new, _what in [
+    ("foldpercent", "fold.h", "inline double over(double target, double by) { return exactly(target, target * by, [by](double v) { return v / by; }); }",
+     "inline double over(double target, double by) { return std::round(target * by); }", "its module fields in whole percents, as the page's snapshot writes them"),
+    ("folddepth", "fold.h", 'out += r.sourceId + ">" + r.destId + "@" + plainNumber(upper ? *r.amountB : r.amount);',
+     'out += r.sourceId + ">" + r.destId + "@" + jsToFixed(upper ? *r.amountB : r.amount, 3);', "its routing depths to three places"),
+    ("foldbround", "fold.h", "      num(key, want);\n    }\n  }", "      num(key, guess); (void)want;\n    }\n  }",
+     "the upper hand's voice through its rounded inverse"),
+    ("foldown", "instrument.h", '    if (const Json* own = setup_.type == Json::Type::Object ? setup_.get("pluginOwn") : nullptr) ownFrom(*own);\n', "",
+     "the links it names not read back"),
+    ("foldmorph", "instrument.h", "      if (at->type == Json::Type::Number && std::isfinite(at->n)) brain_->morphApplied = at->n;", "      (void)at;",
+     "where the morph was applied not read back"),
+    ("foldfade", "instrument.h", '    if (const Json* fade = setup_.type == Json::Type::Object ? setup_.get("pluginFade") : nullptr) fadeTo(*fade);\n', "",
+     "the fade not read back")]:
+    _exe = mutant("fold_cpp", _header, _old, _new, _name)
+    _d = sum(_fd_run(_exe, "random", str(_seed), "60")[1] for _seed in range(1, 4))
+    check("null: the fold with " + _what + " is seen: some of 180 random states differ", _d > 0, "%d differ" % _d)
 enc = [i for i, c in enumerate(scmds) if c.startswith("encode")]
 dec = [i for i, c in enumerate(scmds) if c.startswith("decode")]
 check("%d snapshots encode to the page's code, character for character" % len(enc),
@@ -4818,21 +4945,21 @@ golden.section("a steady block, on the audio thread")
 # which can wait on the allocator's lock. Each path is played twenty seconds
 # and then counted for four hundred blocks, and says with a number of its own
 # that it was doing what it is named for, so a path that did nothing, and so
-# could not allocate, fails. The nulls: what the making allocates, and a host
-# parameter moved every block, whose hand and the state's bookkeeping still
-# allocate by design - both through the same counter, both non-zero.
+# could not allocate, fails. The null is what the making allocates, through
+# the same counter. Until A3 a host parameter moved every block was a second
+# null, its hand and the state's bookkeeping allocating by design: that was
+# the check asserting the fault. A3 took those allocations out, and with the
+# owner's word (16 Dec) the host's path is one of the steady ones, seen doing
+# what it is named for by the fader's cutoff it walks.
 bexe = build("block_alloc_cpp")
 def balloc(*args):
     out = subprocess.run([bexe, *map(str, args)], check=True, capture_output=True, text=True).stdout.split()
     return out[0], int(out[1]), int(out[2]), float(out[3])
 _bpaths = ["plain", "held", "input", "bands", "rack", "morph", "photo", "yt", "spect", "lag", "turn", "notes", "arp", "score",
-           "wheel", "picture", "planemode", "space", "delaymodes", "planetype", "orbit"]
+           "wheel", "picture", "planemode", "space", "delaymodes", "planetype", "orbit", "host"]
 _brows = [balloc(p) for p in _bpaths]
 _bmade = balloc("made", "plain")
-_bhost = balloc("host")
-check("the making allocates, and a host parameter moved every block does: the counter counts, in the making and in a block",
-      _bmade[1] > 0 and _bhost[1] > 0 and _bhost[3] > 0,
-      "%d made, %d in the host's blocks, the fader's cutoff walked %g" % (_bmade[1], _bhost[1], _bhost[3]))
+check("the making allocates: the counter counts", _bmade[1] > 0, "%d made" % _bmade[1])
 _bspent = ["%s %d (%d bytes)" % (r[0], r[1], r[2]) for r in _brows if r[1] != 0]
 _bidle = [r[0] for r in _brows if not (r[3] > 0)]
 check("a steady block allocates nothing on any of %d paths, each seen doing what it is named for" % len(_bpaths),

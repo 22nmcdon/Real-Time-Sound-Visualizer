@@ -248,6 +248,31 @@ with sync_playwright() as pw:
     }""", [code({"vcfCut": 222}), code({"vcfCut": 111})])
     check("a newer state from the host is applied, one no newer is not, and applying it sends nothing back",
           applied == {"newer": "222", "same": "222", "log": []}, str(applied))
+    # A3: a project from a newer plugin, which the plugin keeps and does not
+    # play, is said in the header where the sound's name is, and the name the
+    # page had comes back when the plugin says it no longer stands. The null
+    # is the same state saying nothing refused, which leaves the name alone.
+    newer = p.evaluate("""async () => {
+      const t = window.__hostTest, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const before = el.presetCurrent.textContent;
+      t.state = { version: hostSync.seen, code: t.state.code };
+      await wait(400);
+      const nullName = el.presetCurrent.textContent;
+      t.state = { version: hostSync.seen, code: t.state.code, refused: 99 };
+      await wait(400);
+      const said = { name: el.presetCurrent.textContent, title: el.preset.title, note: el.presetNote.textContent };
+      t.log.length = 0;
+      t.state = { version: hostSync.seen, code: t.state.code, refused: 0 };
+      await wait(400);
+      return { before, nullName, said, after: el.presetCurrent.textContent, log: t.log.slice() };
+    }""")
+    check("null: a state that refuses nothing leaves the header's name as it was",
+          newer["nullName"] == newer["before"] and "newer" not in newer["before"], str(newer))
+    check("a project from a newer plugin is said in the header, with its version, and once in the presets' note",
+          "newer" in newer["said"]["name"] and "setup version 99" in newer["said"]["title"]
+          and "setup version 99" in newer["said"]["note"], str(newer["said"]))
+    check("and when it no longer stands the header's name comes back, and nothing is sent",
+          newer["after"] == newer["before"] and newer["log"] == [], str(newer))
     # Automation (F0 of web/docs/redesigning-the-face.md): every host knob's
     # move counted as the host's, and the page applied the whole state on
     # each - a full restore four times a second for as long as a lane played,

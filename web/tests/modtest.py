@@ -343,38 +343,67 @@ with sync_playwright() as pw:
     # The trap the two paths create: the tone source steps them per sample and
     # everything else steps them per frame. Both would run at double rate, and
     # double is exactly the kind of wrong that looks plausible.
-    # Counted against the seconds that actually passed, not the ones asked for:
-    # fifty polls of 40 ms each took three seconds on a loaded machine and
-    # counted six cycles of a 2 Hz oscillator that was running perfectly. What
-    # this exists to catch is double rate, and twice the elapsed seconds is still
-    # the measure of that.
+    # Counted against the audio the instrument rendered, not the seconds that
+    # passed (16 Dec). The first version counted phase wraps over fifty polls
+    # of 40 ms and judged them against the wall clock: a loaded machine
+    # stretched the polls, and a wrap landing just inside or outside the window
+    # was a whole cycle either way, so 7 wraps in 2.74 s failed a 2 Hz
+    # oscillator that was running perfectly (once in a full run, on testing as
+    # much as on any branch). Now every chunk the instrument posts back is
+    # caught as it is absorbed: its frames counted, and its phase (radians,
+    # one reading a chunk of 512) unwrapped. The rate is the phase it turned
+    # over the frames it rendered, so a slow machine slows both sides alike,
+    # and what is caught is exactly what this exists to catch: double rate is
+    # 4 Hz, not 2. The bound is a tenth of a hertz, where the wrap count's
+    # 1.5 cycles over about 2.8 s was half a hertz.
     # Since batch 6 the rate is LFO 1's Rate slider and the phase read is the
     # instrument's, which the page's lfos take from every chunk it posts back
     # (makeBrainSource's absorb): on ?brain=js both were the page's own, the
     # rate written by hand. Written by hand here it moves nothing.
-    def cycles(seconds=2.0, slider="200"):
-        p.evaluate("""(v) => { setView('bench'); openModCard('lfo1'); const r = document.getElementById('lfoRate0');
-          r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); }""", slider)
-        last, t0 = p.evaluate("() => [lfos[0].phase, performance.now()]")
-        wraps = 0
-        for _ in range(int(seconds / 0.04)):
-            p.wait_for_timeout(40)
-            now = p.evaluate("() => lfos[0].phase")
-            if now < last: wraps += 1
-            last = now
-        elapsed = (p.evaluate("() => performance.now()") - t0) / 1000
-        return wraps, elapsed
+    def rate(seconds=2.0, slider="200"):
+        got = p.evaluate("""async ([v, ms]) => {
+          setView('bench'); openModCard('lfo1'); const r = document.getElementById('lfoRate0');
+          r.value = v; r.dispatchEvent(new Event('input', { bubbles: true }));
+          // A rate set glides there: a beat to arrive before anything is counted.
+          await new Promise((res) => setTimeout(res, 300));
+          const src = state.source, own = src.absorb, seen = [];
+          let frames = 0;
+          src.absorb = function (lanes, readings) {
+            own.call(this, lanes, readings);
+            frames += lanes && lanes[0] ? lanes[0].length : 0;
+            // The page's own oscillator, as the destinations read it, just after the chunk set it.
+            if (readings && readings.lfos && readings.lfos[0]) seen.push([frames, lfos[0].phase]);
+          };
+          await new Promise((res) => setTimeout(res, ms));
+          src.absorb = own;
+          let turned = 0;
+          for (let k = 1; k < seen.length; k++) {
+            let d = seen[k][1] - seen[k - 1][1];
+            while (d <= -Math.PI) d += 2 * Math.PI;
+            while (d > Math.PI) d -= 2 * Math.PI;
+            turned += d;
+          }
+          const span = seen.length > 1 ? seen[seen.length - 1][0] - seen[0][0] : 0;
+          return { hz: span > 0 ? turned / (2 * Math.PI) / (span / src.sampleRate) : null,
+                   seconds: span / src.sampleRate, chunks: seen.length };
+        }""", [slider, int(seconds * 1000)])
+        return got
+    def at(hz, want=2.0):
+        # A measure that saw too little is no measure: half the window's audio at least.
+        return hz["hz"] is not None and hz["seconds"] > 0.4 and abs(hz["hz"] - want) <= 0.1
+    def said(hz):
+        return "%s Hz over %.2f s of audio, %d chunks" % ("none" if hz["hz"] is None else "%.3f" % hz["hz"], hz["seconds"], hz["chunks"])
 
     p.evaluate("() => { el.srcTone.click(); }"); p.wait_for_timeout(500)
-    onTone, tTone = cycles()
-    check("2 Hz is 2 Hz on the tone source", p.evaluate("() => playingKind()") == "tone"
-          and abs(onTone - 2 * tTone) <= 1.5, "%d cycles in %.2f s" % (onTone, tTone))
+    onTone = rate()
+    check("2 Hz is 2 Hz on the tone source", p.evaluate("() => playingKind()") == "tone" and at(onTone), said(onTone))
     p.evaluate("() => { lfos[0].rate = 5; }")
-    byHand, tHand = cycles(1.0, "200")
+    byHand = rate(1.0, "200")
     check("and what is counted is the instrument's: the page's own rate written by hand to 5 Hz moves nothing",
-          abs(byHand - 2 * tHand) <= 1.5, "%d cycles in %.2f s" % (byHand, tHand))
-    fast, tFast = cycles(1.0, "400")
-    check("null: the slider at 4 Hz fails the 2 Hz rule", not abs(fast - 2 * tFast) <= 1.5, "%d cycles in %.2f s" % (fast, tFast))
+          at(byHand), said(byHand))
+    fast = rate(1.0, "400")
+    check("null: the slider at 4 Hz fails the 2 Hz rule", fast["hz"] is not None and fast["seconds"] > 0.4 and not at(fast)
+          and at(fast, 4.0), said(fast))
 
     p.evaluate("() => { setView('bench'); setBenchTab('play'); }"); p.wait_for_timeout(150)
     # The microphone, faked, as the source that is not the tone: it was a file
@@ -382,9 +411,8 @@ with sync_playwright() as pw:
     # (on ?brain=js, toMic(), the page's own microphone, where the per-sample
     # and per-frame steps had once both run).
     p.evaluate("() => showControl('srcMic')"); p.locator("#srcMic").click(no_wait_after=True); p.wait_for_timeout(1800)
-    onMic, tMic = cycles()
-    check("and 2 Hz on the microphone, not 4", p.evaluate("() => playingKind()") == "mic"
-          and abs(onMic - 2 * tMic) <= 1.5, "%d cycles in %.2f s" % (onMic, tMic))
+    onMic = rate()
+    check("and 2 Hz on the microphone, not 4", p.evaluate("() => playingKind()") == "mic" and at(onMic), said(onMic))
     p.evaluate("() => { el.srcTone.click(); }"); p.wait_for_timeout(400)
 
     print("\n--- every modulatable control drives something ---")

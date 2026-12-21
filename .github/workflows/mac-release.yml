@@ -1,0 +1,233 @@
+# Signs the plugin with the owner's Developer ID, has Apple notarise it and
+# staples the ticket to each bundle (A3, 10 Dec's review: notarisation was one
+# of the release blockers). The result is an AU and a VST3 that a Mac opens
+# from a download with no quarantine to take off by hand (plugin/MAC.md,
+# step 4, says what that costs now).
+#
+# It needs the owner's Apple Developer account, through six repository
+# secrets (plugin/MAC.md, "Signing and notarising", says how to make each):
+#   MACOS_CERTIFICATE_P12       the Developer ID Application certificate and its key, a .p12, in base64
+#   MACOS_CERTIFICATE_PASSWORD  the password the .p12 was exported with
+#   MACOS_SIGNING_IDENTITY      the certificate's name, "Developer ID Application: Name (TEAMID)"
+#   APPLE_ID                    the Apple Account's email, for notarytool
+#   APPLE_TEAM_ID               the ten-character team id
+#   APPLE_APP_PASSWORD          an app-specific password for that Apple Account
+# Until all six are there the signing job is skipped, not failed: the first
+# job sees they are missing, says so as a notice, and the push is green.
+#
+# The version: a release is a tag `plugin-vX.Y.Z` pushed on the commit to
+# release, and X.Y.Z must be project(VERSION) in plugin/CMakeLists.txt and the
+# version plugin/host-face.txt was written at, or the job fails before it
+# builds. Run any other way (by hand, or on main) it builds a candidate named
+# for the version and the commit, and fails if that version was already
+# released from another commit: a build that differs under a number already
+# handed out is the stale version PLAN.md's "Releasing" forbids.
+name: Sign and notarise the plugin for macOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['plugin-v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  secrets:
+    # A few seconds on Linux, so a push without the secrets costs no Mac.
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - name: Are the signing and notarising secrets there?
+        id: check
+        env:
+          P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+          P12_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          IDENTITY: ${{ secrets.MACOS_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          missing=""
+          for name in P12 P12_PASSWORD IDENTITY APPLE_ID TEAM APP_PASSWORD; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -z "$missing" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Not signed::The plugin was not signed or notarised: the repository has no secret for$missing (plugin/MAC.md, 'Signing and notarising')."
+          fi
+
+  sign:
+    needs: secrets
+    if: needs.secrets.outputs.ready == 'true'
+    runs-on: macos-15
+    timeout-minutes: 90
+    env:
+      BUILD: plugin/build-release
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0  # the tags, for the version's check
+
+      # Before anything is built: the number this would go out under.
+      - name: Check the version
+        id: version
+        run: |
+          ver=$(sed -nE 's/^project\(ScopeInstrument VERSION ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' plugin/CMakeLists.txt)
+          test -n "$ver" || { echo "no project(ScopeInstrument VERSION ...) in plugin/CMakeLists.txt"; exit 1; }
+          face=$(sed -nE '1s/^version (.*)$/\1/p' plugin/host-face.txt)
+          [ "$face" = "$ver" ] || { echo "plugin/host-face.txt is at $face and the plugin at $ver: the shell test writes it again (SCOPE_WRITE_HOST_FACE=1)"; exit 1; }
+          if [[ "$GITHUB_REF" == refs/tags/plugin-v* ]]; then
+            tag="${GITHUB_REF#refs/tags/plugin-v}"
+            [ "$tag" = "$ver" ] || { echo "the tag says $tag and plugin/CMakeLists.txt says $ver"; exit 1; }
+            name="Scope-$ver"
+          else
+            released=$(git rev-list -n 1 "plugin-v$ver" 2>/dev/null || true)
+            if [ -n "$released" ] && [ "$released" != "$GITHUB_SHA" ]; then
+              echo "version $ver was released from $released; this is $GITHUB_SHA. Raise project(VERSION) in plugin/CMakeLists.txt (plugin/PLAN.md, Releasing)."
+              exit 1
+            fi
+            name="Scope-$ver-candidate-${GITHUB_SHA::7}"
+          fi
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "Version $ver, packed as $name"
+
+      - name: Read the pinned JUCE tag
+        id: juce
+        run: |
+          tag=$(sed -nE 's/.*GIT_TAG ([0-9][0-9.]*).*/\1/p' plugin/CMakeLists.txt)
+          test -n "$tag" || { echo "no GIT_TAG in plugin/CMakeLists.txt"; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "dir=$RUNNER_TEMP/juce-$tag" >> "$GITHUB_OUTPUT"
+          echo "JUCE_DIR=$RUNNER_TEMP/juce-$tag" >> "$GITHUB_ENV"
+          xcodebuild -version
+
+      - name: Cache JUCE
+        id: cache
+        uses: actions/cache@v5
+        with:
+          path: ${{ steps.juce.outputs.dir }}
+          key: juce-${{ steps.juce.outputs.tag }}-macos
+
+      - name: Fetch JUCE
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: git clone --depth 1 --branch "${{ steps.juce.outputs.tag }}" https://github.com/juce-framework/JUCE.git "$JUCE_DIR"
+
+      - name: Build the AU and the VST3, universal
+        run: |
+          cmake -S plugin -B "$BUILD" -DCMAKE_BUILD_TYPE=Release -DSCOPE_JUCE_DIR="$JUCE_DIR" -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+          cmake --build "$BUILD" --config Release --target ScopeInstrument_AU ScopeInstrument_VST3 -j "$(sysctl -n hw.ncpu)"
+          art="$BUILD/ScopeInstrument_artefacts/Release"
+          plist=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$art/AU/Scope.component/Contents/Info.plist")
+          [ "$plist" = "${{ steps.version.outputs.version }}" ] || { echo "the bundle says $plist"; exit 1; }
+
+      # A keychain of the job's own, with a password made here and never kept,
+      # holding the certificate for as long as the job runs; deleted at the end
+      # whatever happens.
+      - name: Put the certificate in a keychain of the job's own
+        env:
+          P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+          P12_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: |
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password=$(openssl rand -base64 24)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          printf '%s' "$P12" | base64 --decode > "$RUNNER_TEMP/id.p12"
+          security import "$RUNNER_TEMP/id.p12" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          rm -f "$RUNNER_TEMP/id.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          security find-identity -v -p codesigning "$keychain"
+
+      # The hardened runtime, which notarisation requires, and a secure
+      # timestamp. A plugin runs in its host's process under the host's
+      # entitlements, so it asks for none of its own.
+      - name: Sign with the Developer ID
+        env:
+          IDENTITY: ${{ secrets.MACOS_SIGNING_IDENTITY }}
+        run: |
+          art="$BUILD/ScopeInstrument_artefacts/Release"
+          for bundle in "$art/AU/Scope.component" "$art/VST3/Scope.vst3"; do
+            codesign --force --timestamp --options runtime --sign "$IDENTITY" "$bundle"
+            codesign --verify --strict --verbose=2 "$bundle"
+          done
+
+      # Each bundle sent to Apple in a zip of its own and waited for; a refusal
+      # prints Apple's log, which names what it refused.
+      - name: Notarise
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          art="$BUILD/ScopeInstrument_artefacts/Release"
+          mkdir -p notarise
+          for bundle in "$art/AU/Scope.component" "$art/VST3/Scope.vst3"; do
+            zip="notarise/$(basename "$bundle").zip"
+            ditto -c -k --keepParent "$bundle" "$zip"
+            out=$(xcrun notarytool submit "$zip" --apple-id "$APPLE_ID" --team-id "$TEAM" --password "$APP_PASSWORD" \
+                  --wait --timeout 45m --output-format json)
+            echo "$out"
+            id=$(printf '%s' "$out" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("id",""))')
+            status=$(printf '%s' "$out" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("status",""))')
+            if [ "$status" != "Accepted" ]; then
+              [ -n "$id" ] && xcrun notarytool log "$id" --apple-id "$APPLE_ID" --team-id "$TEAM" --password "$APP_PASSWORD"
+              echo "Apple did not accept $(basename "$bundle"): $status"
+              exit 1
+            fi
+          done
+
+      # The ticket stapled to each bundle, so a Mac offline still finds it.
+      - name: Staple and check
+        run: |
+          art="$BUILD/ScopeInstrument_artefacts/Release"
+          for bundle in "$art/AU/Scope.component" "$art/VST3/Scope.vst3"; do
+            xcrun stapler staple "$bundle"
+            xcrun stapler validate "$bundle"
+            codesign --verify --strict --verbose=2 "$bundle"
+          done
+
+      # And the AU still passes auval signed, as the unsigned build does (mac.yml).
+      - name: Validate the signed AU (auval)
+        run: |
+          art="$BUILD/ScopeInstrument_artefacts/Release"
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          rm -rf ~/Library/Audio/Plug-Ins/Components/Scope.component
+          cp -R "$art/AU/Scope.component" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          for i in 1 2 3 4 5 6; do auval -a 2>/dev/null | grep -q 'aumu Scop Rtsv' && break; sleep 5; done
+          set -o pipefail
+          auval -v aumu Scop Rtsv | tee auval.log
+          grep -q 'AU VALIDATION SUCCEEDED' auval.log
+
+      - name: Pack
+        run: |
+          art="$BUILD/ScopeInstrument_artefacts/Release"
+          name="${{ steps.version.outputs.name }}"
+          mkdir -p out
+          ditto -c -k --keepParent "$art/AU/Scope.component" "out/$name-AU.zip"
+          ditto -c -k --keepParent "$art/VST3/Scope.vst3" "out/$name-VST3.zip"
+          cp auval.log out/
+          ls -l out
+
+      - name: Upload
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ steps.version.outputs.name }}-signed
+          path: out/
+          retention-days: 90
+
+      - name: Delete the job's keychain
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true

@@ -10,6 +10,16 @@ morph, menus, hands, rack, fade and view sections load, was written in step 6,
 the day before that brain was deleted. `core/tests/golden_runs.py` writes and
 reads them, and the top of that file is the long version of what follows.
 
+**Not every file is still the JavaScript's.** Each rewrite since step 6
+(`--write-golden`, below) puts the core's own answer in for every run that moved,
+so a file is the page's recording only where the sound has not been meant to
+change since. Counted from the log at the end on 16 Dec: `restore` and `setup`
+have been rewritten 22 times each, `generator` nine, `matrix` three, `beam`,
+`functions` and `keyboard` once; `capture`, `clock`, `envelope`, `hearing`,
+`level`, `picture`, `scan` and `score` are still what the JavaScript answered.
+A rewritten run is held to the core's answer on the day it was written, which
+the logged reason vouches for and nothing else does.
+
 ## Why they exist
 
 The core began as a port of the page's own engine, and the test that mattered

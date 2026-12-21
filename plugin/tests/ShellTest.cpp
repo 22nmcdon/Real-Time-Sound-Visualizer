@@ -3,6 +3,8 @@
 // carrying what was played. It prints PASS and FAIL lines in the house
 // format and exits non-zero on a failure, like the web suite.
 #include <chrono>
+#include <sstream>
+#include <fstream>
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -35,14 +37,102 @@
 namespace {
 std::atomic<long> blockAllocations { 0 };
 thread_local bool countingBlocks = false;
+/* And every allocation by any route (A3), for the checks that say so: the
+   plain operator new above, and the aligned, nothrow and array forms, and
+   malloc, calloc, realloc and the aligned C allocators themselves, which the
+   plain count never saw - a container with an over-aligned type, or a C
+   library underneath, allocated unseen. `blockAllocations` stays as it was,
+   for the checks written against it. The C allocators are counted where the
+   C library lets a program put its own in front (glibc: Linux); on macOS
+   they are not, which the counted checks say in their detail. */
+std::atomic<long> strictAllocations { 0 };
+/* And every release, where the C library lets a program see them (glibc):
+   a tree freed on the audio thread waits on the allocator's lock as one made
+   there does, so the A3 checks count frees too. */
+std::atomic<long> strictFrees { 0 };
+#if defined(__GLIBC__)
+constexpr bool kCountsMalloc = true;
+#else
+constexpr bool kCountsMalloc = false;
+#endif
 }  // namespace
+#if defined(__GLIBC__)
+extern "C" {
+void* __libc_malloc(std::size_t);
+void* __libc_calloc(std::size_t, std::size_t);
+void* __libc_realloc(void*, std::size_t);
+void* __libc_memalign(std::size_t, std::size_t);
+void __libc_free(void*);
+void free(void* p) { if (p && countingBlocks) strictFrees++; __libc_free(p); }
+void* malloc(std::size_t n) { if (countingBlocks) strictAllocations++; return __libc_malloc(n); }
+void* calloc(std::size_t n, std::size_t k) { if (countingBlocks) strictAllocations++; return __libc_calloc(n, k); }
+void* realloc(void* p, std::size_t n) { if (countingBlocks) strictAllocations++; return __libc_realloc(p, n); }
+void* memalign(std::size_t a, std::size_t n) { if (countingBlocks) strictAllocations++; return __libc_memalign(a, n); }
+void* aligned_alloc(std::size_t a, std::size_t n) { if (countingBlocks) strictAllocations++; return __libc_memalign(a, n); }
+int posix_memalign(void** out, std::size_t a, std::size_t n) {
+  if (countingBlocks) strictAllocations++;
+  void* p = __libc_memalign(a, n);
+  if (!p) return 12;  // ENOMEM
+  *out = p;
+  return 0;
+}
+}
+// The plain operator new's malloc, uncounted by the C allocator's count: it counts itself, once, in both.
+static void* rawMalloc(std::size_t n) { return __libc_malloc(n); }
+static void* rawAligned(std::size_t a, std::size_t n) { return __libc_memalign(a, n); }
+#else
+static void* rawMalloc(std::size_t n) { return std::malloc(n); }
+static void* rawAligned(std::size_t a, std::size_t n) {
+  void* p = nullptr;
+  return posix_memalign(&p, a < sizeof(void*) ? sizeof(void*) : a, n) == 0 ? p : nullptr;
+}
+#endif
 void* operator new(std::size_t size) {
-  if (countingBlocks) blockAllocations++;
-  if (void* p = std::malloc(size ? size : 1)) return p;
+  if (countingBlocks) { blockAllocations++; strictAllocations++; }
+  if (void* p = rawMalloc(size ? size : 1)) return p;
   throw std::bad_alloc();
+}
+void* operator new[](std::size_t size) {
+  if (countingBlocks) strictAllocations++;
+  if (void* p = rawMalloc(size ? size : 1)) return p;
+  throw std::bad_alloc();
+}
+void* operator new(std::size_t size, const std::nothrow_t&) noexcept {
+  if (countingBlocks) strictAllocations++;
+  return rawMalloc(size ? size : 1);
+}
+void* operator new[](std::size_t size, const std::nothrow_t&) noexcept {
+  if (countingBlocks) strictAllocations++;
+  return rawMalloc(size ? size : 1);
+}
+void* operator new(std::size_t size, std::align_val_t a) {
+  if (countingBlocks) strictAllocations++;
+  if (void* p = rawAligned(static_cast<std::size_t>(a), size ? size : 1)) return p;
+  throw std::bad_alloc();
+}
+void* operator new[](std::size_t size, std::align_val_t a) {
+  if (countingBlocks) strictAllocations++;
+  if (void* p = rawAligned(static_cast<std::size_t>(a), size ? size : 1)) return p;
+  throw std::bad_alloc();
+}
+void* operator new(std::size_t size, std::align_val_t a, const std::nothrow_t&) noexcept {
+  if (countingBlocks) strictAllocations++;
+  return rawAligned(static_cast<std::size_t>(a), size ? size : 1);
+}
+void* operator new[](std::size_t size, std::align_val_t a, const std::nothrow_t&) noexcept {
+  if (countingBlocks) strictAllocations++;
+  return rawAligned(static_cast<std::size_t>(a), size ? size : 1);
 }
 void operator delete(void* p) noexcept { std::free(p); }
 void operator delete(void* p, std::size_t) noexcept { std::free(p); }
+void operator delete[](void* p) noexcept { std::free(p); }
+void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
+void operator delete(void* p, const std::nothrow_t&) noexcept { std::free(p); }
+void operator delete[](void* p, const std::nothrow_t&) noexcept { std::free(p); }
+void operator delete(void* p, std::align_val_t) noexcept { std::free(p); }
+void operator delete[](void* p, std::align_val_t) noexcept { std::free(p); }
+void operator delete(void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
+void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
 
 namespace {
 int failures = 0;
@@ -3055,7 +3145,7 @@ int main() {
     juce::MemoryBlock earlySaved;
     early.getStateInformation(earlySaved);
     const std::string earlyCode(static_cast<const char*>(earlySaved.getData()), earlySaved.getSize());
-    // Less the face's window, the master Output (G7) and Width (12 Nov) and the program's number (G8), which a saved state carries beside the setup.
+    // Less the face's window, the master Output (G7) and Width (12 Nov), the program's number (G8) and the version that wrote it (A3), which a saved state carries beside the setup.
     const auto unwindowed = [&](const std::string& code) {
       auto d = scope::decodeSetup(code);
       if (d.kind != scope::DecodedSetup::Kind::Read) return std::string("unread");
@@ -3063,11 +3153,24 @@ int main() {
       d.setup.erase(u"pluginOutput");
       d.setup.erase(u"pluginWidth");
       d.setup.erase(u"pluginProgram");
+      d.setup.erase(u"pluginVersion");
       return scope::utf16To8(scope::jsonStringify(d.setup));
+    };
+    /* The version is left out of the comparison above, so it is checked on
+       its own: the state saved early says this plugin wrote it, not the
+       version of the state it was handed nor nothing (the owner's word,
+       16 Dec, given with leaving it out). */
+    const auto versionIn = [&](const std::string& code) {
+      const auto d = scope::decodeSetup(code);
+      if (d.kind != scope::DecodedSetup::Kind::Read) return std::string("unread");
+      const scope::Json* v = d.setup.get("pluginVersion");
+      return v && v->type == scope::Json::Type::String ? scope::utf16To8(v->s) : std::string("none");
     };
     check("saved before it has played a block, it saves the state it was handed",
           ownCode && !earlyCode.empty() && unwindowed(earlyCode) == unwindowed(*ownCode),
           earlyCode.empty() ? "saved nothing" : unwindowed(earlyCode).substr(0, 120));
+    check("and it says this plugin saved it: the version it carries is this one's", versionIn(earlyCode) == SCOPE_PLUGIN_VERSION,
+          versionIn(earlyCode) + " against " + SCOPE_PLUGIN_VERSION);
     check("null: that state is not what the opening saves", ownCode && setupOf(*ownCode) != setupOf(bare.pageState().code));
 
     /* Saved while it plays, as hosts do for autosave and undo, from another
@@ -3219,10 +3322,18 @@ int main() {
     flicking.prepareToPlay(rate, block);
     flicking.pageSetup(*scope::encodeSetup(scope::findPreset("Bass under the pad")->setup));
     playBlocks(flicking, 4);
+    /* The size to hold to is taken after the first flick (the fold, 17 Dec):
+       the plugin saves a preset with no hands as it came, a code of its own
+       fields only, and the first hand turns the save into the whole setup
+       folded, which is larger once. What 2,000 more presses must not do is
+       grow it. The owner agreed the baseline's move, with the bound kept,
+       in the fold's session (17 Dec). */
+    flicking.pageClick("editHandB");
+    playBlocks(flicking, 1);
     juce::MemoryBlock flickedFrom;
     flicking.getStateInformation(flickedFrom);
     std::vector<double> took;
-    for (int k = 0; k < 2001; ++k) {
+    for (int k = 1; k < 2001; ++k) {
       flicking.pageClick(k % 2 == 0 ? "editHandB" : "editHandA");
       const auto t0 = std::chrono::steady_clock::now();
       playBlocks(flicking, 1);
@@ -3776,6 +3887,361 @@ int main() {
     check("null: the same render a sample late is not the same samples", apart(small, late) > 0.01, num(apart(small, late)));
   }
 
+  std::printf("\n--- projects saved before A3 open and sound as they did (A3) ---\n");
+  {
+    /* The irreversible half of A3: once people have projects, their states
+       are a format. plugin/tests/states/ holds states saved by the plugin as
+       it was before A3 - a setup with every hand since it was loaded, in
+       order (`pluginHands`) - each with what it played, written by this
+       section with SCOPE_WRITE_OLD_STATES=1 at c10c897 (the README there
+       says how). Each is opened as a host opens a project and played the
+       same way: the same notes, the same blocks, a hash of every sample.
+       The hashes are this machine's: Linux on x86-64 with this compiler, the
+       recordings' own; elsewhere a library's last bit of a sine may differ,
+       so there only what follows is held. Then each is saved again by this
+       plugin and opened in a fresh one, which must play the same samples:
+       a project's state saved and reopened is the same sound, whatever the
+       format. The null is each state with its hands taken out, which must
+       sound different, so the fixtures can show the hands. */
+    const std::string dir = SCOPE_STATES;
+    // A project opened, prepared, and four notes held for a second and let go, at a block of 512.
+    struct Played { std::uint64_t hash = 1469598103934665603ull; double peak = 0; std::string saved; };
+    const auto play = [&](const std::string& state) {
+      ScopeProcessor p;
+      p.setStateInformation(state.data(), static_cast<int>(state.size()));
+      p.prepareToPlay(rate, block);
+      juce::AudioBuffer<float> buf(2, block);
+      Played r;
+      for (int b = 0; b < 160; ++b) {
+        juce::MidiBuffer midi;
+        if (b == 2) for (const int n : { 48, 55, 64, 72 }) midi.addEvent(juce::MidiMessage::noteOn(1, n, static_cast<juce::uint8>(100)), 17);
+        if (b == 96) for (const int n : { 48, 55, 64, 72 }) midi.addEvent(juce::MidiMessage::noteOff(1, n), 300);
+        buf.clear();
+        p.processBlock(buf, midi);
+        for (int c = 0; c < 2; ++c)
+          for (int i = 0; i < block; ++i) {
+            const float v = buf.getSample(c, i);
+            std::uint32_t bits;
+            std::memcpy(&bits, &v, sizeof bits);
+            for (int k = 0; k < 4; ++k) { r.hash ^= (bits >> (8 * k)) & 0xffu; r.hash *= 1099511628211ull; }
+            r.peak = std::fmax(r.peak, std::fabs(static_cast<double>(v)));
+          }
+      }
+      juce::MemoryBlock m;
+      p.getStateInformation(m);
+      r.saved.assign(static_cast<const char*>(m.getData()), m.getSize());
+      return r;
+    };
+    const auto hex = [](std::uint64_t h) { char b[32]; std::snprintf(b, sizeof b, "%016llx", static_cast<unsigned long long>(h)); return std::string(b); };
+    const auto readFile = [](const std::string& path) {
+      std::ifstream f(path, std::ios::binary);
+      std::stringstream ss;
+      ss << f.rdbuf();
+      return ss.str();
+    };
+    if (std::getenv("SCOPE_WRITE_OLD_STATES")) {
+      /* The projects, made through the plugin as a host and a face make
+         them: a program chosen, then the face's hands and the host's moves
+         between blocks. */
+      const auto made = [&](const std::function<void(ScopeProcessor&, const std::function<void(int)>&)>& hands) {
+        ScopeProcessor p;
+        p.prepareToPlay(rate, block);
+        juce::AudioBuffer<float> buf(2, block);
+        juce::MidiBuffer none;
+        const auto blocks = [&](int n) { for (int b = 0; b < n; ++b) { buf.clear(); p.processBlock(buf, none); } };
+        blocks(2);
+        hands(p, blocks);
+        blocks(4);
+        juce::MemoryBlock m;
+        p.getStateInformation(m);
+        // As a plugin before A3 saved it: with no `pluginVersion`, which it did not write.
+        auto d = scope::decodeSetup(std::string(static_cast<const char*>(m.getData()), m.getSize()));
+        d.setup.erase(u"pluginVersion");
+        return scope::encodeSetup(d.setup).value_or("");
+      };
+      const auto knobTo = [](ScopeProcessor& p, const char* id, float v) { p.knob(id)->setValueNotifyingHost(p.knob(id)->convertTo0to1(v)); };
+      const auto text = [](const char* t) { return scope::Json::string(std::string_view(t)); };
+      std::vector<std::pair<std::string, std::string>> states;
+      // A bank sound edited on the face and by the host: sliders, menus, a switch, an LFO synced and its rate, routings, the fade.
+      states.emplace_back("bank-edited", made([&](ScopeProcessor& p, const std::function<void(int)>& blocks) {
+        p.setCurrentProgram(3); blocks(2);
+        p.pageSlider("vcfCut", u"412"); p.pageSlider("envAttack", u"35"); p.pageSlider("vcfRes", u"40.5");
+        p.pageControl("arpMode", text("up")); p.pageControl("arpRate", text("1/16"));
+        p.pageControl("quantise", scope::Json::boolean(true)); p.pageControl("keyScale", text("dorian"));
+        p.pageControl("lfoSync0", text("1/4")); p.pageSlider("lfoRate0", u"150"); p.pageControl("lfoSync0", text(""));
+        p.pageRoutings("lfo1>gen.freq@0.125;lfo2>gen.level@-0.300");
+        p.pageFade(R"({"mode":"both","envs":[{"delay":0.25,"attack":1.5,"decay":0.4,"sustain":0.6,"release":3,"restart":true,"loop":false},{"attack":0.5}]})");
+        p.pageClick("tuneJust");
+        blocks(2);
+        for (int b = 0; b < 8; ++b) { knobTo(p, "cutoff", 300.0f + 40.0f * b); knobTo(p, "attack", 20.0f + 5.0f * b); blocks(1); }
+        knobTo(p, "lfo1rate", 75); knobTo(p, "echo", 30); knobTo(p, "output", 70); blocks(2);
+        p.pageSlider("vcfCut", u"433");
+      }));
+      // Two hands: split, the upper hand's own filter and plane by presses of Editing and the links, its own sliders, a plane type.
+      states.emplace_back("two-hands", made([&](ScopeProcessor& p, const std::function<void(int)>& blocks) {
+        p.setCurrentProgram(5); blocks(2);
+        p.pageControl("midiLayers", text("split")); blocks(1);
+        p.pageClick("editHandB"); p.pageClick("linkVcf"); p.pageSlider("vcfCut", u"250"); p.pageSlider("amp", u"90");
+        p.pageClick("pl1-link"); p.pageControl("pl1-type", text("custom")); p.pageControl("pl1-mirror", text("1"));
+        p.pageClick("dl1-link"); p.pageSlider("dl1-mix", u"45");
+        p.pageClick("editHandA"); p.pageSlider("vcfCut", u"700");
+        blocks(2);
+        knobTo(p, "level", 80); knobTo(p, "twist", 40); blocks(2);
+        p.pageClick("editHandB"); p.pageSlider("oscBend", u"-35"); p.pageClick("editHandA");
+      }));
+      // Paint, the painting's Persistence from the knob, Crush's grid from the Plane amount, the photocell, a drawn cycle and a morph end.
+      states.emplace_back("paint-and-setup-fields", made([&](ScopeProcessor& p, const std::function<void(int)>& blocks) {
+        p.setCurrentProgram(1); blocks(2);
+        p.pageClick("drawPaint"); blocks(1);
+        knobTo(p, "persistence", 40); blocks(2);
+        p.pageControl("pl1-type", text("crush")); blocks(1);
+        knobTo(p, "twist", 60); blocks(2);
+        p.pageClick("photoButton"); p.pageClick("photoButton"); p.pageClick("photoButton");
+        scope::CyclePoints c(scope::kCyclePoints);
+        for (std::size_t i = 0; i < c.size(); ++i) c[i] = std::pow(std::sin(2 * 3.141592653589793 * static_cast<double>(i) / static_cast<double>(c.size())), 3);
+        p.pageControl("drawn", scope::Json::string(std::string_view("{\"cycle\":\"" + scope::encodeCycle(c) + "\"}")));
+        p.pageSlider("amp", u"100"); p.pageClick("morphStoreB"); p.pageSlider("amp", u"40");
+        blocks(2);
+        knobTo(p, "morph", 50); blocks(2);
+      }));
+      std::ofstream manifest(dir + "/expected.txt");
+      manifest << "# name, the hash of what it played on Linux x86-64, its peak; written by SCOPE_WRITE_OLD_STATES=1\n";
+      for (const auto& [name, state] : states) {
+        std::ofstream(dir + "/" + name + ".state", std::ios::binary) << state;
+        const Played r = play(state);
+        manifest << name << " " << hex(r.hash) << " " << exact(r.peak) << "\n";
+        std::printf("  (wrote %s/%s.state: %zu bytes, played %s, peak %s)\n", dir.c_str(), name.c_str(), state.size(), hex(r.hash).c_str(), num(r.peak).c_str());
+      }
+    }
+    std::ifstream manifest(dir + "/expected.txt");
+    std::string line;
+    int fixtures = 0;
+    while (std::getline(manifest, line)) {
+      if (line.empty() || line[0] == '#') continue;
+      std::stringstream fields(line);
+      std::string name, expected, peakText;
+      fields >> name >> expected >> peakText;
+      const std::string state = readFile(dir + "/" + name + ".state");
+      if (state.empty()) { check("the project " + name + " is there to open", false); continue; }
+      ++fixtures;
+      const Played first = play(state);
+     #if defined(__linux__) && defined(__x86_64__)
+      check("the project " + name + ", saved before A3, plays what it played then", hex(first.hash) == expected,
+            hex(first.hash) + " against " + expected + "; peak " + num(first.peak) + " against " + peakText);
+     #endif
+      const Played again = play(first.saved);
+      check("and saved again by this plugin and reopened, plays the same samples", again.hash == first.hash && first.peak > 0.01,
+            hex(again.hash) + " against " + hex(first.hash));
+      /* And what it saved is the plain setup the hands amount to (the fold,
+         A3): no hands, today's version, and saved again from the reopened
+         project the same bytes - a host that compares a project with what it
+         saved before must not find it changed by being opened. Its null is the
+         state as it came, which has its hands. */
+      {
+        const auto folded = scope::decodeSetup(first.saved), came = scope::decodeSetup(state);
+        const bool plain = folded.kind == scope::DecodedSetup::Kind::Read && !folded.setup.get("pluginHands")
+                        && scope::jsToNumber(folded.setup.get("v")) == scope::kSetupVersion;
+        check("and what it saves is folded: a plain setup at today's version with no hands, saved again the same", plain
+              && again.saved == first.saved && came.kind == scope::DecodedSetup::Kind::Read && came.setup.get("pluginHands"),
+              std::string(plain ? "plain" : "not plain") + (again.saved == first.saved ? ", the same saved again" : ", another state saved again"));
+      }
+      // The null: the hands taken out, which the fixture must be able to show.
+      auto d = scope::decodeSetup(state);
+      d.setup.erase(u"pluginHands");
+      const auto bare = scope::encodeSetup(d.setup);
+      const Played without = play(bare.value_or(""));
+      check("null: the same project without its hands sounds different", without.hash != first.hash,
+            hex(without.hash) + ", peak " + num(without.peak));
+    }
+    check("the projects saved before A3 are there", fixtures >= 3, std::to_string(fixtures) + " in " + dir);
+  }
+
+  std::printf("\n--- a project from a newer plugin is refused, kept and said (A3) ---\n");
+  {
+    /* A state written by a newer plugin (setup version 99), with a field this
+       one has never heard of and a shape it has not got. Until A3 it loaded:
+       the unknown field kept and written back, the shape read as nothing, and
+       the sound played at about -19 dB with no word to anyone. The page
+       refuses such a code (loadCode); the plugin now does as the page does:
+       it plays nothing of it, keeps the bytes so saving the project again
+       does not destroy them, and tells the face. The null is the same state
+       stamped with today's version, which loads and plays. */
+    juce::AudioBuffer<float> buf(2, block);
+    const auto stateWith = [](double v) {
+      scope::Json setup = scope::Json::object();
+      setup.set("v", scope::Json::number(v));
+      setup.set("shape", scope::Json::string(std::string_view("hyperwave")));
+      setup.set("futureField", scope::Json::number(7));
+      setup.set("pictureAmount", scope::Json::number(0));
+      return *scope::btoa(scope::jsonStringify(setup));
+    };
+    struct Opened { double heard = 0; std::string saved; int refused = 0; };
+    const auto open = [&](const std::string& state, bool chooseAfter) {
+      ScopeProcessor p;
+      p.setStateInformation(state.data(), static_cast<int>(state.size()));
+      p.prepareToPlay(rate, block);
+      Opened r;
+      for (int b = 0; b < 40; ++b) {
+        juce::MidiBuffer midi;
+        // Struck again after the sound is chosen: a note struck while refused is not kept for later.
+        if (b == 0 || b == 21) midi.addEvent(juce::MidiMessage::noteOn(1, 57, static_cast<juce::uint8>(100)), 0);
+        if (chooseAfter && b == 20) p.setCurrentProgram(1);
+        buf.clear();
+        p.processBlock(buf, midi);
+        if (b >= 30) for (int i = 0; i < block; ++i) r.heard += std::fabs(buf.getSample(0, i));
+      }
+      juce::MemoryBlock m;
+      p.getStateInformation(m);
+      r.saved.assign(static_cast<const char*>(m.getData()), m.getSize());
+      r.refused = p.pageState().refused;
+      return r;
+    };
+    const std::string newer = stateWith(99), today = stateWith(scope::kSetupVersion);
+    const Opened refused = open(newer, false), played = open(today, false), replaced = open(newer, true);
+    check("a state from a newer plugin plays nothing", refused.heard == 0, "heard " + num(refused.heard));
+    check("and saved again is the same bytes it was opened with", refused.saved == newer,
+          std::to_string(refused.saved.size()) + " bytes against " + std::to_string(newer.size()));
+    check("and the face is told which version it was", refused.refused == 99, std::to_string(refused.refused));
+    check("null: the same state at today's version loads and plays, and saves as this plugin writes it",
+          played.heard > 1 && played.saved != today && played.refused == 0,
+          "heard " + num(played.heard) + ", refused " + std::to_string(played.refused));
+    check("a sound chosen from the host's list replaces the refused one: it plays, and is what is saved",
+          replaced.heard > 1 && replaced.saved != newer && replaced.refused == 0,
+          "heard " + num(replaced.heard) + ", refused " + std::to_string(replaced.refused));
+
+    /* And the one rule for a missing version (setupFromSource): a setup
+       object written out, as SCOPE_PRESET takes one, with no version is in
+       today's names; one stamped is read as a code of that version, every
+       pass from there; one stamped newer is not read at all. Until A3 a
+       stamped object older than 17 had the 16 -> 17 pass alone, so a
+       version 2 full scale - a place in the table of nine - stayed a place,
+       read as decibels; the null is the same field with no version, kept. */
+    const auto fullScale = [&](const char* written) {
+      setenv("SCOPE_PRESET", written, 1);
+      ScopeProcessor p;
+      p.prepareToPlay(rate, block);
+      unsetenv("SCOPE_PRESET");
+      // The code as saved, read without decodeSetup, whose migration would read the stamp again.
+      struct { scope::Json setup; } d;
+      if (const auto text = scope::atob(scope::jsTrim(scope::utf8To16(p.pageState().code))))
+        if (auto parsed = scope::jsonParse(*text)) d.setup = std::move(*parsed);
+      const scope::Json* c = d.setup.type == scope::Json::Type::Object ? d.setup.get("c0s") : nullptr;
+      const bool future = d.setup.type == scope::Json::Type::Object && d.setup.get("futureField");
+      return std::make_pair(c && c->type == scope::Json::Type::Number ? c->n : -999.0, future);
+    };
+    const auto stamped = fullScale(R"({"v":2,"c0s":3})"), bare = fullScale(R"({"c0s":3})"),
+               ahead = fullScale(R"({"v":99,"futureField":7})"), aheadNull = fullScale(R"({"v":17,"futureField":7})");
+    check("a setup written out with a version is read as a code of that version: version 2's full scale, a place, becomes decibels",
+          stamped.first == scope::kFullScaleDb[3], num(stamped.first) + " dB");
+    check("null: with no version it is today's names, and the same number is kept as decibels", bare.first == 3, num(bare.first));
+    check("and one stamped newer than this plugin is not read: the plugin opens on its own sound, without the newer's field",
+          !ahead.second && aheadNull.second, std::string(ahead.second ? "kept" : "dropped") + "; at today's version "
+          + (aheadNull.second ? "kept" : "dropped"));
+  }
+
+  std::printf("\n--- the version: what a host can see moves with it, and a state says which plugin wrote it (A3) ---\n");
+  {
+    juce::AudioBuffer<float> buf(2, block);
+    juce::MidiBuffer none;
+    ScopeProcessor p;
+    p.prepareToPlay(rate, block);
+    p.processBlock(buf, none);
+    juce::MemoryBlock m;
+    p.getStateInformation(m);
+    const auto raw = [](const std::string& code) {
+      scope::Json setup;
+      if (const auto text = scope::atob(scope::jsTrim(scope::utf8To16(code))))
+        if (auto parsed = scope::jsonParse(*text)) setup = std::move(*parsed);
+      return setup;
+    };
+    const scope::Json saved = raw(std::string(static_cast<const char*>(m.getData()), m.getSize()));
+    const scope::Json* by = saved.type == scope::Json::Type::Object ? saved.get("pluginVersion") : nullptr;
+    const std::string wrote = by && by->type == scope::Json::Type::String ? scope::utf16To8(by->s) : std::string("none");
+    check("a saved state says which plugin wrote it", wrote == SCOPE_PLUGIN_VERSION, wrote + ", this plugin " + SCOPE_PLUGIN_VERSION);
+    ScopeProcessor q;
+    q.setStateInformation(m.getData(), static_cast<int>(m.getSize()));
+    q.prepareToPlay(rate, block);
+    const scope::Json opened = raw(q.pageState().code);
+    check("and the instrument it opens in is not handed it: it is the project's record, not the sound's",
+          opened.type == scope::Json::Type::Object && !opened.get("pluginVersion"));
+
+    /* What a host can see of the plugin - its name, MIDI, buses, the
+       parameters with their groups, names, version hints, ranges and laws,
+       and the programs - as text, held to plugin/host-face.txt as written at
+       this version. Logic caches all of it by the version (PLAN.md,
+       "Releasing"), so a change to any of it under the same number is shown
+       to Logic as the old plugin. Changed with the version raised, the file
+       is written again: SCOPE_WRITE_HOST_FACE=1 when the shell test runs. */
+    const auto face = [](ScopeProcessor& x) {
+      std::string out;
+      const auto line = [&](const std::string& t) { out += t + "\n"; };
+      line("name " + x.getName().toStdString());
+      line(std::string("midi in ") + (x.acceptsMidi() ? "yes" : "no") + ", out " + (x.producesMidi() ? "yes" : "no"));
+      for (const bool in : { true, false })
+        for (int b = 0; b < x.getBusCount(in); ++b) {
+          const auto* bus = x.getBus(in, b);
+          line(std::string(in ? "input " : "output ") + bus->getName().toStdString() + " "
+               + bus->getDefaultLayout().getDescription().toStdString() + (bus->isEnabledByDefault() ? "" : ", off at first"));
+        }
+      for (const auto* g : x.getParameterTree().getSubgroups(false)) {
+        line("group " + g->getID().toStdString() + " " + g->getName().toStdString());
+        for (auto* param : g->getParameters(false)) {
+          const auto* r = dynamic_cast<juce::RangedAudioParameter*>(param);
+          if (!r) { line("  parameter (not ranged) " + param->getName(100).toStdString()); continue; }
+          const auto& nr = r->getNormalisableRange();
+          std::string law;
+          for (const float u : { 0.0f, 0.25f, 0.5f, 0.75f, 1.0f }) law += " " + exact(r->convertFrom0to1(u));
+          line("  parameter " + r->getParameterID().toStdString() + " '" + r->getName(100).toStdString() + "' since "
+               + std::to_string(r->getVersionHint()) + ", " + exact(nr.start) + " to " + exact(nr.end) + " by " + exact(nr.interval)
+               + ", default " + exact(r->convertFrom0to1(r->getDefaultValue())) + ", at its quarters" + law);
+        }
+      }
+      line("programs " + std::to_string(x.getNumPrograms()));
+      for (int i = 0; i < x.getNumPrograms(); ++i) line("  " + x.getProgramName(i).toStdString());
+      return out;
+    };
+    const std::string seen = face(p);
+    std::string kept, keptVersion;
+    {
+      std::ifstream file(SCOPE_HOST_FACE);
+      std::string first;
+      std::getline(file, first);
+      if (first.rfind("version ", 0) == 0) keptVersion = first.substr(8);
+      std::stringstream rest;
+      rest << file.rdbuf();
+      kept = rest.str();
+    }
+    if (std::getenv("SCOPE_WRITE_HOST_FACE")) {
+      std::ofstream file(SCOPE_HOST_FACE);
+      file << "version " << SCOPE_PLUGIN_VERSION << "\n" << seen;
+      kept = seen;
+      keptVersion = SCOPE_PLUGIN_VERSION;
+      std::printf("  (wrote %s at version %s)\n", SCOPE_HOST_FACE, SCOPE_PLUGIN_VERSION);
+    }
+    const auto firstDifference = [](const std::string& a, const std::string& b) {
+      std::stringstream x(a), y(b);
+      std::string l, r;
+      while (true) {
+        const bool more = static_cast<bool>(std::getline(x, l)), moreR = static_cast<bool>(std::getline(y, r));
+        if (!more && !moreR) return std::string("none");
+        if (!more || !moreR || l != r) return "'" + (more ? l : std::string("(end)")) + "' where the file has '" + (moreR ? r : std::string("(end)")) + "'";
+      }
+    };
+    const bool same = seen == kept;
+    check("what a host can see is what plugin/host-face.txt says it was at this version",
+          same && keptVersion == SCOPE_PLUGIN_VERSION,
+          same && keptVersion == SCOPE_PLUGIN_VERSION ? std::string("version ") + SCOPE_PLUGIN_VERSION
+          : !same && keptVersion == SCOPE_PLUGIN_VERSION
+              ? "changed without the version: raise project(VERSION) in plugin/CMakeLists.txt, then run with SCOPE_WRITE_HOST_FACE=1; "
+                + firstDifference(seen, kept)
+              : "the file is version " + keptVersion + " and the plugin " + SCOPE_PLUGIN_VERSION
+                + ": run with SCOPE_WRITE_HOST_FACE=1 to write it at this one");
+    // The null: one parameter renamed is told from the file.
+    std::string renamed = seen;
+    if (const auto at = renamed.find("'Picture'"); at != std::string::npos) renamed.replace(at, 9, "'Pictures'");
+    check("null: a parameter renamed reads as a change", renamed != seen && renamed != kept, firstDifference(renamed, kept));
+  }
+
   std::printf("\n--- a steady block allocates nothing (G8) ---\n");
   {
     /* The processor as a host runs it, the whole block: the host's MIDI
@@ -3834,13 +4300,119 @@ int main() {
     }, false);
     const Steady arp = steady(false, [](ScopeProcessor& p) { p.pageControl("arpMode", scope::Json::string(std::u16string(u"up"))); }, false);
     const Steady moved = steady(false, [](ScopeProcessor&) {}, true);
-    check("four hundred steady blocks of the processor allocate nothing: both hands held, an input heard in bands, and the arpeggio sent out",
-          held.allocations == 0 && bands.allocations == 0 && arp.allocations == 0 && held.hands && held.heard > 0 && bands.bands && bands.heard > 0
-          && arp.sent > 0,
-          std::to_string(held.allocations) + ", " + std::to_string(bands.allocations) + " and " + std::to_string(arp.allocations)
-          + " allocations; " + std::to_string(arp.sent) + " notes sent; heard " + num(held.heard) + ", " + num(bands.heard));
-    check("null: with the host moving a parameter every block the counter sees its bookkeeping", moved.allocations > 400,
-          std::to_string(moved.allocations) + " allocations");
+    /* Until A3 the host moving a parameter every block was this check's
+       null, its hand and the state's bookkeeping allocating by design: the
+       check was asserting the fault. A3 took the allocations out, and with
+       the owner's word (16 Dec) the automated run joins the steady ones;
+       the counter's null is now the next section's, a preset loaded from the
+       page, counted by the strict counter, which also counts the frees. */
+    check("four hundred steady blocks of the processor allocate nothing: both hands held, an input heard in bands, the arpeggio sent out, "
+          "and the host moving a parameter every block",
+          held.allocations == 0 && bands.allocations == 0 && arp.allocations == 0 && moved.allocations == 0 && held.hands && held.heard > 0
+          && bands.bands && bands.heard > 0 && arp.sent > 0 && moved.heard > 0,
+          std::to_string(held.allocations) + ", " + std::to_string(bands.allocations) + ", " + std::to_string(arp.allocations) + " and "
+          + std::to_string(moved.allocations) + " allocations; " + std::to_string(arp.sent) + " notes sent; heard " + num(held.heard) + ", "
+          + num(bands.heard));
+  }
+
+  std::printf("\n--- automation and the page's edits allocate nothing, counted every way (A3) ---\n");
+  {
+    /* The review of 10 Dec: the check above proves a steady block clean and
+       its null proves the commonest thing a host does - automate - is not,
+       3 to 4 allocations a parameter a block and the state encoded for the
+       page on top, and a hand from the page 3 to 19. These count every
+       allocation by any route (`strictAllocations`), on the processor as a
+       host runs it, warmed as above: each of the eighteen parameters
+       automated alone, then all together, every block; and the page's
+       edits - a slider, a menu, a switch - one a block, each queued before
+       the block that applies it, while the page reads the state four times
+       a second as it does (pageState, on this thread between blocks, as the
+       message thread would). Loads - a preset, a code, a state, a program -
+       and edits to the routings, the rack and a drawing still allocate,
+       and are not here: plugin/PLAN.md, A3, says why. The null is a block
+       with a preset loaded from the page, which must be seen to allocate. */
+    setenv("SCOPE_PRESET", "Bass under the pad", 1);
+    ScopeProcessor p;
+    p.prepareToPlay(rate, block);
+    oldBoot();
+    juce::AudioBuffer<float> buf(2, block);
+    juce::MidiBuffer midi;
+    midi.ensureSize(2048);
+    int b = 0;
+    long freed = 0;
+    const auto run = [&](int blocks, const std::function<void(int)>& before) {
+      long counted = 0;
+      for (int k = 0; k < blocks; ++k, ++b) {
+        buf.clear();
+        midi.clear();
+        if (b == 0) for (const int note : { 40, 64, 76 }) midi.addEvent(juce::MidiMessage::noteOn(1, note, static_cast<juce::uint8>(100)), 0);
+        before(k);
+        // The page's poll, four times a second at 48 kHz in 512s: every 23rd block, before the block, as a reader would.
+        if (b % 23 == 0) (void) p.pageState();
+        const long at = strictAllocations.load(), freedAt = strictFrees.load();
+        countingBlocks = true;
+        p.processBlock(buf, midi);
+        countingBlocks = false;
+        counted += strictAllocations.load() - at;
+        freed += strictFrees.load() - freedAt;
+      }
+      return counted;
+    };
+    run(static_cast<int>(20 * rate / block), [](int) {});
+    freed = 0;
+    std::string automated;
+    long automatedTotal = 0;
+    for (std::size_t i = 0; i < ScopeProcessor::kKnobs.size(); ++i) {
+      const long n = run(60, [&](int k) { p.knob(i)->setValueNotifyingHost(static_cast<float>(0.5 + 0.4 * std::sin(k * 0.11 + i))); });
+      automatedTotal += n;
+      if (n) automated += std::string(automated.empty() ? "" : ", ") + ScopeProcessor::kKnobs[i].id + " " + std::to_string(n);
+    }
+    const long together = run(200, [&](int k) {
+      for (std::size_t i = 0; i < ScopeProcessor::kKnobs.size(); ++i)
+        p.knob(i)->setValueNotifyingHost(static_cast<float>(0.5 + 0.4 * std::sin(k * 0.07 + 2.0 * i)));
+    });
+    check("each of the eighteen parameters automated every block allocates nothing, counted every way",
+          automatedTotal == 0, automated.empty() ? std::string("none") : automated);
+    check("and all eighteen at once", together == 0, std::to_string(together) + " allocations in 200 blocks");
+    const long sliders = run(120, [&](int k) {
+      // Past a short string's own room (seven units), as a fractional value is: a command freed here would be seen.
+      p.pageSlider("vcfCut", scope::utf8To16(std::to_string(400 + (k % 7) * 37) + ".0625"));
+    });
+    const long menus = run(120, [&](int k) {
+      p.pageControl("arpRate", scope::Json::string(std::u16string(k % 2 ? u"1/16" : u"1/8")));
+    });
+    const long switches = run(120, [&](int k) { p.pageControl("quantise", scope::Json::boolean(k % 2 == 0)); });
+    const long freedInEdits = freed;
+    check("and the audio thread frees nothing in all of it: no tree, no command, no hand let go of there",
+          freedInEdits == 0, std::to_string(freedInEdits) + " frees" + (kCountsMalloc ? "" : "; not counted on this system"));
+    check("the page's edits applied on the audio thread allocate nothing: a slider, a menu and a switch, one a block",
+          sliders == 0 && menus == 0 && switches == 0,
+          std::to_string(sliders) + ", " + std::to_string(menus) + " and " + std::to_string(switches) + " allocations"
+          + (kCountsMalloc ? "" : "; malloc not counted on this system"));
+    const long loads = run(4, [&](int k) { if (k == 0) p.pageSetup(scope::encodeSetup(scope::presets()[2].setup).value_or("")); });
+    check("null: a preset loaded from the page is seen to allocate", loads > 0, std::to_string(loads) + " allocations");
+    /* And the counter itself: an aligned new, an array, a nothrow new and a
+       malloc are each seen by it, and by the plain count not at all - the
+       routes the plain count missed. Opaque calls, so nothing folds them
+       away. */
+    {
+      struct alignas(64) Wide { double v[8]; };
+      const long strictBefore = strictAllocations.load(), plainBefore = blockAllocations.load();
+      countingBlocks = true;
+      auto* wide = new Wide();
+      auto* many = new int[3];
+      auto* quiet = new (std::nothrow) double(1);
+      void* raw = std::malloc(24);
+      countingBlocks = false;
+      const volatile auto keep = reinterpret_cast<std::uintptr_t>(wide) ^ reinterpret_cast<std::uintptr_t>(many)
+                                 ^ reinterpret_cast<std::uintptr_t>(quiet) ^ reinterpret_cast<std::uintptr_t>(raw);
+      (void) keep;
+      delete wide; delete[] many; delete quiet; std::free(raw);
+      const long seen = strictAllocations.load() - strictBefore, plain = blockAllocations.load() - plainBefore;
+      check("null: the counter sees an aligned new, an array, a nothrow new and a malloc, which the plain count does not",
+            seen == (kCountsMalloc ? 4 : 3) && plain == 0, std::to_string(seen) + " seen, " + std::to_string(plain) + " by the plain count");
+    }
+    unsetenv("SCOPE_PRESET");
   }
 
   std::printf("\n--- the level and the cutoff glide a sample at a time (second review, 1.3) ---\n");
@@ -4292,9 +4864,12 @@ int main() {
       juce::MemoryBlock saved;
       learner.getStateInformation(saved);
       const auto decoded = scope::decodeSetup(std::string_view(static_cast<const char*>(saved.getData()), saved.getSize()));
-      if (const auto* hands = decoded.setup.get(u"pluginHands"); hands && hands->type == scope::Json::Type::Array)
-        for (const auto& h : hands->a)
-          if (h.type == scope::Json::Type::Array && h.a.size() == 3 && h.a[1].s == u"splitAt" && h.a[2].s == u"55") out.kept = true;
+      /* The point is the project's splitAt field: the plugin saves the setup
+         its hands amount to (the fold, 17 Dec), so the hand that set it is
+         folded in. Until the fold this looked for the splitAt hand; the
+         owner agreed the change in the fold's session (17 Dec). */
+      if (const auto* at = decoded.setup.get(u"splitAt"))
+        out.kept = (at->type == scope::Json::Type::Number && at->n == 55) || (at->type == scope::Json::Type::String && at->s == u"55");
       owned->setVisible(false);
       juce::MessageManager::getInstance()->runDispatchLoopUntil(300);
       owned.reset();

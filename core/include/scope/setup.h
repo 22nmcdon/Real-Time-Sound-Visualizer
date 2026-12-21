@@ -40,6 +40,7 @@
 #include "scope/json.h"
 #include "scope/rack_places.h"
 #include "scope/schema.h"
+#include "scope/defaults_frozen.h"
 
 namespace scope {
 
@@ -737,7 +738,91 @@ inline double eqPlaceOfOldSpan(int band, double place) {
   return above * 1000 / 3;
 }
 
+/* A setup from a newer instrument (A3): stamped with a version past this
+   one's. migrateSetup leaves it as it is, having no pass for it, so a
+   reader that took it would drop the fields it does not know and read any
+   whose meaning changed the old way - a plugin playing such a project at
+   about -19 dB with no word said, until A3. The page refuses such a code
+   (loadCode), and so does the plugin (setStateInformation); both read the
+   version as `Number(setup.v)` does. */
+inline bool setupIsNewer(const Json& setup) {
+  if (setup.type != Json::Type::Object) return false;
+  const double v = jsToNumber(setup.get("v"));
+  return std::isfinite(v) && v > kSetupVersion;
+}
+
+/* What a missing "v" means: one rule, decided by what the bytes are (A3).
+   A CODE - anything read by decodeSetup: a pasted code, the plugin's saved
+   state - with no version predates the stamp, which every encoder since the
+   first has written (encodeSetup here, the page's before it), so it is
+   version 1 and every pass runs. A SETUP OBJECT written in the source - the
+   bank, the shell test's corpus, a test's partial setup - is not a code: it
+   carries no version because it is kept in today's names by the tests that
+   hold it to the page, and takes only the 16 -> 17 pass, as the page's
+   encodeSetup does with a snapshot that names none. The other way, a code
+   with no version read as today's, was rejected: it would read a real code
+   from before the stamp - the trigger level an amplitude, the full scale a
+   table position - in today's units, the fault the version exists to stop.
+   An object that names a version is a code's contents and is read as one,
+   which is what this does: the plugin's SCOPE_PRESET read a stamped object
+   older than 17 with the 16 -> 17 pass alone, and one newer as today's. */
 inline void migrateRack16(Json& setup);
+inline bool migrateSetup(Json& setup);
+
+/* Each version's defaults (defaults_frozen.h, A3), parsed once; and one
+   version's, or none for a version before 17 or past this one. */
+inline const Json& frozenDefaults() {
+  static const Json frozen = [] {
+    std::string text;
+    for (const char* piece : kFrozenDefaultsPieces) text += piece;
+    return *jsonParse(utf8To16(text));
+  }();
+  return frozen;
+}
+inline const Json* frozenDefaultsAt(int version) { return frozenDefaults().get(std::to_string(version)); }
+
+/* A code stores what differs from its version's defaults, so a field it
+   does not name meant that version's default. Where a later version's
+   default differs, the field is written into the code as the default it
+   meant, before anything reads it by today's: the fields first, `rack`
+   among them, and then each of the code's modules' parameters by its type.
+   `then` and `now` are two versions' rows of the frozen table. Only a field
+   the code does not name is filled: one it names with a value its rule
+   refuses falls back to today's default, as it always has - a hand-edited
+   code, not one a page or plugin wrote. A field whose default is gone
+   today is filled too, for the pass that reads it to find it. */
+inline void fillFrozenDefaults(Json& setup, const Json& then, const Json& now) {
+  if (setup.type != Json::Type::Object) return;
+  const Json* thenFields = then.get("fields");
+  const Json* nowFields = now.get("fields");
+  for (const auto& [key, was] : thenFields->o) {
+    if (setup.get(key)) continue;
+    const Json* is = nowFields->get(key);
+    if (!is || !strictEquals(*is, was)) setup.set(key, was);
+  }
+  const Json* thenRack = then.get("rack");
+  const Json* nowRack = now.get("rack");
+  for (const RackId& id : rackEntries(setup.get("rack"))) {
+    const std::u16string code = toU16(kRackCodes[id.place]);
+    const Json* params = thenRack->get(code);
+    if (!params) continue;
+    const Json* nowParams = nowRack->get(code);
+    const std::u16string prefix = rackIdText(id.place, id.number) + u".";
+    for (const auto& [param, was] : params->o) {
+      const std::u16string key = prefix + param;
+      if (setup.get(key)) continue;
+      const Json* is = nowParams ? nowParams->get(param) : nullptr;
+      if (!is || !strictEquals(*is, was)) setup.set(key, was);
+    }
+  }
+}
+inline bool setupFromSource(Json& setup) {
+  if (setup.type != Json::Type::Object) return false;
+  if (!setup.get("v")) { migrateRack16(setup); return true; }
+  if (setupIsNewer(setup)) return false;
+  return migrateSetup(setup);
+}
+
 inline bool migrateSetup(Json& setup) {
   const bool falsy = setup.type == Json::Type::Null || (setup.type == Json::Type::Bool && !setup.b)
                   || (setup.type == Json::Type::Number && (setup.n == 0 || std::isnan(setup.n)))
@@ -1140,6 +1225,18 @@ inline bool migrateSetup(Json& setup) {
      A pass rather than reading both names: nothing could tell them apart
      but the version, and a field that is missing means the same in both. */
   if (!(v >= 17) && setup.type == Json::Type::Object) migrateRack16(setup);
+  /* Here the code is in its version's names, or 17's if it is older (whose
+     defaults it is read by, as it always was: those before 17 are history
+     the repository has, and nothing was lost by them before they were
+     frozen). Its version's defaults are written in where today's differ
+     (A3), and the passes from 18 on go below this, each reading the code
+     as complete in the names of the version before it. */
+  {
+    const int at = v >= 17 ? static_cast<int>(v) : 17;
+    const Json* then = frozenDefaultsAt(at);
+    const Json* now = frozenDefaultsAt(kSetupVersion);
+    if (then && now && at < kSetupVersion) fillFrozenDefaults(setup, *then, *now);
+  }
   if (setup.type == Json::Type::Object) setup.set("v", Json::number(kSetupVersion));
   return true;
 }

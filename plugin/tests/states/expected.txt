@@ -1,0 +1,4 @@
+# name, the hash of what it played on Linux x86-64, its peak; written by SCOPE_WRITE_OLD_STATES=1
+bank-edited ba81b4778ecaadb7 0.414649754763
+two-hands 9bcf690907dcd4e4 0.64201104641
+paint-and-setup-fields 8db8da4846fcc81a 0.611061692238

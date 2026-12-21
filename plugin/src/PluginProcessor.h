@@ -22,10 +22,12 @@
 // host's MIDI, handed to the instrument byte for byte at its sample, and its
 // MIDI out, which gets what the page would send to a port - the arpeggio's
 // steps and the score's notes - each at the
-// sample of what sent it; the host's transport; eight parameters, each one
-// of the panel's sliders; the page's commands, queued under a lock for the
-// top of the next block; and the state, saved as a setup code - the setup it
-// was loaded with, the hands on it since, and the controllers it has learned.
+// sample of what sent it; the host's transport; eighteen parameters
+// (kKnobs), each one of the panel's sliders, in four groups; the page's
+// commands, queued under a lock for the top of the next block; and the
+// state, saved as a plain setup code - the setup it was loaded with and the
+// hands on it since folded into one (17 Dec), with the controllers it has
+// learned. A project saved before the fold, setup and hands, still loads.
 class ScopeProcessor final : public juce::AudioProcessor, private juce::Timer {
  public:
   ScopeProcessor();
@@ -316,7 +318,9 @@ class ScopeProcessor final : public juce::AudioProcessor, private juce::Timer {
   void pageFade(std::string_view json);
   // The state for the page: its host count, how many of those were loads, the
   // sliders the host has moved since the last, and the code (hostPull on the page).
-  struct PageState { int version = 0; int loads = 0; std::string moved; std::string code; };
+  /* And `refused`, the setup version of a project from a newer plugin
+     that is not played (A3), or nought: the face says so. */
+  struct PageState { int version = 0; int loads = 0; std::string moved; std::string code; int refused = 0; };
   PageState pageState() const;
   // The page's commands refused because the queue was full (queue): for the shell test.
   long refusedCommands() const { return refused_.load(std::memory_order_relaxed); }
@@ -364,21 +368,47 @@ class ScopeProcessor final : public juce::AudioProcessor, private juce::Timer {
   std::vector<float> inL_, inR_;                      // the host's input this block, copied out of the buffer
   juce::SpinLock stateLock_;                   // guards the hand-over of pending_ only, never the instrument
   std::optional<scope::Json> pending_;         // waiting for the next block, or for prepareToPlay
+  /* A project from a newer plugin (A3): its bytes as the host handed them
+     over, under stateLock_, saved back unchanged while it stands; and its
+     version, for the audio thread (which is silent while it is not nought)
+     and the face. Ended by a sound chosen - a program, the page's preset or
+     code, another state - and by nothing else, so an accidental knob does
+     not throw away a project the newer plugin could still open. */
+  std::string refusedBytes_;
+  std::atomic<double> newer_ { 0 };
+  void endRefusal();
   juce::SpinLock queueLock_;
-  std::vector<scope::Instrument::Command> queue_, taken_;
+  /* The page's commands: queued here, taken by the audio thread, and once
+     applied handed back as spent for this thread to let go of (A3) - a
+     command holds text and trees, and the audio thread frees none. */
+  std::vector<scope::Instrument::Command> queue_, taken_, spent_;
+  void dropSpent();
   /* What the audio thread last published - the state before it is encoded,
      with the counts that go with it - and whether a reader has taken it
      since (publish, pageState). */
-  struct Published { int version = 0; int loads = 0; std::string moved; scope::Json setup; bool fresh = false; };
+  /* Since A3 the parts of the state rather than its setup: the records and
+     pointers the instrument hands over (Instrument::publishParts), which
+     the reader makes the setup of and encodes, and lets go of under this
+     lock, so the audio thread neither makes nor frees a tree. */
+  struct Published { int version = 0; int loads = 0; std::string moved; scope::Instrument::StateParts parts; bool fresh = false; };
   mutable juce::SpinLock publishLock_;
   mutable Published published_;
   // The readers' side: the last state taken and encoded, for every reader until the next. Never the audio thread's.
   mutable std::mutex readerLock_;
   mutable PageState read_;
+  mutable scope::Instrument::StateParts reading_;  // the parts taken, with room made, the reader's own
   std::atomic<long> refused_ { 0 };
   std::atomic<double> rate_ { 48000.0 };
+  /* The last state folded and what it folded to (A3), so a host saving the
+     same state again and again - autosave, undo - folds it once: a fold opens
+     an instrument of its own, some 60 ms, where a save was a copy. Kept by
+     the threads that save, under a lock of their own, never the audio
+     thread's. */
+  std::mutex foldLock_;
+  std::string foldedFrom_;
+  scope::Json foldedTo_;
   std::atomic<double> tail_ { 0.5 };
-  void timerCallback() override { reportLatency(); }
+  void timerCallback() override { reportLatency(); dropSpent(); }
   // A tenth of a second at 48 kHz, whatever the host's block: the matrix has stepped many times by then.
   static constexpr int kLatencyAfter = 4800;
   // Samples until the latency is read after a load, or -1 for none owed; and what it read, -1 before the first.

@@ -32,7 +32,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "13.3" CACHE STRING "macOS: the oldest system th
 # Logic caches what an AU said of itself by its version, so a build that
 # changes the parameters, the buses or the name under an unchanged version can
 # be shown to Logic as the old one until its cache is reset.
-project(ScopeInstrument VERSION 0.3.0 LANGUAGES C CXX)
+project(ScopeInstrument VERSION 0.3.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -104,6 +104,10 @@ if(APPLE)
   target_sources(ScopeInstrument PRIVATE src/MacInspect.mm)
 endif()
 
+# The plugin's version, as the code sees it (A3): written into every state it
+# saves as `pluginVersion`, so a project says which plugin wrote it. The one
+# number, project(VERSION) above, which is also what a host is shown.
+target_compile_definitions(ScopeInstrument PRIVATE SCOPE_PLUGIN_VERSION="${PROJECT_VERSION}")
 target_compile_definitions(ScopeInstrument PUBLIC
   JUCE_WEB_BROWSER=1
   JUCE_USE_CURL=0
@@ -131,6 +135,11 @@ target_compile_definitions(ScopeShellTest PRIVATE JucePlugin_Name="Scope" JUCE_W
 # written against from: the bank the plugin ships is eleven since then.
 target_compile_definitions(ScopeShellTest PRIVATE
   SCOPE_CORPUS="${CMAKE_CURRENT_SOURCE_DIR}/../core/tests/scenarios/library-p8f.json")
+# And what a host can see of it, as last written at its version (A3): the
+# shell test fails when that changes and the version does not.
+target_compile_definitions(ScopeShellTest PRIVATE SCOPE_PLUGIN_VERSION="${PROJECT_VERSION}"
+  SCOPE_HOST_FACE="${CMAKE_CURRENT_SOURCE_DIR}/host-face.txt"
+  SCOPE_STATES="${CMAKE_CURRENT_SOURCE_DIR}/tests/states")
 target_link_libraries(ScopeShellTest PRIVATE ScopePage scope_core juce::juce_audio_utils juce::juce_gui_extra
                       juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
 enable_testing()

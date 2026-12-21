@@ -501,14 +501,26 @@ def run(kit):
         asked[n] = go(rack_script(case, [])).budgets[0]["units"]
     rack_names = list(rack_cases)
     rack_rounds = {n: [] for n in rack_names if n not in ("base", "plane2x", "base2", "heavybare", "rvone")}
+    best = {}
     for r in range(ROUNDS):
         turn = rack_names[r % len(rack_names):] + rack_names[:r % len(rack_names)]
         t = {n: go(rack_script(rack_cases[n], ["time 3"])).times[0] for n in (turn if r % 2 == 0 else turn[::-1])}
         for n in rack_rounds: rack_rounds[n].append(60 * (t[n] - t[against(n)]) / max(1e-9, t["plane2x"] - t["base"]))
-    rack_med = {n: sorted(v)[len(v) // 2] for n, v in rack_rounds.items()}
+        for n in t: best[n] = min(best.get(n, 1e300), t[n])
+    # The measure is each case at its best over the rounds, against the Plane's pass at its best (16 Dec), not
+    # the median of the rounds' own ratios. A round's ratio divides by a difference of two short times, the
+    # Plane at 2x less the base, about 20 against 16; one slow reading of either under load shrinks or swells
+    # it, and the ratio grows without bound as it shrinks, so the rounds' spread is lopsided upward and their
+    # median with it. On a busy machine (three of four processors held by busy loops) the median read the heavy
+    # rack at 226 where it reads 206 to 213 alone, with single rounds at 440 to 1455, and put the measure a note
+    # early: "measure 6, governor 7", the failure of 15 Dec's full run, with no change to the governor. A load
+    # only ever adds time, so the least each case took is the reading nearest the machine unloaded, and every
+    # case's best comes from the same fast state, which the reason for rounds (above) wants. The same three runs
+    # read 205.7, 205.7 and, loaded, 207.8. The rounds' own ratios are still printed, as their spread.
+    rack_med = {n: 60 * (best[n] - best[against(n)]) / max(1e-9, best["plane2x"] - best["base"]) for n in rack_rounds}
     model = {n: asked[n] - asked[against(n)] for n in rack_rounds}
     for n, v in rack_rounds.items():
-        print("    rack %-9s %6.1f measured (rounds %.1f to %.1f), %6.1f asked of the governor, %.2f of it"
+        print("    rack %-9s %6.1f measured at its best (rounds %.1f to %.1f), %6.1f asked of the governor, %.2f of it"
               % (n, rack_med[n], min(v), max(v), model[n], rack_med[n] / model[n]))
     rack_cheap = {n: round(rack_med[n] / model[n], 2) for n in rack_med if rack_med[n] > 1.6 * model[n]}
     check("no rack case is costed cheaper than the core spends on it, past 1.6 times what is measured: each type alone, all six, "

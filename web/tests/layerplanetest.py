@@ -298,7 +298,10 @@ with sync_playwright() as pw:
          full run the echo's link read 1.497, B's lanes still holding the echo, once: the link heard
          later than the 0.16 s of slack the 16384-sample window left. The instrument's state lists the
          hands it has taken (pluginHands), and it is posted after the block that played them, so the
-         chunks the page takes after it has read it are all from after the change. */
+         chunks the page takes after it has read it are all from after the change. Since 17 Dec the
+         worklet encodes the state only when asked, after the next block: until then the page read the last
+         state the worklet had pushed, a block behind, and "before" was read just after the press, which
+         passed only by that lag. It is read before the press now (markBefore), as the check says. */
       const handsTaken = async () => {
         const s = await scopeHost.call('scopeState');
         return s && s.code ? JSON.parse(atob(s.code)).pluginHands || [] : [];
@@ -306,8 +309,10 @@ with sync_playwright() as pw:
       const tailIs = (hands, tail) => JSON.stringify(hands.slice(-tail.length)) === JSON.stringify(tail);
       const waits = {};
       // `tail`, the last hands the instrument must say it took, is never the tail before the press, so the wait cannot be met early.
+      let mark = [];
+      const markBefore = async () => { mark = await handsTaken(); };
       const heard = async (name, tail, ms = 500, most = 20000) => {
-        const t0 = performance.now(), before = tailIs(await handsTaken(), tail);
+        const t0 = performance.now(), before = tailIs(mark, tail);
         while (!tailIs(await handsTaken(), tail)) {
           if (performance.now() - t0 > most) { waits[name] = { took: -1, before }; return; }
           await wait(10);
@@ -322,6 +327,7 @@ with sync_playwright() as pw:
       // The links pressed as a hand presses them, so the instrument is told (G6).
       const hand = (h) => document.getElementById(h ? 'editHandB' : 'editHandA').click();
       const press = (id) => document.getElementById(id).click();
+      await markBefore();
       hand(1); press(fxControl('plane', 'link')); await wait(50);
       // B's own type Custom first (1 Dec): Mirror is Custom's, and a fresh setup is Spin.
       el[fxControl('plane', 'type')].value = 'custom'; el[fxControl('plane', 'type')].dispatchEvent(new Event('change'));
@@ -329,6 +335,7 @@ with sync_playwright() as pw:
       await heard('own', [['c', fxControl('plane', 'type'), 'custom'], ['c', fxControl('plane', 'mirror'), '1']]);
       const own = await lows();
       // Linked again from the lower hand, whose plane is bare, so B's goes.
+      await markBefore();
       hand(0); press(fxControl('plane', 'link'));
       await heard('together', [['k', 'editHandA'], ['k', fxControl('plane', 'link')]]);
       const together = await lows();
@@ -345,16 +352,19 @@ with sync_playwright() as pw:
       const slide = (id, v) => { el[id].value = String(v); el[id].dispatchEvent(new Event('input')); };
       await waitHeard(500);
       const eDry = await big();
+      await markBefore();
       hand(1); press(fxControl('delay', 'link')); await wait(50);
       slide(fxControl('delay', 'feedback'), 0); slide(fxControl('delay', 'ms'), 21); slide(fxControl('delay', 'mix'), 50);
       await heard('eOwn', [['k', fxControl('delay', 'link')], ['s', fxControl('delay', 'feedback'), '0'], ['s', fxControl('delay', 'ms'), '21'], ['s', fxControl('delay', 'mix'), '50']]);
       const eOwn = await big();
+      await markBefore();
       hand(0); press(fxControl('delay', 'link'));
       // The null, the wait cut to nothing: the window is all from before the link, B's echo in it.
       const eCut = await big();
       await heard('eBack', [['k', 'editHandA'], ['k', fxControl('delay', 'link')]]);
       const eBack = await big();
       // And the wait's own null: a hand never sent is never said to be taken, and the wait gives up.
+      await markBefore();
       await heard('never', [['k', 'noSuchHand']], 500, 400);
       midiPanic();
       return { own, together, eDry, eOwn, eCut, eBack, waits, kind: state.source.kind, driver: (state.source && state.source.postsLfos ? 'instrument' : 'none') };

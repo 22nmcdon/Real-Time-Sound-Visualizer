@@ -1,0 +1,42 @@
+version 0.3.1
+name Scope
+midi in yes, out yes
+input Input Stereo, off at first
+output Output Stereo
+group loop Instrument
+  parameter picture 'Picture' since 2, 0 to 100 by 1, default 60, at its quarters 0 25 50 75 100
+  parameter scan 'Scan' since 2, 0 to 100 by 1, default 0, at its quarters 0 25 50 75 100
+  parameter strike 'Strike' since 3, 0 to 100 by 1, default 50, at its quarters 0 25 50 75 100
+  parameter softness 'Softness' since 3, 0 to 60 by 1, default 30, at its quarters 0 15 30 45 60
+  parameter persistence 'Persistence' since 2, 0 to 100 by 1, default 0, at its quarters 0 25 50 75 100
+  parameter output 'Output' since 5, 0 to 100 by 1, default 100, at its quarters 0 25 50 75 100
+  parameter width 'Width' since 6, 0 to 100 by 1, default 50, at its quarters 0 25 50 75 100
+  parameter level 'Level' since 1, 0 to 140 by 1, default 55, at its quarters 0 35 70 105 140
+  parameter cutoff 'Cutoff' since 1, 0 to 1000 by 1, default 667, at its quarters 0 250 500 750 1000
+  parameter bend 'Warp' since 2, -100 to 100 by 1, default 0, at its quarters -100 -50 0 50 100
+  parameter twist 'Plane amount' since 3, 0 to 100 by 0.5, default 0, at its quarters 0 25 50 75 100
+  parameter echo 'Delay mix' since 1, 0 to 100 by 1, default 0, at its quarters 0 25 50 75 100
+  parameter phaser 'Phaser mix' since 2, 0 to 100 by 1, default 0, at its quarters 0 25 50 75 100
+  parameter reverb 'Reverb mix' since 4, 0 to 100 by 1, default 0, at its quarters 0 25 50 75 100
+group setups Setups
+  parameter morph 'Morph' since 1, 0 to 100 by 1, default 0, at its quarters 0 25 50 75 100
+group envelope Amp envelope
+  parameter attack 'Attack' since 7, 0 to 20000 by 1, default 8, at its quarters 0 1250 5000 11250 20000
+  parameter release 'Release' since 7, 1 to 20000 by 1, default 180, at its quarters 1 1251 5001 11250 20000
+group lfo LFO 1
+  parameter lfo1rate 'LFO 1 rate' since 8, 1 to 800 by 0, default 20, at its quarters 1 5 28 150 800
+programs 14
+  Plain sine
+  Drawbar organ
+  Felt piano
+  Plucked wire
+  Round bass
+  Velocity brass
+  Bass under the felt piano
+  Harmonic tone
+  Slow pad
+  Turning fifths
+  Tidal glass
+  Bass under the pad
+  Crossed hands
+  Felt piano over the bed

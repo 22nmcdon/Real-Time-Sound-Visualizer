@@ -40,6 +40,7 @@
 #include "scope/limiter.h"
 #include "scope/matrix.h"
 #include "scope/restore.h"
+#include "scope/fold.h"
 #include "scope/paint.h"
 #include "scope/scan.h"
 #include "scope/screen.h"
@@ -128,26 +129,108 @@ class Instrument {
      the functions below, which refuse what could not be done - a slider the
      panel has not got, a code that does not read, a fade that is not JSON -
      so the owner can say so at once rather than a block later. */
+  /* A menu's, a switch's or a text box's value, the routings' text and the
+     fade's JSON are made once, by whoever makes the command - the plugin's
+     message thread - and held by pointer (A3): the hand that keeps it shares
+     it, so the audio thread that applies the command copies a pointer, not a
+     tree, and never frees one (the owner hands spent commands back). */
   struct Command {
     enum Kind { Slider, Setup, Control, Click, Routings, Fade } kind;
-    std::string id; std::u16string text; Json value; std::optional<Json> setup;
+    std::string id; std::u16string text; std::shared_ptr<const Json> value; std::optional<Json> setup;
+    double number = 0;  // a slider's text as the slider reads it, read where the command is made (sliderTextNumber)
   };
+  /* Text of a fixed size, for a hand's key and id (A3): what a hand names
+     is a control's id - eighteen characters at the longest - so a hand is
+     a record made and moved without allocating. A name past kCap would be
+     cut; none comes near it. */
+  struct FixedText {
+    static constexpr std::size_t kCap = 64;
+    std::array<char, kCap> chars {};
+    std::uint8_t length = 0;
+    FixedText() = default;
+    FixedText(std::string_view v) { assign(v); }  // NOLINT: made from a name wherever a name is
+    void assign(std::string_view v) {
+      length = static_cast<std::uint8_t>(std::min(v.size(), kCap));
+      std::memcpy(chars.data(), v.data(), length);
+    }
+    std::string_view view() const { return { chars.data(), length }; }
+  };
+  /* One hand on the setup since it was loaded, as the state keeps it: what
+     `remember` compares it by (its key - "s:vcfCut", "c:arpRate",
+     "k:hand#3", "r", "f"), and what is written out for it, [kind, id] and
+     its value. A fixed record since A3: a slider's value kept as its number
+     and written as the browser writes it when the state is read, a menu's
+     pick as text, and a value that came with a command - a switch, a text
+     box, the routings, the fade - by the command's pointer. Until A3 each
+     hand was a JSON tree made on the audio thread, three or four
+     allocations a parameter a block under a host's automation. */
+  struct Hand {
+    static constexpr std::size_t kText = FixedText::kCap;
+    enum Value : std::uint8_t { None, Number, Text, Shared };
+    FixedText key;
+    char kind = 'k';
+    FixedText id;
+    Value value = None;
+    double number = 0;
+    FixedText text;
+    std::shared_ptr<const Json> shared;
+    static Hand ofPress(std::string_view key, std::string_view id) { Hand h; h.key = key; h.kind = 'k'; h.id = id; return h; }
+    static Hand ofNumber(std::string_view key, char kind, std::string_view id, double v) {
+      Hand h; h.key = key; h.kind = kind; h.id = id; h.value = Number; h.number = v; return h;
+    }
+    static Hand ofText(std::string_view key, char kind, std::string_view id, std::string_view v) {
+      Hand h; h.key = key; h.kind = kind; h.id = id; h.value = Text; h.text = v; return h;
+    }
+    static Hand ofShared(std::string_view key, char kind, std::string_view id, std::shared_ptr<const Json> v) {
+      Hand h; h.key = key; h.kind = kind; h.id = id; h.value = Shared; h.shared = std::move(v); return h;
+    }
+    // As the saved state writes it: [kind, id] and its value. The reader's work, never the audio thread's.
+    Json json() const {
+      Json out = Json::array();
+      out.a.push_back(Json::string(std::string_view(&kind, 1)));
+      out.a.push_back(Json::string(id.view()));
+      if (value == Number) out.a.push_back(Json::string(std::string_view(jsNumberToString(number))));
+      else if (value == Text) out.a.push_back(Json::string(text.view()));
+      else if (value == Shared) out.a.push_back(shared ? *shared : Json::null());
+      return out;
+    }
+  };
+  /* The state as the audio thread hands it over (A3): the setup loaded,
+     shared and never copied there; the hands as records; what the state
+     carries beside the setup; and the trees no hand holds any more, for the
+     reader to let go of. `stateSetupOf` makes the setup of it, on the
+     reader's thread. */
+  struct StateParts {
+    std::shared_ptr<const Json> setup;
+    std::vector<Hand> hands;
+    std::vector<std::shared_ptr<const Json>> retired;
+    bool drawsInput = false, bands = false;
+    double output = 100, width = 100;
+  };
+  static constexpr std::size_t kHandRoom = 1024;
+
   static std::optional<Command> slider(const std::string& id, const std::u16string& text) {
     if (!rangeSpec(id)) return std::nullopt;
-    return Command { Command::Slider, id, text, {}, std::nullopt };
+    return Command { Command::Slider, id, text, {}, std::nullopt, sliderTextNumber(text) };
   }
   static std::optional<Command> setup(std::string_view code) {
     auto decoded = decodeSetup(code);
     if (decoded.kind != DecodedSetup::Kind::Read) return std::nullopt;
     return Command { Command::Setup, {}, {}, {}, std::move(decoded.setup) };
   }
-  static Command control(const std::string& id, Json value) { return { Command::Control, id, {}, std::move(value), std::nullopt }; }
+  static Command control(const std::string& id, Json value) {
+    return { Command::Control, id, {}, std::make_shared<const Json>(std::move(value)), std::nullopt };
+  }
   static Command click(const std::string& id) { return { Command::Click, id, {}, {}, std::nullopt }; }
-  static Command routings(std::string_view text) { return { Command::Routings, {}, utf8To16(text), {}, std::nullopt }; }
+  static Command routings(std::string_view text) {
+    std::u16string units = utf8To16(text);
+    auto shared = std::make_shared<const Json>(Json::string(units));
+    return { Command::Routings, {}, std::move(units), std::move(shared), std::nullopt };
+  }
   static std::optional<Command> fade(std::string_view json) {
     const auto parsed = jsonParse(utf8To16(json));
     if (!parsed) return std::nullopt;
-    return Command { Command::Fade, {}, {}, *parsed, std::nullopt };
+    return Command { Command::Fade, {}, {}, std::make_shared<const Json>(*parsed), std::nullopt };
   }
 
   Hooks hooks;
@@ -159,6 +242,10 @@ class Instrument {
      the host's (a project's state, or the preset it opens on). */
   void prepare(double sampleRate, int samplesPerBlock, const Json& setup) {
     rate_ = sampleRate;
+    // The state's bookkeeping's room, made here so a hand on the audio thread makes nothing (A3).
+    hands_.reserve(kHandRoom);
+    retired_.reserve(kHandRoom);
+    hostMoved_.reserve(64);
     // The page's two LFOs as it starts them.
     lfos_.assign(2, Lfo {});
     lfos_[0].rate = 0.2; lfos_[0].depth = 0.5;
@@ -334,9 +421,9 @@ class Instrument {
        it where it is: kept as the first hand, so the hands after it that
        move a hand's own control go back to that hand when a project opens. */
     if (keyboard_->edit() == 1) {
-      Json hand = Json::array();
-      hand.a.push_back(Json::string(std::string_view("k"))); hand.a.push_back(Json::string(std::string_view("editHandB")));
-      remember("k:hand#" + std::to_string(++presses_), std::move(hand));
+      char key[32];
+      std::snprintf(key, sizeof key, "k:hand#%d", ++presses_);
+      remember(Hand::ofPress(key, "editHandB"));
     }
     // Nothing read for a quarter of a second while it lands, as the page's restoreInto opens with scanFreeze -
     // for a layer with a table to go on playing; one with none reads at once (ScanReader::freeze says why).
@@ -359,9 +446,23 @@ class Instrument {
         }
       }
     }
+    /* A folded state's links and where its morph was applied (A3,
+       foldedState): what the setup restored cannot say, put back before any
+       hand, as they stood when the state was folded or its setup last
+       changed. Kept in the setup, so the state made from it says them too,
+       and the face reads them there (hostApply). */
+    if (const Json* own = setup_.type == Json::Type::Object ? setup_.get("pluginOwn") : nullptr) ownFrom(*own);
+    if (const Json* at = setup_.type == Json::Type::Object ? setup_.get("pluginMorphAt") : nullptr)
+      if (at->type == Json::Type::Number && std::isfinite(at->n)) brain_->morphApplied = at->n;
     if (const Json* hands = setup_.type == Json::Type::Object ? setup_.get("pluginHands") : nullptr) {
       if (hands->type == Json::Type::Array) for (const auto& hand : hands->a) replay(hand);
     }
+    /* A state saved folded (A3) has no hands: the setup is all of it but
+       the two things no setup carries, the fade the face last sent and
+       which hand the face edits, each put back as the hand it was. */
+    if (const Json* fade = setup_.type == Json::Type::Object ? setup_.get("pluginFade") : nullptr) fadeTo(*fade);
+    if (const Json* edit = setup_.type == Json::Type::Object ? setup_.get("pluginEdit") : nullptr)
+      if (edit->type == Json::Type::Number && edit->n == 1 && keyboard_->edit() != 1) press("editHandB");
     // A saved state says which source was drawn; a preset or a code from the page says nothing, and changes nothing.
     if (const Json* drawn = setup_.type == Json::Type::Object ? setup_.get("pluginInput") : nullptr)
       drawFrom(drawn->type == Json::Type::Bool && drawn->b);
@@ -381,6 +482,7 @@ class Instrument {
       if (w->type == Json::Type::Number) scope::moveSliderTo("stereoWidth", w->n, *brain_, *core_, *keyboard_, lfos_);
       setup_.erase("pluginWidth");
     }
+    setupShared();
     // A setup restores two lanes' worth of view; the band split has four, and keeps them.
     if (bands_) { brain_->view.capture.channels.resize(static_cast<std::size_t>(kBandCount)); fitView(*brain_); }
     if (hooks.loaded) hooks.loaded();
@@ -399,11 +501,11 @@ class Instrument {
     outAt_ = 0;
     switch (command.kind) {
       case Command::Setup: load(*command.setup, false); break;
-      case Command::Slider: moveTo(command.id, command.text, false); break;
-      case Command::Control: change(command.id, command.value); break;
+      case Command::Slider: moveToRead(command.id, command.number, false); break;
+      case Command::Control: change(command.id, *command.value, command.value); break;
       case Command::Click: press(command.id); break;
-      case Command::Routings: route(utf16To8(command.text)); break;
-      case Command::Fade: fadeTo(command.value); break;
+      case Command::Routings: route(command.text, command.value); break;
+      case Command::Fade: fadeTo(*command.value, command.value); break;
     }
   }
 
@@ -651,10 +753,7 @@ class Instrument {
      thread's: once a press of Learn, which a player makes by hand. */
   void keepLearned() {
     learnedSeen_ = keyboard_->learned();
-    Json hand = Json::array();
-    hand.a.push_back(Json::string(std::string_view("c"))); hand.a.push_back(Json::string(std::string_view("splitAt")));
-    hand.a.push_back(Json::string(std::string_view(std::to_string(keyboard_->splitPoint()))));
-    remember("c:splitAt", std::move(hand));
+    remember(Hand::ofNumber("c:splitAt", 'c', "splitAt", static_cast<double>(keyboard_->splitPoint())));
     changed_ = true;
     hostVersion_++;
     if (std::find(hostMoved_.begin(), hostMoved_.end(), "splitAt") == hostMoved_.end()) hostMoved_.emplace_back("splitAt");
@@ -711,8 +810,13 @@ class Instrument {
   int hostLoads() const { return hostLoads_; }
   std::string hostMoved() const {
     std::string out;
-    for (const auto& id : hostMoved_) out += (out.empty() ? "" : ",") + id;
+    hostMovedInto(out);
     return out;
+  }
+  // The same into text its owner keeps, which allocates only past the room it has (A3).
+  void hostMovedInto(std::string& out) const {
+    out.clear();
+    for (const auto& id : hostMoved_) { if (!out.empty()) out += ','; out += id; }
   }
 
   /* The setup code of everything that can have changed: the setup loaded,
@@ -722,31 +826,156 @@ class Instrument {
     return code ? *code : std::string();
   }
   /* The same before it is encoded, which is all of it the audio thread
-     makes: the plugin's publish copies this and its message thread encodes
-     it (the outside review, 17 Nov - encoding on every block that changed
+     makes: the plugin's publish hands over its parts (A3) and whichever
+     reader asks - the page, or the host's save - builds and encodes it (the
+     outside review, 17 Nov - encoding on every block that changed
      anything was 48 us on a bank preset, and milliseconds once the hands had
      grown). */
   Json stateSetup() const {
-    Json setup = setup_.type == Json::Type::Object ? setup_ : Json::object();
-    setup.erase("pluginSliders");
-    setup.erase("pluginHands");
-    if (!hands_.empty()) {
+    StateParts parts;
+    copyParts(parts);
+    return stateSetupOf(parts);
+  }
+  /* The state's parts as they stand, into `into`, which holds no tree (A3):
+     the setup by pointer, each hand copied as a record - a pointer's count
+     moved, no tree - and the values beside. Allocates nothing while
+     `into.hands` has room for the hands, which its owner makes once. */
+  void copyParts(StateParts& into) const {
+    into.hands.clear();
+    into.setup = setupShared_;
+    for (const auto& h : hands_) into.hands.push_back(h);
+    into.drawsInput = drawsInput_;
+    into.bands = bands_;
+    into.output = brain_ ? brain_->panel.range("output") : rangeSpec("output")->value;
+    into.width = brain_ ? brain_->panel.range("stereoWidth") : rangeSpec("stereoWidth")->value;
+  }
+  /* The same for an owner that publishes it to another thread, under a lock
+     that thread lets go of its own copies under too, so a count read here
+     is the count. What `into` held from the last time is let go of: a tree
+     something else still holds by a count's decrement, and one it was the
+     last to hold moved to `into.retired`, with the trees no hand holds any
+     more, for the reader to free. False, and nothing touched, where there
+     is not the room for them: the reader has not come, and this waits. */
+  bool publishParts(StateParts& into) {
+    const auto last = [](const std::shared_ptr<const Json>& p) { return p && p.use_count() == 1; };
+    std::size_t lasts = last(into.setup) ? 1 : 0;
+    for (const auto& h : into.hands) if (last(h.shared)) lasts++;
+    if (into.retired.size() + lasts + retired_.size() > into.retired.capacity()) return false;
+    const auto letGo = [&](std::shared_ptr<const Json>& p) {
+      if (last(p)) into.retired.push_back(std::move(p));
+      else p.reset();
+    };
+    letGo(into.setup);
+    for (auto& h : into.hands) letGo(h.shared);
+    copyParts(into);
+    for (auto& r : retired_) into.retired.push_back(std::move(r));
+    retired_.clear();
+    return true;
+  }
+  // The setup of the parts, as the state is saved and the page shown it: on the reader's thread.
+  static Json stateSetupOf(const StateParts& parts) {
+    Json setup = parts.setup && parts.setup->type == Json::Type::Object ? *parts.setup : Json::object();
+    if (!parts.hands.empty()) {
       Json list = Json::array();
-      for (const auto& h : hands_) list.a.push_back(h.hand);
+      for (const auto& h : parts.hands) list.a.push_back(h.json());
       setup.set("pluginHands", list);
     }
-    setup.erase("pluginInput");
-    setup.erase("pluginBands");
-    if (drawsInput_) setup.set("pluginInput", Json::boolean(true));
-    if (bands_) setup.set("pluginBands", Json::boolean(true));
+    if (parts.drawsInput) setup.set("pluginInput", Json::boolean(true));
+    if (parts.bands) setup.set("pluginBands", Json::boolean(true));
     // The Output beside it, where it is not where it starts; the plugin's own save writes it always.
-    setup.erase("pluginOutput");
-    if (brain_ && brain_->panel.range("output") != rangeSpec("output")->value)
-      setup.set("pluginOutput", Json::number(brain_->panel.range("output")));
-    setup.erase("pluginWidth");
-    if (brain_ && brain_->panel.range("stereoWidth") != rangeSpec("stereoWidth")->value)
-      setup.set("pluginWidth", Json::number(brain_->panel.range("stereoWidth")));
+    if (parts.output != rangeSpec("output")->value) setup.set("pluginOutput", Json::number(parts.output));
+    if (parts.width != rangeSpec("stereoWidth")->value) setup.set("pluginWidth", Json::number(parts.width));
     return setup;
+  }
+  /* The state as a project saves it since A3: a plain setup with every hand
+     folded in (fold.h), and beside it what no setup carries - the source
+     drawn, the Output and Width, the fade the face last sent, and which hand
+     the face edits. On the reader's thread, never the audio thread's: it
+     makes a whole setup. */
+  Json foldedState() const {
+    Json out = foldSetup(setup_, *brain_, *core_, *keyboard_, *matrix_, lfos_);
+    if (drawsInput_) out.set("pluginInput", Json::boolean(true));
+    if (bands_) out.set("pluginBands", Json::boolean(true));
+    const double output = brain_->panel.range("output"), width = brain_->panel.range("stereoWidth");
+    if (output != rangeSpec("output")->value) out.set("pluginOutput", Json::number(output));
+    if (width != rangeSpec("stereoWidth")->value) out.set("pluginWidth", Json::number(width));
+    // The fade is the last the face sent, whole (fadeFromPage reads every part of it), so that one is all of it.
+    for (auto h = hands_.rbegin(); h != hands_.rend(); ++h)
+      if (h->kind == 'f') { out.set("pluginFade", h->shared ? *h->shared : Json::null()); break; }
+    if (keyboard_->edit() == 1) out.set("pluginEdit", Json::number(1));
+    /* And which sections and modules the upper hand has its own of. A setup
+       says so only by carrying B's fields, and restore links again every
+       section whose two hands are equal (linksSettle), so a section unlinked
+       and not yet moved - or linked with a routing that keeps its own depth
+       there - came back the other way, and a knob turned after reopening
+       moved one hand where it had moved both, or both where one. */
+    Json own = Json::array();
+    for (int sec = 0; sec < kHandSections; sec++)
+      if (brain_->handOwn[static_cast<std::size_t>(sec)])
+        own.a.push_back(Json::string(std::string_view(handSections()[static_cast<std::size_t>(sec)].name)));
+    for (int k = 0; k < brain_->rackCount; k++) {
+      const int slot = brain_->rackSlot[static_cast<std::size_t>(k)];
+      if (slot >= kRackPlaces && brain_->extras[static_cast<std::size_t>(slot)].own)
+        own.a.push_back(Json::string(std::string_view(rackInstText(brain_->rack[static_cast<std::size_t>(k)]))));
+    }
+    out.set("pluginOwn", own);
+    /* And where the morph was last applied. A setup's fader is walked to on
+       loading (restore forgets where it was applied, morphStep), which puts
+       back every slider the ends name - right for a sound chosen, and wrong
+       for a project whose sliders were moved after an end was stored: they
+       went back to the end's values on reopening. */
+    if (brain_->morphApplied) out.set("pluginMorphAt", Json::number(*brain_->morphApplied));
+    return out;
+  }
+  /* The routings landed whole, as a sound loaded lands (Matrix::land): for
+     the fold's round trip, whose replayed side otherwise fades in routings a
+     fade hand came before, where the folded side, a sound loaded, lands
+     them - the owner's rule (11 Nov) that the replay predates. */
+  void landRoutings() { matrix_->land(); }
+  /* The upper hand's own sections and modules as a folded state names them
+     (foldedState): each exactly as named, the rest linked. Linking here
+     copies nothing: a linked section's two hands are already one in the
+     state it was folded from, and restore read B's as A's where the setup
+     carried none. */
+  void ownFrom(const Json& own) {
+    if (own.type != Json::Type::Array) return;
+    const auto named = [&](std::string_view name) {
+      for (const auto& v : own.a) if (v.type == Json::Type::String && utf16To8(v.s) == name) return true;
+      return false;
+    };
+    for (int sec = 0; sec < kHandSections; sec++)
+      brain_->handOwn[static_cast<std::size_t>(sec)] = named(handSections()[static_cast<std::size_t>(sec)].name);
+    for (int k = 0; k < brain_->rackCount; k++) {
+      const int slot = brain_->rackSlot[static_cast<std::size_t>(k)];
+      if (slot >= kRackPlaces)
+        brain_->extras[static_cast<std::size_t>(slot)].own = named(rackInstText(brain_->rack[static_cast<std::size_t>(k)]));
+    }
+    handsChanged(*brain_, *core_, *keyboard_);
+  }
+  /* A saved state folded (A3): one with hands - or the sliders a state from
+     before the menus listed - opened in an instrument of its own and read
+     back as foldedState. One with none is its setup already, exactly, and is
+     saved as it was handed, with the fields beside the setup moved to the
+     end in foldedState's order: the live state of a project reopened and not
+     touched lists them in another, and saving it as it stood made other
+     bytes of the same sound, which a host comparing a project with what it
+     saved takes for a change. Made on whatever thread asks - the plugin's
+     message thread as it saves - and never touches an instrument that is
+     playing. */
+  static Json foldState(const Json& state, double rate) {
+    if (state.type != Json::Type::Object) return state;
+    if (!state.get("pluginHands") && !state.get("pluginSliders")) {
+      Json out = Json::object();
+      for (const auto& [key, value] : state.o) if (utf16To8(key).rfind("plugin", 0) != 0) out.set(key, value);
+      for (const char* key : { "pluginInput", "pluginBands", "pluginOutput", "pluginWidth", "pluginFade", "pluginEdit", "pluginOwn",
+                               "pluginMorphAt" })
+        if (const Json* v = state.get(key)) out.set(key, *v);
+      for (const auto& [key, value] : state.o) if (!out.get(key)) out.set(key, value);
+      return out;
+    }
+    Instrument scratch;
+    scratch.prepare(rate > 0 ? rate : 48000, 512, state);
+    return scratch.foldedState();
   }
   // How many hands the state keeps, for a harness: what remember compacts.
   std::size_t handCount() const { return hands_.size(); }
@@ -1219,9 +1448,13 @@ class Instrument {
     keepSlider(id, true);
   }
   void moveTo(const std::string& idIn, const std::u16string& text, bool fromHost) {
+    moveToRead(idIn, sliderTextNumber(text), fromHost);
+  }
+  // The same with the text already read as the slider reads it (A3): the page's command, read on the owner's thread.
+  void moveToRead(const std::string& idIn, double value, bool fromHost) {
     // The first-made of a type under the brain's name for it (R4), which its panel value is kept under.
     const std::string id = rackCanonical(*brain_, idIn).value_or(idIn);
-    scope::moveSlider(id, text, *brain_, *core_, *keyboard_, lfos_);
+    scope::moveSliderNumber(id, value, *brain_, *core_, *keyboard_, lfos_);
     keepSlider(id, fromHost);
   }
   /* An end of the morph stored from the panel as it stands, the fader put at
@@ -1245,6 +1478,9 @@ class Instrument {
     setup_.set("morphB", Json::string(fields(encodeMorphShapes(encodeMorphEnd(b.morphB, refB), b.morphShapesB,
                                                                b.morphShapesA))));
     setup_.set("morphPos", Json::number(endB ? 100 : 0));
+    // Applied where it now stands: the setup restored and the hands after it replayed must not walk it again.
+    if (brain_->morphApplied) setup_.set("pluginMorphAt", Json::number(*brain_->morphApplied));
+    setupShared();
     keepSlider("morphPos", false);
   }
   void keepSlider(const std::string& id, bool fromHost) {
@@ -1268,15 +1504,16 @@ class Instrument {
       }
       return;
     }
-    Json hand = Json::array();
-    /* The Persistence knob while Paint is shown (step 2) is the painting's
-       own value, kept as that value - a hand of its own, so the trace's
-       Persistence moved later, on the same knob, does not take its place
-       among the hands, and a state reopened has both. */
+    /* Each hand a fixed record (A3), its number kept as a number and written
+       as the browser writes it only when the state is read: nothing here
+       allocates, so a host automating a knob costs the audio thread no
+       allocation. The Persistence knob while Paint is shown (step 2) is the
+       painting's own value, kept as that value - a hand of its own, so the
+       trace's Persistence moved later, on the same knob, does not take its
+       place among the hands, and a state reopened has both. */
+    char key[Hand::kText + 3];
     if (id == "scanMemory" && brain_->draws == "paint") {
-      hand.a.push_back(Json::string(std::string_view("c"))); hand.a.push_back(Json::string(std::string_view("paintPersistence")));
-      hand.a.push_back(Json::string(std::string_view(jsNumberToString(brain_->paintPersistence))));
-      remember("c:paintPersistence", std::move(hand));
+      remember(Hand::ofNumber("c:paintPersistence", 'c', "paintPersistence", brain_->paintPersistence));
     } else if (id == "pl1-amount") {
       /* The Plane amount (1 Dec) is kept as the control it moved, the type's
          own on the face - Spin's Mix, Custom's Twist, Crush's grid - so a
@@ -1285,18 +1522,15 @@ class Instrument {
       const Brain::PlaneShape& p = planeTarget(*brain_, *keyboard_);
       const std::string control = planeAmountControl(p);
       if (control == "pl1-snap") {
-        hand.a.push_back(Json::string(std::string_view("c"))); hand.a.push_back(Json::string(std::string_view(control)));
-        hand.a.push_back(Json::string(std::string_view(brain_->panel.select(control))));
-        remember("c:" + control, std::move(hand));
+        std::snprintf(key, sizeof key, "c:%s", control.c_str());
+        remember(Hand::ofText(key, 'c', control, brain_->panel.select(control)));
       } else {
-        hand.a.push_back(Json::string(std::string_view("s"))); hand.a.push_back(Json::string(std::string_view(control)));
-        hand.a.push_back(Json::string(std::string_view(jsNumberToString(brain_->panel.range(control)))));
-        remember("s:" + control, std::move(hand));
+        std::snprintf(key, sizeof key, "s:%s", control.c_str());
+        remember(Hand::ofNumber(key, 's', control, brain_->panel.range(control)));
       }
     } else {
-      hand.a.push_back(Json::string(std::string_view("s"))); hand.a.push_back(Json::string(std::string_view(real)));
-      hand.a.push_back(Json::string(std::string_view(jsNumberToString(brain_->panel.range(id)))));
-      remember("s:" + real, std::move(hand));
+      std::snprintf(key, sizeof key, "s:%s", real.c_str());
+      remember(Hand::ofNumber(key, 's', real, brain_->panel.range(id)));
     }
     changed_ = true;
     if (fromHost) {
@@ -1309,7 +1543,7 @@ class Instrument {
   }
 
   // The page's other hands: done here, and remembered if they did anything.
-  void change(const std::string& id, const Json& value) {
+  void change(const std::string& id, const Json& value, std::shared_ptr<const Json> kept = nullptr) {
     const std::u16string text = value.type == Json::Type::String ? value.s : u"";
     const bool checked = value.type == Json::Type::Bool && value.b;
     if (id == "srcBands") { drawBands(text == u"1"); return; }
@@ -1378,14 +1612,18 @@ class Instrument {
     // The rack's modules changed (R4): folded into the setup, not kept as a hand (rackEditFrom says why).
     if (id == "rackEdit") { rackEditFrom(text); return; }
     if (!controlChange(id, text, checked, *brain_, *core_, *keyboard_, lfos_)) return;
-    Json hand = Json::array();
-    hand.a.push_back(Json::string(std::string_view("c"))); hand.a.push_back(Json::string(std::string_view(id)));
     /* The rack's text box (R3) is kept as the rack it made, not as it was
        sent: a text the rack refused, or one naming a Plane lower, plays the
-       order the box now says, and a project reopened has to replay that. */
-    if (id == "rack") hand.a.push_back(Json::string(std::string_view(brain_->panel.text("rack"))));
-    else hand.a.push_back(value.type == Json::Type::Bool ? value : Json::string(text));
-    remember("c:" + id, std::move(hand));
+       order the box now says, and a project reopened has to replay that.
+       Anything else is kept as it came - a switch as true or false, the rest
+       as its text - and by the command's own pointer where it came with one
+       (A3), so a menu or a switch from the page makes nothing here. A value
+       that was neither is kept as the empty text it was read as. */
+    char key[Hand::kText + 3];
+    std::snprintf(key, sizeof key, "c:%s", id.c_str());
+    if (id == "rack") remember(Hand::ofShared(key, 'c', id, std::make_shared<const Json>(Json::string(std::string_view(brain_->panel.text("rack"))))));
+    else if (value.type != Json::Type::Bool && value.type != Json::Type::String) remember(Hand::ofText(key, 'c', id, ""));
+    else remember(Hand::ofShared(key, 'c', id, kept ? std::move(kept) : std::make_shared<const Json>(value)));
     changed_ = true;
   }
 
@@ -1405,6 +1643,11 @@ class Instrument {
     if (!rackEdit(*brain_, *core_, *keyboard_, *matrix_, text)) return;
     const std::vector<RackId> after = rackList(*brain_);
     if (setup_.type != Json::Type::Object) setup_ = Json::object();
+    /* The links a folded state named are the rack's as it was: from here the
+       setup's own fields say them, as they did before the fold - a copy's
+       upper hand its own where it carries B's fields - and a link a hand
+       pressed since is that hand's. */
+    setup_.erase("pluginOwn");
     const auto held = [&](const RackId& r) {
       for (const auto& a : after) if (a.place == r.place && a.number == r.number) return true;
       return false;
@@ -1414,9 +1657,7 @@ class Instrument {
       const std::u16string fields = rackIdText(r.place, r.number) + u".";
       for (auto it = setup_.o.begin(); it != setup_.o.end();) it = it->first.rfind(fields, 0) == 0 ? setup_.o.erase(it) : std::next(it);
       const std::string controls = utf16To8(rackIdText(r.place, r.number)) + "-";
-      hands_.erase(std::remove_if(hands_.begin(), hands_.end(), [&](const Hand& h) {
-        return h.key.size() > 2 && h.key.compare(2, controls.size(), controls) == 0;
-      }), hands_.end());
+      forget([&](const Hand& h) { return h.key.view().size() > 2 && h.key.view().substr(2, controls.size()) == controls; });
     }
     for (const auto& [to, from] : edit.copies) {
       (void)from;
@@ -1425,7 +1666,8 @@ class Instrument {
       if (rackModuleOwn(*brain_, to)) setup_.set("bPlane", Json::boolean(true));
     }
     setup_.set("rack", Json::string(rackShown(*brain_)));
-    hands_.erase(std::remove_if(hands_.begin(), hands_.end(), [](const Hand& h) { return h.key == "c:rack"; }), hands_.end());
+    setupShared();
+    forget([](const Hand& h) { return h.key.view() == "c:rack"; });
     changed_ = true;
   }
 
@@ -1445,6 +1687,7 @@ class Instrument {
       if (const Json* v = part->get(key)) setup_.set(key, *v);
     if (part->get("cycle") || part->get("cycles"))
       restoreCycles(setup_.get("cycle"), setup_.get("cycles"), *brain_, *core_);
+    setupShared();
     changed_ = true;
   }
 
@@ -1483,8 +1726,6 @@ class Instrument {
     if (!controlClick(id, *brain_, *core_, *keyboard_, matrix_.get())) return;
     // The Clear button wipes the next frame and leaves nothing to keep.
     if (id == "clearButton") return;
-    Json hand = Json::array();
-    hand.a.push_back(Json::string(std::string_view("k"))); hand.a.push_back(Json::string(std::string_view(id)));
     /* The buttons come in sets of which one is on: pressing one undoes the
        last of its set. The photocell's is a switch, each press undoing the
        one before, so every press is kept - two taken out would be the
@@ -1494,13 +1735,15 @@ class Instrument {
       { "edge", "edge" }, { "mode", "trigMode" }, { "lag", "lagAuto" }, { "see", "see" }, { "measure", "measure" },
       { "lay", "lay" }, { "trigSource", "trigSource" },
     };
-    std::string set = "photoButton#" + std::to_string(++presses_);
-    for (const auto& [prefix, name] : sets) if (id.rfind(prefix, 0) == 0) { set = name; break; }
+    // Written into a fixed buffer (A3): a press makes nothing.
+    char key[Hand::kText + 3];
+    std::snprintf(key, sizeof key, "k:photoButton#%d", ++presses_);
+    for (const auto& [prefix, name] : sets) if (id.rfind(prefix, 0) == 0) { std::snprintf(key, sizeof key, "k:%s", name); break; }
     /* The hands (G6): which hand the face edits, and each section's link.
        Every press is kept, and none is made redundant by a later one, since
        a hand on a control after it went to the hand it chose (remember). */
-    if (id.rfind("editHand", 0) == 0 || id.rfind("link", 0) == 0) set = "hand#" + std::to_string(presses_);
-    remember("k:" + set, std::move(hand));
+    if (id.rfind("editHand", 0) == 0 || id.rfind("link", 0) == 0) std::snprintf(key, sizeof key, "k:hand#%d", presses_);
+    remember(Hand::ofPress(key, id));
     changed_ = true;
   }
 
@@ -1509,7 +1752,8 @@ class Instrument {
      routings are kept and not heard. The hand keeps the text whole, so a
      project saved while a source is silent has its routings back when it
      opens. A text with no bar is one from before, every routing heard. */
-  void route(const std::string& text) {
+  void route(const std::u16string& units, std::shared_ptr<const Json> kept = nullptr) {
+    const std::string text = utf16To8(units);
     // Since G6, after a second bar, the upper hand's own depths, as `modB` has them.
     /* A text whose destinations are today's face's names, which every face
        sends until the page's own batch of the free rack, and every project
@@ -1529,19 +1773,13 @@ class Instrument {
                   bar == std::string::npos ? std::vector<std::string>()
                                            : Matrix::silentIds(std::string_view(renamed).substr(bar + 1, bar2 == std::string::npos ? std::string::npos : bar2 - bar - 1)),
                   false);
-    Json hand = Json::array();
-    hand.a.push_back(Json::string(std::string_view("r"))); hand.a.push_back(Json::string(std::string_view("")));
-    hand.a.push_back(Json::string(std::string_view(text)));
-    remember("r", std::move(hand));
+    remember(Hand::ofShared("r", 'r', "", kept ? std::move(kept) : std::make_shared<const Json>(Json::string(units))));
     changed_ = true;
   }
 
-  void fadeTo(const Json& value) {
+  void fadeTo(const Json& value, std::shared_ptr<const Json> kept = nullptr) {
     fadeFromPage(*matrix_, value);
-    Json hand = Json::array();
-    hand.a.push_back(Json::string(std::string_view("f"))); hand.a.push_back(Json::string(std::string_view("")));
-    hand.a.push_back(value);
-    remember("f", std::move(hand));
+    remember(Hand::ofShared("f", 'f', "", kept ? std::move(kept) : std::make_shared<const Json>(value)));
     changed_ = true;
   }
 
@@ -1688,12 +1926,12 @@ class Instrument {
     if (kind == u"s" && rangeSpec(id)) moveTo(id, text, false);
     else if (kind == u"c" && value) change(id, *value);
     else if (kind == u"k") press(id);
-    else if (kind == u"r") route(utf16To8(text));
+    else if (kind == u"r") route(text);
     else if (kind == u"f") fadeTo(value ? *value : Json::null());
   }
 
   // A hand remembered, in place of an earlier one it makes redundant.
-  void remember(std::string key, Json hand) {
+  void remember(Hand hand) {
     /* Presses that choose which hand the face edits, and the photocell's
        switch, are never made redundant by the search below, so a player
        flicking between the hands grew the list without end: 2,000 flicks
@@ -1707,20 +1945,19 @@ class Instrument {
        the photocell in a row leave it as it was, and go together. A link's
        press is not compacted: linking copies one hand into the other, so
        two presses are not none. */
-    const auto pressed = [](const Json& h) {
-      return h.type == Json::Type::Array && h.a.size() == 2 && h.a[0].type == Json::Type::String && h.a[0].s == u"k"
-          && h.a[1].type == Json::Type::String ? std::u16string_view(h.a[1].s) : std::u16string_view();
-    };
-    const auto editChoice = [&](const Json& h) {
+    const auto pressed = [](const Hand& h) { return h.kind == 'k' && h.value == Hand::None ? h.id.view() : std::string_view(); };
+    const auto editChoice = [&](const Hand& h) {
       const auto id = pressed(h);
-      return id == u"editHandA" ? 0 : id == u"editHandB" ? 1 : -1;
+      return id == "editHandA" ? 0 : id == "editHandB" ? 1 : -1;
     };
     if (const int chosen = editChoice(hand); chosen >= 0) {
-      if (!hands_.empty() && editChoice(hands_.back().hand) >= 0) hands_.pop_back();
+      if (!hands_.empty() && editChoice(hands_.back()) >= 0) dropHand(hands_.size() - 1);
       int before = 0;
-      for (std::size_t i = hands_.size(); i-- > 0;) if (const int c = editChoice(hands_[i].hand); c >= 0) { before = c; break; }
+      for (std::size_t i = hands_.size(); i-- > 0;) if (const int c = editChoice(hands_[i]); c >= 0) { before = c; break; }
+      // A press holds no value (Hand::None), so returning here lets go of nothing.
       if (chosen == before) return;
-    } else if (pressed(hand) == u"photoButton" && !hands_.empty() && pressed(hands_.back().hand) == u"photoButton") {
+    } else if (pressed(hand) == "photoButton" && !hands_.empty() && pressed(hands_.back()) == "photoButton") {
+      hands_.back().shared.reset();  // a press: nothing held, so nothing freed
       hands_.pop_back();
       return;
     }
@@ -1732,29 +1969,50 @@ class Instrument {
        different place. (The kind menu, the keyboard's drive and play, which
        were for the kind chosen at the time, and the figure and its path went
        with the drawings in G2.) */
-    static const std::vector<std::vector<std::string>> reads {
-      { "c:lfoSync0", "s:lfoRate0" }, { "c:lfoSync1", "s:lfoRate1" }, { "c:delaySync", "s:delayMs" },
+    // Fixed lists of fixed names (A3): the search makes nothing.
+    static constexpr std::array<std::array<std::string_view, 3>, 7> reads { {
+      { "c:lfoSync0", "s:lfoRate0", "" }, { "c:lfoSync1", "s:lfoRate1", "" }, { "c:delaySync", "s:delayMs", "" },
       { "c:arpMode", "c:arpRate", "c:arpOctaves" },
       // The view's: the pair's two menus keep it off one lane twice, mid and side and the lag turn each other off,
       // and a display of X-Y reads the persistence.
-      { "c:xyX", "c:xyY" }, { "c:midSide", "c:lagOn" }, { "k:disp", "c:persistence" },
-    };
-    const auto related = [&](const std::string& a, const std::string& b) {
+      { "c:xyX", "c:xyY", "" }, { "c:midSide", "c:lagOn", "" }, { "k:disp", "c:persistence", "" },
+    } };
+    const auto related = [&](std::string_view a, std::string_view b) {
       if (a == b) return false;
       for (const auto& set : reads) {
         if (std::find(set.begin(), set.end(), a) != set.end() && std::find(set.begin(), set.end(), b) != set.end()) return true;
       }
       return false;
     };
+    const std::string_view key = hand.key.view();
     for (std::size_t i = hands_.size(); i-- > 0;) {
-      if (related(hands_[i].key, key)) break;
+      if (related(hands_[i].key.view(), key)) break;
       /* Nor across a press that chose a hand or a link (G6): a slider moved
          before it was another hand's, or both hands', and the one after it
          does not say what that one did. */
-      if (hands_[i].key.rfind("k:hand#", 0) == 0) break;
-      if (hands_[i].key == key) { hands_.erase(hands_.begin() + static_cast<std::ptrdiff_t>(i)); break; }
+      if (hands_[i].key.view().substr(0, 7) == "k:hand#") break;
+      if (hands_[i].key.view() == key) { dropHand(i); break; }
     }
-    hands_.push_back({ std::move(key), std::move(hand) });
+    /* Room is made for kHandRoom hands when the instrument is made; past
+       that the list grows, which allocates, once each time it doubles. */
+    hands_.push_back(std::move(hand));
+  }
+  // A hand taken out of the list, what it held handed to whoever reads the state to let go of (retire).
+  void dropHand(std::size_t i) {
+    retire(std::move(hands_[i].shared));
+    hands_.erase(hands_.begin() + static_cast<std::ptrdiff_t>(i));
+  }
+  template <typename Drop> void forget(Drop drop) {
+    for (std::size_t i = hands_.size(); i-- > 0;) if (drop(hands_[i])) dropHand(i);
+  }
+  /* A value no hand holds any more, kept until the state's reader takes it
+     (stateParts), so the last owner of a tree is never the audio thread: a
+     tree freed there waits on the allocator's lock as one made there does.
+     Past the room made for them, let go here - a burst of edits from the
+     page between two reads, which a hand does at its own pace. */
+  void retire(std::shared_ptr<const Json> value) {
+    if (!value) return;
+    if (retired_.size() < retired_.capacity()) retired_.push_back(std::move(value));
   }
 
   /* Scan's frame (P7a), the page's scanStep: after the picture's step, so
@@ -2265,8 +2523,21 @@ class Instrument {
      [kind, id, value], and put back in order when the state is loaded. A
      hand on a control already in the list takes the earlier one's place at
      the end - unless a hand between them is one whose handler reads it. */
-  struct Hand { std::string key; Json hand; };
   std::vector<Hand> hands_;
+  /* The setup loaded as the state is made from it, shared (A3): made again
+     only when the setup changes - a load, a drawing, the rack's modules, a
+     morph's end stored - each of which makes things anyway, and handed to
+     the state's reader by pointer. Its own plugin fields taken out, as the
+     state writes them from what is playing. */
+  std::shared_ptr<const Json> setupShared_ = std::make_shared<const Json>(Json::object());
+  void setupShared() {
+    Json setup = setup_.type == Json::Type::Object ? setup_ : Json::object();
+    for (const char* key : { "pluginSliders", "pluginHands", "pluginInput", "pluginBands", "pluginOutput", "pluginWidth",
+                             "pluginFade", "pluginEdit" })
+      setup.erase(key);
+    setupShared_ = std::make_shared<const Json>(std::move(setup));
+  }
+  std::vector<std::shared_ptr<const Json>> retired_;  // trees no hand holds, for the state's reader (retire)
   int presses_ = 0;  // the photocell's button, each press its own hand
   int hostVersion_ = 0;
   int hostLoads_ = 0;

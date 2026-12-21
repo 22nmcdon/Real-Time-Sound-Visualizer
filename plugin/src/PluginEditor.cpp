@@ -93,6 +93,8 @@ juce::WebBrowserComponent::Options browserOptions(std::function<std::optional<ju
         out->setProperty("loads", state.loads);
         out->setProperty("moved", juce::String(state.moved));
         out->setProperty("code", juce::String(state.code));
+        // A project from a newer plugin, not played (A3): its setup version, or nought.
+        out->setProperty("refused", state.refused);
         complete(juce::var(out));
       })
       .withNativeFunction("scopeReport", [&owner](const juce::Array<juce::var>& args, auto complete) {

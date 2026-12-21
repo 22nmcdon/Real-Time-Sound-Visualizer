@@ -3443,6 +3443,27 @@ inline void moveSlider(const std::string& id, std::u16string written, Brain& b, 
   if (const int s = extraSlotOf(b, id); s >= 0) { if (b.panel.setRange(id, std::move(written))) extraSlider(id, s, b, gen, keys); return; }
   if (b.panel.setRange(id, std::move(written))) sliderInput(id, b, gen, keys, lfos);
 }
+/* The number a slider reads its text as, before its range is applied: what
+   Controls::setRange reads - a character past ASCII as nothing a number has,
+   then the browser's valid-float rule - and NaN for text that is none, which
+   the range then takes as its middle. So setRange(id, text) and
+   setRangeNumber(id, sliderTextNumber(text)) leave the slider at the same
+   value by construction (rangeSanitise is rangeSanitiseNumber after this
+   read). It lets the page's slider text be read where its command is made,
+   on the plugin's message thread, and the slider moved by number on the
+   audio thread, which then makes nothing (A3): a text past a short string's
+   own room was copied, read and freed there. */
+inline double sliderTextNumber(const std::u16string& written) {
+  std::string ascii;
+  for (const char16_t c : written) ascii += c < 0x80 ? static_cast<char>(c) : '\x7f';
+  return htmlValidFloat(ascii) ? readDouble(ascii) : NAN;
+}
+// moveSlider, by that number: the same slider moved, by the same handler, with no text.
+inline void moveSliderNumber(const std::string& id, double v, Brain& b, Generator& gen, Keyboard& keys, std::vector<Lfo>& lfos) {
+  if (const auto canon = rackCanonical(b, id)) { moveSliderNumber(*canon, v, b, gen, keys, lfos); return; }
+  if (const int s = extraSlotOf(b, id); s >= 0) { if (b.panel.setRangeNumber(id, v)) extraSlider(id, s, b, gen, keys); return; }
+  if (b.panel.setRangeNumber(id, v)) sliderInput(id, b, gen, keys, lfos);
+}
 // And to a number, as a host parameter moves it: the slider's value as the
 // text of that number would leave it, with no text made.
 inline void moveSliderTo(const std::string& id, double value, Brain& b, Generator& gen, Keyboard& keys,
