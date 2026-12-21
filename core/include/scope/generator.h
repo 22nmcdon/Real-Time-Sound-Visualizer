@@ -1040,6 +1040,7 @@ class Generator {
       if (planeOn || eachLiveA || eachLiveB || moreLiveA || moreLiveB) planeTick(dt, twoPlanes);
 
       if (poly) {
+        ctx_.turnPush = modOr0(slot::Phase) * 2;  // the phase's push in quarters, as the dyad's Phase (voices.h)
         noteLeap_ = false;
         eachWalk(0, eachA, eachLiveA, switchStep, switchPrime);
         spinWalk(0, spinA, spinLiveA, switchStep, switchPrime);
@@ -1433,6 +1434,7 @@ class Generator {
         spinWalk(1, spinB, spinLiveB, switchStep, switchPrime);
         orbitWalk(1, orbitB, orbitLiveB, switchStep);
         moreWalk(1, switchStep, switchPrime);
+        ctx_.turnPush = modBOr0(slot::Phase) * 2;  // B's own push on the phase, as A's above
         sound(voicesB_, b_, barsOfB, amountOfB, std::pow(2.0, modB(slot::Freq) + pitchOct), 1 - modB(slot::Amp), dt, roleGlide,
               vxB_, ctx_, true, glide, mixing ? width : -1, &tailsB_);
         bx = ctx_.mix[0]; by = ctx_.mix[1];
