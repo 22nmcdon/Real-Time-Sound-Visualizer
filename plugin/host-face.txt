@@ -1,10 +1,10 @@
-version 0.3.1
+version 0.3.2
 name Scope
 midi in yes, out yes
 input Input Stereo, off at first
 output Output Stereo
 group loop Instrument
-  parameter picture 'Picture' since 2, 0 to 100 by 1, default 60, at its quarters 0 25 50 75 100
+  parameter picture 'Picture' since 2, 0 to 100 by 1, default 36, at its quarters 0 25 50 75 100
   parameter scan 'Scan' since 2, 0 to 100 by 1, default 0, at its quarters 0 25 50 75 100
   parameter strike 'Strike' since 3, 0 to 100 by 1, default 50, at its quarters 0 25 50 75 100
   parameter softness 'Softness' since 3, 0 to 60 by 1, default 30, at its quarters 0 15 30 45 60

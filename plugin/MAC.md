@@ -148,8 +148,9 @@ rm -f ~/Library/Caches/AudioUnitCache/com.apple.audiounits.cache
 
 and open Logic again. The cure that lasts is the rule in `PLAN.md`
 ("Releasing"): every build handed over raises the version, which is what
-tells Logic to look again. This one is **0.3.1** (A3, 16 Dec: the release
-blockers' fixes, nothing a host's lists show; 0.3.0 was 22 Nov, 0.2.0 19 Nov,
+tells Logic to look again. This one is **0.3.2** (18 Dec: the Picture knob's
+default from 60 to 36, as the fold's route came to follow the amount's root;
+0.3.1 was A3's, 16 Dec, the release blockers' fixes; 0.3.0 was 22 Nov, 0.2.0 19 Nov,
 before LFO 1 rate joined the host's knobs), which the Plug-in Manager shows
 beside Scope: an older number there is an old build or an old cache. Since
 A3 the shell test fails if what a host can see changes and the number does

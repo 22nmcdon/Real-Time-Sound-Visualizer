@@ -32,7 +32,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "13.3" CACHE STRING "macOS: the oldest system th
 # Logic caches what an AU said of itself by its version, so a build that
 # changes the parameters, the buses or the name under an unchanged version can
 # be shown to Logic as the old one until its cache is reset.
-project(ScopeInstrument VERSION 0.3.1 LANGUAGES C CXX)
+project(ScopeInstrument VERSION 0.3.2 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

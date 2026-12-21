@@ -1256,7 +1256,10 @@ int main() {
        quarter of the way down is the stage's routes at a quarter, all the
        way up at full, and the volume (CC 7) moved after it changes nothing -
        its null. Read off the stage's own routes, the amount the frame handed
-       the matrix, a frame after each move. */
+       the matrix, a frame after each move. The first route is the fold's,
+       whose depth since 18 Dec is its weight at the amount's root (matrix.h's
+       stageDepth): a quarter is 0.5 * sqrt(0.25), a quarter of its reach on
+       the straight line it was until then being 0.125. */
     std::vector<double> swell;
     {
       ScopeProcessor p;
@@ -1271,7 +1274,7 @@ int main() {
       send(11, 32); send(11, 127); send(7, 10); send(11, 0);
     }
     check("the expression pedal from the host sets the Picture amount; the volume does not",
-          swell.size() == 4 && std::fabs(swell[0] - 0.25 * 0.5) < 1e-12 && std::fabs(swell[1] - 0.5) < 1e-12
+          swell.size() == 4 && std::fabs(swell[0] - 0.5 * std::sqrt(0.25)) < 1e-12 && std::fabs(swell[1] - 0.5) < 1e-12
           && swell[2] == swell[1] && swell[3] == 0,
           "fold route " + num(swell[0]) + ", " + num(swell[1]) + ", " + num(swell[2]) + ", " + num(swell[3]));
   }
@@ -1451,7 +1454,8 @@ int main() {
           // The twist renamed the Plane amount (1 Dec), on a slider of its own: the type's main amount.
           && p.knob("twist")->get() == p.slider("pl1-amount") && p.knob("strike")->get() != p.slider("scanSoft")
           && p.knob("echo")->get() == 45 && p.knob("level")->get() == 55 && p.knob("cutoff")->get() == 667
-          && p.knob("picture")->get() == 60 && p.knob("scan")->get() == 0 && p.knob("bend")->get() == 0,
+          // The Picture at the page's default: 36 since setup version 18 (18 Dec), 60 until then.
+          && p.knob("picture")->get() == 36 && p.knob("scan")->get() == 0 && p.knob("bend")->get() == 0,
           names + "; echo " + num(p.knob("echo")->get()) + ", level " + num(p.knob("level")->get()) + ", cutoff "
           + num(p.knob("cutoff")->get()) + ", picture " + num(p.knob("picture")->get()));
     check("the morph is in a group of its own after the bank, and no macro is a parameter any more",

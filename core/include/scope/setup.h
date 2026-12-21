@@ -44,7 +44,13 @@
 
 namespace scope {
 
-constexpr int kSetupVersion = 17;  // SETUP_VERSION
+/* SETUP_VERSION. 18 (18 Dec): the Picture amount's default went from 60 to
+   36, so the fold of a new setup is what 60 gave before the fold's route
+   followed the amount's root. No field moved, so 17 has no pass of its own:
+   a 17 code is given 17's frozen defaults (defaults_frozen.h), and one that
+   left its amount out - none the page or the core writes, since encodeSetup
+   always names it - plays at 60 as it was saved. */
+constexpr int kSetupVersion = 18;
 constexpr double kFullScaleDb[9] = { 0, -3, -6, -12, -18, -24, -30, -40, -50 };  // FULL_SCALE_DB
 
 // The table (schema.h, SETUP_FIELDS on the page), parsed once.
