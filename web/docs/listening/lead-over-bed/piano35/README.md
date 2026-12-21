@@ -10,6 +10,8 @@
     python3 web/docs/listening/lead-over-bed/piano35/tables35.py     # round 35's trims, fitted on the base to the string alone: tables/vt_s35.txt
     python3 web/docs/listening/lead-over-bed/piano35/room35.py       # the room by register: room35.json
     python3 web/docs/listening/lead-over-bed/piano35/boom35.py       # C5's boom: what String only is, and what in it booms
+    python3 web/docs/listening/lead-over-bed/piano35/ring35.py       # the ring on B4 and C5: the board's modes at 560 and 593 Hz
+    python3 web/docs/listening/lead-over-bed/piano35/tail35.py       # the pedalled chord's tail: what moves in it
 
 The owner, after round 34 (`../piano34/owner-answers.md`): round 34's treble thin and metallic, its lowest notes synthetic but
 better; C5 still wrong; the whole "boxy" and "too dull". The plan they took: keep the base; try each of round 34's steps on the base
@@ -116,6 +118,47 @@ held 2 s, 0.13-2 s):
   drive point that leaves C5 quiet at its partials drives other modes hard: one cause, heard as quiet in a level and as boom by ear.
 - **To hear switch 53 on C5, use String only.** In Whole a 66 Hz line that every key shares (the keybed's) sits over it; the page's card
   says so.
+
+## The ring on B4 and C5, and the phasey tail (the owner's first listening)
+
+The owner: the trims make the big change and reduce the boom, but "a sympathetic ring when it is played ... almost like it is still
+trying to have that boom sound but only part of it is there", on C5 and B4 and not on D5; and the loud pedalled chord's tail "feels
+phasey".
+
+**The ring is two of the board's modes**, at 560.2 and 593.2 Hz (`piano9.h`'s allocation), rung in the attack through the board by
+each key's drive (`ring35.py`). They are in the string's path through the board, the ring's and the room's alike, and not in the bare
+string; the pedal does not change them, and the sympathetic bank and the duplex are not them (each off, the same). The 593.2 Hz mode
+has the lowest loss of its neighbours (1.01 per cent, the floor of the 1 to 3 per cent drawn per mode; Q 99, T60 0.37 s, where the
+modes about it are Q 35 to 59) - the one that rings on. Against each key's own fundamental, over 0.15-0.45 s at v80:
+
+| | A#4 | B4 | C5 | E5 |
+|---|---|---|---|---|
+| 593 Hz, base | -49 | -44 | -36 | -37 |
+| 593 Hz, round 35's trims (51=2) | -47 | -46 | -39 | -37 |
+| 593 Hz, board drive from 350 Hz (53) | -47 | -43 | -40 | -40 |
+| the key's fundamental, round 35's trims against the base | -12.1 dB | -5.1 | -13.6 | -4.1 |
+
+C#5 (554 Hz) and D5 (587 Hz) sit on the modes, so the ring merges into their own fundamentals; that is why D5 has none. **The trims
+hide it rather than remove it**: they turn C5 down 13.6 dB, and the ring with it, so it is quieter beside the keys around it, but
+against C5 itself it moves 3 dB. The board drive (53) takes 4 dB off it. The fix belongs in the board, not in a key: a mode with the
+least loss in its neighbourhood rings on whatever plays near it - the floor of the loss factor's spread, or that mode's weight.
+
+**The tail moves most with round 34's bass tuning** (`tail35.py`: how much the pedalled chord's spectrum moves over 1.0-3.2 s, beats
+and moving notches, after a smooth decay is taken out; its null, the same sound through a moving comb, reads 4.36 against 0.47):
+
+| | mono | left | side (L - R) |
+|---|---|---|---|
+| base | 0.47 | 0.52 | 1.46 |
+| room off / ring off / duplex off / bank off | 0.39 / 0.48 / 0.47 / 0.47 | | 1.27 / 1.46 / 1.46 / 1.46 |
+| at the audience (the other ear) | 0.47 | 0.55 | 2.34 |
+| ring and room from the board (44, 45) | 0.28 | 0.32 | 1.54 |
+| bass tuning: dispersion (50=1) | 0.67 | 0.70 | 1.32 |
+| and the stretch (50=2) | 0.90 | 0.93 | 2.33 |
+| and the research's unisons (50=3) | **2.25** | 2.16 | 2.03 |
+
+With the tuning card at "And unisons" the tail moves nearly five times as much as the base's: the unisons beat (0.3 to 2 cents apart
+by the research, where the base's are tighter). Without it, the base's tail is steady in mono; what moves is the side channel (L - R,
+1.46, and 2.34 at the audience) - the two ears differ, which is heard as width. Which the owner heard waits on which cards were on.
 
 ## The strike point was in the wrong place in the treble
 
