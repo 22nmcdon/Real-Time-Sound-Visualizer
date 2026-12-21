@@ -104,7 +104,7 @@ The published figures the study credits: Weinreich's one tone, prompt about 8 dB
 the model is built to (Fletcher and Rossing, `piano.h`'s afterT60), 1.7 dB/s at C2 and 4.0 at C4. The base meets them (C2 7.5 and 2.2,
 20 dB fallen before the slow stage). With the reactive bridge at any value tried, the prompt stage hardly drops (C2 0.5 to 2.6 dB, C3
 12 instead of 20) and the aftersound is two to three times slower than published (C2 0.6 to 0.8 dB/s). Weinreich's account would have
-the reactance move energy between the in-phase mode (prompt) and the out-of-phase ones (aftersound), not stop the prompt dying; here it
+the reactance move energy between the in-phase mode (prompt) and the out-of-phase ones (aftersound), not stop the prompt dying; my reading, not measured, is that here it
 holds the strings in phase so firmly that too little energy reaches the fast-dying motion's partner and the note rings on as one slow
 mode. So it is a different, more sustaining instrument, not the fix for the tail, and the card now says so first. **The unisons closer
 (55=0.5) are the likely answer**: the tail's movement between the ears a third less, every note's decay as the base's.
