@@ -9,6 +9,7 @@
     python3 web/docs/listening/lead-over-bed/piano35/strike35.py     # the strike point placed on the whole string: strike35.json
     python3 web/docs/listening/lead-over-bed/piano35/tables35.py     # round 35's trims, fitted on the base to the string alone: tables/vt_s35.txt
     python3 web/docs/listening/lead-over-bed/piano35/room35.py       # the room by register: room35.json
+    python3 web/docs/listening/lead-over-bed/piano35/boom35.py       # C5's boom: what String only is, and what in it booms
 
 The owner, after round 34 (`../piano34/owner-answers.md`): round 34's treble thin and metallic, its lowest notes synthetic but
 better; C5 still wrong; the whole "boxy" and "too dull". The plan they took: keep the base; try each of round 34's steps on the base
@@ -92,6 +93,29 @@ Level-matched throughout (each key's loudness off a smooth line over the keyboar
   audience).
 - Switch 53 is a design change at every key, not a patch on C5: the frequency below which a key drives the board at its own point.
   It acts at once, keeping the board's state, so it can be pressed with a note held.
+
+## C5's boom: the same cause, heard another way (asked after the write-up)
+
+The owner heard C5 boom with Hear set to String only, which a key 8 dB quiet does not explain. Two answers (`boom35.py`, B4 to E5, v80,
+held 2 s, 0.13-2 s):
+- **String only (solo 1) is not the bare string.** It is the string's drive through the board's modes and the listener, with the knock,
+  the thump, the ring and the room out (`make_engine.py`'s `gStr26`). The bare string is solo 6.
+- **The boom is not a level.** In String only, C5 and C#5 carry far more energy under their fundamental and between their partials than
+  their neighbours - board modes that their point on the bridge drives, ringing at their own frequencies (the loudest near 593 Hz,
+  between C5's first and second partials). The bare string has none of it. Switch 53 takes it into line:
+
+| dB of the total | B4 | C5 | C#5 | D5 |
+|---|---|---|---|---|
+| bare string (solo 6): under 0.8 f0 / between partials | -118 / -72 | -118 / -72 | -118 / -72 | -119 / -61 |
+| String only: under 0.8 f0 / between partials | -73 / -54 | **-67 / -45** | **-62 / -41** | -79 / -60 |
+| String only with 53: under 0.8 f0 / between partials | -74 / -54 | -77 / -51 | -79 / -52 | -81 / -59 |
+| Whole: under 0.8 f0 | -31 | -27 | -27 | -37 |
+| Whole with 53: under 0.8 f0 | -31 | -31 | -31 | -36 |
+
+  No hump in the fundamental's envelope and no extra beating at C5 in any of them (ripple 3.8-4.0 dB, its neighbours 4.3-6.0). The
+  drive point that leaves C5 quiet at its partials drives other modes hard: one cause, heard as quiet in a level and as boom by ear.
+- **To hear switch 53 on C5, use String only.** In Whole a 66 Hz line that every key shares (the keybed's) sits over it; the page's card
+  says so.
 
 ## The strike point was in the wrong place in the treble
 
