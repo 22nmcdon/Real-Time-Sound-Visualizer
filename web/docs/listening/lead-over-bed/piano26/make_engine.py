@@ -67,6 +67,8 @@ struct Sw {
   double bite34 = 0;        // round 34, for calibration: rung 2's high band gain from the drive (0: the calibrated default)
   int hammer34 = 0;         // round 34: one smooth hammer law (piano34/hammer34.py, tables hr_s34): contact time, exponent, mass and the felt's hysteresis smooth across the keyboard, the table what plays (no topHard, topLight, round 29's splice or relevel); from the next note
   int tuning34 = 0;         // round 34, the bass's tuning: 1 the dispersion reaching its B (more allpass stages in the bass, 6 at C3 to 24 at A0); 2 that and the stretch tuners use (octaves matched 6:3 below C3, 4:2 from C3 to C4, on the strings' own B); 3 that and the unisons' detuning from the research (0.3 to 2 cents a key); from the next note
+  int drive35 = 0;          // round 35: the board's drive evened along the bridge from 350 Hz, not 1.1 kHz (piano15.h's SmoothDrive15); at once
+  int strike35 = 0;         // round 35: where the hammer meets the string - 1 its ratio of the whole loop (the dispersion and the loss filter's delay counted), rounded; 2 to a fraction of a sample, the tuning kept (piano2.h); from the next note
   int tables34 = 0;         // round 34: the trims and the voicing from smooth design curves fitted on round 34's structure (piano34/tables34.py: vt_s34, tone_s34), piano4's per-key trim off; from the next note
   int bridge33 = 0;         // round 33: the bridge (piano2.h's bridgeAlt) - its conductance falling with frequency, the same law at every key in place of round 10's bass share, each string's horizontal polarisation on its other direction; 1, 2, 3 the prompt stage at that many times the usual coupling; the coupling at once on sounding voices, the polarisations from the next note
   int ear = 0;              // round 33: which listening point is heard - 0 the one the engine was made at, 1 the other (player and audience swapped), crossfaded over 0.3 s; at once, notes sounding
@@ -499,7 +501,7 @@ rep("  if (verb == \"roomir\") {", """  // Round 34: the board's modes under 2 k
     for (std::size_t i = std::min(board.m.size(), piano15::SmoothDrive15::use34); i < board.m.size(); i++) if (i >= was || true) { if (r == 2) { board.m.zr[i] = 0; board.m.zi[i] = 0; } }
     listenerAt34 = r; };
   if (verb == \"roomir\") {""")
-rep("    if (i == ctl->until) { co_yield 0; apply26();", "    if (i == ctl->until) { co_yield 0; apply26(); if (SW.listener34 != listenerAt34) listener34(SW.listener34);   // Round 34: the listener and the board\n")
+rep("    if (i == ctl->until) { co_yield 0; apply26();", "    if (i == ctl->until) { co_yield 0; apply26(); if (SW.listener34 != listenerAt34) listener34(SW.listener34);   // Round 34: the listener and the board\n    sd.lower35(SW.drive35 != 0);   // Round 35: the board\'s drive evened from 350 Hz (piano15.h)\n")
 
 # Round 34 (switch 47, continued): the microphones read only the modes run, and rung 2's high band is the drive's.
 for e in ("", "_b"):
@@ -524,6 +526,7 @@ rep("if (SW.hammer29 && n.key >= 84 && n.key <= 108)", "if (SW.hammer29 && !SW.h
 
 # --- Round 34: the bass's tuning (switch 50): the dispersion's stages, the tuners' stretch, the unisons' detuning.
 rep("    if (stretch) v.tuneCents = piano6::stretchCents(key);\n", """    if (stretch) v.tuneCents = piano6::stretchCents(key);
+    v.strike35 = SW.strike35;   // Round 35: where the hammer meets the string (piano2.h)
     if (SW.tuning34 >= 1) v.disp34 = 6 + static_cast<int>(std::lround(18 * std::clamp((48.0 - key) / 27.0, 0.0, 1.0)));   // Round 34: the bass's stages
     if (SW.tuning34 >= 2 && key < 60) v.tuneCents = st34[key];   // Round 34: the stretch tuners use
     if (SW.tuning34 >= 3) v.unisonWide = true;   // Round 34: the unisons as the research has them
@@ -541,10 +544,10 @@ rep("  auto setup = [&](piano2::Voice& v, int key, int vel) {\n", """  // Round 
 
 # --- Round 34: the trims and the voicing from smooth curves (switch 51), piano4's per-key trim table off with them.
 rep("  auto trimAt = [&](int key, int vel) {\n    const auto& VT = SW.trims == 2 ? vtSm : SW.trims == 3 ? vtRe : vt;   // Round 26\n",
-    """  const auto vtS34 = table("vt_", "s34");   // Round 34: the smooth trims
+    """  const auto vtS34 = table("vt_", "s34"), vtS35 = table("vt_", "s35");   // Round 34: the smooth trims; round 35's, fitted on the base to the string's own loudness
   auto trimDb34 = [&](int k) { return SW.tables34 ? 0.0 : piano4::trimDb(k); };   // Round 34: piano4's per-key trim, off with the smooth tables
   auto trimAt = [&](int key, int vel) {
-    const auto& VT = SW.tables34 ? vtS34 : SW.trims == 2 ? vtSm : SW.trims == 3 ? vtRe : vt;   // Round 26 (round 34: the smooth trims)
+    const auto& VT = SW.tables34 == 2 ? vtS35 : SW.tables34 ? vtS34 : SW.trims == 2 ? vtSm : SW.trims == 3 ? vtRe : vt;   // Round 26 (round 34: the smooth trims; round 35: 51=2, fitted on the base)
 """)
 s = s
 rep("  std::map<int, double> toneSm; { TableIn tsm(\"tables/tone_s23.txt\"); int k; double d; while (tsm >> k >> d) toneSm[k] = d; }   // Round 26: the smoothed voicing\n",
@@ -557,7 +560,7 @@ s = s[:j34] + s[j34:].replace("piano4::trimDb(", "trimDb34(")
 # Round 34's diagnosis (solo 7): the hammers' force on the strings, summed, as the output - so the hammer law can be read through the engine.
 rep("      double yv0 = l.v->step(); voice33 += yv0;", "      double yv0 = l.v->step(); voice33 += yv0; hammer34 += l.v->hammerF;")
 rep("    double voice33 = 0;   // Round 33: solo 6\n", "    double voice33 = 0, hammer34 = 0;   // Round 33: solo 6; round 34: solo 7\n")
-rep("    if (SW.solo == 6) { M = voice33; S = 0; }   // Round 33: the voices' raw bridge force\n", "    if (SW.solo == 6) { M = voice33; S = 0; }   // Round 33: the voices' raw bridge force\n    if (SW.solo == 7) { M = hammer34; S = 0; }   // Round 34: the hammers' force\n")
+rep("    if (SW.solo == 6) { M = voice33; S = 0; }   // Round 33: the voices' raw bridge force\n", "    if (SW.solo == 6) { M = voice33; S = 0; }   // Round 33: the voices' raw bridge force\n    if (SW.solo == 7) { M = hammer34; S = 0; }   // Round 34: the hammers' force\n    if (SW.solo == 8) { M = 0; for (auto& l : live) M += l.v->strikeAt35 / 0.004; S = 0; }   // Round 35: where each sounding voice is struck (a diagnosis; one voice, the fraction itself)\n")
 
 # after the loop: nothing is reached; the file's end is the coroutine's
 i = s.index("  const double work = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();")
@@ -575,8 +578,8 @@ for t in TABLES:
     body = open(os.path.join(TAB, t + ".txt")).read()
     inc.append('  { "%s.txt", R"TBL(%s)TBL" },' % (t, body))
 # Round 30: the listener averaged over a small sphere (piano30/plate30.py), each point's tables by radius
-for t in ("hr_s34", "vt_s34", "tone_s34"):   # Round 34: the smooth hammer law's table (piano34/hammer34.py)
-    body = open(os.path.join(LOB, "piano34", "tables", t + ".txt")).read()
+for t in ("hr_s34", "vt_s34", "tone_s34", "vt_s35"):   # Round 34: the smooth hammer law's table (piano34/hammer34.py)
+    body = open(os.path.join(LOB, "piano35" if t.endswith("s35") else "piano34", "tables", t + ".txt")).read()
     inc.append('  { "%s.txt", R"TBL(%s)TBL" },' % (t, body))
 for t in ("mic_playerA5", "mic_playerA10", "mic_audA5", "mic_audA10"):
     body = open(os.path.join(LOB, "piano30", "tables", t + ".txt")).read()

@@ -2227,3 +2227,20 @@ at v127 under the pedal had peaked at +18 dBFS at the audience.
    even, from two design causes found and not trimmed away: the path to one listening point, and the treble's strings themselves.
 
 The low notes' knock was measured, not tuned, as the owner asked.
+
+## Round 35 of the piano
+
+21 Dec. Nothing under `core/` or `web/scope.html` moved. The write-up is `web/docs/listening/lead-over-bed/piano35/README.md`.
+
+**The base is unchanged**, and nothing is proposed into it yet; each of round 34's steps is a card of its own on the page.
+
+- **The loudness meter counted some notes twice.** It summed sones over third octaves, so a tone at a band's edge read up to twice as
+  loud (C#7 8.6 sone dB over C7). A Moore and Glasberg excitation-pattern meter (`meter35.py`) replaces it, with nulls; round 34's
+  trims and its "too loud" room had both been read on the old one.
+- **Round 34's thin treble** is two steps together: its trims (fitted to the old meter and to a total with the room in it) make the
+  treble nearly twice as loud, and one listener with the cheaper board brings the bare string 6 dB nearer the front. Round 35's trims
+  are fitted to the string alone, on the new meter.
+- **C5's string and hammer are even with their neighbours.** It and C#5 are 7 to 9 dB quiet at the player because each key drives the
+  board through its own point on the bridge below 1.1 kHz; evening the drive from 350 Hz (a switch) brings them within 3.
+- **The hammer struck the treble's strings in the wrong place**: the strike point was a fraction of the loop's whole samples, not of
+  the string (G6 struck 60 per cent nearer the end than meant). A switch places it exactly, the tuning kept.

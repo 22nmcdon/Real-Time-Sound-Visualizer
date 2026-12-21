@@ -621,6 +621,20 @@ Round 34 (11 Dec; `web/docs/listening/lead-over-bed/piano34/`):
   makes (general knowledge, not looked up in this session): the rule switch 50's stretch follows, on the model's own B.
 - **Ivan Galembo and Anders Askenfelt** (above, via round 7's research): the bass's B the dispersion now reaches, 1.6e-4 at A0.
 
+
+Round 35 (21 Dec; `web/docs/listening/lead-over-bed/piano35/`):
+
+- **Brian C. J. Moore, Brian R. Glasberg and Thomas Baer**, "A model for the prediction of thresholds, loudness, and partial loudness"
+  (J. Audio Eng. Soc. 45(4), 1997), and **Glasberg and Moore**, "Prediction of absolute thresholds and equal-loudness contours using a
+  modified loudness model" (JASA 120(2), 2006): the excitation pattern on the ERB scale and the compressive specific loudness
+  (C 0.047, alpha 0.2, A 4.62) that `meter35.py` uses in its simplest steady form, so a tone between two third octaves is not counted
+  twice, as `measure33.py`'s band-summed sones counted it (C#7 read 8.6 sone dB loud).
+- **Roy D. Patterson** and the roex(p) auditory filter (via Glasberg and Moore 1990, above): the filter shape `meter35.py` spreads each
+  bin's power with, one ERB wide, symmetric and level-independent.
+- **Julius O. Smith III**, digital waveguides (via round 2's string): the hammer's point on a waveguide is a time along the whole loop,
+  dispersion and loss filter included, which is what switch 52 restores; and the first-order allpass for its fraction of a sample, as
+  the string's tuning already used.
+
 ## The screen as memory; scanned synthesis; wave terrain
 
 - **Bill Verplank, Max Mathews and Robert Shaw**, "Scanned Synthesis", ICMC 2000, and **Verplank and

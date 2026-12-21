@@ -1,0 +1,36 @@
+{
+ "the base's room": {
+  "low A0-B2": {
+   "room_loudness": 11.7410631303827,
+   "room_low_share_db": -0.06007656682437003,
+   "whole_over_room": 11.89962649437925
+  },
+  "middle C3-B5": {
+   "room_loudness": 19.197706079129382,
+   "room_low_share_db": -20.124839234173486,
+   "whole_over_room": 8.347611294604809
+  },
+  "treble C6-C8": {
+   "room_loudness": 3.1847871219144914,
+   "room_low_share_db": -25.60649737543971,
+   "whole_over_room": 1.418154092602437
+  }
+ },
+ "the room fed the whole sound (45=1.826)": {
+  "low A0-B2": {
+   "room_loudness": 18.965965896533028,
+   "room_low_share_db": -0.07812330099206094,
+   "whole_over_room": 7.197086047042728
+  },
+  "middle C3-B5": {
+   "room_loudness": 21.120117516418233,
+   "room_low_share_db": -17.19342706444986,
+   "whole_over_room": 8.95792237921173
+  },
+  "treble C6-C8": {
+   "room_loudness": -7.221323268292559,
+   "room_low_share_db": -12.022960059474926,
+   "whole_over_room": 11.606613844418828
+  }
+ }
+}

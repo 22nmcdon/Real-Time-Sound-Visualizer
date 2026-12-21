@@ -135,6 +135,7 @@ struct Line {
 // that tunes it all sit where Bf meets the bridge, as in round 1.
 struct Unit {
   Line A, Bf, Bb; int nA = 1, nBf = 1, nBb = 1;
+  piano::Allpass1 fracA; bool hasA = false;   // round 35: the short side's fraction of a sample (strike35 2), lossless, so the strike sits where it is meant to
   piano::Allpass1 frac, disp[piano::kDispMax]; int nDisp = piano::kDisp; double lpA = 0, lpY = 0, g = 1;   // round 34: as many stages as the string uses
   double w = 1;          // how much of its motion the bridge feels (1 vertical, less horizontal)
   double share = 1;      // how much of the hammer it takes (the horizontal polarisation very little)
@@ -209,6 +210,13 @@ struct Voice {
   double hP = 0;            // > 0: the felt's exponent, in place of feltP's
   double hEps = -1, hTau = -1;   // >= 0 / > 0: Stulov's eps and tau0, in place of kStulovEps and kStulovTau
   double coupleScale = 1;   // the bridge's prompt stage, as a factor on its usual coupling (round 10's fitted bass share)
+  // Round 35 (switch 52): where the hammer meets the string. Until now the short side was the strike ratio of the loop's whole samples
+  // (n), not of the loop: in the treble the dispersion's stages, the loss filter and the tuning fraction carry much of the loop's delay
+  // (C8's n is 4 of 11.5 samples), and the hammer side was then rounded to a sample - G6 struck at a third of where it is meant, C#6 at
+  // four fifths, the top at up to three and a half times (measured, piano35/where35.py). 1 the short side the ratio of the whole loop
+  // (fs / f), rounded; 2 that to a fraction of a sample, by a first-order allpass on the short side and the long side shortened by as
+  // much, so the string's tuning is the same. Below a sample and a half the short side stays one sample, the junction's least.
+  int strike35 = 0; double strikeAt35 = 0;   // ... and where the first string is struck, as a fraction of its loop (for solo 8, a diagnosis)
   int disp34 = piano::kDisp;   // round 34: the dispersion's allpass stages (6, as ever, unless given: the bass needs more to reach its B)
   // Round 33's bridge (inert unless bridgeAlt is set, so every earlier round renders to the bit): the bridge's conductance falling with
   // frequency - a one-pole low pass on the force the bridge moves by, its corner bridgeN33 times the string's fundamental - at the usual
@@ -363,8 +371,23 @@ struct Voice {
       const double fi = f0 * std::pow(2.0, sp.cents / 1200.0);
       int n; double fa; piano::GuideVoice::tune(fi, fs, bestA, la, n, fa, nd);
       n = std::max(n, 3);
-      if (nAcommon < 0) nAcommon = std::clamp(static_cast<int>(std::lround((strikeOverride > 0 ? strikeOverride : piano::strikeAt(k)) * n)), 1, n - 2);
-      st.nA = nAcommon; st.nBf = std::max(1, (n - st.nA) / 2); st.nBb = std::max(1, n - st.nA - st.nBf);
+      const double beta35 = strikeOverride > 0 ? strikeOverride : piano::strikeAt(k);
+      if (nAcommon < 0) nAcommon = std::clamp(static_cast<int>(std::lround(beta35 * (strike35 >= 1 ? fs / fi : n))), 1, n - 2);
+      st.nA = nAcommon; st.hasA = false;
+      if (strike35 >= 2) {   // round 35: the short side to a fraction of a sample, the long side and its tuning fraction shortened by as much
+        const double w = 2 * piano::kPi * fi / fs, want = fs / fi, target = beta35 * want;
+        const double rest = nd * piano::apDelay(bestA, w) + piano::lpDelay(la, w);
+        int nAi = std::max(1, static_cast<int>(std::floor(target - 0.5))); double dA = target - nAi;
+        if (target < 1.5) { nAi = 1; dA = 0; }
+        st.hasA = dA > 0; if (st.hasA) st.fracA.a = (1 - dA) / (1 + dA);
+        const double gotA = nAi + (st.hasA ? piano::apDelay(st.fracA.a, w) : 0.0);
+        double dB = want - rest - gotA; int nB = std::max(2, static_cast<int>(std::floor(dB - 0.5))); double fr = dB - nB;
+        fa = (1 - fr) / (1 + fr);
+        for (int it = 0; it < 4; it++) { const double got = gotA + nB + piano::apDelay(fa, w) + rest; fr += want - got; fa = (1 - fr) / (1 + fr); }
+        st.nA = nAi; n = nAi + nB;
+      }
+      if (i == 0) strikeAt35 = (st.hasA ? st.nA + (1 - st.fracA.a) / (1 + st.fracA.a) : st.nA) * fi / fs;
+      st.nBf = std::max(1, (n - st.nA) / 2); st.nBb = std::max(1, n - st.nA - st.nBf);
       st.A.make(st.nA); st.Bf.make(st.nBf); st.Bb.make(st.nBb);
       st.frac.a = fa; for (auto& d : st.disp) d.a = bestA; st.nDisp = nd; st.lpA = la;
       // The loss filter passes more below the fundamental than at it, so the gain that sets the
@@ -496,7 +519,7 @@ struct Voice {
     const double dt = 1 / fs;
     // The waves arriving at the hammer's point.
     double aIn[3 * 2], bIn[3 * 2];
-    for (std::size_t i = 0; i < u.size(); i++) { aIn[i] = -u[i].A.read(u[i].nA); bIn[i] = u[i].Bb.read(u[i].nBb); }
+    for (std::size_t i = 0; i < u.size(); i++) { const double a0 = u[i].A.read(u[i].nA); aIn[i] = -(u[i].hasA ? u[i].fracA.step(a0) : a0); bIn[i] = u[i].Bb.read(u[i].nBb); }
     double Ftot = 0;
     if (hammerOn && t >= tStrike) {
       // The hammer moves under last sample's force (symplectic Euler); each string's force is then

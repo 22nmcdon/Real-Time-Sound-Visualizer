@@ -4,6 +4,25 @@ This is for a session that has seen none of the earlier conversations. Each roun
 summary is a section of `web/docs/lead-over-bed.md`. This file says where things stand. Where a line is my reading rather than a
 measurement, it says so ("reading"). Numbers come from the scripts named beside them, and each script writes a JSON file you can check.
 
+## 0b. Since round 35 (read this first)
+
+- **Loudness is `piano35/meter35.py` now, not `piano33/measure33.py`'s `loudness`.** The old one summed sones over third octaves and
+  counted a tone at a band's edge nearly twice (a sweep across 2245 Hz moves it 11.4 sone dB). Scripts use the new one by putting it in
+  measure33's place (`M.loudness = meter35.loudness`); `meter35.OLD_LOUDNESS` keeps the old for its null. Round 34's own test of its
+  trims still reads the old meter, as that is what it claimed. Any number from rounds 33 and 34 that is a loudness is on the old meter.
+- **New switches**, off by default, the base to the bit:
+  - **51=2:** round 35's trims (`piano35/tables/vt_s35.txt`), fitted on the base to the string alone (solo 1) on meter35.
+  - **52:** where the hammer strikes: 1 its ratio of the whole loop, rounded; 2 to a fraction of a sample (an allpass on the short
+    side, the long side shortened by as much). From the next note.
+  - **53:** the board's drive evened from 350 Hz, not 1.1 kHz (`piano15.h`'s `SmoothDrive15`). At once.
+  - **Solo 8:** a diagnosis, where each sounding voice is struck, as a fraction of its loop.
+- **The ring's and room's gains by loudness** (meter35): 44 at 0.535, 45 at 1.826 (`piano35/calibrate35.json`).
+- **Found:** round 34's thin treble is its step 6 (trims, +8.9 sone dB in the treble) and step 3 (the bare string 6 dB nearer); C5's
+  string and hammer are even, and the board's per-key drive below 1.1 kHz makes C5 and C#5 quiet.
+- **Open:** the raw string's treble swing from F6 to G#7 (the lead: contact as long as the period there); F#4, F#5 and C#6 at the
+  player (the lead: the listening point's mode weights); the room's balance by register (`piano35/room35.json`).
+- **Tables** from `piano35/tables` are embedded by `make_engine.py` too (`vt_s35`).
+
 ## 0a. Since round 34 (read this first)
 
 - **The base** is 24=2, 28=2, 39=2, 40=2: round 33's bridge and board are in it (the owner's word).

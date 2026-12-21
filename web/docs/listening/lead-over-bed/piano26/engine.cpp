@@ -105,6 +105,8 @@ struct Sw {
   double bite34 = 0;        // round 34, for calibration: rung 2's high band gain from the drive (0: the calibrated default)
   int hammer34 = 0;         // round 34: one smooth hammer law (piano34/hammer34.py, tables hr_s34): contact time, exponent, mass and the felt's hysteresis smooth across the keyboard, the table what plays (no topHard, topLight, round 29's splice or relevel); from the next note
   int tuning34 = 0;         // round 34, the bass's tuning: 1 the dispersion reaching its B (more allpass stages in the bass, 6 at C3 to 24 at A0); 2 that and the stretch tuners use (octaves matched 6:3 below C3, 4:2 from C3 to C4, on the strings' own B); 3 that and the unisons' detuning from the research (0.3 to 2 cents a key); from the next note
+  int drive35 = 0;          // round 35: the board's drive evened along the bridge from 350 Hz, not 1.1 kHz (piano15.h's SmoothDrive15); at once
+  int strike35 = 0;         // round 35: where the hammer meets the string - 1 its ratio of the whole loop (the dispersion and the loss filter's delay counted), rounded; 2 to a fraction of a sample, the tuning kept (piano2.h); from the next note
   int tables34 = 0;         // round 34: the trims and the voicing from smooth design curves fitted on round 34's structure (piano34/tables34.py: vt_s34, tone_s34), piano4's per-key trim off; from the next note
   int bridge33 = 0;         // round 33: the bridge (piano2.h's bridgeAlt) - its conductance falling with frequency, the same law at every key in place of round 10's bass share, each string's horizontal polarisation on its other direction; 1, 2, 3 the prompt stage at that many times the usual coupling; the coupling at once on sounding voices, the polarisations from the next note
   int ear = 0;              // round 33: which listening point is heard - 0 the one the engine was made at, 1 the other (player and audience swapped), crossfaded over 0.3 s; at once, notes sounding
@@ -257,10 +259,10 @@ Gen engineRun(Ctl* ctl) {
   std::map<int, int> keyAs23; if (has("keyas23=")) { std::stringstream ss(named("keyas23=")); std::string t; while (std::getline(ss, t, ',')) { const auto c = t.find(':'); keyAs23[std::atoi(t.substr(0, c).c_str())] = std::atoi(t.substr(c + 1).c_str()); } }
   auto setK = [&](int k) { const auto it = keyAs23.find(k); return it == keyAs23.end() ? k : it->second; };
   // The trim at a velocity: linear between 40, 80 and 110, held beyond them.
-  const auto vtS34 = table("vt_", "s34");   // Round 34: the smooth trims
+  const auto vtS34 = table("vt_", "s34"), vtS35 = table("vt_", "s35");   // Round 34: the smooth trims; round 35's, fitted on the base to the string's own loudness
   auto trimDb34 = [&](int k) { return SW.tables34 ? 0.0 : piano4::trimDb(k); };   // Round 34: piano4's per-key trim, off with the smooth tables
   auto trimAt = [&](int key, int vel) {
-    const auto& VT = SW.tables34 ? vtS34 : SW.trims == 2 ? vtSm : SW.trims == 3 ? vtRe : vt;   // Round 26 (round 34: the smooth trims)
+    const auto& VT = SW.tables34 == 2 ? vtS35 : SW.tables34 ? vtS34 : SW.trims == 2 ? vtSm : SW.trims == 3 ? vtRe : vt;   // Round 26 (round 34: the smooth trims; round 35: 51=2, fitted on the base)
     auto one = [&](int kk) { const auto it = VT.find(kk); if (it == VT.end()) return 0.0; const auto& t = it->second;
       if (vel <= 40) return t[0]; if (vel >= 110) return t[2];
       return vel <= 80 ? t[0] + (t[1] - t[0]) * (vel - 40) / 40.0 : t[1] + (t[2] - t[1]) * (vel - 80) / 30.0; };
@@ -588,6 +590,7 @@ Gen engineRun(Ctl* ctl) {
     // "noise6": the key and damper noise 6 dB over round 11's quarter, to hear what the switch does (the update's ladder).
     if (noise) { v.noiseScale = has("noise12") ? 1.0 : has("noise6") ? 0.5 : 0.25; v.noPhantom = true; }   // "noise12": 12 dB over
     if (stretch) v.tuneCents = piano6::stretchCents(key);
+    v.strike35 = SW.strike35;   // Round 35: where the hammer meets the string (piano2.h)
     if (SW.tuning34 >= 1) v.disp34 = 6 + static_cast<int>(std::lround(18 * std::clamp((48.0 - key) / 27.0, 0.0, 1.0)));   // Round 34: the bass's stages
     if (SW.tuning34 >= 2 && key < 60) v.tuneCents = st34[key];   // Round 34: the stretch tuners use
     if (SW.tuning34 >= 3) v.unisonWide = true;   // Round 34: the unisons as the research has them
@@ -798,6 +801,7 @@ Gen engineRun(Ctl* ctl) {
   const auto t0 = std::chrono::steady_clock::now();
   for (long i = 0; ; i++) {
     if (i == ctl->until) { co_yield 0; apply26(); if (SW.listener34 != listenerAt34) listener34(SW.listener34); if (SW.bite34 > 0) bite34G = SW.bite34;   // Round 34: the listener and the board
+    sd.lower35(SW.drive35 != 0);   // Round 35: the board's drive evened from 350 Hz (piano15.h)
  piano::dampedTop = SW.dampers34 ? 92 : 89;   // Round 34: the dampers' edge
  for (auto& l : live) { l.v->bridgeAlt = SW.bridge33 != 0; l.v->bridgeK = SW.bridge33 > 0 ? SW.bridge33 : 1; }   // Round 33: the bridge, sounding voices too (its polarisations from the next note)
 
@@ -1104,6 +1108,7 @@ Gen engineRun(Ctl* ctl) {
     }
     if (SW.solo == 6) { M = voice33; S = 0; }   // Round 33: the voices' raw bridge force
     if (SW.solo == 7) { M = hammer34; S = 0; }   // Round 34: the hammers' force
+    if (SW.solo == 8) { M = 0; for (auto& l : live) M += l.v->strikeAt35 / 0.004; S = 0; }   // Round 35: where each sounding voice is struck (a diagnosis; one voice, the fraction itself)
     ctl->out[static_cast<std::size_t>(i - ctl->from) * 2] = static_cast<float>((M + S) * 0.004);
     ctl->out[static_cast<std::size_t>(i - ctl->from) * 2 + 1] = static_cast<float>((M - S) * 0.004);
   }

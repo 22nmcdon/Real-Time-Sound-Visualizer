@@ -200,7 +200,7 @@ def round30():
     # its null: the same check of a page with an old switch, or an old pair, put back must fail.
     import re
     # (Round 33's lists since round 33: the bridge and the board, and the keys whose figures they are for - C5's, A2's, A3's and C4's.)
-    ROUND = {"ladder34", "solo", "point"}; KEYS32 = {71, 72, 73, 74, 44, 45, 46, 56, 57, 59, 60}   # round 34's ladder; the trill pairs as round 33's KEYS32 = {71, 72, 73, 74, 44, 45, 46, 56, 57, 59, 60}
+    ROUND = {"ringroom35", "dampers35", "listener35", "hammer35", "tuning35", "trims35", "strike35", "drive35", "solo", "point"}; KEYS32 = {71, 72, 73, 74, 44, 45, 46, 56, 57, 59, 60}   # round 35: each step a card; the trill pairs as round 33's
     def offered(pg): return set(re.findall(r'\{k:"(\w+)"', pg[pg.index("const SW = ["):pg.index("];", pg.index("const SW = ["))]))
     def pairs(pg): return {int(k) for v in re.findall(r'<option value="(\d+,\d+)"', pg[pg.index('id="trpair"'):pg.index("</select>", pg.index('id="trpair"'))]) for k in v.split(",")}
     BASE_LINE = "const BASE_SW = [[24, 2], [28, 2], [39, 2], [40, 2]];"   # round 34: the owner took round 33's bridge and board into the base
@@ -375,9 +375,13 @@ def point(url):
                 check("page: C8 plays from the computer's keys and the screen's", high, "keys %s, screen %s" % (ons(r["highKey"]), ons(r["screen108"])))
                 check("page: changing the listening point with a key held changes the ear, starts no engine, lets go of nothing", live, json.dumps(pc))
                 # (Round 33 pressed its bridge and board cards here; since round 34 they are the base, and the page's switch is round 34's ladder.)
-                ls = r.get("liveSwitches", []); want = {(44, 0.7), (45, 1.84), (46, 1), (47, 2), (49, 1), (50, 3), (51, 1)}
-                okl = len(ls) == 1 and want <= {(x["id"], x["value"]) for x in ls[0] if x["type"] == "switch"} and not any(x["type"] in ("engine", "off") for x in ls[0])
-                check("page: round 34's ladder, pressed with a key held, sends its switches, no engine started, nothing let go", okl, json.dumps(ls)[:300])
+                # Round 35: each card pressed in turn, the key held; each sends its own switches and only those (so the cards act alone).
+                ls = r.get("liveSwitches", []); want = [{(44, 0.535), (45, 1.826)}, {(51, 2)}, {(52, 2)}, {(53, 1)}]
+                got = [{(x["id"], x["value"]) for x in m if x["type"] == "switch"} for m in ls]
+                okl = len(ls) == 4 and got == want and not any(x["type"] in ("engine", "off") for m in ls for x in m)
+                check("page: round 35's cards, each pressed with a key held, send their own switches and no other, no engine started, nothing let go", okl, json.dumps(ls)[:300])
+                okn = not (len(ls) == 4 and [g | {(46, 1)} for g in got] == want)
+                check("page cards' null: a card that also sent the dampers' switch would fail it", okn, "the same comparison with (46, 1) added to each")
             else:
                 check("page null: round 32's page reaches neither end", not low and not high, "low %s, high %s" % (low, high))
                 check("page null: round 32's page starts a new engine at a point change", not live and any(x["type"] == "engine" for x in pc), json.dumps(pc)[:200])
@@ -478,6 +482,56 @@ def round34():
     check("round 34: the smooth tables even the keyboard's loudness (spread under 0.7 of the base's)", sn < 0.7 * sb, "%.1f against %.1f" % (sn, sb))
     check("round 34 null: the same structure with the base's tables does not", not so < 0.7 * sb, "%.1f against %.1f" % (so, sb))
 
+def round35():
+    """Round 35, each with its null (piano35/README.md):
+      - meter35 (the loudness meter that spreads a tone over ERB-spaced filters): 1 kHz at 40 dB is 1 sone and at 50 near 2; a tone
+        swept across the 2 kHz band's edge moves it under 0.5 sone dB, and measure33's band-summed meter over 4 (the old fault, read
+        as the null); 10 dB louder reads 7 to 11 louder; a unison reads as one tone;
+      - the strike point (52=2): solo 8 reads D#6, G6 and D7 struck within 1 per cent of their strike ratio; null, 52=0 more than 20
+        per cent off at each; and the tuning kept: at a soft strike (v20) each pitch within 0.2 cents of 52=0's; null, the pitch
+        reader finds 5 cents put into a sine;
+      - the board's drive from 350 Hz (53): C5's and C#5's string at the player (solo 1, round 35's trims), off a cubic over C4 to C6
+        on meter35, within 4 dB; null, without it either is more than 6 dB under;
+      - round 35's trims (51=2): the string alone's loudness spread over the keyboard at v80 (every other key, meter35) under 0.6 of
+        the base's tables'; null, the base's tables against themselves are not;
+      - the ring by loudness (44=0.535): the ring alone (solo 4) within 2 sone dB of the base's on both of calibrate35's fixtures;
+        null, round 34's gain set by RMS (0.70) more than 2.5 off on one."""
+    sys.path.insert(0, os.path.join(LOB, "piano33")); sys.path.insert(0, os.path.join(LOB, "piano35"))
+    import measure33 as M, meter35 as N, strike35 as S
+    r = N.nulls()
+    check("round 35: meter35 reads 1 kHz at 40 dB as 1 sone and at 50 dB near 2", abs(r["1k40"] - 1) < 1e-6 and 1.7 < r["1k50"] < 2.3, "%.2f, %.2f" % (r["1k40"], r["1k50"]))
+    check("round 35: a tone swept across a band's edge moves meter35 under 0.5 sone dB", r["sweep_new_span"] < 0.5, "%.2f" % r["sweep_new_span"])
+    check("round 35 null: measure33's band-summed meter moves over 4 on the same sweep (the fault)", r["sweep_old_span"] > 4, "%.2f" % r["sweep_old_span"])
+    check("round 35: meter35 reads 10 dB louder as 7 to 11 sone dB louder", 7 < r["10dB"] < 11, "%+.1f" % r["10dB"])
+    check("round 35: meter35 reads a three-tone unison as one tone of its power", abs(r["unison"]) < 0.5, "%+.2f" % r["unison"])
+    B = "24=2,28=2,39=2,40=2"
+    at = lambda k, sw: float(np.median(M.run(M.MODEL, ["0.1 0.5 %d 80\n" % k], 0.3, sw + ",15=8")[int(0.15 * M.FS):int(0.25 * M.FS), 0]))
+    for k in (87, 91, 98):
+        beta = 0.122 - 0.05 * (k - 21) / 87; e2, e0 = at(k, B + ",52=2") / beta - 1, at(k, B) / beta - 1
+        check("round 35: with 52=2 %s is struck within 1 per cent of its ratio" % M.nm(k), abs(e2) < 0.01, "%+.1f%%" % (100 * e2))
+        check("round 35 null: as the base strikes it, %s is more than 20 per cent off" % M.nm(k), abs(e0) > 0.2, "%+.0f%%" % (100 * e0))
+        pc = lambda s: S.pitch(M.run(M.MODEL, ["0.1 1.2 %d 20\n" % k], 1.3, B + ",52=%d,15=6" % s).mean(1), M.hz(k))
+        c = 1200 * np.log2(pc(2) / pc(0))
+        check("round 35: 52=2 keeps %s's tuning (v20, within 0.2 cents)" % M.nm(k), abs(c) < 0.2, "%+.2f cents" % c)
+    t = np.arange(int(1.3 * M.FS)) / M.FS; c5 = 1200 * np.log2(S.pitch(np.sin(2 * np.pi * 1000 * 2 ** (5 / 1200) * t), 1000.0) / 1000)
+    check("round 35 null: the pitch reader finds 5 cents put into a sine", abs(c5 - 5) < 0.2, "%+.2f cents" % c5)
+    M.loudness = N.loudness
+    KK = list(range(60, 85)); X = (np.array(KK) - 72) / 12
+    def res(sw):
+        L = np.array([M.sone_db(M.loudness(M.run(M.MODEL, ["0.1 1.0 %d 80\n" % k], 1.2, sw))) for k in KK]); r_ = L - np.polyval(np.polyfit(X, L, 3), X); return r_[12], r_[13]
+    a1, b1 = res(B + ",51=2,53=1,15=1"); a0, b0 = res(B + ",51=2,15=1")
+    check("round 35: with the board's drive from 350 Hz, C5 and C#5 at the player are within 4 dB of their neighbours' line", abs(a1) < 4 and abs(b1) < 4, "C5 %+.1f, C#5 %+.1f" % (a1, b1))
+    check("round 35 null: without it, C5 or C#5 is more than 6 dB under", min(a0, b0) < -6, "C5 %+.1f, C#5 %+.1f" % (a0, b0))
+    spread = lambda sw: float(np.std([M.sone_db(M.loudness(M.run(M.MODEL, ["0.1 1.0 %d 80\n" % k], 1.2, sw))) for k in range(21, 109, 2)]))
+    s2, s0 = spread(B + ",51=2,15=1"), spread(B + ",15=1")
+    check("round 35: its trims even the string's loudness over the keyboard (spread under 0.6 of the base's tables')", s2 < 0.6 * s0, "%.1f against %.1f" % (s2, s0))
+    check("round 35 null: the base's tables against themselves do not", not s0 < 0.6 * s0, "%.1f" % s0)
+    import calibrate35 as CAL   # its fixtures and its loudness over the whole clip, as the gains were set
+    ring = lambda fx, sw: CAL.loud(CAL.FIX[fx][0], CAL.FIX[fx][1], sw + ",15=4"); FX = CAL.FIX
+    d_new = {fx: ring(fx, B + ",44=0.535") - ring(fx, B) for fx in FX}; d_old = {fx: ring(fx, B + ",44=0.70") - ring(fx, B) for fx in FX}
+    check("round 35: the ring from the board at 0.535 is within 2 sone dB of the base's on both fixtures", all(abs(v) < 2 for v in d_new.values()), json.dumps({k: round(v, 2) for k, v in d_new.items()}))
+    check("round 35 null: round 34's gain, set by RMS, is more than 2.5 off on one", any(abs(v) > 2.5 for v in d_old.values()), json.dumps({k: round(v, 2) for k, v in d_old.items()}))
+
 def cost(url):
     heavy = [[0, 1], [3, 1], [11, 0.501]]
     runs = [{"voices": 0, "seconds": 30, "label": "idle"}] + [{"voices": v, "seconds": 30, "label": "base"} for v in (8, 16, 32)] + [
@@ -496,7 +550,7 @@ def cost(url):
 
 def main():
     url = serve()
-    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); round30(); round31(); round32(); parity(url); headroom(url); point(url); round33(); round34(); RESULTS["_cost"] = cost(url)
+    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); round30(); round31(); round32(); parity(url); headroom(url); point(url); round33(); round34(); round35(); RESULTS["_cost"] = cost(url)
     json.dump(RESULTS, open(os.path.join(HERE, "test26.json"), "w"), indent=1, default=float)
     print("%d checks, %d failed" % (len([k for k in RESULTS if not k.startswith("_")]), len(FAILS)))
     sys.exit(1 if FAILS else 0)

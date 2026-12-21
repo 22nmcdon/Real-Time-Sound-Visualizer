@@ -17,9 +17,16 @@ using piano::kPi;
 struct SmoothDrive15 {
   piano9::PlateDrive* plate = nullptr; std::vector<double> a, m; double sumX = 0, sumLow = 0;
   static inline std::size_t use34 = static_cast<std::size_t>(-1);   // round 34: the board's modes run, the lowest first (all unless set; the cheaper board)
+  // Round 35 (switch 53): the drive evened from 350 Hz, not lo - the board's modes between them driven by each key's own point made
+  // the string at the player swing 6 to 9 dB between neighbours there (C5 and C#5 quiet; piano35/after35.py). The crossfade's weights
+  // for both are made here and one is chosen at once; the modes' state is kept, so the change is heard as a change of colour, no cut.
+  std::vector<double> aBase, aLow35; bool low35 = false;
   void make(piano9::PlateDrive& p, const piano4::Board4& bd, double lo = 1100, double hi = 3000, bool band = false) {
     piano13::SmoothDrive s; s.make(p, bd, lo, hi, band); plate = &p; a = s.a; m = s.m;
+    aBase = a; aLow35.assign(a.size(), 0.0); const double lo35 = std::min(lo, 350.0);
+    for (std::size_t i = 0; i < a.size(); i++) aLow35[i] = std::clamp(std::log(bd.m.f[i] / lo35) / std::log(hi / lo35), 0.0, 1.0);   // piano13's law from 350 Hz
   }
+  void lower35(bool on) { if (on == low35 || aBase.empty()) return; low35 = on; a = on ? aLow35 : aBase; }
   void add(int key, double x) { plate->add(key, x); sumX += x; }
   void addLow(double x) { sumLow += x; }
   void step(piano4::Board4& bd, double& L, double& R) {
