@@ -2056,8 +2056,21 @@ with open(os.path.join(BUILD, "keyboard_key_null.txt"), "w") as f: f.write(dict(
 kkn = subprocess.run([gate_core, os.path.join(BUILD, "keyboard_key_null.txt")], check=True, capture_output=True, text=True).stdout
 check("null: a core whose Key is its gate, nought the moment the keys are up, is not the page's",
       kdiff(kkn, kslice(kjs, next(k for k, (n, _) in enumerate(kruns) if n == "key-release"))) is not None)
-check("the dyad sets an interval wider than an octave, and clamps the pitch at both ends",
-      has(kout("dyad"), "set octaves 2 ") and has(kout("dyad-edges"), "set freq 4000 ") and has(kout("dyad-edges"), "set freq 30 "))
+# Until 21 Dec this asked for the pitch clamped to the Frequency knob's 30 and 4000 Hz at
+# both ends, which put A0 151 cents sharp; since the review's A1 (the owner's, approved 21
+# Dec) a Dyad or Mono note is played at its own pitch, past the knob's range at both ends.
+def own_pitches(text):
+    """Every pitch the run sets, each a MIDI note's own to a part in a billion, and at least one past
+    the knob's range at each end."""
+    hz = [float(m) for m in re.findall(r"set freq ([0-9.eE+-]+) ", text)]
+    note = lambda f: 69 + 12 * math.log2(f / 440)
+    return (bool(hz) and all(abs(note(f) - round(note(f))) < 1e-9 for f in hz)
+            and max(hz) > 4000 and min(hz) < 30), hz
+pitched, edge_hz = own_pitches(kout("dyad-edges"))
+check("the dyad sets an interval wider than an octave, and plays a note past the Frequency knob's range at both ends at its own pitch",
+      has(kout("dyad"), "set octaves 2 ") and pitched, str(sorted(set(edge_hz))))
+check("null: the knob's clamp at both ends, 4000 and 30 Hz, is not that",
+      not own_pitches("set freq 4000 0 :: set freq 30 0 :: set freq 261.62556530059862 0 ")[0])
 check("a chord leaves notes heard and not drawn, by every rule",
       all(r in kout("poly-rules") for r in ("/u+", "/x+", "/y")) and "/xy " in kout("poly-one"))
 check("past eight held notes the oldest stops sounding", "poly 8 2 11" in kout("poly-many"))
@@ -2167,7 +2180,11 @@ check("a random walk picks only what is held, and is not the order up",
       set(st["current"][-1] for st in R) <= {57, 60, 64, 69, 72, 76, 81} and len(set(st["current"][-1] for st in R)) >= 5
       and [st["current"][-1] for st in R[:4]] != [57, 60, 64, 69], str([st["current"][-1] for st in R[:8]]))
 knull("arp-gather", "at 1008", "at 1030", "the second key landing after the chord was gathered")
-knull("arp-tempo", "bpm 90", "bpm 91", "a tempo a beat a minute faster under the arpeggio")
+# Until 21 Dec the null moved 90 to 91, which the old count from the first key threw far off; with
+# the step rebased where it stands (the review's A1, approved 21 Dec) a beat a minute moves this
+# run's five steps after the change by 6 ms in all, never across its 10 ms ticks, so 91 passed for
+# 90. Ten beats changes 35 of its lines.
+knull("arp-tempo", "bpm 90", "bpm 100", "a tempo ten beats a minute faster under the arpeggio")
 knull("arp-patterns", "arp down 1/8 2", "arp up 1/8 2", "up where it said down")
 knull("poly-outer", "on 67 80", "on 67 81", "a chord with one velocity a step harder")
 knull("split", "layers split", "layers layer", "a layer where there was a split")
