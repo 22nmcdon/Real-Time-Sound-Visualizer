@@ -82,6 +82,9 @@ EXPORT(setSwitch) void setSwitch(int id, double v) {
     case 51: s.tables34 = i; break;
     case 52: s.strike35 = i; break;
     case 53: s.drive35 = i; break;
+    case 54: s.floor36 = v; break;
+    case 56: piano2::Voice::react36 = v; break;   // round 36: the bridge's reactive part, times its real part at f0 (0 off), from the next note
+    case 55: piano2::Voice::detune36 = v; break;   // round 36, a diagnosis: the unisons' mistuning times this (1 unless given), from the next note
     case 47: s.listener34 = i; break;      case 48: s.bite34 = v; break;
     case 41: piano2::Voice::bridgeN33 = v > 0 ? v : 3.0; break;   // round 33, a diagnosis: the new bridge's corner, times the fundamental (3 unless given), from the next note
     default: break;

@@ -2244,3 +2244,15 @@ The low notes' knock was measured, not tuned, as the owner asked.
   board through its own point on the bridge below 1.1 kHz; evening the drive from 350 Hz (a switch) brings them within 3.
 - **The hammer struck the treble's strings in the wrong place**: the strike point was a fraction of the loop's whole samples, not of
   the string (G6 struck 60 per cent nearer the end than meant). A switch places it exactly, the tuning kept.
+
+## Round 36 of the piano
+
+21 Dec. Nothing under `core/` or `web/scope.html` moved. The write-up is `web/docs/listening/lead-over-bed/piano36/README.md`.
+
+- **The ring on B4 and C5** is the board's least-damped modes (593 Hz at 1.0 per cent loss, 536 Hz at 1.2), rung in the attack; the
+  same pattern runs to B5. A floor on the board's loss (a switch), each mode's power kept, takes it 16 to 17 dB down against the keys'
+  own notes, and the treble is no duller.
+- **The phasey pedalled tail** is the unisons: each note's strings beat, and each ear hears the beats through its own board. The
+  model's bridge couples the strings but, nearly resistive, cannot hold them together (Weinreich); a bridge given a reactive part (a
+  switch) all but stills the tail, at the cost of the prompt drop and a longer sustain. The unisons closer are the plain alternative.
+- **The page** has Hold, a latch for building chords key by key, and chord figures across the registers.

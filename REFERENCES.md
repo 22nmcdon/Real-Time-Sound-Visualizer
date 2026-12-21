@@ -635,6 +635,15 @@ Round 35 (21 Dec; `web/docs/listening/lead-over-bed/piano35/`):
   dispersion and loss filter included, which is what switch 52 restores; and the first-order allpass for its fraction of a sample, as
   the string's tuning already used.
 
+
+Round 36 (21 Dec; `web/docs/listening/lead-over-bed/piano36/`):
+
+- **Gabriel Weinreich**, "Coupled piano strings" (above): that the imaginary part of the bridge's admittance, not its real part, holds a
+  unison's normal modes together where it exceeds the mistuning - the reason round 33's nearly resistive bridge let the unisons beat
+  freely into the pedalled tail, and the design of switch 56's reactive bridge (a passive mass-spring-dashpot, resonant at 3 f0).
+- **Kerem Ege, Xavier Boutillon and Marc Rébillat** (above): the 1 to 3 per cent spread of the board's loss factor that the model draws
+  from, whose bottom the ring on B4 and C5 was found at; switch 54 floors it.
+
 ## The screen as memory; scanned synthesis; wave terrain
 
 - **Bill Verplank, Max Mathews and Robert Shaw**, "Scanned Synthesis", ICMC 2000, and **Verplank and

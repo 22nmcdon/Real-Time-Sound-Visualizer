@@ -67,6 +67,7 @@ struct Sw {
   double bite34 = 0;        // round 34, for calibration: rung 2's high band gain from the drive (0: the calibrated default)
   int hammer34 = 0;         // round 34: one smooth hammer law (piano34/hammer34.py, tables hr_s34): contact time, exponent, mass and the felt's hysteresis smooth across the keyboard, the table what plays (no topHard, topLight, round 29's splice or relevel); from the next note
   int tuning34 = 0;         // round 34, the bass's tuning: 1 the dispersion reaching its B (more allpass stages in the bass, 6 at C3 to 24 at A0); 2 that and the stretch tuners use (octaves matched 6:3 below C3, 4:2 from C3 to C4, on the strings' own B); 3 that and the unisons' detuning from the research (0.3 to 2 cents a key); from the next note
+  double floor36 = 0;       // round 36: a floor on the board's loss factor, per cent (0 off), each mode under it given it with its power kept; at once
   int drive35 = 0;          // round 35: the board's drive evened along the bridge from 350 Hz, not 1.1 kHz (piano15.h's SmoothDrive15); at once
   int strike35 = 0;         // round 35: where the hammer meets the string - 1 its ratio of the whole loop (the dispersion and the loss filter's delay counted), rounded; 2 to a fraction of a sample, the tuning kept (piano2.h); from the next note
   int tables34 = 0;         // round 34: the trims and the voicing from smooth design curves fitted on round 34's structure (piano34/tables34.py: vt_s34, tone_s34), piano4's per-key trim off; from the next note
@@ -572,6 +573,18 @@ for mic, nmx in (("playerR", "Pl"), ("audR", "Au")):
     for r in ("1", "2"):
         L = F31[mic]["rungs"][r]; code31.append("static const double f31%s%s[][3] = { %s }; static const int n31%s%s = %d;" % (nmx, r, ", ".join("{ %.4f, %.2f, %.3f }" % tuple(x) for x in L), nmx, r, len(L)))
 assert s.count("@@FILL31@@") == 1; s = s.replace("@@FILL31@@", "\n".join(code31))
+# --- Round 36 (switch 54): a floor on the board's loss factor. The board's modes draw their loss from 1 to 3 per cent (Ege, Boutillon
+# and Rebillat's spread; piano9.h), and the least damped ring on after the attack of whatever plays near them: round 36's map
+# (piano36/ringmap36.py) found the strongest ring from C5 to B5 on the modes at 536, 593, 652 and 739 Hz, at 1.0 to 1.3 per cent. A mode
+# under the floor (the value, per cent; 0 off) is given the floor, with its output gains scaled so its power is kept (round 29's way),
+# so it rings shorter and no quieter - the treble's level and balance kept. Composed with rounds 29 and 33's scales; at once.
+rep("  auto applyLoss29 = [&](double X) {", """  // Round 36: the loss floor's factor on mode i's loss (1 if it is over the floor or the floor is off).
+  int floor36at = 0; double floor36was = 0;
+  auto floor36f = [&](std::size_t i) { if (SW.floor36 <= 0) return 1.0; const double eta = -std::log(r29[i]) * fs / (3.14159265358979323846 * board.m.f[i]); return eta > 0 ? std::max(1.0, SW.floor36 / 100 / eta) : 1.0; };
+  auto applyLoss29 = [&](double X) {""")
+rep("const double sc29 = 1 + (X - 1) * w, sc = sc29 *", "const double sc29 = (1 + (X - 1) * w) * floor36f(i), sc = sc29 *")
+rep("    loss29 = X; low33at = SW.boardLow33; };", "    loss29 = X; low33at = SW.boardLow33; floor36was = SW.floor36; (void)floor36at; };")
+rep("if (SW.boardLoss != loss29 || SW.boardLow33 != low33at) applyLoss29(SW.boardLoss);", "if (SW.boardLoss != loss29 || SW.boardLow33 != low33at || SW.floor36 != floor36was) applyLoss29(SW.boardLoss); /* Round 36: and the loss floor */")
 open(os.path.join(HERE, "engine.cpp"), "w").write(s)
 inc = []
 for t in TABLES:

@@ -342,11 +342,11 @@
  },
  "the page offers no switch outside this round's list": {
   "ok": true,
-  "detail": "offered ['dampers35', 'drive35', 'hammer35', 'listener35', 'point', 'ringroom35', 'solo', 'strike35', 'trims35', 'tuning35']"
+  "detail": "offered ['bridge36', 'floor36', 'point', 'solo', 'unisons36']"
  },
  "switch-list check's null: a page with an old switch put back fails it": {
   "ok": true,
-  "detail": "offered ['dampers35', 'drive35', 'ham29', 'hammer35', 'listener35', 'point', 'ringroom35', 'solo', 'strike35', 'trims35', 'tuning35']"
+  "detail": "offered ['bridge36', 'floor36', 'ham29', 'point', 'solo', 'unisons36']"
  },
  "the trill pairs are this round's keys": {
   "ok": true,
@@ -720,13 +720,25 @@
   "ok": true,
   "detail": "[{\"type\": \"switch\", \"id\": 38, \"value\": 1}]"
  },
- "page: round 35's cards, each pressed with a key held, send their own switches and no other, no engine started, nothing let go": {
+ "page: round 36's cards, each pressed with a key held, send their own switches and no other, no engine started, nothing let go": {
   "ok": true,
-  "detail": "[[{\"type\": \"switch\", \"id\": 44, \"value\": 0.535}, {\"type\": \"switch\", \"id\": 45, \"value\": 1.826}], [{\"type\": \"switch\", \"id\": 51, \"value\": 2}], [{\"type\": \"switch\", \"id\": 52, \"value\": 2}], [{\"type\": \"switch\", \"id\": 53, \"value\": 1}]]"
+  "detail": "[[{\"type\": \"switch\", \"id\": 54, \"value\": 2}], [{\"type\": \"switch\", \"id\": 55, \"value\": 0.5}], [{\"type\": \"switch\", \"id\": 56, \"value\": 1}]]"
  },
  "page cards' null: a card that also sent the dampers' switch would fail it": {
   "ok": true,
   "detail": "the same comparison with (46, 1) added to each"
+ },
+ "page: Hold latches a letter past its key-up, lets it go when pressed again, and lets the rest go with Hold": {
+  "ok": true,
+  "detail": "[[{\"type\": \"on\", \"key\": 62, \"vel\": 80}], [{\"type\": \"off\", \"key\": 62}], [{\"type\": \"off\", \"key\": 64}]]"
+ },
+ "Hold check's null: a key released at key-up, as without Hold, would fail it": {
+  "ok": true,
+  "detail": "the same with an off added"
+ },
+ "page: the chord figure puts the pedal down and plays its four keys at 110": {
+  "ok": true,
+  "detail": "[{\"type\": \"pedal\", \"value\": 1}, {\"type\": \"on\", \"key\": 60, \"vel\": 110}, {\"type\": \"on\", \"key\": 64, \"vel\": 110}, {\"type\": \"on\", \"key\": 67, \"vel\": 110}, {\"type\": \"on\", \"key\": 72, \"vel\": 110}]"
  },
  "page null: round 32's page reaches neither end": {
   "ok": true,
@@ -813,10 +825,10 @@
   ]
  },
  "_round33_native_cost": {
-  "base idle": 32.493215357896446,
-  "base 16": 56.221096678947156,
-  "candidate idle": 35.73881182104933,
-  "candidate 16": 60.40045218420633
+  "base idle": 37.00029305263055,
+  "base 16": 56.637161942106964,
+  "candidate idle": 35.54816823684153,
+  "candidate 16": 59.9167736578932
  },
  "round 34: the ring from the board barely changes with the listening point": {
   "ok": true,
@@ -836,11 +848,11 @@
  },
  "round 34: the cheaper board idles under 0.8 of the base's native cost": {
   "ok": true,
-  "detail": "27.5% against 43.5%"
+  "detail": "25.6% against 36.1%"
  },
  "round 34 null: one listener without the modes cut does not": {
   "ok": true,
-  "detail": "40.2% against 43.5%"
+  "detail": "35.0% against 36.1%"
  },
  "round 34: the hammer law steps by at most 15 per cent between neighbours": {
   "ok": true,
@@ -958,90 +970,130 @@
   "ok": true,
   "detail": "{\"pedalled D2-D3-D4\": 0.77, \"a C4-C5 figure\": 3.32}"
  },
+ "round 36: the ring map's reading finds no line within 40 dB of a pure tone": {
+  "ok": true,
+  "detail": "-48 dB"
+ },
+ "round 36: the loss floor at 2 per cent takes C5's ring at 593 Hz 10 dB down against C5's own note": {
+  "ok": true,
+  "detail": "-36.0 -> -52.7 dB"
+ },
+ "round 36 null: the base against itself does not": {
+  "ok": true,
+  "detail": "-36.0"
+ },
+ "round 36: the loss floor leaves the treble no duller (2-8 kHz within 1 dB, centroid within 3 per cent)": {
+  "ok": true,
+  "detail": "share -6.89 -> -7.35 dB, centroid 1.044 -> 1.035"
+ },
+ "round 36 null: the base made duller on purpose is more than 1 dB down": {
+  "ok": true,
+  "detail": "share -6.89 -> -8.25 dB"
+ },
+ "round 36: the reactive bridge (x3) halves the pedalled chord's moving tail, mono and between the ears": {
+  "ok": true,
+  "detail": "mono 0.47 -> 0.04, side 1.46 -> 0.18"
+ },
+ "round 36 null: a moving comb on the base's tail reads over three times it, and the base does not halve itself": {
+  "ok": true,
+  "detail": "comb 4.36 against 0.47"
+ },
+ "round 36: the unisons closer take the tail's movement between the ears under 0.8 of the base's": {
+  "ok": true,
+  "detail": "1.46 -> 0.96"
+ },
+ "round 36 null: twice the spread does not": {
+  "ok": true,
+  "detail": "2.92"
+ },
+ "round 36: the reactive bridge keeps A2, A3, E4 and C5 within 3 cents of their pitch, early and late": {
+  "ok": true,
+  "detail": "largest 2.38 cents"
+ },
  "no underrun while playing: 0 voices, idle": {
   "ok": true,
-  "detail": "load 38%, 0 underruns in 30.0 s"
+  "detail": "load 46%, 0 underruns in 30.1 s"
  },
  "no underrun while playing: 8 voices, base": {
   "ok": false,
-  "detail": "load 48%, 4 underruns in 30.1 s"
+  "detail": "load 60%, 29 underruns in 30.3 s"
  },
  "no underrun while playing: 16 voices, base": {
-  "ok": true,
-  "detail": "load 62%, 0 underruns in 30.0 s"
+  "ok": false,
+  "detail": "load 73%, 89 underruns in 30.9 s"
  },
  "over the default (reported, not held): 32 voices, base": {
   "ok": true,
-  "detail": "load 80%, 2 underruns in 30.1 s"
+  "detail": "load 83%, 245 underruns in 32.5 s"
  },
  "no underrun while playing: 16 voices, heaviest (new thump, knock at the published time, every onset -6)": {
-  "ok": true,
-  "detail": "load 63%, 0 underruns in 30.1 s"
+  "ok": false,
+  "detail": "load 70%, 149 underruns in 31.5 s"
  },
  "over the default (reported, not held): 32 voices, heaviest (new thump, knock at the published time, every onset -6)": {
   "ok": true,
-  "detail": "load 85%, 46 underruns in 30.5 s"
+  "detail": "load 84%, 338 underruns in 33.4 s"
  },
  "cost null: a stalled thread is counted": {
   "ok": true,
-  "detail": "48 underruns (must be some)"
+  "detail": "45 underruns (must be some)"
  },
  "_cost": [
   {
    "voices": 0,
    "label": "idle",
-   "load_percent": 37.8997708252709,
+   "load_percent": 45.619724143769346,
    "underruns": 0,
    "underrun_s": 0.0,
-   "seconds": 30.0357
+   "seconds": 30.050200000000004
   },
   {
    "voices": 8,
    "label": "base",
-   "load_percent": 47.72787778904666,
-   "underruns": 4,
-   "underrun_s": 0.040000000000000036,
-   "seconds": 30.0902
+   "load_percent": 60.45441576086956,
+   "underruns": 29,
+   "underrun_s": 0.29000000000000004,
+   "seconds": 30.337300000000003
   },
   {
    "voices": 16,
    "label": "base",
-   "load_percent": 61.69605978260869,
-   "underruns": 0,
-   "underrun_s": 0.0,
-   "seconds": 30.047399999999996
+   "load_percent": 73.04435362112281,
+   "underruns": 89,
+   "underrun_s": 0.8900000000000001,
+   "seconds": 30.940300000000004
   },
   {
    "voices": 32,
    "label": "base",
-   "load_percent": 80.42944604742128,
-   "underruns": 2,
-   "underrun_s": 0.020000000000000018,
-   "seconds": 30.061499999999995
+   "load_percent": 83.12943711967546,
+   "underruns": 245,
+   "underrun_s": 2.45,
+   "seconds": 32.491499999999995
   },
   {
    "voices": 16,
    "label": "heaviest (new thump, knock at the published time, every onset -6)",
-   "load_percent": 63.102497464503045,
-   "underruns": 0,
-   "underrun_s": 0.0,
-   "seconds": 30.050200000000007
+   "load_percent": 69.99820332882403,
+   "underruns": 149,
+   "underrun_s": 1.4899999999999998,
+   "seconds": 31.5403
   },
   {
    "voices": 32,
    "label": "heaviest (new thump, knock at the published time, every onset -6)",
-   "load_percent": 84.51319269977775,
-   "underruns": 46,
-   "underrun_s": 0.45999999999999996,
-   "seconds": 30.507299999999994
+   "load_percent": 84.16472851826794,
+   "underruns": 338,
+   "underrun_s": 3.38,
+   "seconds": 33.4012
   },
   {
    "voices": 8,
    "label": "null: five blocks made 60 ms late",
-   "load_percent": 55.1397235576923,
-   "underruns": 48,
-   "underrun_s": 0.4800000000000001,
-   "seconds": 10.5006
+   "load_percent": 52.53654733750381,
+   "underruns": 45,
+   "underrun_s": 0.45,
+   "seconds": 10.4618
   }
  ]
 }

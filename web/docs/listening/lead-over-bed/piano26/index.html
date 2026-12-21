@@ -62,7 +62,7 @@ h2{font-size:18px;margin:0 0 10px}
   <div class="top">
     <div>
       <h1>Study piano</h1>
-      <p class="sub"><b>The base:</b> round 25's piano with everything you have accepted - the hammer from C6 crossfaded (29), the top dampers tapered to 1.5 s (31), and from round 33 the bass's bridge (x2) and the board's low modes (x3). <b>Round 35</b>: each of round 34's steps on its own over the base, to find what made its treble thin and metallic; the strike point placed on the whole string; and the board's drive evened from 350 Hz, which brings C5 in line. Every card acts alone; they can be combined.</p>
+      <p class="sub"><b>The base:</b> round 25's piano with everything you have accepted - the hammer from C6 crossfaded (29), the top dampers tapered to 1.5 s (31), and from round 33 the bass's bridge (x2) and the board's low modes (x3). <b>Round 36</b>: the ring on B4 and C5 (the board's least-damped modes) and the phasey tail of a pedalled chord (the unisons). Hold, under the keys, and the chord figures are for hearing chords. Every card acts alone; they can be combined.</p>
     </div>
     <div class="status" id="status"><button class="go" id="start">Start the piano</button></div>
   </div>
@@ -71,6 +71,7 @@ h2{font-size:18px;margin:0 0 10px}
     <label>Velocity <input type="range" id="vel" min="10" max="127" value="80"> <b id="velv">80</b></label>
     <span>Octave <b id="oct">C4</b> <button id="octdn" aria-label="Octave down">&minus;</button> <button id="octup" aria-label="Octave up">+</button></span>
     <span class="pill" id="ped">Sustain (space)</span>
+    <button class="pill" id="hold" aria-pressed="false">Hold</button>
     <button class="pill" id="soft">Una corda</button>
     <label>Voices <select id="voices" aria-label="Voice limit"><option>8</option><option selected>16</option><option>24</option><option>32</option></select></label>
     <span id="midi">MIDI: not connected</span>
@@ -87,17 +88,24 @@ h2{font-size:18px;margin:0 0 10px}
     <button id="figplay">Play</button><button id="figstop">Stop</button>
   </div>
   <div class="play">
+    <span><b>Chords</b></span>
+    <label>Chord <select id="chord" aria-label="Chord"><option value="36,40,43,48">Bass: C2 E2 G2 C3</option><option value="60,64,67,72" selected>Middle: C4 E4 G4 C5</option><option value="84,88,91,96">Treble: C6 E6 G6 C7</option><option value="36,43,52,60,67,76,84">Full: C2 G2 E3 C4 G4 E5 C6</option></select></label>
+    <label>Pedal <select id="chordped" aria-label="Pedal"><option value="1" selected>With the pedal</option><option value="0">Without</option></select></label>
+    <label>Velocity <select id="chordvel" aria-label="Chord velocity"><option value="60">60</option><option value="110" selected>110</option></select></label>
+    <button id="chordplay">Play</button>
+  </div>
+  <div class="play">
     <span><b>Release</b></span>
     <label>Notes <select id="relkeys" aria-label="Release notes"><option value="87">D#6</option><option value="88" selected>E6</option><option value="89">F6</option><option value="90">F#6</option><option value="91">G6</option><option value="87,88,89,90,91">D#6 to G6, one after another</option><option value="88,89">E6 then F6</option><option value="86,87,88,89,90,91,92">D6 to G#6, one after another</option></select></label>
     <label>Hold <input type="range" id="relhold" min="0.1" max="2" step="0.1" value="0.5"> <b id="relholdv">0.5</b> s</label>
     <button id="release">Play</button><button id="relnext">Next</button>
   </div>
   <div class="copy"><code id="line">the base</code><button id="copy">Copy</button><button id="reset">Reset to the base</button></div>
-  <p class="note">Keys: Z to M and S D G H J play an octave from the shown C; Q to U and 2 3 5 6 7 the octave above, I O P on. Minus and equals move the octave; space is the sustain pedal. On the screen, a key pressed nearer its front plays louder. A MIDI keyboard plays with its velocity, its sustain (CC64) and its soft pedal (CC67). Voices: 16 played without a break on the test machine; more may crackle on a slower one, and changing it starts a new instrument.</p>
+  <p class="note">Keys: Z to M and S D G H J play an octave from the shown C; Q to U and 2 3 5 6 7 the octave above, I O P on. Minus and equals move the octave; space is the sustain pedal. On the screen, a key pressed nearer its front plays louder. A MIDI keyboard plays with its velocity, its sustain (CC64) and its soft pedal (CC67) - where it can: MIDI may not reach the page from inside the frame it is shown in, or in some browsers, so Hold and the chord figures are the way to hear chords. Hold: each key sounds until pressed again, or until Hold is let go. Voices: 16 played without a break on the test machine; more may crackle on a slower one, and changing it starts a new instrument.</p>
 </div>
 
 <div class="band" style="padding-top:0">
-  <h2>This round (35): each step on its own</h2>
+  <h2>This round (36): the ring on B4 and C5, and the phasey tail</h2>
   <div class="grid" id="grid"></div>
   <p class="note" id="foot"></p>
   <h2>How you listen</h2>
@@ -120,14 +128,9 @@ let VOICES = 16;   // the most that played 30 s without an underrun in every run
 const BASE_SW = [[24, 2], [28, 2], [39, 2], [40, 2]];
 const COMPOSITE = {};   // round 32's per-point composites went with its fixes
 const SW = [
-  {k:"ringroom35", g:"round", multi:[[[44, 0], [45, 0]], [[44, 0.535], [45, 1.826]]], t:"Ring and room (round 34's step 1)", p:"The pedal's ring, the halo and the duplex driven by the board's motion, and the room fed the whole sound - their gains now set so each is as loud as the base's by loudness, on round 35's meter (the ring a little quieter than round 34's; the room as it was). The room, so fed, carries more bass than the base's and less treble: listen for 'boxy' here. At once.", o:[["Base",0,"ring and room as the base"],["Round 34's",1,"ring and room from the board"]]},
-  {k:"dampers35", g:"round", id:46, t:"Dampers to G6 (step 2)", p:"F6 to G6 stop when let go, gently, as the halo's source has them. From the next note.", o:[["To E6",0,"dampers to E6"],["To G6",1,"dampers to G6"]]},
-  {k:"listener35", g:"round", id:47, t:"Listener (step 3)", p:"One listener to 2 kHz instead of two models stitched at 1.2 kHz; and with it a cheaper board. From the next note.", o:[["Base",0,"two listeners"],["One",1,"one listener"],["One, cheaper board",2,"one listener, cheaper board"]]},
-  {k:"hammer35", g:"round", id:49, t:"Hammer law (step 4)", p:"One smooth hammer law, no steps at G#1, C#3 or C6 (and none of the base's treble splices). From the next note.", o:[["Base",0,"the base's hammers"],["Smooth",1,"smooth hammer law"]]},
-  {k:"tuning35", g:"round", id:50, t:"Bass tuning (step 5)", p:"More inharmonic at the bottom; then octaves stretched as tuners do (A0 13 cents flat); then the unisons' spread from the research. From the next note.", o:[["Base",0,"the base's tuning"],["Dispersion",1,"bass dispersion"],["And stretch",2,"bass dispersion and stretch"],["And unisons",3,"bass dispersion, stretch, unisons"]]},
-  {k:"trims35", g:"round", id:51, t:"Trims (step 6)", p:"Every per-key table out, the trims one smooth curve. Round 34's were fitted to the whole sound with its room, on a meter that counted a tone at a band's edge twice; round 35's are fitted on the base to the string alone, on a meter that does not. From the next note.", o:[["Base's tables",0,"the base's trims"],["Round 34's",1,"round 34's smooth trims"],["Round 35's",2,"round 35's smooth trims"]]},
-  {k:"strike35", g:"round", id:52, t:"Where the hammer strikes (new)", p:"The strike point was a fraction of the string's whole samples, not of the string, and rounded: in the treble, where the string is a few samples long, G6 was struck at a third of where it should be and the top keys up to three and a half times. Placed on the whole string, rounded; or to a fraction of a sample. From the next note.", o:[["Base",0,"strike as the base"],["Whole string",1,"strike on the whole string"],["Exact",2,"strike exact"]]},
-  {k:"drive35", g:"round", id:53, t:"Board drive from 350 Hz (new)", p:"Each key drives the board at its own point on the bridge; above 1.1 kHz the drive is evened, as a real bridge averages it. Evened from 350 Hz instead: C5 and C#5, 8 to 9 dB quieter than their neighbours at the player (their strings are not), come into line. At once. <b>For C5, listen with Hear set to String only:</b> there its boom - the board modes its point on the bridge rings, under and between its partials, 6 to 13 dB over B4's and D5's - is plainest, and this card takes it into line; in Whole a 66 Hz line every key shares sits over it.", o:[["From 1.1 kHz",0,"board drive as the base"],["From 350 Hz",1,"board drive from 350 Hz"]]},
+  {k:"floor36", g:"round", id:54, t:"The board's least-damped modes (new)", p:"The ring on B4 and C5 that is 'still trying to have that boom' is the board's modes at 593 and 536 Hz, rung in the attack: the least damped near there (1.0 and 1.2 per cent loss, where the board's modes draw 1 to 3). The same holds from C5 to B5 (652 and 739 Hz). A floor on every mode's loss, its power kept, so it rings shorter and no quieter: at 2 per cent the ring on B4 and C5 falls 16 to 17 dB against their own note, and the treble's brightness moves by 0.4 dB. Listen to C5 and B4 with String only. At once.", o:[["Base",0,"the board as the base"],["Floor 1.5%",1.5,"the board's loss floored at 1.5%"],["Floor 2%",2,"the board's loss floored at 2%"]]},
+  {k:"unisons36", g:"round", id:55, t:"The unisons' spread (the phasey tail)", p:"A pedalled chord's moving tail is the unisons': each note's strings, a cent or so apart, beat, and each ear hears the beats through its own board, so the tail wanders between the ears. Closer: the spread halved (the tail's movement between the ears 1.46 to 0.96). In tune: a test, not a candidate - every note's strings exactly together (0.84), to hear what of the phasiness is theirs. From the next note.", o:[["As the base",1,"unisons as the base"],["Closer",0.5,"unisons closer"],["In tune (test)",0,"unisons in tune (test)"]]},
+  {k:"bridge36", g:"round", id:56, t:"A bridge that can hold the unisons (the phasey tail)", p:"In a real piano the bridge's give partly locks a note's strings together (Weinreich); this one could not, so they beat freely. Given a reactive part, the tail's movement falls from 0.47 to 0.15 (x1) or 0.04 (x3) in mono and from 1.46 to 0.40 or 0.18 between the ears. With String only, x3 helps and x1 makes the tail move more (1.40 against 0.39), so try x3 first. Its cost, measured: notes sustain longer, the quick first drop of the two-stage decay weaker (1 s after the strike, C4 8 to 9 dB louder, C5 16 to 19, C6 20 to 23) - hear whether that is better or worse. Each note within 2.4 cents of its pitch. From the next note.", o:[["Base",0,"the bridge as the base"],["Reactive x1",1,"a reactive bridge x1"],["Reactive x3",3,"a reactive bridge x3"]]},
   {k:"solo", g:"view", id:15, t:"Hear", p:"The whole sound, or the string only: the string's drive heard through the board and the listener, with the knock, the thump, the ring and the room out (not the bare string - where C5's boom is plainest).", o:[["Whole",0,"whole"],["String only",1,"string only"]]},
   {k:"point", g:"view", t:"Listening point", p:"At the keys, or ten metres out. Changing it crossfades over 0.3 s; notes and the pedal's ring keep sounding.", o:[["Player","playerR","player"],["Audience","audR","audience"]]},
 ];
@@ -192,10 +195,16 @@ const down = new Map();   // key -> what holds it (pointer, letter, midi)
 function lit(k, on) { const el = kb.querySelector(`[data-k="${k}"]`); if (el) el.classList.toggle("on", on); }
 function noteOn(k, v, who) { if (!node || down.has(k)) return; down.set(k, who); lit(k, true); node.port.postMessage({type:"on", key:k, vel:v}); }
 function noteOff(k, who) { if (!node || down.get(k) !== who) return; down.delete(k); lit(k, false); node.port.postMessage({type:"off", key:k}); }
+// Round 36: Hold, a latch - under it a key from the screen or the letters sounds until pressed again or Hold is let go, so a chord can
+// be built a key at a time (a QWERTY keyboard cannot hold many at once, and MIDI may not reach the page).
+let hold = false;
+function latch(k, v) { if (down.get(k) === "h") noteOff(k, "h"); else if (!down.has(k)) noteOn(k, v, "h"); }
+function setHold(on) { hold = on; $("hold").classList.toggle("on", on); $("hold").setAttribute("aria-pressed", String(on)); if (!on) [...down].forEach(([k, w]) => { if (w === "h") noteOff(k, "h"); }); }
+$("hold").onclick = () => setHold(!hold);
 kb.addEventListener("pointerdown", e => {
   const el = e.target.closest(".key"); if (!el) return; kb.setPointerCapture(e.pointerId);
   const r = el.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
-  const k = +el.dataset.k; noteOn(k, Math.round(25 + 102 * f), "p" + e.pointerId);
+  const k = +el.dataset.k; if (hold) { latch(k, Math.round(25 + 102 * f)); return; } noteOn(k, Math.round(25 + 102 * f), "p" + e.pointerId);
   const up = ev => { if (ev.pointerId !== e.pointerId) return; noteOff(k, "p" + e.pointerId); kb.removeEventListener("pointerup", up); kb.removeEventListener("pointercancel", up); };
   kb.addEventListener("pointerup", up); kb.addEventListener("pointercancel", up);
 });
@@ -216,7 +225,7 @@ document.addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.repeat && e.key !== " ") return;
   if (e.key === " ") { e.preventDefault(); if (!e.repeat) setSustain(1); return; }
   if (e.key === "-") { $("octdn").click(); return; } if (e.key === "=") { $("octup").click(); return; }
-  const k = keyOf(e.key.toLowerCase()); if (k >= 21 && k <= 108) { e.preventDefault(); noteOn(k, +$("vel").value, "c" + e.key.toLowerCase()); }
+  const k = keyOf(e.key.toLowerCase()); if (k >= 21 && k <= 108) { e.preventDefault(); if (hold) latch(k, +$("vel").value); else noteOn(k, +$("vel").value, "c" + e.key.toLowerCase()); }
 });
 document.addEventListener("keyup", e => {
   if (e.key === " ") { setSustain(0); return; }
@@ -290,6 +299,14 @@ $("figplay").onclick = () => {
   FIGS[f].forEach(([k, at, len]) => { figTimers.push(setTimeout(() => noteOn(k, v, "fig"), 1000 * at), setTimeout(() => noteOff(k, "fig"), 1000 * (at + len))); });
 };
 $("figstop").onclick = stopFig;
+// Round 36: the chord figures - held 3 s; with the pedal it goes down first and up at 6 s, so the tail is heard for 3 s after the keys.
+let chordTimers = [];
+$("chordplay").onclick = () => {
+  if (!node) return; chordTimers.forEach(clearTimeout); chordTimers = []; const ks = $("chord").value.split(",").map(Number), v = +$("chordvel").value, ped = $("chordped").value === "1";
+  ks.forEach(k => noteOff(k, "chord"));
+  if (ped) { setSustain(1); chordTimers.push(setTimeout(() => setSustain(0), 6000)); }
+  chordTimers.push(setTimeout(() => ks.forEach(k => noteOn(k, v, "chord")), 60), setTimeout(() => ks.forEach(k => noteOff(k, "chord")), 3060));
+};
 $("trpair").onchange = () => { if (trTimer) { stopTrill(); startTrill(); } };
 $("voices").onchange = () => { VOICES = +$("voices").value; if (node) node.port.postMessage({type:"engine", model:model(), voices:VOICES, switches:allSwitches()}); };
 }

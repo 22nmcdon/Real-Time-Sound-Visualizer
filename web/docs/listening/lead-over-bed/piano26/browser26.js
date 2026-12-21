@@ -28,8 +28,18 @@ const fs = require("fs");
     await page.click('label:has(#point-1)');   // the audience, by the real control
     await page.waitForTimeout(600); out.pointChange = await sent();
     out.liveSwitches = [];   // round 33: this round's switches, pressed with the key still held
-    for (const id of ["ringroom35-1", "trims35-2", "strike35-2", "drive35-1"]) { /* round 35's cards, each alone (round 34's ladder went: its steps are cards of their own) */ if (await page.$("#" + id)) { await page.click(`label:has(#${id})`); await page.waitForTimeout(300); out.liveSwitches.push(await sent()); } }
+    for (const id of ["floor36-2", "unisons36-1", "bridge36-1"]) { /* round 36's cards, each alone */ if (await page.$("#" + id)) { await page.click(`label:has(#${id})`); await page.waitForTimeout(300); out.liveSwitches.push(await sent()); } }
     await page.keyboard.up("z"); out.after = await sent();
+    // Round 36: Hold - a letter latched sounds past its key-up and stops when pressed again; one still latched stops when Hold is let go
+    if (await page.$("#hold")) {   /* round 36 (a page before it has neither) */
+      await page.click("#hold"); await sent();
+      await page.keyboard.down("x"); await page.keyboard.up("x"); await page.waitForTimeout(200); out.holdOn = await sent();
+      await page.keyboard.down("x"); await page.keyboard.up("x"); await page.waitForTimeout(200); out.holdAgain = await sent();
+      await page.keyboard.down("c"); await page.keyboard.up("c"); await page.waitForTimeout(100); await sent();
+      await page.click("#hold"); await page.waitForTimeout(200); out.holdOff = await sent();
+      // Round 36: the chord figure as it starts (the middle chord, pedalled, at 110)
+      await page.click("#chordplay"); await page.waitForTimeout(500); out.chord = await sent();
+    }
     console.log(JSON.stringify(out));
   } else if (mode === "parity") {
     for (const job of spec.jobs) {

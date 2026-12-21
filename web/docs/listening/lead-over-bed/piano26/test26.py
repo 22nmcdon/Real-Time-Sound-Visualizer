@@ -200,7 +200,7 @@ def round30():
     # its null: the same check of a page with an old switch, or an old pair, put back must fail.
     import re
     # (Round 33's lists since round 33: the bridge and the board, and the keys whose figures they are for - C5's, A2's, A3's and C4's.)
-    ROUND = {"ringroom35", "dampers35", "listener35", "hammer35", "tuning35", "trims35", "strike35", "drive35", "solo", "point"}; KEYS32 = {71, 72, 73, 74, 44, 45, 46, 56, 57, 59, 60}   # round 35: each step a card; the trill pairs as round 33's
+    ROUND = {"floor36", "unisons36", "bridge36", "solo", "point"}; KEYS32 = {71, 72, 73, 74, 44, 45, 46, 56, 57, 59, 60}   # round 35: each step a card; the trill pairs as round 33's
     def offered(pg): return set(re.findall(r'\{k:"(\w+)"', pg[pg.index("const SW = ["):pg.index("];", pg.index("const SW = ["))]))
     def pairs(pg): return {int(k) for v in re.findall(r'<option value="(\d+,\d+)"', pg[pg.index('id="trpair"'):pg.index("</select>", pg.index('id="trpair"'))]) for k in v.split(",")}
     BASE_LINE = "const BASE_SW = [[24, 2], [28, 2], [39, 2], [40, 2]];"   # round 34: the owner took round 33's bridge and board into the base
@@ -375,13 +375,21 @@ def point(url):
                 check("page: C8 plays from the computer's keys and the screen's", high, "keys %s, screen %s" % (ons(r["highKey"]), ons(r["screen108"])))
                 check("page: changing the listening point with a key held changes the ear, starts no engine, lets go of nothing", live, json.dumps(pc))
                 # (Round 33 pressed its bridge and board cards here; since round 34 they are the base, and the page's switch is round 34's ladder.)
-                # Round 35: each card pressed in turn, the key held; each sends its own switches and only those (so the cards act alone).
-                ls = r.get("liveSwitches", []); want = [{(44, 0.535), (45, 1.826)}, {(51, 2)}, {(52, 2)}, {(53, 1)}]
+                # Round 36: each card pressed in turn, the key held; each sends its own switch and only that (so the cards act alone).
+                ls = r.get("liveSwitches", []); want = [{(54, 2)}, {(55, 0.5)}, {(56, 1)}]
                 got = [{(x["id"], x["value"]) for x in m if x["type"] == "switch"} for m in ls]
-                okl = len(ls) == 4 and got == want and not any(x["type"] in ("engine", "off") for m in ls for x in m)
-                check("page: round 35's cards, each pressed with a key held, send their own switches and no other, no engine started, nothing let go", okl, json.dumps(ls)[:300])
-                okn = not (len(ls) == 4 and [g | {(46, 1)} for g in got] == want)
+                okl = len(ls) == 3 and got == want and not any(x["type"] in ("engine", "off") for m in ls for x in m)
+                check("page: round 36's cards, each pressed with a key held, send their own switches and no other, no engine started, nothing let go", okl, json.dumps(ls)[:300])
+                okn = not (len(ls) == 3 and [g | {(46, 1)} for g in got] == want)
                 check("page cards' null: a card that also sent the dampers' switch would fail it", okn, "the same comparison with (46, 1) added to each")
+                # Round 36: Hold and the chord figure, through the real keys and buttons
+                ty = lambda m, t: [x for x in m if x["type"] == t]
+                h1, h2, h3 = r.get("holdOn", []), r.get("holdAgain", []), r.get("holdOff", [])
+                okh = [x["key"] for x in ty(h1, "on")] == [62] and not ty(h1, "off") and [x["key"] for x in ty(h2, "off")] == [62] and not ty(h2, "on") and [x["key"] for x in ty(h3, "off")] == [64]   # X is D4, C is E4
+                check("page: Hold latches a letter past its key-up, lets it go when pressed again, and lets the rest go with Hold", okh, json.dumps([h1, h2, h3])[:300])
+                check("Hold check's null: a key released at key-up, as without Hold, would fail it", not ([x["key"] for x in ty(h1, "on")] == [62] and not ty(h1 + [{"type": "off", "key": 62}], "off")), "the same with an off added")
+                ch = r.get("chord", []); okc = ty(ch, "pedal") and ty(ch, "pedal")[0]["value"] == 1 and sorted(x["key"] for x in ty(ch, "on")) == [60, 64, 67, 72] and all(x["vel"] == 110 for x in ty(ch, "on"))
+                check("page: the chord figure puts the pedal down and plays its four keys at 110", bool(okc), json.dumps(ch)[:300])
             else:
                 check("page null: round 32's page reaches neither end", not low and not high, "low %s, high %s" % (low, high))
                 check("page null: round 32's page starts a new engine at a point change", not live and any(x["type"] == "engine" for x in pc), json.dumps(pc)[:200])
@@ -532,6 +540,47 @@ def round35():
     check("round 35: the ring from the board at 0.535 is within 2 sone dB of the base's on both fixtures", all(abs(v) < 2 for v in d_new.values()), json.dumps({k: round(v, 2) for k, v in d_new.items()}))
     check("round 35 null: round 34's gain, set by RMS, is more than 2.5 off on one", any(abs(v) > 2.5 for v in d_old.values()), json.dumps({k: round(v, 2) for k, v in d_old.items()}))
 
+def round36():
+    """Round 36, each with its null (piano36/README.md):
+      - the board's loss floor (54=2) takes C5's ring at 593 Hz (against C5's own fundamental, so a quieter C5 cannot pass) at least
+        10 dB down; null, the base against itself does not move; and the ring map's reading finds nothing in a pure tone;
+      - it leaves the treble no duller: over C6-C8 the 2-8 kHz share within 1 dB of the base's and the centroid within 3 per cent; null,
+        the base made duller on purpose (switch 14, its brightness -6 dB) is more than 1 dB down;
+      - the reactive bridge (56=3) halves the pedalled chord's moving tail, in mono and between the ears; null, a moving comb on the
+        base's reads over three times the base (tail35's) and 56=0 does not halve it;
+      - and keeps each note's pitch: A2, A3, E4 and C5 at v20 within 3 cents of the base's, early (0.13-0.4 s) and late (0.4-1.2 s),
+        at 56=1 and 3 (round 35's pitch reader, whose null finds 5 cents put into a sine);
+      - the unisons closer (55=0.5) take the tail's movement between the ears under 0.8 of the base's; null, twice the spread (55=2)
+        does not."""
+    sys.path.insert(0, os.path.join(LOB, "piano33")); sys.path.insert(0, os.path.join(LOB, "piano35")); sys.path.insert(0, os.path.join(LOB, "piano36"))
+    import measure33 as M, floor36 as F, tail35 as T, ringmap36 as RM
+    B = "24=2,28=2,39=2,40=2"
+    check("round 36: the ring map's reading finds no line within 40 dB of a pure tone", RM.nulls() < -40, "%.0f dB" % RM.nulls())
+    c5 = lambda sw: F.ring_db(M.run(M.MODEL, ["0.1 1.6 72 80\n"], 0.6, sw).mean(1), 72, 593.2)
+    r0, r2 = c5(B), c5(B + ",54=2")
+    check("round 36: the loss floor at 2 per cent takes C5's ring at 593 Hz 10 dB down against C5's own note", r2 < r0 - 10, "%.1f -> %.1f dB" % (r0, r2))
+    check("round 36 null: the base against itself does not", not c5(B) < r0 - 10, "%.1f" % r0)
+    br = lambda sw: np.array([F.bright((k, sw))[:2] for k in range(84, 109, 3)]).mean(0)
+    b0, b2, bd = br(B), br(B + ",54=2"), br(B + ",14=-6")
+    check("round 36: the loss floor leaves the treble no duller (2-8 kHz within 1 dB, centroid within 3 per cent)", abs(b2[0] - b0[0]) < 1 and abs(b2[1] / b0[1] - 1) < 0.03, "share %.2f -> %.2f dB, centroid %.3f -> %.3f" % (b0[0], b2[0], b0[1], b2[1]))
+    check("round 36 null: the base made duller on purpose is more than 1 dB down", bd[0] < b0[0] - 1, "share %.2f -> %.2f dB" % (b0[0], bd[0]))
+    def tl(sw): x = M.run(M.MODEL, T.CH, 3.3, sw); return T.flux(0.5 * (x[:, 0] + x[:, 1])), T.flux(x[:, 0] - x[:, 1]), 0.5 * (x[:, 0] + x[:, 1])
+    m0, s0, mono0 = tl(B); m3, s3, _ = tl(B + ",56=3"); mh, sh, _ = tl(B + ",55=0.5"); mw, sw2, _ = tl(B + ",55=2")
+    check("round 36: the reactive bridge (x3) halves the pedalled chord's moving tail, mono and between the ears", m3 < 0.5 * m0 and s3 < 0.5 * s0, "mono %.2f -> %.2f, side %.2f -> %.2f" % (m0, m3, s0, s3))
+    fl = T.flux(T.flanged(mono0))
+    check("round 36 null: a moving comb on the base's tail reads over three times it, and the base does not halve itself", fl > 3 * m0 and not m0 < 0.5 * m0, "comb %.2f against %.2f" % (fl, m0))
+    check("round 36: the unisons closer take the tail's movement between the ears under 0.8 of the base's", sh < 0.8 * s0, "%.2f -> %.2f" % (s0, sh))
+    check("round 36 null: twice the spread does not", not sw2 < 0.8 * s0, "%.2f" % sw2)
+    def pk(y, f0, a, b):
+        seg = y[int(a * M.FS):int(b * M.FS)]; N = 1 << 21; P = np.abs(np.fft.rfft(seg * np.hanning(len(seg)), N)); f = np.fft.rfftfreq(N, 1 / M.FS)
+        m = (f > f0 * 0.97) & (f < f0 * 1.03); i = np.where(m)[0][np.argmax(P[m])]; a_, b_, c_ = np.log(P[i - 1:i + 2]); return f[i] + 0.5 * (a_ - c_) / (a_ - 2 * b_ + c_) * (f[1] - f[0])
+    worst = 0
+    for k in (45, 57, 64, 72):
+        ys = {r: M.run(M.MODEL, ["0.1 1.2 %d 20\n" % k], 1.3, B + ",56=%g,15=6" % r).mean(1) for r in (0, 1, 3)}
+        for r in (1, 3):
+            for a_, b_ in ((0.13, 0.4), (0.4, 1.2)): worst = max(worst, abs(1200 * np.log2(pk(ys[r], M.hz(k), a_, b_) / pk(ys[0], M.hz(k), a_, b_))))
+    check("round 36: the reactive bridge keeps A2, A3, E4 and C5 within 3 cents of their pitch, early and late", worst < 3, "largest %.2f cents" % worst)
+
 def cost(url):
     heavy = [[0, 1], [3, 1], [11, 0.501]]
     runs = [{"voices": 0, "seconds": 30, "label": "idle"}] + [{"voices": v, "seconds": 30, "label": "base"} for v in (8, 16, 32)] + [
@@ -550,7 +599,7 @@ def cost(url):
 
 def main():
     url = serve()
-    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); round30(); round31(); round32(); parity(url); headroom(url); point(url); round33(); round34(); round35(); RESULTS["_cost"] = cost(url)
+    RESULTS["_switch_db"] = switches(); RESULTS["_solo_db"] = solos(); thud(); thud_own(); round28(); round30(); round31(); round32(); parity(url); headroom(url); point(url); round33(); round34(); round35(); round36(); RESULTS["_cost"] = cost(url)
     json.dump(RESULTS, open(os.path.join(HERE, "test26.json"), "w"), indent=1, default=float)
     print("%d checks, %d failed" % (len([k for k in RESULTS if not k.startswith("_")]), len(FAILS)))
     sys.exit(1 if FAILS else 0)

@@ -244,6 +244,29 @@ struct Voice {
   // strings' loss to it as a group. (Joined to the vertical's one bridge point, they only joined the in-phase motion it damps, and the
   // decay grew faster in one slope - measured.)
   static inline double pol33W = 0.5, pol33Share = 0.4, pol33Cents = 0.3, pol33G = 0.05;
+  // Round 36's diagnosis (switch 55): every unison's mistuning, and its twins' offsets, times this (1 as ever; 0 a note's strings in
+  // tune), from the next note - to find how much of a pedalled chord's moving tail the unisons make.
+  static inline double detune36 = 1.0;
+  // Round 36 (switch 56): the bridge given a reactive part. Round 33's bridge is a conductance through a one-pole low pass at 3 f0,
+  // nearly resistive at the fundamental (its imaginary part a third of its real, and of the mass-like sign), and resistive coupling
+  // gives the two-stage decay but cannot hold a unison's strings together: mistuned by more than the coupling, they beat freely, and
+  // each ear hears the beats through its own board weights (round 36's measure: the pedalled chord's moving tail is the unisons').
+  // Weinreich (1977): the bridge's admittance has an imaginary part, and where it exceeds the mistuning the strings' normal modes
+  // lock. Here the bridge's motion is a passive mass-spring-dashpot's, Y(s) = s / (m s^2 + r s + k), resonant at 3 f0 (where the low
+  // pass had its corner), spring-like below it, scaled so its real part at f0 is the low pass's (the prompt sound's decay kept) and
+  // its imaginary part at f0 react36 times that real part; made by the bilinear transform warped at f0, so it stays passive and exact
+  // there. 0 is round 33's bridge to the bit. From the next note.
+  static inline double react36 = 0.0;
+  // The reactive bridge's scale: the unison's in-phase motion is reflected at the bridge by R = c H - 1, and loses 1 - |R|^2 of its
+  // power a pass, so the scale g is the one at which |c g H - 1| is round 33's |c L - 1| at f0 - the prompt sound decaying as fast as it
+  // did. (Matching only the real part, the first try, left |R| nearer one, since the imaginary part adds to it: C5's prompt fell 20 dB
+  // a second where it fell 30.) The smaller root of the quadratic; the real part's match if there is none.
+  static double react36Scale(double c, piano::Cplx H, piano::Cplx L) {
+    const double T = std::norm(c * L - 1.0), a = c * c * std::norm(H), b = -2 * c * H.real(), d = b * b - 4 * a * (1 - T);
+    if (c <= 0 || a <= 0 || d < 0) return L.real() / H.real();
+    return (-b - std::sqrt(d)) / (2 * a);
+  }
+  double rb0 = 0, rb1 = 0, rb2 = 0, ra1 = 0, ra2 = 0, rx1 = 0, rx2 = 0, ry1 = 0, ry2 = 0; bool react = false;
   std::size_t nV33 = 0; double gH33 = 0;
   double bridgeK = 1;   // round 33: the prompt stage's strength, a factor on the usual coupling (switch 39's rung), set while the voice sounds
   bool bridgeAlt = false; double gBalt = 0, bA = 0, bY = 0;
@@ -344,6 +367,20 @@ struct Voice {
     if (fitCache && bestE >= 0) fitMemo()[fitKey] = bestA;
     fitB = B; fitLa = la; fitA = bestA; fitErr = bestE; fitTo_ = fitTo; fitF0 = f0;   // round 27: kept for the per-key dump (read only)
     // The units: a lone string's two polarisations, or two or three strings.
+    // Round 36: the reactive bridge's extra delay at f0 against round 33's low pass, in samples, taken off each vertical string's loop
+    // so the note keeps its pitch. A unison's in-phase motion meets the bridge as a reflection R = c H - 1 (c the coupling, H the
+    // bridge's response, as the step below makes them); the pitch moves by the change in R's phase at f0, which this undoes exactly.
+    double dTau36 = 0;
+    if (bridgeAlt && react36 > 0 && bridgeN33 * f0 < 0.4 * fs) {
+      const double w0 = 2 * kPi * f0, wb = bridgeN33 * w0, aL = std::exp(-2 * kPi * std::min(bridgeN33 * f0, 0.45 * fs) / fs);
+      const double Q = react36 / ((wb / w0) * (1 - (w0 / wb) * (w0 / wb))), m = 1 / (wb * wb), r = 1 / (wb * Q), K = w0 / std::tan(w0 / (2 * fs));
+      const double a0 = m * K * K + r * K + 1, a1 = (2 - 2 * m * K * K) / a0, a2 = (m * K * K - r * K + 1) / a0, b0 = K / a0;
+      const piano::Cplx z1 = std::polar(1.0, -w0 / fs), z2 = z1 * z1;
+      const piano::Cplx L = (1 - aL) / (1.0 - aL * z1); piano::Cplx H = (b0 - b0 * z2) / (1.0 + a1 * z1 + a2 * z2);
+      const double c0 = bridgeK * std::min(0.2, bridgeCs33 * coupleFactor * s1 / f0);   // as gBalt is made below
+      H *= react36Scale(c0, H, L);
+      dTau36 = -(std::arg(c0 * H - 1.0) - std::arg(c0 * L - 1.0)) / (w0 / fs);
+    }
     struct Spec { double cents, w, share, offset; };
     std::vector<Spec> specs;
     // A lone string's second polarisation: the hammer gives it half the vertical's swing and the bridge
@@ -360,15 +397,16 @@ struct Voice {
       specs = { { -d / 2, 1, 1, 0.0 }, { d / 2, 1, 1, 3.0e-5 } }; }
     else { const double d = 0.5 + 0.5 * std::fabs(scatter(k, 1));
       specs = { { 0.0, 1, 1, 0.0 }, { d, 1, 1, 3.0e-5 }, { -0.7 * d, 1, 1, -2.0e-5 } }; }
+    if (detune36 != 1.0) for (auto& sp : specs) sp.cents *= detune36;   // round 36's diagnosis (above)
     const std::size_t nV = specs.size();   // round 33: the horizontal twins after the strings, each its string's
     { const double wh = bridgeAlt ? pol33W * std::clamp((84 - k) / 12.0, 0.0, 1.0) : 0.0;
-      if (wh > 0) for (std::size_t j = 0; j < nV; j++) specs.push_back({ specs[j].cents + (j % 2 ? -pol33Cents : pol33Cents), wh, pol33Share, specs[j].offset }); }
+      if (wh > 0) for (std::size_t j = 0; j < nV; j++) specs.push_back({ specs[j].cents + detune36 * (j % 2 ? -pol33Cents : pol33Cents), wh, pol33Share, specs[j].offset }); }
     u.assign(specs.size(), Unit());
     for (std::size_t i = nV; i < u.size(); i++) u[i].of = static_cast<int>(i - nV);
     int nAcommon = -1; double sumW2 = 0;
     for (std::size_t i = 0; i < specs.size(); i++) {
       auto& st = u[i]; const auto& sp = specs[i];
-      const double fi = f0 * std::pow(2.0, sp.cents / 1200.0);
+      const double fi0 = f0 * std::pow(2.0, sp.cents / 1200.0), fi = dTau36 != 0 && i < nV ? fs / (fs / fi0 - dTau36) : fi0;   // round 36 (above)
       int n; double fa; piano::GuideVoice::tune(fi, fs, bestA, la, n, fa, nd);
       n = std::max(n, 3);
       const double beta35 = strikeOverride > 0 ? strikeOverride : piano::strikeAt(k);
@@ -412,6 +450,16 @@ struct Voice {
     nV33 = nV;
     gBalt = std::min(0.2, bridgeCs33 * coupleFactor * s1 / f0) / (2 * R * (nV < specs.size() ? sumW2v : sumW2));
     gH33 = sumW2h > 0 ? pol33G * gBalt * sumW2v / sumW2h : 0.0; bA = std::exp(-2 * kPi * std::min(bridgeN33 * f0, 0.45 * fs) / fs); bY = 0;   // round 33
+    react = bridgeAlt && react36 > 0 && bridgeN33 * f0 < 0.4 * fs; rx1 = rx2 = ry1 = ry2 = 0;
+    if (react) {   // round 36: the reactive bridge (above): its biquad, warped at f0, scaled so the unison's reflection loses as much there
+      const double w0 = 2 * kPi * f0, wb = bridgeN33 * w0, rho = react36;
+      const double Q = rho / ((wb / w0) * (1 - (w0 / wb) * (w0 / wb))), m = 1 / (wb * wb), r = 1 / (wb * Q);   // k = 1
+      const double K = w0 / std::tan(w0 / (2 * fs));   // s = K (1 - z^-1) / (1 + z^-1)
+      const double a0 = m * K * K + r * K + 1, a1 = 2 - 2 * m * K * K, a2 = m * K * K - r * K + 1;
+      rb0 = K / a0; rb1 = 0; rb2 = -K / a0; ra1 = a1 / a0; ra2 = a2 / a0;
+      const piano::Cplx z1 = std::polar(1.0, -w0 / fs), z2 = z1 * z1;
+      const piano::Cplx H = (rb0 + rb1 * z1 + rb2 * z2) / (1.0 + ra1 * z1 + ra2 * z2), L = (1 - bA) / (1.0 - bA * z1);
+      const double g = react36Scale(bridgeK * std::min(0.2, bridgeCs33 * coupleFactor * s1 / f0), H, L); rb0 *= g; rb1 *= g; rb2 *= g; }
     // The hammer.
     const bool fit = h == Hammer::Fit;
     if (fit) h = Hammer::Stulov;
@@ -583,11 +631,15 @@ struct Voice {
     double Fb = 0;
     if (bridgeAlt && nV33 > 0 && nV33 < u.size()) {   // round 33: the strings on the bridge's vertical, their twins on its other direction
       double Fv = 0, Fh = 0; for (std::size_t i = 0; i < u.size(); i++) (i < nV33 ? Fv : Fh) += 2 * R * u[i].w * u[i].bridgeIn();
-      const double vv = bridgeK * gBalt * (bY = (1 - bA) * Fv + bA * bY), vh2 = gH33 * Fh; Fb = Fv + Fh;
+      if (react) { const double yv = rb0 * Fv + rb1 * rx1 + rb2 * rx2 - ra1 * ry1 - ra2 * ry2; rx2 = rx1; rx1 = Fv; ry2 = ry1; ry1 = yv; bY = yv; }   // round 36
+      else bY = (1 - bA) * Fv + bA * bY;
+      const double vv = bridgeK * gBalt * bY, vh2 = gH33 * Fh; Fb = Fv + Fh;
       for (std::size_t i = 0; i < u.size(); i++) u[i].Bb.write(u[i].w * (i < nV33 ? vv : vh2) - u[i].vin);
     } else {
     for (auto& st : u) Fb += 2 * R * st.w * st.bridgeIn();
-    const double vb = bridgeAlt ? bridgeK * gBalt * (bY = (1 - bA) * Fb + bA * bY) : gB * Fb;   // round 33's bridge, or the resistive one
+    if (bridgeAlt && react) { const double yv = rb0 * Fb + rb1 * rx1 + rb2 * rx2 - ra1 * ry1 - ra2 * ry2; rx2 = rx1; rx1 = Fb; ry2 = ry1; ry1 = yv; bY = yv; }   // round 36
+    else if (bridgeAlt) bY = (1 - bA) * Fb + bA * bY;
+    const double vb = bridgeAlt ? bridgeK * gBalt * bY : gB * Fb;   // round 33's bridge, or the resistive one
     for (auto& st : u) st.Bb.write(st.w * vb - st.vin);
     }
     // Scatter at the hammer: each way out is what came in from the other side, plus the force's share.

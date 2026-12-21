@@ -4,6 +4,17 @@ This is for a session that has seen none of the earlier conversations. Each roun
 summary is a section of `web/docs/lead-over-bed.md`. This file says where things stand. Where a line is my reading rather than a
 measurement, it says so ("reading"). Numbers come from the scripts named beside them, and each script writes a JSON file you can check.
 
+## 0c. Since round 36 (read this first)
+
+- **New switches**, off by default, the base to the bit: **54** a floor on the board's loss factor (per cent; power kept; at once);
+  **55** the unisons' spread times the value (1 as ever; 0 in tune, a test); **56** the reactive bridge (its imaginary part at f0 the
+  value times its real part; the strings retuned for it; from the next note). All three are statics or switch fields read as
+  `piano26/api.cpp` says; 55 and 56 are `piano2::Voice` statics.
+- **Found:** the ring on B4 and C5 is the board's least-damped modes (593.2 Hz at 1.01 per cent loss, 536.2 at 1.19); the floor at 2 per
+  cent takes it 16 to 17 dB down against the keys' own notes, the treble's brightness unmoved. The phasey pedalled tail is the
+  unisons beating into two ears; the reactive bridge (x3) all but stills it, at the cost of a weaker prompt drop and longer sustain.
+- **The page** has Hold (a latch) and chord figures; round 35's cards went from it.
+
 ## 0b. Since round 35 (read this first)
 
 - **Loudness is `piano35/meter35.py` now, not `piano33/measure33.py`'s `loudness`.** The old one summed sones over third octaves and
