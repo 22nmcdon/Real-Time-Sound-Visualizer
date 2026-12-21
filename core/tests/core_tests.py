@@ -7793,9 +7793,10 @@ check("and with B's own plane the screen's rotation leaves B's figure alone, whe
 # X-Y, layer A a turning fifth and layer B one note, and the loop's routes as
 # the generator is given them. The fold's slot (22) hears Glow at Harmonic
 # tone's amount times the fold's weight, read off the bank (0.96 x 0.5 since
-# 12 Nov; 0.6 x 0.8 until 11 Nov): layer A's sound held at that of A's glow
-# through A's hold, B's of B's.
-I_FOLD = HARMONIC_AMOUNT / 100 * 0.5
+# 12 Nov; 0.6 x 0.8 until 11 Nov), the amount by its root since 18 Dec, as
+# the fold's route follows it (matrix.h's stageDepth): layer A's sound held at
+# that of A's glow through A's hold, B's of B's.
+I_FOLD = math.sqrt(HARMONIC_AMOUNT / 100) * 0.5
 def ilayers(*hands, split=True, display="dispXY", notes=(48, 55, 72)):
     lines = [["make", 48000, 512, icode["Harmonic tone"]], ["click", display], ["click", "midiPoly"], ["click", "tuneEqual"]] \
         + ([["control", "midiLayers", "split"]] if split else []) + list(hands) + [NOTE_ON(n) for n in notes]

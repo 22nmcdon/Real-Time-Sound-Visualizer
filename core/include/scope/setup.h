@@ -47,9 +47,9 @@ namespace scope {
 /* SETUP_VERSION. 18 (18 Dec): the Picture amount's default went from 60 to
    36, so the fold of a new setup is what 60 gave before the fold's route
    followed the amount's root. No field moved, so 17 has no pass of its own:
-   a 17 code is given 17's frozen defaults (defaults_frozen.h), and one that
-   left its amount out - none the page or the core writes, since encodeSetup
-   always names it - plays at 60 as it was saved. */
+   a 17 code is given 17's frozen defaults (defaults_frozen.h), all but the
+   amount itself, which a setup that leaves out leaves where the player has
+   it (fillFrozenDefaults says why); the page and the core always name it. */
 constexpr int kSetupVersion = 18;
 constexpr double kFullScaleDb[9] = { 0, -3, -6, -12, -18, -24, -30, -40, -50 };  // FULL_SCALE_DB
 
@@ -802,6 +802,12 @@ inline void fillFrozenDefaults(Json& setup, const Json& then, const Json& now) {
   const Json* thenFields = then.get("fields");
   const Json* nowFields = now.get("fields");
   for (const auto& [key, was] : thenFields->o) {
+    /* The Picture amount is the player's: a setup that leaves it out leaves
+       it where the hand has it (restoreSetup), so its absence never meant
+       the version's default and is not filled. Found on 21 Dec, when 18
+       moved that default and a display preset loaded over a microphone
+       started folding it at 60. */
+    if (key == u"pictureAmount") continue;
     if (setup.get(key)) continue;
     const Json* is = nowFields->get(key);
     if (!is || !strictEquals(*is, was)) setup.set(key, was);
