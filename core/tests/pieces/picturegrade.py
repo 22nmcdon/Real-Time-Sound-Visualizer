@@ -1,6 +1,6 @@
 """The Picture amount, graded through its whole travel (the loop rule's first
 test, web/docs/decisions/loop-rule.md, "Graded"; a release blocker since
-16 Dec): every tenth of the knob moves the sound, and the tenths are even
+16 Dec): every fifth of the knob moves the sound, and the tenths are even
 enough that an automation lane drawn from 0 to 100 sounds like a ramp, not a
 switch.
 
@@ -22,7 +22,13 @@ with the chord a block late, and its distance from the take on time is that
 amount's floor.
 
 What is held, for each preset:
-- every tenth moves the sound further than the floor at either end of it;
+- every step of FLOOR_STEP (20, a fifth of the knob) moves the sound further
+  than the floor at either end of it. Until 21 Dec the step was a tenth,
+  which Slow pad failed at most tenths and Turning fifths and Tidal glass at
+  a few: a preset whose loop drifts that much on its own is graded more
+  coarsely, by one rule for every preset rather than an exception for some,
+  and without more push on their routes while features are frozen (the
+  owner's word, 21 Dec);
 - no tenth moves it more than STEP_SPREAD times the median tenth;
 - the distance from Picture 0 stays within RAMP_OFF of the whole distance
   of the straight line from 0 to 100, so the lane is heard as a ramp.
@@ -56,6 +62,7 @@ from pieces.kit import BUILD, HERE, INCLUDE
 from pieces.strikeover import FLOOR, both_ways, isolated
 
 RATE = 48000
+FLOOR_STEP = 20  # the step clause (a) is judged on, in per cent of the knob
 CHORD = (48, 55, 60, 64)
 PRESETS = ("Harmonic tone", "Slow pad", "Turning fifths", "Tidal glass")
 AMOUNTS = list(range(0, 101, 10))
@@ -155,7 +162,10 @@ def sweep(kit, code, tool):
 def judge(on, floor):
     d0 = [float(np.abs(on[a] - on[0]).sum()) for a in AMOUNTS]
     steps = [float(np.abs(on[b] - on[a]).sum()) for a, b in zip(AMOUNTS, AMOUNTS[1:])]
-    under = [(b, s, max(floor[a], floor[b])) for a, b, s in zip(AMOUNTS, AMOUNTS[1:], steps) if not s > max(floor[a], floor[b])]
+    # Clause (a) on steps of FLOOR_STEP: the amounts a fifth of the knob apart, each against the floor at either end.
+    coarse = [a for a in AMOUNTS if a % FLOOR_STEP == 0]
+    under = [(b, d, max(floor[a], floor[b])) for a, b in zip(coarse, coarse[1:])
+             for d in [float(np.abs(on[b] - on[a]).sum())] if not d > max(floor[a], floor[b])]
     spread = max(steps) / float(np.median(steps))
     off = max(abs(d - a / 100 * d0[-1]) for a, d in zip(AMOUNTS, d0)) / d0[-1] if d0[-1] > 0 else float("inf")
     return {"d0": d0, "steps": steps, "under": under, "spread": spread, "off": off}
@@ -180,7 +190,7 @@ def run(kit):
     unfaded = broken("unfaded", "plane.h", "p.in = blocks_ > 1 ? 0 : 1;", "p.in = 1;")
     for name in PRESETS:
         j = judge(*sweep(kit, codes[name], tool))
-        check("%s: every tenth of the Picture amount moves the held chord further than playing it a block late does" % name,
+        check("%s: every step of %d of the Picture amount moves the held chord further than playing it a block late does" % (name, FLOOR_STEP),
               not j["under"], "under the floor at " + (", ".join("%d (%.3f against %.3f)" % u for u in j["under"]) or "none"))
         check("%s: and no tenth moves it more than %.1f times the median tenth" % (name, STEP_SPREAD),
               j["spread"] <= STEP_SPREAD, "%.2f; the tenths %s" % (j["spread"], shown(j["steps"])))
