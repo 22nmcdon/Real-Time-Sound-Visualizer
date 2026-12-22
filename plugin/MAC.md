@@ -391,6 +391,28 @@ buffer on purpose; run it on both outputs too.
    only live, on the built-in output, is somewhere between the plugin and
    the speakers. Bring back which it was; that is the first thing known
    about its cause.
+10. **The budget's headroom on this Mac** (20 Dec). In Terminal, from the
+   repository, with Logic and everything else closed:
+
+       python3 core/tests/tools/budget_headroom.py
+
+   It builds the core's budget tool natively, times the heavy rack (a
+   three-copy saw in two hands with every rack module on and a second
+   delay) five times, and ends **PASS** or **FAIL**: whether the governor
+   steps down no later than this Mac's own timings say the budget runs
+   out, and at most two notes a hand early. The core's tests cannot say
+   this, because the cloud machines they run on change speed by half from
+   second to second (web/README.md, "The budget check inside a full core
+   run"). It takes about a minute. On **FAIL**, run it once more with
+   nothing else open; if it fails again, the governor lets through a chord
+   this Mac cannot play in time, a dropout. Bring back the whole output
+   (each run's measure, the note the governor steps down at, the line it
+   ended on) and do not release the build until it is settled; the
+   governor's rack costs (`rackPairCost` in `core/include/scope/generator.h`)
+   are what to look at, and changing them is the owner's call, because
+   it changes what the instrument gives up. A note saying the runs
+   disagree means the Mac was busy: close what is running and run it
+   again. Later, the same on the Raspberry Pi 5.
 
 What to bring back: each step, passed or what was seen, with the output,
 rate and buffer it was run at, and for a failure the whole of what *If

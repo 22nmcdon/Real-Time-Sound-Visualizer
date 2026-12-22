@@ -10167,3 +10167,65 @@ from before (`PIECES_INCLUDE`), and nothing of it landed until the owner has hea
   over its 3 ms and marks every module's lines to be emptied as they next run (`Rack::silence`), the
   Planes' rings with them; All Notes Off still lets the tails ring. What is heard is the limiter's 6 ms
   lookahead late, so "silent" is 12 ms after the controller, not a block. `soundoff.py`.
+
+## The budget check inside a full core run (18 Dec)
+
+`core/tests/pieces/budget.py` failed now and then inside full core runs ("pulse 1.63" and "measure 6,
+governor 7" on 17 Dec) and passed alone, three runs in three. The full run turned out not to be the cause.
+`core/tests/tools/budget_probe.py` logs every raw timing the piece takes, with the machine's steal, load
+and busiest processes each second, under `run.py budget` or a whole `core_tests.py`; and
+`core/tests/tools/budget_standin.py` repeats the piece's two timing measures as many times as asked.
+Neither changes what the check does.
+
+- **A full run and a run alone read the same.** A full run under the probe (3142 checks, all passing)
+  read the heavy rack at 219.7 and pulse at 1.44, with the machine quiet throughout: load about one,
+  under one per cent stolen, no other process busy. Ten runs of the same measures alone that
+  afternoon read 208.6 to 219.0 and 1.33 to 1.52. That evening, alone, the check's own estimator read
+  224.1, which is "measure 6, governor 7", in the first of three runs. The order of the pieces, what
+  `core_tests.py` holds open and the hour and a half before it are not what moves the readings.
+- **The machine's speed is a property of the moment, on every processor.** On the thread's own clock,
+  with nothing else of ours running, the base case reads 14 ms a second or about 26, and stays in one
+  state for a second or for fifteen. Pinned to each of the four processors in turn, every one of them
+  moves between the two. Steal is under one per cent, and the kernel already leaves steal out of the
+  thread's clock (`CONFIG_PARAVIRT_TIME_ACCOUNTING`). So it is another tenant on the core under ours,
+  which no clock inside the machine can see, and the machine offers no hardware counters to count work
+  instead (`perf_event_open` finds no PMU). When the machine slows, every case slows together, about
+  twofold, so two cases timed in the same seconds keep their ratio. Two cases timed a minute apart do not.
+- **The model against the machine was read against the wrong seconds.** Since 1 Dec each case is read
+  against its round's median, on the reasoning that a round shares the machine's state. A round takes a
+  minute and the states last seconds, so it does not. Timed instead in one process, a second of the case
+  and then a second of a reference case (`budget_cpp --race`, since 20 Dec the check's way of timing them), the two live through the same seconds. Pulse
+  then reads 1.38 to 1.43 over six runs, where it read 1.33 to 1.52. Cases taken together in one process
+  read as they do alone, to the least millisecond, so sharing a process does not change what is measured.
+  Turns of a tenth of a second do change it: the heavy rack read about 280 against about 215, every case
+  coming to the processor's caches cold.
+- **The heavy rack's measure moves by more than a note.** The governor asks 204 for the heavy rack, and
+  the note at which the measure says the budget runs out changes at 198.8 (8 to 7) and at 220.4 (7 to 6).
+  On this one machine, with nothing else running, the measure read 208.6 to 219.0 one afternoon, 213.5 to
+  224.1 that evening, and 190.6 an hour later. About half of that spread is sampling: each case's best
+  over eleven rounds comes from a different moment. The rest is the machine. Under a busier neighbour the
+  rack, which reads and writes delay lines and a reverb, slows more than the Plane's pass, which only
+  computes. Pairing the four cases in one process did not narrow it, because the scatter is in a
+  difference of two small times. Resampling the rounds for a band, and holding the governor to the side
+  the band is sure of, did steady the clause. But it let a governor one note late through, when the band
+  read 196.0 to 214.9. And on the run that read 190.6, the check as it stands passed a governor that costs
+  the rack a tenth cheaper and steps down a note late. So on this machine the clause cannot tell the
+  governor to a note in either direction. Its lump null, many notes late, is the only null it reliably
+  turns red. Fixing it is not a matter of how the check measures, and what to do is the owner's question.
+- **A narrow band in a race did not hold either (20 Dec).** Raced against the Plane's pass in one process,
+  the heavy rack's cost over what the governor asks read 0.918 to 0.988 at 04:43 and 1.014 to 1.190 at
+  08:53: a third in four hours, where a band that catches the rack costed a tenth cheap or dear needs the
+  readings within a tenth of each other. The rack's delay lines and reverb wait on memory, and the Plane's
+  pass only computes, so a busy neighbour slows the first more. Racing shares the seconds; it cannot share
+  the kind of work.
+- **So the clause was split by what each part needs (the owner's call, 20 Dec).** In the core's tests the
+  governor is held to its own costs, exactly: no later than they say the budget runs out, at most two notes
+  early. A governor thinning against 372 rather than 350 steps down a note late and is refused. Its costs
+  are held to the core by the 1.6 rule, as every other rack case's are. Whether 350 units is real time on a
+  computer is measured where the computer's speed holds, by `core/tests/tools/budget_headroom.py`: one
+  command that prints PASS or FAIL, step 10 of `plugin/MAC.md`'s Logic checklist. Here it passed the
+  governor (this machine read the rack at 182, out at 8 notes, governor 7) and failed one thinning against
+  400 (governor 10). The 372 one passed here, rightly: at 182 this machine's budget runs out at 8, where it
+  steps down. What the cloud no longer checks is the rack's cost to within a tenth. The general lesson:
+  **before choosing a band, measure the quantity's spread over hours, not minutes**. Six runs in ten minutes
+  read within 1.08 of each other, and the day's twelve within 1.30.
