@@ -39,15 +39,16 @@ refit, a drawbar chord keeping fewer copies, by a chord.
 The timing checks are the only ones in the pieces that read a clock - the
 thread's own processor time since 20 Nov, not the wall, so another process
 running meanwhile no longer counts as the instrument's cost. Since 1 Dec
-each case is timed in rounds beside every other, and read against its own
-round, since the machine's own speed moves by a third over seconds with
-nothing else running (the model against the machine, below); the bounds are
+each case is timed in rounds, since the machine's own speed moves with
+nothing else running, and since 18 Dec each feature's case in turn with a
+reference case in one process, so the two share the machine's seconds (the
+model against the machine, below); the bounds are
 wide (half of real time for a governed worst case that takes about a sixth);
 on the wall clock a loaded machine moved the ratios by a tenth or two (morph
 x7 1.54 of the median beside six busy loops, 1.34 alone, against 1.6), and on
 the thread's own it reads as it does alone (README).
 """
-import json, math, os, re, subprocess
+import hashlib, json, math, os, re, subprocess
 
 import numpy as np
 
@@ -60,6 +61,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LIBRARY = os.path.join(os.path.dirname(HERE), "scenarios", "library-p8f.json")
 # How many rounds each timing is taken in; the timing checks read the median round.
 ROUNDS = 11
+# The case every feature's case is timed beside, in the same process and the same seconds (18 Dec).
+REFERENCE = "sine"
 
 # Everything on: the case that measured 1.7 seconds a second, on the page, ungoverned.
 ALL = {"shape": "drawbars", "unison": 7, "fmIndex": 2, "syncRatio": 1.5, "subLevel": 0.5, "drive": 0.5,
@@ -148,6 +151,22 @@ def thinned(b, layered=True):
         or b["factor"] < b["askedFactor"] or b["silenced"] > 0
 
 
+def script_file(kit, lines):
+    """A budget_cpp script as a file of its own in the build directory, for --race."""
+    text = "\n".join(lines) + "\n"
+    path = os.path.join(os.path.dirname(kit.build("budget_cpp")), "race-%s.txt" % hashlib.sha1(text.encode()).hexdigest()[:12])
+    with open(path, "w") as f: f.write(text)
+    return path
+
+
+def race(kit, paths, seconds):
+    """Each script's case timed in turn in one process, a second each, for SECONDS
+    each (budget_cpp --race): their processor milliseconds, in the order given."""
+    out = subprocess.run([kit.build("budget_cpp"), "--race", "44100", str(seconds)] + paths,
+                         check=True, capture_output=True, text=True).stdout
+    return [float(x) for x in out.strip().split("\n")[-1].split()[1:]]
+
+
 def run(kit):
     check, null = kit.check, kit.null
     go = lambda lines: Read(kit.run("budget_cpp", "\n".join(lines)))
@@ -192,34 +211,43 @@ def run(kit):
         b = go(scripts[name] + ["budget"]).budgets[0]
         model[name] = {"per": per, "units": b["units"], "whole": not thinned(b), "rounds": []}
     # Timed in rounds, every case once a round in an order turned each round,
-    # and each case read against its own round's median: the ratio is the
-    # median of those. Until 1 Dec each case was timed once, the best of five
-    # seconds in a process of its own, a few seconds after the case before -
-    # and this machine's speed is not one speed over seconds. The same saw
-    # chord, pinned to one processor, read 24 ms in one second and 31 in the
-    # next, in two states that last seconds and change with no other process
-    # running; the best of five inside one process cannot leave a state that
-    # outlasts it. So a case caught in the slow state was read against a
-    # median taken mostly in the fast one, every case's reading moved by 0.13
-    # to 0.41 of the median from run to run, and about half of all runs put
-    # some case - a different one each time - past 1.6. Read inside a round,
-    # a case and the median it is judged by share the machine's state; a
-    # round the state changes in is outvoted by the others.
+    # each case's time over its round's median: the ratio is the median of
+    # those over the rounds. Until 1 Dec each case was timed once, the best of
+    # five seconds in a process of its own, and about half of all runs put some
+    # case past 1.6, a different one each time, because this machine's speed is
+    # not one speed. Rounds outvoted that, but a round takes a minute, and the
+    # speed's states last seconds (18 Dec): a processor runs at its speed or
+    # about half of it, for a second or for fifteen, whatever runs on it, as
+    # another tenant takes the core under it, which no clock inside the machine
+    # can leave out. So a case and the median it was read against were timed in
+    # different states, and the more of a run's seconds were slow, the further
+    # the readings moved: pulse read 1.33 to 1.52 over ten runs alone, and 1.63
+    # once in a full run on 17 Dec. Now each case is timed in turn with
+    # REFERENCE in one process, a second of each and then another
+    # (budget_cpp --race), so the two live through the same seconds and the
+    # case's time over the reference's is the ratio of their work whatever the
+    # state; the rounds' median is then taken of those. Pulse reads 1.38 to
+    # 1.43 over six runs. Taken together in one process the cases read as
+    # alone, to the least millisecond (web/README.md, "The budget check inside
+    # a full core run").
     names = list(CASES)
+    paths = {name: script_file(kit, scripts[name]) for name in names}
     for r in range(ROUNDS):
         turn = names[r % len(names):] + names[:r % len(names)]
-        times = {name: go(scripts[name] + ["time 2"]).times[0] for name in (turn if r % 2 == 0 else turn[::-1])}
-        per_unit = {name: times[name] / model[name]["units"] for name in names}
+        per_unit = {}
+        for name in (turn if r % 2 == 0 else turn[::-1]):
+            mine, ref = race(kit, [paths[name], paths[REFERENCE]], 2)
+            per_unit[name] = mine / ref / model[name]["units"]
+            model[name]["ms"] = min(model[name].get("ms", 1e300), mine / 2)
         mid_r = sorted(per_unit.values())[len(per_unit) // 2]
         for name in names:
             model[name]["rounds"].append(per_unit[name] / mid_r)
-            model[name]["ms"] = min(model[name].get("ms", 1e300), times[name])
     ratios = {k: sorted(v["rounds"])[len(v["rounds"]) // 2] for k, v in model.items()}
     mid = sorted(v["ms"] / v["units"] for v in model.values())[len(model) // 2]
     for k, v in model.items():
         print("    %-16s %d a layer  %7.2f ms  model %6.1f   %.2f of the median (rounds %.2f to %.2f)"
               % (k, v["per"], v["ms"], v["units"], ratios[k], min(v["rounds"]), max(v["rounds"])))
-    print("    a unit is %.3f ms of work a second, natively (the median case at its best)" % mid)
+    print("    a unit is %.3f ms of work a second, natively (the median case, a second's average beside %s)" % (mid, REFERENCE))
     check("every case was measured as asked, the governor leaving it whole", all(v["whole"] for v in model.values()),
           str([k for k, v in model.items() if not v["whole"]]))
     # Its null: a voice more than the probe kept, where it stopped short of
@@ -537,10 +565,17 @@ def run(kit):
          str({n: round(v, 2) for n, v in lump.items()}))
 
     # Where the heavy rack gives way (4 Dec): in two hands, the chord grown a note a hand at a time, the governor's
-    # first step down, against where the measure says the budget runs out - the heavy rack's measured cost over
-    # the same hands bare, plus what the governor itself asks of the voices (the rack off, so that term is the
-    # voices' alone). The governor may step down early by a note or two (its terms are set at the dear end) but
-    # never later than the measure says: later is the dropout the owner heard in Logic.
+    # first step down. Until 20 Dec it was held against where a measure said the budget ran out - the heavy rack's
+    # best time over the rounds, in the Plane's units, added to what the governor asks of the voices. That measure
+    # moved from 176.9 to 224.4 on one cloud machine with nothing else running, and raced against a reference by a
+    # third in four hours, as the rack's memory slows more than the Plane's arithmetic under a busy neighbour
+    # (web/README.md, "The budget check inside a full core run"): across the notes it decides between, so it failed
+    # a governor that was right and passed one a tenth cheap. The owner's call (20 Dec): here the governor is held
+    # to its own costs, exactly - no later than they say the budget runs out, and at most two notes early - which a
+    # governor thinning out of step with its costs fails; its costs are held to the core by the 1.6 rule above;
+    # and whether 350 units is real time is measured where a computer's speed holds, by
+    # core/tests/tools/budget_headroom.py, step 10 of plugin/MAC.md's Logic checklist. What this machine cannot
+    # see: the rack's cost wrong by less than the 1.6 rule allows, and the budget's headroom on any computer.
     def first_given(exe_):
         for n in range(1, 13):
             b = Read(subprocess.run([exe_, kit_script(["code " + json.dumps(heavy)] + hands(n, True) + ["run 128"] * 4 + ["budget"])],
@@ -552,18 +587,16 @@ def run(kit):
         with open(path, "w") as f: f.write("\n".join(lines) + "\n")
         return path
     voices = [go(["code " + json.dumps(bare)] + hands(n, True) + ["run 128"] * 4 + ["budget"]).budgets[0]["units"] for n in range(1, 13)]
-    rack_heavy = rack_med["heavy"]
-    meas = next((n for n in range(1, 13) if voices[n - 1] + rack_heavy > 350), 13)
+    says = next((n for n in range(1, 13) if voices[n - 1] + model["heavy"] > 350), 13)
     gov = first_given(kit.build("budget_cpp"))
-    print("    the heavy rack in two hands: measured %.1f over the bare hands; the budget runs out at %d notes a hand by the measure, "
-          "the governor first steps down at %d" % (rack_heavy, meas, gov))
-    check("the heavy rack in two hands: the governor steps down no later than the measure says it must, and at most two notes a hand early",
-          meas - 2 <= gov <= meas, "measure %d, governor %d" % (meas, gov))
-    # The null is the governor as it was until 4 Dec: the lump for the first-made, R4's table for the further ones.
-    old = mutant(kit, "budget-lump", "generator.h", "rackPairCost())\n                                       + (twoPlanes ? 2 : 1) * rackTickCost())",
-                 "(plane_.timeOn() ? 5.3 : 0) + 14.0 * plane_.extraUnits(kRackSpace) + 12.0 * plane_.extraUnits(kRackEq)"
-                 " + 20.0 * plane_.extraUnits(kRackPhaser) + 13.0 * plane_.extraUnits(kRackChorus) + 14.0 * plane_.extraUnits(kRackDelay)"
-                 " + 21.0 * plane_.extraUnits(kRackReverb) + plane_.extraDrift() * kDriftCost + plane_.extraShift() * kShiftCost"
-                 " + plane_.extraPhosphor() * kPhosphorCost))", "budget_cpp")
-    late = first_given(old)
-    null("the governor as it was, the lump of 5.3, steps down later than the measure says it must (%d)" % late, late > meas, str(late))
+    print("    the heavy rack in two hands: the governor asks %.1f for it, so by its own costs the budget runs out at %d notes a hand; "
+          "it first steps down at %d" % (model["heavy"], says, gov))
+    follows = lambda g: says - 2 <= g <= says
+    check("the heavy rack in two hands: the governor steps down no later than its own costs say the budget runs out, and at most two notes a hand early",
+          follows(gov), "its costs %d, governor %d" % (says, gov))
+    null("a governor one note a hand later is refused by the same clause", not follows(gov + 1), "its costs %d, governor %d" % (says, gov + 1))
+    # And a real one: the same costs, thinned against a budget of 372 rather than 350.
+    loose = mutant(kit, "budget-372", "generator.h", "kVoiceBudget = 350;", "kVoiceBudget = 372;", "budget_cpp")
+    late = first_given(loose)
+    null("a governor that thins against 372 rather than its 350 steps down a note late, which the clause refuses (%d)" % late,
+         late == gov + 1 and not follows(late), str(late))

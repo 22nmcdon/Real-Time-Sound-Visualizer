@@ -13,6 +13,11 @@
 //                                    scale, by arithmetic alone so both sides make it to the
 //                                    bit; one period is a mono input, none is no input
 //   ["block", n, stride?]            n frames; every stride-th sample printed (1 when left out)
+//   ["host", bpm, ppq, playing]      a host's transport from the next block on (native only): its tempo,
+//                                    where its bar is, and whether it plays; while it plays the bar is
+//                                    carried on block by block, as a host's playhead moves. ["host"]
+//                                    alone, no host. Once either is seen, after a block each message the
+//                                    instrument sent has its sample in the block on a line `outat`.
 //   ["grid"]                         the instrument's own grid, by two sums (native only)
 //   ["hearing"]                      how many windows the hearing has analysed, and its
 //                                    brightness (native only)
@@ -45,6 +50,7 @@
 // `block` and its heard pair then the picture's six lanes, every sample; `out` and
 // the MIDI it sent, if any; `state`, the host's count and the code, if the
 // state changed.
+#include <optional>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
@@ -84,7 +90,13 @@ int main(int argc, char** argv) {
   double feedL = 0, feedR = 0;
   long long fed = 0;
   std::vector<float> inL, inR;
-  instrument.hooks.midiOut = [&](const std::uint8_t* bytes, int length, int) { sent.emplace_back(bytes, bytes + length); };
+  std::vector<int> sentAt;
+  std::optional<scope::Instrument::Transport> host;
+  bool timed = false;  // any `host` line seen: each message's sample printed after its block (outat)
+  instrument.hooks.midiOut = [&](const std::uint8_t* bytes, int length, int sample) {
+    sent.emplace_back(bytes, bytes + length);
+    sentAt.push_back(sample);
+  };
   for (std::string line; std::getline(file, line);) {
     if (line.empty()) continue;
     const auto parsed = scope::jsonParse(scope::utf8To16(line));
@@ -96,7 +108,11 @@ int main(int argc, char** argv) {
       const auto setup = scope::Instrument::setup(text(arg(3)));
       instrument.prepare(arg(1).n, static_cast<int>(arg(2).n), setup ? *setup->setup : scope::Json::object());
       if (!setup) std::printf("no\n");
-      sent.clear();  // making it sends its port's All Notes Off, which the site's module lets go
+      sent.clear(); sentAt.clear();  // making it sends its port's All Notes Off, which the site's module lets go
+    } else if (cmd == "host") {
+      timed = true;
+      if (a.size() < 4) host.reset();
+      else host = scope::Instrument::Transport { arg(1).n, arg(2).n, arg(3).type == scope::Json::Type::Bool ? arg(3).b : arg(3).n != 0 };
     } else if (cmd == "slider") {
       const auto c = scope::Instrument::slider(text(arg(1)), arg(2).type == scope::Json::Type::String ? arg(2).s : u"");
       if (c) instrument.apply(*c); else std::printf("no\n");
@@ -157,8 +173,9 @@ int main(int argc, char** argv) {
       std::vector<scope::Instrument::Event> events;
       std::size_t at = 0;
       for (const std::size_t length : lengths) { events.push_back({ 0, midi.data() + at, length }); at += length; }
-      instrument.block(lanes.data(), lanes.data() + n, static_cast<int>(n), events.data(), events.size(), nullptr, nullptr, 0,
-                       feedL > 0 ? &input : nullptr);
+      instrument.block(lanes.data(), lanes.data() + n, static_cast<int>(n), events.data(), events.size(), host ? &*host : nullptr,
+                       nullptr, 0, feedL > 0 ? &input : nullptr);
+      if (host && host->playing && host->ppq) *host->ppq += static_cast<double>(n) / instrument.rate() * host->bpm / 60;
       for (int c = 0; c < scope::Instrument::kRingLanes; ++c)
         instrument.latestLane(c, lanes.data() + (2 + static_cast<std::size_t>(c)) * n, n);
       midi.clear(); lengths.clear();
@@ -170,7 +187,13 @@ int main(int argc, char** argv) {
         std::printf("out");
         for (const auto& m : sent) { for (const int b : m) std::printf(" %d", b); std::printf(" ;"); }
         std::printf("\n");
+        if (timed) {
+          std::printf("outat");
+          for (const int at : sentAt) std::printf(" %d", at);
+          std::printf("\n");
+        }
       }
+      sentAt.clear();
       /* Emptied after it is printed, not before the block, so what a hand
          sent between blocks goes out with the next, as the plugin's
          outgoing buffer and (since 15 Nov) the site's module have it. */

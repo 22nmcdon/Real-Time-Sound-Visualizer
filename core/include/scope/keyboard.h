@@ -63,6 +63,8 @@ namespace scope {
 
 inline double midiHz(double note) { return 440 * std::pow(2.0, (note - 69) / 12); }
 
+// The range a Mono or Dyad note is played in: the audio range, which MIDI's notes (8.2 Hz to 12.5 kHz) are inside.
+constexpr double kNoteLowestHz = 1, kNoteHighestHz = 20000;
 constexpr int kPolyVoices = 8;     // POLY_VOICES: held notes sounding at once, per layer
 
 // One pair of figures, two (a layer each), or layer A against layer B as one.
@@ -166,7 +168,12 @@ struct Panel {
    same pitch held, so nothing struck - "its latched", the owner's. The count
    is what a voice that allocates by key and strikes its own strings again (a
    piano) would want, and it is a counter a key, so it costs nothing. */
-struct Held { int note; double velocity; int hand = 0; int gather = 0; int strike = 0; };
+/* `stolen`: a Poly note pushed out of its layer's eight by a newer one
+   (10 Dec). It stays held - the hands, the pedal, the arpeggio and the
+   sources still count it - but never sounds again: before, letting go of
+   any newer note brought it back into the eight, and a fresh voice was
+   born for it in attack while its key was still down. */
+struct Held { int note; double velocity; int hand = 0; int gather = 0; int strike = 0; bool stolen = false; };
 
 enum class NoteMode { Dyad, Mono, Poly };
 enum class DrawWhich { Outer, Lowest, Highest, Recent };
@@ -456,7 +463,19 @@ class Keyboard {
   // --- the arpeggiator: Stage K5 ---------------------------------------------
 
   void setNow(double ms) { now_ = ms; }
-  void setTempo(double bpm) { bpm_ = bpm; }
+  /* The tempo the steps count in. A change rebases the arpeggio where it
+     stands, as the clock rebases its bar (clock.h): until 10 Dec the steps
+     were counted from the first key at today's tempo, so a tempo halved
+     mid-run put the next step as far ahead as the run had already gone (7.4 s
+     after a minute at 120 dropped to 66), and one raised played every step
+     it now seemed to owe at once. The instrument says the tempo once a step,
+     so under a MIDI clock, whose tempo is the mean of its last two dozen
+     ticks, this rebases a little every tick and the steps follow it smoothly. */
+  void setTempo(double bpm) {
+    if (bpm == bpm_) return;
+    arpRebase();
+    bpm_ = bpm;
+  }
   void setOut(NoteOut* out) { out_ = out; }
 
   // arpSet: the menus' values. Switched with keys down, the generator is given
@@ -481,27 +500,117 @@ class Keyboard {
   }
   // The rate and octaves menus' own handlers: the field and nothing else,
   // where the mode's handler (arpSet) starts the arpeggio afresh.
-  void setArpRate(std::string rate) { arp_.rate = std::move(rate); }
+  void setArpRate(std::string rate) {
+    if (rate == arp_.rate) return;
+    arpRebase();  // a new step length from where the arpeggio stands, as a new tempo is
+    arp_.rate = std::move(rate);
+    // On the host's beat, the grid line it stands past counted in the new step, so the change plays nothing at once.
+    if (hostBeat_) lastLine_ = std::floor(beatAt(now_) / arpStepBeats() + 1e-9);
+  }
+
+  /* The host's beat (16 Dec, the owner's): while a host's transport plays,
+     the instrument hands the keyboard where its bar is, in beats, once a step
+     (`beat` at `now_`), and none otherwise - stopped, no host (the site), or a
+     MIDI clock. On it the arpeggio's steps land on the host's grid of note
+     values, at the sample each line falls on (arpPlan), so every playback
+     and bounce of a region plays the same steps (the loop rule,
+     web/docs/decisions/loop-rule.md); a jump in the song position puts the
+     next step on the new position's grid, with nothing owed. The first step
+     still plays when the chord has gathered, since the key is the player's
+     and is played the same on every bounce, and the next is the first line
+     at least half a step after it, so a key struck just before a line does
+     not flam. Off it, the arpeggio runs free on the audio clock (arpPos),
+     picking up from its last step either way. */
+  void setBeat(std::optional<double> beat) {
+    const bool was = hostBeat_.has_value();
+    if (beat) {
+      hostBeat_ = *beat;
+      hostBeatAt_ = now_;
+      if (!was && arp_.start && arp_.steps > 0) {
+        lastLine_ = std::floor(*beat / arpStepBeats() + 1e-9);
+        lastStepBeat_ = *beat - (now_ - lastStepMs_) * bpm_ / 60000;
+      }
+    } else {
+      hostBeat_.reset();
+      if (was && arp_.start && arp_.steps > 0) {
+        // Free again from the last step: the next due a step after it, at the latest at once.
+        arp_.at = now_;
+        arp_.pos = arp_.steps - 1 + std::fmin(1.0, std::fmax(0.0, (now_ - lastStepMs_) / arpStepMs()));
+      }
+    }
+  }
+  bool onHostBeat() const { return hostBeat_.has_value(); }
+  /* On the host's beat, the next grid line's time as a wake, if it falls
+     before `horizonMs` from now: the step plays at its sample, not at the
+     next step's top. Asked once a step, after arpTick. */
+  void arpPlan(double horizonMs) {
+    if (!hostBeat_ || !arpActive() || !arp_.start || arp_.steps == 0 || notes_.empty()) return;
+    const double line = (lastLine_ + 1) * arpStepBeats();
+    const double at = hostBeatAt_ + (line - *hostBeat_) * 60000 / bpm_;
+    if (!(at > now_) || !(at < now_ + horizonMs) || at == planned_) return;
+    planned_ = at;
+    wakes_.push_back(at);
+  }
   void setArpOctaves(double octaves) { arp_.octaves = octaves == 0 || std::isnan(octaves) ? 1 : octaves; }
   bool arpActive() const { return arp_.mode != "off"; }
-  // arpStepMs: the step in milliseconds at the tempo in force.
-  double arpStepMs() const {
+  // The step in beats, from the rate menu (a quaver for anything it has not got).
+  double arpStepBeats() const {
     static const std::pair<const char*, double> rates[] = {
       { "1/4", 1 }, { "1/8", 0.5 }, { "1/16", 0.25 }, { "1/8t", 1.0 / 3 }, { "1/16t", 1.0 / 6 },
     };
-    double beats = 0.5;
-    for (const auto& [id, b] : rates) if (arp_.rate == id) { beats = b; break; }
-    return beats * 60000 / bpm_;
+    for (const auto& [id, b] : rates) if (arp_.rate == id) return b;
+    return 0.5;
   }
-  // arpTick: the step that is due, if one is; counted from the first key on
-  // the clock, so the steps cannot drift.
+  // arpStepMs: the step in milliseconds at the tempo in force.
+  double arpStepMs() const { return arpStepBeats() * 60000 / bpm_; }
+  // The host's bar at `t`, from the beat it last gave and the tempo in force.
+  double beatAt(double t) const { return hostBeat_ ? *hostBeat_ + (t - hostBeatAt_) * bpm_ / 60000 : 0; }
+  /* Where the arpeggio is, in steps: `pos` at `at`, moving at the step in
+     force from there. With the tempo and the step unchanged since the first
+     key, `at` is that key's start and `pos` nought, so the count is the time
+     since it over the step, exactly as it was: steps a minute on land where
+     the clock says, not a sum of rounded steps. Rebased where it stands
+     when either changes, so neither stalls nor bursts it. This is the
+     arpeggio free on the audio clock - with no host, a host stopped, or a
+     MIDI clock; while a host's transport plays it steps on the host's beat
+     instead (setBeat, 16 Dec, the owner's). */
+  double arpPos(double now) const { return arp_.pos + (now - arp_.at) / arpStepMs(); }
+  void arpRebase() {
+    if (!arp_.start || !(now_ > arp_.at)) return;  // inside the gather the first step is still due at its time
+    arp_.pos = arpPos(now_);
+    arp_.at = now_;
+  }
+  // arpTick: the step that is due, if one is.
   void arpTick(double now) {
     if (!arpActive() || !arp_.start) return;
     if (notes_.empty()) { arpStop(); return; }
     if (now < *arp_.start) return;
-    const double due = std::floor((now - *arp_.start) / arpStepMs());
+    if (hostBeat_) { arpTickOnBeat(now); return; }
+    const double due = std::floor(arpPos(now));
     if (due < arp_.steps) return;
     arp_.steps = due + 1;
+    arpStep(now);
+  }
+  // A step on the host's beat (setBeat says how): the gathered chord's first, then each grid line crossed.
+  void arpTickOnBeat(double now) {
+    const double b = beatAt(now), sb = arpStepBeats(), line = std::floor(b / sb + 1e-9);
+    if (arp_.steps == 0) {
+      arp_.steps = 1;
+      lastLine_ = line;
+      lastStepBeat_ = b;
+      arpStep(now);
+      return;
+    }
+    if (line == lastLine_) return;
+    /* The song position jumped - back, or on past the next line, as a host's
+       loop or a click on its ruler does: a step at once if it landed on a
+       line (a loop back to the bar), else at the next line, nothing owed. */
+    const bool jumped = b < lastStepBeat_ || line > lastLine_ + 1;
+    lastLine_ = line;
+    if (jumped && b / sb - line > 1e-6) return;
+    if (!jumped && b - lastStepBeat_ < 0.5 * sb - 1e-9) return;  // too soon after the last step: the next line
+    arp_.steps++;
+    lastStepBeat_ = b;
     arpStep(now);
   }
   // The page's timer: when the first step is due, if one is waiting.
@@ -523,6 +632,7 @@ class Keyboard {
     int index = -1;
     std::optional<double> start;
     double steps = 0;
+    double at = 0, pos = 0;  // arpPos's anchor: `pos` steps at `at` ms
     bool stepping = false;
     std::vector<int> sent;
   };
@@ -798,9 +908,9 @@ class Keyboard {
       const bool on = layersOn();
       std::array<Held, 128> mine {};
       std::size_t n = 0;
-      if (!on) { if (which == 0) for (const auto& h : notes_) mine[n++] = h; }
-      else if (layers_.mode == LayerMode::Layer) for (const auto& h : notes_) mine[n++] = h;
-      else for (const auto& h : notes_) if (handOf(h) == which) mine[n++] = h;
+      if (!on) { if (which == 0) for (const auto& h : notes_) if (!h.stolen) mine[n++] = h; }
+      else if (layers_.mode == LayerMode::Layer) for (const auto& h : notes_) { if (!h.stolen) mine[n++] = h; }
+      else for (const auto& h : notes_) if (!h.stolen && handOf(h) == which) mine[n++] = h;
       const std::size_t from = n > kPolyVoices ? n - kPolyVoices : 0;
       for (std::size_t i = from; i < n; i++) sounding[count++] = mine[i];
     }
@@ -853,12 +963,26 @@ class Keyboard {
     }
   }
 
+  /* Each layer's notes past its eight, the oldest, marked stolen, so they
+     stay out when a newer note is let go. Layered, both layers hold every
+     note; split, each its hand's. */
+  void steal() {
+    const bool split = layersOn() && layers_.mode != LayerMode::Layer;
+    std::array<int, 2> sounding { 0, 0 };
+    for (auto h = notes_.rbegin(); h != notes_.rend(); ++h) {
+      if (h->stolen) continue;
+      int& count = sounding[static_cast<std::size_t>(split ? handOf(*h) : 0)];
+      if (count < kPolyVoices) count++; else h->stolen = true;
+    }
+  }
+
   // midiApplyPoly. An empty list rather than none while the layers are on:
   // layer B exists and is silent, which is not the same as no layer B. With
   // the arpeggiator on, asked for by the chord's own bookkeeping, this is the
   // arpeggio's note rather than the whole of what is held.
   void applyPoly() {
     if (arpActive() && !arp_.stepping) { arpApply(); return; }
+    steal();
     polyVoices(0, chord_[0]);
     t_.setVoices(&chord_[0], 0);
     const bool on = layersOn();
@@ -972,6 +1096,7 @@ class Keyboard {
     arpApply();
     offSent();
     if (out_ && out_->noteOut(pick.note, pick.velocity, now)) arp_.sent.push_back(pick.note);
+    lastStepMs_ = now;
   }
   void arpStop() {
     arp_.start.reset();
@@ -986,6 +1111,8 @@ class Keyboard {
     if (notes_.empty()) { if (arp_.start) arpStop(); else arpApply(); return; }
     if (!arp_.start) {
       arp_.start = now_ + kArpGather;
+      arp_.at = *arp_.start;
+      arp_.pos = 0;
       arp_.steps = 0;
       arp_.index = -1;
       wakes_.push_back(now_ + kArpGather);
@@ -1055,10 +1182,15 @@ class Keyboard {
       t_.set("octaves", 0);
     }
 
-    // Clamped to the slider's own range, so the control and the signal agree.
-    const double set = std::fmax(30.0, std::fmin(4000.0, hz));
-    t_.set("freq", set);
-    panel_.freq = jsRound(set);
+    /* The note at its own pitch, as Poly plays it. Until 10 Dec this was
+       clamped to the Frequency knob's 30 to 4000 Hz, so the control and the
+       signal agreed, and A0 played 151 cents sharp, C8 79 flat and note 127
+       nearly twenty semitones flat. The knob still shows the nearest it can
+       (its reading at its end while a note is past it); the signal is held
+       only to the audio range, which every note there is falls inside, as a
+       guard for whatever reaches here. */
+    t_.set("freq", std::fmax(kNoteLowestHz, std::fmin(kNoteHighestHz, hz)));
+    panel_.freq = jsRound(std::fmax(30.0, std::fmin(4000.0, hz)));
   }
 
   NoteTarget& t_;
@@ -1098,6 +1230,9 @@ class Keyboard {
   std::function<void(Express, double)> onExpress_;  // the Picture amount or Scan's depth, from the wheel or pressure
   ArpState arp_;
   double now_ = 0, bpm_ = 120;
+  // The host's beat (setBeat): where its bar was at `hostBeatAt_`; the grid line last passed, and the last step's beat and time.
+  std::optional<double> hostBeat_;
+  double hostBeatAt_ = 0, lastLine_ = 0, lastStepBeat_ = 0, lastStepMs_ = 0, planned_ = -1;
   NoteOut* out_ = nullptr;
   Random random_ { 1 };
   std::vector<double> wakes_;

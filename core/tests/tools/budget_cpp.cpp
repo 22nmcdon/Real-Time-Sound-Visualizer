@@ -33,6 +33,8 @@
 //   time [TRIES]               `time MS`: the best of TRIES (three if not given) one-second
 //                              blocks, in milliseconds of this thread's own processor time
 //   --bank                     (as the only argument) the bank's preset count
+//   --race BLOCK SECONDS S...  (as the arguments) each script's case made, then timed in turn
+//                              BLOCK samples at a time: `cycle` lines and a `total` (race, below)
 #include <algorithm>
 #include <ctime>
 #include <cstdio>
@@ -97,23 +99,46 @@ struct Rig {
   }
 };
 
-int script(const char* path) {
-  std::ifstream file(path);
+const auto cpuMs = [] { timespec t; clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t); return t.tv_sec * 1e3 + t.tv_nsec / 1e6; };
+
+// One script's generator and everything it plays with, so that several can be
+// made in one process and timed in turn (`--race`, below).
+struct Case {
   Rig rig;
-  rig.make(44100);
-  std::vector<std::vector<float>> bufs(6);
+  std::vector<std::vector<float>> bufs = std::vector<std::vector<float>>(6);
   // Scan's two tables, made once; `scanning` once a `scan` line has laid them.
   scope::CycleTables scanA = scope::scanTableSet(), scanB = scope::scanTableSet();
   bool scanning = false;
-  const auto block = [&](long n) {
+  Case() { rig.make(44100); }
+  void block(long n) {
     for (auto& b : bufs) b.assign(static_cast<std::size_t>(n), 0.0f);
     rig.gen->block(bufs[0].data(), bufs[1].data(), static_cast<int>(n), bufs[2].data(), bufs[3].data(), bufs[4].data(), bufs[5].data());
-  };
-  for (std::string line; std::getline(file, line);) {
+  }
+  // N samples as `time` plays them: with Scan on, a sixtieth of a second at a
+  // time, the tables laid in turn. Not timed here; the caller times it.
+  void play(long n) {
+    for (auto& b : bufs) b.assign(static_cast<std::size_t>(n), 0.0f);
+    if (!scanning) { rig.gen->block(bufs[0].data(), bufs[1].data(), static_cast<int>(n), bufs[2].data(), bufs[3].data(), bufs[4].data(), bufs[5].data()); return; }
+    // A sixtieth at a time, the tables laid in turn, so the voices fade between two.
+    const long part = static_cast<long>(rig.rate) / 60;
+    for (long at = 0; at < n; at += part) {
+      for (int l = 0; l < 2; l++) rig.gen->setScanTable(++scanTurn % 2 ? &scanB : &scanA, l);
+      const long len = std::min(part, n - at);
+      const auto u = static_cast<std::size_t>(at);
+      rig.gen->block(bufs[0].data() + u, bufs[1].data() + u, static_cast<int>(len), bufs[2].data() + u, bufs[3].data() + u,
+                     bufs[4].data() + u, bufs[5].data() + u);
+    }
+  }
+  long scanTurn = 1;
+  int line(const std::string& line);   // a script's line: -1 to go on, else the exit code
+};
+
+int Case::line(const std::string& line) {
+  {
     std::istringstream in(line);
     std::vector<std::string> w;
     for (std::string x; in >> x;) w.push_back(x);
-    if (w.empty()) continue;
+    if (w.empty()) return -1;
     const auto arg = [&](std::size_t k) { return k < w.size() ? w[k] : std::string(); };
     const std::string& cmd = w[0];
     if (cmd == "gen") rig.make(num(arg(1)));
@@ -122,13 +147,13 @@ int script(const char* path) {
       if (!parsed) { std::fprintf(stderr, "the setup does not read\n"); return 2; }
       scope::Json setup = *parsed;
       setup.set("v", scope::Json::number(7));
-      if (!scope::migrateSetup(setup)) { std::printf("refused\n"); continue; }
+      if (!scope::migrateSetup(setup)) { std::printf("refused\n"); return -1; }
       rig.restore(setup);
     } else if (cmd == "code") {
       const auto parsed = scope::jsonParse(scope::utf8To16(line.substr(line.find('{'))));
       if (!parsed) { std::fprintf(stderr, "the setup does not read\n"); return 2; }
       scope::Json setup = *parsed;
-      if (!scope::migrateSetup(setup)) { std::printf("refused\n"); continue; }
+      if (!scope::migrateSetup(setup)) { std::printf("refused\n"); return -1; }
       rig.restore(setup);
     } else if (cmd == "preset") {
       const auto& list = scope::presets();
@@ -200,38 +225,84 @@ int script(const char* path) {
          thread is not running does not count here. What still does is the
          machine's own contention (a shared cache, a core's other thread),
          which slows everything the same way and the ratios mostly not. */
-      const auto cpu = [] { timespec t; clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t); return t.tv_sec * 1e3 + t.tv_nsec / 1e6; };
       const long n = static_cast<long>(rig.rate);
       const int tries = arg(1).empty() ? 3 : std::max(1, static_cast<int>(num(arg(1))));
       double best = 1e300;
       for (int r = 0; r < tries; r++) {
-        for (auto& b : bufs) b.assign(static_cast<std::size_t>(n), 0.0f);
-        const double t0 = cpu();
-        if (!scanning) rig.gen->block(bufs[0].data(), bufs[1].data(), static_cast<int>(n), bufs[2].data(), bufs[3].data(), bufs[4].data(), bufs[5].data());
-        else {
-          // A sixtieth at a time, the tables laid in turn, so the voices fade between two.
-          const long part = n / 60;
-          for (long at = 0, k = 0; at < n; at += part, k++) {
-            for (int l = 0; l < 2; l++) rig.gen->setScanTable(k % 2 ? &scanB : &scanA, l);
-            const long len = std::min(part, n - at);
-            const auto u = static_cast<std::size_t>(at);
-            rig.gen->block(bufs[0].data() + u, bufs[1].data() + u, static_cast<int>(len), bufs[2].data() + u, bufs[3].data() + u,
-                           bufs[4].data() + u, bufs[5].data() + u);
-          }
-        }
-        const double ms = cpu() - t0;
+        scanTurn = 1;
+        const double t0 = cpuMs();
+        play(n);
+        const double ms = cpuMs() - t0;
         if (ms < best) best = ms;
       }
       std::printf("time %.4f\n", best);
     } else { std::fprintf(stderr, "unknown command %s\n", cmd.c_str()); return 2; }
+  }
+  return -1;
+}
+
+int script(const char* path) {
+  std::ifstream file(path);
+  Case c;
+  for (std::string line; std::getline(file, line);) {
+    const int r = c.line(line);
+    if (r >= 0) return r;
   }
   return 0;
 }
 
 }  // namespace
 
+/* Several scripts' cases timed in turn in one thread (18 Dec): each made by
+   its script (whose `time` lines, if any, are run as written), then played a
+   second untimed to warm it, then BLOCK samples each in turn, the order turned
+   and reversed every cycle, until each has played SECONDS. A `cycle` line a
+   cycle gives each case's processor milliseconds in the order the scripts were
+   named; `total` their sums.
+
+   Why in turn: this machine's processors run at one speed or about half of it
+   for seconds at a time, whichever process is on them and with nothing else
+   of ours running (web/README.md, "The budget check inside a full core run"),
+   and the thread's own clock counts the slow seconds in full. Timed a case
+   after a case, each case's reading carried its own seconds' speed; timed a
+   tenth of a second each in turn, every case lives through the same seconds,
+   and the ratio of two totals is the ratio of their work. */
+int race(long blockLen, double seconds, int count, char** paths) {
+  std::vector<std::unique_ptr<Case>> cases;
+  for (int k = 0; k < count; k++) {
+    cases.push_back(std::make_unique<Case>());
+    std::ifstream file(paths[k]);
+    for (std::string line; std::getline(file, line);) {
+      const int r = cases.back()->line(line);
+      if (r >= 0) return r;
+    }
+  }
+  for (auto& c : cases) c->play(static_cast<long>(c->rig.rate));
+  std::vector<double> total(cases.size(), 0.0), one(cases.size(), 0.0);
+  const long cycles = std::max(1L, static_cast<long>(seconds * 44100 / static_cast<double>(blockLen)));
+  std::vector<std::size_t> order(cases.size());
+  for (long cyc = 0; cyc < cycles; cyc++) {
+    for (std::size_t k = 0; k < order.size(); k++) order[k] = (k + static_cast<std::size_t>(cyc)) % order.size();
+    if (cyc % 2) std::reverse(order.begin(), order.end());
+    for (const std::size_t k : order) {
+      const double t0 = cpuMs();
+      cases[k]->play(blockLen);
+      one[k] = cpuMs() - t0;
+      total[k] += one[k];
+    }
+    std::printf("cycle");
+    for (const double v : one) std::printf(" %.4f", v);
+    std::printf("\n");
+  }
+  std::printf("total");
+  for (const double v : total) std::printf(" %.4f", v);
+  std::printf("\n");
+  return 0;
+}
+
 int main(int argc, char** argv) {
-  if (argc < 2) { std::fprintf(stderr, "usage: budget_cpp SCRIPT | --bank\n"); return 2; }
+  if (argc < 2) { std::fprintf(stderr, "usage: budget_cpp SCRIPT | --bank | --race BLOCK SECONDS SCRIPT...\n"); return 2; }
   if (std::string(argv[1]) == "--bank") { std::printf("%zu\n", scope::presets().size()); return 0; }
+  if (std::string(argv[1]) == "--race" && argc > 4) return race(std::strtol(argv[2], nullptr, 10), num(argv[3]), argc - 4, argv + 4);
   return script(argv[1]);
 }

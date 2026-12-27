@@ -795,6 +795,84 @@ int main() {
           + std::to_string(off.size()) + " ended");
   }
   {
+    /* The arpeggio on the host's beat (16 Dec, the owner's): while the
+       transport plays, its steps land on the host's grid of quavers, at the
+       sample each line falls on, at 120 and then at 90, and after a jump in
+       the song position on the new position's grid - a jump to beat 32.25
+       plays nothing there and its next step at 32.5. The chord's own first
+       step is its gathering, 25 ms after the keys, wherever that falls. The
+       null: the same performance with no host, whose steps are a quaver from
+       the chord and so off the grid a host would have given. */
+    struct Moving : juce::AudioPlayHead {
+      juce::Optional<PositionInfo> getPosition() const override {
+        if (!there) return {};
+        PositionInfo p;
+        p.setBpm(bpm); p.setPpqPosition(ppq); p.setIsPlaying(true);
+        return p;
+      }
+      double bpm = 120, ppq = 0;
+      bool there = true;
+    };
+    struct Step { int block; int sample; double ppq; };
+    const auto arpOnBeat = [&](bool hosted) {
+      setenv("SCOPE_PRESET", corpusText("Intervals in turn").c_str(), 1);
+      ScopeProcessor p;
+      p.prepareToPlay(rate, block);
+      oldBoot();
+      Moving head;
+      head.there = hosted;
+      p.setPlayHead(&head);
+      juce::AudioBuffer<float> buf(2, block);
+      std::vector<Step> out;
+      for (int k = 0; k < 900; ++k) {
+        if (k == 400) head.bpm = 90;
+        if (k == 650) head.ppq = 32.25;
+        buf.clear();
+        juce::MidiBuffer m;
+        if (k == 10)
+          for (const int n : { 60, 64, 67 }) m.addEvent(juce::MidiMessage::noteOn(1, n, static_cast<juce::uint8>(100)), 0);
+        p.processBlock(buf, m);
+        for (const auto e : m)
+          if (e.getMessage().isNoteOn()) out.push_back({ k, e.samplePosition, head.ppq + e.samplePosition / rate * head.bpm / 60 });
+        head.ppq += block / rate * head.bpm / 60;
+      }
+      return out;
+    };
+    /* On a quaver line to the sample: at the first sample on or after it, so up to one sample's worth of
+       beats late at the tempo in force (a line falls between samples once the tempo has changed) and
+       never early. */
+    const auto onLine = [&](double ppq, double bpm = 120) {
+      const double late = ppq * 2 - std::floor(ppq * 2 + 1e-9);
+      return late < 1e-9 || late * 0.5 < bpm / 60 / rate + 1e-12;
+    };
+    const auto hosted = arpOnBeat(true), alone = arpOnBeat(false);
+    bool lines = hosted.size() > 20, apart = true, twoTempos = false;
+    std::string odd;  // the first step off a line or off a quaver from the last, for the detail
+    for (std::size_t k = 1; k < hosted.size(); ++k) {
+      const double bpm = hosted[k].block >= 400 ? 90 : 120, sample = bpm / 60 / rate;
+      const bool on = onLine(hosted[k].ppq, bpm);
+      const bool quaver = !(k > 1 && hosted[k].block < 650) || std::fabs(hosted[k].ppq - hosted[k - 1].ppq - 0.5) <= sample + 1e-12;
+      if (odd.empty() && !(on && quaver))
+        odd = "; step " + std::to_string(k) + " at block " + std::to_string(hosted[k].block) + " sample "
+              + std::to_string(hosted[k].sample) + ", beat " + num(hosted[k].ppq) + " after " + num(hosted[k - 1].ppq);
+      lines = lines && on;
+      apart = apart && quaver;
+      twoTempos = twoTempos || hosted[k].block > 400;
+    }
+    const auto jumped = std::find_if(hosted.begin(), hosted.end(), [](const Step& s) { return s.block >= 650; });
+    const bool jump = jumped != hosted.end() && jumped->ppq >= 32.5 - 1e-9 && jumped->ppq - 32.5 < 90.0 / 60 / rate + 1e-12;
+    const double firstAt = hosted.empty() ? -1 : (hosted[0].block * block + hosted[0].sample) / rate;
+    check("on a host's transport the arpeggio steps on its beat: after the chord's own first step, every step on a quaver "
+          "line of the host's bar to the sample, a quaver apart at 120 and at 90, and after a jump to beat 32.25 the next on 32.5",
+          lines && apart && twoTempos && jump && std::fabs(firstAt - (10 * block / rate + 0.025)) < 2 / rate,
+          std::to_string(hosted.size()) + " steps, first at " + num(firstAt) + " s, after the jump "
+          + (jumped != hosted.end() ? num(jumped->ppq) : std::string("none")) + odd);
+    int alongLines = 0;
+    for (std::size_t k = 1; k < alone.size(); ++k) alongLines += onLine((alone[k].block * block + alone[k].sample) / rate * 2) ? 1 : 0;
+    check("null: with no host the same steps are a quaver from the chord, off the grid a host would give",
+          alone.size() > 20 && alongLines == 0, std::to_string(alone.size()) + " steps, " + std::to_string(alongLines) + " on a line");
+  }
+  {
     /* The crossings' notes and the pluck's, sent here once, were cut in P5:
        notes from the figure's geometry, not from the phosphor. */
   }

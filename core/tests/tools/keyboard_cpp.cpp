@@ -146,6 +146,7 @@ void run(const std::vector<std::string>& head, const std::vector<std::vector<std
     else if (cmd == "envelope") target.env = num(arg(1));
     else if (cmd == "arp") k.setArp(arg(1), arg(2), num(arg(3)));
     else if (cmd == "bpm") k.setTempo(num(arg(1)));
+    else if (cmd == "rate") k.setArpRate(arg(1));  // the step's length alone, as the rate menu's handler sets it
     else if (cmd == "at") {
       const double until = num(arg(1));
       while (k.arpWake() && *k.arpWake() <= until) {

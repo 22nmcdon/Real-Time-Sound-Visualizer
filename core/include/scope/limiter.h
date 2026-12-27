@@ -253,11 +253,11 @@ class Limiter {
      leaves it, its detector at nought and its meter at one (a gain, which
      this reads as decibels), so at its first sample it pulls its gain down as
      if limiting hard, reports -14.3 dB and takes two seconds to come back,
-     and a first note within 50 ms of it is up to 2.5 dB quiet. The heard
-     limiter keeps the node's opening, which core_tests.py holds it to sample
-     for sample; the picture's meter, never heard, is settled
-     (Instrument::prepare), since its reading under -6 dB is the verdict's
-     "running away", and the face showed limiting nobody heard. */
+     and a first note within 50 ms of it is up to 2.5 dB quiet. Both the
+     instrument's limiters are settled at prepare (Instrument::prepare): the
+     picture's meter since 10 Dec, the heard one since 15 Dec (the owner's),
+     and core_tests.py holds the heard one to the node fed ten seconds of
+     silence first (limiter_page.py), sample for sample. */
   /* Settled by playing it ten seconds of silence, rather than by setting
      the states to where they would go: in floats they never get there. The
      detector stops a step or so under one, where its next rise rounds away,

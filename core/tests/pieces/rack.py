@@ -3,7 +3,10 @@ web/docs/free-rack.md): `rack`, instance fields (`dl1.mix`, `dl1.mix.b`),
 the version-17 pass that writes them, and the core's Plane split into stages
 run in the rack's order. R1 changes no sound, so most of what is checked is
 "the same to the bit", against hashes the core at testing 8c1e942 - the last
-before the split - made of the same scripts (rack.json). What would go wrong,
+before the split - made of the same scripts (rack.json), all seven made again
+21 Dec from the core with the heard limiter opened settled (the owner's, 15
+Dec; metering.py), which moves every sound's first 0.35 s a little and no
+order or default against another. What would go wrong,
 and what is checked for it, each with its null:
 
 - An old order no longer what it was. Each of the six orders of the phaser,

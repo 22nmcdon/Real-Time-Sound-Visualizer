@@ -30,3 +30,11 @@ these files stay as they are, since they are what a project saved then holds.
 The hashes are of Linux on x86-64 with GCC 13, the recordings' own machine;
 elsewhere a library's last bit of a sine may differ, and only the second
 half - saved again, the same samples - is held.
+
+The three hashes, and the Paint project's peak, were written again by hand on
+21 Dec, the projects left as they are: the heard limiter opens settled since
+the review's A1 (the owner's, approved by ear on 21 Dec), and these projects'
+notes strike 21 ms in, inside the old opening's dip. Built once with only
+that change taken out, the shell test read the old hashes to the bit, so
+nothing else moved them. The Paint project's peak rose from 0.6111 to 0.6251,
+its first strike no longer pulled down; the other two peaks are unchanged.
