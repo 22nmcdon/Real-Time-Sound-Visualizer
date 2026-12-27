@@ -2565,7 +2565,9 @@ def stage_holds(out):
     frames_ = [l for l in lines if l.startswith("frame")]
     stages = [l for l in lines if l.startswith("stage")]
     if not frames_ or len(stages) < 4: return False
-    fold = any(slot == 22 and abs(held - 0.12) < 1e-12 for held, slot, _ in route_list(frames_[0]))
+    # The fold's route follows the amount's root since 18 Dec (the owner's
+    # word): 0.4 x sqrt(0.6) x 0.5, where it was 0.4 x 0.6 x 0.5.
+    fold = any(slot == 22 and abs(held - 0.4 * math.sqrt(0.6) * 0.5) < 1e-12 for held, slot, _ in route_list(frames_[0]))
     # The phase is the generator's slot 2.
     eased = any(any(s == 2 and a == 0 for _, s, a in route_list(l)) and
                 any(s == 2 and a == 1 and abs(h - 0.15) < 1e-12 for h, s, a in route_list(l)) for l in frames_)
@@ -2641,10 +2643,14 @@ hf = frame_lines("hands")
 hcodes = [l for l in mout("hands").split("\n") if l.startswith("encodeb")]
 check("a routing with its own depth on the upper hand plays each hand at its own, and one without at one for both",
       mclose(mamt(hf[0], 19), (0.5, -0.3)) and mclose(mamt(hf[0], 1), (0.4, 0.4)), "%r %r" % (mamt(hf[0], 19), mamt(hf[0], 1)))
+# Glow's 0.4 into the fold at an amount, through the root the fold's route
+# has followed since 18 Dec (the owner's word); the straight line read 0.12,
+# 0.04, 0.1 and 0.08 here.
+def _gf(amount): return 0.4 * math.sqrt(amount / 100) * 0.5
 check("the stage at each hand's own Picture amount: glow 0.4 into the fold at 60 and 20 per cent of 0.5, "
       "then the photocell's part on the lower hand alone; at nought and a half, and at 40 for both",
-      mclose(mheld(hf[1], 22), (0.12, 0.04)) and mclose(mheld(hf[2], 22), (0.12 + 0.21, 0.04))
-      and mclose(mheld(hf[3], 22), (0.21, 0.1)) and mclose(mheld(hf[4], 22), (0.08 + 0.21, 0.08)),
+      mclose(mheld(hf[1], 22), (_gf(60), _gf(20))) and mclose(mheld(hf[2], 22), (_gf(60) + 0.21, _gf(20)))
+      and mclose(mheld(hf[3], 22), (0.21, _gf(50))) and mclose(mheld(hf[4], 22), (_gf(40) + 0.21, _gf(40))),
       "%r %r %r %r" % (mheld(hf[1], 22), mheld(hf[2], 22), mheld(hf[3], 22), mheld(hf[4], 22)))
 check("and with the layers' own fade on, each hand's depth through its own fade, whole once it has come in",
       mclose(mamt(hf[7], 19), (0.5, -0.3)), "%r" % (mamt(hf[7], 19),))
@@ -2947,6 +2953,14 @@ _MORPH17 = dict({k: v for k, v in RACK_BINDINGS_PAGE.items() if not v.endswith("
 # (4 Dec, four with its Pace, two since 7 Dec when Pace went): the B twin
 # defaults to null, so the defaults gain only the one.
 BORN_AFTER_17 = ("scanString", "bScanString")
+# Version 18 (18 Dec, the owner's word on the Picture's grading) renamed
+# nothing and added no field: a code comes up to it stamped 18, and a new
+# setup's Picture amount is 36 where it was 60. So the map carries the
+# recording's lines to the version the core is at, and its defaults and table
+# to the defaults that version froze; the recording itself, at 16, cannot be
+# written again (the writer cannot run the map backwards).
+SETUP_NOW = int(re.search(r"kSetupVersion = (\d+)", open(os.path.join(CORE, "include", "scope", "setup.h")).read()).group(1))
+DEFAULTS_MOVED_18 = {"pictureAmount": (60, 36)}
 _FIELDS_NOW = _json.loads(subprocess.run(["node", os.path.join(HERE, "tools", "setup_page.mjs"), _one("fields")],
                                          check=True, capture_output=True, text=True).stdout.strip(),
                           object_pairs_hook=collections.OrderedDict)
@@ -3077,8 +3091,11 @@ def json17(text, defaults=False, born=BORN_AFTER_17):
         text = re.sub(r'((?<=[{,])"%s":)("(?:[^"\\]|\\.)*")' % key, one, text)
     for k in ("mod", "modB"): strings(k, lambda t: _parts(t, ";", _dest17))
     for k in ("morphA", "morphB"): strings(k, _morph17)
-    if not defaults: text = re.sub(r'(?<=[{,])"v":16(?=[,}])', '"v":17', text)
-    else: text = born17_defaults(text, born)
+    if not defaults: text = re.sub(r'(?<=[{,])"v":16(?=[,}])', '"v":%d' % SETUP_NOW, text)
+    else:
+        text = born17_defaults(text, born)
+        for key, (was, now) in DEFAULTS_MOVED_18.items():
+            text = re.sub(r'(?<=[{,])"%s":%s(?=[,}])' % (re.escape(key), was), '"%s":%s' % (key, now), text)
     return text
 def line17(line):
     if line.startswith("read "): return "read " + json17(line[5:])
@@ -3096,6 +3113,8 @@ def table17(text, born=BORN_AFTER_17):
     for k, v in rows.items():
         if k == "fxOrder": out["rack"] = ["pl1 sp1 eq1 ph1 ch1 dl1 rv1", ["rack"]]
         elif k not in RACK_BINDINGS_PAGE: out[k] = v
+    for key, (was, now) in DEFAULTS_MOVED_18.items():
+        if key in out and isinstance(out[key], list) and out[key] and out[key][0] == was: out[key][0] = now
     return _json.dumps(born17_table(out, born), separators=(",", ":"))
 def setup17(name, text):
     def one(l):
@@ -5562,7 +5581,7 @@ _b1, _b2 = _brains(_once, "rack_roundtrip_once.txt"), _brains(_twice, "rack_roun
 _rtbad = rbad(_b1, _b2)
 check("every version-16 code of the %d (the old library and the bank), decoded, encoded and decoded again, restores the "
       "same brain as decoded once" % len(_rt_setups),
-      len(_once) == len(_twice) == len(_rt_setups) >= 270 and not _rtbad and sum('"v":17' in l for l in _once) == len(_once),
+      len(_once) == len(_twice) == len(_rt_setups) >= 270 and not _rtbad and sum('"v":%d' % SETUP_NOW in l for l in _once) == len(_once),
       "; ".join(_rtbad[:3]))
 _faced = [_json.dumps(dict(face_obj(_json.loads(_unascii(l))), v=17), ensure_ascii=False, separators=(",", ":")) for l in _once]
 check("null: the same setups in today's names stamped 17 restore differently where they use the rack",
