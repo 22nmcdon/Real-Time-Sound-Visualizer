@@ -10272,4 +10272,38 @@ Neither changes what the check does.
   chaotic, so a step is only a step if it moves the sound further than playing
   the same chord a block late does. On Slow pad, Turning fifths and Tidal glass
   some tenths do not clear that, under any curve: their whole span is about ten
-  of their own floors. That clause waits on the owner.
+  of their own floors. The owner settled it on 21 Dec: every step of 20 must
+  clear the floor at either end, for every preset (`FLOOR_STEP`), with the
+  tenths held only to the spread (2.5) and the straight line (15%).
+- **A third of Memory's push was dead in Poly.** Slow pad's 40 to 60 step was
+  under its floor, and taking Memory's route to the phase out changed Slow pad,
+  Turning fifths and Tidal glass not at all, to the bit: the phase was read
+  only on the dyad's path. Now the phase's push turns a Poly note's figure as
+  it does a dyad's, a full turn, the same for both layers (`turnPush` in
+  voices.h: the drawn quarter, the heard turn and the tails, held at nought
+  or more). **A known limitation**: a player's deep route on the phase in Poly
+  folds a pad 5 to 7 dB down in mono. At the presets' own amounts it is about
+  0.4 dB more than before. Two bars it moved were settled by the owner on 27
+  Dec: responsetest's harshness bar is 4.0, down from 4.4, and Slow pad has its
+  Swell on, so it still clears Breathing's floor.
+- **Default 36, setup version 18.** On the root curve, 60 folds deeper than it
+  did, and pitch readings in midi, morph, keys and the split's figures read a
+  harmonic. 36 gives the fold that 60 gave on the straight line (0.5 x sqrt 0.36
+  = 0.3). A default under a version already shipped is frozen, so the move is
+  version 18 (defaults_frozen.h). The plugin is 0.3.2, and host-face.txt is
+  written again.
+- **A frozen default must not fill a field that means "leave it".** The
+  migration writes a version's defaults into an older code for every field it
+  leaves out. That was right for every field until the Picture amount, which a
+  setup sets only when it names it: a display preset lands on whatever is
+  playing. 18 was the first version whose frozen default differed, and it
+  wrote 60 into every old preset that left the amount out. Display presets
+  folded a microphone, and an old Harmonic tone was read at its fifth harmonic.
+  `fillFrozenDefaults` now skips the amount. Before freezing a default, ask
+  whether its field being absent means "default" or "as it is".
+- **Fading a push in moved the latency.** Fading a push from nought kept the
+  shaper running while the fade went out, and the latency report counted it:
+  62 samples where it was 31. It now counts only shaping a route asks for
+  (`shapeAskedA_`), since a shaper running only for the fade is a crossfade's.
+  The fade happens only while `switchMs` is above nought. At nought a push
+  starts and stops where it is asked, which keeps the wheel's parity nulls.
