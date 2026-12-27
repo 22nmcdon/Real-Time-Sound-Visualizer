@@ -344,9 +344,10 @@ with sync_playwright() as pw:
     check("the rack's text box puts any module anywhere under the Plane, the Reverb too; a rack the face cannot show takes an "
           "order of its own modules and refuses another set", v17["moved"] == "pl1 rv1 sp1 eq1 dl1 ch1 ph1"
           and v17["partial"] == "pl1 ph1 dl1 rv1", "%s %s" % (v17["moved"], v17["partial"]))
-    check("a sound saved before 17, in today's names, loads as it was; one saved now is stamped 17 and in 17's names",
+    # Stamped with the version now, 18 since the Picture's default moved (18 Dec); 18 kept 17's names.
+    check("a sound saved before 17, in today's names, loads as it was; one saved now is stamped 18 and in 17's names",
           v17["oldSaved"] == {"shown": "55", "rack": "pl1 sp1 eq1 ph1 dl1 ch1 rv1"}
-          and v17["stored"] == {"v": 17, "mix": 55, "rack": "pl1 sp1 eq1 ph1 dl1 ch1 rv1", "old": False},
+          and v17["stored"] == {"v": 18, "mix": 55, "rack": "pl1 sp1 eq1 ph1 dl1 ch1 rv1", "old": False},
           "%s %s" % (v17["oldSaved"], v17["stored"]))
 
     check("no page errors", not bad, "; ".join(bad[:3]))

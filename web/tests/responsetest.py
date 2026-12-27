@@ -243,10 +243,13 @@ check("Change, at the owner's depth, crossed: the fast run swells by %+.2f dB (t
 # Option 3's 5.4 per cent was measured with a click at every voice born in step with held ones, a
 # step into its fresh shaper (24 Nov, core/tests/pieces/clicks.py): on this run the old core reads
 # 5.66 and the core without those clicks 4.65, a point of it the clicks, and Picture nought 2.49 either
-# way. So the bar is option 3's less that point.
-check("and it is as harsh as option 3 without its onset clicks: %.1f per cent of its energy above 1 kHz (%.1f at Picture nought)"
-      % (100 * h100, 100 * h0), h100 >= 0.044 and h100 > h0 * 1.5)
-null("and at Picture nought it is not (%.1f per cent)" % (100 * h0), not (h0 >= 0.044))
+# way. So the bar was option 3's less that point, 4.4. It is 4.0 since 27 Dec, by the owner's word: the
+# Picture's Memory turning a Poly note's figure (21 Dec) spreads the pair, and on this run the share
+# above 1 kHz went from 4.5 to 4.1 with nothing else changed. Still half as much again as Picture nought's.
+HARSH_BAR = 0.040
+check("and it is harsher than option 3's bar since the Poly turn: %.1f per cent of its energy above 1 kHz (%.1f at Picture nought)"
+      % (100 * h100, 100 * h0), h100 >= HARSH_BAR and h100 > h0 * 1.5)
+null("and at Picture nought it is not (%.1f per cent)" % (100 * h0), not (h0 >= HARSH_BAR))
 null("at Picture nought the run does not swell (%+.2f dB)" % swell(seq0, seq0, 4, 9), not (swell(seq0, seq0, 4, 9) >= 6.0))
 
 seq75, fr75, fr0 = render(*SEQUENCE, responds("change", 75)), render(*FRESH, responds("change", 75)), render(*FRESH, responds("change", 0))
