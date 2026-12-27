@@ -103,6 +103,7 @@ whether the suite runs alone (`serial`, with why) or three at a time
 | `paste` | `pastetest.py` | parallel | a pasted setup code that is not one: a number, true, an empty array or not base64 changes nothing and says it could not be read, with no error thrown; a code from a newer page is refused and says so; a good code still loads |
 | `focus` | `focustest.py` | parallel | focus you can see and Tab that stays: a knob's and a right-click menu item's focus ringed in the accent, read as pixels; every overlay a named dialog or menu, modal, with Tab and Shift+Tab kept inside past its last stop, and a null without the trap; <html lang>; the help's opening lines with their keys inline |
 | `device` | `devicetest.py` | parallel | the microphone menu from a device list with markup and quotes in a name: the name its text and the id its value to the character, no element made and nothing run, a plain name as the null |
+| `frame` | `frametest.py` | parallel | what a frame may not do again when nothing has changed: the Picture's readings written only when their words differ, no page-wide :has() in the stylesheet and the elements restyled a frame counted with a note held, the classes knobs are laid out by held to the truth in every tab, editor, rack and preset at two windows, and the cycles' tables made once and right; each with its null |
 | `workletcost` | `workletcosttest.py` | serial - allocations and calls counted a second | what playing costs: the instrument's worklet module run in Node with a chord held, under its lines for heap bytes, typed arrays' bytes and views a second (a page that never hands lanes back the null); the node made with this page's compiled module and playing from it; the speakers' chain scheduling nothing over a still second and scheduling as a control moves |
 | `follow` | `followtest.py` | serial - undo records a change once it has held still for 400 ms | the page's own tools reaching the instrument: Follow's timebase and Autoset's timebase, scales and level sent as a hand's and taken by a second instrument; Autoset one undo step and Follow none; in a four-lane split only the scales and offsets the instrument takes offered |
 | `dead` | `deadtest.py` | parallel | every top-level function in the page named somewhere besides its definition (the page, a suite, the plugin, the core's tools), with a planted orphan as the null; no browser |
@@ -7614,7 +7615,7 @@ What was learned on the way:
   stood 96 px tall, and the row took 213 px of the drawing's height. Give a column's children
   `flex: 0 0 auto`. (The band met the same with `.grow`, above.)
 - **A knob between two menus is the one-line knob.** `.knob-row:not(.knob-row + .knob-row)
-  :not(:has(+ .knob-row))` is how a lone knob among menu rows lies on one line; Spread, between
+  :not(.before-knob)` (until 27 Dec `:not(:has(+ .knob-row))`) is how a lone knob among menu rows lies on one line; Spread, between
   Unison's menu and the end of the row, matched it and lay down. The row's own rule makes it a cell.
 - **A fit made before the tab cards are built is a fit for another height.** The chosen card
   stands taller, so Ink fitted under the old cards ran 9 px over until a resize observer's next
@@ -7905,9 +7906,10 @@ Picture strip the window's width with the info line's whole sentence; Perform wi
 control named, the arpeggiator drawn and the clock a sentence. `uireviewtest.py` holds all
 three. What was learned:
 
-- **The knob layout's parent rule outranks a one-class layout rule.** `:has(> .menu-row.knob-row)`
-  gives every other child of a parent of knobs a line of its own, and `:has()` takes its
-  argument's specificity, so `:has(> .menu-row.knob-row) > :not(.knob-row)` is three classes. A
+- **The knob layout's parent rule outranks a one-class layout rule.** `.holds-knobs.holds-knobs`
+  gives every other child of a parent of knobs a line of its own, and
+  `.holds-knobs.holds-knobs > :not(.knob-row)` is three classes, as the `:has(> .menu-row.knob-row)`
+  it replaced on 27 Dec was. A
   row of a switch and two knobs (`.perform-knobs`) laid out with one class wrapped the switch onto
   a line of its own and stretched it across the panel. The panels' rules are written under the
   panel's id or two classes deep; the Picture strip had already found this.
@@ -8647,10 +8649,10 @@ Plane runs its own `op` through the same oversampler. `core/tests/pieces/planemo
   ring reads as a dropout for 64 samples. Stepping down saves about four fifths, measured, not
   the nine tenths a bare bend would suggest: the voice's ring reads and the fade cost the same.
 - **A child of a row of knobs that is not a knob takes the whole width.**
-  `:has(> .menu-row.knob-row) > :not(.knob-row)` gives it `flex: 1 1 100%`. The switch went
+  `.holds-knobs.holds-knobs > :not(.knob-row)` gives it `flex: 1 1 100%`. The switch went
   on a line of its own over Twist and Turn, the Plane's line grew 26 px, and the tab scrolled
   at 960x600 with the Plane open. It is overridden for the Plane's line by an id selector,
-  which outranks the `:has()` rule.
+  which outranks that rule.
 - **The morph never moves a menu.** Only range inputs and the drawn shapes walk; the morph's
   note says "Menus, switches and the scope's view stay as they are". So Soft walks and the
   mode stays where it is set, like Mirror and Snap. Making this one menu snap at half-way
@@ -10229,3 +10231,35 @@ Neither changes what the check does.
   steps down. What the cloud no longer checks is the rack's cost to within a tenth. The general lesson:
   **before choosing a band, measure the quantity's spread over hours, not minutes**. Six runs in ten minutes
   read within 1.08 of each other, and the day's twelve within 1.30.
+
+## What a frame and a preset did again for nothing (27 Dec)
+
+The page was profiled in Chromium in the cloud, with three notes held at 1400x900. Three pieces of
+work were being done again with the same answer, and none of the fixes changes the picture or the
+sound. `frametest.py` holds the page's two; the core's recordings hold the third's sound, not its cost.
+
+- **Writing the same words is not free.** Setting `textContent` replaces the text node whether or not
+  the words differ, and the Picture's readings were written every frame. `sayOnce` writes only a
+  change, and a `hidden` set in a frame is compared first for the same reason. Anything new written
+  from the frame loop does the same.
+- **A `:has()` with no subject is asked of the whole page.** `:has(> .menu-row.knob-row)` and
+  `:not(:has(+ .knob-row))` laid the knobs out, and with them in the stylesheet any node changed
+  anywhere restyled about a thousand elements and laid them out. The two together were most of a
+  frame. The knobs' parents and neighbours now carry classes, `holds-knobs` and `before-knob`, put on
+  by `markKnobRows`. **What it costs: whatever adds, removes or moves a knob's row must call it**,
+  where the stylesheet used to see for itself. `frametest.py` compares the marks with the old
+  selectors' answer in every tab, editor, rack and preset. A `:has()` inside a class of its own is
+  still fine.
+- **A class that replaces a `:has()` needs its weight.** `:has()` counts as its argument, so the
+  parent's rule weighed two classes. One class in its place moved 144 elements, which is why it is
+  written `.holds-knobs.holds-knobs`.
+- **A bank of cycles is the same few cycles.** Loading a preset made every slot's tables afresh, half
+  of the freeze. `cycleTablesKept` keeps the last sixteen by their points. It stands beside
+  `cycleTables` rather than in it, because the tests lift that function out of the page by name.
+- **Orbit's mallet was summed every block, with Orbit off.** Its shape depends on nothing but the
+  sample rate, so the Rack sums it once when it is made. Fourteen sounds rendered by the old core and
+  the new are the same to the bit.
+
+Measured, page against page: the main thread's work with notes held went from 834 ms a second to 438,
+a preset from about 160 ms to about 43, and a second run that turned a knob from 42 frames a second to
+60. The readings move with the machine, so the suite counts elements and writes, never milliseconds.

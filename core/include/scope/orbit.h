@@ -215,7 +215,7 @@ inline double orbitMalletAt(double n, double riseN, double fallN) {
   const double m = n - riseN;
   return m >= fallN ? 0 : std::exp(-6.907755 * m / fallN);
 }
-// The Mallet's lengths and its shape's sum at a rate, into the settings: summed once a setting, a few thousand terms.
+// The Mallet's lengths and its shape's sum at a rate, into the settings: a few thousand terms, so once a rack (plane.h).
 inline void orbitMalletShape(OrbitSettings& s, double rate) {
   s.malletRiseN = kOrbitMalletRiseMs * 0.001 * rate;
   s.malletFallN = kOrbitMalletFallMs * 0.001 * rate;

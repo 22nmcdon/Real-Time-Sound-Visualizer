@@ -284,6 +284,7 @@ class Rack {
         chorusMax_(static_cast<int>(std::ceil(0.05 * rate)) + 4),
         delayGlide_(1 - std::exp(-1 / std::fmax(1.0, 50 * rate / 1000))), phaserTop_(0.45 * rate),
         taps2_(lowpassTaps(2)), taps4_(lowpassTaps(4)), rotaryConst_(rotaryConst(rate)) {
+    orbitMalletShape(malletAtRate_, rate);
     for (auto& T : timeA_) spaceMake(T.sp, rate);
     for (auto& T : timeB_) spaceMake(T.sp, rate);
     for (int i = 0; i < kReverbLines; i++) reverbLen_[i] = reverbLineLen(i, rate);
@@ -1007,7 +1008,11 @@ class Rack {
     s.orbitEach = s.orbits && poly;
     s.orbitSum = s.orbits && !poly;
     s.orbit = orbitFrom(t.orbitRing, t.orbitColour, t.orbitMallet);
-    orbitMalletShape(s.orbit, rate_);
+    /* The rate's, summed as the rack was made (27 Dec): until then the sum's few thousand terms were
+       worked out here, every block, for every Plane, Orbit or not - a fifth of a plain sine's cost. */
+    s.orbit.malletRiseN = malletAtRate_.malletRiseN;
+    s.orbit.malletFallN = malletAtRate_.malletFallN;
+    s.orbit.malletSum = malletAtRate_.malletSum;
     s.orbit.glide = orbitGlide(rate_);
     s.orbit.hzGlide = orbitHzGlide(rate_);
     s.snap = (custom || crush) && t.planeSnap > 0 ? 2 / std::pow(2.0, t.planeSnap) : 0;
@@ -1566,6 +1571,7 @@ class Rack {
   }
 
   double rate_;
+  OrbitSettings malletAtRate_;  // the Mallet's lengths and sum at that rate, and nothing else of it read (shapeSet)
   int reverbPreMax_;
   std::array<int, kReverbLines> reverbLen_ {};
   std::array<int, kReverbDiffusers> reverbDiffuseLen_ {};
