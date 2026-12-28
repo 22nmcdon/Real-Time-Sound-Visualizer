@@ -339,7 +339,7 @@ struct Brain {
      responds to (0 Change, 1 Level, 2 Both), its rise and fall in
      milliseconds, and whether it swells by itself. */
   struct PictureHand {
-    double amount = 60, strike = 50;
+    double amount = 36, strike = 50;  // the page's STAGE_DEFAULT (36 since setup version 18), and the slider's
     int responds = 0;       // 0 Change, 1 Level, 2 Both: the page's "change", "level", "both"
     int feel = 1;           // 0 Snappy, 1 Smooth, 2 Slow, 3 Custom: the Rise and Fall menu
     double rise = 80, fall = 800;  // Custom's two knobs, in milliseconds
@@ -2822,7 +2822,7 @@ inline void restoreSetup(const Json& partialIn, Brain& brain, Generator& gen, Ke
   // default rather than the range's middle for a value that is not a number.
   if (const Json* named = partial.type == Json::Type::Object ? partial.get("pictureAmount") : nullptr) {
     const double want = jsToNumber(named);
-    panel.setRangeNumber("pictureAmount", std::isfinite(want) ? want : 60);
+    panel.setRangeNumber("pictureAmount", std::isfinite(want) ? want : rangeSpec("pictureAmount")->value);
     brain.pictureHands[0].amount = panel.range("pictureAmount");
   }
   /* The upper hand's (G6): its own where the Picture is its own and the

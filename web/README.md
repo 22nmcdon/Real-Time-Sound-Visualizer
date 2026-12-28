@@ -10131,7 +10131,10 @@ other than what it was for.
   before the press" read the state just after the press, and passed because
   the state the page held was a block behind. Answered on request the state is
   current, and the read said the press was taken before it was pressed. It
-  reads before the press now, which is what it always said.
+  reads before the press now, which is what it always said. The owner
+  approved that change to how the check measures on 18 Dec, in the session
+  that made it, having been told what the check is for, why it passed by the
+  lag, and that it goes red against a worklet that never answers.
 - **Counting at the port.** The page's code cannot see whether the worklet
   pushes states, so braintest wraps `AudioWorkletNode`'s port in an init
   script and counts the requests and the states. Its null is the page's own
@@ -10231,6 +10234,81 @@ Neither changes what the check does.
   steps down. What the cloud no longer checks is the rack's cost to within a tenth. The general lesson:
   **before choosing a band, measure the quantity's spread over hours, not minutes**. Six runs in ten minutes
   read within 1.08 of each other, and the day's twelve within 1.30.
+
+## The Picture amount, graded, and safe to automate (18 Dec)
+
+- **The review's "dead above 75" was the 11 Nov study's**, measured while the
+  fold's and the echo's weights (0.8) were clamped by their reaches (0.5). Since
+  12 Nov the weights are the reaches, and the top quarter moves every sound the
+  most. What still failed the loop rule was the other half: the fold is a gentle
+  saturation below a twelfth of its travel and a fold above it, so a push in
+  proportion to the amount bunched the effect into the last fifth of the knob
+  (Harmonic tone's last tenth moved a held chord nine times as far as its
+  first). The fold's route now takes the square root of the amount (matrix.h's
+  `stageDepth`, the page's alike); the other routes were left in proportion,
+  since rooting them bent Slow pad, which Memory moves, the other way.
+  `core/tests/pieces/picturegrade.py` holds it.
+- **A square root, not a power.** `std::sqrt` and `Math.sqrt` are both exactly
+  rounded and `pow` is not promised to be, so the page's copy of the routes
+  stays the core's to the bit, as the wheel's parity runs require.
+- **The glide smoothed the read, not the push.** The 20 ms glide was on the
+  picture's read; the depth multiplied it as a step at each block's top, and at
+  nought the stage's routes were made or dropped whole. Worse, the echo and the
+  phaser the push ran at a Mix of nought stopped in the sample the routes went,
+  their wet half cut off: a click at every crossing of nought on a held chord.
+  The forcing of the shaper was not it (forced on, the clicks stayed). Now each
+  slot's push glides as a whole, from nought when a route first asks for it and
+  back to nought once none does, and a slot still gliding out keeps its module
+  and its hand's shaper running until it has gone.
+- **The echo's first repeat clicked after a crossing.** With the push smoothed,
+  a held chord still clicked 375 ms after the amount left nought: the echo's line
+  runs only while something pushes it, a module switched on starts from silence,
+  and the line took the chord in at full in one sample, so its first repeat was a
+  step. A line started after the rack's first block now fades its input in over
+  5 ms (plane.h's `kDelayInMs`); in that first block nothing has played, so a
+  sound that has its delay from the start is as it was. It was found by a lane
+  stepped every block and judged by strikeover.py's both-ways measure, after
+  clicks.py's measure above 15 kHz had passed it: it is a step in the wet half,
+  under a held chord, so most of it sits below 15 kHz.
+- **A floor for "moves the sound".** A loop that reads its own picture is partly
+  chaotic, so a step is only a step if it moves the sound further than playing
+  the same chord a block late does. On Slow pad, Turning fifths and Tidal glass
+  some tenths do not clear that, under any curve: their whole span is about ten
+  of their own floors. The owner settled it on 21 Dec: every step of 20 must
+  clear the floor at either end, for every preset (`FLOOR_STEP`), with the
+  tenths held only to the spread (2.5) and the straight line (15%).
+- **A third of Memory's push was dead in Poly.** Slow pad's 40 to 60 step was
+  under its floor, and taking Memory's route to the phase out changed Slow pad,
+  Turning fifths and Tidal glass not at all, to the bit: the phase was read
+  only on the dyad's path. Now the phase's push turns a Poly note's figure as
+  it does a dyad's, a full turn, the same for both layers (`turnPush` in
+  voices.h: the drawn quarter, the heard turn and the tails, held at nought
+  or more). **A known limitation**: a player's deep route on the phase in Poly
+  folds a pad 5 to 7 dB down in mono. At the presets' own amounts it is about
+  0.4 dB more than before. Two bars it moved were settled by the owner on 27
+  Dec: responsetest's harshness bar is 4.0, down from 4.4, and Slow pad has its
+  Swell on, so it still clears Breathing's floor.
+- **Default 36, setup version 18.** On the root curve, 60 folds deeper than it
+  did, and pitch readings in midi, morph, keys and the split's figures read a
+  harmonic. 36 gives the fold that 60 gave on the straight line (0.5 x sqrt 0.36
+  = 0.3). A default under a version already shipped is frozen, so the move is
+  version 18 (defaults_frozen.h). The plugin is 0.3.2, and host-face.txt is
+  written again.
+- **A frozen default must not fill a field that means "leave it".** The
+  migration writes a version's defaults into an older code for every field it
+  leaves out. That was right for every field until the Picture amount, which a
+  setup sets only when it names it: a display preset lands on whatever is
+  playing. 18 was the first version whose frozen default differed, and it
+  wrote 60 into every old preset that left the amount out. Display presets
+  folded a microphone, and an old Harmonic tone was read at its fifth harmonic.
+  `fillFrozenDefaults` now skips the amount. Before freezing a default, ask
+  whether its field being absent means "default" or "as it is".
+- **Fading a push in moved the latency.** Fading a push from nought kept the
+  shaper running while the fade went out, and the latency report counted it:
+  62 samples where it was 31. It now counts only shaping a route asks for
+  (`shapeAskedA_`), since a shaper running only for the fade is a crossfade's.
+  The fade happens only while `switchMs` is above nought. At nought a push
+  starts and stops where it is asked, which keeps the wheel's parity nulls.
 
 ## What a frame and a preset did again for nothing (27 Dec)
 

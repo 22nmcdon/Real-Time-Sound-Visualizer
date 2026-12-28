@@ -1808,9 +1808,16 @@ for kind in ("dyad", "poly"):
 # The glide (11 Nov): the push's step on the fold heard over 20 ms, so the
 # sound steps no further at it than it does a little before, where stepped
 # it jumped; arrived five time constants on (960 samples each at 48 kHz) at
-# what the step gave; and a push dropped and made again starts where it is
-# asked, as stepped, rather than gliding from nought. The page's lines, held
-# to the core's.
+# what the step gave. Until 18 Dec a push dropped and made again started
+# where it was asked, as stepped; the owner chose on 18 Dec that a push
+# fades in from rest and out to it instead, since a lane lifting the Picture
+# amount off nought clicked on a held chord (pieces/picturegrade.py). So the
+# push dropped at 7168 and made again at 7296 now goes on from where its
+# fade-out had got to: the sound steps no further there than it does held
+# steady at 0.4 just before (6600 to 7100; the steeper fold there steps
+# about three times as far as the push of 0.05 at 1900 does, so 1900 is no
+# bound for it), where the stepped run, which drops and makes it at once,
+# jumps. The page's lines, held to the core's.
 def gjump(name, at):
     body = grow(name)[0]
     return max(max(abs(a - b) for a, b in zip(col(body, c)[at + 1:at + 64], col(body, c)[at:at + 63])) for c in (2, 3))
@@ -1818,12 +1825,17 @@ glided, stepped = grow("loop-glide")[0], grow("loop-step")[0]
 gl_before, gl_at, st_at = gjump("loop-glide", 1900), gjump("loop-glide", 2040), gjump("loop-step", 2040)
 check("the picture's push glides into the fold: at its step the sound moves %.4f a sample, as before it (%.4f), where stepped %.4f"
       % (gl_at, gl_before, st_at), gl_at <= 1.5 * gl_before and st_at > 2 * gl_at)
-check("and it has arrived five time constants on, where the step put it, and a push made again starts where it is asked",
+check("and it has arrived five time constants on, where the step put it",
       worst(glided[6 * 6900:6 * 7168], stepped[6 * 6900:6 * 7168]) < 0.03  # e^-5 of the step, through the fold's steep sine
-      and worst(glided[6 * 7296:6 * 7360], stepped[6 * 7296:6 * 7360]) < 2e-3
       and worst(glided[6 * 2048:6 * 2400], stepped[6 * 2048:6 * 2400]) > 0.3,
-      "%.2g arrived, %.2g made again, %.2g while gliding" % (worst(glided[6 * 6900:6 * 7168], stepped[6 * 6900:6 * 7168]),
-      worst(glided[6 * 7296:6 * 7360], stepped[6 * 7296:6 * 7360]), worst(glided[6 * 2048:6 * 2400], stepped[6 * 2048:6 * 2400])))
+      "%.2g arrived, %.2g while gliding" % (worst(glided[6 * 6900:6 * 7168], stepped[6 * 6900:6 * 7168]),
+      worst(glided[6 * 2048:6 * 2400], stepped[6 * 2048:6 * 2400])))
+gl_steady = max(gjump("loop-glide", at) for at in range(6600, 7100, 64))
+gl_drop, gl_again = gjump("loop-glide", 7168), gjump("loop-glide", 7296)
+st_drop, st_again = gjump("loop-step", 7168), gjump("loop-step", 7296)
+check("and a push dropped and made again (18 Dec) fades out and back with the sound stepping no further than held steady before it, where dropped and made at once it jumps",
+      max(gl_drop, gl_again) <= 1.25 * gl_steady and min(st_drop, st_again) > 2 * max(gl_drop, gl_again),
+      "dropped %.4f, made again %.4f, steady %.4f; at once %.4f and %.4f" % (gl_drop, gl_again, gl_steady, st_drop, st_again))
 check("null: a route not marked the loop's is not glided", glided != stepped and gjump("loop-step", 2040) > 2 * gl_before)
 # The held route's walk (12 Nov, notetest.py's): the same push by hand, not
 # the loop's, spread over the block it was put in rather than stepped at its
@@ -2553,7 +2565,9 @@ def stage_holds(out):
     frames_ = [l for l in lines if l.startswith("frame")]
     stages = [l for l in lines if l.startswith("stage")]
     if not frames_ or len(stages) < 4: return False
-    fold = any(slot == 22 and abs(held - 0.12) < 1e-12 for held, slot, _ in route_list(frames_[0]))
+    # The fold's route follows the amount's root since 18 Dec (the owner's
+    # word): 0.4 x sqrt(0.6) x 0.5, where it was 0.4 x 0.6 x 0.5.
+    fold = any(slot == 22 and abs(held - 0.4 * math.sqrt(0.6) * 0.5) < 1e-12 for held, slot, _ in route_list(frames_[0]))
     # The phase is the generator's slot 2.
     eased = any(any(s == 2 and a == 0 for _, s, a in route_list(l)) and
                 any(s == 2 and a == 1 and abs(h - 0.15) < 1e-12 for h, s, a in route_list(l)) for l in frames_)
@@ -2629,10 +2643,14 @@ hf = frame_lines("hands")
 hcodes = [l for l in mout("hands").split("\n") if l.startswith("encodeb")]
 check("a routing with its own depth on the upper hand plays each hand at its own, and one without at one for both",
       mclose(mamt(hf[0], 19), (0.5, -0.3)) and mclose(mamt(hf[0], 1), (0.4, 0.4)), "%r %r" % (mamt(hf[0], 19), mamt(hf[0], 1)))
+# Glow's 0.4 into the fold at an amount, through the root the fold's route
+# has followed since 18 Dec (the owner's word); the straight line read 0.12,
+# 0.04, 0.1 and 0.08 here.
+def _gf(amount): return 0.4 * math.sqrt(amount / 100) * 0.5
 check("the stage at each hand's own Picture amount: glow 0.4 into the fold at 60 and 20 per cent of 0.5, "
       "then the photocell's part on the lower hand alone; at nought and a half, and at 40 for both",
-      mclose(mheld(hf[1], 22), (0.12, 0.04)) and mclose(mheld(hf[2], 22), (0.12 + 0.21, 0.04))
-      and mclose(mheld(hf[3], 22), (0.21, 0.1)) and mclose(mheld(hf[4], 22), (0.08 + 0.21, 0.08)),
+      mclose(mheld(hf[1], 22), (_gf(60), _gf(20))) and mclose(mheld(hf[2], 22), (_gf(60) + 0.21, _gf(20)))
+      and mclose(mheld(hf[3], 22), (0.21, _gf(50))) and mclose(mheld(hf[4], 22), (_gf(40) + 0.21, _gf(40))),
       "%r %r %r %r" % (mheld(hf[1], 22), mheld(hf[2], 22), mheld(hf[3], 22), mheld(hf[4], 22)))
 check("and with the layers' own fade on, each hand's depth through its own fade, whole once it has come in",
       mclose(mamt(hf[7], 19), (0.5, -0.3)), "%r" % (mamt(hf[7], 19),))
@@ -2935,6 +2953,14 @@ _MORPH17 = dict({k: v for k, v in RACK_BINDINGS_PAGE.items() if not v.endswith("
 # (4 Dec, four with its Pace, two since 7 Dec when Pace went): the B twin
 # defaults to null, so the defaults gain only the one.
 BORN_AFTER_17 = ("scanString", "bScanString")
+# Version 18 (18 Dec, the owner's word on the Picture's grading) renamed
+# nothing and added no field: a code comes up to it stamped 18, and a new
+# setup's Picture amount is 36 where it was 60. So the map carries the
+# recording's lines to the version the core is at, and its defaults and table
+# to the defaults that version froze; the recording itself, at 16, cannot be
+# written again (the writer cannot run the map backwards).
+SETUP_NOW = int(re.search(r"kSetupVersion = (\d+)", open(os.path.join(CORE, "include", "scope", "setup.h")).read()).group(1))
+DEFAULTS_MOVED_18 = {"pictureAmount": (60, 36)}
 _FIELDS_NOW = _json.loads(subprocess.run(["node", os.path.join(HERE, "tools", "setup_page.mjs"), _one("fields")],
                                          check=True, capture_output=True, text=True).stdout.strip(),
                           object_pairs_hook=collections.OrderedDict)
@@ -3065,8 +3091,11 @@ def json17(text, defaults=False, born=BORN_AFTER_17):
         text = re.sub(r'((?<=[{,])"%s":)("(?:[^"\\]|\\.)*")' % key, one, text)
     for k in ("mod", "modB"): strings(k, lambda t: _parts(t, ";", _dest17))
     for k in ("morphA", "morphB"): strings(k, _morph17)
-    if not defaults: text = re.sub(r'(?<=[{,])"v":16(?=[,}])', '"v":17', text)
-    else: text = born17_defaults(text, born)
+    if not defaults: text = re.sub(r'(?<=[{,])"v":16(?=[,}])', '"v":%d' % SETUP_NOW, text)
+    else:
+        text = born17_defaults(text, born)
+        for key, (was, now) in DEFAULTS_MOVED_18.items():
+            text = re.sub(r'(?<=[{,])"%s":%s(?=[,}])' % (re.escape(key), was), '"%s":%s' % (key, now), text)
     return text
 def line17(line):
     if line.startswith("read "): return "read " + json17(line[5:])
@@ -3084,6 +3113,8 @@ def table17(text, born=BORN_AFTER_17):
     for k, v in rows.items():
         if k == "fxOrder": out["rack"] = ["pl1 sp1 eq1 ph1 ch1 dl1 rv1", ["rack"]]
         elif k not in RACK_BINDINGS_PAGE: out[k] = v
+    for key, (was, now) in DEFAULTS_MOVED_18.items():
+        if key in out and isinstance(out[key], list) and out[key] and out[key][0] == was: out[key][0] = now
     return _json.dumps(born17_table(out, born), separators=(",", ":"))
 def setup17(name, text):
     def one(l):
@@ -5550,7 +5581,7 @@ _b1, _b2 = _brains(_once, "rack_roundtrip_once.txt"), _brains(_twice, "rack_roun
 _rtbad = rbad(_b1, _b2)
 check("every version-16 code of the %d (the old library and the bank), decoded, encoded and decoded again, restores the "
       "same brain as decoded once" % len(_rt_setups),
-      len(_once) == len(_twice) == len(_rt_setups) >= 270 and not _rtbad and sum('"v":17' in l for l in _once) == len(_once),
+      len(_once) == len(_twice) == len(_rt_setups) >= 270 and not _rtbad and sum('"v":%d' % SETUP_NOW in l for l in _once) == len(_once),
       "; ".join(_rtbad[:3]))
 _faced = [_json.dumps(dict(face_obj(_json.loads(_unascii(l))), v=17), ensure_ascii=False, separators=(",", ":")) for l in _once]
 check("null: the same setups in today's names stamped 17 restore differently where they use the rack",
@@ -7798,9 +7829,10 @@ check("and with B's own plane the screen's rotation leaves B's figure alone, whe
 # X-Y, layer A a turning fifth and layer B one note, and the loop's routes as
 # the generator is given them. The fold's slot (22) hears Glow at Harmonic
 # tone's amount times the fold's weight, read off the bank (0.96 x 0.5 since
-# 12 Nov; 0.6 x 0.8 until 11 Nov): layer A's sound held at that of A's glow
-# through A's hold, B's of B's.
-I_FOLD = HARMONIC_AMOUNT / 100 * 0.5
+# 12 Nov; 0.6 x 0.8 until 11 Nov), the amount by its root since 18 Dec, as
+# the fold's route follows it (matrix.h's stageDepth): layer A's sound held at
+# that of A's glow through A's hold, B's of B's.
+I_FOLD = math.sqrt(HARMONIC_AMOUNT / 100) * 0.5
 def ilayers(*hands, split=True, display="dispXY", notes=(48, 55, 72)):
     lines = [["make", 48000, 512, icode["Harmonic tone"]], ["click", display], ["click", "midiPoly"], ["click", "tuneEqual"]] \
         + ([["control", "midiLayers", "split"]] if split else []) + list(hands) + [NOTE_ON(n) for n in notes]

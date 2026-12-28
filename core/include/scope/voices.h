@@ -270,6 +270,12 @@ struct VoiceContext {
      before the sum, or none, and how far it is faded in (`spinW`). */
   const SpinSettings* spin = nullptr;
   double spinW = 1;
+  /* The phase's push on this hand, in quarters of each voice's period (21 Dec):
+     Poly's turn of a voice's left lane past its right, as the Phase turns a
+     dyad's upper lane. Until then gen.phase was read on the dyad's path only,
+     so in Poly a third of Memory's push, and any route a player put on the
+     phase, did nothing (pieces/picturegrade.py found it on Slow pad). */
+  double turnPush = 0;
   /* Orbit on each note (1 Dec): the settings, or none, its fade in, and
      whether the governor has the bank's upper four out (`orbitHighOut`:
      their rings emptied once faded). */
@@ -613,7 +619,7 @@ inline void sound(std::vector<Voice>& voices, const LayerTone& tone, const WaveT
   if (tailing) {
     for (auto& t : tails->list) {
       t.ring[static_cast<std::size_t>(t.at)] = 0;
-      t.now = ringLate(t.ring, t.at, width * t.quarter);
+      t.now = ringLate(t.ring, t.at, std::fmax(0.0, width + c.turnPush) * t.quarter);
       t.at = (t.at + 1) % kRoundRing;
       t.left--;
     }
@@ -730,13 +736,21 @@ inline void sound(std::vector<Voice>& voices, const LayerTone& tone, const WaveT
       voice.ring[static_cast<std::size_t>(voice.at)] = a;
       const auto lateBy = [&](double back) { return ringLate(voice.ring, voice.at, back); };
       const double quarter = f > 0 ? c.rate / (4 * std::fabs(f)) : 0;
-      const double late = lateBy(quarter);
+      /* The drawn quarter turned further by the phase's push, a full push a
+         half turn more, as the dyad's Phase reads it (push x pi). Never
+         earlier than now: a ring is read back, not ahead. */
+      const double late = lateBy(std::fmax(0.0, 1 + c.turnPush) * quarter);
       // At one, with the pitch its own, the drawn quarter's read: a lone note heard as it was, to the bit.
       if (hearing) {
         if (!voice.held && voice.env.stage() == Mseg::Stage::Idle && voice.stillQuarter < 0) voice.stillQuarter = quarter;
         const double heardQuarter = voice.stillQuarter >= 0 ? voice.stillQuarter : quarter;
         tailsBefore(voice.born);
-        double hx = lateBy(width * heardQuarter), hy = a;
+        /* And the heard turn with it. A known limitation (21 Dec, the owner's
+           choice over scaling it down): a deep route of a player's on the
+           phase, half its travel or more, turns a voice's ears towards
+           opposite, so a Poly pad folded to mono loses 5 to 7 dB; Memory's own
+           push, 0.3 at most, stays within what a dyad does at the same amount. */
+        double hx = lateBy(std::fmax(0.0, width + c.turnPush) * heardQuarter), hy = a;
         if (bending) {
           c.heardDry[0] += hx; c.heardDry[1] += hy;
           eachBend(voice, c, hx, hy);

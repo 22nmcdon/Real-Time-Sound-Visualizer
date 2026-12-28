@@ -2688,7 +2688,9 @@ refuses a tag that is not `project(VERSION)`, a `host-face.txt` at another
 version, and a candidate whose version was already released from another
 commit. Every state the plugin saves carries `pluginVersion`, the build that
 wrote it; the setup's `v` says what its fields mean, this says who to ask.
-0.3.1 (16 Dec) is A3's: fixes only, nothing a host's lists show.
+0.3.1 (16 Dec) is A3's: fixes only, nothing a host's lists show. 0.3.2 (18 Dec)
+moves the Picture knob's default from 60 to 36, which a host does show: the
+fold's route follows the amount's root, and 36 folds a new setup as 60 did.
 
 ## A3: the release blockers (16 Dec)
 

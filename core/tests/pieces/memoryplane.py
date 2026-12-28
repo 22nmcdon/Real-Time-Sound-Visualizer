@@ -35,7 +35,8 @@ def code(setup):
 def bundles(text):
     body = re.search(r"kStageBundles\[\] = \{(.*?)\n\};", text, re.S).group(1)
     body = re.sub(r"/\*.*?\*/", "", body, flags=re.S)
-    return re.findall(r'\{ "([^"]+)", "([^"]+)", ([\d.]+) \}', body)
+    # A row may say whether its depth is rooted (18 Dec); only the three names matter here.
+    return re.findall(r'\{ "([^"]+)", "([^"]+)", ([\d.]+)(?:, (?:true|false))? \}', body)
 
 
 def on_plane(rows):

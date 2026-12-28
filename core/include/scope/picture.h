@@ -478,7 +478,7 @@ constexpr double kStageMotionScale = 0.05;   // STAGE_MOTION_SCALE: the changed 
 constexpr double kStageSwellDepth = 0.5;     // STAGE_SWELL_DEPTH: the breath's share of the push at a full level
 constexpr double kStageSwellLeast = 2, kStageSwellPerHalf = 8, kStageSwellMost = 20;  // STAGE_SWELL_*: the period, seconds
 constexpr double kStageLitFloor = 0.02;      // STAGE_LIT_FLOOR: a level under it is a dark screen, the breath starting again
-constexpr double kStageDefault = 60;   // the Picture slider's start, in per cent
+constexpr double kStageDefault = 36;   // the Picture slider's start, in per cent: STAGE_DEFAULT, 36 since setup version 18
 // The hold on the stage's push while the meter says the loop is running away:
 // the page's STAGE_HOLD_*, and its comment says why these.
 constexpr double kStageHoldFall = 0.5, kStageHoldRise = 0.1, kStageHoldFloor = 0.25;

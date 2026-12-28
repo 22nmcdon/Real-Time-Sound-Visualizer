@@ -27,7 +27,7 @@ inline constexpr RangeSpec kRanges[] = {
   // How the picture responds (11 Nov): Custom's Rise and Fall, in milliseconds.
   { "pictureRise", 5, 2000, 5, 80 },
   { "pictureFall", 20, 8000, 10, 800 },
-  { "pictureAmount", 0, 100, 1, 60 },
+  { "pictureAmount", 0, 100, 1, 36 },
   { "freq", 30, 4000, 1, 220 },
   { "amp", 0, 140, 1, 55 },
   // The master Output (G7): the Picture section's corner, never a setup's.
